@@ -535,14 +535,8 @@ public:
 	float	m_driver_first_person_escape_angle = 0.f;
 	// Signed local yaw applied to the first-person model for this frame.
 	float	m_driver_first_person_escape_rotation = 0.f;
-	enum class EDriverFirstPersonLegs : u8
-	{
-		Auto,
-		None,
-		On
-	};
 	// First-person legs policy, driver_first_person_legs.
-	EDriverFirstPersonLegs DriverFirstPersonLegs = EDriverFirstPersonLegs::Auto;
+	CCarDriverLegs::EMode DriverFirstPersonLegs = CCarDriverLegs::EMode::Auto;
 	// Whether the last visibility pass hid the regular actor model for the
 	// first-person legs visual.
 	bool LastFirstPersonLegsActive = false;

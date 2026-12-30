@@ -99,20 +99,6 @@ namespace
 			&& pSettings->line_exist("script", "current_server_entity_version") && pSettings->r_u16("script", "current_server_entity_version") == 7;
 	}
 
-	CCarDriverLegs::EMode ToDriverLegsMode(CCar::EDriverFirstPersonLegs Mode)
-	{
-		switch (Mode)
-		{
-		case CCar::EDriverFirstPersonLegs::None:
-			return CCarDriverLegs::EMode::None;
-		case CCar::EDriverFirstPersonLegs::On:
-			return CCarDriverLegs::EMode::On;
-		case CCar::EDriverFirstPersonLegs::Auto:
-		default:
-			return CCarDriverLegs::EMode::Auto;
-		}
-	}
-
 	constexpr const char* DefaultExhaustParticles = "vehiclefx\\exhaust_1";
 	constexpr float WetRoadMinFrictionLoss = 0.02f;
 	constexpr float ReturnBoneAngleEpsilon = 0.001f;
@@ -2152,7 +2138,7 @@ void CCar::LoadDriverLegs()
 		return;
 	}
 
-	const CCarDriverLegs::EMode Mode = ToDriverLegsMode(DriverFirstPersonLegs);
+	const CCarDriverLegs::EMode Mode = DriverFirstPersonLegs;
 	DriverLegs.Load(CCarDriverLegs::ResolveSection(Driver, Mode), Mode);
 }
 
@@ -2185,7 +2171,7 @@ void CCar::UpdateDriverLegs()
 		return;
 	}
 
-	const CCarDriverLegs::EMode Mode = ToDriverLegsMode(DriverFirstPersonLegs);
+	const CCarDriverLegs::EMode Mode = DriverFirstPersonLegs;
 	const shared_str Section = CCarDriverLegs::ResolveSection(Driver, Mode);
 	if (Section != DriverLegs.SourceSection() || Mode != DriverLegs.SourceMode())
 	{
@@ -4133,26 +4119,26 @@ void CCar::LoadHandlingAndCameraDefinitions(CInifile* ini)
 	m_driver_first_person_animations = pSettings->read_if_exists<bool>(cNameSect_str(), "driver_first_person_animations", m_driver_first_person_animations);
 	m_driver_first_person_escape_angle = pSettings->read_if_exists<float>(cNameSect_str(), "driver_first_person_escape_angle", 0.f);
 	clamp(m_driver_first_person_escape_angle, 0.f, 179.f);
-	DriverFirstPersonLegs = EDriverFirstPersonLegs::Auto;
+	DriverFirstPersonLegs = CCarDriverLegs::EMode::Auto;
 	if (pSettings->line_exist(cNameSect_str(), "driver_first_person_legs"))
 	{
 		const char* Value = pSettings->r_string(cNameSect_str(), "driver_first_person_legs");
 		if (xr_strcmp(Value, "auto") == 0)
 		{
-			DriverFirstPersonLegs = EDriverFirstPersonLegs::Auto;
+			DriverFirstPersonLegs = CCarDriverLegs::EMode::Auto;
 		}
 		else if (xr_strcmp(Value, "none") == 0)
 		{
-			DriverFirstPersonLegs = EDriverFirstPersonLegs::None;
+			DriverFirstPersonLegs = CCarDriverLegs::EMode::None;
 		}
 		else if (xr_strcmp(Value, "on") == 0)
 		{
-			DriverFirstPersonLegs = EDriverFirstPersonLegs::On;
+			DriverFirstPersonLegs = CCarDriverLegs::EMode::On;
 		}
 		else
 		{
 			Msg("! CCar [%s]: driver_first_person_legs = \"%s\" is unknown, using auto", cNameSect_str(), Value);
-			DriverFirstPersonLegs = EDriverFirstPersonLegs::Auto;
+			DriverFirstPersonLegs = CCarDriverLegs::EMode::Auto;
 		}
 	}
 	m_driver_car_animation = pSettings->read_if_exists<str_c>(
