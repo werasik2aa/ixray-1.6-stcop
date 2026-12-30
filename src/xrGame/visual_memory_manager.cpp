@@ -493,50 +493,35 @@ bool CVisualMemoryManager::should_ignore_object(CObject const* object) const
     }
     CObject* O = const_cast<CObject*>(object);
 #ifndef MASTER_GOLD
-    if (O && O->cast_actor() && psAI_Flags.test(aiIgnoreActor))
-    {
+    if (psAI_Flags.test(aiIgnoreActor) && O->cast_actor())
         return true;
-    }
-    else
 #endif // MASTER_GOLD
-    {
-        CGameObject* GO = O ? O->cast_game_object() : NULL;
-        if (CBaseMonster* monster = GO ? GO->cast_base_monster() : NULL)
-        {
-            if (!monster->can_be_seen())
-            {
-                return true;
-            }
-        }
-    }
+
+    CGameObject* GO = O->cast_game_object();
+    if (CBaseMonster* monster = GO ? GO->cast_base_monster() : nullptr)
+        return !monster->can_be_seen();
 
     return false;
 }
 
 void CVisualMemoryManager::add_visible_object(const CObject* object, float time_delta, bool fictitious)
 {
-    if (!fictitious && should_ignore_object(object))
-    {
+    if (!object)
         return;
-    }
 
-    xr_vector<CVisibleObject>::iterator J;
-    CObject* O = const_cast<CObject*>(object);
-    CGameObject* game_object;
-    CGameObject* self;
-
-    game_object = O->cast_game_object();
+    CGameObject* game_object = const_cast<CObject*>(object)->cast_game_object();
     if (!game_object || (!fictitious && !visible(game_object, time_delta)))
         return;
 
-    self = m_object;
-    J = std::find(m_objects->begin(), m_objects->end(), CMemoryObject::object_id(game_object));
+    CGameObject* self = m_object;
+    auto J = std::find(m_objects->begin(), m_objects->end(), CMemoryObject::object_id(game_object));
+    const u64 visibility_mask = mask();
 
     if (m_objects->end() == J)
     {
         CVisibleObject visible_object;
 
-        visible_object.fill(game_object, self, mask(), mask());
+        visible_object.fill(game_object, self, visibility_mask, visibility_mask);
 #ifdef USE_FIRST_GAME_TIME
         visible_object.m_first_game_time = Level().GetGameTime();
 #endif
@@ -554,10 +539,10 @@ void CVisualMemoryManager::add_visible_object(const CObject* object, float time_
     }
     else {
         if (!fictitious)
-            (*J).fill(game_object, self, (*J).m_squad_mask.get() | mask(), (*J).m_visible.get() | mask());
+            (*J).fill(game_object, self, (*J).m_squad_mask.get() | visibility_mask, (*J).m_visible.get() | visibility_mask);
         else {
-            (*J).m_visible.assign((*J).m_visible.get() | mask());
-            (*J).m_squad_mask.assign((*J).m_squad_mask.get() | mask());
+            (*J).m_visible.assign((*J).m_visible.get() | visibility_mask);
+            (*J).m_squad_mask.assign((*J).m_squad_mask.get() | visibility_mask);
             (*J).m_enabled = true;
         }
     }
