@@ -45,7 +45,7 @@ protected:
 	virtual const Fmatrix&	get_ParticlesXFORM	(bool need_invalidate = false) override {return m_fire_xform;};
 	bool					HasMGun				(){return m_AvlblMgun;};
 	bool					HasRockets			(){return m_AvlblRockets;};
-	u16						GetInitiatorID		();
+	ALife::_OBJECT_ID		GetInitiatorID		();
 	bool					inited;
 	CCar*					m_pcar;
 	shared_str				m_sRocketSection;

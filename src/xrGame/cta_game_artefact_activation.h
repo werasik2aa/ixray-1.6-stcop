@@ -14,7 +14,7 @@ class	CtaArtefactActivation :
 		public SArtefactActivation
 {
 public:
-							CtaArtefactActivation	(CArtefact* af, u32 owner_id);
+							CtaArtefactActivation	(CArtefact* af, ALife::_OBJECT_ID owner_id);
 	virtual ~CtaArtefactActivation	() override;
 
 	virtual void		UpdateActivation		() override;

@@ -6,14 +6,14 @@ class CPHAICharacter :
 	using inherited = CPHSimpleCharacter;
 
 	bool	m_forced_physics_control;
-	u16 ContactObjectId = u16(-1);
+	ALife::_OBJECT_ID ContactObjectId = ALife::INVALID_OBJECT_ID;
 	u32 ContactTime = 0;
-	u16 PassageObjectId = u16(-1);
+	ALife::_OBJECT_ID PassageObjectId = ALife::INVALID_OBJECT_ID;
 	u32 PassageTime = 0;
 public:
 	CPHAICharacter();
-	u16 RecentContact() const override;
-	void AllowPassage(u16 ObjectId) override;
+	ALife::_OBJECT_ID RecentContact() const override;
+	void AllowPassage(ALife::_OBJECT_ID ObjectId) override;
 	bool AllowsPassage(const CPHAICharacter& Other) const;
 	virtual	CPHAICharacter* CastAICharacter() override { return this; }
 	virtual	void		ValidateWalkOn() override;

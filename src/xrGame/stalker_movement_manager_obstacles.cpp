@@ -254,7 +254,7 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl& 
 	{
 		ProgressPosition = Position;
 		ProgressCheckTime = Now;
-		LastDetourBlockerId = u16(-1);
+		LastDetourBlockerId = ALife::INVALID_OBJECT_ID;
 		return;
 	}
 
@@ -265,8 +265,8 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl& 
 	ProgressCheckTime = Now;
 
 	auto* Character = MovementControl.character();
-	const u16 BlockerId = Character ? Character->RecentContact() : u16(-1);
-	auto* Candidate = BlockerId != u16(-1) ? Level().Objects.net_Find(BlockerId) : nullptr;
+	const ALife::_OBJECT_ID BlockerId = Character ? Character->RecentContact() : ALife::INVALID_OBJECT_ID;
+	auto* Candidate = BlockerId != ALife::INVALID_OBJECT_ID ? Level().Objects.net_Find(BlockerId) : nullptr;
 	auto* Blocker = Candidate ? Candidate->cast_stalker() : nullptr;
 	if (!Blocker || Blocker == &object() || Blocker->getDestroy() || !Blocker->g_Alive())
 	{

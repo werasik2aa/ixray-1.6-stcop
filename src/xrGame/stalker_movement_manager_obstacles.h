@@ -101,7 +101,7 @@ private:
 	Fvector						ProgressPosition{};
 	u32							ProgressCheckTime = 0;
 	u32							LastPassageTime = 0;
-	u16							LastDetourBlockerId = u16(-1);
+	ALife::_OBJECT_ID		LastDetourBlockerId = ALife::INVALID_OBJECT_ID;
 }; // class stalker_movement_manager_obstacles
 
 #include "stalker_movement_manager_obstacles_inline.h"

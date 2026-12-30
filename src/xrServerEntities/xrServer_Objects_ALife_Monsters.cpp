@@ -778,7 +778,7 @@ void CSE_ALifeTrader::FillProps				(const char* _pref, PropItemVec& items)
 ////////////////////////////////////////////////////////////////////////////
 CSE_ALifeAnomalyZone::CSE_ALifeAnomalyZone	(const char* caSection) : CSE_ALifeSpaceRestrictor(caSection)
 {
-	m_owner_id					= u32(-1);
+	m_owner_id					= ALife::INVALID_OBJECT_ID;
 //	m_maxPower					= pSettings->r_float(caSection,"min_start_power");
 	if (pSettings->line_exist(caSection,"hit_type"))
 		m_tHitType				= ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));

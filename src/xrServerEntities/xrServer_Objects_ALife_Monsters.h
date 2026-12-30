@@ -122,7 +122,7 @@ SERVER_ENTITY_DECLARE_END
 SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeAnomalyZone,CSE_ALifeSpaceRestrictor)
 	f32								m_maxPower;
 	ALife::EHitType					m_tHitType;
-	u32								m_owner_id;
+	ALife::_OBJECT_ID								m_owner_id;
 	u32								m_enabled_time;
 	u32								m_disabled_time;
 	u32								m_start_time_shift;

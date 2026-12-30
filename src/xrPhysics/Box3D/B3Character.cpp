@@ -246,9 +246,9 @@ class CB3Character :
 	// CPHSimpleCharacter::m_external_push: a car contact owns the velocity, AI only.
 	bool ExternalPush = false;
 	// CPHAICharacter: the stalker last touched, and the one this character may pass through for a while.
-	u16 ContactObjectId = u16(-1);
+	ALife::_OBJECT_ID ContactObjectId = ALife::INVALID_OBJECT_ID;
 	u32 ContactTime = 0;
-	u16 PassageObjectId = u16(-1);
+	ALife::_OBJECT_ID PassageObjectId = ALife::INVALID_OBJECT_ID;
 	u32 PassageTime = 0;
 	bool Actor;
 
@@ -415,7 +415,7 @@ class CB3Character :
 	bool AllowsPassage(const CB3Character& Other) const
 	{
 		constexpr u32 PassageDuration = 1200;
-		return PassageObjectId != u16(-1) && Device.dwTimeGlobal - PassageTime < PassageDuration && Other.Owner.RefObject && Other.Owner.RefObject->ObjectID() == PassageObjectId;
+		return PassageObjectId != ALife::INVALID_OBJECT_ID && Device.dwTimeGlobal - PassageTime < PassageDuration && Other.Owner.RefObject && Other.Owner.RefObject->ObjectID() == PassageObjectId;
 	}
 
 	static bool MoverFilter(b3ShapeId Shape, void* Context)
@@ -1608,8 +1608,8 @@ public:
 		PrevPosition = Position;
 		UpdateBodyPosition();
 		CreateBody();
-		ContactObjectId = u16(-1);
-		PassageObjectId = u16(-1);
+		ContactObjectId = ALife::INVALID_OBJECT_ID;
+		PassageObjectId = ALife::INVALID_OBJECT_ID;
 		CPHUpdateObject::Activate();
 	}
 	virtual void Destroy() override
@@ -2089,14 +2089,14 @@ public:
 		ExternalPush = !Actor && Value;
 	}
 	// CPHAICharacter::RecentContact and AllowPassage; the actor has neither.
-	virtual u16 RecentContact() const override
+	virtual ALife::_OBJECT_ID RecentContact() const override
 	{
 		constexpr u32 ContactLifetime = 250;
-		return !Actor && Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : u16(-1);
+		return !Actor && Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : ALife::INVALID_OBJECT_ID;
 	}
-	virtual void AllowPassage(u16 ObjectId) override
+	virtual void AllowPassage(ALife::_OBJECT_ID ObjectId) override
 	{
-		if (!Actor && ObjectId != u16(-1) && ObjectId == RecentContact())
+		if (!Actor && ObjectId != ALife::INVALID_OBJECT_ID && ObjectId == RecentContact())
 		{
 			PassageObjectId = ObjectId;
 			PassageTime = Device.dwTimeGlobal;

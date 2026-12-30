@@ -61,7 +61,7 @@ class CarTraceStats
 	enum class State : u8 { Unknown, Awake, Sleeping };
 	struct Entry
 	{
-		u16 Id;
+		ALife::_OBJECT_ID Id;
 		State Previous = State::Unknown;
 	};
 
@@ -80,8 +80,8 @@ public:
 	xr_atomic_u32 OtherBoxes = 0;
 	xr_atomic_u32 OtherRays = 0;
 
-	void Register(u16 Id);
-	void Unregister(u16 Id);
+	void Register(ALife::_OBJECT_ID Id);
+	void Unregister(ALife::_OBJECT_ID Id);
 	void Publish(CLevel& Owner);
 };
 #endif

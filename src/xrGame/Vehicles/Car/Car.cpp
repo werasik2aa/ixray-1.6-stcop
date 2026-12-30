@@ -827,12 +827,12 @@ void CCar::ApplyBoneBindOverrides(IKinematics* K, CInifile* Ini)
 }
 
 #ifdef IXRAY_TRACE
-void CarTraceStats::Register(u16 Id)
+void CarTraceStats::Register(ALife::_OBJECT_ID Id)
 {
 	Cars.push_back({ Id });
 }
 
-void CarTraceStats::Unregister(u16 Id)
+void CarTraceStats::Unregister(ALife::_OBJECT_ID Id)
 {
 	std::erase_if(Cars, [Id](const Entry& Item) { return Item.Id == Id; });
 }
@@ -5710,12 +5710,11 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
 		}
 	};
 
-	u16 id;
 	switch (type) 
 	{
 		case GE_TRADE_BUY:
 			{
-				P.r_u16(id);
+				const ALife::_OBJECT_ID id = P.r_object_id();
 				if (CObject* O = Level().Objects.net_Find(id))
 				{
 					CGameObject* GO = O->cast_game_object();
@@ -5732,14 +5731,14 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
 					{
 						NET_Packet Reject;
 						u_EventGen(Reject, GE_OWNERSHIP_REJECT, ID());
-						Reject.w_u16(u16(GO->ID()));
+						Reject.w_object_id(GO->ID());
 						u_EventSend(Reject);
 					}
 				}
 			}break;
 		case GE_TRADE_SELL:
 			{
-				P.r_u16(id);
+				const ALife::_OBJECT_ID id = P.r_object_id();
 				if (CObject* O = Level().Objects.net_Find(id))
 				{
 					bool just_before_destroy = !P.r_eof() && P.r_u8();
@@ -5750,7 +5749,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
 			}break;
 		case GE_OWNERSHIP_TAKE : 
 			{
-				P.r_u16(id);
+				const ALife::_OBJECT_ID id = P.r_object_id();
 				if(CObject* O	= Level().Objects.net_Find	(id))
 				{
 					if(smart_cast<CCustomRocket*>(O))
@@ -5771,7 +5770,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
 							if (!O->H_Parent() || (this != O->H_Parent())) return;
 							NET_Packet Reject;
 							u_EventGen(Reject,GE_OWNERSHIP_REJECT,ID());
-							Reject.w_u16(u16(O->ID()));
+							Reject.w_object_id(O->ID());
 							u_EventSend(Reject);
 						}
 					}
@@ -5780,7 +5779,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
 		case GE_OWNERSHIP_REJECT : 
 		case GE_LAUNCH_ROCKET : 
 			{
-				P.r_u16		(id);
+				const ALife::_OBJECT_ID id = P.r_object_id();
 				if(CObject* O	= Level().Objects.net_Find	(id))
 				{
 					if(smart_cast<CCustomRocket*>(O))

@@ -1534,7 +1534,7 @@ void CCarWeapon::startRocket()
 			{
 				NET_Packet P;
 				m_pcar->u_EventGen(P,GE_LAUNCH_ROCKET,m_pcar->ID());
-				P.w_u16(pGrenade->ID());
+				P.w_object_id(pGrenade->ID());
 				m_pcar->u_EventSend(P);
 			}
 			else
@@ -1543,7 +1543,7 @@ void CCarWeapon::startRocket()
 	}
 }
 
-u16 CCarWeapon::GetInitiatorID()
+ALife::_OBJECT_ID CCarWeapon::GetInitiatorID()
 {
 	if(m_pcar)
 	{
@@ -1553,7 +1553,7 @@ u16 CCarWeapon::GetInitiatorID()
 			return m_pcar->ID();
 	}
 
-	return u16(-1);
+	return ALife::INVALID_OBJECT_ID;
 }
 
 void CCarWeapon::OnShot()

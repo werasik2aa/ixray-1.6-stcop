@@ -3187,7 +3187,7 @@ static bool drag_activated = false;
 
 void drag_callback(void* ptr)
 {
-	const u16 CarId = static_cast<u16>(reinterpret_cast<size_t>(ptr));
+	const ALife::_OBJECT_ID CarId = static_cast<ALife::_OBJECT_ID>(reinterpret_cast<size_t>(ptr));
 	if (Device.Paused()) return;
 	if (!g_pGameLevel) return;
 	if (!g_pGameLevel->CurrentEntity()) return;

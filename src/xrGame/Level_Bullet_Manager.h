@@ -83,11 +83,11 @@ struct SBullet
 	ref_sound m_mtl_snd;
 
 	ALife::_OBJECT_ID targetID;
-	u16 LastCar = u16(-1);
+	ALife::_OBJECT_ID LastCar = ALife::INVALID_OBJECT_ID;
 	// Keep the first vehicle inline. Only a shot crossing multiple cars allocates.
-	u16 FirstDamagedCar = u16(-1);
-	xr_vector<u16> OtherDamagedCars;
-	bool RegisterCarDamage(u16 CarId);
+	ALife::_OBJECT_ID FirstDamagedCar = ALife::INVALID_OBJECT_ID;
+	xr_vector<ALife::_OBJECT_ID> OtherDamagedCars;
+	bool RegisterCarDamage(ALife::_OBJECT_ID CarId);
 	u32 LastPane = u32(-1);
 	Fvector LastCarPoint{};
 

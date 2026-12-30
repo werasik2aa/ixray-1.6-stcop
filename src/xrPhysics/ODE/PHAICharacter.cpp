@@ -23,19 +23,19 @@ void CPHAICharacter::Create(dVector3 sizes)
 {
 	inherited::Create(sizes);
 	m_forced_physics_control=false;
-	ContactObjectId = u16(-1);
-	PassageObjectId = u16(-1);
+	ContactObjectId = ALife::INVALID_OBJECT_ID;
+	PassageObjectId = ALife::INVALID_OBJECT_ID;
 }
 
-u16 CPHAICharacter::RecentContact() const
+ALife::_OBJECT_ID CPHAICharacter::RecentContact() const
 {
 	constexpr u32 ContactLifetime = 250;
-	return Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : u16(-1);
+	return Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : ALife::INVALID_OBJECT_ID;
 }
 
-void CPHAICharacter::AllowPassage(u16 ObjectId)
+void CPHAICharacter::AllowPassage(ALife::_OBJECT_ID ObjectId)
 {
-	if (ObjectId == RecentContact())
+	if (ObjectId != ALife::INVALID_OBJECT_ID && ObjectId == RecentContact())
 	{
 		PassageObjectId = ObjectId;
 		PassageTime = Device.dwTimeGlobal;
@@ -45,7 +45,7 @@ void CPHAICharacter::AllowPassage(u16 ObjectId)
 bool CPHAICharacter::AllowsPassage(const CPHAICharacter& Other) const
 {
 	constexpr u32 PassageDuration = 1200;
-	return PassageObjectId != u16(-1) && Device.dwTimeGlobal - PassageTime < PassageDuration &&
+	return PassageObjectId != ALife::INVALID_OBJECT_ID && Device.dwTimeGlobal - PassageTime < PassageDuration &&
 		Other.m_phys_ref_object && Other.m_phys_ref_object->ObjectID() == PassageObjectId;
 }
 

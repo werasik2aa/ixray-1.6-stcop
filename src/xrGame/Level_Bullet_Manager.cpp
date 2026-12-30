@@ -40,18 +40,18 @@ bool bullet_manager_simulation_stop = false;
 int bp_update_idx = 0;
 int bp_render_idx = 0;
 
-bool SBullet::RegisterCarDamage(u16 CarId)
+bool SBullet::RegisterCarDamage(ALife::_OBJECT_ID CarId)
 {
 	if (FirstDamagedCar == CarId)
 	{
 		return false;
 	}
-	if (FirstDamagedCar == u16(-1))
+	if (FirstDamagedCar == ALife::INVALID_OBJECT_ID)
 	{
 		FirstDamagedCar = CarId;
 		return true;
 	}
-	for (u16 Id : OtherDamagedCars)
+	for (ALife::_OBJECT_ID Id : OtherDamagedCars)
 	{
 		if (Id == CarId)
 		{
@@ -117,8 +117,8 @@ void SBullet::Init(const Fvector& position, const Fvector& direction, float star
 	flags.magnetic_beam = !!cartridge.m_flags.test(CCartridge::cfMagneticBeam);
 
 	targetID = 0;
-	LastCar = u16(-1);
-	FirstDamagedCar = u16(-1);
+	LastCar = ALife::INVALID_OBJECT_ID;
+	FirstDamagedCar = ALife::INVALID_OBJECT_ID;
 	OtherDamagedCars.clear();
 	LastPane = u32(-1);
 	LastCarPoint.set(0.f, 0.f, 0.f);
@@ -1793,7 +1793,7 @@ void CBulletManager::RegisterEvent(EventType Type, bool _dynamic, SBullet* bulle
 			}
 			else
 			{
-				bullet->LastCar = u16(-1);
+				bullet->LastCar = ALife::INVALID_OBJECT_ID;
 			}
 			ObjectHit(&E.hit_result, bullet, end_point, R, tgt_material, E.normal, VisualHit);
 			// Only the winning hit can break a pane. Finish the current bullet's
