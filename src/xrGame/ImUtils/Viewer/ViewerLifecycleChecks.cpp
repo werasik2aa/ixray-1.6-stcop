@@ -106,7 +106,7 @@ namespace ImUtils::Viewer
 				break;
 			}
 			case EViewerEditorKind::AiEditor:
-				passed &= ViewerState.LastSpawnedId >= 0 && GetLevel()->Objects.net_Find(ALife::_OBJECT_ID(ViewerState.LastSpawnedId)) != nullptr;
+				passed &= ViewerState.LastSpawnedId != ALife::INVALID_OBJECT_ID && GetLevel()->Objects.net_Find(ViewerState.LastSpawnedId) != nullptr;
 				break;
 			}
 			if (passed && (SceneRenderer() == nullptr || !SceneRenderer()->ValidateStaticLightingForTest()))

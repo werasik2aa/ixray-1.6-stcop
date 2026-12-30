@@ -14,7 +14,7 @@
 
 using namespace luabind;
 
-void OpenWeaponCustomize(u32 id);
+void OpenWeaponCustomize(ALife::_OBJECT_ID id);
 
 namespace WeaponCustomizeLua
 {

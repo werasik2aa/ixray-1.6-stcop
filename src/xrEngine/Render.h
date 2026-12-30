@@ -385,10 +385,10 @@ public:
 	virtual IRenderVisual* CreateRuntimeTerrainScene(const Fvector* positions, u32 vertCount, const u32* indices, u32 indexCount, float uvWorldScale, const char* textureName, IRenderRuntimeBufferAllocator* bufferAllocator = nullptr) { return nullptr; }
 	virtual void DestroyRuntimeTerrainScene() {}
 	virtual bool HasRuntimeTerrainScene() const { return false; }
-	virtual void set_wireframe_mode(u32 mode, u16 objectId) { (void)mode; (void)objectId; }
-	static constexpr u16 RenderWireframeAll = u16(-1);
-	static constexpr u16 RenderWireframeTerrain = u16(-2);
-	static constexpr u16 RenderWireframeStatic = u16(-3);
+	virtual void set_wireframe_mode(u32 mode, s64 selection) { (void)mode; (void)selection; }
+	static constexpr s64 RenderWireframeAll = -1;
+	static constexpr s64 RenderWireframeTerrain = -2;
+	static constexpr s64 RenderWireframeStatic = -3;
 
 	// Occlusion culling
 	virtual bool					occ_visible				(vis_data&	V)								{return false;};

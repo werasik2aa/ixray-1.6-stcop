@@ -300,7 +300,7 @@ namespace
 	}
 }
 
-void OpenWeaponCustomize(u32 id)
+void OpenWeaponCustomize(ALife::_OBJECT_ID id)
 {
 	g_customize_id = id;
 	Engine.External.EditorStates[static_cast<u8>(EditorUI::Game_WeaponCustomize)] = true;

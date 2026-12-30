@@ -131,7 +131,7 @@ namespace ImUtils::Viewer
 		VerifyHud,        // Verify stock weapon and inventory UI
 		ToggleInventory,  // HeightValue - optional delay in session ticks
 		DumpSwapchain,    // Section - BMP name; HeightValue - optional delay in session ticks
-		SetWireframe,     // IntValue - 0: off, 1: solid+wire, 2: wire-only; HeightValue - object id or -1 for all
+		SetWireframe,     // IntValue - 0: off, 1: solid+wire, 2: wire-only; WireframeSelection - object id or negative selector
 		PrimaryTest,      // Section - native primary-game validation operation
 		SetInspector,     // Section - inspector category; BoolValue - enabled
 		SetSimulationPaused,
@@ -148,6 +148,7 @@ namespace ImUtils::Viewer
 		string_path    Path = {};              // Editor asset or parameter
 		int            IntValue = 0;           // SetMode / SetViewportSize / window width / editor command
 		int            HeightValue = 0;        // SetWindowSize
+		s64            WireframeSelection = -1; // SetWireframe
 		bool           BoolValue = false;      // SetPatrolPaths
 		float          FloatValue = 0.f;
 	};
@@ -213,7 +214,7 @@ namespace ImUtils::Viewer
 		char    LevelFolder[64] = {};
 		int     ModeIndex = 0;
 		u32     ObjectCount = 0;
-		int     LastSpawnedId = -1;
+		ALife::_OBJECT_ID LastSpawnedId = ALife::INVALID_OBJECT_ID;
 		bool    SimulationPaused = false;
 		bool    PresentationEnabled = true;
 		u64     SimulationTicks = 0;
@@ -244,7 +245,7 @@ namespace ImUtils::Viewer
 		Flags32 RenderPassFlags;
 		bool    RenderPassOverride = false;
 		int     WireframeMode = 0;
-		int     WireframeObjectId = -1;
+		s64     WireframeSelection = -1;
 
 		Flags32 InspectorSceneFlags;
 		Flags32 InspectorZoneFlags;
@@ -618,7 +619,7 @@ namespace ImUtils::Viewer
 		void TickToolWindowChecks();
 		void SetLifecycleStage(SViewerLifecycleTestState::EStage stage);
 		void FinishLifecycleTest(bool passed, const char* reason);
-		bool SetWireframeNow(u32 mode, u16 objectId);
+		bool SetWireframeNow(u32 mode, s64 selection);
 		bool SetInspectorNow(const char* category, bool enabled);
 
 		Fvector AimPointOnTerrain() const;
@@ -639,7 +640,7 @@ namespace ImUtils::Viewer
 		bool                SpawnTestPending = false; // queued RunSpawnTest
 		CEnvironment*       SessionEnvironment = nullptr;
 		int                 ScreenshotCountdown = -1; // >=0: fires 'screenshot' this many frames after activation
-		u16                 PendingArmWeaponId = u16(-1); // weapon to Take+Activate once it exists client-side
+		ALife::_OBJECT_ID PendingArmWeaponId = ALife::INVALID_OBJECT_ID; // weapon to Take+Activate once it exists client-side
 		u32                 ArmWaitFrames = 0;
 		float               ActorMovementTimeLeft = -1.f;
 		float               ActorMovementLastDistance = -1.f;

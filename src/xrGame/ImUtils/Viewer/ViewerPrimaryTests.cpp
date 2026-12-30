@@ -814,7 +814,7 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
 		}
 		if (Lifecycle.HudNpcSection[0] == 0)
 			return -1;
-		if (!SpawnSectionNow(Lifecycle.HudNpcSection) || ViewerState.LastSpawnedId < 0)
+		if (!SpawnSectionNow(Lifecycle.HudNpcSection) || ViewerState.LastSpawnedId == ALife::INVALID_OBJECT_ID)
 			return -1;
 		CObject* primaryObject = manager.PrimaryLevel->Objects.net_Find(PrimaryNpcId);
 		if (primaryObject == nullptr)
@@ -824,7 +824,7 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
 			holdTarget(primaryObject->cast_stalker(), Lifecycle.HudPrimaryMovement);
 			aimAt(manager.PrimaryActor, primaryObject);
 		}
-		CObject* object = SessionLevel->Objects.net_Find(ALife::_OBJECT_ID(ViewerState.LastSpawnedId));
+		CObject* object = SessionLevel->Objects.net_Find(ViewerState.LastSpawnedId);
 		if (object == nullptr)
 			return 0;
 		holdTarget(object->cast_stalker(), Lifecycle.HudViewerMovement);
@@ -851,13 +851,13 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
 				Msg("* [hud-isolation] waiting for the primary client NPC through the stock spawn path");
 			return Lifecycle.CheckWait > 240 ? -1 : 0;
 		}
-		if (!SpawnSectionNow(Lifecycle.HudNpcSection) || ViewerState.LastSpawnedId < 0)
+		if (!SpawnSectionNow(Lifecycle.HudNpcSection) || ViewerState.LastSpawnedId == ALife::INVALID_OBJECT_ID)
 			return -1;
 	}
 	if (Lifecycle.CheckWait < 30)
 		return 0;
 	CObject* primaryObject = manager.PrimaryLevel->Objects.net_Find(PrimaryNpcId);
-	CObject* viewerObject = SessionLevel->Objects.net_Find(ALife::_OBJECT_ID(ViewerState.LastSpawnedId));
+	CObject* viewerObject = SessionLevel->Objects.net_Find(ViewerState.LastSpawnedId);
 	if (primaryObject == nullptr || viewerObject == nullptr)
 	{
 		CPrimaryEditorContextGuard primary;
@@ -909,18 +909,18 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
 	collide::rq_result& viewerQuery = SessionHudManager->GetCurrentRayQuery();
 	const CObject* viewerTarget = viewerQuery.valid() && !viewerQuery.IsStatic() ? viewerQuery.GetDynamic() : nullptr;
 	const bool primaryValid = primaryTarget != nullptr && primaryTarget->ID() == PrimaryNpcId && manager.PrimaryLevel->Objects.net_Find(primaryTarget->ID()) == primaryTarget;
-	const bool viewerValid = viewerTarget != nullptr && viewerTarget->ID() == ALife::_OBJECT_ID(ViewerState.LastSpawnedId) && SessionLevel->Objects.net_Find(viewerTarget->ID()) == viewerTarget;
+	const bool viewerValid = viewerTarget != nullptr && viewerTarget->ID() == ViewerState.LastSpawnedId && SessionLevel->Objects.net_Find(viewerTarget->ID()) == viewerTarget;
 	if (!primaryValid || !viewerValid)
 	{
 		if (Lifecycle.CheckWait % 60 == 0)
-			Msg("! [hud-isolation] waiting primary=%p/%u viewer=%p/%d", primaryTarget, primaryTarget != nullptr ? u32(primaryTarget->ID()) : 0, viewerTarget, ViewerState.LastSpawnedId);
+			Msg("! [hud-isolation] waiting primary=%p/%u viewer=%p/%u", primaryTarget, primaryTarget != nullptr ? u32(primaryTarget->ID()) : 0, viewerTarget, ViewerState.LastSpawnedId);
 		return Lifecycle.CheckWait > 240 ? -1 : 0;
 	}
 	const u32 pendingFonts = UI().Font().PendingStringCountForTest();
 	Msg("* [hud-isolation] target-state primary-visible=%d viewer-visible=%d primary-owner=%p viewer-owner=%p primary-inventory=%p viewer-inventory=%p flags=%08X",
 		primaryTarget->getVisible(), viewerTarget->getVisible(), const_cast<CObject*>(primaryTarget)->cast_entity_alive(), const_cast<CObject*>(viewerTarget)->cast_entity_alive(), const_cast<CObject*>(primaryTarget)->cast_inventory_owner(), const_cast<CObject*>(viewerTarget)->cast_inventory_owner(), psHUD_Flags.flags);
 	if (SessionPlayerHud == manager.PrimaryPlayerHud || g_player_hud != SessionPlayerHud || SessionHudManager == manager.PrimaryHud ||
-		SessionGameUI == manager.PrimaryGameUI || !Lifecycle.FontIsolationVerified || primaryHud.TestTextTarget() != PrimaryNpcId || SessionHudManager->TestTextTarget() != ALife::_OBJECT_ID(ViewerState.LastSpawnedId))
+		SessionGameUI == manager.PrimaryGameUI || !Lifecycle.FontIsolationVerified || primaryHud.TestTextTarget() != PrimaryNpcId || SessionHudManager->TestTextTarget() != ViewerState.LastSpawnedId)
 	{
 		Msg("! [hud-isolation] wrong owner primary-player-hud=%p viewer-player-hud=%p active-player-hud=%p primary-hud=%p viewer-hud=%p primary-ui=%p viewer-ui=%p pending-fonts=%u primary-text=%u viewer-text=%u",
 			manager.PrimaryPlayerHud, SessionPlayerHud, g_player_hud, manager.PrimaryHud, SessionHudManager, manager.PrimaryGameUI, SessionGameUI, pendingFonts, primaryHud.TestTextTarget(), SessionHudManager->TestTextTarget());
@@ -978,7 +978,7 @@ void ImUtils::Viewer::CViewerSession::RestoreHudProbeState()
 	if (SessionLevel != nullptr)
 	{
 		CLevelSlotGuard guard(this, SessionLevel, ViewerState.Primary);
-		restore(SessionLevel->Objects.net_Find(ALife::_OBJECT_ID(ViewerState.LastSpawnedId)), Lifecycle.HudViewerMovement);
+		restore(SessionLevel->Objects.net_Find(ViewerState.LastSpawnedId), Lifecycle.HudViewerMovement);
 		restoreActor(SessionActor, Lifecycle.HudViewerActor);
 	}
 	Lifecycle.OriginalDifficulty = -1;

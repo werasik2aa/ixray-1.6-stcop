@@ -250,7 +250,7 @@ void ImUtils::Viewer::CViewerSession::FinishPatrolSoakTest(bool passed, const ch
 {
 	const u32 visited = PatrolSoak.SmartTerrainIndex;
 	const u32 total = PatrolSoak.SmartTerrainCount;
-	const u32 snorkId = PatrolSoak.SnorkId;
+	const ALife::_OBJECT_ID snorkId = PatrolSoak.SnorkId;
 	const u32 ticks = PatrolSoak.TotalTicks;
 	const bool restorePosition = PatrolSoak.Stage != SViewerPatrolSoakState::EStage::WaitPrimary;
 	const bool hadGodModeCapture = PatrolSoak.GodModeCaptured;

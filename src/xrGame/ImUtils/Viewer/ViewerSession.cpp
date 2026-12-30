@@ -300,7 +300,7 @@ void RenderParallelPass(CLevel* level)
 	}
 	try
 	{
-		Render->set_wireframe_mode(u32(state.WireframeMode), u16(state.WireframeObjectId));
+		Render->set_wireframe_mode(u32(state.WireframeMode), state.WireframeSelection);
 		Render->Calculate();
 		Render->Render();
 		if (level->game != nullptr)
@@ -352,7 +352,7 @@ void RenderParallelPass(CLevel* level)
 			collide::rq_result& query = session->SessionHudManager->GetCurrentRayQuery();
 			IRHIShaderResourceView* view = Render->get_scene_ui_color();
 			if (query.valid() && !query.IsStatic())
-				session->Lifecycle.FontIsolationVerified = UI().Font().PendingStringCountForTest() == 0 && session->SessionHudManager->TestTextTarget() == ALife::_OBJECT_ID(session->ViewerState.LastSpawnedId);
+				session->Lifecycle.FontIsolationVerified = UI().Font().PendingStringCountForTest() == 0 && session->SessionHudManager->TestTextTarget() == session->ViewerState.LastSpawnedId;
 			if (query.valid() && !query.IsStatic() && view != nullptr && view->GetSurface() != nullptr)
 			{
 				session->Renderer.DumpSurfaceToBmp(view->GetSurface(), "viewer_hud_isolation.bmp");
@@ -1067,7 +1067,7 @@ void CViewerSession::RequestHandler_LevelViewer(const SViewerRequest& request)
 		SetRenderPassNow(request.Section, request.BoolValue);
 		break;
 	case EViewerRequest::SetWireframe:
-		SetWireframeNow(u32(request.IntValue), u16(request.HeightValue));
+		SetWireframeNow(u32(request.IntValue), request.WireframeSelection);
 		break;
 	case EViewerRequest::PrimaryTest:
 		PrimaryTestNow(request.Section);
@@ -1199,7 +1199,7 @@ void CViewerSession::RequestHandler_LevelViewer(const SViewerRequest& request)
 			return;
 		}
 		if (Preset.SpawnActorWithHud && Preset.ArmActor && request.IntValue < 600 &&
-			(PendingArmWeaponId != u16(-1) || SessionPlayerHud == nullptr || SessionPlayerHud->attached_item(0) == nullptr || SessionActor->inventory().ActiveItem() == nullptr))
+			(PendingArmWeaponId != ALife::INVALID_OBJECT_ID || SessionPlayerHud == nullptr || SessionPlayerHud->attached_item(0) == nullptr || SessionActor->inventory().ActiveItem() == nullptr))
 		{
 			SViewerRequest retry = request;
 			++retry.IntValue;
@@ -1636,7 +1636,7 @@ void CViewerSession::HandleStop(bool cancelRequests)
 	else if (SessionLevel != nullptr)
 	{
 		SpawnTestPending = false;
-		PendingArmWeaponId = u16(-1);
+		PendingArmWeaponId = ALife::INVALID_OBJECT_ID;
 		SessionLevel->scheduled_tasks.clear();
 		for (u32 key = 0; key < std::size(CapturedKeys); ++key)
 		{
@@ -1789,17 +1789,18 @@ void CViewerSession::VerifyPatrolPathsNow(bool expectedLoaded)
 #endif
 }
 
-bool CViewerSession::SetWireframeNow(u32 mode, u16 objectId)
+bool CViewerSession::SetWireframeNow(u32 mode, s64 selection)
 {
-	if (!IsActive() || mode > 2 || SessionRender == nullptr)
+	if (!IsActive() || mode > 2 || SessionRender == nullptr ||
+		selection < IRender_interface::RenderWireframeStatic || selection >= s64(ALife::INVALID_OBJECT_ID))
 	{
 		Msg("! viewer_wireframe: an active parallel render scene and mode 0, 1, or 2 are required");
 		return false;
 	}
 	ViewerState.WireframeMode = int(mode);
-	ViewerState.WireframeObjectId = int(objectId);
-	SessionRender->set_wireframe_mode(mode, objectId);
-	Msg("* viewer_wireframe: mode=%s object=%u", mode == 0 ? "off" : mode == 1 ? "solid+wire" : "wire-only", objectId);
+	ViewerState.WireframeSelection = selection;
+	SessionRender->set_wireframe_mode(mode, selection);
+	Msg("* viewer_wireframe: mode=%s object=%lld", mode == 0 ? "off" : mode == 1 ? "solid+wire" : "wire-only", static_cast<long long>(selection));
 	return true;
 }
 
@@ -1820,7 +1821,7 @@ bool CViewerSession::SetRenderPassNow(const char* name, bool enabled)
 		return true;
 	}
 	if (0 == _stricmp(name, "wireframe"))
-		return SetWireframeNow(enabled ? 2 : 0, u16(ViewerState.WireframeObjectId));
+		return SetWireframeNow(enabled ? 2 : 0, ViewerState.WireframeSelection);
 	u32 flag = 0;
 	if (0 == _stricmp(name, "static")) flag = rsDrawStatic;
 	else if (0 == _stricmp(name, "dynamic")) flag = rsDrawDynamic;
@@ -2440,7 +2441,7 @@ bool CViewerSession::SpawnSectionNow(const char* section, ALife::_OBJECT_ID* out
 	}
 	if (outObjectId != nullptr)
 		*outObjectId = spawned->ID;
-	ViewerState.LastSpawnedId = int(spawned->ID);
+	ViewerState.LastSpawnedId = spawned->ID;
 	Msg("* Level viewer: spawned '%s' (id %u) at [%.1f %.1f %.1f]", section, u32(spawned->ID), pos.x, pos.y, pos.z);
 	return true;
 }
@@ -2642,7 +2643,7 @@ bool CViewerSession::ToggleInventoryNow(const char* state)
 
 void CViewerSession::UpdateArmActor()
 {
-	if (PendingArmWeaponId == u16(-1))
+	if (PendingArmWeaponId == ALife::INVALID_OBJECT_ID)
 		return;
 
 	CLevel* level = GetLevel();
@@ -2667,14 +2668,14 @@ void CViewerSession::UpdateArmActor()
 			else
 				Msg("! Level viewer: arming skipped - the weapon is not in the actor's inventory.");
 		}
-		PendingArmWeaponId = u16(-1);
+		PendingArmWeaponId = ALife::INVALID_OBJECT_ID;
 		return;
 	}
 
 	if (++ArmWaitFrames > 600)
 	{
 		Msg("! Level viewer: timed out arming the actor (weapon id %u).", u32(PendingArmWeaponId));
-		PendingArmWeaponId = u16(-1);
+		PendingArmWeaponId = ALife::INVALID_OBJECT_ID;
 	}
 }
 

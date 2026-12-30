@@ -760,7 +760,7 @@ void CinemaEditor_Shutdown();
 void CinemaEditor_DrawHidden();
 void RenderCameraRigEditor();
 void RenderWeaponCustomizeWindow();
-void OpenWeaponCustomize(u32 id);
+void OpenWeaponCustomize(ALife::_OBJECT_ID id);
 void RenderHudMotionPlayer();
 bool HudMotionPlayerIsPlaying();
 void HudMotionPlayerClose();

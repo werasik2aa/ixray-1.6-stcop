@@ -450,7 +450,7 @@ namespace ImUtils::Viewer
 
 	void CViewerAiEditor::TickEditor(CViewerSession& session)
 	{
-		TestActorId = ALife::_OBJECT_ID(session.GetState().LastSpawnedId);
+		TestActorId = session.GetState().LastSpawnedId;
 		const auto startProbe = [this](CAI_Stalker& stalker, u32 destination)
 		{
 			Wander = false;
@@ -596,7 +596,7 @@ namespace ImUtils::Viewer
 		ImGui::InputInt("Destination node", reinterpret_cast<int*>(&Destination));
 		if (ImGui::Button("Move last spawned stalker"))
 			session.RequestEditorCommand( EViewerEditorCommand::SetParameter, "destination", float(Destination));
-		TestActorId = ALife::_OBJECT_ID(session.GetState().LastSpawnedId);
+		TestActorId = session.GetState().LastSpawnedId;
 		if (Probe.RemainingTicks != 0)
 			ImGui::Text("Navigation probe: %u ticks remaining", Probe.RemainingTicks);
 		else if (Probe.Completed)

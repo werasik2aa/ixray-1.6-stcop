@@ -19,6 +19,9 @@
 #include "../../../xrEngine/x_ray.h"
 #include "../../../xrPhysics/IPHWorld.h"
 #include "../../ActorEffector.h"
+#include <algorithm>
+#include <cerrno>
+#include <cstdlib>
 
 namespace ImUtils::Viewer
 {
@@ -693,11 +696,11 @@ namespace ViewerWindowDetail
 				Msg("! viewer_wireframe <off|overlay|only> [object-id|-1|terrain|static]");
 				return;
 			}
-			int objectId = -1;
+			s64 objectId = IRender_interface::RenderWireframeAll;
 			if (0 == _stricmp(selection, "last"))
 			{
 				const CViewerSession* session = ViewerSession();
-				if (session == nullptr || session->GetState().LastSpawnedId < 0)
+				if (session == nullptr || session->GetState().LastSpawnedId == ALife::INVALID_OBJECT_ID)
 				{
 					Msg("! viewer_wireframe: no object has been spawned in the selected session");
 					return;
@@ -705,14 +708,23 @@ namespace ViewerWindowDetail
 				objectId = session->GetState().LastSpawnedId;
 			}
 			else if (0 == _stricmp(selection, "terrain"))
-				objectId = int(IRender_interface::RenderWireframeTerrain);
+				objectId = IRender_interface::RenderWireframeTerrain;
 			else if (0 == _stricmp(selection, "static"))
-				objectId = int(IRender_interface::RenderWireframeStatic);
+				objectId = IRender_interface::RenderWireframeStatic;
 			else if (selection[0] != 0)
-				objectId = atoi(selection);
+			{
+				char* end = nullptr;
+				errno = 0;
+				objectId = std::strtoll(selection, &end, 10);
+				if (errno == ERANGE || end == selection || *end != 0 || objectId < IRender_interface::RenderWireframeStatic || objectId >= s64(ALife::INVALID_OBJECT_ID))
+				{
+					Msg("! viewer_wireframe: invalid object ID or selector");
+					return;
+				}
+			}
 			SViewerRequest request;
 			request.Type = EViewerRequest::SetWireframe;
-			request.HeightValue = objectId;
+			request.WireframeSelection = objectId;
 			if (0 == _stricmp(mode, "overlay"))
 				request.IntValue = 1;
 			else if (0 == _stricmp(mode, "only"))
@@ -1348,18 +1360,22 @@ namespace ViewerWindowDetail
 			SViewerRequest request;
 			request.Type = EViewerRequest::SetWireframe;
 			request.IntValue = controls.WireframeMode;
-			request.HeightValue = controls.WireframeObjectId;
+			request.WireframeSelection = controls.WireframeSelection;
 			session.PushRequest(request);
 		};
 		if (ImGui::Combo("Geometry wireframe", &controls.WireframeMode, "Off\0Solid + wireframe\0Wireframe only\0"))
 			applyWireframe();
-		if (ImGui::InputInt("Object ID (-1 all, -2 terrain, -3 static)", &controls.WireframeObjectId))
+		ImS64 selection = controls.WireframeSelection;
+		if (ImGui::InputScalar("Object ID (-1 all, -2 terrain, -3 static)", ImGuiDataType_S64, &selection))
+		{
+			controls.WireframeSelection = std::clamp(s64(selection), IRender_interface::RenderWireframeStatic, s64(ALife::INVALID_OBJECT_ID) - 1);
 			applyWireframe();
+		}
 		if (ImGui::Button("Use actor aim target"))
 		{
 			const CActor* actor = session.PlayerActor();
 			const CGameObject* target = actor != nullptr ? actor->ObjectWeLookingAt() : nullptr;
-			controls.WireframeObjectId = target != nullptr ? int(target->ID()) : -1;
+			controls.WireframeSelection = target != nullptr ? s64(target->ID()) : IRender_interface::RenderWireframeAll;
 			applyWireframe();
 		}
 		auto scene = [&](const char* label, u32 flag)

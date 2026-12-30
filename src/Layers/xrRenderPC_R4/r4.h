@@ -201,11 +201,11 @@ private:
 	void							RenderSceneGraphWireframe	();
 	void RenderSceneLodsAndDetails(bool UpdateVisibility);
 	u32								WireframeMode = 0;
-	u16								WireframeObjectId = u16(-1);
-	void							set_wireframe_mode(u32 mode, u16 objectId) override
+	s64								WireframeSelection = RenderWireframeAll;
+	void							set_wireframe_mode(u32 mode, s64 selection) override
 	{
 		WireframeMode = mode <= 2 ? mode : 0;
-		WireframeObjectId = objectId;
+		WireframeSelection = selection;
 	}
 
 public:	

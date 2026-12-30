@@ -363,18 +363,18 @@ void CRender::RenderMainDynamic()
 			Item.Skeleton->CalculateWallmarks();
 		}
 
-		if (WireframeObjectId == RenderWireframeStatic || (WireframeMode == 2 && WireframeObjectId == RenderWireframeTerrain))
+		if (WireframeSelection == RenderWireframeStatic || (WireframeMode == 2 && WireframeSelection == RenderWireframeTerrain))
 			continue;
 
 		const CObject* object = Item.Renderable->dcast_CObject();
-		const bool selected = WireframeObjectId == RenderWireframeAll || (object != nullptr && object->ID() == WireframeObjectId);
+		const bool selected = WireframeSelection == RenderWireframeAll || (object != nullptr && object->ID() == WireframeSelection);
 		if (WireframeMode == 2 && !selected)
 			continue;
 
 		set_Object(Item.Renderable);
-		if (WireframeMode == 1 || WireframeObjectId == RenderWireframeAll)
+		if (WireframeMode == 1 || WireframeSelection == RenderWireframeAll)
 			Item.Renderable->renderable_Render();
-		if (WireframeMode != 0 && selected && WireframeObjectId != RenderWireframeAll && Item.Renderable->renderable.visual != nullptr)
+		if (WireframeMode != 0 && selected && WireframeSelection != RenderWireframeAll && Item.Renderable->renderable.visual != nullptr)
 		{
 			GRHI->StateManager->OverrideFillMode(true, D3DFILL_WIREFRAME);
 			Models->RenderSingle((dxRender_Visual*)Item.Renderable->renderable.visual, Item.Renderable->renderable.xform, 1.f);
@@ -401,7 +401,7 @@ void CRender::RenderSceneGraphWireframe()
 		r_dsgraph_render_graph(0, true, true);
 		return;
 	}
-	if (WireframeObjectId == RenderWireframeTerrain)
+	if (WireframeSelection == RenderWireframeTerrain)
 	{
 		if (WireframeMode == 1)
 			r_dsgraph_render_graph(0);
@@ -413,7 +413,7 @@ void CRender::RenderSceneGraphWireframe()
 		}
 		return;
 	}
-	if (WireframeObjectId != RenderWireframeAll && WireframeObjectId != RenderWireframeStatic)
+	if (WireframeSelection != RenderWireframeAll && WireframeSelection != RenderWireframeStatic)
 	{
 		if (WireframeMode == 1)
 			r_dsgraph_render_graph(0);

@@ -23,7 +23,7 @@ namespace ShellPreview
 {
 struct Trace
 {
-	u32 Id;
+	ALife::_OBJECT_ID Id;
 	shared_str Section;
 	Fvector Linear, Angular;
 	xr_vector<Fvector> Points;
@@ -65,7 +65,7 @@ struct Timeline
 
 struct Session
 {
-	u32 WeaponId = ALife::INVALID_OBJECT_ID;
+	ALife::_OBJECT_ID WeaponId = ALife::INVALID_OBJECT_ID;
 	u32 Frame = 0;
 	shared_str HudName;
 	int Extra = -1;
@@ -112,7 +112,7 @@ static bool Filtered(const auto& Binding)
 	return HideDrops && Binding.ShellSection.size() && Binding.Speed && *Binding.Speed == 0.f;
 }
 
-static CWeapon* ActiveGun(u32 Id, const shared_str& HudName)
+static CWeapon* ActiveGun(ALife::_OBJECT_ID Id, const shared_str& HudName)
 {
 	auto* Hud = g_player_hud ? g_player_hud->attached_item(0) : nullptr;
 	auto* Gun = Hud && Hud->m_parent_hud_item ? Hud->m_parent_hud_item->cast_weapon() : nullptr;
@@ -1905,7 +1905,7 @@ void CWeapon::DrawShellSelection(attachable_hud_item& Hud)
 	}
 	if (Count)
 	{
-		const u32 Id = ID();
+		const ALife::_OBJECT_ID Id = ID();
 		const shared_str HudName = Hud.m_sect_name;
 		const int Index = State.Binding, ExtraIndex = State.Extra, Variant = State.Variant;
 		for (int I = 0; I < Count; ++I)
