@@ -2,6 +2,7 @@
 
 #include "Concepts.h"
 #include "_std_c_undefs.h"
+#include <bit>
 
 // token type definition
 struct XRCORE_API xr_token
@@ -52,6 +53,13 @@ ICF float	_sqrt_sse	(float x)
     return _mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ps1(x)));
 }
 ICF float	_sqrt	(float x)		{ return sqrtf(x); }
+
+// Unlike _valid, this accepts subnormal values and works with /fp:fast.
+inline bool xr_isfinite(float value)
+{
+	constexpr u32 exponent_mask = 0x7f800000u;
+	return (std::bit_cast<u32>(value) & exponent_mask) != exponent_mask;
+}
 
 // check for: Signaling NaN, Quiet NaN, Negative infinity ( �INF), Positive infinity (+INF), Negative denormalized, Positive denormalized
 ICF bool _valid(const float x)

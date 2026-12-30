@@ -66,7 +66,7 @@ IC int SetBackTrajectoryCnt(const dReal* p, const dReal* last_pos, Triangle& neg
 		Contacts->normal[2] = -(last_pos[2] - p[2]);
 
 		dReal sq_mag = dDOT(Contacts->normal, Contacts->normal);
-		if (!ContactValidity::Finite(sq_mag))
+		if (!xr_isfinite(sq_mag))
 		{
 			return 0;
 		}

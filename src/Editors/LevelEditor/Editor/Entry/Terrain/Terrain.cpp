@@ -70,22 +70,17 @@ void CTerrain::OnUpdateTransform()
 {
 	// Repair a broken transform (e.g. NaN rotation from an old drop bug): it poisons picking,
 	// bounding boxes and the level build. Bit test: /fp:fast folds NaN comparisons away.
-	const auto IsFinite = [](const Fvector& V)
-	{
-		const auto Ok = [](float Value) { return (std::bit_cast<u32>(Value) & 0x7f800000u) != 0x7f800000u; };
-		return Ok(V.x) && Ok(V.y) && Ok(V.z);
-	};
-	if (!IsFinite(FPosition))
+	if (!xr_isfinite(FPosition))
 	{
 		Msg("! Terrain [%s]: non-finite position reset", GetName());
 		FPosition.set(0.f, 0.f, 0.f);
 	}
-	if (!IsFinite(FRotation))
+	if (!xr_isfinite(FRotation))
 	{
 		Msg("! Terrain [%s]: non-finite rotation reset", GetName());
 		FRotation.set(0.f, 0.f, 0.f);
 	}
-	if (!IsFinite(FScale))
+	if (!xr_isfinite(FScale))
 	{
 		Msg("! Terrain [%s]: non-finite scale reset", GetName());
 		FScale.set(1.f, 1.f, 1.f);
