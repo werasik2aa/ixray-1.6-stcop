@@ -438,7 +438,7 @@ void game_sv_freemp::OnPlayerRepairItem(NET_Packet& P, ClientID const& clientID)
 	game_PlayerState* ps = get_id(clientID);
 	if (!ps) return;
 	ALife::_OBJECT_ID itemId;
-	P >> itemId;
+	itemId = P.r_object_id();
 	s32 cost = P.r_s32();
 	CObject* finded_object = Level().Objects.net_Find(itemId);
 	PIItem item = finded_object != nullptr ? finded_object->cast_inventory_item() : nullptr;
@@ -450,7 +450,7 @@ void game_sv_freemp::OnPlayerRepairItem(NET_Packet& P, ClientID const& clientID)
 	CGameObject::u_EventSend(NP);
 	GenerateGameMessage(NP);
 	NP.w_u32(GAME_EVENT_MP_REPAIR_SUCCESS);
-	NP << itemId;
+	NP.w_object_id(itemId);
 	m_server->SendTo(clientID, NP);
 }
 
@@ -480,7 +480,7 @@ void game_sv_freemp::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 	case GAME_EVENT_PLAYER_KILL:
 	{
 		ALife::_OBJECT_ID ID;
-		P >> ID;
+		ID = P.r_object_id();
 		xrClientData* l_pC = (xrClientData*)get_client(ID);
 		if (l_pC)
 		{

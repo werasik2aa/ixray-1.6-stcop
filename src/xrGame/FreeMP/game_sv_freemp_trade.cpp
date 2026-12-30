@@ -42,7 +42,7 @@ void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 
 		for (u32 i = 0; i != itemsCount; ++i)
 		{
-			P >> itemId;
+			itemId = P.r_object_id();
 			P.r_float(itemCondition);
 			finded_object = Level().Objects.net_Find(itemId);
 			CInventoryItem* pItem = finded_object != nullptr ? finded_object->cast_inventory_item() : nullptr;
@@ -71,7 +71,7 @@ void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 			P.w_begin(M_EVENT);
 			P.w_u32(Device.dwTimeGlobal - 2 * NET_Latency);
 			P.w_u16(GE_DESTROY);
-			P << pItem->object_id();
+			P.w_object_id(pItem->object_id());
 			Level().Send(P, net_flags(true, true));
 
 			CSE_Abstract* E = spawn_begin(pItem->m_section_id.c_str());
@@ -100,7 +100,7 @@ void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 
 		for (u32 i = 0; i != itemsMapSize; ++i)
 		{
-			P >> itemId;
+			itemId = P.r_object_id();
 			P.r_u16(itemCount);
 			CObject* finded_object = Level().Objects.net_Find(itemId);
 			CInventoryItem* pItem = finded_object != nullptr ? finded_object->cast_inventory_item() : nullptr;
@@ -123,7 +123,7 @@ void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 				P.w_begin(M_EVENT);
 				P.w_u32(Device.dwTimeGlobal - 2 * NET_Latency);
 				P.w_u16(GE_DESTROY);
-				P << pItem->object_id();
+				P.w_object_id(pItem->object_id());
 				Level().Send(P, net_flags(true, true));
 			}
 		}

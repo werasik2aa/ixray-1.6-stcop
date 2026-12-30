@@ -30,14 +30,14 @@ void CHelicopter::OnEvent(	NET_Packet& P, u16 type)
 	switch (type) {
 		case GE_OWNERSHIP_TAKE : 
 			{
-				P >> id;
+				id = P.r_object_id();
 				CRocketLauncher::AttachRocket(id, this);
 			} break;
 		case GE_OWNERSHIP_REJECT : 
 		case GE_LAUNCH_ROCKET : 
 			{
 			bool bLaunch = (type==GE_LAUNCH_ROCKET);
-				P >> id;
+				id = P.r_object_id();
 				CRocketLauncher::DetachRocket(id, bLaunch);
 			} break;
 	}
@@ -303,7 +303,7 @@ void CHelicopter::startRocket(u16 idx)
 
 		NET_Packet P;
 		u_EventGen(P,GE_LAUNCH_ROCKET,ID());
-		P << getCurrentRocket()->ID();
+		P.w_object_id(getCurrentRocket()->ID());
 		u_EventSend(P);
 
 		dropCurrentRocket();

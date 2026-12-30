@@ -243,7 +243,7 @@ void CCar::SyncRead(NET_Packet& P)
 	u8 light = BitsIn.test(1);
 
 	ALife::_OBJECT_ID owner;
-	P >> owner;
+	owner = P.r_object_id();
 	m_current_transmission_num = P.r_u32();
 
 	const s16 RemoteSeat = s16(P.r_u8()) - 1;
@@ -404,9 +404,9 @@ void CCar::SyncWrite(NET_Packet& P)
 	P.w_u8(static_cast<u8>(BitsOut.to_ulong()));
 
 	if (OwnerActor())
-		P << OwnerActor()->ID();
+		P.w_object_id(OwnerActor()->ID());
 	else
-		P << m_net_owner;
+		P.w_object_id(m_net_owner);
 
 	P.w_u32((u32)m_current_transmission_num);
 
@@ -514,7 +514,7 @@ void CCar::NotifyServerSeat()
 	NET_Packet P;
 	CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 	P.w_u16(GAME_EVENT_MP_CAR_SEAT);
-	P << ID();
+	P.w_object_id(ID());
 	P.w_u8(u8(WireSeat + 1));
 	CGameObject::u_EventSend(P);
 }
@@ -527,7 +527,7 @@ void CCar::NotifyServerExit()
 	NET_Packet P;
 	CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 	P.w_u16(GAME_EVENT_MP_CAR_SEAT);
-	P << ID();
+	P.w_object_id(ID());
 	P.w_u8(0xFF);
 	CGameObject::u_EventSend(P);
 }
@@ -545,7 +545,7 @@ void CCar::ReportServerState()
 	NET_Packet P;
 	CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 	P.w_u16(GAME_EVENT_MP_CAR_STATE);
-	P << ID();
+	P.w_object_id(ID());
 
 	const s16 WireSeat = m_current_seat >= DriverSeat ? m_current_seat : DriverSeat;
 	P.w_u8(u8(WireSeat + 1));

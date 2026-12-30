@@ -300,7 +300,7 @@ public:
 
 		NET_Packet P;
 		StalkerOwner->u_EventGen(P, GE_OWNERSHIP_REJECT, StalkerOwner->ID());
-		P << ItemObject->ID();
+		P.w_object_id(ItemObject->ID());
 		StalkerOwner->u_EventSend(P);
 	}
 

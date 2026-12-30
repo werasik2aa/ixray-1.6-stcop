@@ -694,7 +694,7 @@ void CWeaponMagazinedWGrenade::state_Fire(float dt)
 	
 		NET_Packet P;
 		u_EventGen(P, GE_LAUNCH_ROCKET, ID());
-		P << Rocket->ID();
+		P.w_object_id(Rocket->ID());
 		P.w_matrix(launch_matrix);
 		P.w_vec3(d);
 		u_EventSend(P);
@@ -720,7 +720,7 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
 	{
 		const u32 pos = P.r_tell();
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		CObject* O = Level().Objects.net_Find(id);
 		if (!O)
 		{
@@ -752,14 +752,14 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
 	}break;
 	case GE_OWNERSHIP_TAKE:
 	{
-		P >> id;
+		id = P.r_object_id();
 		CRocketLauncher::AttachRocket(id, this);
 	}break;
 	case GE_OWNERSHIP_REJECT:
 	case GE_LAUNCH_ROCKET:
 	{
 		bool bLaunch = (type == GE_LAUNCH_ROCKET);
-		P >> id;
+		id = P.r_object_id();
 		CObject* O = Level().Objects.net_Find(id);
 		CCustomRocket* Rocket = O ? O->cast_custom_rocket() : nullptr;
 		if (!Rocket)

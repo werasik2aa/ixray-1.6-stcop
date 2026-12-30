@@ -130,7 +130,7 @@ void game_cl_freemp::TranslateGameMessage(u32 msg, NET_Packet& P)
 		if (m_game_ui && m_game_ui->ActorMenu()->IsShown() && m_game_ui->ActorMenu()->GetMenuMode() == mmUpgrade)
 		{
 			ALife::_OBJECT_ID itemId;
-			P >> itemId;
+			itemId = P.r_object_id();
 			CObject* finded_item = Level().Objects.net_Find(itemId);
 
 			if (PIItem item = finded_item != nullptr ? finded_item->cast_inventory_item() : nullptr)

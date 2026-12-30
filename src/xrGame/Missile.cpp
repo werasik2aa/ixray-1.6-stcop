@@ -770,7 +770,7 @@ void CMissile::Throw()
 
 	NET_Packet P;
 	u_EventGen(P, GE_OWNERSHIP_REJECT, H_Parent()->ID());
-	P << ID();
+	P.w_object_id(ID());
 	u_EventSend(P);
 }
 

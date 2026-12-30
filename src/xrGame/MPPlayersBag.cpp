@@ -21,7 +21,7 @@ void CMPPlayersBag::OnEvent(NET_Packet& P, u16 type)
 	switch (type) {
 		case GE_OWNERSHIP_TAKE : 
 			{
-				P >> id;
+				id = P.r_object_id();
 				CObject* O = Level().Objects.net_Find(id);
 				CInventoryItem*	pIItem		= O->cast_inventory_item();
 				R_ASSERT					(pIItem->m_pInventory==nullptr);
@@ -35,7 +35,7 @@ void CMPPlayersBag::OnEvent(NET_Packet& P, u16 type)
 			}break;
 		case GE_OWNERSHIP_REJECT : 
 			{
-				P >> id;
+				id = P.r_object_id();
 				CObject* O = Level().Objects.net_Find(id);
 				
 #ifdef MP_LOGGING

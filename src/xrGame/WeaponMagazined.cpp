@@ -66,7 +66,8 @@ namespace
 			{
 				ServerAmmo->a_elapsed = Ammo->m_boxCurr;
 			}
-			Packet << Ammo->ID() << Ammo->m_boxCurr;
+			Packet.w_object_id(Ammo->ID());
+			Packet.w_u16(Ammo->m_boxCurr);
 		}
 		if (LoadedAmmo)
 		{
@@ -3828,7 +3829,7 @@ void CWeaponMagazined::OnEvent(NET_Packet& P, u16 type)
 		for (u16 i = 0; i < count; ++i)
 		{
 			ALife::_OBJECT_ID id;
-			P >> id;
+			id = P.r_object_id();
 			u16 boxSize = P.r_u16();
 			CObject* obj = Level().Objects.net_Find(id);
 

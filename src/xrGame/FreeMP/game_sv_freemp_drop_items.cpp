@@ -68,7 +68,7 @@ bool game_sv_freemp::OnTouchPlayersBag(CSE_ActorMP* actor, CSE_Abstract* item)
 				{
 					NET_Packet P;
 					u_EventGen(P, GE_OWNERSHIP_REJECT, item->ID);
-					P << e_child_item->ID;
+					P.w_object_id(e_child_item->ID);
 					m_server->Process_event_reject(P, m_server->GetServerClient()->ID, 0, item->ID, e_child_item->ID);
 					continue;
 				}

@@ -307,7 +307,7 @@ void CCar::OnKeyboardPress(int cmd)
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 		P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-		P << ID();
+		P.w_object_id(ID());
 		P.w_u8(cmd);
 		P.w_u8(true);
 		CGameObject::u_EventSend(P);
@@ -344,7 +344,7 @@ void	CCar::OnKeyboardRelease(int cmd)
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 		P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-		P << ID();
+		P.w_object_id(ID());
 		P.w_u8(cmd);
 		P.w_u8(false);
 		CGameObject::u_EventSend(P);
@@ -955,7 +955,7 @@ void CCar::OnGamepadKeyPress(int id)
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 		P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-		P << ID();
+		P.w_object_id(ID());
 		P.w_u8(get_binded_action(id));
 		P.w_u8(true);
 		CGameObject::u_EventSend(P);
@@ -982,7 +982,7 @@ void CCar::OnGamepadKeyRelease(int id)
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
 		P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-		P << ID();
+		P.w_object_id(ID());
 		P.w_u8(id);
 		P.w_u8(false);
 		CGameObject::u_EventSend(P);

@@ -101,7 +101,7 @@ void CWeaponRG6::FireTrace(const Fvector& P, const Fvector& D)
 	{
 		NET_Packet P;
 		u_EventGen(P,GE_LAUNCH_ROCKET,ID());
-		P << getCurrentRocket()->ID();
+		P.w_object_id(getCurrentRocket()->ID());
 		u_EventSend(P);
 	}
 	
@@ -238,7 +238,7 @@ void CWeaponRG6::OnEvent(NET_Packet& P, u16 type)
 	{
 		const u32 pos = P.r_tell();
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		const bool rocket = Level().Objects.net_Find(id)->cast_custom_rocket();
 		P.r_seek(pos);
 		if (!rocket)
@@ -255,14 +255,14 @@ void CWeaponRG6::OnEvent(NET_Packet& P, u16 type)
 	ALife::_OBJECT_ID id;
 	switch (type) {
 		case GE_OWNERSHIP_TAKE : {
-			P >> id;
+			id = P.r_object_id();
 			inheritedRL::AttachRocket(id, this);
 		} break;
 		case GE_OWNERSHIP_REJECT : 
 		case GE_LAUNCH_ROCKET : 
 			{
 			bool bLaunch = (type==GE_LAUNCH_ROCKET);
-			P >> id;
+			id = P.r_object_id();
 			inheritedRL::DetachRocket	(id, bLaunch);
 		} break;
 	}
