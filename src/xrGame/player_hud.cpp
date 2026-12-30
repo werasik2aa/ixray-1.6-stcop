@@ -3505,6 +3505,30 @@ bool player_hud::animator_play(const shared_str& anim_name, u16 place_idx, u16 p
     return true;
 }
 
+void player_hud::CancelAnimationCallbacks(void* owner)
+{
+    if (!m_model || !owner)
+        return;
+
+    for (u16 part = 0, parts = m_model->partitions().count(); part < parts; ++part)
+    {
+        for (u32 i = 0, count = m_model->LL_PartBlendsCount(part); i < count; ++i)
+        {
+            CBlend* blend = m_model->LL_PartBlend(part, i);
+            if (!blend || blend->CallbackParam != owner)
+                continue;
+
+            if (blend->stop_at_end_callback && m_blocked_part_idx == part)
+                ResetBlockedPartID();
+
+            blend->Callback = nullptr;
+            blend->CallbackParam = nullptr;
+            blend->stop_at_end_callback = false;
+            blend->update_callback = false;
+        }
+    }
+}
+
 void player_hud::animator_fx_play(const shared_str& anim_name, u16 place_idx, u16 part_id, u8 anm_idx, float blendAccrue, float blendFalloff, float Speed, float Power)
 {
     player_hud_motion* anm = nullptr;

@@ -11,6 +11,9 @@
 
 CCustomDevice::~CCustomDevice()
 {
+    if (g_player_hud)
+        g_player_hud->CancelAnimationCallbacks(this);
+
     if (m_mount_car != nullptr)
     {
         CCar* Car = m_mount_car;
@@ -358,7 +361,7 @@ void CCustomDevice::switch_device()
     CInventoryItem* active_item = m_pInventory->ActiveItem();
     CHudItem* hud_item = active_item ? active_item->cast_hud_item() : nullptr;
 
-    bool need_fx = active_item == nullptr || active_item->cast_hud_item() == nullptr || !active_item->cast_hud_item()->m_eAnimationsFlags.test(af_prepare_detector);
+    bool need_fx = !hud_item || !hud_item->m_eAnimationsFlags.test(af_prepare_detector);
 
     if (GetState() == eHidden && g_player_hud->attached_item(0) && need_fx && active_item && IsSidearmPhysicalSlot(active_item->BaseSlot()))
     {
@@ -887,9 +890,21 @@ bool CCustomDevice::can_be_attached() const
     return inherited::can_be_attached();
 }
 
+void CCustomDevice::net_Destroy()
+{
+    ClearCallback();
+    if (g_player_hud)
+        g_player_hud->CancelAnimationCallbacks(this);
+
+    inherited::net_Destroy();
+}
+
 void CCustomDevice::OnH_B_Independent(bool just_before_destroy)
 {
     ClearCallback();
+    if (g_player_hud)
+        g_player_hud->CancelAnimationCallbacks(this);
+
     if (IsCarMounted())
     {
         UnmountFromCar(true);
@@ -902,6 +917,9 @@ void CCustomDevice::OnH_B_Independent(bool just_before_destroy)
 
 void CCustomDevice::OnMoveToRuck(const SInvItemPlace& prev)
 {
+    if (g_player_hud)
+        g_player_hud->CancelAnimationCallbacks(this);
+
     if (IsCarMounted())
     {
         UnmountFromCar(true);

@@ -815,6 +815,7 @@ public:
     void OnMovementChanged(ACTOR_DEFS::EMoveCommand cmd) ;
     void RestoreHandBlends(const char* ignored_part);
 
+    void CancelAnimationCallbacks(void* owner);
     void ResetBlockedPartID(){m_blocked_part_idx=u16(-1); }
     void SetBlockedPartID(u16 val){m_blocked_part_idx = val; }
     void SetHandsVisible(bool val){m_bhands_visible=val;}
