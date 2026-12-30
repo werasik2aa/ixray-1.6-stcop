@@ -111,7 +111,7 @@ void game_PlayerState::net_Export(NET_Packet& P, bool Full)
 	P.w_u16(flags__);
 	P.w_u16(ping);
 	
-	P << GameID;
+	P.w_object_id(GameID);
 	P.w_s8(skin);
 	P.w_u8(m_bCurrentVoteAgreed);
 
@@ -139,7 +139,7 @@ void	game_PlayerState::net_Import(NET_Packet& P)
 	P.r_u16			(	flags__	);
 	P.r_u16			(	ping	);
 
-	P >> GameID;
+	GameID = P.r_object_id();
 	P.r_s8			(	skin	);
 	P.r_u8			(	m_bCurrentVoteAgreed	);
 
@@ -168,7 +168,7 @@ void	game_PlayerState::skip_Import(NET_Packet& P)
 	P.r_u16			();//	ping	);
 
 	ALife::_OBJECT_ID DummyGameID;
-	P >> DummyGameID;//	GameID	);
+	DummyGameID = P.r_object_id();//	GameID	);
 	P.r_s8			();//	skin	);
 	P.r_u8			();//	m_bCurrentVoteAgreed	);
 

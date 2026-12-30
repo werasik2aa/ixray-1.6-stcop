@@ -782,7 +782,7 @@ void CController::OnEvent(NET_Packet& P, u16 type)
 	case GE_CONTROLLER_PSY_FIRE: {
 		ALife::_OBJECT_ID actor_id;
 		u8 state;
-		P >> actor_id;
+		actor_id = P.r_object_id();
 		P.r_u8(state);
 
 		if (state == 0 && actor_id == Actor()->ID())

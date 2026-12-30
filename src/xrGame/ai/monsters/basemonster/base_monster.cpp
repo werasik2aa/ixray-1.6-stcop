@@ -995,7 +995,7 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_BUY:
 	case GE_OWNERSHIP_TAKE:
 		{
-			P >> id;
+			id = P.r_object_id();
 			CObject		*O	= Level().Objects.net_Find	(id);
 			VERIFY		(O);
 
@@ -1011,7 +1011,7 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_SELL:
 	case GE_OWNERSHIP_REJECT:
 		{
-			P >> id;
+			id = P.r_object_id();
 			CObject* O	= Level().Objects.net_Find	(id);
 			VERIFY		(O);
 
@@ -1028,7 +1028,7 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
 		break;
 
 	case GE_KILL_SOMEONE:
-		P >> id;
+		id = P.r_object_id();
 		CObject* O	= Level().Objects.net_Find	(id);
 
 		if (O)  {

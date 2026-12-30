@@ -576,7 +576,7 @@ void CALifeSimulator__release(CALifeSimulator* self_, CSE_Abstract* object, bool
 	packet.w_begin(M_EVENT);
 	packet.w_u32(Level().timeServer());
 	packet.w_u16(GE_DESTROY);
-	packet << object->ID;
+	packet.w_object_id(object->ID);
 	Level().Send(packet, net_flags(true, true));
 }
 

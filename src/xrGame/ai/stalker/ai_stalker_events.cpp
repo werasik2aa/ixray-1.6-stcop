@@ -34,7 +34,7 @@ void CAI_Stalker::OnEvent		(NET_Packet& P, u16 type)
 		case GE_OWNERSHIP_TAKE : {
 
 			ALife::_OBJECT_ID id;
-			P >> id;
+			id = P.r_object_id();
 			CObject		*O = Level().Objects.net_Find	(id);
 
 			R_ASSERT	(O);
@@ -85,7 +85,7 @@ void CAI_Stalker::OnEvent		(NET_Packet& P, u16 type)
 		case GE_TRADE_SELL :
 		case GE_OWNERSHIP_REJECT : {
 			ALife::_OBJECT_ID id;
-			P >> id;
+			id = P.r_object_id();
 
 			CObject		*O = Level().Objects.net_Find(id);
 
@@ -144,7 +144,7 @@ void CAI_Stalker::generate_take_event			( CObject const* const object ) const
 {
 	NET_Packet		packet;
 	u_EventGen		( packet, GE_OWNERSHIP_TAKE, ID() );
-	packet << object->ID();
+	packet.w_object_id(object->ID());
 	u_EventSend		( packet );
 }
 
@@ -159,7 +159,7 @@ void CAI_Stalker::DropItemSendMessage	(CObject *O)
 	// We doesn't have similar weapon - pick up it
 	NET_Packet				P;
 	u_EventGen				(P,GE_OWNERSHIP_REJECT,ID());
-	P << O->ID();
+	P.w_object_id(O->ID());
 	u_EventSend				(P);
 }
 

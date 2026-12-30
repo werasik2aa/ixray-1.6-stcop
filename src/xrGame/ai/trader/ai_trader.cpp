@@ -188,7 +188,7 @@ void CAI_Trader::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_BUY:
 	case GE_OWNERSHIP_TAKE:
 	{
-		P >> id;
+		id = P.r_object_id();
 		Obj = Level().Objects.net_Find(id);
 		if (inventory().CanTakeItem(Obj->cast_inventory_item()))
 		{
@@ -207,7 +207,7 @@ void CAI_Trader::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_SELL:
 	case GE_OWNERSHIP_REJECT:
 	{
-		P >> id;
+		id = P.r_object_id();
 		Obj = Level().Objects.net_Find(id);
 		bool just_before_destroy = !P.r_eof() && P.r_u8();
 		bool dont_create_shell = (type == GE_TRADE_SELL) || just_before_destroy;
@@ -241,7 +241,7 @@ void CAI_Trader::feel_touch_new(CObject* O)
 		Msg("Taking item %s!", *I->object().cName());
 		NET_Packet P;
 		u_EventGen(P, GE_OWNERSHIP_TAKE, ID());
-		P << I->object().ID();
+		P.w_object_id(I->object().ID());
 		u_EventSend(P);
 	}
 }
@@ -255,7 +255,7 @@ void CAI_Trader::DropItemSendMessage(CObject *O)
 	// We doesn't have similar weapon - pick up it
 	NET_Packet				P;
 	u_EventGen				(P,GE_OWNERSHIP_REJECT,ID());
-	P << O->ID();
+	P.w_object_id(O->ID());
 	u_EventSend				(P);
 }
 
