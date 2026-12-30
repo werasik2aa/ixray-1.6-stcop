@@ -923,10 +923,12 @@ bool CInifile::line_exist(const char* S, const char* L)const
     if (S == nullptr || L == nullptr)
         return false;
 
-    if (!section_exist(S)) return false;
-    Sect& I = r_section(S);
-    SectCIt A = std::lower_bound(I.Data.begin(),I.Data.end(),L,item_pred);
-    return (A!=I.Data.end() && xr_strcmp(*A->first,L)==0);
+    RootCIt section = std::lower_bound(DATA.begin(), DATA.end(), S, sect_pred);
+    if (section == DATA.end() || xr_strcmp(*section->Name, S) != 0)
+        return false;
+
+    SectCIt item = std::lower_bound(section->Data.begin(), section->Data.end(), L, item_pred);
+    return item != section->Data.end() && item->first && xr_strcmp(*item->first, L) == 0;
 }
 
 u32 CInifile::DuplicateLineCount(const char* S, const char* L) const
@@ -1483,11 +1485,15 @@ void CInifile::w_string(const char* S, const char* L, const char* V, const char*
     sect.resize(xr_strlen(sect.c_str()));
     _strlwr(sect.data());
 
-    if (!section_exist(sect.c_str()))
+    if (sect.empty())
     {
-        RootIt I = std::lower_bound(DATA.begin(), DATA.end(), sect.c_str(), sect_pred);
-        DATA.insert(I, Sect{ sect.c_str() });
+        R_ASSERT2(false, "Empty section passed into CInifile::w_string");
+        return;
     }
+
+    RootIt section = std::lower_bound(DATA.begin(), DATA.end(), sect.c_str(), sect_pred);
+    if (section == DATA.end() || xr_strcmp(*section->Name, sect.c_str()) != 0)
+        section = DATA.insert(section, Sect{ sect.c_str() });
 
     xr_string line = L ? L : "";
     _parse(line.data(), line.c_str());
@@ -1497,7 +1503,7 @@ void CInifile::w_string(const char* S, const char* L, const char* V, const char*
     value.resize(xr_strlen(value.c_str()));
 
     Item I;
-    Sect& data = r_section(sect.c_str());
+    Sect& data = *section;
     I.first = line.empty() ? nullptr : line.c_str();
     I.second = value.empty() ? nullptr : value.c_str();
 
@@ -1506,21 +1512,13 @@ void CInifile::w_string(const char* S, const char* L, const char* V, const char*
     //#endif
     SectIt_ it = std::lower_bound(data.Data.begin(), data.Data.end(), *I.first, item_pred);
 
-    if (it != data.Data.end())
+    if (it != data.Data.end() && it->first == I.first)
     {
-        // Check for "first" matching
-        if (0 == xr_strcmp(*it->first, *I.first))
-        {
-            bool b = m_flags.test(eOverrideNames);
-            R_ASSERT2(b, make_string<const char*>("name[%s] already exist in section[%s]", line.c_str(), sect.c_str()));
-            *it = I;
-        }
-        else
-        {
-            data.Data.insert(it, I);
-        }
+        R_ASSERT2(m_flags.test(eOverrideNames), make_string<const char*>("name[%s] already exist in section[%s]", line.c_str(), sect.c_str()));
+        *it = I;
     }
-    else {
+    else
+    {
         data.Data.insert(it, I);
     }
 }
@@ -1933,7 +1931,7 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
                 }
 
                 // Overwrite existing override data
-                OutputData[CurrentNameStr].SourceFile = Current->SourceFile;
+                OutputIt->second.SourceFile = Current->SourceFile;
                 for (const Item& CurrentItem : Current->Data)
                 {
                     insert_item(&OutputIt->second, CurrentItem);
