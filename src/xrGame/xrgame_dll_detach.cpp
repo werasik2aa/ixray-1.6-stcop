@@ -74,8 +74,8 @@ void clean_game_globals()
 
     CleanupPhysicsGeometryClasses();
     Msg("* [cleanup] ODE geometry classes destroyed");
-    // destroy monster squad global var
-    xr_delete(g_monster_squad);
+    // Release squad storage before the engine shuts down.
+    monster_squad().clear();
 
     story_ids.clear();
     spawn_story_ids.clear();

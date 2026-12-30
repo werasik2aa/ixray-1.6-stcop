@@ -60,7 +60,7 @@ void CLevel::remove_objects(bool PreserveTeardown)
             Flag = Previous || Preserve;
         }
     } TeardownScope(WorldTeardown, PreserveTeardown);
-    if (!TeardownScope.Previous && g_monster_squad)
+    if (!TeardownScope.Previous)
     {
         monster_squad().ClearLinksForTeardown();
     }

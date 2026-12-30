@@ -1,6 +1,6 @@
 #pragma once
 
-class CMonsterSquad;
+#include "ai_monster_squad.h"
 class CEntity;
 
 class CMonsterSquadManager {
@@ -12,7 +12,7 @@ class CMonsterSquadManager {
     //		 Team->Level->Squad used only for private members and functions
     //------------------------------------------------------------------------
 
-    using MONSTER_SQUAD_VEC = xr_vector<CMonsterSquad*>;
+    using MONSTER_SQUAD_VEC = xr_vector<xr_unique_ptr<CMonsterSquad>>;
     using MONSTER_SQUAD_VEC_IT = MONSTER_SQUAD_VEC::iterator;
 
     using MONSTER_LEVEL_VEC = xr_vector<MONSTER_SQUAD_VEC>;
@@ -28,6 +28,7 @@ class CMonsterSquadManager {
 public:
     CMonsterSquadManager();
     ~CMonsterSquadManager();
+    void clear();
 
     void register_member(u8 team_id, u8 squad_id, u8 group_id, CEntity *e);
     void remove_member(u8 team_id, u8 squad_id, u8 group_id, CEntity *e);
@@ -43,11 +44,9 @@ public:
 
 
 IC CMonsterSquadManager &monster_squad();
-extern CMonsterSquadManager *g_monster_squad;
+extern CMonsterSquadManager g_monster_squad;
 
 IC CMonsterSquadManager &monster_squad()
 {
-    if (!g_monster_squad)
-        g_monster_squad = new CMonsterSquadManager();
-    return (*g_monster_squad);
+    return g_monster_squad;
 }
