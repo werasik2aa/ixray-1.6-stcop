@@ -3223,17 +3223,12 @@ CSE_Shell::~CSE_Shell()
 
 bool CSE_Shell::Spawn_Read(NET_Packet& tNetPacket)
 {
-	return Spawn_ReadWithOptions(tNetPacket, true);
-}
-
-bool CSE_Shell::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRuntimeVersion)
-{
-	if (!inherited::Spawn_ReadWithOptions(tNetPacket, PromoteRuntimeVersion))
+	if (!inherited::Spawn_Read(tNetPacket))
 	{
 		return false;
 	}
 
-	tNetPacket >> weapon_id;
+	weapon_id = tNetPacket.r_object_id();
 	tNetPacket.r_vec3(eject_dir);
 	tNetPacket.r_vec3(parent_vel);
 	tNetPacket.r_float(eject_speed);
@@ -3244,9 +3239,9 @@ bool CSE_Shell::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRuntim
 
 void CSE_Shell::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
 {
-	inherited::Spawn_Write(tNetPacket, true);
+	inherited::Spawn_Write(tNetPacket, bLocal);
 	
-	tNetPacket << weapon_id;
+	tNetPacket.w_object_id(weapon_id);
 	tNetPacket.w_vec3(eject_dir);
 	tNetPacket.w_vec3(parent_vel);
 	tNetPacket.w_float(eject_speed);

@@ -192,8 +192,9 @@ CInifile &CSE_Abstract::spawn_ini			()
 	
 u16 g_SpawnWriteVersion = SPAWN_VERSION;
 
-void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
+void CSE_Abstract::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
 {
+	m_wVersion = g_SpawnWriteVersion;
 	// generic
 	tNetPacket.w_begin			(M_SPAWN);
 	tNetPacket.w_stringZ		(s_name			);
@@ -203,7 +204,7 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 	tNetPacket.w_vec3			(o_Position		);
 	tNetPacket.w_vec3			(o_Angle		);
 	tNetPacket.w_u16			(RespawnTime	);
-	if (g_SpawnWriteVersion < SPAWN_VERSION_HEADER_U32_ID)
+	if (m_wVersion < SPAWN_VERSION_HEADER_U32_ID)
 	{
 		R_ASSERT2(ID == ALife::INVALID_OBJECT_ID || ID < u16(-1), "Object ID does not fit legacy spawn format");
 		tNetPacket.w_u16(u16(ID));
@@ -228,9 +229,9 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 	else
 		tNetPacket.w_u16		(u16(s_flags.flags&~(M_SPAWN_OBJECT_LOCAL|M_SPAWN_OBJECT_ASPLAYER)));
 	
-	tNetPacket.w_u16			(g_SpawnWriteVersion);
+	tNetPacket.w_u16			(m_wVersion);
 
-	if (g_SpawnWriteVersion >= SPAWN_VERSION_HEADER_U32_ID)
+	if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID)
 	{
 		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID >> 16));
 		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Parent >> 16));
@@ -243,9 +244,10 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 
 
 	//client object custom data serialization SAVE
-	if (g_SpawnWriteVersion >= SPAWN_VERSION_CLIENT_DATA)
+	if (m_wVersion >= SPAWN_VERSION_CLIENT_DATA)
 		tNetPacket.w_u16(m_client_data_version);
-	u16 client_data_size		= (u16)client_data.size(); //не может быть больше 256 байт
+	R_ASSERT3(client_data.size() <= u16(-1), "Object client_data exceeds 65535 bytes", name_replace());
+	const u16 client_data_size = u16(client_data.size()); //не может быть больше 256 байт
 	tNetPacket.w_u16			(client_data_size);
 //	Msg							("SERVER:saving:save:%d bytes:%d:%s",client_data_size,ID,s_name_replace ? s_name_replace : "");
 	if (client_data_size > 0) {
@@ -268,7 +270,8 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 	u32	position				= tNetPacket.w_tell();
 	tNetPacket.w_u16			(0);
 	STATE_Write					(tNetPacket);
-	u16 size					= u16(tNetPacket.w_tell() - position);
+	R_ASSERT3(tNetPacket.w_tell() - position <= u16(-1), "Object state exceeds 65535 bytes", name_replace());
+	const u16 size = u16(tNetPacket.w_tell() - position);
 //#ifdef XRSE_FACTORY_EXPORTS
 	R_ASSERT3					((m_tClassID == CLSID_SPECTATOR) || (size > sizeof(size)),
 		"object isn't successfully saved, get your backup :(",name_replace());
@@ -293,11 +296,6 @@ enum EGameTypes {
 
 bool CSE_Abstract::Spawn_Read(NET_Packet& tNetPacket)
 {
-	return Spawn_ReadWithOptions(tNetPacket, true);
-}
-
-bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRuntimeVersion)
-{
 	u16							dummy16;
 	// generic
 	tNetPacket.r_begin			(dummy16);	
@@ -320,10 +318,11 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 
 	tNetPacket.r_u16(s_flags.flags	); 
 	
-	// dangerous!!!!!!!!!
-	if (s_flags.is(M_SPAWN_VERSION))
+	m_wVersion = s_flags.is(M_SPAWN_VERSION) ? tNetPacket.r_u16() : 0;
+	if (!m_wVersion || m_wVersion > SPAWN_VERSION)
 	{
-		tNetPacket.r_u16(m_wVersion);
+		Msg("! Unsupported spawn version %u for '%s'", m_wVersion, s_name.c_str());
+		return false;
 	}
 	
 	if(!s_flags.test(M_SPAWN_FLAG_A)){
@@ -355,12 +354,6 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 	}else
 		m_gameType.SetDefaults		();
 
-	if (0==m_wVersion) {
-		tNetPacket.r_pos		-= sizeof(u16);
-		m_wVersion				= 0;
-        return					false;
-	}
-
 	if (m_wVersion > 69)
 		m_script_version		= tNetPacket.r_u16();
 
@@ -372,18 +365,15 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 	{
 		tNetPacket.r_u16(m_client_data_version);
 	}
-	if (m_wVersion > 70) {
-		u16 client_data_size	= (m_wVersion > 93) ? tNetPacket.r_u16() : tNetPacket.r_u8(); //не может быть больше 256 байт
-		if (client_data_size > 0) {
-//			Msg					("SERVER:loading:load:%d bytes:%d:%s",client_data_size,ID,s_name_replace ? s_name_replace : "");
-			client_data.resize	(client_data_size);
-			tNetPacket.r		(client_data.data(),client_data_size);
-		}
-		else
-			client_data.clear	();
-	}
-	else
-		client_data.clear		();
+	u32 client_data_size = 0;
+	if (m_wVersion > 70)
+		client_data_size = m_wVersion > 93 ? tNetPacket.r_u16() : tNetPacket.r_u8();
+
+	if (!tNetPacket.inistream && client_data_size > tNetPacket.r_elapsed())
+		return false;
+	client_data.resize(client_data_size);
+	if (client_data_size)
+		tNetPacket.r(client_data.data(), client_data_size);
 
 	if (m_wVersion > 79)
 		tNetPacket.r_u16			(m_tSpawnID);
@@ -433,31 +423,17 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 			tNetPacket.r_seek(stateEnd);
 	}
 
-	// File wrappers may need the legacy version for their adjacent update packet.
-	if (PromoteRuntimeVersion)
-		m_wVersion = SPAWN_VERSION;
-	return						true;
+	return true;
 }
 
 void	CSE_Abstract::load			(NET_Packet	&tNetPacket)
 {
 	CPureServerObject::load		(tNetPacket);
 	m_client_data_version		= SPAWN_VERSION;
-	u16 client_data_size		= (m_wVersion > 93) ? tNetPacket.r_u16() : tNetPacket.r_u8(); //не может быть больше 256 байт
-	if (client_data_size > 0) {
-#ifdef DEBUG
-//		Msg						("SERVER:loading:load:%d bytes:%d:%s",client_data_size,ID,s_name_replace ? s_name_replace : "");
-#endif // DEBUG
-		client_data.resize		(client_data_size);
-		tNetPacket.r			(client_data.data(),client_data_size);
-	}
-	else {
-#ifdef DEBUG
-		if (!client_data.empty())
-			Msg					("CSE_Abstract::load: client_data is cleared for [%d][%s]",ID,name_replace());
-#endif // DEBUG
-        client_data.clear		();
-	}
+	const u16 client_data_size = m_wVersion > 93 ? tNetPacket.r_u16() : tNetPacket.r_u8();
+	client_data.resize(client_data_size);
+	if (client_data_size)
+		tNetPacket.r(client_data.data(), client_data_size);
 }
 
 CSE_Abstract *CSE_Abstract::base	()

@@ -110,11 +110,6 @@ void CSE_ALifeInventoryItem::STATE_Read		(NET_Packet &tNetPacket, u16 size)
 	State.position				= base()->o_Position;
 }
 
-static inline bool check1 (const u8 &mask, const u8 &test)
-{
-	return							(!!(mask & test));
-}
-
 const	u32		CSE_ALifeInventoryItem::m_freeze_delta_time		= 1000;
 const	u32		CSE_ALifeInventoryItem::random_limit			= 120;		
 
@@ -144,182 +139,134 @@ bool CSE_ALifeInventoryItem::Net_Relevant()
 	return			true;
 }
 
-void CSE_ALifeInventoryItem::UPDATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeInventoryItem::UPDATE_Write(NET_Packet& tNetPacket)
 {
-	if (!m_u8NumItems) {
-		tNetPacket.w_u8				(0);
+	if (!m_u8NumItems)
+	{
+		tNetPacket.w_u8(0);
 		return;
 	}
 
-	mask_num_items					num_items;
-	num_items.mask					= 0;
-	num_items.num_items				= m_u8NumItems;
+	mask_num_items num_items;
+	num_items.mask = 0;
+	num_items.num_items = m_u8NumItems;
+	R_ASSERT2(m_u8NumItems < (u8(1) << 5), make_string<const char*>("%d", m_u8NumItems));
 
-	R_ASSERT2						(
-		num_items.num_items < (u8(1) << 5),
-		make_string<const char*>("%d",num_items.num_items)
-		);
+	if (State.enabled)
+		num_items.mask |= inventory_item_state_enabled;
+	if (fis_zero(State.angular_vel.square_magnitude()))
+		num_items.mask |= inventory_item_angular_null;
+	if (fis_zero(State.linear_vel.square_magnitude()))
+		num_items.mask |= inventory_item_linear_null;
 
-	if (State.enabled)									num_items.mask |= inventory_item_state_enabled;
-	if (fis_zero(State.angular_vel.square_magnitude()))	num_items.mask |= inventory_item_angular_null;
-	if (fis_zero(State.linear_vel.square_magnitude()))	num_items.mask |= inventory_item_linear_null;
-	//if (anim_use)										num_items.mask |= animated;
+	tNetPacket.w_u8(num_items.common);
+	tNetPacket.w_vec3(State.force);
+	tNetPacket.w_vec3(State.torque);
+	tNetPacket.w_vec3(State.position);
 
-	tNetPacket.w_u8					(num_items.common);
+	tNetPacket.w_float(State.quaternion.x);
+	tNetPacket.w_float(State.quaternion.y);
+	tNetPacket.w_float(State.quaternion.z);
+	tNetPacket.w_float(State.quaternion.w);
 
-	/*if(check(num_items.mask,animated))
+	if (!(num_items.mask & inventory_item_angular_null))
 	{
-		tNetPacket.w_float				(m_blend_timeCurrent);
-	}*/
-
-	{
-		tNetPacket.w_vec3				(State.force);
-		tNetPacket.w_vec3				(State.torque);
-
-		tNetPacket.w_vec3				(State.position);
-
-		tNetPacket.w_float			(State.quaternion.x);
-		tNetPacket.w_float			(State.quaternion.y);
-		tNetPacket.w_float			(State.quaternion.z);
-		tNetPacket.w_float			(State.quaternion.w);	
-
-		if (!check1(num_items.mask,inventory_item_angular_null)) {
-			tNetPacket.w_float		(State.angular_vel.x);
-			tNetPacket.w_float		(State.angular_vel.y);
-			tNetPacket.w_float		(State.angular_vel.z);
-		}
-
-		if (!check1(num_items.mask,inventory_item_linear_null)) {
-			tNetPacket.w_float		(State.linear_vel.x);
-			tNetPacket.w_float		(State.linear_vel.y);
-			tNetPacket.w_float		(State.linear_vel.z);
-		}
-
+		tNetPacket.w_float(State.angular_vel.x);
+		tNetPacket.w_float(State.angular_vel.y);
+		tNetPacket.w_float(State.angular_vel.z);
 	}
-	tNetPacket.w_u8(1);	// not freezed - doesn't mean anything...
-};
+	if (!(num_items.mask & inventory_item_linear_null))
+	{
+		tNetPacket.w_float(State.linear_vel.x);
+		tNetPacket.w_float(State.linear_vel.y);
+		tNetPacket.w_float(State.linear_vel.z);
+	}
+	tNetPacket.w_u8(1);
+}
 
-void CSE_ALifeInventoryItem::UPDATE_Read	(NET_Packet &tNetPacket)
+void CSE_ALifeInventoryItem::UPDATE_Read(NET_Packet& tNetPacket)
 {
-	tNetPacket.r_u8					(m_u8NumItems);
-	if (!m_u8NumItems) {
-		//Msg("--- Object [%d] has no sync items", this->cast_abstract()->ID);
+	mask_num_items num_items;
+	num_items.common = tNetPacket.r_u8();
+	m_u8NumItems = num_items.num_items;
+	if (!num_items.common)
 		return;
-	}
 
-	mask_num_items					num_items;
-	num_items.common				= m_u8NumItems;
-	m_u8NumItems					= num_items.num_items;
-
-	R_ASSERT2						(
-		m_u8NumItems < (u8(1) << 5),
-		make_string<const char*>("%d",m_u8NumItems)
-		);
-	
-	/*if (check(num_items.mask,animated))
+	const u16 version = base()->m_wVersion;
+	if (version >= 122)
 	{
-		tNetPacket.r_float(m_blend_timeCurrent);
-		anim_use=true;
+		tNetPacket.r_vec3(State.force);
+		tNetPacket.r_vec3(State.torque);
 	}
 	else
 	{
-	anim_use=false;
-	}*/
+		State.force.set(0.f, 0.f, 0.f);
+		State.torque.set(0.f, 0.f, 0.f);
+	}
 
-	const u16 m_wVersion = base()->m_wVersion;
-    {
-        if (m_wVersion >= 122)
-        {
-            tNetPacket.r_vec3(State.force);
-            tNetPacket.r_vec3(State.torque);
-        }
-        else
-        {
-            State.force.set(0.f, 0.f, 0.f);
-            State.torque.set(0.f, 0.f, 0.f);
-        }
+	tNetPacket.r_vec3(State.position);
+	base()->o_Position.set(State.position);
 
-        tNetPacket.r_vec3(State.position);
-        base()->o_Position.set(State.position);
+	if (version >= 122)
+	{
+		tNetPacket.r_float(State.quaternion.x);
+		tNetPacket.r_float(State.quaternion.y);
+		tNetPacket.r_float(State.quaternion.z);
+		tNetPacket.r_float(State.quaternion.w);
+	}
+	else
+	{
+		tNetPacket.r_float_q8(State.quaternion.x, 0.f, 1.f);
+		tNetPacket.r_float_q8(State.quaternion.y, 0.f, 1.f);
+		tNetPacket.r_float_q8(State.quaternion.z, 0.f, 1.f);
+		tNetPacket.r_float_q8(State.quaternion.w, 0.f, 1.f);
+	}
 
-        if (m_wVersion >= 122)
-        {
-            tNetPacket.r_float(State.quaternion.x);
-            tNetPacket.r_float(State.quaternion.y);
-            tNetPacket.r_float(State.quaternion.z);
-            tNetPacket.r_float(State.quaternion.w);
-        }
-        else
-        {
-            tNetPacket.r_float_q8(State.quaternion.x, 0.f, 1.f);
-            tNetPacket.r_float_q8(State.quaternion.y, 0.f, 1.f);
-            tNetPacket.r_float_q8(State.quaternion.z, 0.f, 1.f);
-            tNetPacket.r_float_q8(State.quaternion.w, 0.f, 1.f);
-        }
+	State.enabled = !!(num_items.mask & inventory_item_state_enabled);
+	if (num_items.mask & inventory_item_angular_null)
+		State.angular_vel.set(0.f, 0.f, 0.f);
+	else if (version >= 122)
+	{
+		tNetPacket.r_float(State.angular_vel.x);
+		tNetPacket.r_float(State.angular_vel.y);
+		tNetPacket.r_float(State.angular_vel.z);
+	}
+	else
+	{
+		tNetPacket.r_float_q8(State.angular_vel.x, 0.f, 10 * PI_MUL_2);
+		tNetPacket.r_float_q8(State.angular_vel.y, 0.f, 10 * PI_MUL_2);
+		tNetPacket.r_float_q8(State.angular_vel.z, 0.f, 10 * PI_MUL_2);
+	}
 
-        State.enabled = check1(num_items.mask, inventory_item_state_enabled);
+	if (num_items.mask & inventory_item_linear_null)
+		State.linear_vel.set(0.f, 0.f, 0.f);
+	else if (version >= 122)
+	{
+		tNetPacket.r_float(State.linear_vel.x);
+		tNetPacket.r_float(State.linear_vel.y);
+		tNetPacket.r_float(State.linear_vel.z);
+	}
+	else
+	{
+		tNetPacket.r_float_q8(State.linear_vel.x, -32.f, 32.f);
+		tNetPacket.r_float_q8(State.linear_vel.y, -32.f, 32.f);
+		tNetPacket.r_float_q8(State.linear_vel.z, -32.f, 32.f);
+	}
 
-        if (!check1(num_items.mask, inventory_item_angular_null))
-        {
-            if (m_wVersion >= 122)
-            {
-                tNetPacket.r_float(State.angular_vel.x);
-                tNetPacket.r_float(State.angular_vel.y);
-                tNetPacket.r_float(State.angular_vel.z);
-            }
-            else
-            {
-                tNetPacket.r_float_q8(State.angular_vel.x, 0.f, 10 * PI_MUL_2);
-                tNetPacket.r_float_q8(State.angular_vel.y, 0.f, 10 * PI_MUL_2);
-                tNetPacket.r_float_q8(State.angular_vel.z, 0.f, 10 * PI_MUL_2);
-            }
-        }
-        else
-            State.angular_vel.set(0.f, 0.f, 0.f);
-
-        if (!check1(num_items.mask, inventory_item_linear_null))
-        {
-            if (m_wVersion >= 122)
-            {
-                tNetPacket.r_float(State.linear_vel.x);
-                tNetPacket.r_float(State.linear_vel.y);
-                tNetPacket.r_float(State.linear_vel.z);
-            }
-            else
-            {
-                tNetPacket.r_float_q8(State.linear_vel.x, -32.f, 32.f);
-                tNetPacket.r_float_q8(State.linear_vel.y, -32.f, 32.f);
-                tNetPacket.r_float_q8(State.linear_vel.z, -32.f, 32.f);
-            }
-        }
-        else
-            State.linear_vel.set(0.f, 0.f, 0.f);
-
-        /*if (check(num_items.mask,animated))
-        {
-            anim_use=true;
-        }*/
-    }
 	prev_freezed = freezed;
-	if (tNetPacket.r_eof() || m_wVersion < 122)		// in case spawn + update 
+	if (version < 122 || tNetPacket.r_eof() || tNetPacket.r_u8())
 	{
 		freezed = false;
 		return;
 	}
-	if (tNetPacket.r_u8())
-	{
-		freezed = false;
-	}
-	else {
-		if (!freezed)
+	if (!freezed)
 #ifdef XRGAME_EXPORTS
-			m_freeze_time	= Device.dwTimeGlobal;
+		m_freeze_time = Device.dwTimeGlobal;
 #else
-			m_freeze_time	= 0;
+		m_freeze_time = 0;
 #endif
-		freezed = true;
-	}
-};
+	freezed = true;
+}
 
 void CSE_ALifeInventoryItem::STATE_Serialize(ISaveObject& Object)
 {
@@ -756,19 +703,29 @@ void CSE_ALifeItemWeapon::clone_upgrades(CSE_ALifeItemWeapon* parent)
 void CSE_ALifeItemWeapon::UPDATE_Write(NET_Packet& tNetPacket)
 {
 	inherited::UPDATE_Write(tNetPacket);
-
 	tNetPacket.w_float_q8(m_fCondition, 0.0f, 1.0f);
 	tNetPacket.w_u8(wpn_flags);
-	tNetPacket.w_u16(a_elapsed.data);
+	if (g_SpawnWriteVersion > 134 && s_flags.test(M_SPAWN_FLAG_A))
+	{
+		tNetPacket.w_u16(a_elapsed.MagazineElapsed);
+		tNetPacket.w_u16(a_elapsed.GrenadesElapsed);
+	}
+	else
+		tNetPacket.w_u16(a_elapsed.data);
 	tNetPacket.w_u8(m_addon_flags.get());
 	tNetPacket.w_u8(a_ammo_type.data);
 	tNetPacket.w_u8(wpn_state);
 	tNetPacket.w_u8(m_bZoom);
-	tNetPacket.w_u8(misfire);
-	tNetPacket.w_float(rt_zoom_factor);
-	tNetPacket.w_u8(cur_scope);
-	tNetPacket.w_u8(chamber_ammo_type);
-	tNetPacket.w_u16(a_chamber_elapsed);
+	if (g_SpawnWriteVersion > 128)
+		tNetPacket.w_u8(misfire);
+	if (g_SpawnWriteVersion > 129)
+		tNetPacket.w_float(rt_zoom_factor);
+	if (g_SpawnWriteVersion > 130)
+		tNetPacket.w_u8(cur_scope);
+	if (g_SpawnWriteVersion > 131)
+		tNetPacket.w_u8(chamber_ammo_type);
+	if (g_SpawnWriteVersion > 132)
+		tNetPacket.w_u16(a_chamber_elapsed);
 }
 
 void CSE_ALifeItemWeapon::STATE_Read(NET_Packet& tNetPacket, u16 size)
@@ -835,17 +792,30 @@ void CSE_ALifeItemWeapon::STATE_Write(NET_Packet& tNetPacket)
 {
 	inherited::STATE_Write(tNetPacket);
 	tNetPacket.w_u16(a_current);
-	tNetPacket.w_u16(a_elapsed.data);
+	if (g_SpawnWriteVersion > 134 && s_flags.test(M_SPAWN_FLAG_A))
+	{
+		tNetPacket.w_u16(a_elapsed.MagazineElapsed);
+		tNetPacket.w_u16(a_elapsed.GrenadesElapsed);
+	}
+	else
+		tNetPacket.w_u16(a_elapsed.data);
 	tNetPacket.w_u8(wpn_state);
-	tNetPacket.w_u8(m_addon_flags.get());
-	tNetPacket.w_u8(a_ammo_type.data);
-	tNetPacket.w_u8(0);
-
-	tNetPacket.w_u8(misfire);
-	tNetPacket.w_float(rt_zoom_factor);
-	tNetPacket.w_u8(cur_scope);
-	tNetPacket.w_u8(chamber_ammo_type);
-	tNetPacket.w_u16(a_chamber_elapsed);
+	if (g_SpawnWriteVersion > 40)
+		tNetPacket.w_u8(m_addon_flags.get());
+	if (g_SpawnWriteVersion > 46)
+		tNetPacket.w_u8(a_ammo_type.data);
+	if (g_SpawnWriteVersion > 122)
+		tNetPacket.w_u8(0);
+	if (g_SpawnWriteVersion > 128)
+		tNetPacket.w_u8(misfire);
+	if (g_SpawnWriteVersion > 129)
+		tNetPacket.w_float(rt_zoom_factor);
+	if (g_SpawnWriteVersion > 130)
+		tNetPacket.w_u8(cur_scope);
+	if (g_SpawnWriteVersion > 131)
+		tNetPacket.w_u8(chamber_ammo_type);
+	if (g_SpawnWriteVersion > 132)
+		tNetPacket.w_u16(a_chamber_elapsed);
 }
 
 void CSE_ALifeItemWeapon::STATE_Serialize(ISaveObject& Object)
@@ -1166,7 +1136,8 @@ void CSE_ALifeItemWeaponMagazinedWGL::STATE_Read		(NET_Packet& P, u16 size)
 void CSE_ALifeItemWeaponMagazinedWGL::STATE_Write		(NET_Packet& P)
 {
 	inherited::STATE_Write(P);
-	P.w_u8(m_bGrenadeMode ? 1 : 0);
+	if (g_SpawnWriteVersion > 133)
+		P.w_u8(m_bGrenadeMode ? 1 : 0);
 }
 
 void CSE_ALifeItemWeaponMagazinedWGL::STATE_Serialize(ISaveObject& Object)

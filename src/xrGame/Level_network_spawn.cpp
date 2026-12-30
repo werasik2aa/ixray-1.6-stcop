@@ -94,7 +94,11 @@ bool CLevel::IsSpawnReady(const NET_Event& Event)
 		}
 		else
 		{
-			E->Spawn_Read(P);
+			if (!E->Spawn_Read(P))
+			{
+				F_entity_Destroy(E);
+				return true;
+			}
 		}
 
 		PendingSpawnID = E->ID;
@@ -149,8 +153,9 @@ void CLevel::cl_Process_Spawn(NET_Packet& P)
 		F_entity_Destroy(E);
 		return;
 	}
-	if (E->s_flags.is(M_SPAWN_UPDATE) && P.r_tell() < P.B.data.size())
-		E->UPDATE_Read	(P);
+	if (E->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
+		E->UPDATE_Read(P);
+	E->m_wVersion = SPAWN_VERSION;
 
 	if (!E->match_configuration())
 	{

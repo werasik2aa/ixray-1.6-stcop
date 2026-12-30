@@ -3695,7 +3695,11 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
 		}
 		else
 		{
-			E->Spawn_Read(P);
+			if (!E->Spawn_Read(P))
+			{
+				F_entity_Destroy(E);
+				return nullptr;
+			}
 		}
 		if (
 			!E->m_gameType.MatchType((u16)game->Type()) ||
@@ -3746,7 +3750,13 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
 		// Create phantom
 		CSE_Abstract* Phantom = entity_Create(*E->s_name);
 		R_ASSERT(Phantom);
-		Phantom->Spawn_Read(P);
+		if (!Phantom->Spawn_Read(P))
+		{
+			F_entity_Destroy(Phantom);
+			if (!tpExistedEntity)
+				F_entity_Destroy(E);
+			return nullptr;
+		}
 		Phantom->ID = PerformIDgen(ALife::INVALID_OBJECT_ID);
 		Phantom->ID_Phantom = Phantom->ID; // Self-linked to avoid phantom-breeding
 		Phantom->owner = nullptr;

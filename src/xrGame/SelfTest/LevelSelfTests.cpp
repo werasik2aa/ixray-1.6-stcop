@@ -3155,7 +3155,7 @@ SELFTEST(script_object_id_version_bridge, false)
 		original.Spawn_Write(legacySpawn, true);
 	}
 	CSE_ALifeCreatureActor stored("actor");
-	SELFTEST_CHECK(stored.Spawn_ReadWithOptions(legacySpawn, false), "legacy spawn must load");
+	SELFTEST_CHECK(stored.Spawn_Read(legacySpawn), "legacy spawn must load");
 	SELFTEST_CHECK(stored.m_client_data_version == SPAWN_VERSION_HEADER_U32_ID, "the embedded legacy payload version must survive loading");
 
 	NET_Packet respawn;
@@ -3267,50 +3267,29 @@ SELFTEST(spawn_protocol_version_bridge, false)
 	Server.Spawn_Write(Packet, true);
 	Server.UPDATE_Write(Packet);
 
-	NET_Packet LegacySpawn;
-	LegacySpawn.construct(Packet.B.data.data(), Packet.w_tell());
-	NET_Packet Header;
-	Header.construct(LegacySpawn.B.data.data(), LegacySpawn.B.data.size());
-	u16 Message;
-	Header.r_begin(Message);
-	shared_str Name;
-	Header.r_stringZ(Name);
-	Header.r_stringZ(Name);
-	Header.r_advance(2 + 24 + 2 + 6 + 2);
-	const u32 VersionOffset = Header.r_tell();
 	const u16 LegacyVersion = 126;
-	memcpy(LegacySpawn.B.data.data() + VersionOffset, &LegacyVersion, sizeof(LegacyVersion));
-	memmove(LegacySpawn.B.data.data() + VersionOffset + 2, LegacySpawn.B.data.data() + VersionOffset + 10, Packet.w_tell() - VersionOffset - 10);
-	LegacySpawn.B.data.resize(Packet.w_tell() - 8);
-	const u32 SizeOffset = SelfTestDetail::SpawnStateSizeOffset(Packet);
-	SELFTEST_CHECK(SizeOffset >= 8, "current spawn state size field must be found");
-	const u32 LegacySizeOffset = SizeOffset - 8;
-	u16 StateSize = 0;
-	memcpy(&StateSize, LegacySpawn.B.data.data() + LegacySizeOffset, sizeof(StateSize));
-	constexpr u32 BaseAlifeStateSize = 27;
-	const u32 ScriptStoryOffset = LegacySizeOffset + sizeof(u16) + BaseAlifeStateSize;
-	SELFTEST_CHECK(ScriptStoryOffset < LegacySpawn.B.data.size() && LegacySpawn.B.data.data()[ScriptStoryOffset] == 0, "the current script-story field must precede the visual");
-	memmove(LegacySpawn.B.data.data() + ScriptStoryOffset, LegacySpawn.B.data.data() + ScriptStoryOffset + 1, LegacySpawn.B.data.size() - ScriptStoryOffset - 1);
-	LegacySpawn.B.data.resize(LegacySpawn.B.data.size() - 1);
-	const u16 LegacyStateSize = StateSize - 1;
-	memcpy(LegacySpawn.B.data.data() + LegacySizeOffset, &LegacyStateSize, sizeof(LegacyStateSize));
+	NET_Packet LegacySpawn, LegacyUpdate;
+	{
+		SpawnWrite::ScopedVersion legacyVersion(LegacyVersion);
+		Server.ID = 0x2345;
+		Server.Spawn_Write(LegacySpawn, true);
+		Server.UPDATE_Write(LegacyUpdate);
+	}
+	Server.ID = 0x12345;
+	Server.m_wVersion = SPAWN_VERSION;
 	CSE_ALifeItemWeaponMagazined Migrated("wpn_ak74");
 	SELFTEST_CHECK(Migrated.Spawn_Read(LegacySpawn), "legacy saved state must be readable");
-	SELFTEST_CHECK(Migrated.m_wVersion == SPAWN_VERSION, "saved-state version must not leak into runtime updates");
+	SELFTEST_CHECK(Migrated.m_wVersion == LegacyVersion, "spawn read must retain the version of the input");
+	Migrated.m_wVersion = SPAWN_VERSION;
 	NET_Packet CurrentUpdate;
 	Server.UPDATE_Write(CurrentUpdate);
 	Migrated.UPDATE_Read(CurrentUpdate);
 	SELFTEST_CHECK(CurrentUpdate.r_eof(), "migrated server must consume the full current update");
 
 	CSE_ALifeItemWeaponMagazined FileObject("wpn_ak74");
-	SELFTEST_CHECK(FileObject.Spawn_ReadWithOptions(LegacySpawn, false), "file wrapper must read legacy saved state");
+	SELFTEST_CHECK(FileObject.Spawn_Read(LegacySpawn), "file wrapper must read legacy saved state");
 	SELFTEST_CHECK(FileObject.m_wVersion == LegacyVersion, "file wrapper must retain the legacy version for its update");
-	NET_Packet LegacyUpdate;
-	{
-		SpawnWrite::ScopedVersion legacyUpdateVersion(LegacyVersion);
-		Server.UPDATE_Write(LegacyUpdate);
-	}
-	LegacyUpdate.B.data.resize(LegacyUpdate.B.data.size() - (sizeof(u8) + sizeof(float) + 2 * sizeof(u8) + sizeof(u16)));
+	SELFTEST_CHECK(LegacySpawn.r_eof(), "legacy state writer must match the reader without patching offsets");
 	FileObject.UPDATE_Read(LegacyUpdate);
 	SELFTEST_CHECK(LegacyUpdate.r_eof(), "legacy update was not consumed with its own version");
 	FileObject.m_wVersion = SPAWN_VERSION;
@@ -3342,34 +3321,20 @@ SELFTEST(spawn_v134_legacy_ids, false)
 	server.m_tGraphID = 7;
 	server.m_script_story_ID = "";
 	server.s_flags.assign(M_SPAWN_UPDATE);
-	NET_Packet packet;
-	server.Spawn_Write(packet, true);
-	server.UPDATE_Write(packet);
-
-	const u32 sizeOffset = SelfTestDetail::SpawnStateSizeOffset(packet);
-	SELFTEST_CHECK(sizeOffset != 0, "current spawn state size field must be found");
-	u16 stateSize = 0;
-	memcpy(&stateSize, packet.B.data.data() + sizeOffset, sizeof(stateSize));
-	SELFTEST_CHECK(sizeOffset + stateSize == packet.B.data.size(), "test state must have an empty script-story terminator");
-	SELFTEST_CHECK(packet.B.data.data()[sizeOffset + stateSize - 1] == 0, "empty script-story id must terminate the legacy state");
-
 	constexpr u16 LegacyVersion = 134;
 	NET_Packet adjusted;
 	{
 		SpawnWrite::ScopedVersion legacyWriter(LegacyVersion);
 		server.Spawn_Write(adjusted, true);
 	}
-	const u16 adjustedStateSize = stateSize - 1;
-	const u32 legacySizeOffset = sizeOffset - sizeof(u16);
-	memcpy(adjusted.B.data.data() + legacySizeOffset, &adjustedStateSize, sizeof(adjustedStateSize));
 
 	CSE_ALifeDynamicObject loaded("actor");
-	SELFTEST_CHECK(loaded.Spawn_ReadWithOptions(adjusted, false), "version 134 high-word IDs must be read");
+	SELFTEST_CHECK(loaded.Spawn_Read(adjusted), "version 134 high-word IDs must be read");
 	SELFTEST_CHECK(loaded.m_wVersion == LegacyVersion, "the saved version must be retained for the adjacent update");
 	SELFTEST_CHECK(loaded.ID == server.ID, "the 32-bit actor ID must survive version 134 loading");
 	SELFTEST_CHECK(loaded.ID_Parent == server.ID_Parent && loaded.ID_Phantom == server.ID_Phantom, "high parent ID and invalid phantom ID must survive version 134 loading");
 	SELFTEST_CHECK(loaded.m_tGraphID == server.m_tGraphID, "the actor graph vertex must not be shifted");
-	SELFTEST_CHECK(adjusted.r_eof(), "the legacy spawn must consume its complete packet: pos=%u size=%u expected=%u", adjusted.r_tell(), u32(adjusted.B.data.size()), legacySizeOffset + adjustedStateSize);
+	SELFTEST_CHECK(adjusted.r_eof(), "the version 134 writer and reader must consume the same bytes");
 	return true;
 }
 
@@ -3398,7 +3363,7 @@ SELFTEST(car_part_max_health_save, false)
 		source.Spawn_Write(current, true);
 	}
 	CSE_ALifeCar currentLoaded("wpn_ak74");
-	SELFTEST_CHECK(currentLoaded.Spawn_ReadWithOptions(current, false), "current car spawn must load");
+	SELFTEST_CHECK(currentLoaded.Spawn_Read(current), "current car spawn must load");
 	SELFTEST_CHECK(current.r_eof(), "current car saved data must be consumed exactly");
 	SELFTEST_CHECK(currentLoaded.door_states.size() == 1 && currentLoaded.door_states[0].open_state == 1, "door state mismatch");
 	SELFTEST_CHECK(currentLoaded.door_states[0].health == 1.5f && currentLoaded.door_states[0].MaxHealth == 3.f, "door health and maximum must round trip");
@@ -3414,7 +3379,7 @@ SELFTEST(car_part_max_health_save, false)
 		source.Spawn_Write(legacy, true);
 	}
 	CSE_ALifeCar legacyLoaded("wpn_ak74");
-	SELFTEST_CHECK(legacyLoaded.Spawn_ReadWithOptions(legacy, false), "legacy car spawn must load");
+	SELFTEST_CHECK(legacyLoaded.Spawn_Read(legacy), "legacy car spawn must load");
 	SELFTEST_CHECK(legacy.r_eof(), "legacy car saved data must be consumed exactly");
 	SELFTEST_CHECK(legacyLoaded.door_states.size() == 1 && legacyLoaded.door_states[0].health == 1.5f, "legacy door health must stay absolute");
 	SELFTEST_CHECK(legacyLoaded.door_states[0].MaxHealth < 0.f, "a legacy save must leave the door maximum unknown");

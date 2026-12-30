@@ -42,11 +42,13 @@ namespace
 					{
 						if (CSE_Abstract* Object = F_entity_Create(Section))
 						{
-							Object->Spawn_Read(Packet);
-							if (CSE_ALifeCreatureActor* Actor = smart_cast<CSE_ALifeCreatureActor*>(Object))
+							if (Object->Spawn_Read(Packet))
 							{
-								Vertex = Actor->m_tGraphID;
-								IsFound = true;
+								if (CSE_ALifeCreatureActor* Actor = smart_cast<CSE_ALifeCreatureActor*>(Object))
+								{
+									Vertex = Actor->m_tGraphID;
+									IsFound = true;
+								}
 							}
 							F_entity_Destroy(Object);
 						}

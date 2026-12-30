@@ -158,7 +158,7 @@ void CServerEntityWrapper::load				(IReader &stream)
 		R_ASSERT3(m_object, "Can't create entity.", s_name);
 		{
 			PROF_EVENT("Spawn entry: Spawn_Read");
-			m_object->Spawn_ReadWithOptions(net_packet, false);
+			m_object->Spawn_Read(net_packet);
 		}
 	
 		chunk					= stream.open_chunk(1);
