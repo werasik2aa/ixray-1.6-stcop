@@ -3052,6 +3052,29 @@ SELFTEST(alife_registry_object_id_width, false)
 	return true;
 }
 
+SELFTEST(packet_buffer_copy_move, false)
+{
+	for (size_t size : {size_t(1), size_t(NET_PacketSizeLimit - 1), size_t(NET_PacketSizeLimit), size_t(NET_PacketSizeLimit + 1), size_t(NET_PacketSizeLimit * 2)})
+	{
+		NET_Packet_byte_vector original;
+		original.resize(size);
+		for (size_t i = 0; i < size; ++i)
+			original.data()[i] = BYTE(i % 251);
+		NET_Packet_byte_vector copy(original);
+		SELFTEST_CHECK(copy.size() == size && std::memcmp(copy.data(), original.data(), size) == 0, "packet copy preserves used bytes");
+		NET_Packet_byte_vector assigned;
+		assigned.reserve(size + NET_PacketSizeLimit);
+		BYTE* allocation = assigned.data();
+		assigned = copy;
+		SELFTEST_CHECK(assigned.data() == allocation && assigned.size() == size && std::memcmp(assigned.data(), original.data(), size) == 0, "packet assignment reuses adequate capacity");
+		assigned = std::move(assigned);
+		SELFTEST_CHECK(assigned.size() == size && std::memcmp(assigned.data(), original.data(), size) == 0, "self-move preserves packet contents");
+		assigned.resize(size + NET_PacketSizeLimit);
+		SELFTEST_CHECK(std::memcmp(assigned.data(), original.data(), size) == 0, "packet growth preserves the old payload");
+	}
+	return true;
+}
+
 SELFTEST(script_object_id_version_bridge, false)
 {
 	for (ALife::_OBJECT_ID id : { 65534u, 65535u, 65536u, 70000u, ALife::INVALID_OBJECT_ID })

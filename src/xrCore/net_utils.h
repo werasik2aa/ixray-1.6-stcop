@@ -2,6 +2,7 @@
 
 #include "client_id.h"
 #include "../xrEngine/AI/alife_space.h"
+#include <limits>
 
 #pragma pack(push,1)
 
@@ -62,15 +63,22 @@ if(inistream)\
 // Если это не сработает - ну это пиздец...
 class NET_Packet_byte_vector_pool // Попробовать сделать пулл буферов, мб деаллокация починится и перф улучшится
 {
-	xr_map<size_t, xr_queue<BYTE*>> buffers;
+	static constexpr size_t MaxCachedBuffers = 64;
+	xr_queue<BYTE*> buffers;
 	xrCriticalSection mutex;
 	
 	NET_Packet_byte_vector_pool() = default;
 
 	IC size_t CalculateSize(size_t DesiredSize)
 	{
-		auto Div = (DesiredSize / NET_PacketSizeLimit) + (DesiredSize != NET_PacketSizeLimit);
-		return Div * NET_PacketSizeLimit;
+		if (DesiredSize <= NET_PacketSizeLimit)
+			return NET_PacketSizeLimit;
+
+		const size_t remainder = DesiredSize % NET_PacketSizeLimit;
+		if (!remainder)
+			return DesiredSize;
+		const size_t padding = NET_PacketSizeLimit - remainder;
+		return DesiredSize <= std::numeric_limits<size_t>::max() - padding ? DesiredSize + padding : DesiredSize;
 	}
 	
 public:
