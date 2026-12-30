@@ -353,7 +353,7 @@ u32	CObjectList::net_Export			(NET_Packet* _Packet,	u32 start, u32 max_object_si
 		PROF_EVENT("CObjectList::net_Export::elem")
 		CObject* P = (start<objects_active.size()) ? objects_active[start] : objects_sleeping[start-objects_active.size()];
 		if (P->net_Relevant() && !P->getDestroy())	{			
-			Packet << P->ID();
+			Packet.w_object_id(P->ID());
 			Packet.w_chunk_open8	(position);
 			//Msg						("cl_export: %d '%s'",P->ID(),*P->cName());
 			P->net_Export			(Packet);
@@ -393,7 +393,7 @@ void CObjectList::net_Import		(NET_Packet* Packet)
 	{
 		PROF_EVENT("CObjectList::net_Import::elem")
 		ALife::_OBJECT_ID ID;
-		*Packet >> ID;
+		ID = Packet->r_object_id();
 		u8  size;	Packet->r_u8	(size);
 
 		CObject* P  = net_Find		(ID);

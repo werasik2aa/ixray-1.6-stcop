@@ -57,7 +57,7 @@ void CEntity::OnEvent		(NET_Packet& P, u16 type)
 		{
 			ALife::_OBJECT_ID id;
 			u32				cl;
-			P >> id;
+			id = P.r_object_id();
 			P.r_u32			(cl);
 			CObject			*who = Level().Objects.net_Find	(id);
 			if (who && !IsGameTypeSingle())
@@ -303,7 +303,7 @@ void CEntity::KillEntity(ALife::_OBJECT_ID whoID, bool bypass_actor_check /*AVO:
 	if (!getDestroy()){
 		NET_Packet		P;
 		u_EventGen		(P,GE_DIE,ID());
-		P << whoID;
+		P.w_object_id(whoID);
 		P.w_u32			(0);
 		if (OnServer())
 			u_EventSend	(P, net_flags(true, true, false, true));
@@ -353,7 +353,7 @@ void CEntity::shedule_Update	(u32 dt)
 			m_killer_id			= ALife::INVALID_OBJECT_ID;
 			NET_Packet			P;
 			u_EventGen			(P,GE_ASSIGN_KILLER,ID());
-			P << ALife::INVALID_OBJECT_ID;
+			P.w_object_id(ALife::INVALID_OBJECT_ID);
 			if (IsGameTypeSingle())	u_EventSend			(P);
 		}
 	}

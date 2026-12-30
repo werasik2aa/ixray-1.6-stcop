@@ -2019,12 +2019,12 @@ void CActor::net_Save(NET_Packet& P)
 
 	pos					= P.w_tell();
 	m_pPhysics_support->in_NetSave(P);
-	P << m_holderID;
+	P.w_object_id(m_holderID);
 	Msg					("m_pPhysics_support->in_NetSave() : %d",P.w_tell() - pos);
 #else
 	inherited::net_Save	(P);
 	m_pPhysics_support->in_NetSave(P);
-	P << m_holderID;
+	P.w_object_id(m_holderID);
 #endif
 }
 
@@ -2060,7 +2060,8 @@ void				CActor::OnHitHealthLoss					(float NewHealth)
 		NET_Packet P;
 		u_EventGen		(P,GE_GAME_EVENT,ID());
 		P.w_u16(GAME_EVENT_PLAYER_HITTED);
-		P << ID() << m_iLastHitterID;
+		P.w_object_id(ID());
+		P.w_object_id(m_iLastHitterID);
 		P.w_float(m_fLastHealth - fNewHealth);		
 		u_EventSend(P);
 	}	
@@ -2089,7 +2090,8 @@ void CActor::OnCriticalHitHealthLoss()
 		NET_Packet P;
 		u_EventGen		(P,GE_GAME_EVENT,ID());
 		P.w_u16(GAME_EVENT_PLAYER_HITTED);
-		P << ID() << m_iLastHitterID;
+		P.w_object_id(ID());
+		P.w_object_id(m_iLastHitterID);
 		P.w_float(m_fLastHealth);
 		u_EventSend(P);
 	}	
@@ -2143,10 +2145,10 @@ void CActor::OnCriticalHitHealthLoss()
 	NET_Packet P;
 	u_EventGen		(P,GE_GAME_EVENT,ID());
 	P.w_u16(GAME_EVENT_PLAYER_KILLED);
-	P << ID();
+	P.w_object_id(ID());
 	P.w_u8	(KT_HIT);
-	P << m_iLastHitterID;
-	P << ((m_iLastHittingWeaponID && m_iLastHitterID != m_iLastHittingWeaponID) ? m_iLastHittingWeaponID : 0);
+	P.w_object_id(m_iLastHitterID);
+	P.w_object_id((m_iLastHittingWeaponID && m_iLastHitterID != m_iLastHittingWeaponID) ? m_iLastHittingWeaponID : 0);
 	P.w_u8	(u8(SpecialHit));
 	u_EventSend(P);
 	//-------------------------------------------
@@ -2183,10 +2185,10 @@ void				CActor::OnCriticalWoundHealthLoss		()
 	NET_Packet P;
 	u_EventGen		(P,GE_GAME_EVENT,ID());
 	P.w_u16(GAME_EVENT_PLAYER_KILLED);
-	P << ID();
+	P.w_object_id(ID());
 	P.w_u8	(KT_BLEEDING);
-	P << m_iLastHitterID;
-	P << ((m_iLastHittingWeaponID && m_iLastHitterID != m_iLastHittingWeaponID) ? m_iLastHittingWeaponID : 0);
+	P.w_object_id(m_iLastHitterID);
+	P.w_object_id((m_iLastHittingWeaponID && m_iLastHitterID != m_iLastHittingWeaponID) ? m_iLastHittingWeaponID : 0);
 	P.w_u8	(SKT_NONE);
 	u_EventSend(P);
 };
@@ -2199,10 +2201,11 @@ void				CActor::OnCriticalRadiationHealthLoss	()
 	NET_Packet P;
 	u_EventGen		(P,GE_GAME_EVENT,ID());
 	P.w_u16(GAME_EVENT_PLAYER_KILLED);
-	P << ID();
+	P.w_object_id(ID());
 	P.w_u8	(KT_RADIATION);
 	ALife::_OBJECT_ID ID = 0;
-	P << ID << ID;
+	P.w_object_id(ID);
+	P.w_object_id(ID);
 	P.w_u8	(SKT_NONE);
 	u_EventSend(P);
 };

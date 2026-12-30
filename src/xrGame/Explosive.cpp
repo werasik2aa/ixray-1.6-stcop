@@ -619,7 +619,7 @@ void CExplosive::OnEvent(NET_Packet& P, u16 type)
 
 			Fvector pos, normal;
 			ALife::_OBJECT_ID parent_id;
-			P >> parent_id;
+			parent_id = P.r_object_id();
 			P.r_vec3(pos);
 			P.r_vec3(normal);
 			

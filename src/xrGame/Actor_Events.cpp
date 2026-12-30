@@ -56,7 +56,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_BUY:
 	case GE_OWNERSHIP_TAKE:
 		{
-			P >> id;
+			id = P.r_object_id();
 			CObject* Obj			= Level().Objects.net_Find	(id);
 
 //			R_ASSERT2( Obj, make_string<const char*>("GE_OWNERSHIP_TAKE: Object not found. object_id = [%d]", id).c_str() );
@@ -116,7 +116,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 	case GE_TRADE_SELL:
 	case GE_OWNERSHIP_REJECT:
 		{
-			P >> id;
+			id = P.r_object_id();
 			CObject* Obj					= Level().Objects.net_Find	(id);
 
 			if ( !Obj ) {
@@ -229,7 +229,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 	case GEG_PLAYER_ITEM_EAT:
 	case GEG_PLAYER_ACTIVATEARTEFACT:
 {
-			P >> id;
+			id = P.r_object_id();
 			CObject* Obj	= Level().Objects.net_Find	(id);
 
 //			R_ASSERT2( Obj, make_string<const char*>("GEG_PLAYER_ITEM_EAT(use): Object not found. object_id = [%d]", id).c_str() );

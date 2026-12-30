@@ -249,7 +249,7 @@ void CLevel::ClientSend()
 			{				
 				P.w_begin		(M_CL_UPDATE);
 				
-				P << pObj->ID();
+				P.w_object_id(pObj->ID());
 				P.w_u32			(0);	//reserved place for client's ping
 
 				pObj->net_Export			(P);
@@ -310,7 +310,7 @@ void CLevel::ClientSave()
 		if (!GO || !GO->net_SaveRelevant())
 			continue;
 
-		Packet << GO->ID();
+		Packet.w_object_id(GO->ID());
 		Packet.w_chunk_open16(ChunkID);
 		GO->net_Save(Packet);
 		Packet.w_chunk_close16(ChunkID);
@@ -639,7 +639,8 @@ void			CLevel::ClearAllObjects				()
 			//---------------------------------------------		
 			GEN.w_u32			(Level().timeServer());
 			GEN.w_u16			(GE_OWNERSHIP_REJECT);
-			GEN << pObj->H_Parent()->ID() << pObj->ID();
+			GEN.w_object_id(pObj->H_Parent()->ID());
+			GEN.w_object_id(pObj->ID());
 			GEN.w_u8(1);
 			game_events->insert	(GEN);
 			if (DebugEvents)	ProcessGameEvents();
@@ -675,7 +676,7 @@ void			CLevel::ClearAllObjects				()
 		//---------------------------------------------		
 		GEN.w_u32			(Level().timeServer());
 		GEN.w_u16			(GE_DESTROY);
-		GEN << pObj->ID();
+		GEN.w_object_id(pObj->ID());
 		game_events->insert	(GEN);
 		if (DebugEvents)	ProcessGameEvents();
 		//-------------------------------------------------------------

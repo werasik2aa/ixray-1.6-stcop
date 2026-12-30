@@ -1298,7 +1298,7 @@ void CInventory::UpdateDropItem(PIItem pIItem)
 	{
 		NET_Packet P;
 		Object.u_EventGen(P, GE_OWNERSHIP_REJECT, Object.H_Parent()->ID());
-		P << Object.ID();
+		P.w_object_id(Object.ID());
 		Object.u_EventSend(P);
 	}
 }
@@ -1670,7 +1670,7 @@ bool CInventory::ClientEat(PIItem pIItem)
 
 	NET_Packet P;
 	CGameObject::u_EventGen(P, GEG_PLAYER_ITEM_EAT, pIItem->parent_id());
-	P << pIItem->object().ID();
+	P.w_object_id(pIItem->object().ID());
 	CGameObject::u_EventSend(P);
 	return true;
 }

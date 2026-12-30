@@ -526,7 +526,7 @@ void CLevel::cl_Process_Event				(ALife::_OBJECT_ID dest, u16 type, NET_Packet& 
 	else { // handle GE_DESTROY_REJECT here
 		u32				pos = P.r_tell();
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		P.r_seek		(pos);
 
 		bool			ok = true;

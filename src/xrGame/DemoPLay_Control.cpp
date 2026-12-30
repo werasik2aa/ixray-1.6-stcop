@@ -189,9 +189,9 @@ void 	demoplay_control::on_kill_impl(u32 message, u32 subtype, NET_Packet & pack
 		return;
 	}
 	packet.r_u8();	//kill type
-	packet.r_u32();	//killed_id
+	packet.r_object_id();	//killed_id
 	ALife::_OBJECT_ID killer_id;
-	packet >> killer_id;
+	killer_id = packet.r_object_id();
 	game_PlayerState* killerps = Game().GetPlayerByGameID(killer_id);
 	if (!killerps)
 		return;

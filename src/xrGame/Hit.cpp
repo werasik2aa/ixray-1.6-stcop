@@ -76,15 +76,15 @@ void SHit::Read_Packet(NET_Packet Packet)
 	Packet.r_begin(type_dummy);
 	Packet.r_u32(Time);
 	Packet.r_u16(PACKET_TYPE);
-	Packet >> DestID;
+	DestID = Packet.r_object_id();
 	Read_Packet_Cont(Packet);
 };
 
 void SHit::Read_Packet_Cont(NET_Packet Packet)
 {
 	RagdollImpact = {};
-	Packet >> whoID;
-	Packet >> weaponID;
+	whoID = Packet.r_object_id();
+	weaponID = Packet.r_object_id();
 	Packet.r_dir(dir);
 	Packet.r_float(power);
 	Packet.r_u16(boneID);
@@ -116,7 +116,8 @@ void SHit::Read_Packet_Cont(NET_Packet Packet)
 
 void SHit::Write_Packet_Cont(NET_Packet& Packet)
 {
-	Packet << whoID << weaponID;
+	Packet.w_object_id(whoID);
+	Packet.w_object_id(weaponID);
 	Packet.w_dir(dir);
 	Packet.w_float(power);
 	Packet.w_u16(boneID);
@@ -145,7 +146,7 @@ void SHit::Write_Packet(NET_Packet& Packet)
 	Packet.w_begin(M_EVENT);
 	Packet.w_u32(Time);
 	Packet.w_u16(u16(PACKET_TYPE & 0xffff));
-	Packet << DestID;
+	Packet.w_object_id(DestID);
 
 	Write_Packet_Cont(Packet);
 };

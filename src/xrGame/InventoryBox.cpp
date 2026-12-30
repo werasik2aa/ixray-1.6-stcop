@@ -17,7 +17,7 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
 	case GE_OWNERSHIP_TAKE:
 	{
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		CObject* itm = Level().Objects.net_Find(id);
 		VERIFY(itm);
 		m_items.push_back(id);
@@ -44,7 +44,7 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
 	case GE_OWNERSHIP_REJECT:
 	{
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		CObject* itm = Level().Objects.net_Find(id);
 		VERIFY(itm);
 		auto it = std::find(m_items.begin(), m_items.end(), id);
