@@ -1989,7 +1989,7 @@ void game_sv_CaptureTheArtefact::MoveArtefactToPoint(CSE_ALifeItemArtefact *arte
     NET_Packet MovePacket;
     MovePacket.w_begin(M_MOVE_ARTEFACTS);
     MovePacket.w_u8(1);
-    MovePacket << artefact->ID;
+    MovePacket.w_object_id(artefact->ID);
     MovePacket.w_vec3(toPoint.P);
     m_server->SendBroadcast(BroadcastCID, MovePacket, net_flags(true, true)); //and to all clients, because it will freeze and will not send updates...
 }
@@ -2025,7 +2025,7 @@ void game_sv_CaptureTheArtefact::MoveLifeActors()
             if (l_pC->ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
                 return;
             VERIFY2(tempPacket.w_tell() < (NET_PacketSizeLimit - 256), "max packet size exceeds !");
-            tempPacket << l_pC->owner->ID;
+            tempPacket.w_object_id(l_pC->owner->ID);
             tempPacket.w_vec3(l_pC->owner->o_Position);
             tempPacket.w_vec3(l_pC->owner->o_Angle);
             ++lifeActors;

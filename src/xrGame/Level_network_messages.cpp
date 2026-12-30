@@ -202,24 +202,17 @@ void CLevel::ClientReceive()
                 u8 Count = P->r_u8();
                 for (u8 i = 0; i < Count; ++i)
                 {
-                    ALife::_OBJECT_ID ID_;
-                    *(P) >> ID_;
-                    Fvector NewPos;
-                    P->r_vec3(NewPos);
-                    CObject* finded = Objects.net_Find(ID_);
-                    CArtefact* OArtefact = finded != nullptr ? finded->cast_artefact() : nullptr;
-                    if (!OArtefact)
-                    {
-                        break;
-                    }
-
-                    OArtefact->MoveTo(NewPos);
-                };
+                    const ALife::_OBJECT_ID id = P->r_object_id();
+                    const Fvector position = P->r_vec3();
+                    CArtefact* artefact = smart_cast<CArtefact*>(Objects.net_Find(id));
+                    if (artefact && !artefact->getDestroy())
+                        artefact->MoveTo(position);
+                }
             }break;
         //------------------------------------------------
         case M_CL_INPUT:
             {
-                *P >> ID;
+                ID = P->r_object_id();
                 CObject* O = Objects.net_Find(ID);
                 if (0 == O) break;
                 O->net_ImportInput(*P);
