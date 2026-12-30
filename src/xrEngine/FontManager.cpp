@@ -17,7 +17,8 @@ CFontManager::CFontManager()
 	CXml xml;
 	if (xml.Load(CONFIG_PATH, UI_PATH, "ascii_mappings\\controller_mapping.xml"))
 	{
-		for (int i = 0; i < xml.GetNodesNum("", 0, "mapping"); i++)
+		const int count = xml.GetNodesNum("", 0, "mapping");
+		for (int i = 0; i < count; i++)
 		{
 			u16 id = xml.ReadAttribInt("mapping", i, "ascii");
 			GamepadButtonMappings[id] = xml.ReadAttrib("mapping", i, "texture_id");

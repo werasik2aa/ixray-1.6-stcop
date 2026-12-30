@@ -38,7 +38,7 @@ public:
 
 	virtual void				Show					(bool status) override;
 
-	void 						AddContact				(CInventoryOwner* pda);
+	void 						AddContact				(CInventoryOwner* pda, CUIXml& uiXml);
 	void 						RemoveAll				();
 	void 						Reload					();
 	void 						UpdateInfo				();

@@ -17,7 +17,7 @@ const char* CFFxCrypto::CRC64(const char* input)
     uint64_t crc = 0xFFFFFFFFFFFFFFFF;
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(input);
 
-    for (size_t i = 0; i < strlen(input); ++i)
+    for (size_t i = 0; bytes[i]; ++i)
     {
         crc = CRC64_MASK[(crc ^ bytes[i]) & 0xFF] ^ (crc >> 8);
     }

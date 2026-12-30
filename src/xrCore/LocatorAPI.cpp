@@ -1141,7 +1141,7 @@ xr_vector<char*>* CLocatorAPI::file_list_open			(const char* _path, u32 flags)
 	desc.name		= N;
 	files_it	I 	= m_files.find(desc);
 	if (I==m_files.end())	{
-		for (int i = 0; i < strlen(N); ++i) {
+		for (int i = 0; N[i]; ++i) {
 			if (N[i] == '/') N[i] = '\\';
 		}
 

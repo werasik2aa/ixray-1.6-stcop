@@ -55,7 +55,7 @@ void CPartition::load(IKinematics* V, const char* model_name)
 			continue;
 		}
 
-		CInifile::Sect S = ini.r_section(buff);
+		const CInifile::Sect& S = ini.r_section(buff);
 
 		for (const auto& line : S.Data)
 		{

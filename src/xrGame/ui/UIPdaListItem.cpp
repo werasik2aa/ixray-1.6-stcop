@@ -15,8 +15,6 @@
 #include "UICharacterInfo.h"
 #include "../../xrUI/Widgets/UIStatic.h"
 
-#define			PDA_CONTACT_CHAR		"pda_character.xml"
-
 CUIPdaListItem::CUIPdaListItem()
 {
 	UIMask = nullptr;
@@ -27,13 +25,12 @@ CUIPdaListItem::~CUIPdaListItem()
 {
 }
 
-void CUIPdaListItem::Init(float x, float y, float width, float height)
+void CUIPdaListItem::Init(float x, float y, float width, float height, CUIXml& uiXml)
 {
 	//inherited::Init								(x, y, width, height);
 	inherited::SetWndRect						(Frect().set(x, y, width, height));
 
-	CUIXml uiXml;
-	uiXml.Load(CONFIG_PATH, UI_PATH, PDA_CONTACT_CHAR);
+	uiXml.SetLocalRoot(uiXml.GetRoot());
 
 	m_frame_selected = new CUIFrameWindow();
 	if (m_frame_selected->InitTexture("ui_inv_item_selector", false))
@@ -52,7 +49,7 @@ void CUIPdaListItem::Init(float x, float y, float width, float height)
 	UIInfo = new CUICharacterInfo			();
 	UIInfo->SetAutoDelete						(true);
 	AttachChild									(UIInfo);
-	UIInfo->InitCharacterInfo					(Fvector2().set(0, 0), Fvector2().set(width, height), PDA_CONTACT_CHAR);
+	UIInfo->InitCharacterInfo					(Fvector2().set(0, 0), Fvector2().set(width, height), &uiXml);
 
 	if (uiXml.NavigateToNode					("mask_frame_window", 0))
 	{

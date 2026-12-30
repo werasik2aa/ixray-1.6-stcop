@@ -7,6 +7,7 @@
 #include "../../xrUI/Widgets/UIHint.h"
 
 class CUIFrameWindow;
+class CUIXml;
 class CUICharacterInfo;
 class CInventoryOwner;
 
@@ -17,7 +18,7 @@ private:
 public:
 					CUIPdaListItem		();
 	virtual ~CUIPdaListItem		() override;
-	virtual void	Init				(float x, float y, float width, float height);
+	virtual void	Init				(float x, float y, float width, float height, CUIXml& uiXml);
 	virtual void	InitCharacter		(CInventoryOwner* pInvOwner);
 
 	virtual CUIWindow* ui_cast_window() override { return this; }

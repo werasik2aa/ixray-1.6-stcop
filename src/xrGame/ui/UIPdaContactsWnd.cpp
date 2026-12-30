@@ -146,12 +146,16 @@ void CUIPdaContactsWnd::UpdateInfo()
 
 	pPda->ActivePDAContacts(m_pda_list);
 
+	CUIXml uiXml;
+	if (!m_pda_list.empty())
+		uiXml.Load(CONFIG_PATH, UI_PATH, "pda_character.xml");
+
 	xr_vector<CInventoryOwner*>::iterator it = m_pda_list.begin();
 
 	bool needSelect = true;
 	for (; it != m_pda_list.end(); ++it) 
 	{
-		AddContact(*it);
+		AddContact(*it, uiXml);
 		if (needSelect)
 		{
 			UIListWnd->SetSelected(UIListWnd->GetItem(0));
@@ -166,7 +170,7 @@ void CUIPdaContactsWnd::UpdateInfo()
 	m_flags.set(flNeedUpdate, false);
 }
 
-void CUIPdaContactsWnd::AddContact(CInventoryOwner* owner)
+void CUIPdaContactsWnd::AddContact(CInventoryOwner* owner, CUIXml& uiXml)
 {
 	VERIFY(owner);
 
@@ -174,7 +178,7 @@ void CUIPdaContactsWnd::AddContact(CInventoryOwner* owner)
 	CUIPdaContactItem* pItem		= nullptr;
 	pItem							= new CUIPdaContactItem(this);
 	UIListWnd->AddWindow			(pItem, true);
-	pItem->Init						(0,0,UIListWnd->GetWidth(),85);
+	pItem->Init						(0,0,UIListWnd->GetWidth(),85, uiXml);
 	pItem->InitCharacter			(owner);
 	pItem->m_data					= (void*)owner;
 	pItem->set_hint_wnd				(m_hint_wnd);
