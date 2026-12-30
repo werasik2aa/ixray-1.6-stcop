@@ -6,7 +6,7 @@ class CStateMonsterEating : public CState<_Object> {
 protected:
     typedef CState<_Object> inherited;
 
-    CEntityAlive *corpse;
+    CEntityAlive *corpse = nullptr;
     u32 time_last_eat;
 
 public:

@@ -54,6 +54,18 @@ void CStateGroupEatAbstract::initialize()
 }
 
 TEMPLATE_SPECIALIZATION
+void CStateGroupEatAbstract::execute()
+{
+    if (!corpse || corpse != this->object->EatedCorpse)
+    {
+        inherited::critical_finalize();
+        return;
+    }
+
+    inherited::execute();
+}
+
+TEMPLATE_SPECIALIZATION
 void CStateGroupEatAbstract::finalize()
 {
     inherited::finalize();
@@ -316,7 +328,7 @@ TEMPLATE_SPECIALIZATION
 bool CStateGroupEatAbstract::check_completion()
 {
     if (this->object->HasPriorityNoise()) return true;
-    if (corpse != this->object->EatedCorpse) return true;
+    if (!corpse || corpse != this->object->EatedCorpse) return true;
     if (!hungry()) return true;
 
     return false;
@@ -345,8 +357,9 @@ bool CStateGroupEatAbstract::hungry()
 TEMPLATE_SPECIALIZATION
 void CStateGroupEatAbstract::remove_links(CObject* object_)
 {
+    inherited::remove_links(object_);
     if (corpse == object_)
-        corpse = 0;
+        corpse = nullptr;
 }
 
 #undef TEMPLATE_SPECIALIZATION

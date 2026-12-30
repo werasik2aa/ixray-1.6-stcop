@@ -8,7 +8,7 @@ protected:
     typedef CState<_Object> inherited;
     typedef CState<_Object>* state_ptr;
 
-    const CEntityAlive *corpse;
+    const CEntityAlive *corpse = nullptr;
 
     u32 m_time_last_eat;
 
@@ -18,6 +18,7 @@ public:
 
     virtual void reinit() override;
     virtual void initialize() override;
+    virtual void execute() override;
     virtual void finalize() override;
     virtual void critical_finalize() override;
     virtual void remove_links(CObject* object) override;

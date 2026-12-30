@@ -56,6 +56,18 @@ void CStateMonsterEatAbstract::initialize()
 }
 
 TEMPLATE_SPECIALIZATION
+void CStateMonsterEatAbstract::execute()
+{
+    if (!corpse || corpse != this->object->CorpseMan.get_corpse())
+    {
+        inherited::critical_finalize();
+        return;
+    }
+
+    inherited::execute();
+}
+
+TEMPLATE_SPECIALIZATION
 void CStateMonsterEatAbstract::finalize()
 {
     inherited::finalize();
@@ -238,7 +250,7 @@ TEMPLATE_SPECIALIZATION
 bool CStateMonsterEatAbstract::check_completion()
 {
     if (this->object->HasPriorityNoise()) return true;
-    if (corpse != this->object->CorpseMan.get_corpse()) return true;
+    if (!corpse || corpse != this->object->CorpseMan.get_corpse()) return true;
     if (!hungry()) return true;
 
     return false;
@@ -269,8 +281,9 @@ bool CStateMonsterEatAbstract::hungry()
 TEMPLATE_SPECIALIZATION
 void CStateMonsterEatAbstract::remove_links(CObject* object_)
 {
+    inherited::remove_links(object_);
     if (corpse == object_)
-        corpse = 0;
+        corpse = nullptr;
 }
 
 #undef TEMPLATE_SPECIALIZATION

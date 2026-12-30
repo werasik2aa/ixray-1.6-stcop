@@ -27,7 +27,7 @@ void CStateMonsterEatingAbstract::initialize()
 TEMPLATE_SPECIALIZATION
 void CStateMonsterEatingAbstract::execute()
 {
-    if (this->object->CorpseMan.get_corpse() != corpse) return;
+    if (!corpse || this->object->CorpseMan.get_corpse() != corpse) return;
 
     this->object->set_action(ACT_EAT);
     this->object->set_state_sound(MonsterSound::eMonsterSoundEat);
@@ -44,7 +44,7 @@ TEMPLATE_SPECIALIZATION
 bool CStateMonsterEatingAbstract::check_start_conditions()
 {
     corpse = const_cast<CEntityAlive*>(this->object->CorpseMan.get_corpse());
-    VERIFY(corpse);
+    if (!corpse) return false;
 
     Fvector nearest_bone_pos;
     if ((corpse->m_pPhysicsShell == NULL) || (!corpse->m_pPhysicsShell->isActive())) {
@@ -63,7 +63,7 @@ TEMPLATE_SPECIALIZATION
 bool CStateMonsterEatingAbstract::check_completion()
 {
     if (this->time_state_started + TIME_TO_EAT < time()) return true;
-    if (this->object->CorpseMan.get_corpse() != corpse) return true;
+    if (!corpse || this->object->CorpseMan.get_corpse() != corpse) return true;
 
     Fvector nearest_bone_pos;
     if ((corpse->m_pPhysicsShell == NULL) || (!corpse->m_pPhysicsShell->isActive())) {

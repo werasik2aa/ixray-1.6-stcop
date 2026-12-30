@@ -866,6 +866,9 @@ void CBaseMonster::net_Relcase(CObject *O)
 {
     inherited::net_Relcase(O);
 
+    if (EatedCorpse == O)
+        EatedCorpse = nullptr;
+
     if (OnServer())
     {
         StateMan->remove_links(O);
