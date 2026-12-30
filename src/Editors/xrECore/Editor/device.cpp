@@ -238,7 +238,8 @@ bool CEditorRenderDevice::Create()
 		if (!FS.exist(ini_path))
 			EContext.UI->ResetUI();
 		
-		InitRenderDeviceEditor();
+		if (!InitRenderDeviceEditor())
+			return false;
 		EContext.UI->Initialize(hwnd, ini_path);
 	}
 	

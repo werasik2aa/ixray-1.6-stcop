@@ -78,6 +78,8 @@ bool CRenderDevice::InitRenderDeviceEditor()
 
 	if (!GRHI->CreateDevice(ERHI_API_LAYER::D3D11))
 	{
+		xr_delete(GRHI);
+		free_vid_mode_list();
 		return false;
 	}
 
@@ -94,6 +96,12 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
 	GRHI = new CRHI;
 
 	fill_vid_mode_list();
+	if (!GRHI->CreateDevice(API))
+	{
+		xr_delete(GRHI);
+		free_vid_mode_list();
+		return false;
+	}
 #ifdef IXR_WINDOWS
 	CImGuiManager::Engine().InitPlatform();
 
@@ -295,7 +303,6 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
 	ImWindows.Subscribe("Profiler", ImGuiPriority::Low, DrawProfilerOverlay);
 #endif
 #endif
-	GRHI->CreateDevice(API);
 
 	Device.TargetWidth = psCurrentVidMode[0];
 	Device.TargetHeight = psCurrentVidMode[1];

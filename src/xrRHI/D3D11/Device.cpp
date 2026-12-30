@@ -18,12 +18,9 @@ extern "C" void* IxrDxmtGetNSView(void* sdl_window);
 
 InternalDevice11::InternalDevice11()
 {
-	CreateD3D11();
-
 #ifdef IXR_WINDOWS
-	if (GRHI->DriverExt->GetAMD())
+	if (CAMDReader* AMDDriver = GRHI->DriverExt->GetAMD())
 	{
-		CAMDReader* AMDDriver = (CAMDReader*)GRHI->DriverExt;
 		VertexCache = AMDDriver->bGPUCoreDetected ? 24 : 32;
 	}
 	else if (GRHI->DriverExt->GetNV())
@@ -299,10 +296,11 @@ bool InternalDevice11::CreateD3D11()
 		{
 			D3D_FEATURE_LEVEL_11_1,
 			D3D_FEATURE_LEVEL_11_0,
-			D3D_FEATURE_LEVEL_10_1
+			D3D_FEATURE_LEVEL_10_1,
+			D3D_FEATURE_LEVEL_10_0
 		};
 
-		D3D_FEATURE_LEVEL CurLevel;
+		D3D_FEATURE_LEVEL CurLevel = {};
 
 		HRESULT R = D3D11CreateDeviceAndSwapChain
 		(
@@ -310,12 +308,13 @@ bool InternalDevice11::CreateD3D11()
 			std::size(pFeatureLevels), D3D11_SDK_VERSION, &sd, &HWSwapchain,
 			(ID3D11Device**)&RawDevice, &CurLevel, &HWRenderContext
 		);
-		FeatureLevel = CurLevel;
-
-		// main anotation
-		if (FeatureLevel == D3D_FEATURE_LEVEL_11_1)
+		if (R == E_INVALIDARG)
 		{
-			R_CHK(HWRenderContext->QueryInterface(__uuidof(ID3DUserDefinedAnnotation), (void**)&g_pAnnotation));
+			// The original D3D11 runtime does not recognize feature level 11.1.
+			R = D3D11CreateDeviceAndSwapChain(
+				nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, createDeviceFlags, pFeatureLevels + 1,
+				std::size(pFeatureLevels) - 1, D3D11_SDK_VERSION, &sd, &HWSwapchain,
+				(ID3D11Device**)&RawDevice, &CurLevel, &HWRenderContext);
 		}
 
 		if (FAILED(R))
@@ -329,7 +328,8 @@ bool InternalDevice11::CreateD3D11()
 
 			xrLogger::FlushLog();
 			return false;
-		};
+		}
+		FeatureLevel = CurLevel;
 
 		if (bHasDebugRender)
 		{
@@ -365,10 +365,14 @@ bool InternalDevice11::CreateD3D11()
 		}
 	}
 
-	if (!UpdateBuffersD3D11())
-	{
+	if (!RawDevice || !HWRenderContext || !HWSwapchain)
 		return false;
-	}
+
+	// GPU event annotations are optional, including on older runtimes.
+	HWRenderContext->QueryInterface(__uuidof(ID3DUserDefinedAnnotation), &g_pAnnotation);
+
+	if (!UpdateBuffersD3D11())
+		return false;
 
 	// Initialize texture factory
 	if (!TextureFactory)

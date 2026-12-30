@@ -52,10 +52,10 @@ private:
 	ADLPMActivity	activity;
 	HMODULE		    hAMDMain;
 	HMODULE		    hAMDAGS;
-	AGSContext*		Context;
+	AGSContext*		Context = nullptr;
 
 	ADL_CONTEXT_HANDLE hADLContext;
-	AGSDX11ReturnedParams ReturnedParams;
+	AGSDX11ReturnedParams ReturnedParams = {};
 
 	bool bInitialized = false;
 
@@ -83,9 +83,9 @@ public:
 
 	AGS_INITIALIZE							AGSInitializeProc;
 	AGS_DEINIT								AGSDeinit;
-	AGS_DX11EXT								GetAGSCrossfireGPUCountExt;
+	AGS_DX11EXT								GetAGSCrossfireGPUCountExt = nullptr;
 	AGS_GPU_COUNT_GET						GetAGSCrossfireGPUCount;
-	AGS_DX11EXTDestroy						AGSCrossfireGPUExtDestroy;
+	AGS_DX11EXTDestroy						AGSCrossfireGPUExtDestroy = nullptr;
 	//AGS_DX12EXT								AGSDX12EXTProc;
 	//AGS_DX12EXTDestroy						AGSDX12EXTDestroyProc;
 	AGSDriverExtensionsDX11_SetDepthBounds_t AGSDX11_SetDepthBounds;

@@ -11,6 +11,7 @@ class InternalDevice11:
 public:
 	InternalDevice11();
 	~InternalDevice11();
+	bool CreateD3D11();
 
 	// Inherited via IRHIDevice
 
@@ -60,7 +61,6 @@ public:
 	ID3D11DeviceContext* HWRenderContext = nullptr;
 
 private:
-	bool CreateD3D11();
 	void DestroyD3D11();
 	bool UpdateBuffersD3D11();
 	

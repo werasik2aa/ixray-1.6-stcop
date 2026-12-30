@@ -80,7 +80,14 @@ IRHIDevice* CRHI::CreateDevice(ERHI_API_LAYER NewAPILevel)
 	{
 		case ERHI_API_LAYER::D3D11:
 		{
-			DevicePtr = new InternalDevice11;
+			InternalDevice11* Device = new InternalDevice11;
+			if (!Device->CreateD3D11())
+			{
+				xr_delete(Device);
+				APILevel = ERHI_API_LAYER::NOT_CREATED;
+				return nullptr;
+			}
+			DevicePtr = Device;
 			ShaderResourceCache = new DX11ShaderResourceStateCache((ID3D11DeviceContext*)GetContext());
 			StateManager = new RHIStateManagerDX11(static_cast<ID3D11DeviceContext*>(GetContext()));
 			DriverAntiLag = new CAMDAntiLag();

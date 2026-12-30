@@ -41,7 +41,8 @@ CAMDReader::~CAMDReader()
 
 	if (hAMDAGS != nullptr)
 	{
-		AGSDeinit(Context);
+		if (Context)
+			AGSDeinit(Context);
 		FreeModule(hAMDAGS);
 		hAMDAGS = nullptr;
 	}
@@ -239,6 +240,7 @@ void CAMDReader::MakeGPUCount()
 
 	if (status != AGS_SUCCESS)
 	{
+		Context = nullptr;
 		Msg("! AGS: Initialization failed (%s)", AGSGetErrorString(status));
 		return;
 	}
@@ -263,12 +265,15 @@ void CAMDReader::MakeGPUCount()
 		extensionParams.crossfireMode = AGS_CROSSFIRE_MODE_EXPLICIT_AFR;
 		extensionParams.uavSlot = 7;
 
-		GetAGSCrossfireGPUCountExt(Context, &creationParams, &extensionParams, &ReturnedParams);
-		AdapterAGSInfo = ReturnedParams.crossfireGPUCount ? ReturnedParams.crossfireGPUCount : AdapterADLInfo / 2;
-
-		u32 DeviceRefs = 0;
-		u32 DeviceImmediateRefs = 0;
-		AGSCrossfireGPUExtDestroy(Context, ReturnedParams.pDevice, &DeviceRefs, ReturnedParams.pImmediateContext, &DeviceImmediateRefs);
+		AGSDX11ReturnedParams Probe = {};
+		status = GetAGSCrossfireGPUCountExt(Context, &creationParams, &extensionParams, &Probe);
+		if (status == AGS_SUCCESS)
+		{
+			AdapterAGSInfo = Probe.crossfireGPUCount ? Probe.crossfireGPUCount : AdapterADLInfo / 2;
+			u32 DeviceRefs = 0;
+			u32 DeviceImmediateRefs = 0;
+			AGSCrossfireGPUExtDestroy(Context, Probe.pDevice, &DeviceRefs, Probe.pImmediateContext, &DeviceImmediateRefs);
+		}
 	}
 
 	if (status != AGS_SUCCESS) Msg("[AGS] Error! Unable to get CrossFire GPU count (%d)", status);
@@ -319,6 +324,8 @@ AGSContext* CAMDReader::GetContext() const
 
 u32 CAMDReader::GetDX11Device(void** pDevice, void** pImmediateContext, void** pSwapChain)
 {
+	if (!hAMDAGS || !Context || !GetAGSCrossfireGPUCountExt)
+		return 0;
 	D3D_FEATURE_LEVEL featureLevels[] =
 	{
 		D3D_FEATURE_LEVEL_11_1,
@@ -363,7 +370,9 @@ u32 CAMDReader::GetDX11Device(void** pDevice, void** pImmediateContext, void** p
 	extensionParams.crossfireMode = AGS_CROSSFIRE_MODE_EXPLICIT_AFR;
 	extensionParams.uavSlot = 7;
 
-	GetAGSCrossfireGPUCountExt(Context, &creationParams, &extensionParams, &ReturnedParams);
+	ReturnedParams = {};
+	if (GetAGSCrossfireGPUCountExt(Context, &creationParams, &extensionParams, &ReturnedParams) != AGS_SUCCESS)
+		return 0;
 
 	*pDevice = ReturnedParams.pDevice;
 	*pImmediateContext = ReturnedParams.pImmediateContext;
