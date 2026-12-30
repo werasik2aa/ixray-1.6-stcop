@@ -479,11 +479,12 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
 
 bool CInventory::DropItem(CGameObject* pObj, bool just_before_destroy, bool dont_create_shell)
 {
-    CInventoryItem* pIItem = pObj->cast_inventory_item();
-    VERIFY(pIItem);
-    VERIFY(pIItem->m_pInventory);
-    VERIFY(pIItem->m_pInventory == this);
-    VERIFY(pIItem->m_ItemCurrPlace.type != eItemPlaceUndefined);
+    CInventoryItem* pIItem = pObj ? pObj->cast_inventory_item() : nullptr;
+    if (!pIItem || pIItem->m_pInventory != this || pIItem->m_ItemCurrPlace.type == eItemPlaceUndefined)
+    {
+        Msg("! CInventory::DropItem: Invalid item or inventory owner");
+        return false;
+    }
 
     pIItem->m_last_dropped_owner_id = pIItem->parent_id();
 

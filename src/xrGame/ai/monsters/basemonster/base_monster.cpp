@@ -999,11 +999,15 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
     case GE_OWNERSHIP_TAKE:
         {
             id = P.r_object_id();
-            CObject *O = Level().Objects.net_Find(id);
-            VERIFY(O);
+            CObject* O = Level().Objects.net_Find(id);
+            CGameObject* GO = O ? O->cast_game_object() : nullptr;
+            if (!GO)
+                break;
 
-            CGameObject *GO = O->cast_game_object();
-            CInventoryItem *pIItem = GO->cast_inventory_item();
+            CInventoryItem* pIItem = GO->cast_inventory_item();
+            if (!pIItem)
+                break;
+
             VERIFY(inventory().CanTakeItem(pIItem));
             pIItem->m_ItemCurrPlace.type = eItemPlaceRuck;
 
@@ -1016,13 +1020,15 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
         {
             id = P.r_object_id();
             CObject* O = Level().Objects.net_Find(id);
-            VERIFY(O);
+            CGameObject* GO = O ? O->cast_game_object() : nullptr;
+            if (!GO)
+                break;
 
             bool just_before_destroy = !P.r_eof() && P.r_u8();
             bool dont_create_shell = (type==GE_TRADE_SELL) || just_before_destroy;
 
             O->SetTmpPreDestroy(just_before_destroy);
-            if (inventory().DropItem(O->cast_game_object(), just_before_destroy, dont_create_shell) && !O->getDestroy())
+            if (inventory().DropItem(GO, just_before_destroy, dont_create_shell) && !O->getDestroy())
             {
                 //O->H_SetParent	(0,just_before_destroy); //moved to DropItem
                 feel_touch_deny(O,2000);

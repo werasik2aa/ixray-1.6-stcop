@@ -35,24 +35,22 @@ void CAI_Stalker::OnEvent(NET_Packet& P, u16 type)
 
             ALife::_OBJECT_ID id;
             id = P.r_object_id();
-            CObject *O = Level().Objects.net_Find(id);
-
-            R_ASSERT(O);
+            CObject* O = Level().Objects.net_Find(id);
+            CGameObject* _O = O ? O->cast_game_object() : nullptr;
+            if (!_O)
+                break;
 
 #ifndef SILENCE
             Msg("Trying to take - %s (%d)", *O->cName(),O->ID());
 #endif
-            CGameObject *_O = O->cast_game_object();
-            if (inventory().CanTakeItem(_O->cast_inventory_item()))
+            CInventoryItem* inventoryItem = _O->cast_inventory_item();
+            if (inventoryItem && inventory().CanTakeItem(inventoryItem))
             {
                 if (IsGameTypeSingle())
                 {
                     if (CActor* actor = g_actor)
                     {
-                        if (CInventoryItem* inventoryItem = _O->cast_inventory_item())
-                        {
-                            actor->TryRegisterHelpWounded(this, inventoryItem);
-                        }
+                        actor->TryRegisterHelpWounded(this, inventoryItem);
                     }
                 }
 
@@ -129,7 +127,8 @@ void CAI_Stalker::on_ownership_reject(CObject*O, bool just_before_destroy)
     kinematics->CalculateBones(true);
 
     CGameObject* const game_object = O != nullptr ? O->cast_game_object() : nullptr;
-    VERIFY(game_object);
+    if (!game_object)
+        return;
 
     if (!inventory().DropItem(game_object, just_before_destroy, just_before_destroy))
         return;

@@ -190,10 +190,15 @@ void CAI_Trader::OnEvent(NET_Packet& P, u16 type)
     {
         id = P.r_object_id();
         Obj = Level().Objects.net_Find(id);
-        if (inventory().CanTakeItem(Obj->cast_inventory_item()))
+        CGameObject* GO = Obj ? Obj->cast_game_object() : nullptr;
+        if (!GO)
+            break;
+
+        CInventoryItem* item = GO->cast_inventory_item();
+        if (item && inventory().CanTakeItem(item))
         {
             Obj->H_SetParent(this);
-            inventory().Take(Obj->cast_game_object(), false, false);
+            inventory().Take(GO, false, false);
         }
         else
         {
@@ -209,11 +214,15 @@ void CAI_Trader::OnEvent(NET_Packet& P, u16 type)
     {
         id = P.r_object_id();
         Obj = Level().Objects.net_Find(id);
+        CGameObject* GO = Obj ? Obj->cast_game_object() : nullptr;
+        if (!GO)
+            break;
+
         bool just_before_destroy = !P.r_eof() && P.r_u8();
         bool dont_create_shell = (type == GE_TRADE_SELL) || just_before_destroy;
 
         Obj->SetTmpPreDestroy(just_before_destroy);
-        inventory().DropItem(Obj->cast_game_object(), just_before_destroy, dont_create_shell);
+        inventory().DropItem(GO, just_before_destroy, dont_create_shell);
     }break;
     case GE_TRANSFER_AMMO:
     {

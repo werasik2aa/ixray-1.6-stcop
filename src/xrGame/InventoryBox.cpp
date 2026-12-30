@@ -18,15 +18,20 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
     {
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
-        CObject* itm = Level().Objects.net_Find(id);
-        VERIFY(itm);
+        CObject* object = Level().Objects.net_Find(id);
+        CGameObject* itm = object ? object->cast_game_object() : nullptr;
+        if (!itm)
+            break;
+
+        CInventoryItem* pIItem = itm->cast_inventory_item();
+        if (!pIItem)
+            break;
+
         m_items.push_back(id);
         itm->H_SetParent(this);
         itm->setVisible(false);
         itm->setEnabled(false);
 
-        CInventoryItem* pIItem = itm->cast_inventory_item();
-        VERIFY(pIItem);
         if (CurrentGameUI())
         {
             // DO NOT remove menu mode check, since CoP inventory is not always used for deadbody, unlike SoC one
@@ -45,10 +50,18 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
     {
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
-        CObject* itm = Level().Objects.net_Find(id);
-        VERIFY(itm);
+        CObject* object = Level().Objects.net_Find(id);
+        CGameObject* itm = object ? object->cast_game_object() : nullptr;
+        if (!itm)
+            break;
+
+        CInventoryItem* pIItem = itm->cast_inventory_item();
+        if (!pIItem)
+            break;
+
         auto it = std::find(m_items.begin(), m_items.end(), id);
-        VERIFY(it != m_items.end());
+        if (it == m_items.end())
+            break;
         m_items.erase(it);
 
         bool just_before_destroy = !P.r_eof() && P.r_u8();
@@ -63,15 +76,14 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
             {
                 if (this == CurrentGameUI()->GetCarbodyMenu()->GetInvBox())
                 {
-                    CurrentGameUI()->OnInventoryAction(itm->cast_inventory_item(), GE_OWNERSHIP_REJECT);
+                    CurrentGameUI()->OnInventoryAction(pIItem, GE_OWNERSHIP_REJECT);
                 }
             }
         }
 
-        if (m_in_use)
+        if (m_in_use && Actor())
         {
-            CGameObject* GO = itm->cast_game_object();
-            Actor()->callback(GameObject::eInvBoxItemTake)(lua_game_object(), GO->lua_game_object());
+            Actor()->callback(GameObject::eInvBoxItemTake)(lua_game_object(), itm->lua_game_object());
         }
     }break;
     }

@@ -58,15 +58,13 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         {
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
-
-//			R_ASSERT2( Obj, make_string<const char*>("GE_OWNERSHIP_TAKE: Object not found. object_id = [%d]", id).c_str() );
-            VERIFY2(Obj, make_string<const char*>("GE_OWNERSHIP_TAKE: Object not found. object_id = [%d]", id));
-            if (!Obj) {
-                Msg("! GE_OWNERSHIP_TAKE: Object not found. object_id = [%d]", id);
+            CGameObject* _GO = Obj ? Obj->cast_game_object() : nullptr;
+            if (!_GO)
+            {
+                Msg("! GE_OWNERSHIP_TAKE: Invalid game object, id = %u", id);
                 break;
             }
 
-            CGameObject* _GO = Obj->cast_game_object();
             if (!IsGameTypeSingle() && !g_Alive())
             {
                 Msg("! WARNING: dead player [%d][%s] can't take items [%d][%s]",
@@ -118,17 +116,16 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         {
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
-
-            if (!Obj) {
-                Msg("! GE_OWNERSHIP_REJECT: Object not found, id = %d", id);
+            CGameObject* GO = Obj ? Obj->cast_game_object() : nullptr;
+            if (!GO)
+            {
+                Msg("! GE_OWNERSHIP_REJECT: Invalid game object, id = %u", id);
                 break;
             }
 
             bool just_before_destroy = !P.r_eof() && P.r_u8();
             bool dont_create_shell = (type==GE_TRADE_SELL) || just_before_destroy;
             Obj->SetTmpPreDestroy(just_before_destroy);
-
-            CGameObject* GO = Obj->cast_game_object();
 
 #ifdef MP_LOGGING
             string64 act;
@@ -143,15 +140,11 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 break;
             }
 
-            VERIFY2(GO->H_Parent()->ID() == ID(),
-                make_string<const char*>("actor [%d][%s] tries to drop not own object [%d][%s]",
-                    ID(), Name(), GO->ID(), GO->cNameSect().c_str()));
-
             if (GO->H_Parent()->ID() != ID())
             {
-                CActor* real_parent = GO->H_Parent()->cast_actor();
+                CObject* real_parent = GO->H_Parent();
                 Msg("! ERROR: Actor [%d][%s] tries to drop not own item [%d][%s], his parent is [%d][%s]",
-                    ID(), Name(), GO->ID(), GO->cNameSect().c_str(), real_parent->ID(), real_parent->Name());
+                    ID(), Name(), GO->ID(), GO->cNameSect().c_str(), real_parent->ID(), *real_parent->cName());
                 break;
             }
 

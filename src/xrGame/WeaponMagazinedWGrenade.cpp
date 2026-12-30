@@ -716,26 +716,6 @@ void CWeaponMagazinedWGrenade::LaunchGrenadeCorrect(Fvector& v)
 
 void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
 {
-    if (type == GE_OWNERSHIP_TAKE || type == GE_OWNERSHIP_REJECT)
-    {
-        const u32 pos = P.r_tell();
-        ALife::_OBJECT_ID id;
-        id = P.r_object_id();
-        CObject* O = Level().Objects.net_Find(id);
-        if (!O)
-        {
-            return;
-        }
-        const bool rocket = O->cast_custom_rocket();
-        P.r_seek(pos);
-        if (!rocket)
-        {
-            inherited::OnEvent(P, type);
-            return;
-        }
-    }
-
-    ALife::_OBJECT_ID id;
     switch (type)
     {
     case GE_WPN_UNLOAD_AMMO:
@@ -751,58 +731,66 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
         }
     }break;
     case GE_OWNERSHIP_TAKE:
-    {
-        id = P.r_object_id();
-        CRocketLauncher::AttachRocket(id, this);
-    }break;
     case GE_OWNERSHIP_REJECT:
+    {
+        const u32 pos = P.r_tell();
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(id);
+        if (!object)
+            break;
+
+        if (!object->cast_custom_rocket())
+        {
+            P.r_seek(pos);
+            inherited::OnEvent(P, type);
+            break;
+        }
+
+        if (type == GE_OWNERSHIP_TAKE)
+            CRocketLauncher::AttachRocket(id, this);
+        else
+            CRocketLauncher::DetachRocket(id, false);
+    }break;
     case GE_LAUNCH_ROCKET:
     {
-        bool bLaunch = (type == GE_LAUNCH_ROCKET);
-        id = P.r_object_id();
+        const ALife::_OBJECT_ID id = P.r_object_id();
         CObject* O = Level().Objects.net_Find(id);
         CCustomRocket* Rocket = O ? O->cast_custom_rocket() : nullptr;
         if (!Rocket)
         {
             break;
         }
-        if (bLaunch)
-        {
-            ApplyNetworkLaunchParams(P, *Rocket, H_Parent() ? H_Parent()->ID() : ID());
-        }
-        CRocketLauncher::DetachRocket(id, bLaunch);
-        if (bLaunch)
-        {
-            PlayAnimShoot();
+        ApplyNetworkLaunchParams(P, *Rocket, H_Parent() ? H_Parent()->ID() : ID());
+        CRocketLauncher::DetachRocket(id, true);
+        PlayAnimShoot();
 
-            if ((ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade_actor) || m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade)) && Sound->object_in_audiozone(get_LastFP2()))
+        if ((ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade_actor) || m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade)) && Sound->object_in_audiozone(get_LastFP2()))
+        {
+            if (ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade_actor))
             {
-                if (ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_indoor_grenade_actor))
-                {
-                    m_layered_sounds.PlaySound("sndShotGActorIndoor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
-                }
-                else
-                {
-                    m_layered_sounds.PlaySound("sndShotGIndoor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
-                }
+                m_layered_sounds.PlaySound("sndShotGActorIndoor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
             }
             else
             {
-                if (ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_grenade_actor))
-                {
-                    m_layered_sounds.PlaySound("sndShotGActor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
-                }
-                else
-                {
-                    m_layered_sounds.PlaySound("sndShotG", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
-                }
+                m_layered_sounds.PlaySound("sndShotGIndoor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
             }
-
-            if (H_Parent())
-                AddShotEffector();
-
-            StartFlameParticle();
         }
+        else
+        {
+            if (ParentIsActor() && m_eSoundsShotFlags.test(ESoundsShotFlags::ssf_shoot_grenade_actor))
+            {
+                m_layered_sounds.PlaySound("sndShotGActor", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
+            }
+            else
+            {
+                m_layered_sounds.PlaySound("sndShotG", get_LastFP2(), H_Root(), GetHUDmode(), false, true);
+            }
+        }
+
+        if (H_Parent())
+            AddShotEffector();
+
+        StartFlameParticle();
     }break;
     default:
         inherited::OnEvent(P, type); break;

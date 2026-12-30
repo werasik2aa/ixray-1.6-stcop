@@ -234,37 +234,38 @@ u8 CWeaponRG6::AddCartridge(u8 cnt)
 
 void CWeaponRG6::OnEvent(NET_Packet& P, u16 type)
 {
-    if (type == GE_OWNERSHIP_TAKE || type == GE_OWNERSHIP_REJECT)
+    switch (type)
+    {
+    case GE_OWNERSHIP_TAKE:
+    case GE_OWNERSHIP_REJECT:
     {
         const u32 pos = P.r_tell();
-        ALife::_OBJECT_ID id;
-        id = P.r_object_id();
-        const bool rocket = Level().Objects.net_Find(id)->cast_custom_rocket();
-        P.r_seek(pos);
-        if (!rocket)
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(id);
+        if (!object)
+            break;
+
+        if (!object->cast_custom_rocket())
         {
+            P.r_seek(pos);
             inheritedSG::OnEvent(P, type);
-            return;
+            break;
         }
-    }
-    else
+
+        if (type == GE_OWNERSHIP_TAKE)
+            inheritedRL::AttachRocket(id, this);
+        else
+            inheritedRL::DetachRocket(id, false);
+    }break;
+    case GE_LAUNCH_ROCKET:
     {
         inheritedSG::OnEvent(P, type);
-    }
-
-    ALife::_OBJECT_ID id;
-    switch (type) {
-        case GE_OWNERSHIP_TAKE : {
-            id = P.r_object_id();
-            inheritedRL::AttachRocket(id, this);
-        } break;
-        case GE_OWNERSHIP_REJECT :
-        case GE_LAUNCH_ROCKET :
-            {
-            bool bLaunch = (type==GE_LAUNCH_ROCKET);
-            id = P.r_object_id();
-            inheritedRL::DetachRocket(id, bLaunch);
-        } break;
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        inheritedRL::DetachRocket(id, true);
+    }break;
+    default:
+        inheritedSG::OnEvent(P, type);
+        break;
     }
 }
 

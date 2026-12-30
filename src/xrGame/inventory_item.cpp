@@ -517,29 +517,38 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
         CObject* O = Level().Objects.net_Find(id);
+        CInventoryItem* child = O ? O->cast_inventory_item() : nullptr;
+        if (!child)
+            break;
+
         O->H_SetParent(m_object);
-        m_children[id] = O->cast_inventory_item();
-        m_children[id]->m_attach_parent = this;
-        AttachChild(m_children[id]);
-        AttachRoot()->NotifyAttachment(m_children[id], true);
+        m_children[id] = child;
+        child->m_attach_parent = this;
+        AttachChild(child);
+        AttachRoot()->NotifyAttachment(child, true);
     }break;
     case GE_OWNERSHIP_REJECT:
     {
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
         CObject* O = Level().Objects.net_Find(id);
+        CInventoryItem* child = O ? O->cast_inventory_item() : nullptr;
+        const auto it = m_children.find(id);
+        if (!child || it == m_children.end() || it->second != child)
+            break;
+
         const bool just_before_destroy = !P.r_eof() && P.r_u8();
         O->SetTmpPreDestroy(just_before_destroy);
-        AttachRoot()->NotifyAttachment(m_children[id], false);
-        m_children[id]->m_attach_parent = nullptr;
-        m_children[id]->UpdateAttachPlacement();
-        m_children[id]->m_attach_bone = nullptr;
-        m_children[id]->m_attach_bone_id = BI_NONE;
+        AttachRoot()->NotifyAttachment(child, false);
+        child->m_attach_parent = nullptr;
+        child->UpdateAttachPlacement();
+        child->m_attach_bone = nullptr;
+        child->m_attach_bone_id = BI_NONE;
         if (!just_before_destroy)
         {
-            m_children[id]->SyncAttachBone();
+            child->SyncAttachBone();
         }
-        m_children[id]->ReleaseHudMirrors();
+        child->ReleaseHudMirrors();
         m_children.erase(id);
         O->H_SetParent(nullptr, just_before_destroy);
     }break;

@@ -5694,7 +5694,10 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
                 if (CObject* O = Level().Objects.net_Find(id))
                 {
                     CGameObject* GO = O->cast_game_object();
-                    CInventoryItem* pIItem = GO ? GO->cast_inventory_item() : nullptr;
+                    if (!GO)
+                        break;
+
+                    CInventoryItem* pIItem = GO->cast_inventory_item();
                     const bool hasCapacity = pIItem && (GetInventory()->CalcTotalWeight() + GetInventory()->CalcItemWeight(pIItem) <= GetInventory()->GetMaxWeight() + EPS_S);
                     if (hasCapacity && GetInventory()->CanTakeItem(pIItem))
                     {
@@ -5703,7 +5706,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
                         AppendAmmoToWeapons(O);
                         inventory().Take(GO, true, true);
                     }
-                    else if (GO)
+                    else
                     {
                         NET_Packet Reject;
                         u_EventGen(Reject, GE_OWNERSHIP_REJECT, ID());
@@ -5732,9 +5735,12 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
                         CRocketLauncher::AttachRocket(id, this);
                     else
                     {
-                        CInventoryItem* Item = smart_cast<CInventoryItem*>(O);
-                        CGameObject* GameObject = smart_cast<CGameObject*>(O);
-                        if (Item != nullptr && GameObject != nullptr && GetInventory()->CanTakeItem(Item))
+                        CGameObject* GameObject = O->cast_game_object();
+                        if (!GameObject)
+                            break;
+
+                        CInventoryItem* Item = GameObject->cast_inventory_item();
+                        if (Item && GetInventory()->CanTakeItem(Item))
                         {
                             bool duringSpawn = !P.r_eof() && P.r_u8();
                             O->H_SetParent(this);
@@ -5764,7 +5770,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
                     {
                         bool just_before_destroy = !P.r_eof() && P.r_u8();
                         O->SetTmpPreDestroy(just_before_destroy);
-                        if (inventory().DropItem(smart_cast<CGameObject*>(O), false, false) && !O->getDestroy())
+                        if (inventory().DropItem(O->cast_game_object(), false, false) && !O->getDestroy())
                             O->H_SetParent(nullptr, just_before_destroy);
                     }
                 }
