@@ -1358,9 +1358,8 @@ void CSE_ALifeObjectPhysic::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 
 		if (m_wVersion>56)
 		{
-			source_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-			if (m_wVersion < SPAWN_VERSION_U32_ID && source_id == u16(-1))
-				source_id = ALife::INVALID_OBJECT_ID;
+			const u16 id = tNetPacket.r_u16();
+			source_id = id == u16(-1) ? ALife::INVALID_OBJECT_ID : id;
 		}
 
 		if (m_wVersion>60	&&	_flags.test(flSavedData)) {

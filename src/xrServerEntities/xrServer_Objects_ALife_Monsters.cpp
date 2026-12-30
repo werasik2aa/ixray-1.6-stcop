@@ -221,7 +221,8 @@ void CSE_ALifeTraderAbstract::STATE_Read	(NET_Packet &tNetPacket, u16 size)
 	u16 m_wVersion = base()->m_wVersion;
 	if (m_wVersion > 19) {
 		if (m_wVersion < 108) {
-			R_ASSERT			(!tNetPacket.r_u32());
+			const u32 dummy = tNetPacket.r_u32();
+			R_ASSERT(!dummy);
 		}
 
 		if (m_wVersion < 36) {
@@ -2927,37 +2928,35 @@ void CSE_ALifeOnlineOfflineGroup::STATE_Write				(NET_Packet &tNetPacket)
 {
 	inherited1::STATE_Write		(tNetPacket);
 
-#if 1
-	tNetPacket.w_u32			(m_members.size());
-
-	MEMBERS::iterator			I = m_members.begin();
-	MEMBERS::iterator			E = m_members.end();
-	for ( ; I != E; ++I)
+	tNetPacket.w_u32(u32(m_members.size()));
+	for (const auto& member : m_members)
+	{
 		if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
 		{
-			R_ASSERT2((*I).first == ALife::INVALID_OBJECT_ID || (*I).first < u16(-1), "Object ID does not fit legacy spawn format");
-			tNetPacket.w_u16(u16((*I).first));
+			R_ASSERT2(member.first == ALife::INVALID_OBJECT_ID || member.first < u16(-1), "Object ID does not fit legacy spawn format");
+			tNetPacket.w_u16(u16(member.first));
 		}
 		else
-			tNetPacket.w_object_id((*I).first);
-#endif
+			tNetPacket.w_object_id(member.first);
+	}
 }
 
-void CSE_ALifeOnlineOfflineGroup::STATE_Read				(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeOnlineOfflineGroup::STATE_Read(NET_Packet& tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket, size);
-
-#if 1
-	u32							container_size = tNetPacket.r_u32();
-	for (u32 i=0; i<container_size; ++i) {
-		MEMBERS::value_type		pair;
-		pair.first = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && pair.first == u16(-1))
-			pair.first = ALife::INVALID_OBJECT_ID;
-		pair.second				= 0;
-		m_members.insert		(pair);
+	inherited1::STATE_Read(tNetPacket, size);
+	const u32 count = tNetPacket.r_u32();
+	if (!tNetPacket.inistream && count > tNetPacket.r_elapsed() / (m_wVersion < SPAWN_VERSION_U32_ID ? sizeof(u16) : sizeof(ALife::_OBJECT_ID)))
+	{
+		R_ASSERT2(false, "ALife group member list exceeds packet data");
+		return;
 	}
-#endif
+	for (u32 i = 0; i < count; ++i)
+	{
+		ALife::_OBJECT_ID id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && id == u16(-1))
+			id = ALife::INVALID_OBJECT_ID;
+		m_members.insert(MEMBERS::value_type(id, nullptr));
+	}
 }
 
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Write				(NET_Packet &tNetPacket)

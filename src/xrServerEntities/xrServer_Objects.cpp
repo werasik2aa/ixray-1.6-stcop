@@ -211,16 +211,15 @@ CSE_PHSkeleton::~CSE_PHSkeleton()
 
 void CSE_PHSkeleton::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 {
-	CSE_Visual				*visual = smart_cast<CSE_Visual*>(this);
-	R_ASSERT				(visual);
-	tNetPacket.r_stringZ	(visual->startup_animation);
-	tNetPacket.r_u8			(_flags.flags);
-	
-	auto self = dynamic_cast<CSE_ALifeDynamicObjectVisual*>(this); // I need to access netpacket version here
-	R_ASSERT(self);
-	
-	source_id = self->m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-	if (self->m_wVersion < SPAWN_VERSION_U32_ID && source_id == u16(-1))
+	CSE_Abstract* object = cast_abstract();
+	R_ASSERT(object);
+	CSE_Visual* visual = object->visual();
+	R_ASSERT(visual);
+	tNetPacket.r_stringZ(visual->startup_animation);
+	tNetPacket.r_u8(_flags.flags);
+
+	source_id = object->m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+	if (object->m_wVersion < SPAWN_VERSION_U32_ID && source_id == u16(-1))
 		source_id = ALife::INVALID_OBJECT_ID;
 	if (_flags.test(flSavedData)) {
 		data_load(tNetPacket);
