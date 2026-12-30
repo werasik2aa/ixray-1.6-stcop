@@ -234,13 +234,14 @@ u8 CWeaponRG6::AddCartridge(u8 cnt)
 
 void CWeaponRG6::OnEvent(NET_Packet& P, u16 type)
 {
+    ALife::_OBJECT_ID id;
     switch (type)
     {
     case GE_OWNERSHIP_TAKE:
     case GE_OWNERSHIP_REJECT:
     {
         const u32 pos = P.r_tell();
-        const ALife::_OBJECT_ID id = P.r_object_id();
+        id = P.r_object_id();
         CObject* object = Level().Objects.net_Find(id);
         if (!object)
             break;
@@ -260,7 +261,7 @@ void CWeaponRG6::OnEvent(NET_Packet& P, u16 type)
     case GE_LAUNCH_ROCKET:
     {
         inheritedSG::OnEvent(P, type);
-        const ALife::_OBJECT_ID id = P.r_object_id();
+        id = P.r_object_id();
         inheritedRL::DetachRocket(id, true);
     }break;
     default:

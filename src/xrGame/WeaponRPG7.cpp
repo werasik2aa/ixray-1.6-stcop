@@ -335,47 +335,45 @@ void CWeaponRPG7::ReactiveHit()
 
 void CWeaponRPG7::OnEvent(NET_Packet& P, u16 type)
 {
-    if (type != GE_OWNERSHIP_TAKE && type != GE_OWNERSHIP_REJECT && type != GE_LAUNCH_ROCKET)
+    ALife::_OBJECT_ID id;
+    switch (type)
     {
-        inherited::OnEvent(P, type);
-        return;
-    }
+    case GE_OWNERSHIP_TAKE:
+    case GE_OWNERSHIP_REJECT:
+    {
+        const u32 pos = P.r_tell();
+        id = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(id);
+        if (!object)
+            break;
 
-    const u32 Position = P.r_tell();
-    ALife::_OBJECT_ID Id;
-    Id = P.r_object_id();
-    CObject* Object = Level().Objects.net_Find(Id);
-    if (!Object)
-    {
-        return;
-    }
-
-    CCustomRocket* Rocket = Object->cast_custom_rocket();
-    if (!Rocket)
-    {
-        if (type != GE_LAUNCH_ROCKET)
+        if (!object->cast_custom_rocket())
         {
-            P.r_seek(Position);
+            P.r_seek(pos);
             inherited::OnEvent(P, type);
+            break;
         }
-        return;
-    }
 
-    if (type == GE_OWNERSHIP_TAKE)
+        if (type == GE_OWNERSHIP_TAKE)
+            CRocketLauncher::AttachRocket(id, this);
+        else
+            CRocketLauncher::DetachRocket(id, false);
+    }break;
+    case GE_LAUNCH_ROCKET:
     {
-        CRocketLauncher::AttachRocket(Id, this);
-        return;
-    }
+        id = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(id);
+        CCustomRocket* rocket = object ? object->cast_custom_rocket() : nullptr;
+        if (!rocket)
+            break;
 
-    const bool Launch = type == GE_LAUNCH_ROCKET;
-    if (Launch)
-    {
-        ApplyNetworkLaunchParams(P, *Rocket, H_Parent() ? H_Parent()->ID() : ID());
-    }
-    CRocketLauncher::DetachRocket(Id, Launch);
-    if (Launch)
-    {
+        ApplyNetworkLaunchParams(P, *rocket, H_Parent() ? H_Parent()->ID() : ID());
+        CRocketLauncher::DetachRocket(id, true);
         UpdateMissileVisibility();
+    }break;
+    default:
+        inherited::OnEvent(P, type);
+        break;
     }
 }
 

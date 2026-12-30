@@ -599,12 +599,14 @@ void CUIMapWnd::SetPersonalSpotPlacement(bool isActive)
 
 bool CUIMapWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
-    if (keyboard_action == WINDOW_KEY_PRESSED && dik == SDL_SCANCODE_ESCAPE && m_personalSpotPlacement)
-    {
-        SetPersonalSpotPlacement(false);
-        return true;
-    }
     switch (dik){
+        case SDL_SCANCODE_ESCAPE:
+            if (keyboard_action == WINDOW_KEY_PRESSED && m_personalSpotPlacement)
+            {
+                SetPersonalSpotPlacement(false);
+                return true;
+            }
+            break;
         case SDL_SCANCODE_KP_MINUS:
             {
                 UpdateZoom(false);

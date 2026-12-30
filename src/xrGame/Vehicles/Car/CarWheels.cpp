@@ -1457,11 +1457,10 @@ void CCar::SWheel::ApplyDamage(u16 level)
     inherited::ApplyDamage(level);
     if (!joint)
         return;
-    if (level == 0)
-        return;
-
     switch (level)
     {
+    case 0:
+        return;
     case 1:
         car->m_damage_particles.PlayWheel1(car, bone_id, GetDamageParticleDirection());
         break;

@@ -265,15 +265,6 @@ bool CUISkinSelectorWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
         return false;
     }
 
-    if (dik == SDL_SCANCODE_TAB)
-    {
-        ShowChildren(false);
-        game_cl_mp* game = Game().cast_game_cl_mp();
-        game->OnKeyboardPress(kSCORES);
-        UI().GetUICursor().Hide();
-        return false;
-    }
-
     int right_border = (int)m_skins.size();
     if (right_border > 9)
         right_border = 9;
@@ -294,6 +285,14 @@ bool CUISkinSelectorWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
     }
 
     switch (dik){
+        case SDL_SCANCODE_TAB:
+        {
+            ShowChildren(false);
+            game_cl_mp* game = Game().cast_game_cl_mp();
+            game->OnKeyboardPress(kSCORES);
+            UI().GetUICursor().Hide();
+            return false;
+        }
         case SDL_SCANCODE_ESCAPE:
             OnBtnCancel();
             return true;

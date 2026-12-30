@@ -119,18 +119,14 @@ bool CUIMapDesc::OnKeyboardAction(int dik, EUIMessages keyboard_action){
         return false;
     }
 
-    if (dik == SDL_SCANCODE_TAB)
-    {
-        ShowChildren(false);
-        game_cl_mp* game = Game().cast_game_cl_mp();
-        game->OnKeyboardPress(kSCORES);
-        UI().GetUICursor().Hide();
-        return false;
-    }
-
-    game_cl_mp * dm = Game().cast_game_cl_mp();
+    game_cl_mp* dm = Game().cast_game_cl_mp();
 
     switch (dik){
+        case SDL_SCANCODE_TAB:
+            ShowChildren(false);
+            dm->OnKeyboardPress(kSCORES);
+            UI().GetUICursor().Hide();
+            return false;
         case SDL_SCANCODE_ESCAPE:
             HideDialog();
             dm->OnSpectatorSelect();

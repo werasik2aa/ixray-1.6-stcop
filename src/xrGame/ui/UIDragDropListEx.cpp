@@ -1604,16 +1604,10 @@ bool CUICellContainer::MoveSelector(eUIDirection4 dir)
     int newX = m_selectorArea.x1;
     int newY = m_selectorArea.y1;
 
-    if (m_selectorArea.width() > 1 && dir == eUIDirection4_Right)
-        newX += m_selectorArea.width() - 1;
-
-    if (m_selectorArea.height() > 1 && dir == eUIDirection4_Down)
-        newY += m_selectorArea.height() - 1;
-
     switch (dir)
     {
     case eUIDirection4_Down:
-        newY += 1;
+        newY += std::max(m_selectorArea.height(), 1);
         break;
     case eUIDirection4_Up:
         newY += -1;
@@ -1622,7 +1616,7 @@ bool CUICellContainer::MoveSelector(eUIDirection4 dir)
         newX += -1;
         break;
     case eUIDirection4_Right:
-        newX += 1;
+        newX += std::max(m_selectorArea.width(), 1);
         break;
     }
 

@@ -189,12 +189,11 @@ void CUIWindow::AddSelfCallback(s16 Event, const luabind::functor<void>& Handler
     Subscription.Event = Event;
     Subscription.Handler.set(Handler);
     SelfCallbacks->Subscriptions.push_back(Subscription);
-    if (Event == WINDOW_UPDATE)
-    {
-        SelfCallbacks->HasUpdateCallback = true;
-    }
     switch (Event)
     {
+    case WINDOW_UPDATE:
+        SelfCallbacks->HasUpdateCallback = true;
+        break;
     case STATIC_MOUSE_LEFT_CLICK:
     case STATIC_MOUSE_DOUBLE_CLICK:
     case STATIC_MOUSE_RIGHT_CLICK:

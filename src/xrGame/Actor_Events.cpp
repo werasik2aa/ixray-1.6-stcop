@@ -221,67 +221,43 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GEG_PLAYER_ITEM2RUCK:
     case GEG_PLAYER_ITEM_EAT:
     case GEG_PLAYER_ACTIVATEARTEFACT:
-{
-            id = P.r_object_id();
-            CObject* Obj = Level().Objects.net_Find(id);
+    {
+        id = P.r_object_id();
+        CObject* Obj = Level().Objects.net_Find(id);
+        if (!Obj || Obj->getDestroy())
+            break;
 
-//			R_ASSERT2( Obj, make_string<const char*>("GEG_PLAYER_ITEM_EAT(use): Object not found. object_id = [%d]", id).c_str() );
-            VERIFY2(Obj, make_string<const char*>("GEG_PLAYER_ITEM_EAT(use): Object not found. object_id = [%d]", id));
-            if (!Obj) {
-//				Msg                 ( "! GEG_PLAYER_ITEM_EAT(use): Object not found. object_id = [%d]", id );
-                break;
-            }
+        if (!IsGameTypeSingle() && !g_Alive())
+        {
+            Msg("! WARNING: dead player [%d][%s] can't use items [%d][%s]",
+                ID(), Name(), Obj->ID(), Obj->cNameSect().c_str());
+            break;
+        }
 
-//			R_ASSERT2( !Obj->getDestroy(), make_string<const char*>("GEG_PLAYER_ITEM_EAT(use): Object is destroying. object_id = [%d]", id).c_str() );
-            VERIFY2(!Obj->getDestroy(), make_string<const char*>("GEG_PLAYER_ITEM_EAT(use): Object is destroying. object_id = [%d]", id));
-            if (Obj->getDestroy()) {
-//				Msg                                ( "! GEG_PLAYER_ITEM_EAT(use): Object is destroying. object_id = [%d]", id );
-                break;
-            }
+        CInventoryItem* item = Obj->cast_inventory_item();
+        if (!item)
+            break;
 
-            if (!IsGameTypeSingle() && !g_Alive())
-            {
-                Msg("! WARNING: dead player [%d][%s] can't use items [%d][%s]",
-                    ID(), Name(), Obj->ID(), Obj->cNameSect().c_str());
-                break;
-            }
-
-            if (type == GEG_PLAYER_ACTIVATEARTEFACT)
-            {
-                CArtefact* pArtefact = Obj->cast_artefact();
-    //			R_ASSERT2( pArtefact, make_string<const char*>("GEG_PLAYER_ACTIVATEARTEFACT: Artefact not found. artefact_id = [%d]", id).c_str() );
-                VERIFY2(pArtefact, make_string<const char*>("GEG_PLAYER_ACTIVATEARTEFACT: Artefact not found. artefact_id = [%d]", id));
-                if (!pArtefact) {
-                    Msg("! GEG_PLAYER_ACTIVATEARTEFACT: Artefact not found. artefact_id = [%d]", id);
-                    break;//1
-                }
-
-                pArtefact->ActivateArtefact();
-                break;//1
-            }
-
-            CInventoryItem* iitem = Obj->cast_inventory_item();
-            R_ASSERT(iitem);
-
-            switch (type)
-            {
-            case GEG_PLAYER_ITEM2SLOT:
-            {
-                u16 slot_id = P.r_u16();
-                inventory().Slot(slot_id, iitem);
-            }break;//2
-            case GEG_PLAYER_ITEM2BELT:
-                inventory().Belt(iitem);
-                break;//2
-            case GEG_PLAYER_ITEM2RUCK:
-                inventory().Ruck(iitem);
-                break;//2
-            case GEG_PLAYER_ITEM_EAT:
-                inventory().Eat(iitem);
-                break;//2
-            }//switch
-
-        }break;//1
+        switch (type)
+        {
+        case GEG_PLAYER_ACTIVATEARTEFACT:
+            if (CArtefact* artefact = Obj->cast_artefact())
+                artefact->ActivateArtefact();
+            break;
+        case GEG_PLAYER_ITEM2SLOT:
+            inventory().Slot(P.r_u16(), item);
+            break;
+        case GEG_PLAYER_ITEM2BELT:
+            inventory().Belt(item);
+            break;
+        case GEG_PLAYER_ITEM2RUCK:
+            inventory().Ruck(item);
+            break;
+        case GEG_PLAYER_ITEM_EAT:
+            inventory().Eat(item);
+            break;
+        }
+    }break;
     case GEG_PLAYER_ACTIVATE_SLOT:
         {
             u16 slot_id;

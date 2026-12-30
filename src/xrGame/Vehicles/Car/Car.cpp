@@ -5663,13 +5663,6 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
     inherited::OnEvent(P,type);
     CExplosive::OnEvent(P,type);
 
-    if (type == GE_GRENADE_EXPLODE)
-    {
-        // CExplosive::OnEvent has already collected the blast objects by now.
-        // Drop the trunk after that collection, so the items are not thrown away.
-        DropTrunkContents();
-    }
-
     // Trunk UI transfers arrive as GE_TRADE_BUY, while spawn/load uses
     // GE_OWNERSHIP_TAKE. Register ammo in both paths so turrets can use it.
     auto AppendAmmoToWeapons = [this](CObject* Object)
@@ -5686,11 +5679,16 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
         }
     };
 
+    ALife::_OBJECT_ID id;
     switch (type)
     {
+        case GE_GRENADE_EXPLODE:
+            // CExplosive::OnEvent has already collected the blast objects.
+            DropTrunkContents();
+            break;
         case GE_TRADE_BUY:
             {
-                const ALife::_OBJECT_ID id = P.r_object_id();
+                id = P.r_object_id();
                 if (CObject* O = Level().Objects.net_Find(id))
                 {
                     CGameObject* GO = O->cast_game_object();
@@ -5717,7 +5715,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
             }break;
         case GE_TRADE_SELL:
             {
-                const ALife::_OBJECT_ID id = P.r_object_id();
+                id = P.r_object_id();
                 if (CObject* O = Level().Objects.net_Find(id))
                 {
                     bool just_before_destroy = !P.r_eof() && P.r_u8();
@@ -5728,7 +5726,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
             }break;
         case GE_OWNERSHIP_TAKE :
             {
-                const ALife::_OBJECT_ID id = P.r_object_id();
+                id = P.r_object_id();
                 if (CObject* O = Level().Objects.net_Find(id))
                 {
                     if (smart_cast<CCustomRocket*>(O))
@@ -5761,7 +5759,7 @@ void CCar::OnEvent(NET_Packet& P, u16 type)
         case GE_OWNERSHIP_REJECT :
         case GE_LAUNCH_ROCKET :
             {
-                const ALife::_OBJECT_ID id = P.r_object_id();
+                id = P.r_object_id();
                 if (CObject* O = Level().Objects.net_Find(id))
                 {
                     if (smart_cast<CCustomRocket*>(O))

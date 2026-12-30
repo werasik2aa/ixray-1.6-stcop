@@ -508,51 +508,36 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 #endif // #ifndef MASTER_GOLD
         return;
     }
-    if (type != GE_DESTROY_REJECT)
+    switch (type)
     {
-        if (type == GE_DESTROY)
-        {
-            Game().OnDestroy(GO);
-//			if ( GO->H_Parent() )
-//			{
-// = GameObject.cpp (210)
-//				Msg( "! ERROR (Level): GE_DESTROY arrived to object[%d][%s], that has parent[%d][%s], frame[%d]",
-//					GO->ID(), GO->cNameSect().c_str(),
-//					GO->H_Parent()->ID(), GO->H_Parent()->cName().c_str(), Device.dwFrame );
-//			}
-        }
-        GO->OnEvent(P,type);
-    }
-    else { // handle GE_DESTROY_REJECT here
+    case GE_DESTROY:
+        Game().OnDestroy(GO);
+        GO->OnEvent(P, type);
+        break;
+    case GE_DESTROY_REJECT:
+    {
         u32 pos = P.r_tell();
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
         P.r_seek(pos);
 
-        bool ok = true;
-
-        CObject *D = Objects.net_Find(id);
-        if (!D) {
-#ifndef MASTER_GOLD
-            Msg("! ERROR: c_EVENT[%d] : unknown dest",id);
-#endif // #ifndef MASTER_GOLD
-            ok = false;
-        }
-
+        CObject* D = Objects.net_Find(id);
         CGameObject* GD = D ? D->cast_game_object() : nullptr;
-        if (!GD) {
+        if (!GD)
+        {
 #ifndef MASTER_GOLD
-            Msg("! ERROR: c_EVENT[%d] : non-game-object",id);
-#endif // #ifndef MASTER_GOLD
-            ok = false;
+            Msg("! ERROR: c_EVENT[%u]: invalid game object", id);
+#endif
+            break;
         }
-
-        if (!ok)
-            return;
 
         GO->OnEvent(P,GE_OWNERSHIP_REJECT);
         Game().OnDestroy(GD);
         GD->OnEvent(P,GE_DESTROY);
+    }break;
+    default:
+        GO->OnEvent(P, type);
+        break;
     }
 }
 

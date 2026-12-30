@@ -124,30 +124,21 @@ bool CUISpawnWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
         return false;
     }
 
-    if (dik == SDL_SCANCODE_TAB)
-    {
-        ShowChildren(false);
-        game_cl_mp* game = Game().cast_game_cl_mp();
-        game->OnKeyboardPress(kSCORES);
-        UI().GetUICursor().Hide();
-        return false;
-    }
-
     game_cl_mp* game = Game().cast_game_cl_mp();
     VERIFY(game);
 
-    if (SDL_SCANCODE_1 == dik || SDL_SCANCODE_2 == dik)
-    {
-        HideDialog();
-
-        if (SDL_SCANCODE_1 == dik)
-            game->OnTeamSelect(0);
-        else
-            game->OnTeamSelect(1);
-        return true;
-    }
     switch (dik)
     {
+    case SDL_SCANCODE_TAB:
+        ShowChildren(false);
+        game->OnKeyboardPress(kSCORES);
+        UI().GetUICursor().Hide();
+        return false;
+    case SDL_SCANCODE_1:
+    case SDL_SCANCODE_2:
+        HideDialog();
+        game->OnTeamSelect(dik == SDL_SCANCODE_1 ? 0 : 1);
+        return true;
     case SDL_SCANCODE_ESCAPE:
         HideDialog();
         game->OnTeamMenuBack();

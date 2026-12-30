@@ -935,14 +935,13 @@ void CUIMainIngameWnd::Update()
 
     while (i != ewiCount)
     {
-        if (i == ewiArtefact || i == ewiInvincible)
-        {
-            i = (EWarningIcons)(i + 1);
-            continue;
-        }
         float value = 0;
         switch (i)
         {
+        case ewiArtefact:
+        case ewiInvincible:
+            i = (EWarningIcons)(i + 1);
+            continue;
             //radiation
         case ewiRadiation:
             value = pActor->conditions().GetRadiation();

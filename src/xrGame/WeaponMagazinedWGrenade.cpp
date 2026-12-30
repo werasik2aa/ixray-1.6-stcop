@@ -716,6 +716,7 @@ void CWeaponMagazinedWGrenade::LaunchGrenadeCorrect(Fvector& v)
 
 void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
 {
+    ALife::_OBJECT_ID id;
     switch (type)
     {
     case GE_WPN_UNLOAD_AMMO:
@@ -734,7 +735,7 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
     case GE_OWNERSHIP_REJECT:
     {
         const u32 pos = P.r_tell();
-        const ALife::_OBJECT_ID id = P.r_object_id();
+        id = P.r_object_id();
         CObject* object = Level().Objects.net_Find(id);
         if (!object)
             break;
@@ -753,7 +754,7 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
     }break;
     case GE_LAUNCH_ROCKET:
     {
-        const ALife::_OBJECT_ID id = P.r_object_id();
+        id = P.r_object_id();
         CObject* O = Level().Objects.net_Find(id);
         CCustomRocket* Rocket = O ? O->cast_custom_rocket() : nullptr;
         if (!Rocket)

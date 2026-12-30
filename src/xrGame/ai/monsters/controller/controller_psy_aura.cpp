@@ -161,9 +161,9 @@ void CControllerAura::update_schedule()
 
 void CControllerAura::update_frame()
 {
-    if (m_hit_state == eNone) return;
-
     switch (m_hit_state){
+        case eNone:
+            break;
         case eEffectoring:
             if (m_time_started + m_pmt_hit_delay < time()) {
                 // launch effector
