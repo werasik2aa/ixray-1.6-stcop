@@ -3507,7 +3507,7 @@ void CActor::OnItemTakeFromGround(CInventoryItem* inventory_item)
 
 void CActor::OnItemTake(CInventoryItem *inventory_item)
 {
-	if (inventory_item->m_last_dropped_owner_id == u16(-1))
+	if (inventory_item->m_last_dropped_owner_id == ALife::INVALID_OBJECT_ID)
 	{
 		OnItemTakeFromGround(inventory_item);
 	}

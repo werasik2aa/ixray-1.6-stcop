@@ -10,7 +10,7 @@ class CZoneEffector {
 	float						r_max_perc;
 	float						m_factor;
 	shared_str					m_pp_section;
-	u32							m_object_id;
+	ALife::_OBJECT_ID							m_object_id;
 	EAuraPostEffectType			m_type;
 
 public:
@@ -20,7 +20,7 @@ public:
 			~CZoneEffector		();
 
 	void	Load				(const char* section);
-	void	Update				(u32 object_id, float dist, float radius, ALife::EHitType hit_type, EAuraPostEffectType aura_type);
+	void	Update				(ALife::_OBJECT_ID object_id, float dist, float radius, ALife::EHitType hit_type, EAuraPostEffectType aura_type);
 	void	Stop				();
 
 private:

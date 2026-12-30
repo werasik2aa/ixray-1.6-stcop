@@ -18,7 +18,7 @@ private:
 	bool is_power_cell_installed = false;
 	CInventoryItem* selfObject = nullptr;
 	CObject* m_parent = nullptr;
-	ALife::_OBJECT_ID await_object_id = -1;
+	ALife::_OBJECT_ID await_object_id = ALife::INVALID_OBJECT_ID;
 	xr_vector<xr_string> m_allowed_power_cells_sections;
 	bool is_enabled = false;
 

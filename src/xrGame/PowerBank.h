@@ -13,7 +13,7 @@ class CUIProgressBar;
 // POWER_BANK_SLOT
 
 struct AwaitAlifeObject {
-	u32 id = -1;
+	ALife::_OBJECT_ID id = ALife::INVALID_OBJECT_ID;
 	float target_condition = 0.0f;
 	PowerCellData pc_data;
 	bool used = false;

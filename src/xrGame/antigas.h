@@ -20,7 +20,7 @@ private:
 	float fFilterIconOffsetY;
 
 	float last_filter_condition = 0.0f;
-	u32 last_filter_id = -1;
+	ALife::_OBJECT_ID last_filter_id = ALife::INVALID_OBJECT_ID;
 	bool is_condition_applyed = false;
 
 	shared_str m_filter_section;

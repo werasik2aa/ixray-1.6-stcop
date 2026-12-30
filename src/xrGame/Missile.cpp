@@ -784,7 +784,7 @@ void CMissile::FinishThrow()
 		g_player_hud->detach_item(this);
 	}
 
-	CObject* Thrower = Level().Objects.net_Find(u16(m_last_dropped_owner_id));
+	CObject* Thrower = Level().Objects.net_Find(m_last_dropped_owner_id);
 	if (CInventoryOwner* Owner = Thrower && !Thrower->getDestroy() ? Thrower->cast_inventory_owner() : nullptr)
 	{
 		OnThrowFinished(*Owner);

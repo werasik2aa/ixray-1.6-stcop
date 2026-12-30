@@ -9,7 +9,7 @@ CZoneEffector::CZoneEffector()
 {
 	m_pActor	= nullptr;
 	m_factor	= 0.1f;
-	m_object_id	= cInvalidAuraObjectID;
+	m_object_id	= ALife::INVALID_OBJECT_ID;
 	m_type		= EAuraPostEffectType::Chemical;
 }
 
@@ -35,17 +35,17 @@ void CZoneEffector::Activate()
 
 void CZoneEffector::Stop()
 {
-	if (m_object_id == cInvalidAuraObjectID)
+	if (m_object_id == ALife::INVALID_OBJECT_ID)
 		return;
 
 	Level().AuraEffects().UnregisterEffect(m_type, m_object_id, m_pp_section);
-	m_object_id	= cInvalidAuraObjectID;
+	m_object_id	= ALife::INVALID_OBJECT_ID;
 	m_pActor	= nullptr;
 }
 
-void CZoneEffector::Update(u32 object_id, float dist, float r, ALife::EHitType hit_type, EAuraPostEffectType aura_type)
+void CZoneEffector::Update(ALife::_OBJECT_ID object_id, float dist, float r, ALife::EHitType hit_type, EAuraPostEffectType aura_type)
 {
-	if (m_object_id != cInvalidAuraObjectID && (m_object_id != object_id || m_type != aura_type))
+	if (m_object_id != ALife::INVALID_OBJECT_ID && (m_object_id != object_id || m_type != aura_type))
 		Stop();
 
 	float min_r = r * r_min_perc;

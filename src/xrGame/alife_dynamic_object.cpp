@@ -89,7 +89,7 @@ void CSE_ALifeDynamicObject::add_online(const bool& update_registries)
 	ClientID clientID;
 	clientID.set(alife().server().GetServerClient() ? alife().server().GetServerClient()->ID.value() : 0);
 
-	for (u32 child_id : children)
+	for (ALife::_OBJECT_ID child_id : children)
 	{
 		CSE_ALifeDynamicObject* l_tpALifeDynamicObject = ai().alife().objects().object(child_id);
 		CSE_ALifeInventoryItem* l_tpALifeInventoryItem = smart_cast<CSE_ALifeInventoryItem*>(l_tpALifeDynamicObject);

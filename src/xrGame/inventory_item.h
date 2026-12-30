@@ -300,7 +300,7 @@ public:
 	Fvector2 m_custom_text_offset;
 	CGameFont* m_custom_text_font = nullptr;
 	u32 m_custom_text_clr_inv = 0;
-	u32	m_last_dropped_owner_id = 65535;
+	ALife::_OBJECT_ID m_last_dropped_owner_id = ALife::INVALID_OBJECT_ID;
 	// Used on next Take() to restore sidearm to holster after kG drop (see CInventory::Take / DropItem).
 	u16 m_preferredSlotAfterPickup = 0xffff;
 

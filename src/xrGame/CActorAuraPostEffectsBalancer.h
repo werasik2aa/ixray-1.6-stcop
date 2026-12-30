@@ -13,15 +13,13 @@ enum class EAuraPostEffectType : u8
 	Gravity,
 };
 
-inline constexpr u32 cInvalidAuraObjectID = 0xFFFFFFFFu;
-
 class CActorAuraPostEffectsBalancer
 {
 public:
 	struct SAuraEffectKey
 	{
 		EAuraPostEffectType type;
-		u32 object_id;
+		ALife::_OBJECT_ID object_id;
 		shared_str pp_section;
 
 		bool operator<(const SAuraEffectKey& other) const;
@@ -36,14 +34,14 @@ public:
 		float target_intensity = 0.f;
 		mutable float applied_intensity = 0.f;
 		bool dying = false;
-		u32 anchor_object_id = cInvalidAuraObjectID;
+		ALife::_OBJECT_ID anchor_object_id = ALife::INVALID_OBJECT_ID;
 		xr_vector<SAuraEffectKey> contributors;
 
 		float get_factor() const;
 	};
 
-	void RegisterEffect(EAuraPostEffectType type, float intensity, u32 object_id, float max_processing_distance, const shared_str& pp_section);
-	void UnregisterEffect(EAuraPostEffectType type, u32 object_id, const shared_str& pp_section = shared_str());
+	void RegisterEffect(EAuraPostEffectType type, float intensity, ALife::_OBJECT_ID object_id, float max_processing_distance, const shared_str& pp_section);
+	void UnregisterEffect(EAuraPostEffectType type, ALife::_OBJECT_ID object_id, const shared_str& pp_section = shared_str());
 	void update(CActor& actor);
 	void clear_all();
 

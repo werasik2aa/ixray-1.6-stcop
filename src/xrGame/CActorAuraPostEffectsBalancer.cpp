@@ -113,12 +113,12 @@ float CActorAuraPostEffectsBalancer::distance_fade(const SAuraEffectRecord& rec,
 
 float CActorAuraPostEffectsBalancer::source_distance(const SAuraEffectKey& key, const SAuraEffectRecord& rec) const
 {
-	if (key.object_id == cInvalidAuraObjectID || rec.game_object_ptr == nullptr || m_actor == nullptr)
+	if (key.object_id == ALife::INVALID_OBJECT_ID || rec.game_object_ptr == nullptr || m_actor == nullptr)
 		return 0.f;
 	return rec.game_object_ptr->Position().distance_to(m_actor->Position());
 }
 
-void CActorAuraPostEffectsBalancer::RegisterEffect(EAuraPostEffectType type, float intensity, u32 object_id, float max_processing_distance, const shared_str& pp_section)
+void CActorAuraPostEffectsBalancer::RegisterEffect(EAuraPostEffectType type, float intensity, ALife::_OBJECT_ID object_id, float max_processing_distance, const shared_str& pp_section)
 {
 	if (!pp_section.size())
 		return;
@@ -129,7 +129,7 @@ void CActorAuraPostEffectsBalancer::RegisterEffect(EAuraPostEffectType type, flo
 	{
 		SAuraEffectRecord rec;
 		rec.game_object_ptr = nullptr;
-		if (object_id != cInvalidAuraObjectID)
+		if (object_id != ALife::INVALID_OBJECT_ID)
 		{
 			CObject* object = Level().Objects.net_Find((ALife::_OBJECT_ID)object_id);
 			rec.game_object_ptr = object != nullptr ? object->cast_game_object() : nullptr;
@@ -145,7 +145,7 @@ void CActorAuraPostEffectsBalancer::RegisterEffect(EAuraPostEffectType type, flo
 	}
 }
 
-void CActorAuraPostEffectsBalancer::UnregisterEffect(EAuraPostEffectType type, u32 object_id, const shared_str& pp_section)
+void CActorAuraPostEffectsBalancer::UnregisterEffect(EAuraPostEffectType type, ALife::_OBJECT_ID object_id, const shared_str& pp_section)
 {
 	std::erase_if(m_records, [&](const RecordMap::value_type& elem)
 	{
@@ -167,7 +167,7 @@ void CActorAuraPostEffectsBalancer::update(CActor& actor)
 	{
 		const SAuraEffectKey& key = elem.first;
 		const SAuraEffectRecord& rec = elem.second;
-		if (key.object_id == cInvalidAuraObjectID)
+		if (key.object_id == ALife::INVALID_OBJECT_ID)
 			return false;
 		if (ai().get_alife() && !ai().alife().objects().object((ALife::_OBJECT_ID)key.object_id, true))
 			return true;
@@ -224,7 +224,7 @@ void CActorAuraPostEffectsBalancer::update(CActor& actor)
 		{
 			xr_vector<SAuraEffectKey> contributors;
 			float sum = 0.f;
-			u32 anchor_object_id = cInvalidAuraObjectID;
+			ALife::_OBJECT_ID anchor_object_id = ALife::INVALID_OBJECT_ID;
 			float anchor_dist = flt_max;
 		};
 		xr_map<shared_str, SWanted> wanted;

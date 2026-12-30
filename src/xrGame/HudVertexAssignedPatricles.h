@@ -15,7 +15,7 @@ struct bind_particle_to_vertex
 {
 	xr_shared_ptr<CParticlesObject> particle;
 	_triangle local_hud_triangle;
-	u32 item_id;
+	ALife::_OBJECT_ID item_id;
 	int rid = 2;
 	float left_play_time = 0;
 	float left_after_play_time = 0;
@@ -47,7 +47,7 @@ private:
 
 	void UpdateHudPArticles();
 	void UpdateLRData();
-	void StopAndRemoveHudPArticlesForItemId(u32 id);
+	void StopAndRemoveHudPArticlesForItemId(ALife::_OBJECT_ID id);
 	void AddParticleToQueue(bool left_hand, bool right_hand, float play_time, float left_after_play_time, const char* particle_path, const char* identity_group_name, float left_before_play_ms);
 
 public:

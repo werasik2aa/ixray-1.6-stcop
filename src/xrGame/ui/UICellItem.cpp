@@ -751,7 +751,7 @@ CUIDragItem* CUICellItem::CreateDragItem()
 		if (PIItem item = static_cast<PIItem>(m_pData))
 		{
 			CUI3dStatic* wnd = tmp->wnd();
-			const u32 id = item->object().ID();
+			const ALife::_OBJECT_ID id = item->object().ID();
 			wnd->OnDrawVisual = [id, wnd](const Fmatrix& Xform)
 			{
 				static xr_deque<Fmatrix> xforms;

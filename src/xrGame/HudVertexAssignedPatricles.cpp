@@ -15,7 +15,7 @@ void THudVertexAssignedPatricles::OnFrame()
 	UpdateHudPArticles();
 }
 
-void THudVertexAssignedPatricles::StopAndRemoveHudPArticlesForItemId(u32 id)
+void THudVertexAssignedPatricles::StopAndRemoveHudPArticlesForItemId(ALife::_OBJECT_ID id)
 {
 	std::erase_if(
 		hudParticles,
