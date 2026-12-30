@@ -51,14 +51,6 @@ void CGroupHierarchyHolder::update_leader()
 void CGroupHierarchyHolder::register_in_group(CEntity *member)
 {
     VERIFY(member);
-    MEMBER_REGISTRY::iterator I = std::find(m_members.begin(),m_members.end(),member);
-
-    if (I != m_members.end())
-    {
-        Msg("Specified group member has already been found: %s", *member->cName());
-        return;
-    }
-
     if (m_members.empty()) {
         m_visible_objects = new VISIBLE_OBJECTS();
         m_sound_objects = new SOUND_OBJECTS();
@@ -106,20 +98,13 @@ void CGroupHierarchyHolder::register_in_group_senses(CEntity *member)
     }
 }
 
-void CGroupHierarchyHolder::unregister_in_group(CEntity *member)
-{
-    VERIFY(member);
-    MEMBER_REGISTRY::iterator I = std::find(m_members.begin(),m_members.end(),member);
-    VERIFY3(I != m_members.end(),"Specified group member cannot be found",*member->cName());
-    m_members.erase(I);
-}
-
 void CGroupHierarchyHolder::unregister_in_squad(CEntity *member)
 {
 #ifdef SQUAD_HIERARCHY_HOLDER_USE_LEADER
-    if (leader() && (leader()->ID() == member->ID())) {
+    if (leader() == member)
+    {
         update_leader();
-        if (squad().leader()->ID() == member->ID())
+        if (squad().leader() == member)
         {
             if (leader())
                 squad().leader(leader());
@@ -157,6 +142,15 @@ void CGroupHierarchyHolder::unregister_in_group_senses(CEntity *member)
 
 void CGroupHierarchyHolder::register_member(CEntity *member)
 {
+    if (!member)
+        return;
+
+    if (std::find(m_members.begin(), m_members.end(), member) != m_members.end())
+    {
+        Msg("Specified group member has already been found: %s", *member->cName());
+        return;
+    }
+
     register_in_group(member);
     register_in_squad(member);
     register_in_agent_manager(member);
@@ -165,7 +159,14 @@ void CGroupHierarchyHolder::register_member(CEntity *member)
 
 void CGroupHierarchyHolder::unregister_member(CEntity *member)
 {
-    unregister_in_group(member);
+    if (!member)
+        return;
+
+    MEMBER_REGISTRY::iterator I = std::find(m_members.begin(), m_members.end(), member);
+    if (I == m_members.end())
+        return;
+
+    m_members.erase(I);
     unregister_in_squad(member);
     // Clear shared memory pointers before the last member deletes the squad vectors.
     unregister_in_group_senses(member);

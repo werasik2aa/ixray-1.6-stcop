@@ -44,7 +44,10 @@ void CAgentMemberManager::add(CEntity *member)
     if (!stalker || !stalker->g_Alive())
         return;
 
-    VERIFY2(
+    if (std::find_if(m_members.begin(), m_members.end(), CMemberPredicate(stalker)) != m_members.end())
+        return;
+
+    R_ASSERT2(
         sizeof(u64)*8 > members().size(),
         make_string<const char*>(
             "too many stalkers in group ([team:%d][squad:%d][group:%d]!",
@@ -54,8 +57,6 @@ void CAgentMemberManager::add(CEntity *member)
         )
     );
 
-    iterator I = std::find_if(m_members.begin(),m_members.end(), CMemberPredicate(stalker));
-    VERIFY(I == m_members.end());
     m_members.push_back(new CMemberOrder(stalker));
     m_actuality = false;
 }
@@ -66,15 +67,13 @@ void CAgentMemberManager::remove(CEntity *member)
     if (!stalker)
         return;
 
-    if (registered_in_combat(stalker))
-        unregister_in_combat(stalker);
+    iterator I = std::find_if(m_members.begin(), m_members.end(), CMemberPredicate(stalker));
+    if (I == m_members.end())
+        return;
 
-    u64 m = mask(stalker);
+    const u64 m = u64(1) << (I - m_members.begin());
     object().memory().update_memory_masks(m);
-    object().memory().update_memory_mask(m,m_combat_mask);
-
-    iterator I = std::find_if(m_members.begin(),m_members.end(), CMemberPredicate(stalker));
-    VERIFY(I != m_members.end());
+    object().memory().update_memory_mask(m, m_combat_mask);
     // Drop the cached order before freeing it, even if its combat bit is clear.
     m_combat_members.erase(std::remove(m_combat_members.begin(), m_combat_members.end(), *I), m_combat_members.end());
     m_actuality = false;

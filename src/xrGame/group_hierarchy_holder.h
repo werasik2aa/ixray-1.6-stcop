@@ -70,7 +70,6 @@ private:
             void register_in_agent_manager(CEntity *member);
             void register_in_group_senses(CEntity *member);
 private:
-            void unregister_in_group(CEntity *member);
             void unregister_in_squad(CEntity *member);
             void unregister_in_agent_manager(CEntity *member);
             void unregister_in_group_senses(CEntity *member);
