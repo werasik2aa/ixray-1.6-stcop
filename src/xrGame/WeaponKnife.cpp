@@ -398,7 +398,7 @@ void CWeaponKnife::OnAnimationEnd(u8 state)
 		case eFire:
 		case eFire2:
 		{
-			if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+			if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 			{
 				if (Actor->DeathActionStarted)
 				{
@@ -434,7 +434,7 @@ void CWeaponKnife::OnAnimationEnd(u8 state)
 		}
 		case eSuicide:
 		{
-			if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+			if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 			{
 				if (Actor->PlanningSuicide && Actor->CheckActorVisibilityForController())
 				{
@@ -466,7 +466,7 @@ void CWeaponKnife::OnAnimationEnd(u8 state)
 
 void CWeaponKnife::switch2_Attacking(u8 state)
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	if (pActor && pActor->PlanningSuicide && pActor->CheckActorVisibilityForController())
 	{
 		pActor->DeathActionStarted = true;
@@ -554,7 +554,7 @@ void CWeaponKnife::switch2_Showing	()
 {
 	VERIFY(GetState()==eShowing);
 
-	CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+	CActor* Actor = smart_cast<CActor*>(H_Parent());
 
 	PlayHUDMotion((Actor && (Actor->PlanningSuicide || Actor->SuicideNow) ? "anm_show_suicide" : "anm_show"), "anm_draw", UseAlt ? EHudMixType::eMixAll : EHudMixType::eNoMix, GetState());
 
@@ -578,7 +578,7 @@ void CWeaponKnife::switch2_Suicide()
 void CWeaponKnife::switch2_SuicideStop()
 {
 	inherited::switch2_SuicideStop();
-	if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 	{
 		Actor->NotifySuicideStopCallbackIfNeeded();
 		Actor->ResetActorControl();
@@ -606,7 +606,7 @@ void CWeaponKnife::UpdateCL()
 
 void CWeaponKnife::FireStart()
 {	
-	if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (Actor->ControlledTimeRemains > 0)
 		{
@@ -630,7 +630,7 @@ void CWeaponKnife::FireStart()
 
 void CWeaponKnife::Fire2Start()
 {
-	if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (Actor->ControlledTimeRemains > 0)
 		{
@@ -1065,7 +1065,7 @@ bool CWeaponKnife::SelectBestHitVictim(Fvector const & f_pos,
 									   Fvector & fendpos_dest,
 									   Fsphere & query_sphere)
 {
-	CActor* tmp_parent = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+	CActor* tmp_parent = smart_cast<CActor*>(H_Parent());
 	VERIFY(tmp_parent);
 	if (!tmp_parent)
 	{

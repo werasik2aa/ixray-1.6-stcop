@@ -116,7 +116,7 @@ void CWeaponBinoculars::UpdateCL()
 
 	if (AllowBore())
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : NULL;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor && !pActor->AnyMove() && this == pActor->inventory().ActiveItem())
 		{
 			if (hud_adj_mode == 0 && GetState() == eIdle && (Device.dwTimeGlobal - m_dw_curr_substate_time > 20000))

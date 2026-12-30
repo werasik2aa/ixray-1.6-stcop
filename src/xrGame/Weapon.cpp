@@ -1948,7 +1948,7 @@ void CWeapon::UpdateCL()
 	{
 		if (GetNextState() == GetState() && IsGameTypeSingle() && H_Parent() == Level().CurrentEntity())
 		{
-			CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+			CActor* pActor = smart_cast<CActor*>(H_Parent());
 			if (pActor != nullptr && !pActor->AnyMove() && !pActor->IsSafemode() && this == pActor->inventory().ActiveItem())
 			{
 				if (hud_adj_mode == 0 && GetState() == eIdle && (Device.dwTimeGlobal - m_dw_curr_substate_time > 20000) && !IsZoomed() && g_player_hud->attached_item(1) == nullptr)
@@ -1965,7 +1965,7 @@ void CWeapon::UpdateCL()
 	}
 	else
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if ((IsZoomed() && m_zoom_params.m_fZoomRotationFactor <= 1.f) ||
 			(!IsZoomed() && m_zoom_params.m_fZoomRotationFactor > 0.f))
 		{
@@ -1993,7 +1993,7 @@ void CWeapon::UpdateCL()
 
 	{
 		s32 autoaim_period = GetAutoAimPeriod();
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor != nullptr && IsWorking() && WeaponSprint::IsRunning(*pActor))
 		{
 			FireEnd();
@@ -2882,7 +2882,7 @@ bool CWeapon::SwitchZoom(u32 flags)
 		return false;
 	}
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (!pActor)
 	{
@@ -3437,7 +3437,7 @@ bool CWeapon::CheckForMisfire()
 		return false;
 	}
 
-	if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (Actor->SuicideNow && Actor->IsSuicideInreversible())
 		{
@@ -3781,7 +3781,7 @@ void CWeapon::InitAddons()
 
 bool CWeapon::CanAimNow()
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (pActor == nullptr)
 	{
@@ -3841,7 +3841,7 @@ bool CWeapon::CanAimNow()
 
 bool CWeapon::CanLeaveAimNow()
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (pActor == nullptr)
 	{
@@ -4069,7 +4069,7 @@ float LastZoomFactor = 0.f;
 
 void CWeapon::StartCamEffector(const RStringVec& cams, bool hud_affect, int type_min, int type_max)
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	if (pActor == nullptr || cams.empty())
 		return;
 
@@ -4091,7 +4091,7 @@ void CWeapon::OnZoomIn()
 {
 	m_zoom_params.m_bIsZoomModeNow		= true;
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (HudItemData() != nullptr && (IsGrenadeMode() ? m_sGLAimBlendParams[0].has_motion : m_sAimBlendParams[0].has_motion))
 	{
@@ -4159,7 +4159,7 @@ void CWeapon::OnZoomOut()
 	m_fRTZoomFactor = GetZoomFactor();//store current
 	m_zoom_params.m_fCurrentZoomFactor = g_fov;
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	bool Mix = !IsBlendAnmActive(IsGrenadeMode() ? m_sGLAimBlendParams[2].camera_name : m_sAimBlendParams[2].camera_name);
 	if (HudItemData() != nullptr && (IsGrenadeMode() ? m_sGLAimBlendParams[2].has_motion : m_sAimBlendParams[2].has_motion))
@@ -4477,7 +4477,7 @@ void CWeapon::UpdateHudAdditonal(Fmatrix& trans)
 {
 	CHudItem::UpdateHudAdditonal(trans);
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	if (pActor == nullptr)
 	{
 		return;
@@ -6257,7 +6257,7 @@ bool CWeapon::AllowSafemode() const
 
 void CWeapon::OnSafemodeOut()
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (pActor == nullptr)
 	{
@@ -6318,7 +6318,7 @@ void CWeapon::ToggleSafemode(CActor* pActor)
 
 void CWeapon::OnSprintToSafemode()
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	attachable_hud_item* hi = HudItemData();
 	if (pActor == nullptr || hi == nullptr || Safemode.TogglePending || !pActor->IsSafemode())
 	{
@@ -6346,7 +6346,7 @@ bool CWeapon::SprintEndsInSafemode() const
 
 bool CWeapon::SafemodeFeedbackDeferred()
 {
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	return pActor != nullptr && SprintLayered() && (pActor->GetMovementState(ACTOR_DEFS::EMovementStates::eReal) & ACTOR_DEFS::EMoveCommand::mcSprint) != 0;
 }
 

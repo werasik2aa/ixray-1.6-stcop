@@ -268,7 +268,7 @@ void CMissile::UpdateCL()
 
 	if (AllowBore())
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : NULL;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor && !pActor->AnyMove() && this == pActor->inventory().ActiveItem())
 		{
 			if (hud_adj_mode == 0 && GetState() == eIdle && (Device.dwTimeGlobal - m_dw_curr_substate_time > 20000))
@@ -287,7 +287,7 @@ void CMissile::UpdateCL()
 		}
 		else if (!m_bUseAltThrow)
 		{
-			if (CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+			if (CActor* actor = smart_cast<CActor*>(H_Parent()))
 			{
 				m_fThrowForce += (m_fForceGrowSpeed * Device.dwTimeDelta) * .001f;
 				clamp(m_fThrowForce, m_fMinForce, m_fMaxForce);
@@ -419,7 +419,7 @@ void CMissile::State(u8 state)
 
 				PlayHUDMotion((!m_bUseAltThrow || m_constpower) ? "anm_throw_begin" : "anm_throw_begin_low", EHudMixType::eMixAll, GetState(), m_disable_random_animations);
 
-				if (CActor* actor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+				if (CActor* actor = smart_cast<CActor*>(H_Parent()))
 				{
 					if (CCustomDevice* dev = actor->GetDevice())
 					{
@@ -465,7 +465,7 @@ void CMissile::State(u8 state)
 				PlayHUDMotion((!m_bUseAltThrow || m_constpower) ? "anm_throw" : "anm_throw_low", "anm_throw_act", EHudMixType::eMixAll, GetState(), m_disable_random_animations);
 				m_motion_marks_available = m_current_motion_def ? !m_current_motion_def->marks.empty() : false;
 
-				if (CActor* actor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+				if (CActor* actor = smart_cast<CActor*>(H_Parent()))
 				{
 					if (CCustomDevice* dev = actor->GetDevice())
 					{
@@ -1023,7 +1023,7 @@ u32	CMissile::ef_weapon_type		() const
 bool CMissile::render_item_ui_query()
 {
 	bool b_is_active_item = m_pInventory && m_pInventory->ActiveItem() && m_pInventory->ActiveItem() == this;
-	CActor* parent_actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+	CActor* parent_actor = smart_cast<CActor*>(H_Parent());
 	return b_is_active_item && !m_bUseAltThrow && (GetState() == eReady) && !m_throw && parent_actor;
 }
 

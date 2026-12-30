@@ -109,7 +109,7 @@ void CTorch::Switch()
 	bool bActive = !m_switched_on;
 	Switch(bActive);
 
-	if (CActor* pA = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* pA = smart_cast<CActor*>(H_Parent()))
 	{
 		if (!m_switched_on)
 		{
@@ -471,7 +471,7 @@ void CTorch::net_Export(NET_Packet& P)
 
 	BYTE F = 0;
 	F |= (m_switched_on ? eTorchActive : 0);
-	const CActor* pA = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+	const CActor* pA = smart_cast<CActor*>(H_Parent());
 	if (pA)
 	{
 		if (pA->attached(this))
@@ -521,7 +521,7 @@ void CTorch::renderable_Render()
 	}
 	else
 	{
-		CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (m_switched_on && pActor != nullptr)
 		{
 			inherited::renderable_Render();

@@ -154,7 +154,7 @@ void CArmorBase::Hit(float hit_power, ALife::EHitType hit_type)
 	IAntigas::Hit(hit_power, hit_type, GetHitImmunity(hit_type));
 
 	hit_power *= GetHitImmunity(hit_type);
-	if (CActor* actor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* actor = smart_cast<CActor*>(H_Parent()))
 	{
 		hit_power *= actor->GetArtefactEquipmentDurabilityModifier();
 	}

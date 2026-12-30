@@ -678,7 +678,7 @@ public:
 	CUIStatic*				ZoomTexture			();	
 
 	IC bool ZoomHideCrosshair() {
-		CActor* pA = H_Parent() ? H_Parent()->cast_actor() : NULL;
+		CActor* pA = smart_cast<CActor*>(H_Parent());
 		if (pA && pA->IsThirdPersonAimView() && !ZoomTexture())
 			return false;
 		return m_zoom_params.m_bHideCrosshairInZoom || ZoomTexture();

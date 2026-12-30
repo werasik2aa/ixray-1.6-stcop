@@ -713,7 +713,7 @@ void CWeaponMagazined::FireStart()
 			{
 				OnEmptyClick();
 
-				if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+				if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 				{
 					if (CCustomDevice* pDevice = pActor->GetDevice())
 					{
@@ -749,7 +749,7 @@ void CWeaponMagazined::FireStart()
 		{
 			OnEmptyClick();
 
-			if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+			if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 			{
 				if (CCustomDevice* pDevice = pActor->GetDevice())
 				{
@@ -1919,7 +1919,7 @@ void CWeaponMagazined::OnShot()
 	// Animation
 	PlayAnimShoot();
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 
 	if (pActor != nullptr && m_shot_cams[0].size() > 0)
 	{
@@ -2119,7 +2119,7 @@ void CWeaponMagazined::OnAnimationEnd(u8 state)
 		}
 		case eSuicide:
 		{
-			if (CActor* Actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+			if (CActor* Actor = smart_cast<CActor*>(H_Parent()))
 			{
 				Actor->OnSuicideAnimEnd();
 			}
@@ -2221,7 +2221,7 @@ void CWeaponMagazined::switch2_Empty()
 	{
 		SetPending(true);
 		PlayHUDMotion(SetCurrentStateAnimation(motion_name), EHudMixType::eMixAll, eEmptyClick);
-		if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+		if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 		{
 			if (CCustomDevice* pDevice = pActor->GetDevice())
 			{
@@ -2285,7 +2285,7 @@ void CWeaponMagazined::switch2_Device()
 		PlayHUDMotion(SetCurrentStateAnimation("anm_laser_on"), EHudMixType::eMixAll, eDevice);
 	}
 
-	CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(H_Parent());
 	R_ASSERT(pActor);
 
 	if (CCustomDevice* dev = pActor->GetDevice())
@@ -2515,7 +2515,7 @@ void CWeaponMagazined::switch2_FireMode()
 		PlayHUDMotion(SetCurrentStateAnimation("anm_firemode"), EHudMixType::eMixAll, eSwitchMode);
 	}
 
-	if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (CCustomDevice* Dev = pActor->GetDevice(true); Dev && (!Dev->IsHidden() || Dev->NeedActivation()))
 		{
@@ -2539,7 +2539,7 @@ void CWeaponMagazined::switch2_LightMis()
 	PlaySound("sndLightMisfire", get_LastFP());
 	PlayHUDMotion(SetCurrentStateAnimation("anm_shoot_lightmisfire"), EHudMixType::eMixAll, GetState());
 
-	if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (CCustomDevice* pDevice = pActor->GetDevice())
 		{
@@ -3603,7 +3603,7 @@ void CWeaponMagazined::PlayAnimShoot()
 		g_player_hud->OnShotAnimation(HudItemData());
 	}
 
-	if (CActor* pActor = H_Parent() != nullptr ? H_Parent()->cast_actor() : nullptr)
+	if (CActor* pActor = smart_cast<CActor*>(H_Parent()))
 	{
 		if (CCustomDevice* pDevice = pActor->GetDevice())
 		{

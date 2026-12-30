@@ -54,7 +54,7 @@ void CHelmet::OnMoveToRuck(const SInvItemPlace& previous_place)
 	inherited::OnMoveToRuck(previous_place);
 	if (m_pInventory != nullptr && (previous_place.type == eItemPlaceSlot))
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor != nullptr && pActor->GetNightVisionEffector())
 		{
 			pActor->GetNightVisionEffector()->SwitchNightVision(false);

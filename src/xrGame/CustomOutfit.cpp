@@ -33,7 +33,7 @@ void CCustomOutfit::OnMoveToSlot(const SInvItemPlace& prev)
 {
 	if (m_pInventory)
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor)
 		{
 			ApplySkinModel(pActor, true, false);
@@ -50,7 +50,7 @@ void CCustomOutfit::OnMoveToRuck(const SInvItemPlace& prev)
 {
 	if (m_pInventory != nullptr && prev.type == eItemPlaceSlot)
 	{
-		CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(H_Parent());
 		if (pActor)
 		{
 			ApplySkinModel(pActor, false, false);
