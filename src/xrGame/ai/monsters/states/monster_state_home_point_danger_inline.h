@@ -47,16 +47,16 @@ void CStateMonsterDangerMoveToHomePointAbstract::initialize()
 		m_skip_camp		= true;
 	}
 
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->lock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->lock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
 void CStateMonsterDangerMoveToHomePointAbstract::finalize()
 {
 	inherited::finalize();
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -64,8 +64,8 @@ void CStateMonsterDangerMoveToHomePointAbstract::critical_finalize()
 {
 	inherited::critical_finalize();
 
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 }
 
 //////////////////////////////////////////////////////////////////////////

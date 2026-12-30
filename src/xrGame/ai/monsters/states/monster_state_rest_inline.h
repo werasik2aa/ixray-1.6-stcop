@@ -105,11 +105,13 @@ void CStateMonsterRestAbstract::execute()
 			else {
 				// check squad behaviour
 				bool use_squad = false;
+				CMonsterSquad* squad = monster_squad().get_squad(this->object);
+				const SSquadCommand* command = squad ? squad->GetCommand(this->object) : nullptr;
 
-				if (monster_squad().get_squad(this->object)->GetCommand(this->object).type == SC_REST) {
+				if (command && command->type == SC_REST) {
 					this->select_state	(eStateSquad_Rest);
 					use_squad		= true;
-				} else if (monster_squad().get_squad(this->object)->GetCommand(this->object).type == SC_FOLLOW) {
+				} else if (command && command->type == SC_FOLLOW) {
 					this->select_state	(eStateSquad_RestFollow);
 					use_squad		= true;
 				} 

@@ -45,17 +45,11 @@ void CStateZombieAttackRunAbstract::execute()
 	// обработать squad-данные
 	//////////////////////////////////////////////////////////////////////////
 	CMonsterSquad *squad	= monster_squad().get_squad(this->object);
-	bool squad_active		= squad && squad->SquadActive();
-	
-	// Получить команду
-	SSquadCommand command;
-	squad->GetCommand(this->object, command);
-	if (!squad_active || (command.type != SC_ATTACK)) squad_active = false;
-	//////////////////////////////////////////////////////////////////////////
+	const SSquadCommand* command = squad && squad->SquadActive() ? squad->GetCommand(this->object) : nullptr;
 
-	if (squad_active) {
+	if (command && command->type == SC_ATTACK) {
 		this->object->path().set_use_dest_orient	(true);
-		this->object->path().set_dest_direction	(command.direction);
+		this->object->path().set_dest_direction	(command->direction);
 	} else 
 		this->object->path().set_use_dest_orient	(false);
 	

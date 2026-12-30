@@ -35,7 +35,8 @@ CStateMonsterSquadRestAbstract::~CStateMonsterSquadRest	()
 TEMPLATE_SPECIALIZATION
 void CStateMonsterSquadRestAbstract::reselect_state()
 {
-	this->select_state(Random.randI(2) ? eStateSquad_Rest_Idle : eStateSquad_Rest_WalkAroundLeader);
+	CMonsterSquad* squad = monster_squad().get_squad(this->object);
+	this->select_state(!squad || !squad->GetLeader() || Random.randI(2) ? eStateSquad_Rest_Idle : eStateSquad_Rest_WalkAroundLeader);
 }
 
 
@@ -58,13 +59,16 @@ void CStateMonsterSquadRestAbstract::setup_substates()
 
 	if (this->current_substate == eStateSquad_Rest_WalkAroundLeader) {
 		SStateDataMoveToPoint data;
-		CMonsterSquad	*squad = monster_squad().get_squad(this->object);
+		CMonsterSquad* squad = monster_squad().get_squad(this->object);
+		CEntity* leader = squad ? squad->GetLeader() : nullptr;
+		if (!leader)
+			leader = this->object;
 		
-		if (this->object->control().path_builder().get_node_in_radius(squad->GetLeader()->ai_location().level_vertex_id(), 8.f, LEADER_RADIUS, FIND_POINT_ATTEMPTS, data.vertex)) {
+		if (this->object->control().path_builder().get_node_in_radius(leader->ai_location().level_vertex_id(), 8.f, LEADER_RADIUS, FIND_POINT_ATTEMPTS, data.vertex)) {
 			data.point			= ai().level_graph().vertex_position(data.vertex);
 		} else {
 			
-			Fvector dest_pos = random_position(squad->GetLeader()->Position(), LEADER_RADIUS);
+			Fvector dest_pos = random_position(leader->Position(), LEADER_RADIUS);
 			if (!this->object->control().path_builder().restrictions().accessible(dest_pos)) {
 				data.vertex		= this->object->control().path_builder().restrictions().accessible_nearest(dest_pos, data.point);
 			} else {

@@ -88,12 +88,11 @@ void CStateMonsterAttackRunAbstract::execute()
 	CMonsterSquad *squad	= monster_squad().get_squad(this->object);
 	if (squad && squad->SquadActive()) {
 		// Получить команду
-		SSquadCommand command;
-		squad->GetCommand(this->object, command);
+		const SSquadCommand* command = squad->GetCommand(this->object);
 		
-		if (command.type == SC_ATTACK) {
+		if (command && command->type == SC_ATTACK) {
 			this->object->path().set_use_dest_orient	(true);
-			this->object->path().set_dest_direction	(command.direction);
+			this->object->path().set_dest_direction	(command->direction);
 		} 
 	}
 }

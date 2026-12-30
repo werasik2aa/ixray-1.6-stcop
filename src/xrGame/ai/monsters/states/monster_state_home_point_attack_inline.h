@@ -34,8 +34,8 @@ void CStateMonsterAttackMoveToHomePointAbstract::select_target()
 	CMonsterSquad * const squad			=	monster_squad().get_squad(this->object);
 	u32 const self_node					=	this->object->ai_location().level_vertex_id();
 
-	if ( m_target_node != u32(-1) )
-		squad->unlock_cover					(m_target_node);
+	if (squad && m_target_node != u32(-1))
+		squad->unlock_cover(m_target_node);
 
 	for ( u32 i=0; i<5; ++i )
 	{
@@ -64,7 +64,8 @@ void CStateMonsterAttackMoveToHomePointAbstract::select_target()
 	if ( m_target_node != u32(-1) )
 	{
 		m_target_pos					=	ai().level_graph().vertex_position(m_target_node);
-		squad->lock_cover					(m_target_node);
+		if (squad)
+			squad->lock_cover(m_target_node);
 	}
 }
 
@@ -133,8 +134,8 @@ void CStateMonsterAttackMoveToHomePointAbstract::clean()
 
 	if ( m_target_node != u32(-1) )
 	{
-		CMonsterSquad * squad			=	monster_squad().get_squad(this->object);
-		squad->unlock_cover					(m_target_node);
+		if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+			squad->unlock_cover					(m_target_node);
 	}
 }
 

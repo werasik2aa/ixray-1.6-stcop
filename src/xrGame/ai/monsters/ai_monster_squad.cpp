@@ -131,21 +131,15 @@ SMemberGoal &CMonsterSquad::GetGoal(CEntity *pE)
 	return it->second;
 }
 
-SSquadCommand &CMonsterSquad::GetCommand(CEntity *pE)
+const SSquadCommand* CMonsterSquad::GetCommand(CEntity* pE) const
 {
-	MEMBER_COMMAND_MAP_IT it = m_commands.find(pE);
-	VERIFY(it != m_commands.end());
-	return it->second;
+	const auto it = m_commands.find(pE);
+	return it != m_commands.end() ? &it->second : nullptr;
 }
 
 void CMonsterSquad::GetGoal(CEntity *pE, SMemberGoal &goal)
 {
 	goal = GetGoal(pE);
-}
-
-void CMonsterSquad::GetCommand(CEntity *pE, SSquadCommand &com)
-{
-	com	= GetCommand(pE);
 }
 
 void CMonsterSquad::UpdateSquadCommands()

@@ -117,9 +117,8 @@ public:
 	void			UpdateCommand		(const CEntity *pE, const SSquadCommand &com);
 	
 	void			GetGoal				(CEntity *pE, SMemberGoal &goal);
-	void			GetCommand			(CEntity *pE, SSquadCommand &com);
 	SMemberGoal		&GetGoal			(CEntity *pE);
-	SSquadCommand	&GetCommand			(CEntity *pE);
+	const SSquadCommand* GetCommand(CEntity* pE) const;
 
 	// -----------------------------------------------------------------
 	

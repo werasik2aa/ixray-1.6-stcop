@@ -34,14 +34,20 @@ TEMPLATE_SPECIALIZATION
 void CStateGroupHearDangerousSoundAbstract::reselect_state()
 {
 	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	VERIFY(squad);
 
 	if (this->get_state(eStateHearDangerousSound_Home)->check_start_conditions())	{
 		this->select_state(eStateHearDangerousSound_Home);
 		return;
 	}
 
-	if (squad->SquadActive() && squad->GetCommand(this->object).type == SC_REST)
+	if (!squad)
+	{
+		this->select_state(eStateHearDangerousSound_Hide);
+		return;
+	}
+
+	const SSquadCommand* command = squad->GetCommand(this->object);
+	if (squad->SquadActive() && command && command->type == SC_REST)
 	{
 		if (this->object != squad->GetLeader())
 		{
@@ -70,13 +76,16 @@ void CStateGroupHearDangerousSoundAbstract::setup_substates()
 
 	if (this->current_substate == eStateSquad) {
 		SStateDataMoveToPoint data;
-		CMonsterSquad	*squad = monster_squad().get_squad(this->object);
+		CMonsterSquad* squad = monster_squad().get_squad(this->object);
+		CEntity* leader = squad ? squad->GetLeader() : nullptr;
+		if (!leader)
+			leader = this->object;
 
-		if (this->object->control().path_builder().get_node_in_radius(squad->GetLeader()->ai_location().level_vertex_id(), 8.f, LEADER_RADIUS, FIND_POINT_ATTEMPTS, data.vertex)) {
+		if (this->object->control().path_builder().get_node_in_radius(leader->ai_location().level_vertex_id(), 8.f, LEADER_RADIUS, FIND_POINT_ATTEMPTS, data.vertex)) {
 			data.point			= ai().level_graph().vertex_position(data.vertex);
 		} else {
 
-			Fvector dest_pos = random_position(squad->GetLeader()->Position(), LEADER_RADIUS);
+			Fvector dest_pos = random_position(leader->Position(), LEADER_RADIUS);
 			if (!this->object->control().path_builder().restrictions().accessible(dest_pos)) {
 				data.vertex		= this->object->control().path_builder().restrictions().accessible_nearest(dest_pos, data.point);
 			} else {

@@ -32,15 +32,17 @@ void CStateMonsterSquadRestFollowAbstract::initialize()
 {
 	inherited::initialize();
 	
-	SSquadCommand &command = monster_squad().get_squad(this->object)->GetCommand(this->object);
-	last_point	 = command.position;
+	CMonsterSquad* squad = monster_squad().get_squad(this->object);
+	const SSquadCommand* command = squad ? squad->GetCommand(this->object) : nullptr;
+	last_point = command ? command->position : this->object->Position();
 }
 
 TEMPLATE_SPECIALIZATION
 void CStateMonsterSquadRestFollowAbstract::reselect_state()
 {
-	SSquadCommand &command = monster_squad().get_squad(this->object)->GetCommand(this->object);
-	if (command.position.distance_to(this->object->Position()) < Random.randF(STOP_DISTANCE, STAY_DISTANCE)) {
+	CMonsterSquad* squad = monster_squad().get_squad(this->object);
+	const SSquadCommand* command = squad ? squad->GetCommand(this->object) : nullptr;
+	if (!command || command->position.distance_to(this->object->Position()) < Random.randF(STOP_DISTANCE, STAY_DISTANCE)) {
 		this->select_state(eStateSquad_RestFollow_Idle);
 	} else {
 		this->select_state(eStateSquad_RestFollow_WalkToPoint);
@@ -72,7 +74,9 @@ void CStateMonsterSquadRestFollowAbstract::setup_substates()
 	if (this->current_substate == eStateSquad_RestFollow_WalkToPoint) {
 		SStateDataMoveToPointEx data;
 
-		Fvector dest_pos = monster_squad().get_squad(this->object)->GetCommand(this->object).position;
+		CMonsterSquad* squad = monster_squad().get_squad(this->object);
+		const SSquadCommand* command = squad ? squad->GetCommand(this->object) : nullptr;
+		Fvector dest_pos = command ? command->position : this->object->Position();
 		if (!this->object->control().path_builder().restrictions().accessible(dest_pos)) {
 			data.vertex		= this->object->control().path_builder().restrictions().accessible_nearest(dest_pos, data.point);
 		} else {

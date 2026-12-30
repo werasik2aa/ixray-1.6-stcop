@@ -51,7 +51,8 @@ void CStateMonsterEatAbstract::initialize()
 	inherited::initialize();
 	corpse = this->object->CorpseMan.get_corpse();
 
-	monster_squad().get_squad(this->object)->lock_corpse(this->object->CorpseMan.get_corpse());
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->lock_corpse(this->object->CorpseMan.get_corpse());
 }
 
 TEMPLATE_SPECIALIZATION
@@ -60,7 +61,8 @@ void CStateMonsterEatAbstract::finalize()
 	inherited::finalize();
 
 	// The selected corpse may have changed while approaching or dragging.
-	if (corpse) monster_squad().get_squad(this->object)->unlock_corpse(corpse);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object); squad && corpse)
+		squad->unlock_corpse(corpse);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -69,7 +71,8 @@ void CStateMonsterEatAbstract::critical_finalize()
 	inherited::critical_finalize();
 
 	// The selected corpse may have changed while approaching or dragging.
-	if (corpse) monster_squad().get_squad(this->object)->unlock_corpse(corpse);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object); squad && corpse)
+		squad->unlock_corpse(corpse);
 }
 
 
@@ -245,11 +248,12 @@ TEMPLATE_SPECIALIZATION
 bool CStateMonsterEatAbstract::check_start_conditions()
 {
 	if (this->object->HasPriorityNoise()) return false;
+	CMonsterSquad* squad = monster_squad().get_squad(this->object);
 	return (
 		this->object->CorpseMan.get_corpse() && 
 		this->object->Home->at_home(this->object->CorpseMan.get_corpse()->Position()) &&
 		hungry() && 
-		!monster_squad().get_squad(this->object)->is_locked_corpse(this->object->CorpseMan.get_corpse())
+		(!squad || !squad->is_locked_corpse(this->object->CorpseMan.get_corpse()))
 	);
 		
 }
