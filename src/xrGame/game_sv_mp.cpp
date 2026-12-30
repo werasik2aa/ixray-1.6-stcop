@@ -236,7 +236,7 @@ bool game_sv_mp::SpawnItemToPos(const char* section, Fvector3 position)
 
 		CSE_ALifeAnomalousZone* anomaly = E->cast_anomalous_zone();
 		anomaly->assign_shapes(&_shape, 1);
-		anomaly->m_owner_id = u32(-1);
+		anomaly->m_owner_id = ALife::INVALID_OBJECT_ID;
 		anomaly->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 
 		anomaly->o_Position = position;

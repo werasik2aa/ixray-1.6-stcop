@@ -800,7 +800,7 @@ EDynRealizeResult CDynamicAnomalyManager::Realize(CALifeSimulator& Alife, const 
 		Shape.data.sphere.R = Item.Radius;
 		Shape.type = CShapeData::cfSphere;
 		Zone->assign_shapes(&Shape, 1);
-		Zone->m_owner_id = u32(-1);
+		Zone->m_owner_id = ALife::INVALID_OBJECT_ID;
 		Zone->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 
 		Marker.Role = 'z';

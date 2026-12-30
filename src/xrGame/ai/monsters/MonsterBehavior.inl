@@ -1162,7 +1162,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 			const float Sector = deg2rad(SearchAngle);
 			for (u32 Attempt = 0; Attempt < 6; ++Attempt)
 			{
-				const u32 Step = Phase++ + u32(Monster.ID()) % 7;
+				const u32 Step = Phase++ + Monster.ID() % 7;
 				const float Angle = BaseAngle + (HasHeading && Step < 7 ? (float(Step % 7) / 6.f - .5f) * Sector : float(Step) * 2.399963f);
 				const float Radius = SearchRadius * (.35f + .65f * float((Step * 3) % 7) / 6.f);
 				Fvector Candidate = Anchor;

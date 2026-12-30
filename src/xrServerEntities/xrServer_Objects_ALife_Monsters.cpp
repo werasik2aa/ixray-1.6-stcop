@@ -812,7 +812,7 @@ void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	}
 
 	if(m_wVersion > 102)
-		tNetPacket.r_u32		(m_owner_id);
+		m_owner_id = tNetPacket.r_object_id();
 
 	if (m_wVersion > 105) {
 		tNetPacket.r_u32		(m_enabled_time);
@@ -828,7 +828,7 @@ void CSE_ALifeAnomalyZone::STATE_Write	(NET_Packet	&tNetPacket)
 {
 	inherited::STATE_Write		(tNetPacket);
 	tNetPacket.w_float			(0.0/*m_maxPower*/);
-	tNetPacket.w_u32			(m_owner_id);
+	tNetPacket.w_object_id(m_owner_id);
 	tNetPacket.w_u32			(m_enabled_time);
 	tNetPacket.w_u32			(m_disabled_time);
 	tNetPacket.w_u32			(m_start_time_shift);

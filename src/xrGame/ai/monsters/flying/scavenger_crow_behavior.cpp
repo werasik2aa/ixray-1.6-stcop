@@ -1018,7 +1018,7 @@ struct CScavengerCrow::SBehavior
             if (unsafe(bird,entity->Position(),food_safe_radius,threat)) continue;
             const auto* Perches = CCrowSharedMemory::Get().CorpsePerches(bird, entity->ID(), corpse_side_distance, movement.ground_offset());
             if (!Perches || Perches->empty()) continue;
-            const u32 First = u32(bird.ID()) % u32(Perches->size());
+            const u32 First = bird.ID() % u32(Perches->size());
             // Shared geometry is evaluated once; individual birds still reserve their slot.
             for (u32 i = 0; i < std::min(3u, u32(Perches->size())); ++i)
             {

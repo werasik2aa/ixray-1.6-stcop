@@ -275,7 +275,7 @@ void IPowerManager::net_save(NET_Packet& output_packet)
 	output_packet.w_stringZ(m_power_cell.section);
 	output_packet.w_float(m_power_cell.current_power);
 	output_packet.w_float(m_power_cell.max_power);
-	output_packet.w_u32(await_object_id);
+	output_packet.w_object_id(await_object_id);
 }
 
 void IPowerManager::net_load(IReader& input_packet)
@@ -285,7 +285,7 @@ void IPowerManager::net_load(IReader& input_packet)
 	input_packet.r_stringZ(m_power_cell.section);
 	m_power_cell.current_power = input_packet.r_float();
 	m_power_cell.max_power = input_packet.r_float();
-	await_object_id = input_packet.r_u32();
+	await_object_id = input_packet.r_object_id();
 }
 
 void IPowerManager::net_serialize(ISaveObject& object)

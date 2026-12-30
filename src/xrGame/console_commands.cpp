@@ -2386,7 +2386,7 @@ public:
 					_shape.type = CShapeData::cfSphere;
 
 					anomaly->assign_shapes(&_shape, 1);
-					anomaly->m_owner_id = u32(-1);
+					anomaly->m_owner_id = ALife::INVALID_OBJECT_ID;
 					anomaly->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 				}
 
@@ -2594,7 +2594,7 @@ public:
 				_shape.type = CShapeData::cfSphere;
 
 				anomaly->assign_shapes(&_shape, 1);
-				anomaly->m_owner_id = u32(-1);
+				anomaly->m_owner_id = ALife::INVALID_OBJECT_ID;
 				anomaly->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 			}
 		}

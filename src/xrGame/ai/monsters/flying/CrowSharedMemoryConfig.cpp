@@ -47,7 +47,7 @@ bool CCrowSharedMemory::ReloadConfig()
 	Config = Next;
 	ConfigLoaded = true;
 	// Discard derived data immediately: old cell keys and candidate counts cannot be reused.
-	xr_map<u32, SCorpse>().swap(Corpses);
+	xr_map<ALife::_OBJECT_ID, SCorpse>().swap(Corpses);
 	xr_map<SCellKey, SObservation>().swap(Observations);
 	ProbeFrame = ObservationFrame = u32(-1);
 	MaintenanceTime = Device.dwTimeGlobal;

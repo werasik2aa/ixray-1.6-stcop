@@ -1393,8 +1393,8 @@ void CFlyingMovementController::separate(CGameObject& object, float dt)
             else
             {
                 // The pair chooses opposite directions even for exactly coincident roots.
-                const u32 low = std::min(u32(object.ID()), u32(other->ID()));
-                const u32 high = std::max(u32(object.ID()), u32(other->ID()));
+                const ALife::_OBJECT_ID low = std::min(object.ID(), other->ID());
+                const ALife::_OBJECT_ID high = std::max(object.ID(), other->ID());
                 const u32 hash = low * 73856093u ^ high * 19349663u;
                 const float angle = float(hash % 4096u) * (PI_MUL_2 / 4096.f);
                 away.set(cosf(angle), .35f * sinf(angle * 3.f), sinf(angle));

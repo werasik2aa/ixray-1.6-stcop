@@ -1917,7 +1917,7 @@ void game_sv_Deathmatch::OnPostCreate(ALife::_OBJECT_ID eid_who)
 	if (!pEntity) return;
 	
 	CSE_ALifeAnomalyZone* pCustomZone	=	smart_cast<CSE_ALifeAnomalyZone*> (pEntity);
-	if (!pCustomZone || pCustomZone->m_owner_id != u32(-1)) return;
+	if (!pCustomZone || pCustomZone->m_owner_id != ALife::INVALID_OBJECT_ID) return;
 	
 	for (u32 j=0; j<m_AnomalySetsList.size(); j++)
 	{
