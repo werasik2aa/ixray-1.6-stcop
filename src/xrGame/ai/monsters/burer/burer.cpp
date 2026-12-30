@@ -939,7 +939,7 @@ void CBurer::OnEvent(NET_Packet& P, u16 type)
 			ALife::_OBJECT_ID target;
 			u8 start_particles;
 			P.r_u8(start_particles);
-			P >> target;
+			target = P.r_object_id();
 
 			CObject* obj = Level().Objects.net_Find(target);
 			if (!obj)
@@ -972,7 +972,7 @@ void CBurer::OnEvent(NET_Packet& P, u16 type)
 		case GE_BURER_GRAVI_WAVE:
 		{
 			ALife::_OBJECT_ID target;
-			P >> target;
+			target = P.r_object_id();
 
 			if (OnServer())
 			{

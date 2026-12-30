@@ -110,11 +110,11 @@ void SendMove(ALife::_OBJECT_ID From, ALife::_OBJECT_ID To, ALife::_OBJECT_ID Wh
 {
 	NET_Packet P;
 	CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, From);
-	P << What;
+	P.w_object_id(What);
 	CGameObject::u_EventSend(P);
 
 	CGameObject::u_EventGen(P, GE_OWNERSHIP_TAKE, To);
-	P << What;
+	P.w_object_id(What);
 	CGameObject::u_EventSend(P);
 }
 

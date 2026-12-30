@@ -176,7 +176,7 @@ void game_cl_ArtefactHunt::TranslateGameMessage	(u32 msg, NET_Packet& P)
 		{
 			ALife::_OBJECT_ID PlayerID;
 			u16 Team;
-			P >> PlayerID;
+			PlayerID = P.r_object_id();
 			P.r_u16 (Team);
 
 			game_PlayerState* pPlayer = GetPlayerByGameID(PlayerID);
@@ -205,7 +205,7 @@ void game_cl_ArtefactHunt::TranslateGameMessage	(u32 msg, NET_Packet& P)
 		{
 			ALife::_OBJECT_ID PlayerID;
 			u16 Team;
-			P >> PlayerID;
+			PlayerID = P.r_object_id();
 			P.r_u16 (Team);
 
 			game_PlayerState* pPlayer = GetPlayerByGameID(PlayerID);
@@ -227,7 +227,7 @@ void game_cl_ArtefactHunt::TranslateGameMessage	(u32 msg, NET_Packet& P)
 		{
 			ALife::_OBJECT_ID PlayerID;
 			u16 Team;
-			P >> PlayerID;
+			PlayerID = P.r_object_id();
 			P.r_u16 (Team);
 
 			game_PlayerState* pPlayer = GetPlayerByGameID(PlayerID);
@@ -263,7 +263,7 @@ void game_cl_ArtefactHunt::TranslateGameMessage	(u32 msg, NET_Packet& P)
 			xr_sprintf(Text, "%s%s", 
 				Color_Main, *g_pStringTable->translate("mp_art_destroyed"));
 			ALife::_OBJECT_ID ArtefactID;
-			P >> ArtefactID;
+			ArtefactID = P.r_object_id();
 			//-------------------------------------------
 			CObject* pObj = Level().Objects.net_Find(ArtefactID);
 			if (pObj && xr_strlen(m_Eff_Af_Disappear))

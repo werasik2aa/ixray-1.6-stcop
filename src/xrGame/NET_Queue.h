@@ -31,7 +31,7 @@ public:
 				P.r_u32			(timestamp	);
 				timestamp += u32(g_dwEventDelay);				
 				P.r_u16			(type		);
-				P >> destination;
+				destination = P.r_object_id();
 			}break;
 		case M_MOVE_PLAYERS:
 		case M_STATISTIC_UPDATE:
@@ -58,7 +58,7 @@ public:
 		P.w_begin		(ID_			);
 		P.w_u32			(timestamp	);
 		P.w_u16			(type		);
-		P << destination;
+		P.w_object_id(destination);
 		if (data.size())	P.w(&*data.begin(),(u32)data.size());
 	}
 	void				implication	(NET_Packet& P) const

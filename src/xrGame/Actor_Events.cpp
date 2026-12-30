@@ -336,7 +336,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 	case GEG_PLAYER_ATTACH_HOLDER:
 		{
 			ALife::_OBJECT_ID id_;
-			P >> id_;
+			id_ = P.r_object_id();
 			CObject* O	= Level().Objects.net_Find	(id_);
 			if (!O){
 				Msg("! Error: No object to attach holder [%d]", id_);
@@ -358,7 +358,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 			}
 
 			ALife::_OBJECT_ID id_;
-			P >> id_;
+			id_ = P.r_object_id();
 			CGameObject* GO = m_holder->cast_game_object();
 			VERIFY(id_ == GO->ID());
 			use_Holder(nullptr);

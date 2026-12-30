@@ -218,7 +218,7 @@ void 	demoplay_control::on_die_impl(u32 message, u32 subtype, NET_Packet & packe
 	}
 	packet.r_u8(); //kill type
 	ALife::_OBJECT_ID killed_id;
-	packet >> killed_id;
+	killed_id = packet.r_object_id();
 	game_PlayerState* killedps = Game().GetPlayerByGameID(killed_id);
 	if (!killedps)
 		return;
@@ -249,10 +249,10 @@ void 	demoplay_control::on_artefactdelivering_impl(u32 message, u32 subtype, NET
 	{
 		u8 delivererTeam;
 		packet.r_u8(delivererTeam);
-		packet >> deliverer_id;
+		deliverer_id = packet.r_object_id();
 	} else if (current_game_type == eGameIDArtefactHunt)
 	{
-		packet >> deliverer_id;
+		deliverer_id = packet.r_object_id();
 	} else
 	{
 		FATAL("incorect event for current game type");
@@ -299,7 +299,7 @@ void 	demoplay_control::on_artefactcapturing_impl(u32 message, u32 subtype, NET_
 	} else if (current_game_type == eGameIDArtefactHunt)
 	{
 		ALife::_OBJECT_ID capturer_id;
-		packet >> capturer_id;
+		capturer_id = packet.r_object_id();
 		capturerps = Game().GetPlayerByGameID(capturer_id);
 	} else
 	{
@@ -345,7 +345,7 @@ void 	demoplay_control::on_artefactloosing_impl(u32 message, u32 subtype, NET_Pa
 	} else if (current_game_type == eGameIDArtefactHunt)
 	{
 		ALife::_OBJECT_ID looser_id;
-		packet >> looser_id;
+		looser_id = packet.r_object_id();
 		looserps = Game().GetPlayerByGameID(looser_id);
 	} else
 	{

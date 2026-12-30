@@ -502,7 +502,7 @@ void game_sv_freemp::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 	case GAME_EVENT_MP_CAR_INPUT:
 	{
 		ALife::_OBJECT_ID CarID;
-		P >> CarID;
+		CarID = P.r_object_id();
 		u8 KeyEvent = P.r_u8();
 		bool IsHold = !!P.r_u8();
 
@@ -534,7 +534,7 @@ void game_sv_freemp::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 	case GAME_EVENT_MP_CAR_SEAT:
 	{
 		ALife::_OBJECT_ID CarID;
-		P >> CarID;
+		CarID = P.r_object_id();
 		const u8 WireSeat = P.r_u8();
 
 		CSE_ALifeCar* CarEntity = EventCarEntity(CarID);
@@ -582,7 +582,7 @@ void game_sv_freemp::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 	case GAME_EVENT_MP_CAR_STATE:
 	{
 		ALife::_OBJECT_ID CarID;
-		P >> CarID;
+		CarID = P.r_object_id();
 
 		CCar::SCarMpState State;
 		State.Seat = P.r_u8();

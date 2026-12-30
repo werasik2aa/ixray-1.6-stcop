@@ -588,7 +588,7 @@ void CLevel::ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 ty
 			for (u8 i = 0; i < Count; i++)
 			{
 				ALife::_OBJECT_ID ID_;
-				P >> ID_;					
+				ID_ = P.r_object_id();
 				Fvector NewPos, NewDir;
 				P.r_vec3(NewPos);
 				P.r_vec3(NewDir);

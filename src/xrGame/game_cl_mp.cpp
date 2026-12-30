@@ -991,7 +991,7 @@ extern	void	WritePlayerName_ToRegistry	(LPSTR name);
 void	game_cl_mp::OnPlayerChangeName		(NET_Packet& P)
 {
 	ALife::_OBJECT_ID ObjID;
-	P >> ObjID;
+	ObjID = P.r_object_id();
 	s16 Team = P.r_s16();
 	string1024 OldName, NewName;
 	P.r_stringZ(OldName);

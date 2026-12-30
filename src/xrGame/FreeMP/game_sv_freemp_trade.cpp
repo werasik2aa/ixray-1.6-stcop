@@ -10,9 +10,9 @@ void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 	if (!ps) return;
 	bool isSelling = P.r_u8();
 	ALife::_OBJECT_ID traderID;
-	P >> traderID;
+	traderID = P.r_object_id();
 	ALife::_OBJECT_ID playerID;
-	P >> playerID;
+	playerID = P.r_object_id();
 	s32 totalPrice = P.r_s32();
 
 	CObject* finded_object = Level().Objects.net_Find(playerID);
