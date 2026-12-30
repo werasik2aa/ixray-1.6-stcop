@@ -209,12 +209,12 @@ bool CDangerManager::is_useful		(const CDangerObject &object) const
 	return					(m_object->useful(this,object));
 }
 
-float CDangerManager::evaluate		(const CDangerObject &object) const
+float CDangerManager::do_evaluate	(const CDangerObject &object) const
 {
 	return					(m_object->evaluate(this,object));
 }
 
-float CDangerManager::do_evaluate	(const CDangerObject &object) const
+float CDangerManager::evaluate		(const CDangerObject &object) const
 {
 	float					result = 0.f;
 	switch (object.type()) {
