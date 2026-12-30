@@ -37,18 +37,14 @@ CSSafeMapIterator::~CSafeMapIterator()
 TEMPLATE_SPEZIALIZATION
 IC void CSSafeMapIterator::add(const _key_type &id, _data_type *value, bool no_assert)
 {
-    _const_iterator I = m_objects.find(id);
-    if (I != m_objects.end()) {
+    const auto result = m_objects.try_emplace(id, value);
+    if (!result.second) {
         THROW2(no_assert,"Specified object has been already found in the registry!");
         return;
     }
 
-    bool addition = m_objects.empty();
-
-    m_objects.insert(std::make_pair(id,value));
-
-    if (addition)
-        m_next_iterator = m_objects.begin();
+    if (m_objects.size() == 1)
+        m_next_iterator = result.first;
 }
 
 TEMPLATE_SPEZIALIZATION
@@ -118,7 +114,8 @@ IC u32 CSSafeMapIterator::update(const _update_predicate &predicate, bool const 
     if (empty())
         return (0);
 
-    start_timer();
+    if constexpr (use_time_limit)
+        start_timer();
     ++m_cycle_count;
     _iterator I = next();
     VERIFY(I != m_objects.end());
@@ -135,8 +132,8 @@ IC u32 CSSafeMapIterator::update(const _update_predicate &predicate, bool const 
 TEMPLATE_SPEZIALIZATION
 IC void CSSafeMapIterator::clear()
 {
-    while (!objects().empty())
-        remove(objects().begin()->first);
+    m_objects.clear();
+    m_next_iterator = m_objects.end();
 }
 
 TEMPLATE_SPEZIALIZATION
