@@ -360,7 +360,7 @@ void CHudItem::OnStateSwitch(u8 S)
         m_bSwitchSprint = false;
     }
 
-    if (HudItemData())
+    if (CHudItem::HudItemData())
         g_player_hud->UpdateMovementLayers();
 }
 
@@ -1189,9 +1189,11 @@ void CHudItem::PlayAnimDeviceSwitch()
         sound_name = "sndGasmask";
     }
 
-    if (g_player_hud->attached_item(0) == nullptr && g_player_hud->attached_item(1) != nullptr || g_player_hud->attached_item(0) != nullptr && g_player_hud->attached_item(0) == HudItemData())
+    if (attachable_hud_item* hud = CHudItem::HudItemData(); hud && sound_name.size())
     {
-        PlaySound(*sound_name, m_object->Position());
+        attachable_hud_item* primary = g_player_hud->attached_item(0);
+        if (!primary || primary == hud)
+            PlaySound(*sound_name, m_object->Position());
     }
 
     PlayHUDMotion(anim_name, EHudMixType::eMixAll, eDeviceSwitch);
@@ -1224,7 +1226,7 @@ void CHudItem::OnMovementChanged(ACTOR_DEFS::EMoveCommand cmd)
 bool CHudItem::TryStartSprint()
 {
     CHudItem* Partner = nullptr;
-    if (HudItemData() && GetHUDmode())
+    if (CHudItem::HudItemData() && GetHUDmode())
     {
         for (u16 Idx = 0; Idx < 2; ++Idx)
         {
@@ -1277,11 +1279,14 @@ bool CHudItem::TryStartSprint()
 
 attachable_hud_item* CHudItem::HudItemData()
 {
-    attachable_hud_item* hi = nullptr;
-    if (!g_player_hud)
-        return hi;
+    if (!g_player_hud || !m_object)
+        return nullptr;
 
-    hi = g_player_hud->attached_item(0);
+    CObject* parent = m_object->H_Parent();
+    if (!IsHudHeld() && (!parent || parent != Level().CurrentEntity() || !parent->cast_actor()))
+        return nullptr;
+
+    attachable_hud_item* hi = g_player_hud->attached_item(0);
     if (hi && hi->m_parent_hud_item == this)
         return hi;
 
@@ -1349,7 +1354,8 @@ void CHudItem::OnMotionMark(u8 state, const motion_marks& mark)
 {
     if (state == eDeviceSwitch)
     {
-        if (g_player_hud->attached_item(1) != nullptr && g_player_hud->attached_item(1) == HudItemData() && g_player_hud->attached_item(0) != nullptr)
+        attachable_hud_item* hud = CHudItem::HudItemData();
+        if (hud && hud == g_player_hud->attached_item(1) && g_player_hud->attached_item(0))
         {
             m_eDevicesFlags.zero();
         }
@@ -1526,14 +1532,28 @@ THudLightTorch* CHudItem::GetHudLight()
 
 script_layer* CHudItem::PlayBlendAnm(const shared_str& name, float speed, float power, Fvector2 blend_factors, bool looped, bool mix, bool restart, u8 part, u8 item, u8 state)
 {
+    if (!CHudItem::HudItemData())
+        return nullptr;
+
     return g_player_hud->PlayBlendAnm(name, speed, power, blend_factors, looped, mix, restart, part, item, state);
 }
 
-void CHudItem::StopBlendAnm(const shared_str& name, bool Force) { g_player_hud->StopBlendAnm(name, Force); }
+void CHudItem::StopBlendAnm(const shared_str& name, bool Force)
+{
+    if (CHudItem::HudItemData())
+        g_player_hud->StopBlendAnm(name, Force);
+}
 
-void CHudItem::StopAllBlendAnms(bool Force, u8 part) { g_player_hud->StopAllBlendAnms(Force); }
+void CHudItem::StopAllBlendAnms(bool Force, u8 part)
+{
+    if (CHudItem::HudItemData())
+        g_player_hud->StopAllBlendAnms(Force);
+}
 
-bool CHudItem::IsBlendAnmActive(const shared_str& name) { return g_player_hud->IsBlendAnmActive(name); }
+bool CHudItem::IsBlendAnmActive(const shared_str& name)
+{
+    return CHudItem::HudItemData() && g_player_hud->IsBlendAnmActive(name);
+}
 
 bool CHudItem::render_item_3d_ui_query()
 {

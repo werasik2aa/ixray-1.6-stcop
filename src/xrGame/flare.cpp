@@ -49,7 +49,9 @@ void CFlare::OnStateSwitch(u8 S)
     {
     case eFlareShowing:
         {
-            g_player_hud->attach_item(this);
+            if (g_player_hud)
+                g_player_hud->attach_item(this);
+
             PlayHUDMotion("anm_show", EHudMixType::eMixAll, GetState());
             SetPending(true);
         }break;

@@ -395,7 +395,9 @@ void CCustomDevice::OnStateSwitch(u8 S)
     {
     case eShowing:
     {
-        g_player_hud->attach_item(this);
+        if (g_player_hud)
+            g_player_hud->attach_item(this);
+
         m_sounds.PlaySound("sndShow", Fvector().set(0, 0, 0), this, true, false);
         PlayHUDMotion(m_bFastAnimMode ? "anm_show_fast" : "anm_show", EHudMixType::eNoMix, S);
         SetPending(true);

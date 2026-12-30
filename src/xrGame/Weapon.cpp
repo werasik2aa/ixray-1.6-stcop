@@ -4161,9 +4161,9 @@ void CWeapon::OnZoomOut()
 
     CActor* pActor = smart_cast<CActor*>(H_Parent());
 
-    bool Mix = !IsBlendAnmActive(IsGrenadeMode() ? m_sGLAimBlendParams[2].camera_name : m_sAimBlendParams[2].camera_name);
-    if (HudItemData() != nullptr && (IsGrenadeMode() ? m_sGLAimBlendParams[2].has_motion : m_sAimBlendParams[2].has_motion))
+    if (attachable_hud_item* hud = HudItemData(); hud && (IsGrenadeMode() ? m_sGLAimBlendParams[2].has_motion : m_sAimBlendParams[2].has_motion))
     {
+        bool Mix = !IsBlendAnmActive(IsGrenadeMode() ? m_sGLAimBlendParams[2].camera_name : m_sAimBlendParams[2].camera_name);
         g_player_hud->UpdateMovementLayers();
         if (CCameraRig::Enabled())
         {

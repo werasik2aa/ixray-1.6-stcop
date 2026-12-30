@@ -2878,6 +2878,10 @@ bool player_hud::allow_activation(CHudItem* item)
 
 void player_hud::attach_item(CHudItem* item)
 {
+    CObject* parent = item->object().H_Parent();
+    if (!item->IsHudHeld() && (!parent || parent != Level().CurrentEntity() || !parent->cast_actor()))
+        return;
+
     EnsureDefaultLoaded();
     attachable_hud_item* pi = create_hud_item(item->HudSection());
     int item_idx = pi->m_attach_place_idx;
