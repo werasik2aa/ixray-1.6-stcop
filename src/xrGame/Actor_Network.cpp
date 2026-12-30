@@ -63,7 +63,6 @@ int g_start_game_vertex_id = 0;
 shared_str g_start_position_smart = nullptr;
 Fvector g_start_position {};
 CActor* g_actor = nullptr;
-CActor* g_actor_single = nullptr;
 
 CActor* Actor()
 {
@@ -491,53 +490,38 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
 		m_pPhysicsShell->Deactivate();
 		xr_delete(m_pPhysicsShell);
 	};
-	Level().Services.Actor = this;
 
 	//force actor to be local on server client
-	CSE_Abstract			*e	= (CSE_Abstract*)(DC);
-	CSE_ALifeCreatureActor	*E	= smart_cast<CSE_ALifeCreatureActor*>(e);
+	CSE_Abstract* e = DC;
+	CSE_ALifeCreatureActor* E = smart_cast<CSE_ALifeCreatureActor*>(e);
+	const bool is_mp_actor = smart_cast<CActorMP*>(this) != nullptr;
 
-	if (!IsGameTypeSingle()) 
+	if (!IsGameTypeSingle())
 	{
-		if (OnServer())
+		if (OnServer() && !is_mp_actor)
 		{
-			if (!smart_cast<CActorMP*>(this))
-			{
-				E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
-				E->s_flags.set(M_SPAWN_OBJECT_ASPLAYER, false);
-				
-				Msg("[Actor.cpp] single_actor_spawn");
-				g_actor = this;
-				g_actor_single = this;
-				GActorInterface = this;
-			}
+			E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
+			E->s_flags.set(M_SPAWN_OBJECT_ASPLAYER, false);
+			Msg("[Actor.cpp] single_actor_spawn");
+			g_actor = this;
+			Level().Services.Actor = this;
+			GActorInterface = this;
 		}
 
-		if (OnClient() || (OnServer() && !g_dedicated_server))
+		if (!g_dedicated_server && is_mp_actor && E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
 		{
-			if (smart_cast<CActorMP*>(this)) 
-			{
-				if (true == E->s_flags.test(M_SPAWN_OBJECT_LOCAL))
-				{
-					if (true == E->s_flags.test(M_SPAWN_OBJECT_ASPLAYER))
-					{
-						Msg("[Actor.cpp] mp_actor_spawn");
-						g_actor = this;
-						GActorInterface = this;
+			Msg("[Actor.cpp] mp_actor_spawn");
+			g_actor = this;
+			Level().Services.Actor = this;
+			GActorInterface = this;
 
-						// St4lker0k765: Do not trigger actor spawn event if playing on vanilla game modes
-						if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-						{
-							NET_Packet P;
-							u_EventGen(P, GE_GAME_EVENT, ID());
-							P.w_u16(GAME_EVENT_MP_ACTOR_SPAWN);
-							u_EventSend(P);
-						}
-					}
-				}
-			}
-			else {
-				g_actor_single = this;
+			// FreeMP uses this event; vanilla game modes do not.
+			if (g_pGamePersistent->GameType() == eGameIDFreeMP)
+			{
+				NET_Packet P;
+				u_EventGen(P, GE_GAME_EVENT, ID());
+				P.w_u16(GAME_EVENT_MP_ACTOR_SPAWN);
+				u_EventSend(P);
 			}
 		}
 	}
@@ -562,10 +546,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
 		{
 			GActorInterface = playerActor;
 			g_actor = playerActor;
-		}
-
-		if(smart_cast<CActorMP*>(this) == nullptr) {
-			g_actor_single = playerActor != nullptr ? playerActor : this;
+			Level().Services.Actor = playerActor;
 		}
 	}
 

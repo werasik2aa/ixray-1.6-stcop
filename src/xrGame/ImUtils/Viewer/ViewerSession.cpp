@@ -715,10 +715,7 @@ CLevelSlotGuard::CLevelSlotGuard(CViewerSession* session, CLevel* level, bool pr
 	PrevActor = g_actor;
 	CActor* primaryActor = session == nullptr && level->Services.Actor != nullptr ? level->Services.Actor->cast_actor() : nullptr;
 	g_actor = session != nullptr ? session->SessionActor : primaryActor;
-	PrevActorSingle = g_actor_single;
-	g_actor_single = session != nullptr ? session->SessionActorSingle : primaryActor;
-	PrevActorItf = GActorInterface;
-	GActorInterface = session != nullptr ? session->SessionActorItf : primaryActor;
+	GActorInterface = g_actor;
 	PrevAiSpace = g_ai_space;
 	g_ai_space = session != nullptr ? session->SessionAiSpace : level->Services.AI;
 	PrevScriptEngine = g_pScriptEngine;
@@ -792,8 +789,6 @@ CLevelSlotGuard::~CLevelSlotGuard()
 		// net_Spawn binds the globals, net_Destroy clears them; load stages
 		// create/destroy the physics world).
 		Session->SessionActor = g_actor;
-		Session->SessionActorSingle = g_actor_single;
-		Session->SessionActorItf = GActorInterface;
 		Session->SessionPhysicsWorld = GetCurrentPhysicsWorld();
 		if (Session->SessionHudManager != nullptr)
 			Session->SessionGameUI = Session->SessionHudManager->GetGameUI();
@@ -842,8 +837,7 @@ CLevelSlotGuard::~CLevelSlotGuard()
 	}
 	g_pGameLevel = PrevLevel;
 	g_actor = PrevActor;
-	g_actor_single = PrevActorSingle;
-	GActorInterface = PrevActorItf;
+	GActorInterface = PrevActor;
 	g_ai_space = PrevAiSpace;
 	g_pScriptEngine = PrevScriptEngine;
 	SetCurrentPhysicsWorld(PrevPhysicsWorld);
@@ -1674,8 +1668,6 @@ void CViewerSession::HandleStop(bool cancelRequests)
 	SessionFolder.clear();
 	SessionLevel = nullptr;
 	SessionActor = nullptr;
-	SessionActorSingle = nullptr;
-	SessionActorItf = nullptr;
 	SessionAiSpace = nullptr;
 	SessionPhysicsWorld = nullptr;
 	SessionPlayerHud = nullptr;
@@ -2325,8 +2317,6 @@ void CViewerSession::RefreshStateSnapshot()
 		}
 		CActor* player = view != nullptr && view->Local() ? view->cast_actor() : nullptr;
 		SessionActor = player;
-		SessionActorSingle = player;
-		SessionActorItf = player;
 	}
 	ViewerState.HasRenderScene = IsActive() && level != nullptr && level->HasRenderScene;
 	ViewerState.HasActor = SessionActor != nullptr;

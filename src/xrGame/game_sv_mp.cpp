@@ -8,6 +8,7 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "Actor.h"
 #include "actor_mp_client.h"
+#include "actor_mp_server.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrEngine/date_time.h"
@@ -605,8 +606,7 @@ void	game_sv_mp::RespawnPlayer			(ClientID id_who, bool NoSpectator)
 	CSE_ALifeCreatureActor	*pA	=	smart_cast<CSE_ALifeCreatureActor*>(pOwner);
 	CSE_Spectator			*pS =	smart_cast<CSE_Spectator*>(pOwner);
 
-	xrClientData* xrSVCData = (xrClientData*)m_server->GetServerClient();
-	bool owner_is_server_actor = !!g_actor_single && (g_actor_single->ID() == pOwner->ID);
+	const bool owner_is_server_actor = pA && !smart_cast<CSE_ActorMP*>(pA);
 
 	if (pA && !owner_is_server_actor)
 	{

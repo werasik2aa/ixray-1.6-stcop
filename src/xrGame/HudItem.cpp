@@ -360,10 +360,8 @@ void CHudItem::OnStateSwitch(u8 S)
 		m_bSwitchSprint = false;
 	}
 
-	if (object().H_Parent() != nullptr && object().H_Parent()->cast_actor() != nullptr)
-	{
+	if (HudItemData())
 		g_player_hud->UpdateMovementLayers();
-	}
 }
 
 void CHudItem::switch2_Bore()

@@ -4897,9 +4897,9 @@ float CWeapon::GetConditionToShow	() const
 	return	(GetCondition());//powf(GetCondition(),4.0f));
 }
 
-bool CWeapon::ParentMayHaveAimBullet	()
+bool CWeapon::ParentMayHaveAimBullet()
 {
-	return H_Parent() && H_Parent()->cast_actor();
+	return ParentIsActor();
 }
 
 bool CWeapon::ParentIsActor	()

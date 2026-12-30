@@ -1220,6 +1220,5 @@ extern Fvector      g_start_position;
 extern int          g_start_game_vertex_id;
 extern shared_str   g_start_position_smart;
 extern CActor*		g_actor;
-extern CActor*		g_actor_single;
 CActor*				Actor		();
 extern const float	s_fFallTime;

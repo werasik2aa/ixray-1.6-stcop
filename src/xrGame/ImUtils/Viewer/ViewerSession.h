@@ -38,7 +38,6 @@ class CLevel;
 class CScriptIniFile;
 class CActor;
 extern CActor* g_actor;
-extern CActor* g_actor_single;
 class CAI_Space;
 class IPHWorld;
 class xrServer;
@@ -668,8 +667,6 @@ namespace ImUtils::Viewer
 		// Session-owned actor globals, lent to the real globals by
 		// CLevelSlotGuard for the duration of each session scope (see the guard).
 		CActor*             SessionActor = nullptr;
-		CActor*             SessionActorSingle = nullptr;
-		IGame_Actor*        SessionActorItf = nullptr;
 
 		// Session-owned AI space and physics world (parallel sessions only):
 		// the sandbox gets its own AI-map/graph/patrol/cover state and its own
@@ -726,7 +723,7 @@ namespace ImUtils::Viewer
 	// RAII slot lending: gameplay code resolves the level through the global
 	// g_pGameLevel/Level() even mid-load, so a parallel session borrows the slot
 	// for the duration of its pump/tick/spawn and restores it on scope exit.
-	// The same lending covers the actor globals (g_actor/g_actor_single/
+	// The same lending covers the actor globals (g_actor/
 	// GActorInterface), the AI space (g_ai_space) and the physics world
 	// (GetCurrentPhysicsWorld): a parallel session owns its own instances of each, and the
 	// rest of the engine (menu, primary game, HUD update in on_idle) never
@@ -743,8 +740,6 @@ namespace ImUtils::Viewer
 		CLevel* SlotLevel = nullptr;
 		IGame_Level* PrevLevel = nullptr;
 		CActor* PrevActor = nullptr;
-		CActor* PrevActorSingle = nullptr;
-		IGame_Actor* PrevActorItf = nullptr;
 		CAI_Space* PrevAiSpace = nullptr;
 		CScriptEngine* PrevScriptEngine = nullptr;
 		IPHWorld* PrevPhysicsWorld = nullptr;
