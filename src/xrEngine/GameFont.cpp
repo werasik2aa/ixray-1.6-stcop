@@ -116,10 +116,14 @@ CGameFont::CGameFont(const char* section, u32 flags, const char* atlasName) : Le
 	uFlags = flags;
 
 	// Read font name
-	if (pSettings->line_exist(section, "name"))
-		Data.Name = xr_strdup(xr_strlwr((char*)pSettings->r_string(section, "name")));
-
-	if (!Data.Name || !xr_strlen(Data.Name))
+	const char* font_name = pSettings->line_exist(section, "name") ? pSettings->r_string(section, "name") : nullptr;
+	if (font_name && *font_name)
+	{
+		char* name = xr_strdup(font_name);
+		xr_strlwr(name);
+		Data.Name = name;
+	}
+	else
 		Data.Name = xr_strdup(section);
 
 	// Set font shader and style

@@ -214,12 +214,9 @@ void	SFillPropData::load			()
 		level_ids.push_back(Ini->r_string_wb(N, "caption"));
 	}
 
-	std::sort(level_ids.begin(), level_ids.end(), [](shared_str ItemA, shared_str ItemB)
+	std::sort(level_ids.begin(), level_ids.end(), [](const shared_str& ItemA, const shared_str& ItemB)
 	{
-		xr_string NameA = ItemA.c_str();
-		xr_string NameB = ItemB.c_str();
-
-		return NameA < NameB;
+		return xr_strcmp(ItemA.c_str(), ItemB.c_str()) < 0;
 	});
 
 	level_ids.insert(level_ids.begin(), "<none>");

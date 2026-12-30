@@ -40,9 +40,6 @@ protected:
 			string64 buf;
 			const char* id_str = _GetItem(cfgRecord, k, buf);
 
-			char* id_str_lwr = xr_strdup(id_str);
-			strlwr(id_str_lwr);
-
 			if constexpr (!isNum) {
 				ITEM_DATA item_data(T_INDEX(m_pItemDataVector->size()), T_ID(id_str));
 				m_pItemDataVector->push_back(item_data);
@@ -53,7 +50,6 @@ protected:
 				m_pItemDataVector->push_back(item_data);
 				k++; // Skip next iteration so as the value only for rect1
 			}
-			xr_free(id_str_lwr);
 		}
 	}
 
