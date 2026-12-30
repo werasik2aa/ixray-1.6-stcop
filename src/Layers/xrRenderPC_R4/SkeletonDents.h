@@ -105,7 +105,7 @@ struct CKinematics::BodyDentState
     xr_vector<u8> PaneDamage;
     u32 GlassRevision = 0;
     xr_atomic_bool GlassChanged = false;
-    void PublishGlass(const WindowLighting::GlassLayout& Layout);
+    void RebuildBrokenGlass(const WindowLighting::GlassLayout& Layout);
     xr_vector<IKinematics::BodyDentGlassBreak> UpdateGlass(const WindowLighting::GlassLayout& Layout, xr_vector<u8>* CrushedPanes);
     xr_atomic_bool PoseChanged = false;
     u32 PoseFrame = u32(-1);

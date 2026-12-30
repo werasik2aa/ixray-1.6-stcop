@@ -374,11 +374,11 @@ void CKinematics::SetBulletGlassDamage(const xr_vector<float>& Damage)
     }
     if (Changed)
     {
-        BodyDamage->PublishGlass(*GlassPanes);
+        BodyDamage->RebuildBrokenGlass(*GlassPanes);
     }
 }
 
-void CKinematics::BodyDentState::PublishGlass(const WindowLighting::GlassLayout& Layout)
+void CKinematics::BodyDentState::RebuildBrokenGlass(const WindowLighting::GlassLayout& Layout)
 {
     Pending.BrokenGlass.clear();
     for (size_t I = 0; I < Layout.size(); ++I)
@@ -440,16 +440,16 @@ xr_vector<IKinematics::BodyDentGlassBreak> CKinematics::BodyDentState::UpdateGla
             {
                 CrushedPanes->resize(Layout.size(), 0);
             }
-			(*CrushedPanes)[Index] = 1;
-		}
-		PaneDamage[Index] = u8((PaneDamage[Index] & Shot) | (Broken ? Crushed : 0));
-		Changed |= WasBroken != (PaneDamage[Index] != 0);
-	}
-	if (Changed)
-	{
-		PublishGlass(Layout);
-	}
-	return Breaks;
+            (*CrushedPanes)[Index] = 1;
+        }
+        PaneDamage[Index] = u8((PaneDamage[Index] & Shot) | (Broken ? Crushed : 0));
+        Changed |= WasBroken != (PaneDamage[Index] != 0);
+    }
+    if (Changed)
+    {
+        RebuildBrokenGlass(Layout);
+    }
+    return Breaks;
 }
 
 bool CKinematics::GetGlassPaneCenter(u32 Pane, Fvector& Center, u16& Bone) const
@@ -585,7 +585,7 @@ void CKinematics::BodyDentState::PrepareDraw()
         xrCriticalSectionGuard Guard(Mutex);
         if (GlassChanged)
         {
-            Current.BrokenGlass = Pending.BrokenGlass;
+            Current.BrokenGlass.swap(Pending.BrokenGlass);
             GlassChanged = false;
             UpdateGlassMask = true;
         }
