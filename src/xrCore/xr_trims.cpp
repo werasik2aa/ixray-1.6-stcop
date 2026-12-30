@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <limits>
 
 
 LPSTR _TrimLeft( LPSTR str )
@@ -128,24 +129,10 @@ LPSTR _ReplaceItems( const char* src, int idx_start, int idx_end, const char* ne
 	return dst;
 }
 
-LPSTR _ReplaceItem ( const char* src, int index, const char* new_item, LPSTR dst, char separator ){
-	LPSTR n = dst;
-    int level = 0;
-    bool bCopy = true;
-	for (const char* p=src; *p!=0; p++){
-    	if (level==index){
-        	if (bCopy){
-            	for (const char* itm = new_item; *itm!=0;) *n++ = *itm++;
-                bCopy=false;
-            }
-	    	if (*p==separator) *n++ = separator;
-        }else{
-			*n++ = *p;
-        }
-    	if (*p==separator) level++;
-    }
-    *n = '\0';
-	return dst;
+LPSTR _ReplaceItem(const char* src, int index, const char* new_item, LPSTR dst, char separator)
+{
+	const int End = index == std::numeric_limits<int>::max() ? index : index + 1;
+	return _ReplaceItems(src, index, End, new_item, dst, separator);
 }
 
 LPSTR _ChangeSymbol ( LPSTR name, char src, char dest )
@@ -203,8 +190,7 @@ void _SequenceToList(SStringVec& lst, const char* in, char separator)
 
 xr_string	_ListToSequence(const SStringVec& lst)
 {
-	static xr_string	out;
-	out = "";
+	xr_string	out;
 	if (lst.size()){
     	out			= lst.front();
 		for (SStringVec::const_iterator s_it=lst.begin()+1; s_it!=lst.end(); s_it++)
