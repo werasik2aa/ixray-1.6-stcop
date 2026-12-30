@@ -2164,33 +2164,23 @@ void xrServer::Export_game_type(IClient* CL)
 	SendTo(CL->ID, P, mode);
 }
 
-void xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Packet& P)
+bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Packet& P, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned)
 {
+	if (!E || E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
+		return false;
+
+	const auto [entry, inserted] = spawned.try_emplace(E->ID, false);
+	if (!inserted)
+		return entry->second;
+	bool& sent = entry->second;
+
+	if (E->ID_Parent != ALife::INVALID_OBJECT_ID && !Perform_connect_spawn(ID_to_entity(E->ID_Parent), CL, P, spawned))
+	{
+		Msg("! Connect spawn: object [%u] has missing or cyclic parent [%u]", E->ID, E->ID_Parent);
+		return false;
+	}
+
 	P.B.data.clear();
-	xr_vector<ALife::_OBJECT_ID>::iterator it = std::find(conn_spawned_ids.begin(), conn_spawned_ids.end(), E->ID);
-	if (it != conn_spawned_ids.end())
-	{
-		return;
-	}
-
-	conn_spawned_ids.push_back(E->ID);
-
-	if (E->net_Processed)
-	{
-		return;
-	}
-	if (E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
-	{
-		return;
-	}
-
-	// Connectivity order
-	CSE_Abstract* Parent = ID_to_entity(E->ID_Parent);
-	if (Parent)
-	{
-		Perform_connect_spawn(Parent, CL, P);
-	}
-
 	// Process
 	Flags16 save = E->s_flags;
 	//-------------------------------------------------
@@ -2222,9 +2212,7 @@ void xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Pack
 			}
 		}
 
-		CSE_ALifeObject* object = smart_cast<CSE_ALifeObject*>(E);
-		VERIFY(object);
-		if (!object->keep_saved_data_anyway())
+		if (CSE_ALifeObject* object = E->cast_alife_object(); object && !object->keep_saved_data_anyway())
 		{
 			object->client_data.clear();
 		}
@@ -2243,7 +2231,8 @@ void xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Pack
 	//-----------------------------------------------------
 	E->s_flags = save;
 	SendTo(CL->ID, P, net_flags(true, true));
-	E->net_Processed = true;
+	sent = true;
+	return true;
 }
 
 void xrServer::SendConfigFinished(ClientID const& clientId)
@@ -2255,19 +2244,12 @@ void xrServer::SendConfigFinished(ClientID const& clientId)
 
 void xrServer::SendConnectionData(IClient* _CL)
 {
-	conn_spawned_ids.clear();
-	xrClientData* CL = (xrClientData*)_CL;
+	xrClientData* CL = static_cast<xrClientData*>(_CL);
 	NET_Packet P;
-	// Replicate current entities on to this client
-	xrS_entities::iterator I = entities.begin(), E = entities.end();
-	for (; I != E; ++I)
-	{
-		I->second->net_Processed = false;
-	}
-	for (I = entities.begin(); I != E; ++I)
-	{
-		Perform_connect_spawn(I->second, CL, P);
-	}
+	xr_hash_map<ALife::_OBJECT_ID, bool> spawned;
+	spawned.reserve(entities.size());
+	for (const auto& entry : entities)
+		Perform_connect_spawn(entry.second, CL, P, spawned);
 
 	// Start to send server logo and rules
 	SendServerInfoToClient(CL->ID);
@@ -3730,22 +3712,32 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
 		VERIFY(E->m_bALifeControl);
 	}
 
-	CSE_Abstract* e_parent = 0;
+	if (!CL)
+		CL = static_cast<xrClientData*>(SV_Client);
+
+	if (bSpawnWithClientsMainEntityAsParent && !E->RespawnTime && !E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
+	{
+		if (!CL || !CL->owner)
+		{
+			Msg("! Spawn: requesting client has no entity to own [%u]", E->ID);
+			if (!tpExistedEntity)
+				F_entity_Destroy(E);
+			return nullptr;
+		}
+		E->ID_Parent = CL->owner->ID;
+	}
+
+	CSE_Abstract* e_parent = nullptr;
 	if (E->ID_Parent != ALife::INVALID_OBJECT_ID)
 	{
 		e_parent = ID_to_entity(E->ID_Parent);
-		if (!e_parent)
+		if (!e_parent || e_parent == E)
 		{
-			R_ASSERT(!tpExistedEntity);
-			F_entity_Destroy(E);
+			Msg("! Spawn: missing or invalid parent [%u] for object [%u]", E->ID_Parent, E->ID);
+			if (!tpExistedEntity)
+				F_entity_Destroy(E);
 			return nullptr;
 		}
-	}
-
-	// check if we can assign entity to some client
-	if (0 == CL)
-	{
-		CL = (xrClientData*)SV_Client;
 	}
 
 	// check for respawn-capability and create phantom as needed
@@ -3783,13 +3775,6 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
 		else
 		{
 			// Simple spawn
-			if (bSpawnWithClientsMainEntityAsParent)
-			{
-				R_ASSERT(CL);
-				CSE_Abstract* P_ = CL->owner;
-				R_ASSERT(P_);
-				E->ID_Parent = P_->ID;
-			}
 			if (!idReserved)
 				E->ID = PerformIDgen(E->ID);
 			E->owner = CL;
@@ -3805,20 +3790,14 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
 
 	E->s_RP = 0xFE; // Use supplied
 
-	// Parent-Connect
 	if (!tpExistedEntity)
 	{
 		game->OnCreate(E->ID);
-
-		if (ALife::INVALID_OBJECT_ID != E->ID_Parent)
-		{
-			R_ASSERT(e_parent);
-
+		if (e_parent)
 			game->OnTouch(E->ID_Parent, E->ID);
-
-			e_parent->children.push_back(E->ID);
-		}
 	}
+	if (e_parent && std::ranges::find(e_parent->children, E->ID) == e_parent->children.end())
+		e_parent->children.push_back(E->ID);
 
 	SpawnVisuals::Request(E);
 

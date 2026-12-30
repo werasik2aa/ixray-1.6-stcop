@@ -84,7 +84,6 @@ private:
 	xr_hash_map<u32, CLevel*> LocalClients;
 	u32 NextLocalClientId = 1;
 	xr_multiset<svs_respawn>	q_respawn;
-	xr_vector<ALife::_OBJECT_ID> conn_spawned_ids;
 	cheaters_t					m_cheaters;
 	
 	file_transfer::server_site*	m_file_transfers;
@@ -207,7 +206,7 @@ public:
 	bool IsIDUsed(ALife::_OBJECT_ID ID);
 #endif
 
-	void					Perform_connect_spawn	(CSE_Abstract* E, xrClientData* to, NET_Packet& P);
+	bool					Perform_connect_spawn	(CSE_Abstract* E, xrClientData* to, NET_Packet& P, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned);
 	void					Perform_transfer		(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
 	void					Perform_reject			(CSE_Abstract* what, CSE_Abstract* from, int delta);
 	void					Perform_destroy			(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);

@@ -27,6 +27,18 @@ void CALifeSimulatorBase::register_object	(CSE_ALifeDynamicObject *object, bool 
 	if (add_object)
 		objects().add					(object);
 	
+	CSE_ALifeDynamicObject* parent = nullptr;
+	if (object->ID_Parent != ALife::INVALID_OBJECT_ID)
+	{
+		parent = objects().object(object->ID_Parent, true);
+		if (!parent || parent == object)
+		{
+			Msg("! ALife: invalid parent [%u] for object [%u]", object->ID_Parent, object->ID);
+			object->ID_Parent = ALife::INVALID_OBJECT_ID;
+			parent = nullptr;
+		}
+	}
+
 	graph().update						(object);
 	scheduled().add						(object);
 	story_objects().add					(object->m_story_id,object);
@@ -35,20 +47,8 @@ void CALifeSimulatorBase::register_object	(CSE_ALifeDynamicObject *object, bool 
 
 	setup_simulator						(object);
 	
-	CSE_ALifeInventoryItem				*item = smart_cast<CSE_ALifeInventoryItem*>(object);
-	if (item && item->attached()) {
-		CSE_ALifeDynamicObject			*II = objects().object(item->base()->ID_Parent);
-
-#ifdef DEBUG
-		if (std::ranges::find(II->children,item->base()->ID) != II->children.end()) {
-			Msg							("[LSS] Specified item [%s][%d] is already attached to the specified object [%s][%d]",item->base()->name_replace(),item->base()->ID,II->name_replace(),II->ID);
-			FATAL						("[LSS] Cannot recover from the previous error!");
-		}
-#endif
-
-		II->children.push_back			(item->base()->ID);
-		II->attach						(item,true,false);
-	}
+	if (parent && std::ranges::find(parent->children, object->ID) == parent->children.end())
+		parent->children.push_back(object->ID);
 
 	if (can_register_objects())
 		object->on_register				();
@@ -58,9 +58,16 @@ void CALifeSimulatorBase::unregister_object	(CSE_ALifeDynamicObject *object, boo
 {
 	object->on_unregister				();
 
-	CSE_ALifeInventoryItem				*item = smart_cast<CSE_ALifeInventoryItem*>(object);
-	if (item && item->attached())
-		graph().detach					(*objects().object(item->base()->ID_Parent),item,objects().object(item->base()->ID_Parent)->m_tGraphID,alife_query);
+	if (object->ID_Parent != ALife::INVALID_OBJECT_ID)
+	{
+		if (CSE_ALifeDynamicObject* parent = objects().object(object->ID_Parent, true))
+		{
+			if (CSE_ALifeInventoryItem* item = object->cast_inventory_item())
+				graph().detach(*parent, item, parent->m_tGraphID, alife_query);
+			std::erase(parent->children, object->ID);
+		}
+		object->ID_Parent = ALife::INVALID_OBJECT_ID;
+	}
 
 	objects().remove					(object->ID);
 	story_objects().remove				(object->m_story_id);

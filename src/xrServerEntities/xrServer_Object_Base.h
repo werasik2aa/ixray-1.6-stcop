@@ -76,7 +76,6 @@ private:
 
 public:
 	bool							net_Ready;
-	bool							net_Processed;	// Internal flag for connectivity-graph
 	
 	u16								m_wVersion;
 	u16								m_client_data_version;
