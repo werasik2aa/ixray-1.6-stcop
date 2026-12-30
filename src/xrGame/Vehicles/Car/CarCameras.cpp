@@ -177,7 +177,7 @@ bool CCar::FirstPersonLegsActive(bool FirstPerson) const
 		return false;
 
 	CActor* Driver = OwnerActor();
-	if (Driver == nullptr || !IsLocalDriver(Driver) || !DriverLegs.IsReady())
+	if (!IsLocalDriver(Driver) || !DriverLegs.IsReady())
 		return false;
 	if (g_player_hud == nullptr || g_player_hud->m_show_legs <= 0)
 		return false;

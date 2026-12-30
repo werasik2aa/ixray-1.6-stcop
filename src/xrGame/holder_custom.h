@@ -13,16 +13,15 @@ class CHolderCustom
 {
 private:
 	CGameObject*			m_owner;
-	CActor*					m_ownerActor;
 public:
 	bool					m_bEnterLocked;
 	bool					m_bExitLocked;
-							CHolderCustom()		{ m_owner = nullptr; m_ownerActor = nullptr; m_bEnterLocked = false; m_bExitLocked = false; }
+							CHolderCustom()		{ m_owner = nullptr; m_bEnterLocked = false; m_bExitLocked = false; }
 	virtual					~CHolderCustom		()				{;}
 	virtual	void			UpdateEx			(float fov){}; //called by owner
 
 	CGameObject*			Owner				(){return m_owner;}
-	CActor*					OwnerActor			() const { return m_ownerActor; }
+	CActor*					OwnerActor			() const;
 
 	virtual CHolderCustom*	cast_holder_custom	()				{ return this; }
 	virtual CCar*			cast_car			()				{ return nullptr; }

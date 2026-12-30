@@ -2,10 +2,14 @@
 #include "holder_custom.h"
 #include "Actor.h"
 
+CActor* CHolderCustom::OwnerActor() const
+{
+	return m_owner ? m_owner->cast_actor() : nullptr;
+}
+
 bool CHolderCustom::attach_Actor(CGameObject* actor)
 {
 	m_owner = actor;
-	m_ownerActor = actor->cast_actor();
 
 	return true;
 }
@@ -13,5 +17,4 @@ bool CHolderCustom::attach_Actor(CGameObject* actor)
 void CHolderCustom::detach_Actor()
 {
 	m_owner = nullptr;
-	m_ownerActor = nullptr;
 }

@@ -2146,7 +2146,7 @@ void CCar::RenderDriverHands()
 void CCar::LoadDriverLegs()
 {
 	CActor* Driver = OwnerActor();
-	if (Driver == nullptr || !IsLocalDriver(Driver))
+	if (!IsLocalDriver(Driver))
 	{
 		DriverLegs.Destroy();
 		return;
@@ -2166,7 +2166,7 @@ void CCar::UpdateDriverLegs()
 {
 	PROF_EVENT("Car.UpdateDriverLegs");
 	CActor* Driver = OwnerActor();
-	if (Driver == nullptr || !IsLocalDriver(Driver))
+	if (!IsLocalDriver(Driver))
 	{
 		const bool HadState = DriverLegs.IsReady() || DriverLegs.SourceSection().size() != 0 ||
 			DriverLegs.SourceMode() != CCarDriverLegs::EMode::Auto;
