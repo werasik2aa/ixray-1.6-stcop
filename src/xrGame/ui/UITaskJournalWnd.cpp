@@ -1152,9 +1152,9 @@ void CUITaskJournalWnd::UpdateDetails()
 
     TaskJournalHelpers::ApplyTaskIcon(DetailsIcon, Task);
 
-    const xr_string TitleText = g_pStringTable->ParseStringFromScript(Task->m_Title).c_str();
-    const xr_string DescriptionText = Task->m_Description.size()
-        ? g_pStringTable->ParseStringFromScript(Task->m_Description).c_str() : "";
+    const shared_str TitleText = g_pStringTable->ParseStringFromScript(Task->m_Title);
+    const shared_str DescriptionText = Task->m_Description.size()
+        ? g_pStringTable->ParseStringFromScript(Task->m_Description) : shared_str("");
 
     if (DetailsTitle)
     {
@@ -1195,11 +1195,11 @@ void CUITaskJournalWnd::UpdateDetails()
     bool DescriptionShown = false;
     if (Xml.NavigateToNode("details:heading", 0))
     {
-        const bool UseDescription = HeadingFromDescription && !DescriptionText.empty();
+        const bool UseDescription = HeadingFromDescription && DescriptionText.size() != 0;
         AddDetailsText("details:heading", UseDescription ? DescriptionText.c_str() : TitleText.c_str());
         DescriptionShown = UseDescription;
     }
-    if (!DescriptionShown && !DescriptionText.empty())
+    if (!DescriptionShown && DescriptionText.size() != 0)
     {
         AddDetailsText("details:descr", DescriptionText.c_str());
     }

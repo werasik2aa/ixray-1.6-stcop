@@ -241,10 +241,10 @@ void TAnomalyGravity::net_Spawn(CSE_Abstract* DC)
 
 bool TAnomalyGravity::IsObjectIgnored(CGameObject* obj)
 {
-    xr_string obj_section = obj->cNameSect().c_str();
-    for (xr_string& section : m_trash_items_sections)
+    const char* obj_section = obj->cNameSect_str();
+    for (const xr_string& section : m_trash_items_sections)
     {
-        if (strcmp(obj_section.c_str(), section.c_str()) == 0)
+        if (section == obj_section)
         {
             return true;
         }

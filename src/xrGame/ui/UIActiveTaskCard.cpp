@@ -214,7 +214,7 @@ void UIActiveTaskCard::UpdateHeader()
     }
 
     const shared_str& LabelId = TaskListShown ? ButtonTextHide : ButtonTextShow;
-    const xr_string Label = LabelId.size() ? g_pStringTable->translate(LabelId).c_str() : "";
+    const shared_str Label = LabelId.size() ? g_pStringTable->translate(LabelId) : shared_str("");
 
     string128 Binding = "";
     GetActionAllBinding("pda_tasks_toggle_list", Binding, sizeof(Binding));

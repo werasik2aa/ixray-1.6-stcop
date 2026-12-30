@@ -194,13 +194,8 @@ shared_str BuildPdaLocationNameString()
         return shared_str("");
     }
 
-    const xr_string translatedLevel = *g_pStringTable->translate(levelId.c_str());
-    if (translatedLevel.empty())
-    {
-        return shared_str("");
-    }
-
-    return shared_str(translatedLevel.c_str());
+    const shared_str translatedLevel = g_pStringTable->translate(levelId.c_str());
+    return translatedLevel.size() ? translatedLevel : shared_str("");
 }
 
 } // namespace
