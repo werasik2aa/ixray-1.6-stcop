@@ -57,16 +57,15 @@ void CMonsterSquad::RemoveMember(CEntity *pE)
 
 bool CMonsterSquad::SquadActive()
 {
-    if (!leader) return false;
+    if (!leader)
+        return false;
 
-    // проверить количество живых объектов в группе
     u32 alive_num = 0;
-    for (MEMBER_GOAL_MAP_IT it = m_goals.begin(); it != m_goals.end(); it++)
-        if (it->first->g_Alive()) alive_num++;
+    for (const auto& entry : m_goals)
+        if (entry.first->g_Alive() && ++alive_num == 2)
+            return true;
 
-    if (alive_num < 2) return false;
-
-    return true;
+    return false;
 }
 
 u8 CMonsterSquad::squad_alife_count()

@@ -59,7 +59,7 @@ void CMonsterSquadManager::update(CEntity *entity)
     PROF_EVENT("Update Squad");
 
     CMonsterSquad *squad = get_squad(entity);
-    if (squad && squad->SquadActive() && (squad->GetLeader() == entity)) {
+    if (squad && squad->GetLeader() == entity && squad->SquadActive()) {
         squad->UpdateSquadCommands();
     }
 }
