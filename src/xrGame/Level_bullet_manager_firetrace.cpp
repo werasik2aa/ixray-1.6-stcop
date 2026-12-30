@@ -284,7 +284,7 @@ void CBulletManager::FireShotmark(SBullet* bullet, const Fvector& vDir, const Fv
     {
         if (CCar* Car = const_cast<CObject*>(R.GetDynamic())->cast_car())
         {
-            PlayedGlassParticles = Car->PlayGlassBreakParticles(VisualHit->Pane, VisualHit->Bone, vEnd);
+            PlayedGlassParticles = Car->PlayGlassBreakParticles(VisualHit->Pane);
         }
     }
 
