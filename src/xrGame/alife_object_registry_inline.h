@@ -13,12 +13,12 @@
 
 IC void CALifeObjectRegistry::add(CSE_ALifeDynamicObject* object)
 {
-    if (objects().find(object->ID) != objects().end()) {
-        THROW2(objects().find(object->ID)->second == object, "The specified object is already presented in the Object Registry!");
-        THROW2(objects().find(object->ID)->second != object, "Object with the specified ID is already presented in the Object Registry!");
+    const auto [entry, inserted] = m_objects.try_emplace(object->ID, object);
+    if (!inserted) {
+        THROW2(entry->second == object, "The specified object is already presented in the Object Registry!");
+        THROW2(entry->second != object, "Object with the specified ID is already presented in the Object Registry!");
+        return;
     }
-
-    m_objects.insert(std::make_pair(object->ID, object));
 
     m_objects_as_vec.push_back(object);
 
