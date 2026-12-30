@@ -1209,7 +1209,7 @@ void game_cl_Deathmatch::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJEC
 {
 	NET_Packet						P;
 	u_EventGen						(P,	GE_OWNERSHIP_TAKE_MP_FORCED, ID_who);
-	P << ID_what;
+	P.w_object_id(ID_what);
 	u_EventSend						(P);
 };
 

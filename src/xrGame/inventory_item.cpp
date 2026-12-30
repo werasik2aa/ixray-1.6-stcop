@@ -473,7 +473,7 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
 	case GE_ADDON_ATTACH:
 	{
 		ALife::_OBJECT_ID ItemID;
-		P >> ItemID;
+		ItemID = P.r_object_id();
 		CObject* finded_addon = Level().Objects.net_Find(ItemID);
 		PIItem ItemToAttach = finded_addon != nullptr ? finded_addon->cast_inventory_item() : nullptr;
 		if (ItemToAttach == nullptr)
@@ -515,7 +515,7 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
 	case GE_OWNERSHIP_TAKE:
 	{
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		CObject* O = Level().Objects.net_Find(id);
 		O->H_SetParent(m_object);
 		m_children[id] = O->cast_inventory_item();
@@ -526,7 +526,7 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
 	case GE_OWNERSHIP_REJECT:
 	{
 		ALife::_OBJECT_ID id;
-		P >> id;
+		id = P.r_object_id();
 		CObject* O = Level().Objects.net_Find(id);
 		const bool just_before_destroy = !P.r_eof() && P.r_u8();
 		O->SetTmpPreDestroy(just_before_destroy);
@@ -637,13 +637,13 @@ void CInventoryItem::DetachConflicts(PIItem item)
 
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, conflict->parent_id());
-		P << conflict->object_id();
+		P.w_object_id(conflict->object_id());
 		CGameObject::u_EventSend(P);
 
 		if (CObject* owner = object().H_Parent())
 		{
 			CGameObject::u_EventGen(P, GE_OWNERSHIP_TAKE, owner->ID());
-			P << conflict->object_id();
+			P.w_object_id(conflict->object_id());
 			CGameObject::u_EventSend(P);
 		}
 	}

@@ -10,7 +10,7 @@ void game_sv_CaptureTheArtefact::OnEvent(NET_Packet & tNetPacket, u16 type, u32 
 	case GAME_EVENT_PLAYER_KILL:
 		{
 			ALife::_OBJECT_ID ID;
-			tNetPacket >> ID;
+			ID = tNetPacket.r_object_id();
 			xrClientData*	l_pC = (xrClientData*)get_client(ID);
 			if (!l_pC)
 				break;

@@ -388,7 +388,7 @@ void	game_sv_ArtefactHunt::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
 		NET_Packet		P;
 		pPlayer->u_EventGen		(P,GE_GAME_EVENT,pPlayer->ID()	);
 		P.w_u16						(GAME_EVENT_PLAYER_KILL);
-		P << pPlayer->ID();
+		P.w_object_id(pPlayer->ID());
 		pPlayer->u_EventSend		(P);
 	}
 	else
@@ -515,7 +515,7 @@ bool	game_sv_ArtefactHunt::OnTouch				(ALife::_OBJECT_ID eid_who, ALife::_OBJECT
 				//P.w_begin			(M_GAMEMESSAGE);
 				GenerateGameMessage	(P);
 				P.w_u32				(GAME_EVENT_ARTEFACT_TAKEN);
-				P << ps_who->GameID;
+				P.w_object_id(ps_who->GameID);
 				P.w_u16				(ps_who->team);
 				u_EventSend(P);
 				//-- Artefact is taken for first time
@@ -590,7 +590,7 @@ void game_sv_ArtefactHunt::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 				NET_Packet			P;
 				GenerateGameMessage (P);
 				P.w_u32				(GAME_EVENT_ARTEFACT_DROPPED);
-				P << ps_who->GameID;
+				P.w_object_id(ps_who->GameID);
 				P.w_u16				(ps_who->team);
 				u_EventSend			(P);
 			};
@@ -727,7 +727,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
 //	P.w_begin			(M_GAMEMESSAGE);
 	GenerateGameMessage (P);
 	P.w_u32				(GAME_EVENT_ARTEFACT_ONBASE);
-	P << ps->GameID;
+	P.w_object_id(ps->GameID);
 	P.w_u16				(ps->team);
 	u_EventSend(P);
 	//-----------------------------------------------

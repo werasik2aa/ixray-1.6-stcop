@@ -329,7 +329,7 @@ void game_sv_TeamDeathmatch::OnPlayerChangeTeam(ClientID id_who, s16 team)
 //	P.w_begin			(M_GAMEMESSAGE);
 	GenerateGameMessage (P);
 	P.w_u32				(PLAYER_CHANGE_TEAM);
-	P << ps_who->GameID;
+	P.w_object_id(ps_who->GameID);
 	P.w_u16				(OldTeam);
 	P.w_u16				(team);
 	u_EventSend(P);
@@ -637,7 +637,7 @@ bool game_sv_TeamDeathmatch::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *item)
 					{
 						NET_Packet P;
 						u_EventGen(P,GE_OWNERSHIP_REJECT, item->ID);
-						P << e_child_item->ID;
+						P.w_object_id(e_child_item->ID);
 
 						m_server->Process_event_reject(P, m_server->GetServerClient()->ID, 0, item->ID, e_child_item->ID);
 						continue;

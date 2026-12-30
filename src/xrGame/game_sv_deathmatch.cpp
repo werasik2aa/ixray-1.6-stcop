@@ -1522,7 +1522,7 @@ bool	game_sv_Deathmatch::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 						//-----------------------------------------------------
 						NET_Packet				P;
 						u_EventGen				(P,GE_OWNERSHIP_REJECT,eid_who);
-						P << T->ID;
+						P.w_object_id(T->ID);
 						Level().Send(P,net_flags(true,true));
 						//-----------------------------------------------------
 						u_EventGen				(P,GE_OWNERSHIP_TAKE,eid_who);
@@ -1580,7 +1580,7 @@ bool	game_sv_Deathmatch::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 							{
 								NET_Packet			P;
 								u_EventGen			(P,GE_OWNERSHIP_REJECT,e_what->ID);
-								P << e_child_item->ID;
+								P.w_object_id(e_child_item->ID);
 								m_server->Process_event_reject	(P,m_server->GetServerClient()->ID,0,e_what->ID,e_child_item->ID);
 								continue;
 							}

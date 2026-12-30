@@ -741,7 +741,9 @@ void game_cl_mp::OnPlayerKilled			(NET_Packet& P)
 	ALife::_OBJECT_ID KilledID;
 	ALife::_OBJECT_ID KillerID;
 	ALife::_OBJECT_ID WeaponID;
-	P >> KilledID >> KillerID >> WeaponID;
+	KilledID = P.r_object_id();
+	KillerID = P.r_object_id();
+	WeaponID = P.r_object_id();
 	SPECIAL_KILL_TYPE SpecialKill = SPECIAL_KILL_TYPE(P.r_u8());
 	//-----------------------------------------------------------
 	

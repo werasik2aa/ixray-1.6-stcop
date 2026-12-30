@@ -417,7 +417,7 @@ void CSoundMemoryManager::save	(NET_Packet &packet) const
 	SOUNDS::const_iterator		E = objects().end();
 	for ( ; I != E; ++I) {
 		ALife::_OBJECT_ID ID = I->m_object ? I->m_object->ID() : ALife::INVALID_OBJECT_ID;
-		packet << ID;
+		packet.w_object_id(ID);
 		// object params
 		packet.w_u32			(I->m_object_params.m_level_vertex_id);
 		packet.w_vec3			(I->m_object_params.m_position);

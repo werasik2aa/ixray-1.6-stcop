@@ -1543,7 +1543,7 @@ void game_sv_CaptureTheArtefact::DropArtefact(CSE_ActorMP *aOwner, CSE_ALifeItem
 	VERIFY2(artefact, "bad parameter");
 	NET_Packet				P;
 	u_EventGen				(P,GE_OWNERSHIP_REJECT, aOwner->ID);
-	P << artefact->ID;
+	P.w_object_id(artefact->ID);
 	if (dropPosition)
 	{
 		P.w_u8(0);
@@ -1749,7 +1749,7 @@ bool game_sv_CaptureTheArtefact::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *i
 					{
 						NET_Packet P;
 						u_EventGen(P,GE_OWNERSHIP_REJECT, item->ID);
-						P << e_child_item->ID;
+						P.w_object_id(e_child_item->ID);
 						m_server->Process_event_reject(P, m_server->GetServerClient()->ID, 0, item->ID, e_child_item->ID);
 						continue;
 					}
@@ -2144,7 +2144,7 @@ void game_sv_CaptureTheArtefact::ActorDeliverArtefactOnBase(CSE_ActorMP *actor, 
 	GenerateGameMessage(P);
 	P.w_u32(GAME_EVENT_ARTEFACT_ONBASE);
 	P.w_u8(static_cast<u8>(actorTeam));
-	P << xrCData->ps->GameID;
+	P.w_object_id(xrCData->ps->GameID);
 	u_EventSend(P);
 	
 	R_ASSERT2(teams.find(actorTeam) != teams.end(), "actor team not found");

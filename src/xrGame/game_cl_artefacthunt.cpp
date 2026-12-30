@@ -741,7 +741,7 @@ void	game_cl_ArtefactHunt::OnSellItemsFromRuck		()
 	for ( ; IRuck != ERuck; ++IRuck) 
 	{		
 		PIItem pItem = *IRuck;
-		P << pItem->object().ID();
+		P.w_object_id(pItem->object().ID());
 	};	
 	pCurActor->u_EventSend(P);
 };

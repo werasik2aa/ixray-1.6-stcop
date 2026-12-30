@@ -745,7 +745,8 @@ void game_sv_GameState::OnEvent (NET_Packet &tNetPacket, u16 type, u32 time, Cli
 	case GAME_EVENT_ON_HIT:
 		{
 			ALife::_OBJECT_ID id_dest, id_src;
-			tNetPacket >> id_dest >> id_src;
+			id_dest = tNetPacket.r_object_id();
+			id_src = tNetPacket.r_object_id();
 			CSE_Abstract* e_src = m_server->ID_to_entity(id_src);
 
 			if(!e_src)  // && !IsGameTypeSingle() added by andy because of Phantom does not have server entity
@@ -892,7 +893,7 @@ public:
 				{
 					u32 tmp_pos			= ge->P.r_tell();
 					ALife::_OBJECT_ID id_entity_for;
-					ge->P >> id_entity_for;
+					id_entity_for = ge->P.r_object_id();
 					if (id_entity_for == id_entity_victim)
 						ret_val = true;
 					ge->P.r_seek(tmp_pos);

@@ -1511,12 +1511,12 @@ void game_sv_mp::ClearPlayerState(game_PlayerState* ps)
 void game_sv_mp::OnPlayerKilled(NET_Packet P)
 {
 	ALife::_OBJECT_ID KilledID;
-	P >> KilledID;
+	KilledID = P.r_object_id();
 	KILL_TYPE KillType = KILL_TYPE(P.r_u8());
 	ALife::_OBJECT_ID KillerID;
-	P >> KillerID;
+	KillerID = P.r_object_id();
 	ALife::_OBJECT_ID WeaponID;
-	P >> WeaponID;
+	WeaponID = P.r_object_id();
 	SPECIAL_KILL_TYPE SpecialKill = SPECIAL_KILL_TYPE(P.r_u8());
 
 	game_PlayerState* ps_killer = get_eid(KillerID);
@@ -1555,7 +1555,8 @@ void game_sv_mp::OnPlayerHitted(NET_Packet P)
 {
 	ALife::_OBJECT_ID id_hitted;
 	ALife::_OBJECT_ID id_hitter;
-	P >> id_hitted >> id_hitter;
+	id_hitted = P.r_object_id();
+	id_hitter = P.r_object_id();
 	float	dHealth = P.r_float()*100;
 	game_PlayerState* PSHitter		=	get_eid			(id_hitter);
 	if (!PSHitter) return;
@@ -1579,7 +1580,9 @@ void	game_sv_mp::SendPlayerKilledMessage	(ALife::_OBJECT_ID KilledID, KILL_TYPE 
 	P.w_u32				(GAME_EVENT_PLAYER_KILLED);
 
 	P.w_u8	(u8(KillType));
-	P << KilledID << KillerID << WeaponID;
+	P.w_object_id(KilledID);
+	P.w_object_id(KillerID);
+	P.w_object_id(WeaponID);
 	P.w_u8	(u8(SpecialKill));
 
 	struct player_killed_sender
@@ -1615,7 +1618,7 @@ void		game_sv_mp::OnPlayerSpeechMessage	(NET_Packet& P, ClientID sender)
 		NET_Packet			NP;
 		GenerateGameMessage(NP);
 		NP.w_u32(GAME_EVENT_SPEECH_MESSAGE);
-		NP << ps->GameID;
+		NP.w_object_id(ps->GameID);
 		NP.w_u8(P.r_u8());
 		NP.w_u8(P.r_u8());
 		NP.w_u8(P.r_u8());
@@ -1937,7 +1940,7 @@ void game_sv_mp::DestroyGameItem(CSE_Abstract* entity)
 	P.w_begin(M_EVENT);
 	P.w_u32(Device.dwTimeGlobal - 2*NET_Latency);
 	P.w_u16(GE_DESTROY);
-	P << entity->ID;
+	P.w_object_id(entity->ID);
 	Level().Send(P, net_flags(true,true));
 	//m_server->Perform_destroy(entity, net_flags(true,true));
 }
@@ -1967,7 +1970,7 @@ void game_sv_mp::RejectGameItem(CSE_Abstract* entity)
 
 	NET_Packet P;
 	u_EventGen(P, GE_OWNERSHIP_REJECT, e_parent->ID);
-	P << entity->ID;
+	P.w_object_id(entity->ID);
 	Level().Send(P, net_flags(true, true));
 }
 

@@ -286,7 +286,7 @@ void CHitMemoryManager::save	(NET_Packet &packet) const
 	HITS::const_iterator		E = objects().end();
 	for ( ; I != E; ++I) {
 		VERIFY					(I->m_object);
-		packet << I->m_object->ID();
+		packet.w_object_id(I->m_object->ID());
 		// object params
 		packet.w_u32			(I->m_object_params.m_level_vertex_id);
 		packet.w_vec3			(I->m_object_params.m_position);
