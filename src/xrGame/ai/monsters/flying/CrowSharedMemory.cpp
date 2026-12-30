@@ -13,7 +13,7 @@ void CCrowSharedMemory::Update()
 	Maintain();
 }
 
-void CCrowSharedMemory::RegisterBird(u32 Bird)
+void CCrowSharedMemory::RegisterBird(ALife::_OBJECT_ID Bird)
 {
 	if (!ConfigLoaded)
 	{
@@ -23,24 +23,24 @@ void CCrowSharedMemory::RegisterBird(u32 Bird)
 	if (std::find(Birds.begin(), Birds.end(), Bird) == Birds.end()) Birds.push_back(Bird);
 }
 
-void CCrowSharedMemory::UnregisterBird(u32 Bird)
+void CCrowSharedMemory::UnregisterBird(ALife::_OBJECT_ID Bird)
 {
 	ReleaseFood(Bird);
 	Birds.erase(std::remove(Birds.begin(), Birds.end(), Bird), Birds.end());
 	if (Birds.empty())
 	{
-		xr_map<u32, SCorpse>().swap(Corpses);
+		xr_map<ALife::_OBJECT_ID, SCorpse>().swap(Corpses);
 		xr_vector<SFoodClaim>().swap(Claims);
 		xr_map<SCellKey, SObservation>().swap(Observations);
 		xr_vector<u32>().swap(Birds);
-		xr_hash_set<u32>().swap(InvalidatedObjects);
+		xr_hash_set<ALife::_OBJECT_ID>().swap(InvalidatedObjects);
 		InvalidationFrame = u32(-1);
 		MaintenanceTime = 0;
 		ProbeFrame = ObservationFrame = u32(-1);
 	}
 }
 
-void CCrowSharedMemory::InvalidateObject(u32 Object)
+void CCrowSharedMemory::InvalidateObject(ALife::_OBJECT_ID Object)
 {
 	// net_Relcase broadcasts the same deletion to every crow. Process it once
 	// until a cache query can introduce fresh information or an ID is reused.
@@ -61,7 +61,7 @@ void CCrowSharedMemory::InvalidateObject(u32 Object)
 		[=](const SFoodClaim& Claim) { return Claim.Bird == Object || Claim.Corpse == Object; }), Claims.end());
 }
 
-void CCrowSharedMemory::ReleaseFood(u32 Bird)
+void CCrowSharedMemory::ReleaseFood(ALife::_OBJECT_ID Bird)
 {
 	for (const auto& Claim : Claims)
 	{
@@ -72,7 +72,7 @@ void CCrowSharedMemory::ReleaseFood(u32 Bird)
 		[=](const SFoodClaim& Claim) { return Claim.Bird == Bird; }), Claims.end());
 }
 
-void CCrowSharedMemory::ClaimFood(u32 Bird, u32 Corpse, const Fvector* Contact)
+void CCrowSharedMemory::ClaimFood(ALife::_OBJECT_ID Bird, ALife::_OBJECT_ID Corpse, const Fvector* Contact)
 {
 	InvalidationFrame = u32(-1);
 	ReleaseFood(Bird);
@@ -84,7 +84,7 @@ void CCrowSharedMemory::ClaimFood(u32 Bird, u32 Corpse, const Fvector* Contact)
 	Claims.push_back(Claim);
 }
 
-u32 CCrowSharedMemory::FoodUsers(u32 Corpse) const
+u32 CCrowSharedMemory::FoodUsers(ALife::_OBJECT_ID Corpse) const
 {
 	return u32(std::count_if(Claims.begin(), Claims.end(),
 		[=](const SFoodClaim& Claim) { return Claim.Corpse == Corpse; }));

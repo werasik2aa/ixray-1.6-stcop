@@ -18,20 +18,20 @@ public:
 		int X, Y, Z;
 		float Radius;
 		u32 Created, LastUse;
-		xr_vector<u32> Threats, Food;
+		xr_vector<ALife::_OBJECT_ID> Threats, Food;
 	};
 	static CCrowSharedMemory& Get();
 	bool ReloadConfig();
 	void Update();
-	void RegisterBird(u32 Bird);
-	void UnregisterBird(u32 Bird);
-	void InvalidateObject(u32 Object);
-	void ClaimFood(u32 Bird, u32 Corpse, const Fvector* Contact = nullptr);
-	void RejectPerch(u32 Corpse, const Fvector& Contact);
-	void ReleaseFood(u32 Bird);
-	u32 FoodUsers(u32 Corpse) const;
+	void RegisterBird(ALife::_OBJECT_ID Bird);
+	void UnregisterBird(ALife::_OBJECT_ID Bird);
+	void InvalidateObject(ALife::_OBJECT_ID Object);
+	void ClaimFood(ALife::_OBJECT_ID Bird, ALife::_OBJECT_ID Corpse, const Fvector* Contact = nullptr);
+	void RejectPerch(ALife::_OBJECT_ID Corpse, const Fvector& Contact);
+	void ReleaseFood(ALife::_OBJECT_ID Bird);
+	u32 FoodUsers(ALife::_OBJECT_ID Corpse) const;
 	const SObservation* Observe(const Fvector& Point, float Radius);
-	const xr_vector<SPerch>* CorpsePerches(CGameObject& Bird, u32 Corpse, float Gap, float GroundOffset);
+	const xr_vector<SPerch>* CorpsePerches(CGameObject& Bird, ALife::_OBJECT_ID Corpse, float Gap, float GroundOffset);
 	static bool FoodContact(CGameObject& Bird, CEntityAlive& Corpse, const Fvector& From, Fvector& Point);
 	static bool BodyOutsideCorpse(CGameObject& Bird, CEntityAlive& Corpse, const Fvector& Root, float Radius);
 
@@ -74,13 +74,13 @@ private:
 	bool ConfigLoaded = false;
 	struct SFoodClaim
 	{
-		u32 Bird, Corpse;
+		ALife::_OBJECT_ID Bird, Corpse;
 		bool HasPerch = false;
 		Fvector Contact;
 	};
 	struct SCorpse
 	{
-		u32 Id;
+		ALife::_OBJECT_ID Id;
 		Fvector Centre, Position, Forward, BoxMin, BoxMax;
 		float Gap, GroundOffset;
 		u32 Created, LastUse, Attempt = 0;
@@ -88,12 +88,12 @@ private:
 		xr_vector<SPerch> Perches;
 	};
 	void Maintain();
-	xr_vector<u32> Birds;
+	xr_vector<ALife::_OBJECT_ID> Birds;
 	xr_vector<SFoodClaim> Claims;
-	xr_map<u32, SCorpse> Corpses;
+	xr_map<ALife::_OBJECT_ID, SCorpse> Corpses;
 	xr_map<SCellKey, SObservation> Observations;
 	u32 InvalidationFrame = u32(-1);
-	xr_hash_set<u32> InvalidatedObjects;
+	xr_hash_set<ALife::_OBJECT_ID> InvalidatedObjects;
 	u32 MaintenanceTime = 0, ProbeFrame = u32(-1), ProbesRemaining = 0;
 	u32 ObservationFrame = u32(-1), ObservationsRemaining = 0;
 };

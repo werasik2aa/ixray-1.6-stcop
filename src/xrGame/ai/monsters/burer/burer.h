@@ -31,7 +31,7 @@ public:
 
 		u32 time_last_update;
 		const CEntityAlive* enemy;
-		xr_vector<u16> pushed_cars;
+		xr_vector<ALife::_OBJECT_ID> pushed_cars;
 
 		GraviObject()
 		{

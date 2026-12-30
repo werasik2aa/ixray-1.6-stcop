@@ -264,7 +264,7 @@ public:
 	float EnemyCloseAttackDistance = 5.f;
 	u32 PlayerVisualAcquireTime = 400;
 	u32 EnemyStuckTime = 3000;
-	u32 PursuitTargetID = u32(-1);
+	ALife::_OBJECT_ID PursuitTargetID = ALife::INVALID_OBJECT_ID;
 	u32 PursuitProgressTime = 0, PursuitProgressSampleTime = 0;
 	float PursuitProgressDistance = -1.f, PursuitProgressDirectDistance = -1.f;
 	bool PursuitProgressOnRoute = false;
@@ -278,7 +278,7 @@ public:
 	bool PursuitSearchingAround = false;
 	void UpdateUnreachablePursuit(const CEntityAlive* Target, bool WantsMovement);
 	u32 CloseSightCombatUntil = 0;
-	u32 CloseSightCombatTargetID = u32(-1);
+	ALife::_OBJECT_ID CloseSightCombatTargetID = ALife::INVALID_OBJECT_ID;
 	bool LastKnownPursuitWasActive = false;
 	u32 EnemyMemoryRetentionMin = 30000;
 	u32 EnemyMemoryRetentionMax = 60000;
@@ -313,7 +313,8 @@ public:
 	float HearingFactor = 1.f;
 	Fvector NoiseInvestigationPosition = {0.f, 0.f, 0.f};
 	u32 NoiseInvestigationVertex = u32(-1);
-	u32 NoiseInvestigationSource = u32(-1), NoiseInvestigationLookUntil = 0;
+	ALife::_OBJECT_ID NoiseInvestigationSource = ALife::INVALID_OBJECT_ID;
+	u32 NoiseInvestigationLookUntil = 0;
 	u32 NoiseInvestigationUntil = 0, NoiseProgressTime = 0, NoiseProgressSampleTime = 0;
 #ifndef MASTER_GOLD
 	u32 CarDebugNextLog = 0;

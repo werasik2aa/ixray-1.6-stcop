@@ -326,9 +326,9 @@ void CDynamicAnomalyManager::RefreshNearVertices(const Fvector& ActorPosition)
 
 void CDynamicAnomalyManager::ReleaseCluster(CALifeSimulator& Alife, SDynCluster& Cluster)
 {
-	auto ReleaseIds = [&](const xr_vector<u16>& Ids)
+	auto ReleaseIds = [&](const xr_vector<ALife::_OBJECT_ID>& Ids)
 	{
-		for (u16 Id : Ids)
+		for (ALife::_OBJECT_ID Id : Ids)
 		{
 			CSE_ALifeDynamicObject* Object = Alife.objects().object(Id, true);
 			if (Object == nullptr || Object->ID_Parent != ALife::INVALID_OBJECT_ID)
@@ -352,7 +352,7 @@ void CDynamicAnomalyManager::MaintainClusters(CALifeSimulator& Alife, const Fvec
 	{
 		SDynCluster& Cluster = Pair.second;
 		bool AnyZone = false;
-		for (u16 Id : Cluster.Zones)
+		for (ALife::_OBJECT_ID Id : Cluster.Zones)
 		{
 			if (Alife.objects().object(Id, true) != nullptr)
 			{

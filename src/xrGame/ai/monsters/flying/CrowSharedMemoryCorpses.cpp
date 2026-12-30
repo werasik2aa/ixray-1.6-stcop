@@ -5,7 +5,7 @@
 #include "../../../entity_alive.h"
 #include "../../../../xrCore/Collision/xr_area.h"
 
-void CCrowSharedMemory::RejectPerch(u32 Corpse, const Fvector& Contact)
+void CCrowSharedMemory::RejectPerch(ALife::_OBJECT_ID Corpse, const Fvector& Contact)
 {
 	auto Entry = Corpses.find(Corpse);
 	if (Entry == Corpses.end()) return;
@@ -78,7 +78,7 @@ bool CCrowSharedMemory::BodyOutsideCorpse(CGameObject& Bird, CEntityAlive& Corps
 	return true;
 }
 
-const xr_vector<CCrowSharedMemory::SPerch>* CCrowSharedMemory::CorpsePerches(CGameObject& Bird, u32 Id, float Gap, float GroundOffset)
+const xr_vector<CCrowSharedMemory::SPerch>* CCrowSharedMemory::CorpsePerches(CGameObject& Bird, ALife::_OBJECT_ID Id, float Gap, float GroundOffset)
 {
 	InvalidationFrame = u32(-1);
 	Maintain();

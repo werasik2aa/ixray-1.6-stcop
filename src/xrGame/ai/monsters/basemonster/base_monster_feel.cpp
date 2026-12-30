@@ -290,15 +290,15 @@ bool CBaseMonster::ReactToLoudNoise(CObject* Source, int SoundType, const Fvecto
 		return true;
 	}
 
-	const u32 EmitterID = Emitter ? u32(Emitter->ID()) : u32(-1);
+	const ALife::_OBJECT_ID EmitterID = Emitter ? Emitter->ID() : ALife::INVALID_OBJECT_ID;
 	if (NoiseInvestigationUntil && (EmitterID != NoiseInvestigationSource ||
-		(EmitterID == u32(-1) && NoiseInvestigationPosition.distance_to_xz(SoundPosition) > 2.f)))
+		(EmitterID == ALife::INVALID_OBJECT_ID && NoiseInvestigationPosition.distance_to_xz(SoundPosition) > 2.f)))
 	{
 		// A new unrelated noise cannot silently replace an unvisited committed acoustic point.
 		return true;
 	}
 	const CEntityAlive* Current = EnemyMan.get_enemy();
-	if (Current && u32(Current->ID()) == EmitterID && EnemyMan.see_enemy_now(Current)) return true;
+	if (Current && Current->ID() == EmitterID && EnemyMan.see_enemy_now(Current)) return true;
 
 	// Attraction uses the delivered position; native shooting panic must not override this policy.
 
@@ -309,7 +309,7 @@ bool CBaseMonster::ReactToLoudNoise(CObject* Source, int SoundType, const Fvecto
 		NoiseProgressPosition = Position();
 		NoiseInvestigationLookUntil = Device.dwTimeGlobal + 1000;
 	}
-	NoiseInvestigationSource = Emitter ? u32(Emitter->ID()) : u32(-1);
+	NoiseInvestigationSource = Emitter ? Emitter->ID() : ALife::INVALID_OBJECT_ID;
 	NoiseInvestigationPosition = SoundPosition;
 	NoiseInvestigationVertex = u32(-1);
 	if (ai().level_graph().valid_vertex_position(SoundPosition))

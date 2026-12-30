@@ -323,7 +323,7 @@ void CMonsterEnemyManager::ResetPlayerVisualAcquisition(const CEntityAlive* Targ
 	{
 		return;
 	}
-	PlayerExposureTargetID = Target ? Target->ID() : u32(-1);
+	PlayerExposureTargetID = Target ? Target->ID() : ALife::INVALID_OBJECT_ID;
 	PlayerExposureConsumed = 0.f;
 	PlayerExposureAccumulated = 0.f;
 	PlayerVisualAcquired = false;
@@ -519,7 +519,7 @@ const Fvector& CMonsterEnemyManager::GetNavigationPosition()
 		NavigationCheckTime = 0;
 		return NavigationPosition;
 	}
-	const u32 TargetID = enemy ? u32(enemy->ID()) : u32(-1);
+	const ALife::_OBJECT_ID TargetID = enemy ? enemy->ID() : ALife::INVALID_OBJECT_ID;
 	if (NavigationTargetID != TargetID || !NavigationCheckTime ||
 		(Device.dwTimeGlobal - NavigationCheckTime >= 1000 && NavigationObservedPosition.distance_to_sqr(Observed) > 1.f))
 	{

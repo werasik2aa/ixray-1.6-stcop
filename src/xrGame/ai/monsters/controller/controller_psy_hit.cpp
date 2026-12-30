@@ -172,7 +172,7 @@ bool CControllerPsyHit::check_start_conditions()
 
 		if (!pActor)
 		{
-			m_curent_actor_id = u16(-1);
+			m_curent_actor_id = ALife::INVALID_OBJECT_ID;
 			return false;
 		}
 	}

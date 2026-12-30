@@ -289,8 +289,8 @@ void CBaseMonster::reinit()
 	DamagePanicThreat.set(0.f, 0.f, 0.f);
 	LastKnownPursuitWasActive = false;
 	CloseSightCombatUntil = 0;
-	CloseSightCombatTargetID = u32(-1);
-	PursuitTargetID = u32(-1);
+	CloseSightCombatTargetID = ALife::INVALID_OBJECT_ID;
+	PursuitTargetID = ALife::INVALID_OBJECT_ID;
 	PursuitProgressTime = 0; PursuitProgressDistance = -1.f; PursuitProgressSampleTime = 0;
 	PursuitSearchingAround = false;
 	UnreachableSearchVertex = u32(-1);
@@ -569,14 +569,14 @@ void CBaseMonster::LoadMonsterLogicOptions(const char* section)
 	EnemyCloseAttackDistance = 5.f;
 	PlayerVisualAcquireTime = 400;
 	EnemyStuckTime = 3000;
-	PursuitTargetID = u32(-1);
+	PursuitTargetID = ALife::INVALID_OBJECT_ID;
 	PursuitProgressTime = 0; PursuitProgressDistance = -1.f; PursuitProgressSampleTime = 0;
 	ArrivalGeometryCheckTime = 0;
 	PursuitSearchingAround = false;
 	UnreachableSearchVertex = u32(-1);
 	NextUnreachableSearchPoint = 0;
 	CloseSightCombatUntil = 0;
-	CloseSightCombatTargetID = u32(-1);
+	CloseSightCombatTargetID = ALife::INVALID_OBJECT_ID;
 	LastKnownPursuitWasActive = false;
 	EnemySharingWireless = false;
 	EnemySharingEnabled = true;

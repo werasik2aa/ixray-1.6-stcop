@@ -3,6 +3,7 @@
 #include "DynamicAnomalyConfig.h"
 #include "DynamicAnomalyGraphIndex.h"
 #include "DynamicAnomalyExclusions.h"
+#include "../../xrEngine/AI/alife_space.h"
 
 class CLevel;
 class CALifeSimulator;
@@ -43,8 +44,8 @@ struct SDynCluster
 	u8 LevelId = DynAnyLevel;
 	Fvector Center = {};
 	float Radius = 0.f;
-	xr_vector<u16> Zones;
-	xr_vector<u16> Artefacts;
+	xr_vector<ALife::_OBJECT_ID> Zones;
+	xr_vector<ALife::_OBJECT_ID> Artefacts;
 };
 
 struct SDynStats

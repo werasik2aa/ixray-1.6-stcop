@@ -3,19 +3,23 @@ namespace MonsterBehaviorRuntime
 {
 struct SParticipant
 {
-	u32 ID = u32(-1), Target = u32(-1), Time = 0, Pack = 0;
+	ALife::_OBJECT_ID ID = ALife::INVALID_OBJECT_ID, Target = ALife::INVALID_OBJECT_ID;
+	u32 Time = 0, Pack = 0;
 	Fvector Position = {0.f, 0.f, 0.f};
 };
 struct SBody
 {
-	u32 ID = u32(-1), DeathTime = 0;
+	ALife::_OBJECT_ID ID = ALife::INVALID_OBJECT_ID;
+	u32 DeathTime = 0;
 	Fvector Position = {0.f, 0.f, 0.f};
-	u32 Witnesses[32]{}, WitnessCount = 0;
+	ALife::_OBJECT_ID Witnesses[32]{};
+	u32 WitnessCount = 0;
 	bool Environmental = true;
 };
 struct SInvestigation
 {
-	u32 Body = u32(-1), Pack = 0, DeathTime = 0, Until = 0, Investigators = 0;
+	ALife::_OBJECT_ID Body = ALife::INVALID_OBJECT_ID;
+	u32 Pack = 0, DeathTime = 0, Until = 0, Investigators = 0;
 	Fvector Position = {0.f, 0.f, 0.f};
 	bool Done = false, Environmental = true;
 };
@@ -28,7 +32,8 @@ struct SArea
 };
 struct SFocus
 {
-	u32 ID = u32(-1), Until = 0;
+	ALife::_OBJECT_ID ID = ALife::INVALID_OBJECT_ID;
+	u32 Until = 0;
 };
 struct SWorld
 {
@@ -152,7 +157,7 @@ void AddArea(u32 Group, const Fvector& Position, float Radius, u32 Evidence, u32
 	const u32 FightUntil = Selected->Pack == Group ? Selected->FightUntil : 0;
 	*Selected = {Group, Device.dwTimeGlobal + Duration, Evidence, Position, Radius, FightUntil};
 }
-SInvestigation* KnowBody(CBaseMonster& Monster, u32 ID, const Fvector& Position)
+SInvestigation* KnowBody(CBaseMonster& Monster, ALife::_OBJECT_ID ID, const Fvector& Position)
 {
 	SWorld& State = World();
 	const SBody* Body = nullptr;
@@ -194,7 +199,7 @@ SInvestigation* KnowBody(CBaseMonster& Monster, u32 ID, const Fvector& Position)
 	u32 Count = 0, Latest = 0;
 	for (const SInvestigation& Investigation : State.Investigations)
 	{
-		if (Investigation.Body != u32(-1) && Investigation.Pack == Pack(Monster) &&
+		if (Investigation.Body != ALife::INVALID_OBJECT_ID && Investigation.Pack == Pack(Monster) &&
 			Device.dwTimeGlobal - Investigation.DeathTime < Monster.Behavior.BodyFreshTime &&
 			Investigation.Position.distance_to_sqr(Position) <= _sqr(Monster.Behavior.HazardRadius))
 		{
@@ -388,7 +393,7 @@ bool SMonsterBehavior::CrossesDanger(CBaseMonster& Monster, const Fvector& Point
 u32 SMonsterBehavior::HearNoise(CBaseMonster& Monster, CObject* Source, const Fvector& Position, float Power, bool Explosion, bool General, u32 SoundType)
 {
 	const auto& Reaction = Explosion || (General && !Monster.ShotReaction.Attract) ? Monster.ExplosionReaction : Monster.ShotReaction;
-	const u32 ID = Source ? u32(Source->ID()) : u32(-1);
+	const ALife::_OBJECT_ID ID = Source ? Source->ID() : ALife::INVALID_OBJECT_ID;
 	SNoiseAttention* Slot = nullptr;
 	for (auto& Entry : NoiseAttention)
 	{
@@ -456,7 +461,7 @@ void SMonsterBehavior::OnDeath(CBaseMonster& Monster)
 	MonsterBehaviorRuntime::SBody* Existing = nullptr;
 	for (auto& Body : State.Bodies)
 	{
-		if (Body.ID == u32(Monster.ID()))
+		if (Body.ID == Monster.ID())
 		{
 			Existing = &Body;
 			break;
@@ -466,7 +471,7 @@ void SMonsterBehavior::OnDeath(CBaseMonster& Monster)
 	{
 		Existing = &State.Bodies[State.BodyCursor++ % 256];
 	}
-	*Existing = {u32(Monster.ID()), DeathTime, Monster.Position()};
+	*Existing = {Monster.ID(), DeathTime, Monster.Position()};
 	CObject* Killer = Level().Objects.net_Find(Monster.killer_id());
 	Existing->Environmental = !Killer || !Killer->cast_entity_alive();
 	// Capture witnesses now, not when delayed death audio arrives.
@@ -476,7 +481,7 @@ void SMonsterBehavior::OnDeath(CBaseMonster& Monster)
 		{
 			break;
 		}
-		if (Participant.ID == u32(-1) || Participant.ID == u32(Monster.ID()) || Device.dwTimeGlobal - Participant.Time > 3000)
+		if (Participant.ID == ALife::INVALID_OBJECT_ID || Participant.ID == Monster.ID() || Device.dwTimeGlobal - Participant.Time > 3000)
 		{
 			continue;
 		}
@@ -508,7 +513,7 @@ void SMonsterBehavior::Remove(CBaseMonster& Monster)
 	}
 	for (auto& Participant : MonsterBehaviorRuntime::World().Participants)
 	{
-		if (Participant.ID == u32(Monster.ID()))
+		if (Participant.ID == Monster.ID())
 		{
 			Participant = {};
 		}
@@ -523,7 +528,7 @@ void SMonsterBehavior::HearDeath(CBaseMonster& Monster, CBaseMonster* Source, co
 		return;
 	}
 	const u32 Now = Device.dwTimeGlobal;
-	if (LastDeathSource == u32(Source->ID()) && Now - LastDeathTime < 5000)
+	if (LastDeathSource == Source->ID() && Now - LastDeathTime < 5000)
 	{
 		return;
 	}
@@ -537,11 +542,11 @@ void SMonsterBehavior::HearDeath(CBaseMonster& Monster, CBaseMonster* Source, co
 	Fvector DeathPosition = Position;
 	for (const auto& Body : MonsterBehaviorRuntime::World().Bodies)
 	{
-		if (Body.ID != u32(Source->ID()) || Device.dwTimeGlobal - Body.DeathTime > 5000)
+		if (Body.ID != Source->ID() || Device.dwTimeGlobal - Body.DeathTime > 5000)
 		{
 			continue;
 		}
-		SeesBody = std::find(Body.Witnesses, Body.Witnesses + Body.WitnessCount, u32(Monster.ID())) != Body.Witnesses + Body.WitnessCount;
+		SeesBody = std::find(Body.Witnesses, Body.Witnesses + Body.WitnessCount, Monster.ID()) != Body.Witnesses + Body.WitnessCount;
 		DeathPosition = Body.Position;
 		break;
 	}
@@ -567,7 +572,7 @@ void SMonsterBehavior::HearDeath(CBaseMonster& Monster, CBaseMonster* Source, co
 	}
 	Anchor = AlertPosition;
 	ActionUntil = Device.dwTimeGlobal + u32(Random.randI(int(SearchMin), int(SearchMax) + 1));
-	BodyID = u32(-1);
+	BodyID = ALife::INVALID_OBJECT_ID;
 	if (SeesBody && BodiesEnabled)
 	{
 		MonsterBehaviorRuntime::KnowBody(Monster, Source->ID(), DeathPosition);
@@ -659,7 +664,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 		{
 			auto& Noise = NoiseAttention[NoiseCheckCursor++ % 8];
 			if (Expired(Noise.Until) || !Expired(Noise.NextCheck) || Noise.LastCheckedEvent == Noise.LastInterest) continue;
-			CObject* Source = Noise.Source != u32(-1) ? Level().Objects.net_Find(ALife::_OBJECT_ID(Noise.Source)) : nullptr;
+			CObject* Source = Noise.Source != ALife::INVALID_OBJECT_ID ? Level().Objects.net_Find(Noise.Source) : nullptr;
 			if (Monster.IsFriendlyNoiseSource(Source))
 			{
 				Noise = {};
@@ -672,7 +677,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 			Attention = Noise.Position; AttentionUntil = Now + std::max(1500u, PeripheralInterval + 500u);
 			Monster.dir().face_target(Attention, 0);
 			if (MonsterEnemySharingDebug().IsEnabled()) MonsterEnemySharingDebug().RecordNoiseReaction(Monster, Noise.Position, Noise.Power, false, Noise.Explosion, Monster.NoiseInvestigationUntil &&
-				(Monster.NoiseInvestigationSource != u32(-1) ? Noise.Source == Monster.NoiseInvestigationSource : Noise.Position.distance_to_xz(Monster.NoiseInvestigationPosition) < 2.f), Noise.General, Noise.SoundType, Noise.ActorSource, Noise.Interest);
+				(Monster.NoiseInvestigationSource != ALife::INVALID_OBJECT_ID ? Noise.Source == Monster.NoiseInvestigationSource : Noise.Position.distance_to_xz(Monster.NoiseInvestigationPosition) < 2.f), Noise.General, Noise.SoundType, Noise.ActorSource, Noise.Interest);
 
 			CEntityAlive* Candidate = Source ? Source->cast_entity_alive() : nullptr;
 			// Explosions and detached sound objects need a small source-centered candidate query.
@@ -696,10 +701,10 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 			{
 				for (auto& Focus : World().Focus)
 				{
-					if (Focus.ID == u32(Monster.ID()) || Expired(Focus.Until))
+					if (Focus.ID == Monster.ID() || Expired(Focus.Until))
 					{
 						Attention = Candidate->Center(); AttentionUntil = Now + std::max(1500u, PeripheralInterval + 500u);
-						Focus = {u32(Monster.ID()), AttentionUntil};
+						Focus = {Monster.ID(), AttentionUntil};
 						Monster.SetAttentionVisionObject(Candidate, AttentionUntil, PeripheralAngle, Monster.eye_range);
 						Monster.dir().face_target(Attention, 0);
 						break;
@@ -713,7 +718,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 	if (!Target && Monster.NoiseInvestigationUntil)
 	{
 		// A committed sound approach preempts corpse and ambient search destinations.
-		TargetID = u32(-1);
+		TargetID = ALife::INVALID_OBJECT_ID;
 		Moving = false;
 		Searching = false;
 		Mode = "NOISE APPROACH";
@@ -746,7 +751,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 	// Native feeding and dragging own their movement and animation when there is no threat.
 	if (!Target && is_state(Monster.StateMan->get_state_type(), eStateEat) && !Avoids(Monster, Monster.EatedCorpse ? Monster.EatedCorpse->Position() : Monster.CorpseMan.get_corpse() ? Monster.CorpseMan.get_corpse()->Position() : Monster.Position()))
 	{
-		BodyID = u32(-1); ActionUntil = 0; Moving = false;
+		BodyID = ALife::INVALID_OBJECT_ID; ActionUntil = 0; Moving = false;
 		Mode = Monster.anim().m_tAction == ACT_DRAG ? "DRAG CORPSE" : "FEED / APPROACH CORPSE";
 		return;
 	}
@@ -754,7 +759,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 	if (!Expired(HazardMoveUntil) && Monster.Position().distance_to_sqr(Goal) > 1.f && !CrossesDanger(Monster, Goal))
 	{
 		Moving = true; Searching = false; Running = Sees;
-		TargetID = Target ? u32(Target->ID()) : u32(-1);
+		TargetID = Target ? Target->ID() : ALife::INVALID_OBJECT_ID;
 		Mode = "HAZARD / SAFE ARC";
 		Apply(Monster); return;
 	}
@@ -762,19 +767,19 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 	SParticipant* Own = nullptr;
 	for (auto& Participant : World().Participants)
 	{
-		if (Participant.ID == u32(Monster.ID()))
+		if (Participant.ID == Monster.ID())
 		{
 			Own = &Participant;
 			break;
 		}
-		if (!Own && (Participant.ID == u32(-1) || Now - Participant.Time > 3000))
+		if (!Own && (Participant.ID == ALife::INVALID_OBJECT_ID || Now - Participant.Time > 3000))
 		{
 			Own = &Participant;
 		}
 	}
 	if (Own)
 	{
-		*Own = {u32(Monster.ID()), Target ? u32(Target->ID()) : u32(-1), Now, Pack(Monster), Monster.Position()};
+		*Own = {Monster.ID(), Target ? Target->ID() : ALife::INVALID_OBJECT_ID, Now, Pack(Monster), Monster.Position()};
 	}
 	if ((PeripheralEnabled || BodiesEnabled || HazardsEnabled) && !Sees && s32(Now - NextPeripheral) >= 0 && World().Queries && std::max(PeripheralRadius, BodyRadius) > 0.f)
 	{
@@ -810,7 +815,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 				SFocus* Focus = nullptr;
 				for (auto& Slot : World().Focus)
 				{
-					if (Slot.ID == u32(Monster.ID()) || Expired(Slot.Until))
+					if (Slot.ID == Monster.ID() || Expired(Slot.Until))
 					{
 						Focus = &Slot;
 						break;
@@ -819,7 +824,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 				if (Focus)
 				{
 					AttentionUntil = Now + 800;
-					*Focus = {u32(Monster.ID()), AttentionUntil};
+					*Focus = {Monster.ID(), AttentionUntil};
 					Monster.SetAttentionVisionObject(Candidate, AttentionUntil, PeripheralAngle, std::min(PeripheralRadius, Monster.eye_range));
 				}
 				break;
@@ -834,7 +839,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 				continue;
 			}
 			SInvestigation* Investigation = KnowBody(Monster, Body->ID(), Body->Position());
-			if (!BodiesEnabled || Target || BodyID != u32(-1) || !Expired(ActionUntil) || !Investigation || Investigation->Done || Avoids(Monster, Body->Position()))
+			if (!BodiesEnabled || Target || BodyID != ALife::INVALID_OBJECT_ID || !Expired(ActionUntil) || !Investigation || Investigation->Done || Avoids(Monster, Body->Position()))
 			{
 				continue;
 			}
@@ -881,9 +886,9 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 			Mode = "WAIT";
 			return;
 		}
-		if (TargetID != u32(Target->ID()) || (Sees && s32(Entry->second.time - ObservationTime) > 0))
+		if (TargetID != Target->ID() || (Sees && s32(Entry->second.time - ObservationTime) > 0))
 		{
-			if (TargetID != u32(Target->ID()) || Sees)
+			if (TargetID != Target->ID() || Sees)
 			{
 				float RouteLength = Monster.Position().distance_to(Entry->second.position);
 				const auto& Route = Monster.control().path_builder().detail().path();
@@ -967,7 +972,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 			u32 SeparationCount = 0;
 			for (const auto& Peer : World().Participants)
 			{
-				if (Peer.ID == u32(Monster.ID()) || Peer.Pack != Pack(Monster) || Now - Peer.Time > 3000)
+				if (Peer.ID == Monster.ID() || Peer.Pack != Pack(Monster) || Now - Peer.Time > 3000)
 				{
 					continue;
 				}
@@ -975,7 +980,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 				{
 					++Nearby;
 					const float PeerDistance = Peer.Position.distance_to_sqr(Known);
-					if (PeerDistance < Distance * Distance || (std::abs(PeerDistance - Distance * Distance) < .1f && Peer.ID < u32(Monster.ID())))
+					if (PeerDistance < Distance * Distance || (std::abs(PeerDistance - Distance * Distance) < .1f && Peer.ID < Monster.ID()))
 					{
 						++AttackRank;
 					}
@@ -1067,7 +1072,7 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 					for (const auto& Peer : World().Participants)
 					{
 						const float Gap = Peer.Position.distance_to_sqr(Monster.Position());
-						if (Peer.ID != u32(Monster.ID()) && Peer.Pack == Pack(Monster) && Now - Peer.Time < 3000 && Gap < Nearest && Peer.Position.distance_to_sqr(Known) > 16.f)
+						if (Peer.ID != Monster.ID() && Peer.Pack == Pack(Monster) && Now - Peer.Time < 3000 && Gap < Nearest && Peer.Position.distance_to_sqr(Known) > 16.f)
 						{
 							Desired = Peer.Position;
 							Nearest = Gap;
@@ -1124,16 +1129,16 @@ void SMonsterBehavior::Update(CBaseMonster& Monster)
 	}
 	else
 	{
-		TargetID = u32(-1);
+		TargetID = ALife::INVALID_OBJECT_ID;
 		SearchUntil = 0;
 		if (!Expired(ActionUntil) && !Avoids(Monster, Anchor))
 		{
 			Search = true;
-			Mode = BodyID != u32(-1) ? "BODY INVESTIGATION" : ActionMode;
+			Mode = BodyID != ALife::INVALID_OBJECT_ID ? "BODY INVESTIGATION" : ActionMode;
 		}
 		else
 		{
-			BodyID = u32(-1);
+			BodyID = ALife::INVALID_OBJECT_ID;
 			Mode = Monster.NoiseInvestigationUntil ? "NOISE APPROACH" : !Expired(AttentionUntil) ? "SOUND CHECK" : "WANDER / NATIVE";
 			return;
 		}
@@ -1310,11 +1315,11 @@ void SMonsterBehavior::Apply(CBaseMonster& Monster)
 	{
 		return;
 	}
-	if (TargetID != u32(-1) && (!Target || u32(Target->ID()) != TargetID || !Target->g_Alive()))
+	if (TargetID != ALife::INVALID_OBJECT_ID && (!Target || Target->ID() != TargetID || !Target->g_Alive()))
 	{
 		return;
 	}
-	if (TargetID == u32(-1) && (Target || MonsterBehaviorRuntime::Expired(ActionUntil)))
+	if (TargetID == ALife::INVALID_OBJECT_ID && (Target || MonsterBehaviorRuntime::Expired(ActionUntil)))
 	{
 		return;
 	}
@@ -1387,14 +1392,14 @@ void SMonsterBehavior::RecordDebug(CBaseMonster& Monster)
 	}
 	for (const auto& Body : State.Investigations)
 	{
-		if (Body.Pack == Pack && Body.Body != u32(-1) && Device.dwTimeGlobal - Body.DeathTime < BodyFreshTime)
+		if (Body.Pack == Pack && Body.Body != ALife::INVALID_OBJECT_ID && Device.dwTimeGlobal - Body.DeathTime < BodyFreshTime)
 		{
 			Debug.RecordZone(Pack, Body.Body | 0x40000000u, Body.Position, SearchRadius, Body.DeathTime + BodyFreshTime, Body.Done ? "BODY DONE" : "BODY KNOWN");
 		}
 	}
 	if (!MonsterBehaviorRuntime::Expired(ActionUntil))
 	{
-		Debug.RecordZone(Pack, Monster.ID(), Anchor, SearchRadius, ActionUntil, BodyID == u32(-1) ? ActionMode : "INVESTIGATION");
+		Debug.RecordZone(Pack, Monster.ID(), Anchor, SearchRadius, ActionUntil, BodyID == ALife::INVALID_OBJECT_ID ? ActionMode : "INVESTIGATION");
 	}
 }
 

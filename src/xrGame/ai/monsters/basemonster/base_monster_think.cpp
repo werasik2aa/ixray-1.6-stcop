@@ -184,7 +184,7 @@ void CBaseMonster::UpdateUnreachablePursuit(const CEntityAlive* Target, bool Wan
 		is_state(StateMan->get_state_type(), eStatePanic))
 	{
 		PursuitProgressTime = 0;
-		PursuitTargetID = u32(-1);
+		PursuitTargetID = ALife::INVALID_OBJECT_ID;
 		return;
 	}
 	CMonsterLogicTimerScope TotalTimer(EMonsterLogicTimer::NewLogicTotal);
@@ -341,7 +341,7 @@ void CBaseMonster::update_fsm()
 		CloseSightCombatUntil = Device.dwTimeGlobal + (Behavior.Enabled ? Behavior.CloseVisualTime : 5000);
 	}
 	if (NoiseInvestigationUntil && VisibleTarget &&
-		(u32(Target->ID()) == NoiseInvestigationSource || Target->Position().distance_to_sqr(NoiseInvestigationPosition) < 25.f))
+		(Target->ID() == NoiseInvestigationSource || Target->Position().distance_to_sqr(NoiseInvestigationPosition) < 25.f))
 	{
 		// Only a confirmed visual acquisition replaces an acoustic point with a real target.
 		NoiseInvestigationUntil = 0;
@@ -436,7 +436,7 @@ void CBaseMonster::update_fsm()
 			Behavior.ActionMode = "NOISE SEARCH";
 			Behavior.Anchor = NoiseInvestigationPosition;
 			Behavior.ActionUntil = Device.dwTimeGlobal + Behavior.NoiseSearchTime;
-			Behavior.BodyID = u32(-1); Behavior.NextPoint = 0; Behavior.NextUpdate = 0;
+			Behavior.BodyID = ALife::INVALID_OBJECT_ID; Behavior.NextPoint = 0; Behavior.NextUpdate = 0;
 			NoiseInvestigationUntil = 0;
 		}
 		else if (Failed)
@@ -444,7 +444,7 @@ void CBaseMonster::update_fsm()
 			NoiseInvestigationUntil = 0;
 			Behavior.ActionMode = "LOCAL SEARCH";
 			Behavior.Anchor = Position(); Behavior.ActionUntil = Device.dwTimeGlobal + Behavior.NoiseSearchTime;
-			Behavior.BodyID = u32(-1); Behavior.NextPoint = 0; Behavior.NextUpdate = 0;
+			Behavior.BodyID = ALife::INVALID_OBJECT_ID; Behavior.NextPoint = 0; Behavior.NextUpdate = 0;
 		}
 		else NoiseInvestigationUntil = Device.dwTimeGlobal + Behavior.NoiseSearchTime;
 	}

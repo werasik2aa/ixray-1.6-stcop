@@ -35,7 +35,7 @@ class CMonsterEnemyManager {
 	u32					enemy_vertex_enemy_last_seen;
 
 	u32					m_time_updated;
-	u32 PlayerExposureTargetID = u32(-1);
+	ALife::_OBJECT_ID PlayerExposureTargetID = ALife::INVALID_OBJECT_ID;
 	float PlayerExposureConsumed = 0.f;
 	float PlayerExposureAccumulated = 0.f;
 	bool PlayerVisualAcquired = false;
@@ -53,7 +53,8 @@ class CMonsterEnemyManager {
 	u32 AssignmentUntil = 0;
 	u32 NextDistributionUpdate = 0;
 	u32 NextCallSoundTime = 0;
-	u32 NavigationTargetID = u32(-1), NavigationCheckTime = 0, NavigationVertex = u32(-1);
+	ALife::_OBJECT_ID NavigationTargetID = ALife::INVALID_OBJECT_ID;
+	u32 NavigationCheckTime = 0, NavigationVertex = u32(-1);
 	Fvector NavigationPosition = {0.f, 0.f, 0.f}, NavigationObservedPosition = {0.f, 0.f, 0.f};
 	xr_vector<ALife::_OBJECT_ID> CalledEnemyIds;
 	u32					m_time_start_see_enemy;

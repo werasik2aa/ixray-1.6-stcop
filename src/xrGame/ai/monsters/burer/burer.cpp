@@ -671,8 +671,8 @@ void CBurer::PushGraviCar(CCar* Car, const Fvector& ContactPoint, const Fvector&
 		return;
 	}
 
-	const u16 CarId = Car->ID();
-	for (u16 PushedId : gravi_object.pushed_cars)
+	const ALife::_OBJECT_ID CarId = Car->ID();
+	for (ALife::_OBJECT_ID PushedId : gravi_object.pushed_cars)
 	{
 		if (PushedId == CarId)
 		{

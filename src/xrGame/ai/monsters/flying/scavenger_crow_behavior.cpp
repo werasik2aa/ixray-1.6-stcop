@@ -111,7 +111,7 @@ struct CScavengerCrow::SBehavior
     float satiety = .8f, remaining = 0.f, scan_timer = 0.f, retry_timer = 0.f;
     float safe_timer = 0.f, noise_timer = 0.f, peck_timer = 0.f, peck_phase = -1.f;
     float step_timer = 0.f, food_search_timer = 0.f;
-    u32 corpse_id = u32(-1);
+    ALife::_OBJECT_ID corpse_id = ALife::INVALID_OBJECT_ID;
     SCrowRange sky, ground, roof, corpse, escape, safe, retry, peck_interval, initial_satiety, step, start_delay, corpse_peck, sated_peck, takeoff_height;
     float takeoff_spread = 8.f;
     SCrowRange speed_variation;
@@ -340,15 +340,15 @@ struct CScavengerCrow::SBehavior
     void release_food(const CScavengerCrow& bird)
     {
         CCrowSharedMemory::Get().ReleaseFood(bird.ID());
-        corpse_id = u32(-1);
+        corpse_id = ALife::INVALID_OBJECT_ID;
     }
-    u32 food_users(u32 id) const
+    u32 food_users(ALife::_OBJECT_ID id) const
     {
         return CCrowSharedMemory::Get().FoodUsers(id);
     }
     CEntityAlive* food() const
     {
-        if (corpse_id == u32(-1)) return nullptr;
+        if (corpse_id == ALife::INVALID_OBJECT_ID) return nullptr;
         auto* object = Level().Objects.net_Find(corpse_id);
         auto* entity = object ? smart_cast<CEntityAlive*>(object) : nullptr;
         return entity && !entity->getDestroy() && !entity->g_Alive() ? entity : nullptr;
@@ -376,7 +376,7 @@ struct CScavengerCrow::SBehavior
         const auto* Observation = CCrowSharedMemory::Get().Observe(point, radius);
         if (Observation)
         {
-            for (u32 Id : Observation->Threats)
+            for (ALife::_OBJECT_ID Id : Observation->Threats)
             {
                 auto* Object = Level().Objects.net_Find(Id);
                 auto* Entity = Object ? smart_cast<CEntityAlive*>(Object) : nullptr;
@@ -974,7 +974,7 @@ struct CScavengerCrow::SBehavior
         }
         else if (const auto* Observation = CCrowSharedMemory::Get().Observe(bird.Position(), food_search_radius))
         {
-            for (u32 Id : Observation->Food)
+            for (ALife::_OBJECT_ID Id : Observation->Food)
             {
                 auto* Object = Level().Objects.net_Find(Id);
                 auto* Entity = Object ? smart_cast<CEntityAlive*>(Object) : nullptr;
