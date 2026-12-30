@@ -18,4 +18,16 @@ public:
 	static	bool	process_static			(CScriptEffector *tpLuaEffector, SPPInfo *pp);
 };
 
-#include "script_effector_wrapper_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: script_effector_wrapper.h
+//	Created 	: 06.02.2004
+//  Modified 	: 06.02.2004
+//	Author		: Dmitriy Iassenev
+//	Description : XRay Script effector wrapper class inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	CScriptEffectorWrapper::CScriptEffectorWrapper	(int iType, float fTime) :
+	CScriptEffector	(iType, fTime)
+{
+}

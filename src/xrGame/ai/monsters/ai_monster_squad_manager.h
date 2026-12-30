@@ -45,4 +45,9 @@ public:
 IC CMonsterSquadManager &monster_squad();
 extern CMonsterSquadManager *g_monster_squad;
 
-#include "ai_monster_squad_manager_inline.h"
+IC	CMonsterSquadManager &monster_squad()
+{
+	if (!g_monster_squad)
+		g_monster_squad = new CMonsterSquadManager();
+	return (*g_monster_squad);
+}

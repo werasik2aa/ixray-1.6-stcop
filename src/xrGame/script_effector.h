@@ -26,4 +26,17 @@ public:
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
-#include "script_effector_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: script_effector.h
+//	Created 	: 06.02.2004
+//  Modified 	: 06.02.2004
+//	Author		: Dmitriy Iassenev
+//	Description : XRay Script effector class inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	CScriptEffector::CScriptEffector	(int iType, float time) :
+	CEffectorPP			(EEffectorPPType(iType),time,false)
+{
+	m_tEffectorType		= EEffectorPPType(iType);
+}

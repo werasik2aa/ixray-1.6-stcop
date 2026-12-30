@@ -30,4 +30,20 @@ extern CSoundCollectionStorage			*g_sound_collection_storage;
 
 IC			CSoundCollectionStorage		&sound_collection_storage	();
 
-#include "sound_collection_storage_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: sound_collection_storage.h
+//	Created 	: 13.10.2005
+//  Modified 	: 13.10.2005
+//	Author		: Dmitriy Iassenev
+//	Description : sound collection storage inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	CSoundCollectionStorage &sound_collection_storage	()
+{
+	if (g_sound_collection_storage)
+		return					(*g_sound_collection_storage);
+
+	g_sound_collection_storage	= new CSoundCollectionStorage();
+	return						(*g_sound_collection_storage);
+}

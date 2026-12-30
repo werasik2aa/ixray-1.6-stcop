@@ -27,6 +27,50 @@ public:
 			void	draw_ellipse	(const Fmatrix &matrix, const u32 &color);
 };
 
-#include "debug_renderer_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: debug_renderer.h
+//	Created 	: 19.06.2006
+//  Modified 	: 19.06.2006
+//	Author		: Dmitriy Iassenev
+//	Description : debug renderer inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	void CDebugRenderer::render		()
+{
+	DRender->Render		();
+}
+
+IC	void CDebugRenderer::draw_line	(const Fmatrix &matrix, const Fvector &vertex0, const Fvector &vertex1, const u32 &color)
+{
+	Fvector				vertices[2] = { vertex0, vertex1};
+	u32					indices[2] = { 0, 1};
+	add_lines			(&vertices[0], sizeof(vertices)/sizeof(Fvector), &indices[0], sizeof(indices)/(2*sizeof(u32)), color);
+}
+
+IC	void CDebugRenderer::draw_aabb	(const Fvector &center, const float &half_radius_x, const float &half_radius_y, const float &half_radius_z, const u32 &color)
+{
+	Fvector				half_radius;
+	half_radius.set		(half_radius_x,half_radius_y,half_radius_z);
+
+	Fmatrix				matrix;
+	matrix.translate	(center);
+
+	draw_obb			(matrix,half_radius,color);
+}
+
+IC	void CDebugRenderer::draw_aabb(const Fvector& min, const Fvector& max, const u32& color)
+{
+	Fvector center = max;
+	center.add(min); center.div(2);
+
+	Fvector half_radius = max;
+	half_radius.sub(min); half_radius.div(2);
+
+	Fmatrix	matrix;
+	matrix.translate(center);
+
+	draw_obb(matrix, half_radius, color);
+}
 
 #endif // DEBUG

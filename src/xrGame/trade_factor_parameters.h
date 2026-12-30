@@ -28,4 +28,43 @@ public:
 	IC	const CTradeFactors	&factors				(const shared_str &section) const;
 };
 
-#include "trade_factor_parameters_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: trade_factor_parameters.h
+//	Created 	: 13.01.2006
+//  Modified 	: 13.01.2006
+//	Author		: Dmitriy Iassenev
+//	Description : trade factor parameters class inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	CTradeFactorParameters::CTradeFactorParameters			() = default;
+
+IC	void CTradeFactorParameters::clear()
+{
+	m_factors.clear();
+}
+
+IC	void CTradeFactorParameters::enable(const shared_str &section, const CTradeFactors &factors)
+{
+	FACTORS::const_iterator I = m_factors.find(section);
+	VERIFY(I == m_factors.end());
+	m_factors.insert(std::make_pair(section,factors));
+}
+
+IC	bool CTradeFactorParameters::enabled(const shared_str &section) const
+{
+	FACTORS::const_iterator	I = m_factors.find(section);
+	return I != m_factors.end();
+}
+
+IC	void CTradeFactorParameters::remove(const shared_str &section)
+{
+	m_factors.erase(section);
+}
+
+IC	const CTradeFactors &CTradeFactorParameters::factors	(const shared_str &section) const
+{
+	FACTORS::const_iterator I = m_factors.find(section);
+	VERIFY(I != m_factors.end());
+	return I->second;
+}

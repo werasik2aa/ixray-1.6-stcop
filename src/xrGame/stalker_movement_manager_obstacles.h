@@ -104,6 +104,23 @@ private:
 	ALife::_OBJECT_ID		LastDetourBlockerId = ALife::INVALID_OBJECT_ID;
 }; // class stalker_movement_manager_obstacles
 
-#include "stalker_movement_manager_obstacles_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: stalker_movement_manager_obstacles.h
+//	Created 	: 27.12.2003
+//	Modified	: 13.02.2008
+//	Author		: Dmitriy Iassenev
+//	Description : stalker movement manager class with obstacles avoiding inline functions
+////////////////////////////////////////////////////////////////////////////
+
+#ifndef STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED
+#define STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED
+
+IC	CRestrictedObjectObstacle &stalker_movement_manager_obstacles::restricted_object() const
+{
+	VERIFY	(m_restricted_object);
+	return	(*m_restricted_object);
+}
+
+#endif // #ifndef STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED
 
 #endif // #ifndef STALKER_MOVEMENT_MANAGER_OBSTACLES_H_INCLUDED

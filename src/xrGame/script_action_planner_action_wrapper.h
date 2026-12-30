@@ -28,4 +28,22 @@ public:
 	static	u16	weight_static		(CScriptActionPlannerAction *action, const CSConditionState &condition0, const CSConditionState &condition1);
 };
 
-#include "script_action_planner_action_wrapper_inline.h"
+////////////////////////////////////////////////////////////////////////////
+//	Module 		: script_action_planner_action_wrapper.h
+//	Created 	: 29.03.2004
+//  Modified 	: 29.03.2004
+//	Author		: Dmitriy Iassenev
+//	Description : Script action planner action wrapper inline functions
+////////////////////////////////////////////////////////////////////////////
+
+
+IC	CScriptActionPlannerActionWrapper::CScriptActionPlannerActionWrapper	(
+	CScriptGameObject *object,
+	const char* action_name
+) :
+	inherited(
+		object,
+		action_name
+	)
+{
+}
