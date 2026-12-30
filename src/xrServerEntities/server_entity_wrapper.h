@@ -17,14 +17,16 @@ private:
     CSE_Abstract *m_object;
 
 public:
-    IC CServerEntityWrapper(CSE_Abstract *object = 0);
+    IC CServerEntityWrapper(CSE_Abstract* object = nullptr) : m_object(object) {}
     virtual ~CServerEntityWrapper() override;
     virtual void save(IWriter &stream) override;
     virtual void load(IReader &stream) override;
             void save_update(IWriter &stream);
             void load_update(IReader &stream);
     void serialize_update(ISaveObject& Object);
-    IC CSE_Abstract &object() const;
+    IC CSE_Abstract& object() const
+    {
+        VERIFY(m_object);
+        return *m_object;
+    }
 };
-
-#include "server_entity_wrapper_inline.h"

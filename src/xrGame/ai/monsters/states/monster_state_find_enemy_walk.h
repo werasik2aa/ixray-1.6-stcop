@@ -13,4 +13,15 @@ public:
     virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 };
 
-#include "monster_state_find_enemy_walk_inline.h"
+#define TEMPLATE_SPECIALIZATION template <\
+    typename _Object\
+>
+
+#define CStateMonsterFindEnemyWalkAbstract CStateMonsterFindEnemyWalkAround<_Object>
+
+TEMPLATE_SPECIALIZATION
+void CStateMonsterFindEnemyWalkAbstract::execute()
+{
+    this->object->set_action(ACT_STAND_IDLE);
+    this->object->set_state_sound(MonsterSound::eMonsterSoundAggressive);
+}

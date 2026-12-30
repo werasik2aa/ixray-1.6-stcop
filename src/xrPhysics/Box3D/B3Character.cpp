@@ -1271,7 +1271,7 @@ class CB3Character :
             const b3BodyId GroundBody = GroundValid ? b3Shape_GetBody(PlaneShapes[GroundIndex]) : b3_nullBodyId;
             GroundVelocity = GroundValid && b3Body_GetType(GroundBody) == b3_dynamicBody ? B3Math::FromB3(b3Body_GetWorldPointVelocity(GroundBody, B3Math::ToB3(GroundPoint))) : Fvector().set(0.f, 0.f, 0.f);
 
-            // CPHSimpleCharacterInline.h foot_material_update: the ladder, else a passable, else the ground.
+            // PHSimpleCharacter.cpp foot_material_update: the ladder, else a passable, else the ground.
             InjuriousMaterial = GAMEMTL_NONE_IDX;
             const u16 Passable = Mask != 0 ? Passables(SlowDown) : GAMEMTL_NONE_IDX;
             const u16 Foot = Climbing() ? Elevator.Ladder->Material() : (Passable != GAMEMTL_NONE_IDX ? Passable : (Contact ? GroundMaterial : GAMEMTL_NONE_IDX));

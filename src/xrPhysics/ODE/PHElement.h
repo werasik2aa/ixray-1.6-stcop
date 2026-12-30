@@ -163,8 +163,8 @@ public: //
             void BoneGlPos(Fmatrix &m, const Fmatrix &BoneTransform)const;
             void ToBonePos(const CBoneInstance* B, motion_history_state history_state);
             void ToBonePos(const Fmatrix &BoneTransform, motion_history_state history_state);
-    IC void ActivatingPos(const Fmatrix &BoneTransform);
-    IC void CalculateBoneTransform(Fmatrix &bone_transform)const;
+    void ActivatingPos(const Fmatrix &BoneTransform);
+    void CalculateBoneTransform(Fmatrix &bone_transform)const;
 
 #ifdef		DEBUG
     virtual void dbg_draw_velocity(float scale, u32 color) override;
@@ -237,8 +237,20 @@ public: //
     virtual void _BCL InterpolateGlobalTransform(Fmatrix* m) override; //called UpdateCL vis influent
     virtual void InterpolateGlobalPosition(Fvector* v) override; //aux
     virtual void GetGlobalTransformDynamic(Fmatrix* m) const override; //aux
-IC void InverceLocalForm(Fmatrix&) ;
-IC void MulB43InverceLocalForm(Fmatrix&) const;
+IC void InverceLocalForm(Fmatrix& m)
+{
+    m.identity();
+    m.c.set(m_mass_center);
+    m.invert();
+}
+IC void MulB43InverceLocalForm(Fmatrix& m) const
+{
+    Fvector ic;
+    ic.set(m_mass_center);
+    ic.invert();
+    m.transform_dir(ic);
+    m.c.add(ic);
+}
 
 ////////////////////////////////////////////////////Structure/////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

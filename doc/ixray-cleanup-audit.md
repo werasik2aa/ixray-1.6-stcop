@@ -2182,3 +2182,9 @@ Upstream `13bba3fa7` «Fix build» — не новый алгоритм PublishG
 - `c95ebd439` RebuildBrokenGlass; под прежним Mutex меняем местами Pending/Current.BrokenGlass вместо копирования. Pending используется только для следующей полной пересборки; ревизия и флаг GlassChanged оставлены.
 - `10cde8cfb` удалена тонкая обёртка PublishDashboardNeedleLight, оба atomic store сохранены.
 - `31eb37556` SetViewProjection, RecordCounters, SetContent; все вызовы и существующий self-test согласованы. Lua-facing имена не изменены. В runtime исходниках xrGame/xrEngine/xrCore/xrPhysics/Layers больше нет Publish-функций. Tools/SDK не менялись, сборка не запускалась.
+
+### Inline consolidation (remaining runtime headers)
+
+- Consolidated 188 single-consumer inline fragments into their corresponding headers, preserving preprocessor order and template definitions. Four remaining fragments resolved: PHElement small matrix functions in the class and shell-dependent methods in PHElement.cpp; unused legacy PHSimpleCharacterInline, telekinesis_inline and xrGame/level_graph_inline removed. FactionState and CServerEntityWrapper small accessors moved into declarations, preserving reflection annotations.
+- Fixed the incorrect state_move_around_point.h include (it previously included state_move_to_point_inline.h). Its existing execute/check_completion implementation is a stub; behavior audit remains separate. No logic changes in the mechanical merge. No remaining *_inline.h/*Inline.h/*_inl.h includes/files in the runtime modules. Three deliberate implementation fragments (*.inl: GameTypeCooser, MonsterBehavior, UICompassBar_Xml) remain separate; SDK, editors/utilities and third-party untouched.
+- git diff --check passes with CRLF-aware setting; CMake glob regeneration and Windows/Linux build still required. Consolidate changes as one logical mechanical cleanup, not one commit per header.

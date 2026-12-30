@@ -18,73 +18,81 @@ public:
                 ~FactionState();
 
     XPROPERTY(LuaProperty, Name = "actor_goodwill", Setter = "set_actor_goodwill")
-    IC int get_actor_goodwill()const;
-    IC void set_actor_goodwill(int gw);
+    IC int get_actor_goodwill() const { return m_actor_goodwill; }
+    IC void set_actor_goodwill(int gw) { m_actor_goodwill = gw; }
 
     XPROPERTY(LuaProperty, Name = "faction_id", Setter = "set_faction_id")
-    IC const char* get_faction_id() const;
-    IC shared_str const& get_faction_id2() const;
-    IC void set_faction_id(const char* id);
-    IC void set_faction_id2(shared_str const& id);
+    IC const char* get_faction_id() const { return m_id.c_str(); }
+    IC shared_str const& get_faction_id2() const { return m_id; }
+    IC void set_faction_id(const char* id) { m_id._set(id); }
+    IC void set_faction_id2(shared_str const& id) { m_id._set(id); }
 
     XPROPERTY(LuaProperty, Name = "name", Setter = "set_name")
-    IC const char* get_name() const;
-    IC void set_name(const char* name);
+    IC const char* get_name() const { return m_name.c_str(); }
+    IC void set_name(const char* name) { m_name._set(name); }
 
     XPROPERTY(LuaProperty, Name = "icon", Setter = "set_icon")
-    IC const char* get_icon() const;
-    IC void set_icon(const char* icon);
+    IC const char* get_icon() const { return m_icon.c_str(); }
+    IC void set_icon(const char* icon) { m_icon._set(icon); }
 
     XPROPERTY(LuaProperty, Name = "icon_big", Setter = "set_icon_big")
-    IC const char* get_icon_big() const;
-    IC void set_icon_big(const char* icon_big);
+    IC const char* get_icon_big() const { return m_icon_big.c_str(); }
+    IC void set_icon_big(const char* icon_b) { m_icon_big._set(icon_b); }
 
     XPROPERTY(LuaProperty, Name = "target", Setter = "set_target")
-    IC const char* get_target() const;
-    IC void set_target(const char* target);
+    IC const char* get_target() const { return m_target.c_str(); }
+    IC void set_target(const char* target) { m_target._set(target); }
 
     XPROPERTY(LuaProperty, Name = "target_desc", Setter = "set_target_desc")
-    IC const char* get_target_desc() const;
-    IC void set_target_desc(const char* target_desc);
+    IC const char* get_target_desc() const { return m_target_desc.c_str(); }
+    IC void set_target_desc(const char* target_desc) { m_target_desc._set(target_desc); }
 
     XPROPERTY(LuaProperty, Name = "location", Setter = "set_location")
-    IC const char* get_location() const;
-    IC void set_location(const char* location);
+    IC const char* get_location() const { return m_location.c_str(); }
+    IC void set_location(const char* location) { m_location._set(location); }
 
-    IC const char* get_war_state(u8 index) const;
-    IC const char* get_war_state_hint(u8 index) const;
+    IC const char* get_war_state(u8 index) const
+    {
+        VERIFY(0 <= index && index < war_state_count);
+        return m_war_state_str[index].c_str();
+    }
+    IC const char* get_war_state_hint(u8 index) const
+    {
+        VERIFY(0 <= index && index < war_state_count);
+        return m_war_state_hint_str[index].c_str();
+    }
 
     XPROPERTY(LuaProperty, Name = "war_state1", Setter = "set_war_state1")
-    IC const char* get_war_state1() const;
-    IC void set_war_state1(const char* icon);
+    IC const char* get_war_state1() const { return m_war_state_str[0].c_str(); }
+    IC void set_war_state1(const char* icon) { m_war_state_str[0]._set(icon); }
     XPROPERTY(LuaProperty, Name = "war_state2", Setter = "set_war_state2")
-    IC const char* get_war_state2() const;
-    IC void set_war_state2(const char* icon);
+    IC const char* get_war_state2() const { return m_war_state_str[1].c_str(); }
+    IC void set_war_state2(const char* icon) { m_war_state_str[1]._set(icon); }
     XPROPERTY(LuaProperty, Name = "war_state3", Setter = "set_war_state3")
-    IC const char* get_war_state3() const;
-    IC void set_war_state3(const char* icon);
+    IC const char* get_war_state3() const { return m_war_state_str[2].c_str(); }
+    IC void set_war_state3(const char* icon) { m_war_state_str[2]._set(icon); }
     XPROPERTY(LuaProperty, Name = "war_state4", Setter = "set_war_state4")
-    IC const char* get_war_state4() const;
-    IC void set_war_state4(const char* icon);
+    IC const char* get_war_state4() const { return m_war_state_str[3].c_str(); }
+    IC void set_war_state4(const char* icon) { m_war_state_str[3]._set(icon); }
     XPROPERTY(LuaProperty, Name = "war_state5", Setter = "set_war_state5")
-    IC const char* get_war_state5() const;
-    IC void set_war_state5(const char* icon);
+    IC const char* get_war_state5() const { return m_war_state_str[4].c_str(); }
+    IC void set_war_state5(const char* icon) { m_war_state_str[4]._set(icon); }
 
     XPROPERTY(LuaProperty, Name = "war_state_hint1", Setter = "set_war_state_hint1")
-    IC const char* get_war_state_hint1() const;
-    IC void set_war_state_hint1(const char* icon);
+    IC const char* get_war_state_hint1() const { return m_war_state_hint_str[0].c_str(); }
+    IC void set_war_state_hint1(const char* text) { m_war_state_hint_str[0]._set(text); }
     XPROPERTY(LuaProperty, Name = "war_state_hint2", Setter = "set_war_state_hint2")
-    IC const char* get_war_state_hint2() const;
-    IC void set_war_state_hint2(const char* icon);
+    IC const char* get_war_state_hint2() const { return m_war_state_hint_str[1].c_str(); }
+    IC void set_war_state_hint2(const char* text) { m_war_state_hint_str[1]._set(text); }
     XPROPERTY(LuaProperty, Name = "war_state_hint3", Setter = "set_war_state_hint3")
-    IC const char* get_war_state_hint3() const;
-    IC void set_war_state_hint3(const char* icon);
+    IC const char* get_war_state_hint3() const { return m_war_state_hint_str[2].c_str(); }
+    IC void set_war_state_hint3(const char* text) { m_war_state_hint_str[2]._set(text); }
     XPROPERTY(LuaProperty, Name = "war_state_hint4", Setter = "set_war_state_hint4")
-    IC const char* get_war_state_hint4() const;
-    IC void set_war_state_hint4(const char* icon);
+    IC const char* get_war_state_hint4() const { return m_war_state_hint_str[3].c_str(); }
+    IC void set_war_state_hint4(const char* text) { m_war_state_hint_str[3]._set(text); }
     XPROPERTY(LuaProperty, Name = "war_state_hint5", Setter = "set_war_state_hint5")
-    IC const char* get_war_state_hint5() const;
-    IC void set_war_state_hint5(const char* icon);
+    IC const char* get_war_state_hint5() const { return m_war_state_hint_str[4].c_str(); }
+    IC void set_war_state_hint5(const char* text) { m_war_state_hint_str[4]._set(text); }
 
         void update_info();
         void ResetStates();
@@ -119,5 +127,3 @@ private:
     shared_str m_war_state_str[war_state_count];
     shared_str m_war_state_hint_str[war_state_count];
 }; // struct FactionState
-
-#include "FactionState_inline.h"

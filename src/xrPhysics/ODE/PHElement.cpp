@@ -35,7 +35,22 @@
 #include "PHShell.h"
 #include "PHCollideValidator.h"
 #include "PHElement.h"
-#include "PHElementInline.h"
+void CPHElement::CalculateBoneTransform(Fmatrix& bone_transform) const
+{
+    Fmatrix parent;
+    parent.invert(m_shell->mXFORM);
+    bone_transform.mul_43(parent, mXFORM);
+}
+
+void CPHElement::ActivatingPos(const Fmatrix& BoneTransform)
+{
+    ToBonePos(BoneTransform, mh_unspecified);
+    m_flags.set(flActivating, false);
+    if (!m_parent_element)
+    {
+        m_shell->SetObjVsShellTransform(BoneTransform);
+    }
+}
 extern CPHWorld* ph_world;
 
 
