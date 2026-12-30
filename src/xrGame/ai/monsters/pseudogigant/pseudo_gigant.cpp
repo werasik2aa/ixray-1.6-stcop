@@ -376,13 +376,7 @@ void CPseudoGigant::on_threaten_execute()
 
 			if (need_kick_animator && !pA->HudAnimator()->IsAnyAnimatorActive())
 			{
-				auto GetAngleCos = [&](const Fvector& v1, const Fvector& v2)
-				{
-					return v1.dotproduct(v2) / (v1.magnitude() * v2.magnitude());
-				};
-
-				Fvector dir = HS.dir;
-				bool is_actor_see_monster = GetAngleCos(dir, Device.vCameraDirection) < 0.0f;
+				bool is_actor_see_monster = HS.dir.dotproduct(Device.vCameraDirection) < 0.0f;
 
 				pA->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
 

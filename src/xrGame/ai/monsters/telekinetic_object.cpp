@@ -249,11 +249,6 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
 
 			if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
 			{
-				auto GetAngleCos = [&](const Fvector& v1, const Fvector& v2)
-				{
-					return v1.dotproduct(v2) / (v1.magnitude() * v2.magnitude());
-				};
-
 				Fvector object_pos = ph_self_object->Position();
 				Fvector damage_receiver_pos = ph_damage_receiver->Position();
 				c.GetLastPosition(bo1, object_pos);
@@ -262,8 +257,6 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
 				Fvector hit_dir;
 				hit_dir.sub(damage_receiver_pos, object_pos);
 				hit_dir.normalize();
-
-				bool is_actor_see_monster = GetAngleCos(hit_dir, Device.vCameraDirection) < 0.0f;
 
 				Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
 

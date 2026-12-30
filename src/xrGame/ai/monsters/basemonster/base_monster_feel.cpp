@@ -520,12 +520,7 @@ void CBaseMonster::HitEntity(const CEntity *pEntity, float fDamage, float impuls
 
 			if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
 			{
-				auto GetAngleCos = [&](const Fvector& v1, const Fvector& v2)
-				{
-					return v1.dotproduct(v2) / (v1.magnitude() * v2.magnitude());
-				};
-
-				bool is_actor_see_monster = GetAngleCos(HS.dir, Device.vCameraDirection) < 0.0f;
+				bool is_actor_see_monster = HS.dir.dotproduct(Device.vCameraDirection) < 0.0f;
 
 				Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
 
