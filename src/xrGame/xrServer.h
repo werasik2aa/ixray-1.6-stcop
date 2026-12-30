@@ -274,7 +274,6 @@ public:
     virtual void client_Destroy(IClient* C) override; // destroy client info
 
     // utilities
-    CSE_Abstract* entity_Create(const char* name);
     void entity_Destroy(CSE_Abstract *&P, bool release_id = true);
     u32 GetEntitiesNum() { return (u32)entities.size(); }
     CSE_Abstract* GetEntity(u32 Num);

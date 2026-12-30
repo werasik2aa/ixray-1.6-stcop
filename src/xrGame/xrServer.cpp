@@ -124,11 +124,6 @@ CSE_Abstract* xrServer::ID_to_entity(ALife::_OBJECT_ID ID)
 }
 
 //--------------------------------------------------------------------
-CSE_Abstract* xrServer::entity_Create(const char* name)
-{
-    return F_entity_Create(name);
-}
-
 void xrServer::entity_Destroy(CSE_Abstract*& P, bool release_id)
 {
 #ifdef DEBUG

@@ -72,7 +72,7 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
         string64 s_name;
         P.r_stringZ(s_name);
         // create entity
-        E = entity_Create(s_name);
+        E = F_entity_Create(s_name);
         R_ASSERT3(E, "Can't create entity.", s_name);
         if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
         {
@@ -133,7 +133,7 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, bool bSpaw
     if (E->RespawnTime && (ALife::INVALID_OBJECT_ID == E->ID_Phantom))
     {
         // Create phantom
-        CSE_Abstract* Phantom = entity_Create(*E->s_name);
+        CSE_Abstract* Phantom = F_entity_Create(*E->s_name);
         R_ASSERT(Phantom);
         if (!Phantom->Spawn_Read(P))
         {
