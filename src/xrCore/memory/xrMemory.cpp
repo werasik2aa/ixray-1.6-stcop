@@ -96,11 +96,14 @@ char* xr_strdup(const char* string)
 	return memory;
 }
 
-wchar_t* xr_strdup(const wchar_t* string) {
-	VERIFY(string);
-	size_t len = u32(wcslen(string)) + 1;
-	wchar_t* memory = new wchar_t[len];
-	CopyMemory(memory, string, len);
+wchar_t* xr_strdup(const wchar_t* string)
+{
+	if (!string)
+		return nullptr;
+
+	const size_t bytes = (wcslen(string) + 1) * sizeof(wchar_t);
+	wchar_t* memory = static_cast<wchar_t*>(Memory.mem_alloc(bytes));
+	CopyMemory(memory, string, bytes);
 	return memory;
 }
 

@@ -647,13 +647,12 @@ void CConsole::DrawRect(Frect const& r, u32 color)
 
 void CConsole::ExecuteCommand(const char* cmd_str, bool record_cmd, bool Silent)
 {
-	u32  str_size = xr_strlen( cmd_str );	
-	char* edt = new char[str_size + 1];
-	char* first = new char[str_size + 1];
-	char* last = new char[str_size + 1];
-
-	xr_strcpy( edt, str_size+1, cmd_str );
-	edt[str_size] = 0;
+	const size_t buffer_size = xr_strlen(cmd_str) + 1;
+	xr_vector<char> buffer(buffer_size * 3);
+	char* edt = buffer.data();
+	char* first = edt + buffer_size;
+	char* last = first + buffer_size;
+	xr_strcpy(edt, buffer_size, cmd_str);
 
 	scroll_delta	= 0;
 
@@ -724,10 +723,6 @@ void CConsole::ExecuteCommand(const char* cmd_str, bool record_cmd, bool Silent)
 	{
 		Msg( "! Unknown command: %s", first );
 	}
-
-	xr_delete(edt);
-	xr_delete(first);
-	xr_delete(last);
 
 	if (record_cmd)
 	{
