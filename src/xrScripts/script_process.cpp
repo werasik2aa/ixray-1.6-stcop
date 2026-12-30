@@ -47,16 +47,12 @@ void CScriptProcess::DestroyScripts()
 
 void CScriptProcess::run_scripts()
 {
-    LPSTR S;
-    for (; !m_scripts_to_run.empty();) {
-        LPSTR I = m_scripts_to_run.back().m_script_name;
-        bool do_string = m_scripts_to_run.back().m_do_string;
-        bool reload = m_scripts_to_run.back().m_reload;
-        S = xr_strdup(I);
+    while (!m_scripts_to_run.empty())
+    {
+        CScriptToRun script_to_run = std::move(m_scripts_to_run.back());
         m_scripts_to_run.pop_back();
 
-        CScriptThread *script = new CScriptThread(*Owner, S, do_string, reload);
-        xr_free(S);
+        CScriptThread* script = new CScriptThread(*Owner, script_to_run.m_script_name.c_str(), script_to_run.m_do_string, script_to_run.m_reload);
 
         if (script->active())
             m_scripts.push_back(script);
@@ -108,5 +104,5 @@ void CScriptProcess::update()
 
 void CScriptProcess::add_script(const char* script_name,bool do_string, bool reload)
 {
-    m_scripts_to_run.push_back(CScriptToRun(script_name,do_string,reload));
+    m_scripts_to_run.emplace_back(script_name, do_string, reload);
 }
