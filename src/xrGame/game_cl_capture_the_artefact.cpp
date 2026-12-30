@@ -571,8 +571,8 @@ void game_cl_CaptureTheArtefact::net_import_state(NET_Packet& P)
 {
     inherited::net_import_state(P);
 
-    P >> greenArtefact;
-    P >> blueArtefact;
+    greenArtefact = P.r_object_id();
+    blueArtefact = P.r_object_id();
 
     P.r_vec3(greenTeamRPos);
     P.r_vec3(blueTeamRPos);

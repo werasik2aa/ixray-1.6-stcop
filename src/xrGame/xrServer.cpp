@@ -2993,7 +2993,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GEG_PLAYER_ACTIVATEARTEFACT:
         {
-            Process_event_activate(P, sender, timestamp, destination, P.r_u32(), true);
+            Process_event_activate(P, sender, timestamp, destination, P.r_object_id(), true);
             break;
         };
         case GE_INV_ACTION:

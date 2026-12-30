@@ -230,7 +230,7 @@ void IAntigas::OnNetSave(NET_Packet& packet)
     packet.w_float(GetFilterCondition());
     packet.w_stringZ(m_filter_section);
 
-    packet.w_u32(last_filter_id);
+    packet.w_object_id(last_filter_id);
     packet.w_float(last_filter_condition);
     packet.w_u8(is_condition_applyed ? 1 : 0);
 }
@@ -241,7 +241,7 @@ void IAntigas::OnNetLoad(IReader& packet)
     SetFilterCondition(packet.r_float());
     packet.r_stringZ(m_filter_section);
 
-    last_filter_id = packet.r_u32();
+    last_filter_id = packet.r_object_id();
     last_filter_condition = packet.r_float();
     is_condition_applyed = packet.r_u8() == 1;
 

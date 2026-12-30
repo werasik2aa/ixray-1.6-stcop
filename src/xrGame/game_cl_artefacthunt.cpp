@@ -144,9 +144,9 @@ void game_cl_ArtefactHunt::net_import_state(NET_Packet& P)
     inherited::net_import_state(P);
 
     P.r_u8(artefactsNum);
-    P >> artefactBearerID;
+    artefactBearerID = P.r_object_id();
     P.r_u8(teamInPossession);
-    P >> artefactID;
+    artefactID = P.r_object_id();
     bBearerCantSprint = !!P.r_u8();
 
     iReinforcementTime = P.r_s32();

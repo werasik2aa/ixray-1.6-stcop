@@ -718,7 +718,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
     P.w_begin(M_EVENT);
     P.w_u32(Device.dwTimeGlobal);
     P.w_u16(GE_DESTROY);
-    P << m_dwArtefactID;
+    P.w_object_id(m_dwArtefactID);
 
     Level().Send(P,net_flags(true,true));
     //-----------------------------------------------
@@ -791,7 +791,7 @@ void game_sv_ArtefactHunt::RemoveArtefact()
         //-----------------------------------------------
         GenerateGameMessage(P);
         P.w_u32(GAME_EVENT_ARTEFACT_DESTROYED);
-        P << m_dwArtefactID;
+        P.w_object_id(m_dwArtefactID);
         u_EventSend(P);
         //-----------------------------------------------
         u_EventGen(P, GE_DESTROY, m_dwArtefactID);
@@ -961,9 +961,9 @@ void game_sv_ArtefactHunt::net_Export_State(NET_Packet& P, ClientID id_to)
 {
     inherited::net_Export_State(P, id_to);
     P.w_u8(u8(Get_ArtefactsCount()));
-    P << artefactBearerID;
+    P.w_object_id(artefactBearerID);
     P.w_u8(teamInPossession);
-    P << m_dwArtefactID;
+    P.w_object_id(m_dwArtefactID);
     P.w_u8((u8)Get_BearerCantSprint());
 
     P.w_s32(Get_ReinforcementTime());

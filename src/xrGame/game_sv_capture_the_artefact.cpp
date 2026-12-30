@@ -303,12 +303,12 @@ void game_sv_CaptureTheArtefact::net_Export_State(NET_Packet& P, ClientID id_to)
 
     if (greenTeam.artefact && blueTeam.artefact)
     {
-        P.w_u32(greenTeam.artefact->ID);
-        P.w_u32(blueTeam.artefact->ID);
+        P.w_object_id(greenTeam.artefact->ID);
+        P.w_object_id(blueTeam.artefact->ID);
     } else
     {
-        P.w_u32(0);
-        P.w_u32(0);
+        P.w_object_id(0);
+        P.w_object_id(0);
     }
 
     P.w_vec3(greenTeam.artefactRPoint.P);
