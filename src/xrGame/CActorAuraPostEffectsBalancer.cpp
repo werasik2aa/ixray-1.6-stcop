@@ -209,7 +209,8 @@ void CActorAuraPostEffectsBalancer::update(CActor& actor)
             if (key.type == type && rec.intensity > 0.f)
                 candidates.push_back({&key, &rec, source_distance(key, rec)});
         }
-        std::sort(candidates.begin(), candidates.end(), [](const SCandidate& left, const SCandidate& right)
+        const size_t count = std::min<size_t>(Limit, candidates.size());
+        std::partial_sort(candidates.begin(), candidates.begin() + count, candidates.end(), [](const SCandidate& left, const SCandidate& right)
         {
             if (left.rec->intensity != right.rec->intensity)
                 return left.rec->intensity > right.rec->intensity;
@@ -217,8 +218,7 @@ void CActorAuraPostEffectsBalancer::update(CActor& actor)
                 return left.dist < right.dist;
             return *left.key < *right.key;
         });
-        if (candidates.size() > Limit)
-            candidates.resize(Limit);
+        candidates.resize(count);
 
         struct SWanted
         {
