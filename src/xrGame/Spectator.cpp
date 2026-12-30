@@ -134,26 +134,24 @@ void CSpectator::UpdateCL()
 			//-------------------------------------
 			int idx			= 0;
 			game_PlayerState* P = Game().local_player;
-			if (P&&(P->team>=0)&&(P->team<(int)Level().seniority_holder().teams().size()))
+			const auto& teams = Level().seniority_holder().teams();
+			if (P && P->team >= 0 && P->team < int(teams.size()) && teams[P->team])
 			{
-				const CTeamHierarchyHolder& T = Level().seniority_holder().team(P->team);
-				for (u32 i=0; i<T.squads().size(); ++i)
+				for (const CSquadHierarchyHolder* squad : teams[P->team]->squads())
 				{
-					const CSquadHierarchyHolder& S = T.squad(i);
-					for (u32 j=0; j<S.groups().size(); ++j)
+					if (!squad)
+						continue;
+					for (const CGroupHierarchyHolder* group : squad->groups())
 					{
-						const CGroupHierarchyHolder& G = S.group(j);
-						for (u32 k=0; k<G.members().size(); ++k)
+						if (!group)
+							continue;
+						for (CEntity* member : group->members())
 						{
-							CActor* A = G.members()[k] ? G.members()[k]->cast_actor() : nullptr;
-							if (A)
+							CActor* actor = member ? member->cast_actor() : nullptr;
+							if (actor && idx++ == look_idx)
 							{
-								if (idx==look_idx)
-								{
-									cam_Update(A);
-									return;
-								}
-								++idx;
+								cam_Update(actor);
+								return;
 							}
 						}
 					}
