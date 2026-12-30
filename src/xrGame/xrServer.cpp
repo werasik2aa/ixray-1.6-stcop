@@ -179,7 +179,7 @@ void xrServer::client_Destroy(IClient* C)
 			P.w_begin(M_EVENT);
 			P.w_u32(Level().timeServer());
 			P.w_u16(GE_DESTROY);
-			P << pS->ID;
+			P.w_object_id(pS->ID);
 			SendBroadcast(C->ID, P, net_flags(true, true));
 		};
 
@@ -2437,7 +2437,7 @@ void xrServer::OnCL_Disconnected(IClient* CL)
 	}
 
 	P.w_stringZ(xrCData->ps->getName());
-	P << xrCData->ps->GameID;
+	P.w_object_id(xrCData->ps->GameID);
 	P.r_pos = 0;
 
 	ClientID clientID;
@@ -2859,7 +2859,7 @@ void xrServer::SLS_Save(IWriter& fs)
 
 		// Update
 		P.w_begin(M_UPDATE);
-		P << E_->ID;
+		P.w_object_id(E_->ID);
 		P.w_chunk_open8(position);
 		E_->UPDATE_Write(P);
 		P.w_chunk_close8(position);
@@ -2888,8 +2888,8 @@ void xrServer::Perform_transfer(NET_Packet& PR, NET_Packet& PT, CSE_Abstract* wh
 	PR.w_begin(M_EVENT);
 	PR.w_u32(time);
 	PR.w_u16(GE_OWNERSHIP_REJECT);
-	PR << from->ID;
-	PR << what->ID;
+	PR.w_object_id(from->ID);
+	PR.w_object_id(what->ID);
 
 	// 3. Attach "TO"
 	what->ID_Parent = to->ID;
@@ -2897,8 +2897,8 @@ void xrServer::Perform_transfer(NET_Packet& PR, NET_Packet& PT, CSE_Abstract* wh
 	PT.w_begin(M_EVENT);
 	PT.w_u32(time + 1);
 	PT.w_u16(GE_OWNERSHIP_TAKE);
-	PT << to->ID;
-	PT << what->ID;
+	PT.w_object_id(to->ID);
+	PT.w_object_id(what->ID);
 }
 
 void xrServer::Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta)
@@ -2912,8 +2912,8 @@ void xrServer::Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta)
 	P.w_begin(M_EVENT);
 	P.w_u32(time);
 	P.w_u16(GE_OWNERSHIP_REJECT);
-	P << from->ID;
-	P << what->ID;
+	P.w_object_id(from->ID);
+	P.w_object_id(what->ID);
 	P.w_u8(1);
 
 	Process_event_reject(P, BroadcastCID, time, from->ID, what->ID);
@@ -2935,7 +2935,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
 	// read generic info
 	P.r_u16(type);
-	P >> destination;
+	destination = P.r_object_id();
 
 	CSE_Abstract* receiver = ID_to_entity(destination);
 	if (receiver)
@@ -3038,7 +3038,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 		case GE_OWNERSHIP_REJECT:
 		case GE_LAUNCH_ROCKET:
 		{
-			Process_event_reject(P, sender, timestamp, destination, P.r_u32());
+			Process_event_reject(P, sender, timestamp, destination, P.r_object_id());
 		}
 		break;
 		case GE_DESTROY:
@@ -3049,7 +3049,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 		case GE_TRANSFER_AMMO:
 		{
 			ALife::_OBJECT_ID id_entity;
-			P >> id_entity;
+			id_entity = P.r_object_id();
 			CSE_Abstract* e_parent = receiver;							   // ��� �������� (��� ����� ����)
 			CSE_Abstract* e_entity = ID_to_entity(id_entity); // ��� ������
 			if (!e_entity)
@@ -3087,7 +3087,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 		case GE_ASSIGN_KILLER:
 		{
 			ALife::_OBJECT_ID id_src;
-			P >> id_src;
+			id_src = P.r_object_id();
 
 			CSE_Abstract* e_dest = receiver; // ��� ����
 			// this is possible when hit event is sent before destroy event
@@ -3117,7 +3117,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 		{
 			// Parse message
 			ALife::_OBJECT_ID id_dest = destination, id_src;
-			P >> id_src;
+			id_src = P.r_object_id();
 
 
 			xrClientData* l_pC = ID_to_client(sender);
@@ -3176,8 +3176,8 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 				P.w_begin(M_EVENT);
 				P.w_u32(timestamp);
 				P.w_u16(type);
-				P << destination;
-				P << id_src;
+				P.w_object_id(destination);
+				P.w_object_id(id_src);
 				P.w_clientID(c_src->ID);
 			}
 
@@ -3190,8 +3190,8 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 				P.w_begin(M_EVENT);
 				P.w_u32(timestamp);
 				P.w_u16(GE_KILL_SOMEONE);
-				P << id_src;
-				P << destination;
+				P.w_object_id(id_src);
+				P.w_object_id(destination);
 				SendTo(c_src->ID, P, net_flags(true, true));
 			}
 			//////////////////////////////////////////////////////////////////////////
@@ -3362,35 +3362,21 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 	}
 }
 
-xr_string xrServer::ent_name_safe(ALife::_OBJECT_ID eid)
-{
-	string1024 buff;
-	CSE_Abstract* e_dest = ID_to_entity(eid);
-	if (e_dest)
-	{
-		xr_sprintf(buff, "[%d][%s:%s]", eid, e_dest->name(), e_dest->name_replace());
-	}
-	else
-	{
-		xr_sprintf(buff, "[%d][%s]", eid, "NOTFOUND");
-	}
-
-	return buff;
-}
-
 void xrServer::Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, NET_Packet* pEPack)
 {
 	u32 MODE = net_flags(true, true);
 	// Parse message
 	auto id_dest = ID;
+	CSE_Abstract* e_dest = ID_to_entity(id_dest);
 #ifdef DEBUG
 	if (dbg_net_Draw_Flags.test(dbg_destroy))
 	{
-		Msg("sv destroy object %s [%d]", ent_name_safe(id_dest).c_str(), Device.dwFrame);
+		if (e_dest)
+			Msg("sv destroy object [%u][%s:%s] [%u]", id_dest, e_dest->name(), e_dest->name_replace(), Device.dwFrame);
+		else
+			Msg("sv destroy object [%u][NOTFOUND] [%u]", id_dest, Device.dwFrame);
 	}
 #endif
-
-	CSE_Abstract* e_dest = ID_to_entity(id_dest);
 	if (!e_dest)
 	{
 #ifndef MASTER_GOLD
@@ -3443,7 +3429,7 @@ void xrServer::Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, A
 		if (ALife::INVALID_OBJECT_ID != parent_id && Process_event_reject(P, sender, time, parent_id, ID, false))
 		{
 			game->u_EventGen(tmpP, GE_OWNERSHIP_REJECT, parent_id);
-			tmpP << id_dest;
+			tmpP.w_object_id(id_dest);
 			tmpP.w_u8(1);
 
 			if (!pEventPack)
@@ -3520,19 +3506,12 @@ bool TestObjectValidOnSvClient(ALife::_OBJECT_ID id_entity)
 	return true;
 }
 
-void ReplaceOwnershipHeader(NET_Packet& P)
-{
-	// ������ ����� ������, �� �� ������ ������ ����� ������ ���. ������� ������� ���������
-	u16 NewType = GE_OWNERSHIP_TAKE;
-	CopyMemory(P.B.data.data()+6,&NewType,2);
-};
-
 void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, bool bForced)
 {
 	u32 MODE = net_flags(true, true, false, true);
 
 	ALife::_OBJECT_ID id_parent = ID, id_entity;
-	P >> id_entity;
+	id_entity = P.r_object_id();
 	CSE_Abstract* e_parent = ID_to_entity(id_parent);
 	CSE_Abstract* e_entity = ID_to_entity(id_entity);
 
@@ -3589,7 +3568,8 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time,
 
 		if (bForced)
 		{
-			ReplaceOwnershipHeader(P);
+			const u16 Type = GE_OWNERSHIP_TAKE;
+			P.w_seek(sizeof(u16) + sizeof(u32), &Type, sizeof(Type));
 		}
 		// Signal to everyone (including sender)
 		SendBroadcast(BroadcastCID, P, MODE);
@@ -3886,7 +3866,7 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
 		ALife::_OBJECT_ID ID;
 		u8 size;
 
-		P >> ID;
+		ID = P.r_object_id();
 		P.r_u8(size);
 		u32 _pos = P.r_tell();
 		CSE_Abstract* E = ID_to_entity(ID);
@@ -3932,7 +3912,7 @@ void xrServer::Process_save(NET_Packet& P, ClientID sender)
 		ALife::_OBJECT_ID ID;
 		u16 size;
 
-		P >> ID;
+		ID = P.r_object_id();
 		P.r_u16(size);
 		s32 _pos_start = P.r_tell();
 		CSE_Abstract* E = ID_to_entity(ID);

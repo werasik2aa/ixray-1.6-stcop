@@ -322,7 +322,6 @@ public:
 			void PopLastServerScriptEvent();
 			u32 GetSizeServerScriptEvent();
 public:
-	xr_string				ent_name_safe		(ALife::_OBJECT_ID eid);
 #ifdef DEBUG
 			bool			verify_entities		() const;
 			void			verify_entity		(const CSE_Abstract *entity) const;
