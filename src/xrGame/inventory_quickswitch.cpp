@@ -9,9 +9,9 @@ static u32 const ammo_to_cost_map_koef = 3;
 class next_weapon_searcher
 {
 public:
-    typedef xr_set<PIItem> exception_items_t;
+    typedef xr_set<CInventoryItem*> exception_items_t;
     next_weapon_searcher(priority_group& pg,
-        PIItem& best_fit,
+        CInventoryItem*& best_fit,
         exception_items_t& except_set,
         bool ignore_ammo) :
         m_prior_group(pg),
@@ -34,7 +34,7 @@ public:
     {
     };
 
-    void operator() (PIItem const& item)
+    void operator() (CInventoryItem* const& item)
     {
         if (item == nullptr)
         {
@@ -92,14 +92,14 @@ private:
     next_weapon_searcher& operator = (next_weapon_searcher const& copy) = delete;
     priority_group& m_prior_group;
     exception_items_t& m_except_set;
-    PIItem& m_best_fit;
+    CInventoryItem*& m_best_fit;
     u32 m_best_fit_cost = 0;
     u32 m_best_fit_ammo_elapsed = 0;
     bool m_ignore_ammo = false;
 };// class next_weapon_searcher
 
 static u32 const exception_items_clear_time = 2000; //2 seconds
-PIItem CInventory::GetNextItemInActiveSlot(u8 const priority_value, bool ignore_ammo)
+CInventoryItem* CInventory::GetNextItemInActiveSlot(u8 const priority_value, bool ignore_ammo)
 {
     if (m_next_item_iteration_time + exception_items_clear_time <= Device.dwTimeGlobal)
     {
@@ -107,7 +107,7 @@ PIItem CInventory::GetNextItemInActiveSlot(u8 const priority_value, bool ignore_
         m_next_items_exceptions.insert(ActiveItem());
     }
 
-    PIItem best_fit = nullptr;
+    CInventoryItem* best_fit = nullptr;
     priority_group& tmp_prior_group = GetPriorityGroup(priority_value, m_iActiveSlot);
     next_weapon_searcher tmp_predicate(tmp_prior_group, best_fit, m_next_items_exceptions, ignore_ammo);
 
@@ -148,7 +148,7 @@ bool CInventory::ActivateNextItemInActiveSlot()
         return false;
     }
 
-    PIItem new_item = GetNextItemInActiveSlot(0, false);
+    CInventoryItem* new_item = GetNextItemInActiveSlot(0, false);
 
     if (new_item == nullptr)
     {
@@ -156,7 +156,7 @@ bool CInventory::ActivateNextItemInActiveSlot()
     }
 
     m_activ_last_items.push_back(new_item);
-    PIItem current_item = ActiveItem();
+    CInventoryItem* current_item = ActiveItem();
 
     NET_Packet P;
     bool res = false;

@@ -532,9 +532,9 @@ void CUIActorMenu::InfoCurItem(CUICellItem* cell_item)
         m_ItemInfo->InitItem(nullptr);
         return;
     }
-    PIItem current_item = (PIItem)cell_item->m_pData;
+    CInventoryItem* current_item = (CInventoryItem*)cell_item->m_pData;
 
-    PIItem compare_item = nullptr;
+    CInventoryItem* compare_item = nullptr;
     u16 compare_slot = current_item->BaseSlot();
     if (compare_slot != NO_ACTIVE_SLOT)
     {
@@ -566,7 +566,7 @@ void CUIActorMenu::InfoCurItem(CUICellItem* cell_item)
             for (u32 j = 0; j < cell_item->ChildsCount(); ++j)
             {
                 u32 tmp_price = 0;
-                PIItem jitem = (PIItem)cell_item->Child(j)->m_pData;
+                CInventoryItem* jitem = (CInventoryItem*)cell_item->Child(j)->m_pData;
                 CInventoryOwner* ammo_owner = jitem->m_pInventory->GetOwner() ? jitem->m_pInventory->GetOwner()->cast_inventory_owner() : nullptr;
                 if (ammo_owner && ammo_owner==m_pActorInvOwner)
                     tmp_price = m_partner_trade->GetItemPrice(jitem, true);
@@ -674,12 +674,12 @@ void CUIActorMenu::SetActorInfoMP()
     UpdateActorMoneyMP();
 }
 
-void CUIActorMenu::OnSuccessRepairMP(PIItem item)
+void CUIActorMenu::OnSuccessRepairMP(CInventoryItem* item)
 {
     UpdateItemsPlace();
     UpdateConditionProgressBars();
 
-    if (CurrentItem() && ((PIItem)m_upgrade_selected->m_pData)->object_id() == item->object_id())
+    if (CurrentItem() && ((CInventoryItem*)m_upgrade_selected->m_pData)->object_id() == item->object_id())
     {
         SeparateUpgradeItem();
     }

@@ -3630,7 +3630,7 @@ void CCar::DropTrunkContents()
     }
 
     const TIItemContainer trunk_items = inventory().m_ruck;
-    for (PIItem item : trunk_items)
+    for (CInventoryItem* item : trunk_items)
     {
         if (item == nullptr || item->object().getDestroy())
             continue;

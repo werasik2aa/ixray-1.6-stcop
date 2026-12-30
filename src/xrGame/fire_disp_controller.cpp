@@ -39,7 +39,7 @@ void CFireDispertionController::Update()
 
     if (tmp_actor)
     {
-        PIItem active_item = tmp_actor->inventory().ActiveItem();
+        CInventoryItem* active_item = tmp_actor->inventory().ActiveItem();
         CWeapon* tmp_weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
         if (tmp_weapon)
         {

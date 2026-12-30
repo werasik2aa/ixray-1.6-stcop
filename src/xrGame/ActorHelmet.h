@@ -37,8 +37,8 @@ public:
     virtual void OnMoveToRuck(const SInvItemPlace& previous_place) override;
 
     virtual bool can_be_attached() const override;
-    virtual void OnAttachmentInc(PIItem item) override;
-    virtual void OnAttachmentDec(PIItem item) override;
+    virtual void OnAttachmentInc(CInventoryItem* item) override;
+    virtual void OnAttachmentDec(CInventoryItem* item) override;
 
     virtual CHelmet* cast_helmet() override { return this; }
 

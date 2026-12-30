@@ -184,7 +184,7 @@ void CStalkerCombatPlanner::finalize()
 
     object().m_clutched_hammer_enabled = false;
 
-    if (PIItem item_from_slot_2 = object().inventory().ItemFromSlot(INV_SLOT_2))
+    if (CInventoryItem* item_from_slot_2 = object().inventory().ItemFromSlot(INV_SLOT_2))
     {
         CWeaponMagazined* temp = item_from_slot_2->cast_weapon_magazined();
         if (object().inventory().ActiveItem() && temp && (object().inventory().ActiveItem()->object().ID() == temp->ID()))
@@ -192,7 +192,7 @@ void CStalkerCombatPlanner::finalize()
             object().set_goal(eObjectActionIdle, object().inventory().ItemFromSlot(INV_SLOT_2));
         }
     }
-    else if (PIItem item_from_slot_pistol = object().inventory().ItemFromSlot(PISTOL_SLOT_NEW))
+    else if (CInventoryItem* item_from_slot_pistol = object().inventory().ItemFromSlot(PISTOL_SLOT_NEW))
     {
         CWeaponMagazined* temp = item_from_slot_pistol->cast_weapon_magazined();
         if (object().inventory().ActiveItem() && temp && (object().inventory().ActiveItem()->object().ID() == temp->ID()))

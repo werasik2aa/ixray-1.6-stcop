@@ -573,7 +573,7 @@ void CActor::UpdateVehicleWeaponTorso(CCar& Car)
         return;
     }
 
-    PIItem Item = inventory().ActiveItem();
+    CInventoryItem* Item = inventory().ActiveItem();
     CWeapon* Weapon = Item != nullptr ? Item->cast_weapon() : nullptr;
     if (!Car.PersonalWeaponPoseWanted() || Weapon == nullptr)
     {

@@ -1626,9 +1626,9 @@ void CCarWeapon::RefreshAmmoFromCar()
     CInventory& Inventory = m_pcar->inventory();
     for (const shared_str& AmmoType : m_ammoTypes)
     {
-        xr_vector<PIItem> Items;
+        xr_vector<CInventoryItem*> Items;
         Inventory.GetAll(AmmoType.c_str(), Items);
-        for (PIItem Item : Items)
+        for (CInventoryItem* Item : Items)
         {
             if (CWeaponAmmo* Ammo = smart_cast<CWeaponAmmo*>(Item))
             {

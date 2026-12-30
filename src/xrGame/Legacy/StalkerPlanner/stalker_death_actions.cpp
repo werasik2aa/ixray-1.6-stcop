@@ -37,7 +37,7 @@ bool CStalkerActionDead::fire() const
     if (object().inventory().TotalWeight() <= 0)
         return (false);
 
-    PIItem active_item = object().inventory().ActiveItem();
+    CInventoryItem* active_item = object().inventory().ActiveItem();
 
     CWeapon *weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
     if (!weapon)
@@ -91,7 +91,7 @@ void CStalkerActionDead::initialize()
         if (I == object().inventory().GetActiveSlot())
             continue;
 
-        PIItem item = object().inventory().ItemFromSlot(I);
+        CInventoryItem* item = object().inventory().ItemFromSlot(I);
         if (item)
             object().inventory().Ruck(item);
     }
@@ -119,7 +119,7 @@ void CStalkerActionDead::execute()
         if (I==BOLT_SLOT)
             continue;
 
-        PIItem item = object().inventory().ItemFromSlot(I);
+        CInventoryItem* item = object().inventory().ItemFromSlot(I);
         if (!item)
             continue;
 

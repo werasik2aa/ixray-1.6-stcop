@@ -1474,7 +1474,7 @@ void CActor::Die(CObject* who)
 
         for (; I <= E; ++I)
         {
-            PIItem item_in_slot = inventory().ItemFromSlot(I);
+            CInventoryItem* item_in_slot = inventory().ItemFromSlot(I);
             if (I == inventory().GetActiveSlot())
             {
                 if (item_in_slot != nullptr)
@@ -1516,7 +1516,7 @@ void CActor::Die(CObject* who)
         if (!IsGameTypeSingle())
         {
             //if we are on server and actor has PDA - destroy PDA
-            for (PIItem item : inventory().m_ruck)
+            for (CInventoryItem* item : inventory().m_ruck)
             {
                 if (GameID() & eGameIDArtefactHunt)
                 {
@@ -1834,7 +1834,7 @@ void CActor::UpdateCL()
         antigas->OnUpdate(this, Position());
     }
 
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     CHudItem* item = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
 
     u32 ct = Level().SessionTimeMs();
@@ -2723,7 +2723,7 @@ void CActor::UpdateConditionArtefacts()
 
     _tmr = Device.dwTimeGlobal + 2000;
 
-    for (PIItem item : inventory().m_belt)
+    for (CInventoryItem* item : inventory().m_belt)
     {
         CArtefact* artefact = item->cast_artefact();
         if (artefact && artefact->DegradationRate())
@@ -2826,7 +2826,7 @@ void CActor::HitArtefactsCondition(SHit& hit)
     if (hit.power <= 0.0f)
         return;
 
-    for (PIItem item : inventory().m_belt)
+    for (CInventoryItem* item : inventory().m_belt)
     {
         CArtefact* artefact = item->cast_artefact();
         if (artefact && artefact->DegradationRate())
@@ -3079,7 +3079,7 @@ void CActor::renderable_Render()
         // pose is not covered.
         if (Car->PersonalWeaponPoseWanted() && !Car->HUDView())
         {
-            if (PIItem ActiveItem = inventory().ActiveItem())
+            if (CInventoryItem* ActiveItem = inventory().ActiveItem())
             {
                 ActiveItem->renderable_Render();
             }
@@ -3206,7 +3206,7 @@ void CActor::g_PerformDrop()
 {
     b_DropActivated = false;
 
-    if (PIItem pItem = inventory().ActiveItem())
+    if (CInventoryItem* pItem = inventory().ActiveItem())
     {
         if (pItem->IsQuestItem())
         {
@@ -3562,7 +3562,7 @@ void CActor::OnItemDrop(CInventoryItem *inventory_item, bool just_before_destroy
             inventory_item->BaseSlot()==GRENADE_SLOT &&
             nullptr==inventory().ItemFromSlot(GRENADE_SLOT))
     {
-        PIItem grenade = inventory().SameSlot(GRENADE_SLOT, inventory_item, true);
+        CInventoryItem* grenade = inventory().SameSlot(GRENADE_SLOT, inventory_item, true);
 
         if (grenade)
             inventory().Slot(GRENADE_SLOT, grenade, true, true);
@@ -3578,7 +3578,7 @@ void CActor::OnItemDropUpdate()
 {
     CInventoryOwner::OnItemDropUpdate();
 
-    for (const PIItem item : inventory().m_all)
+    for (CInventoryItem* const item : inventory().m_all)
     {
         if (!item->IsInvalid() && !attached(item))
         {
@@ -3651,7 +3651,7 @@ void CActor::UpdateArtefactsOnBeltAndOutfit()
         update_time = 0.0f;
     }
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3704,7 +3704,7 @@ float CActor::HitArtefactsOnBelt(float hit_power, ALife::EHitType hit_type)
 {
     float sum = 0.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3735,7 +3735,7 @@ float CActor::HitArtefactsOnBeltLegacy(float hit_power, ALife::EHitType hit_type
 {
     float res_hit_power_k = 1.0f;
     float _af_count = 0.0f;
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3753,7 +3753,7 @@ float CActor::GetProtection_ArtefactsOnBelt(ALife::EHitType hit_type)
 {
     float sum = 0.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3768,7 +3768,7 @@ float CActor::GetArtefactEquipmentDurabilityModifier() const
 {
     float modifier = 1.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3784,7 +3784,7 @@ float CActor::GetArtefactInventoryWeightModifier() const
 {
     float modifier = 1.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3800,7 +3800,7 @@ float CActor::GetArtefactJumpHeightModifier() const
 {
     float modifier = 0.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3815,7 +3815,7 @@ float CActor::GetArtefactMovementSpeedModifier() const
 {
     float modifier = 0.0f;
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {
@@ -3922,7 +3922,7 @@ bool CActor::use_center_to_aim() const
 
 bool CActor::can_attach(const CInventoryItem* inventory_item) const
 {
-    PIItem inv_item = const_cast<PIItem>(inventory_item);
+    CInventoryItem* inv_item = const_cast<CInventoryItem*>(inventory_item);
     const CAttachableItem* item = inv_item != nullptr ? inv_item->cast_attachable_item() : nullptr;
     if (!item || !item->can_be_attached())
         return false;
@@ -3990,7 +3990,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
         res += conditions().V_SatietyHealth() * ((conditions().GetSatiety() > 0.0f) ? 1.0f : -1.0f);
         res += conditions().V_ThirstHealth() * ((conditions().GetThirst() > 0.0f) ? 1.0f : -1.0f);
 
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4011,7 +4011,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
     }
     case ALife::eRadiationRestoreSpeed:
     {
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4034,7 +4034,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
     {
         res = conditions().V_Satiety();
 
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4057,7 +4057,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
     {
         res = conditions().V_Thirst();
 
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4080,7 +4080,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
     {
         res = conditions().GetSatietyPower();
 
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4113,7 +4113,7 @@ float CActor::GetRestoreSpeed(ALife::EConditionRestoreType const& type)
     {
         res = conditions().change_v().m_fV_WoundIncarnation;
 
-        for (const PIItem item : inventory().m_belt)
+        for (CInventoryItem* const item : inventory().m_belt)
         {
             if (CArtefact* artefact = item->cast_artefact())
             {
@@ -4161,7 +4161,7 @@ CCustomDevice* CActor::GetDevice(bool in_slot)
 {
     if (in_slot)
     {
-        PIItem device_item = inventory().ItemFromSlot(DEVICE_SLOT);
+        CInventoryItem* device_item = inventory().ItemFromSlot(DEVICE_SLOT);
         return device_item != nullptr ? device_item->cast_custom_device() : nullptr;
     }
     else

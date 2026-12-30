@@ -95,7 +95,7 @@ bool CUIActorMenu::DropAllItemsFromRuck(bool quest_force)
     {
         CUICellItem* ci = m_pInventoryBagList->GetItemIdx(i);
         VERIFY(ci);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         VERIFY(item);
 
         if (!quest_force && item->IsQuestItem())
@@ -107,7 +107,7 @@ bool CUIActorMenu::DropAllItemsFromRuck(bool quest_force)
         for (u32 j = 0; j < cnt; ++j)
         {
             CUICellItem* child_ci = ci->PopChild(nullptr);
-            PIItem child_item = (PIItem)child_ci->m_pData;
+            CInventoryItem* child_item = (CInventoryItem*)child_ci->m_pData;
             SendEvent_Item_Drop(child_item, m_pActorInvOwner->object_id());
         }
         SendEvent_Item_Drop(item, m_pActorInvOwner->object_id());
@@ -133,7 +133,7 @@ bool CUIActorMenu::ToSlotScript(CScriptGameObject* GO, bool force_place, u16 slo
     for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
     {
         CUICellItem* i = (CUICellItem*)(*it);
-        PIItem pitm = (PIItem)i->m_pData;
+        CInventoryItem* pitm = (CInventoryItem*)i->m_pData;
         if (pitm == iitem)
         {
             ToSlot(i, force_place, slot_id);
@@ -159,7 +159,7 @@ bool CUIActorMenu::ToBeltScript(CScriptGameObject* GO, bool b_use_cursor_pos)
     for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
     {
         CUICellItem* i = (CUICellItem*)(*it);
-        PIItem pitm = (PIItem)i->m_pData;
+        CInventoryItem* pitm = (CInventoryItem*)i->m_pData;
         if (pitm == iitem)
         {
             ToBelt(i, b_use_cursor_pos);

@@ -90,7 +90,7 @@ private:
             void TryToDefuseAllWeapons(aditional_ammo_t & dest_ammo);
             void AdditionalAmmoInserter(aditional_ammo_t::value_type const & sect_name);
 
-            void BuyMenuItemInserter(PIItem const & item);
+            void BuyMenuItemInserter(CInventoryItem* const & item);
             void BuyMenuItemInserter(CInventorySlot const & slot);
             void SetPlayerItemsToBuyMenu();
             void SetPlayerParamsToBuyMenu();

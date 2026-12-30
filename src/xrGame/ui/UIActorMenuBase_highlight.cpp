@@ -52,7 +52,7 @@ void CUIActorMenuBase::clear_highlight_lists()
 
 void CUIActorMenuBase::set_highlight_item(CUICellItem* cell_item)
 {
-    PIItem item = (PIItem)cell_item->m_pData;
+    CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
     if (!item)
     {
         return;
@@ -87,7 +87,7 @@ void CUIActorMenuBase::set_highlight_item(CUICellItem* cell_item)
     m_highlight_clear = false;
 }
 
-void CUIActorMenuBase::highlight_armament(PIItem item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_armament(CInventoryItem* item, CUIDragDropListEx* ddlist)
 {
     ddlist->clear_select_armament();
     highlight_ammo_for_weapon(item, ddlist);
@@ -100,7 +100,7 @@ void CUIActorMenuBase::highlight_armament(PIItem item, CUIDragDropListEx* ddlist
 }
 
 // FFx0001 ++
-void CUIActorMenuBase::highlight_power_manager_for_power_cell(PIItem item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_power_manager_for_power_cell(CInventoryItem* item, CUIDragDropListEx* ddlist)
 {
     VERIFY(item);
     VERIFY(ddlist);
@@ -111,7 +111,7 @@ void CUIActorMenuBase::highlight_power_manager_for_power_cell(PIItem item, CUIDr
         for (u32 i = 0; i < cnt; ++i)
         {
             CUICellItem* ci = ddlist->GetItemIdx(i);
-            PIItem _item = (PIItem)ci->m_pData;
+            CInventoryItem* _item = (CInventoryItem*)ci->m_pData;
             if (!_item)
             {
                 continue;
@@ -129,7 +129,7 @@ void CUIActorMenuBase::highlight_power_manager_for_power_cell(PIItem item, CUIDr
 }
 
 // FFx0001 ++
-void CUIActorMenuBase::highlight_power_banks_for_power_cell(PIItem item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_power_banks_for_power_cell(CInventoryItem* item, CUIDragDropListEx* ddlist)
 {
     VERIFY(item);
     VERIFY(ddlist);
@@ -140,7 +140,7 @@ void CUIActorMenuBase::highlight_power_banks_for_power_cell(PIItem item, CUIDrag
         for (u32 i = 0; i < cnt; ++i)
         {
             CUICellItem* ci = ddlist->GetItemIdx(i);
-            PIItem _item = (PIItem)ci->m_pData;
+            CInventoryItem* _item = (CInventoryItem*)ci->m_pData;
             if (!_item)
             {
                 continue;
@@ -158,7 +158,7 @@ void CUIActorMenuBase::highlight_power_banks_for_power_cell(PIItem item, CUIDrag
 }
 
 // FFx0001 ++
-void CUIActorMenuBase::highlight_antigas_for_filter(PIItem item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_antigas_for_filter(CInventoryItem* item, CUIDragDropListEx* ddlist)
 {
     VERIFY(item);
     VERIFY(ddlist);
@@ -169,7 +169,7 @@ void CUIActorMenuBase::highlight_antigas_for_filter(PIItem item, CUIDragDropList
         for (u32 i = 0; i < cnt; ++i)
         {
             CUICellItem* ci = ddlist->GetItemIdx(i);
-            PIItem _item = (PIItem)ci->m_pData;
+            CInventoryItem* _item = (CInventoryItem*)ci->m_pData;
             if (!_item)
             {
                 continue;
@@ -188,7 +188,7 @@ void CUIActorMenuBase::highlight_antigas_for_filter(PIItem item, CUIDragDropList
 
 // FFx0001 ++
 // Highlight separated by delimeter ',' related item sections on mouseover from the actor's inventory is item config include line highlight_related_sections with separated sections
-void CUIActorMenuBase::highlight_related_config_sections(PIItem item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_related_config_sections(CInventoryItem* item, CUIDragDropListEx* ddlist)
 {
     VERIFY(item);
     VERIFY(ddlist);
@@ -201,7 +201,7 @@ void CUIActorMenuBase::highlight_related_config_sections(PIItem item, CUIDragDro
             for (u32 i = 0; i < cnt; ++i)
             {
                 CUICellItem* ci = ddlist->GetItemIdx(i);
-                PIItem _item = (PIItem)ci->m_pData;
+                CInventoryItem* _item = (CInventoryItem*)ci->m_pData;
                 if (!_item)
                 {
                     continue;
@@ -219,7 +219,7 @@ void CUIActorMenuBase::highlight_related_config_sections(PIItem item, CUIDragDro
     }
 }
 
-void CUIActorMenuBase::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_ammo_for_weapon(CInventoryItem* weapon_item, CUIDragDropListEx* ddlist)
 {
     VERIFY(weapon_item);
     VERIFY(ddlist);
@@ -251,7 +251,7 @@ void CUIActorMenuBase::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDrop
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         if (!item)
         {
             continue;
@@ -275,7 +275,7 @@ void CUIActorMenuBase::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDrop
     }//for i
 }
 
-void CUIActorMenuBase::highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_weapons_for_ammo(CInventoryItem* ammo_item, CUIDragDropListEx* ddlist)
 {
     VERIFY(ammo_item);
     VERIFY(ddlist);
@@ -293,7 +293,7 @@ void CUIActorMenuBase::highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropL
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         if (!item)
         {
             continue;
@@ -331,9 +331,9 @@ void CUIActorMenuBase::highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropL
     }//for i
 }
 
-bool CUIActorMenuBase::highlight_addons_for_weapon(PIItem weapon_item, CUICellItem* ci)
+bool CUIActorMenuBase::highlight_addons_for_weapon(CInventoryItem* weapon_item, CUICellItem* ci)
 {
-    PIItem item = (PIItem)ci->m_pData;
+    CInventoryItem* item = (CInventoryItem*)ci->m_pData;
     if (!item)
     {
         return false;
@@ -347,7 +347,7 @@ bool CUIActorMenuBase::highlight_addons_for_weapon(PIItem weapon_item, CUICellIt
     return false;
 }
 
-void CUIActorMenuBase::highlight_weapons_for_addon(PIItem addon_item, CUIDragDropListEx* ddlist)
+void CUIActorMenuBase::highlight_weapons_for_addon(CInventoryItem* addon_item, CUIDragDropListEx* ddlist)
 {
     VERIFY(addon_item);
     VERIFY(ddlist);
@@ -356,7 +356,7 @@ void CUIActorMenuBase::highlight_weapons_for_addon(PIItem addon_item, CUIDragDro
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         if (!item)
         {
             continue;
@@ -374,7 +374,7 @@ void CUIActorMenuBase::highlight_weapons_for_addon(PIItem addon_item, CUIDragDro
 
 void CUIActorMenuBase::highlight_item_slot(CUICellItem* cell_item)
 {
-    PIItem item = (PIItem)cell_item->m_pData;
+    CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
     if (!item)
     {
         return;

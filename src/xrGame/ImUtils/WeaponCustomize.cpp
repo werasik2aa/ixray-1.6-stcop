@@ -31,10 +31,10 @@ namespace
 
     struct SSlot
     {
-        PIItem Owner;
+        CInventoryItem* Owner;
         shared_str Bone;
         const RStringVec* Sections;
-        PIItem Attached;
+        CInventoryItem* Attached;
         ImVec2 Point;
     };
 
@@ -56,7 +56,7 @@ namespace
         return ImVec2(origin.x + (ndc.x + 1.f) * 0.5f * size.x, origin.y + (1.f - ndc.y) * 0.5f * size.y);
     }
 
-    void CollectVisuals(PIItem item, const Fmatrix& xform, const ImVec2& origin, const ImVec2& size, xr_vector<SSlot>& slots)
+    void CollectVisuals(CInventoryItem* item, const Fmatrix& xform, const ImVec2& origin, const ImVec2& size, xr_vector<SSlot>& slots)
     {
         IKinematics* model = PKinematics(item->object().Visual());
         model->CalculateBones_Invalidate();
@@ -80,7 +80,7 @@ namespace
             Fmatrix bone_xform;
             bone_xform.mul_43(xform, model->LL_GetTransform(bone_id));
 
-            PIItem attached = nullptr;
+            CInventoryItem* attached = nullptr;
             for (const auto& [id, child] : item->m_children)
             {
                 if (child->m_attach_bone == bone)
@@ -182,9 +182,9 @@ namespace
         CGameObject::u_EventSend(P);
     }
 
-    PIItem FindInInventory(CActor* actor, const shared_str& section)
+    CInventoryItem* FindInInventory(CActor* actor, const shared_str& section)
     {
-        for (PIItem item : actor->inventory().m_all)
+        for (CInventoryItem* item : actor->inventory().m_all)
         {
             if (item->object().cNameSect() == section && item->object().H_Parent() == actor)
             {
@@ -197,7 +197,7 @@ namespace
     u32 CountInInventory(CActor* actor, const shared_str& section)
     {
         u32 count = 0;
-        for (PIItem item : actor->inventory().m_all)
+        for (CInventoryItem* item : actor->inventory().m_all)
         {
             if (item->object().cNameSect() == section && item->object().H_Parent() == actor)
             {
@@ -219,7 +219,7 @@ namespace
             MoveItem(slot.Owner->object_id(), actor->ID(), slot.Attached->object_id());
         }
 
-        if (PIItem item = FindInInventory(actor, section))
+        if (CInventoryItem* item = FindInInventory(actor, section))
         {
             item->m_attach_request = slot.Bone;
             MoveItem(actor->ID(), slot.Owner->object_id(), item->object_id());
@@ -317,7 +317,7 @@ void RenderWeaponCustomizeWindow()
     xrCriticalSectionGuard SchedulerGuard(&Engine.Sheduler.UpdateMutex());
     CActor* actor = Actor();
     CObject* object = Level().Objects.net_Find(g_customize_id);
-    PIItem weapon = object ? object->cast_inventory_item() : nullptr;
+    CInventoryItem* weapon = object ? object->cast_inventory_item() : nullptr;
     if (!actor || !weapon)
     {
         opened = false;
@@ -400,7 +400,7 @@ void RenderWeaponCustomizeWindow()
         IWriter* Writer = FS.w_open(Path);
         Writer->w_printf("[%s]\r\n", Name.c_str());
 
-        xr_hash_map<PIItem, xr_string> Paths{ { weapon, "" } };
+        xr_hash_map<CInventoryItem*, xr_string> Paths{ { weapon, "" } };
         for (const SSlot& slot : slots)
         {
             if (slot.Attached)

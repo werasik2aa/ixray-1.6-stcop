@@ -892,7 +892,7 @@ void CWeaponMagazinedWGrenade::OnH_B_Independent(bool just_before_destroy)
     }
 }
 
-bool CWeaponMagazinedWGrenade::CanAttach(PIItem pIItem)
+bool CWeaponMagazinedWGrenade::CanAttach(CInventoryItem* pIItem)
 {
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
@@ -914,7 +914,7 @@ bool CWeaponMagazinedWGrenade::CanDetach(const char* item_section_name)
     return inherited::CanDetach(item_section_name);
 }
 
-bool CWeaponMagazinedWGrenade::Attach(PIItem pIItem)
+bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
 {
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
@@ -1019,7 +1019,7 @@ void CWeaponMagazinedWGrenade::LoadGrenadeLauncherParams()
     LoadGrenadeLauncherXY();
 }
 
-void CWeaponMagazinedWGrenade::OnAttachmentInc(PIItem item)
+void CWeaponMagazinedWGrenade::OnAttachmentInc(CInventoryItem* item)
 {
     inherited::OnAttachmentInc(item);
 
@@ -1038,7 +1038,7 @@ void CWeaponMagazinedWGrenade::OnAttachmentInc(PIItem item)
     }
 }
 
-void CWeaponMagazinedWGrenade::OnAttachmentDec(PIItem item)
+void CWeaponMagazinedWGrenade::OnAttachmentDec(CInventoryItem* item)
 {
     const bool removes = RemovesGrenadeLauncher(item);
     if (removes && !item->object().GetTmpPreDestroy())

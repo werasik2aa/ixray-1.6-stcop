@@ -562,7 +562,7 @@ void CActor::LookoutFunctionReplace(float& cur_roll, float tgt_roll, float dt)
 
     float koef = 0.0f;
 
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     if (CHudItem* itm = active_item != nullptr ? active_item->cast_hud_item() : nullptr)
     {
         koef = itm->getLookOutSpeedKoef();
@@ -824,7 +824,7 @@ float CActor::get_additional_weight() const
         res += backpack->m_additional_weight;
     }
 
-    for (const PIItem item : inventory().m_belt)
+    for (CInventoryItem* const item : inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {

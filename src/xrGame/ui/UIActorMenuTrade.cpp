@@ -30,7 +30,7 @@
 #include "../../xrUI/Widgets/UIProgressBar.h"
 #include "../InventoryVolumeSystem.h"
 
-bool is_item_in_list(CUIDragDropListEx* pList, PIItem item);
+bool is_item_in_list(CUIDragDropListEx* pList, CInventoryItem* item);
 // -------------------------------------------------
 
 void CUIActorMenu::InitTradeMode()

@@ -690,7 +690,7 @@ void ScanInventoryOnce()
     {
         return;
     }
-    for (PIItem Item : Actor()->inventory().m_all)
+    for (CInventoryItem* Item : Actor()->inventory().m_all)
     {
         if (Item)
         {

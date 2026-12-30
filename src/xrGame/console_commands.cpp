@@ -1926,7 +1926,7 @@ public:
             return;
         }
 
-        PIItem item = CurrentGameUI()->ActorMenu()->get_upgrade_item();
+        CInventoryItem* item = CurrentGameUI()->ActorMenu()->get_upgrade_item();
         if (item)
         {
             item->log_upgrades();
@@ -1995,7 +1995,7 @@ public:
         else
         {
             CInventoryOwner* iowner = obj->cast_inventory_owner();
-            PIItem active_item = iowner->m_inventory->ActiveItem();
+            CInventoryItem* active_item = iowner->m_inventory->ActiveItem();
             if (active_item && active_item->object().cNameSect() == ssss)
             {
                 CAttachableItem::m_dbgItem = active_item->cast_attachable_item();

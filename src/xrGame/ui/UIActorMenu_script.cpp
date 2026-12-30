@@ -158,7 +158,7 @@ void CUIActorMenu::HighlightForEachInSlot(const luabind::functor<bool>& functor,
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = slot_list->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         if (!item)
             continue;
 
@@ -173,7 +173,7 @@ void CUIActorMenu::HighlightForEachInSlot(const luabind::functor<bool>& functor,
 
 void CUIActorMenu::TryDisassembleItem(CUIWindow* w, void* d)
 {
-    PIItem item = get_upgrade_item();
+    CInventoryItem* item = get_upgrade_item();
     if (!item)
         return;
 
@@ -223,7 +223,7 @@ void CUIActorMenu::TryDisassembleItem(CUIWindow* w, void* d)
 
 void CUIActorMenu::PerformDisassemble()
 {
-    PIItem item = CurrentIItem();
+    CInventoryItem* item = CurrentIItem();
     if (!item)
         return;
 
@@ -313,7 +313,7 @@ void CUIActorMenu::HighlightSectionInSlot(const char* section, u8 type, u16 slot
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = slot_list->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        CInventoryItem* item = (CInventoryItem*)ci->m_pData;
         if (!item)
             continue;
 

@@ -31,13 +31,13 @@ public:
     virtual void Serialize(ISaveObject& Object) override;
 
 
-    virtual bool Attach(PIItem pIItem) override;
+    virtual bool Attach(CInventoryItem* pIItem) override;
     virtual bool Detach(const char* item_section_name, bool b_spawn_item) override;
-    virtual bool CanAttach(PIItem pIItem) override;
+    virtual bool CanAttach(CInventoryItem* pIItem) override;
     virtual bool CanDetach(const char* item_section_name) override;
     virtual void InitAddons() override;
-    virtual void OnAttachmentInc(PIItem item) override;
-    virtual void OnAttachmentDec(PIItem item) override;
+    virtual void OnAttachmentInc(CInventoryItem* item) override;
+    virtual void OnAttachmentDec(CInventoryItem* item) override;
             void LoadGrenadeLauncherParams();
     virtual bool UseScopeTexture() override;
     virtual float CurrentZoomFactor() override;

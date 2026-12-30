@@ -106,7 +106,7 @@ void ActorLightPerception::UpdateSource(CActor& Player)
     HitObjectId = ALife::INVALID_OBJECT_ID;
     HasLightPoint = false;
 
-    PIItem HeadItem = Player.inventory().ItemFromSlot(TORCH_SLOT);
+    CInventoryItem* HeadItem = Player.inventory().ItemFromSlot(TORCH_SLOT);
     CTorch* Headlamp = HeadItem ? HeadItem->cast_torch() : nullptr;
     if (Headlamp && Headlamp->torch_active())
     {
@@ -118,7 +118,7 @@ void ActorLightPerception::UpdateSource(CActor& Player)
     }
     else
     {
-        PIItem ActiveItem = Player.inventory().ActiveItem();
+        CInventoryItem* ActiveItem = Player.inventory().ActiveItem();
         CWeapon* Weapon = ActiveItem ? ActiveItem->cast_weapon() : nullptr;
         if (ActorLightTrace::IsHudLightActive(Weapon))
         {

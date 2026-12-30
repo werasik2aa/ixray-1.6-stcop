@@ -73,7 +73,7 @@ CUICellItem::CUICellItem()
     {
         static xr_deque<Fmatrix> xforms;
         xforms.clear();
-        if (PIItem item = static_cast<PIItem>(m_pData))
+        if (CInventoryItem* item = static_cast<CInventoryItem*>(m_pData))
         {
             item->RenderIcon(Xform, pCurrentVisual->dcast_PKinematics(), xforms);
         }
@@ -81,7 +81,7 @@ CUICellItem::CUICellItem()
 
     OnBoundsVisual = [this](const Fmatrix& Xform, Fbox& Box)
     {
-        if (PIItem item = static_cast<PIItem>(m_pData))
+        if (CInventoryItem* item = static_cast<CInventoryItem*>(m_pData))
         {
             item->IconBounds(Xform, pCurrentVisual->dcast_PKinematics(), Box);
         }
@@ -312,7 +312,7 @@ void CUICellItem::Update()
             SendMessageToTarget(DRAG_DROP_ITEM_FOCUSED_UPDATE, nullptr);
     }
 
-    PIItem item = (PIItem)m_pData;
+    CInventoryItem* item = (CInventoryItem*)m_pData;
 
     Ivector2 itm_grid_size = GetGridSize();
     if (m_pParentList->GetVerticalPlacement())
@@ -494,7 +494,7 @@ void CUICellItem::Update()
 
 void CUICellItem::UpdateCustomMarksAndText()
 {
-    PIItem item = static_cast<PIItem>(m_pData);
+    CInventoryItem* item = static_cast<CInventoryItem*>(m_pData);
     m_with_custom_text = false;
     m_with_custom_mark = false;
 
@@ -672,7 +672,7 @@ bool CUICellItem::OnKeyboardAction(int dik, EUIMessages keyboard_action)
                 fScale += val;
             else if (dik == SDL_SCANCODE_B)
             {
-                PIItem itm = (PIItem)m_pData;
+                CInventoryItem* itm = (CInventoryItem*)m_pData;
                 Msg("[%s]", itm->m_section_id.c_str());
                 string256 tmpStr;
                 xr_sprintf(tmpStr, "3d_static_rotate\t\t\t= %f,%f,%f",
@@ -748,7 +748,7 @@ CUIDragItem* CUICellItem::CreateDragItem()
         tmp->wnd()->SetScaleFactor(GetScaleFactor());
         tmp->wnd()->SetIconOffset(GetIconOffset());
         tmp->wnd()->SetBonesVisible(GetVisual()->dcast_PKinematics());
-        if (PIItem item = static_cast<PIItem>(m_pData))
+        if (CInventoryItem* item = static_cast<CInventoryItem*>(m_pData))
         {
             CUI3dStatic* wnd = tmp->wnd();
             const ALife::_OBJECT_ID id = item->object().ID();
@@ -756,14 +756,14 @@ CUIDragItem* CUICellItem::CreateDragItem()
             {
                 static xr_deque<Fmatrix> xforms;
                 xforms.clear();
-                if (PIItem drag_item = smart_cast<PIItem>(Level().Objects.net_Find(id)))
+                if (CInventoryItem* drag_item = smart_cast<CInventoryItem*>(Level().Objects.net_Find(id)))
                 {
                     drag_item->RenderIcon(Xform, wnd->GetVisual()->dcast_PKinematics(), xforms);
                 }
             };
             wnd->OnBoundsVisual = [id, wnd](const Fmatrix& Xform, Fbox& Box)
             {
-                if (PIItem drag_item = smart_cast<PIItem>(Level().Objects.net_Find(id)))
+                if (CInventoryItem* drag_item = smart_cast<CInventoryItem*>(Level().Objects.net_Find(id)))
                 {
                     drag_item->IconBounds(Xform, wnd->GetVisual()->dcast_PKinematics(), Box);
                 }
@@ -808,7 +808,7 @@ void CUICellItem::UpdateConditionProgressBar()
         return;
     }
 
-    PIItem itm = (PIItem)m_pData;
+    CInventoryItem* itm = (CInventoryItem*)m_pData;
 
     if (itm == nullptr)
     {

@@ -43,7 +43,7 @@ CInventoryItem *weapon_to_kill(const CAI_Stalker *object)
     if (!InventoryAnySidearmCellOccupied(object->inventory()))
         return (object->best_weapon());
 
-    PIItem item_from_slot = object->inventory().ItemFromSlot(INV_SLOT_2);
+    CInventoryItem* item_from_slot = object->inventory().ItemFromSlot(INV_SLOT_2);
 
     CWeaponMagazined* temp = item_from_slot != nullptr ? item_from_slot->cast_weapon_magazined() : nullptr;
     if (!temp)

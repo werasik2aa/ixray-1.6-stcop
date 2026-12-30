@@ -142,7 +142,7 @@ CObjectPropertyEvaluatorNoItems::CObjectPropertyEvaluatorNoItems(CAI_Stalker *ow
 
 bool CObjectPropertyEvaluatorNoItems::evaluate()
 {
-    PIItem I = object().inventory().ActiveItem();
+    CInventoryItem* I = object().inventory().ActiveItem();
     if (!I)
         return (true);
 

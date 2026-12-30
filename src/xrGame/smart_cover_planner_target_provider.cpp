@@ -101,7 +101,7 @@ void target_fire::execute()
 
     if (this->m_object->m_object->ready_to_kill())
     {
-        PIItem item_to_kill = this->m_object->m_object->m_best_item_to_kill;
+        CInventoryItem* item_to_kill = this->m_object->m_object->m_best_item_to_kill;
         if (CWeapon* weapon = item_to_kill != nullptr ? item_to_kill->cast_weapon() : nullptr)
         {
             if (weapon->GetAmmoElapsed() <= weapon->GetAmmoMagSize() / 6)

@@ -239,7 +239,7 @@ void aistalker_state_net::GetState(CAI_Stalker* stalker)
 
     // NEW STATE
     {
-        PIItem item = stalker->inventory().ItemFromSlot(u_active_slot);
+        CInventoryItem* item = stalker->inventory().ItemFromSlot(u_active_slot);
         CWeapon* wpn = item != nullptr ? item->cast_weapon() : nullptr;
 
         if (u_active_slot != 0)

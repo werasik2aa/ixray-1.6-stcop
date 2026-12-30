@@ -217,7 +217,7 @@ void CWeapon::FirePoint(const Fmatrix& xform, const shared_str& bone_name, const
     bone_xform.transform_tiny(result, point);
 }
 
-static void AttachFirePoint(PIItem item, bool hud, Fvector& point)
+static void AttachFirePoint(CInventoryItem* item, bool hud, Fvector& point)
 {
     const SInventoryItemDesc& desc = item->ItemDesc();
     IKinematics* kin = nullptr;
@@ -2116,12 +2116,12 @@ void CWeapon::renderable_Render()
     inherited::renderable_Render();
 }
 
-static bool IsMuzzle(PIItem item)
+static bool IsMuzzle(CInventoryItem* item)
 {
     return !item->ItemDesc().m_grenade_launcher && (item->ItemDesc().FireBone.size() || item->ItemDesc().m_silencer);
 }
 
-void CWeapon::OnAttachmentInc(PIItem item)
+void CWeapon::OnAttachmentInc(CInventoryItem* item)
 {
     AimAlign.RestLocals.clear();
 
@@ -2130,7 +2130,7 @@ void CWeapon::OnAttachmentInc(PIItem item)
     if (IsMuzzle(item))
     {
         bool deeper = !m_muzzle;
-        for (PIItem it = item->m_attach_parent; it && !deeper; it = it->m_attach_parent)
+        for (CInventoryItem* it = item->m_attach_parent; it && !deeper; it = it->m_attach_parent)
         {
             deeper = it == m_muzzle;
         }
@@ -2148,7 +2148,7 @@ void CWeapon::OnAttachmentInc(PIItem item)
 
     if (item->ItemDesc().m_aim_bone.size())
     {
-        const PIItem PreviousSight = ActiveSightAttachment();
+        CInventoryItem* const PreviousSight = ActiveSightAttachment();
         m_sights.push_back(item);
         UpdateSight(PreviousSight);
         UpdateAddonsVisibility();
@@ -2206,12 +2206,12 @@ bool CWeapon::SwitchFlashLasers(bool Torch)
     return true;
 }
 
-void CWeapon::OnAttachmentDec(PIItem item)
+void CWeapon::OnAttachmentDec(CInventoryItem* item)
 {
     AimAlign.RestLocals.clear();
 
     bool removes_muzzle = false;
-    for (PIItem it = m_muzzle; it && !removes_muzzle; it = it->m_attach_parent)
+    for (CInventoryItem* it = m_muzzle; it && !removes_muzzle; it = it->m_attach_parent)
     {
         removes_muzzle = it == item;
     }
@@ -2219,7 +2219,7 @@ void CWeapon::OnAttachmentDec(PIItem item)
     if (removes_muzzle)
     {
         m_muzzle = nullptr;
-        for (PIItem it = item->m_attach_parent; it && it != this; it = it->m_attach_parent)
+        for (CInventoryItem* it = item->m_attach_parent; it && it != this; it = it->m_attach_parent)
         {
             if (IsMuzzle(it))
             {
@@ -2243,7 +2243,7 @@ void CWeapon::OnAttachmentDec(PIItem item)
         }
     }
 
-    const PIItem PreviousSight = ActiveSightAttachment();
+    CInventoryItem* const PreviousSight = ActiveSightAttachment();
     if (std::erase(m_sights, item))
     {
         if (m_sight_idx >= m_sights.size())
@@ -2256,9 +2256,9 @@ void CWeapon::OnAttachmentDec(PIItem item)
     }
 }
 
-bool CWeapon::RemovesGrenadeLauncher(PIItem item) const
+bool CWeapon::RemovesGrenadeLauncher(CInventoryItem* item) const
 {
-    for (PIItem it = m_grenade_launcher; it; it = it->m_attach_parent)
+    for (CInventoryItem* it = m_grenade_launcher; it; it = it->m_attach_parent)
     {
         if (it == item)
         {
@@ -2289,12 +2289,12 @@ bool CWeapon::IsAlterZoomBlocked() const
     return Blocked(Blocked, this);
 }
 
-PIItem CWeapon::ActiveSightAttachment() const
+CInventoryItem* CWeapon::ActiveSightAttachment() const
 {
     return IsAltZoomed() || m_sights.empty() ? nullptr : m_sights[m_sight_idx];
 }
 
-void CWeapon::UpdateSight(PIItem PreviousSight)
+void CWeapon::UpdateSight(CInventoryItem* PreviousSight)
 {
     if (IsScopeAttached())
     {
@@ -2350,9 +2350,9 @@ void CWeapon::RefreshSightZoom()
     }
 }
 
-bool CWeapon::SightLocal(attachable_hud_item* Item, PIItem Sight, Fmatrix& Local)
+bool CWeapon::SightLocal(attachable_hud_item* Item, CInventoryItem* Sight, Fmatrix& Local)
 {
-    const PIItem Self = this;
+    CInventoryItem* const Self = this;
     IKinematics* Model = Sight == Self ? Item->m_model : Sight->HudModel();
     const shared_str& BoneName = Sight->ItemDesc().m_aim_bone;
     const u16 Bone = Model != nullptr && BoneName.size() ? Model->LL_BoneID(BoneName) : BI_NONE;
@@ -2362,9 +2362,9 @@ bool CWeapon::SightLocal(attachable_hud_item* Item, PIItem Sight, Fmatrix& Local
     }
 
     Fmatrix Chain = Model->LL_GetTransform(Bone);
-    for (PIItem Child = Sight; Child != Self; Child = Child->m_attach_parent)
+    for (CInventoryItem* Child = Sight; Child != Self; Child = Child->m_attach_parent)
     {
-        PIItem Parent = Child->m_attach_parent;
+        CInventoryItem* Parent = Child->m_attach_parent;
         IKinematics* ParentModel = Parent == Self ? Item->m_model : Parent != nullptr ? Parent->HudModel() : nullptr;
         if (ParentModel == nullptr || Child->m_attach_hud_bone_id == BI_NONE)
         {
@@ -2379,15 +2379,15 @@ bool CWeapon::SightLocal(attachable_hud_item* Item, PIItem Sight, Fmatrix& Local
     return true;
 }
 
-PIItem CWeapon::AimBone(attachable_hud_item* Item, Fmatrix& Local)
+CInventoryItem* CWeapon::AimBone(attachable_hud_item* Item, Fmatrix& Local)
 {
-    const PIItem Self = this;
+    CInventoryItem* const Self = this;
     const bool Resting = GetState() == eIdle;
-    PIItem Selected = nullptr;
+    CInventoryItem* Selected = nullptr;
 
     for (u32 n = 0; n <= m_sights.size(); ++n)
     {
-        const PIItem Candidate = n < m_sights.size() ? m_sights[(m_sight_idx + n) % m_sights.size()] : Self;
+        CInventoryItem* const Candidate = n < m_sights.size() ? m_sights[(m_sight_idx + n) % m_sights.size()] : Self;
         Fmatrix Live;
         if (!SightLocal(Item, Candidate, Live))
         {
@@ -2483,7 +2483,7 @@ void CWeapon::AimLayerPath(const shared_str& Name, float Scale, Fmatrix& Layer) 
     }
 }
 
-xr_optional<float> CWeapon::SightAimBoneZOffset(PIItem Sight)
+xr_optional<float> CWeapon::SightAimBoneZOffset(CInventoryItem* Sight)
 {
     xr_optional<float> Result = Sight->ItemDesc().AimBoneZOffset;
     if (Sight->m_attach_parent)
@@ -2509,7 +2509,7 @@ void CWeapon::UpdateBoneAiming(Fvector& HudOffset)
     const SBlendParams& Start = m_sAimBlendParams[0];
 
     Fmatrix Local;
-    const PIItem Sight = GetCurrentHudOffsetIdx() == EHudOffsetType::eAim ? AimBone(Item, Local) : nullptr;
+    CInventoryItem* const Sight = GetCurrentHudOffsetIdx() == EHudOffsetType::eAim ? AimBone(Item, Local) : nullptr;
     bool Found = Sight != nullptr;
     const bool AlignSight = Found && Sight != this && Sight == m_sights[m_sight_idx] &&
         (!bScopeIsHasTexture || Allow3DScopes() || IsCollimatorInstalled());
@@ -2752,7 +2752,7 @@ bool CWeapon::Action(u16 cmd, u32 flags)
         {
             if (flags & CMD_START && !m_sights.empty() && !IsGrenadeMode())
             {
-                const PIItem PreviousSight = ActiveSightAttachment();
+                CInventoryItem* const PreviousSight = ActiveSightAttachment();
                 if (!IsAltZoomed() && m_sight_idx + 1 < m_sights.size())
                 {
                     ++m_sight_idx;
@@ -3163,7 +3163,7 @@ void CWeapon::ReturnAmmoToInventory(xr_map<shared_str, u16>& ammo, xr_map<ALife:
     {
         if (m_pInventory)
         {
-            const auto tryFillBox = [&](PIItem item)
+            const auto tryFillBox = [&](CInventoryItem* item)
             {
                 if (!entry.second || !item)
                 {
@@ -3205,11 +3205,11 @@ void CWeapon::ReturnAmmoToInventory(xr_map<shared_str, u16>& ammo, xr_map<ALife:
                 }
             };
 
-            for (PIItem item : m_pInventory->m_belt)
+            for (CInventoryItem* item : m_pInventory->m_belt)
             {
                 tryFillBox(item);
             }
-            for (PIItem item : m_pInventory->m_ruck)
+            for (CInventoryItem* item : m_pInventory->m_ruck)
             {
                 tryFillBox(item);
             }
@@ -3283,7 +3283,7 @@ int CWeapon::GetAmmoCount_forType(shared_str const& ammo_type) const
 {
     int res = 0;
 
-    for (PIItem item : m_pInventory->m_belt)
+    for (CInventoryItem* item : m_pInventory->m_belt)
     {
         CWeaponAmmo* pAmmo = item->cast_weapon_ammo();
         if (pAmmo && pAmmo->cNameSect() == ammo_type)
@@ -3292,7 +3292,7 @@ int CWeapon::GetAmmoCount_forType(shared_str const& ammo_type) const
         }
     }
 
-    for (PIItem item : m_pInventory->m_ruck)
+    for (CInventoryItem* item : m_pInventory->m_ruck)
     {
         CWeaponAmmo* pAmmo = item->cast_weapon_ammo();
         if (pAmmo && pAmmo->cNameSect() == ammo_type)
@@ -4221,7 +4221,7 @@ bool CWeapon::Allow3DScopes() const
 
 bool CWeapon::UseScopePictureInPicture() const
 {
-    const PIItem Sight = ActiveSightAttachment();
+    CInventoryItem* const Sight = ActiveSightAttachment();
     const bool SightPiP = Sight == nullptr || Sight == static_cast<const CInventoryItem*>(this) ? ScopePictureInPicture : pSettings->read_if_exists<bool>(Sight->object().cNameSect(), "scope_pip", false);
     return Allow3DScopes() && SightPiP && Device.ScopeView.IsAvailable() && g_pGameLevel != nullptr && !g_pGameLevel->IsParallel();
 }
@@ -4402,7 +4402,7 @@ CInventoryItem* CWeapon::can_kill(CInventory* inventory) const
         return const_cast<CWeapon*>(this);
     }
 
-    for (const PIItem inventory_item : inventory->m_all)
+    for (CInventoryItem* const inventory_item : inventory->m_all)
     {
         xr_vector<shared_str>::const_iterator i = std::find(m_ammoTypes.begin(), m_ammoTypes.end(), inventory_item->object().cNameSect());
         if (i != m_ammoTypes.end())
@@ -5693,7 +5693,7 @@ void CWeapon::LoadChamber()
         }
 
         //попытаться найти в инвентаре патроны текущего типа
-        PIItem get_any = m_pInventory->GetAny(tmp_sect_name);
+        CInventoryItem* get_any = m_pInventory->GetAny(tmp_sect_name);
         m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
         if (m_pCurrentAmmo == nullptr)
@@ -6042,7 +6042,7 @@ float CWeapon::GetLensFOV() const
 
 float CWeapon::GetLensHudClip() const
 {
-    const PIItem Sight = ActiveSightAttachment();
+    CInventoryItem* const Sight = ActiveSightAttachment();
     const shared_str Section = Sight ? Sight->object().cNameSect() : cNameSect();
     return pSettings->read_if_exists<float>(Section, "scope_pip_hud_clip", 0.2f);
 }

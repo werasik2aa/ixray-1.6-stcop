@@ -14,7 +14,7 @@ public:
 
     bool CanBeActivated() const { return m_bAct; }
 
-    PIItem m_pIItem = nullptr;
+    CInventoryItem* m_pIItem = nullptr;
     bool m_bPersistent = false;
     bool m_bAct = true;
 };
@@ -46,22 +46,22 @@ public:
     //if just_before_destroy is true, then activate will be forced (because deactivate message will not deliver)
     bool DropItem(CGameObject* pObj, bool just_before_destroy, bool dont_create_shell);
     void Clear();
-    void DetachItemOnDestroy(PIItem item);
+    void DetachItemOnDestroy(CInventoryItem* item);
 
     IC u16 FirstSlot() const { return KNIFE_SLOT; }
     IC u16 LastSlot() const { return m_last_slot; } // not "end"
     IC bool SlotIsPersistent(u16 slot_id) { return m_slots[slot_id].m_bPersistent; }
-    bool Slot(u16 slot_id, PIItem pIItem, bool bNotActivate = false, bool strict_placement = false);
-    bool Belt(PIItem pIItem, bool strict_placement = false);
-    bool Ruck(PIItem pIItem, bool strict_placement = false);
+    bool Slot(u16 slot_id, CInventoryItem* pIItem, bool bNotActivate = false, bool strict_placement = false);
+    bool Belt(CInventoryItem* pIItem, bool strict_placement = false);
+    bool Ruck(CInventoryItem* pIItem, bool strict_placement = false);
 
     bool InSlot(const CInventoryItem* pIItem) const;
     bool InBelt(const CInventoryItem* pIItem) const;
     bool InRuck(const CInventoryItem* pIItem) const;
 
-    bool CanPutInSlot(PIItem pIItem, u16 slot_id, bool bAllowReplacement = false) const;
-    bool CanPutInBelt(PIItem pIItem);
-    bool CanPutInRuck(PIItem pIItem) const;
+    bool CanPutInSlot(CInventoryItem* pIItem, u16 slot_id, bool bAllowReplacement = false) const;
+    bool CanPutInBelt(CInventoryItem* pIItem);
+    bool CanPutInRuck(CInventoryItem* pIItem) const;
 
     bool CanTakeItem(CInventoryItem* inventory_item) const;
 
@@ -71,53 +71,53 @@ public:
 
     void Activate(u16 slot, bool bForce = false, bool ForceHide = false);
     void PutGrenade(CGrenade* new_grenade);
-    PIItem EnsureSlotItemFromRuck(u16 slotId, PIItem itemToSkip = nullptr);
+    CInventoryItem* EnsureSlotItemFromRuck(u16 slotId, CInventoryItem* itemToSkip = nullptr);
 
     static u32 const qs_priorities_count = 5;
-    PIItem GetNextItemInActiveSlot(u8 const priority_value, bool ignore_ammo);
+    CInventoryItem* GetNextItemInActiveSlot(u8 const priority_value, bool ignore_ammo);
     bool ActivateNextItemInActiveSlot();
     priority_group& GetPriorityGroup(u8 const priority_value, u16 slot);
     void InitPriorityGroupsForQSwitch();
 
-    PIItem ActiveItem() const { return (m_iActiveSlot == NO_ACTIVE_SLOT) ? nullptr : ItemFromSlot(m_iActiveSlot); }
-    PIItem ItemFromSlot(u16 slot) const;
+    CInventoryItem* ActiveItem() const { return (m_iActiveSlot == NO_ACTIVE_SLOT) ? nullptr : ItemFromSlot(m_iActiveSlot); }
+    CInventoryItem* ItemFromSlot(u16 slot) const;
 
     bool Action(u16 cmd, u32 flags);
     void ActiveWeapon(u16 slot);
     void Update();
 
-    // ищет на поясе аналогичный PIItem
-    PIItem Same(const PIItem pIItem, bool bSearchRuck) const;
+    // ищет на поясе аналогичный CInventoryItem*
+    CInventoryItem* Same(CInventoryItem* const pIItem, bool bSearchRuck) const;
 
-    // ищет на поясе PIItem дл€ указанного слота
-    PIItem SameSlot(const u16 slot, PIItem pIItem, bool bSearchRuck) const;
+    // ищет на поясе CInventoryItem* дл€ указанного слота
+    CInventoryItem* SameSlot(const u16 slot, CInventoryItem* pIItem, bool bSearchRuck) const;
 
-    //ищет на поясе или в рюкзаке PIItem с указанным именем (cName())
-    PIItem Get(const char* name, bool bSearchRuck) const;
+    //ищет на поясе или в рюкзаке CInventoryItem* с указанным именем (cName())
+    CInventoryItem* Get(const char* name, bool bSearchRuck) const;
 
-    // ищет на поясе или в рюкзаке PIItem с указанным именем (id)
-    PIItem Get(const ALife::_OBJECT_ID id, bool bSearchRuck) const;
+    // ищет на поясе или в рюкзаке CInventoryItem* с указанным именем (id)
+    CInventoryItem* Get(const ALife::_OBJECT_ID id, bool bSearchRuck) const;
 
-    // ищет на поясе или в рюкзаке PIItem с указанным CLS_ID
-    PIItem Get(CLASS_ID cls_id, bool bSearchRuck) const;
-    PIItem GetAny(const char* name) const;//search both (ruck and belt)
-    PIItem item(CLASS_ID cls_id) const;
+    // ищет на поясе или в рюкзаке CInventoryItem* с указанным CLS_ID
+    CInventoryItem* Get(CLASS_ID cls_id, bool bSearchRuck) const;
+    CInventoryItem* GetAny(const char* name) const;//search both (ruck and belt)
+    CInventoryItem* item(CLASS_ID cls_id) const;
 
-    void GetAll(LPCSTR name, xr_vector<PIItem>& Output);
+    void GetAll(LPCSTR name, xr_vector<CInventoryItem*>& Output);
 
     // get all the items with the same section name
     virtual u32 dwfGetSameItemCount(const char* caSection, bool SearchAll = false);
     virtual u32 dwfGetGrenadeCount(const char* caSection, bool SearchAll);
     // get all the items with the same object id
     virtual bool bfCheckForObject(ALife::_OBJECT_ID tObjectID);
-    PIItem get_object_by_id(ALife::_OBJECT_ID tObjectID);
+    CInventoryItem* get_object_by_id(ALife::_OBJECT_ID tObjectID);
 
     u32 dwfGetObjectCount();
-    PIItem tpfGetObjectByIndex(int iIndex);
-    PIItem GetItemFromInventory(const char* caItemName);
+    CInventoryItem* tpfGetObjectByIndex(int iIndex);
+    CInventoryItem* GetItemFromInventory(const char* caItemName);
 
-    bool Eat(PIItem pIItem);
-    bool ClientEat(PIItem pIItem);
+    bool Eat(CInventoryItem* pIItem);
+    bool ClientEat(CInventoryItem* pIItem);
 
     IC u16 GetActiveSlot() const { return m_iActiveSlot; }
 
@@ -136,7 +136,7 @@ public:
 
     void BlockSlot(u16 slot_id);
     void UnblockSlot(u16 slot_id);
-    bool IsSlotBlocked(PIItem const iitem) const;
+    bool IsSlotBlocked(CInventoryItem* const iitem) const;
 
     TIItemContainer m_all = {};
     TIItemContainer m_ruck = {}, m_belt = {};
@@ -172,7 +172,7 @@ public:
 
 protected:
     void UpdateDropTasks();
-    void UpdateDropItem(PIItem pIItem);
+    void UpdateDropItem(CInventoryItem* pIItem);
 
     // активный слот и слот который станет активным после смены
     // значения совпадают в обычном состоянии (нет смены слотов)
@@ -209,7 +209,7 @@ private:
 
     priority_group m_groups[qs_priorities_count] = {};
     priority_group m_null_priority = {};
-    using except_next_items_t = xr_set<PIItem>;
+    using except_next_items_t = xr_set<CInventoryItem*>;
     except_next_items_t m_next_items_exceptions = {};
     u32 m_next_item_iteration_time = 0;
 
@@ -219,10 +219,10 @@ private:
     void TryActivatePrevSlot();
     void TryDeactivateActiveSlot(bool Force = false);
 
-    void ReconcileItemPlacement(PIItem pIItem);
-    void TryRestorePersistentSlotItem(PIItem pIItem);
-    void ClearItemFromAllSlots(PIItem pIItem);
-    void RemoveItemFromRuckAndBelt(PIItem pIItem);
+    void ReconcileItemPlacement(CInventoryItem* pIItem);
+    void TryRestorePersistentSlotItem(CInventoryItem* pIItem);
+    void ClearItemFromAllSlots(CInventoryItem* pIItem);
+    void RemoveItemFromRuckAndBelt(CInventoryItem* pIItem);
 
     const char* m_onItemAvailableToTrade = {};
     bool m_isItemAvailableToTrade = false;

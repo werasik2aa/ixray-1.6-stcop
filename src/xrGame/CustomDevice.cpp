@@ -213,7 +213,7 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
                 return;
             }
         }
-        PIItem iitem = m_pInventory->ActiveItem();
+        CInventoryItem* iitem = m_pInventory->ActiveItem();
         CHudItem* itm = (iitem) ? iitem->cast_hud_item() : nullptr;
         u16 slot_to_activate = NO_ACTIVE_SLOT;
         if (!HudSection().size())
@@ -244,7 +244,7 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
                 m_pInventory->Activate(slot_to_activate);
                 m_bNeedActivation = true;
 
-                if (PIItem PItemFromSlot = m_pInventory->ItemFromSlot(slot_to_activate))
+                if (CInventoryItem* PItemFromSlot = m_pInventory->ItemFromSlot(slot_to_activate))
                 {
                     if (PItemFromSlot->cast_hud_item())
                     {
@@ -355,7 +355,7 @@ void CCustomDevice::switch_device()
         return;
     }
 
-    PIItem active_item = m_pInventory->ActiveItem();
+    CInventoryItem* active_item = m_pInventory->ActiveItem();
     CHudItem* hud_item = active_item ? active_item->cast_hud_item() : nullptr;
 
     bool need_fx = active_item == nullptr || active_item->cast_hud_item() == nullptr || !active_item->cast_hud_item()->m_eAnimationsFlags.test(af_prepare_detector);
@@ -550,7 +550,7 @@ void CCustomDevice::PlayWpnFinishDetector()
         return;
     }
 
-    PIItem iitem = m_pInventory->ActiveItem();
+    CInventoryItem* iitem = m_pInventory->ActiveItem();
     CHudItem* itm = (iitem) ? iitem->cast_hud_item() : nullptr;
     if (itm != nullptr && !itm->IsPending() && itm->m_eAnimationsFlags.test(af_finish_detector))
     {
@@ -741,7 +741,7 @@ void CCustomDevice::UpdateHudAdditonal(Fmatrix& trans)
 
     if (m_pInventory)
     {
-        PIItem active_item = m_pInventory->ActiveItem();
+        CInventoryItem* active_item = m_pInventory->ActiveItem();
         if (CWeapon* pWeap = active_item != nullptr ? active_item->cast_weapon() : nullptr)
         {
             if (pWeap->IsZoomed())

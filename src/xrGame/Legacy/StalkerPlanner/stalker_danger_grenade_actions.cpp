@@ -75,7 +75,7 @@ void CStalkerActionDangerGrenadeTakeCover::execute()
         }
         else
         {
-            PIItem active_item = object().inventory().ActiveItem();
+            CInventoryItem* active_item = object().inventory().ActiveItem();
             CWeapon* weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
             if (weapon != nullptr && weapon->can_be_strapped() && object().best_weapon() && (object().best_weapon()->object().ID() == weapon->ID()))
             {

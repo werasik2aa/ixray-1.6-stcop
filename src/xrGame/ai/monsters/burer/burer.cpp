@@ -390,7 +390,7 @@ void CBurer::StaminaHit()
         return;
     }
 
-    PIItem active_item = pActor->inventory().ActiveItem();
+    CInventoryItem* active_item = pActor->inventory().ActiveItem();
     CWeapon* const active_weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
 
     if (active_weapon == nullptr)
@@ -1098,7 +1098,7 @@ bool actor_is_reloading_weapon()
         return false;
     }
 
-    PIItem active_item = pActor->inventory().ActiveItem();
+    CInventoryItem* active_item = pActor->inventory().ActiveItem();
 
     CWeapon* const active_weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
     if (active_weapon && active_weapon->GetState() == CWeapon::eReload)

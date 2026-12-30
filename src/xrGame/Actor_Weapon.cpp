@@ -30,7 +30,7 @@ static const float VEL_A_MAX = 10.f;
 //возвращает текуший разброс стрельбы (в радианах)с учетом движения
 float CActor::GetWeaponAccuracy() const
 {
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     CWeapon* W = active_item != nullptr ? active_item->cast_weapon() : nullptr;
 
     if (IsZoomAimingMode() && W && !GetWeaponParam(W, IsRotatingToZoom(), false))
@@ -68,7 +68,7 @@ float CActor::GetWeaponAccuracy() const
 //возвращает учет движения актора с оружем
 float CActor::GetAgility() const
 {
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     CWeapon* W = active_item != nullptr ? active_item->cast_weapon() : nullptr;
 
     if (!W) return 0.0f;
@@ -328,7 +328,7 @@ void CActor::SelectBestWeapon(CObject* O)
         {
             if (inventory().GetActiveSlot() != BestWeaponSlots[i])
             {
-                PIItem best_item = inventory().ItemFromSlot(BestWeaponSlots[i]);
+                CInventoryItem* best_item = inventory().ItemFromSlot(BestWeaponSlots[i]);
                 if (best_item && best_item->can_kill())
                 {
 #ifdef DEBUG

@@ -352,7 +352,7 @@ void CUIGameCTA::TryToDefuseAllWeapons(aditional_ammo_t & dest_ammo)
 
     TIItemContainer const & all_items = actor->inventory().m_all;
 
-    for (const PIItem item : all_items)
+    for (CInventoryItem* const item : all_items)
     {
         if (CWeapon* tmp_weapon = item->cast_weapon())
         {
@@ -369,7 +369,7 @@ struct AmmoSearcherPredicate
     AmmoSearcherPredicate(u16 ammo_elapsed, shared_str const& ammo_sect) : additional_ammo_count(ammo_elapsed), ammo_section(ammo_sect)
     {}
 
-    bool operator()(PIItem const& item)
+    bool operator()(CInventoryItem* const& item)
     {
         CWeaponAmmo* temp_ammo = item->cast_weapon_ammo();
         if (!temp_ammo)
@@ -534,7 +534,7 @@ void CUIGameCTA::AdditionalAmmoInserter(aditional_ammo_t::value_type const & sec
     m_pCurBuyMenu->ItemToSlot(sect_name.c_str(), 0);
 }
 
-void CUIGameCTA::BuyMenuItemInserter(PIItem const & item)
+void CUIGameCTA::BuyMenuItemInserter(CInventoryItem* const & item)
 {
     VERIFY(m_pCurBuyMenu);
     if (!item)

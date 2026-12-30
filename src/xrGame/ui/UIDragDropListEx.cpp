@@ -756,7 +756,7 @@ void CUIDragDropListEx::SetItem(CUICellItem* itm, Ivector2 cell_pos) // start at
 
     m_container->PlaceItemAtPos(itm, cell_pos);
 
-    const PIItem iitem = static_cast<PIItem>(itm->m_pData);
+    CInventoryItem* const iitem = static_cast<CInventoryItem*>(itm->m_pData);
     itm->SetScaleFactor(iitem->m_3d_static_scale);
     itm->SetIconOffset(iitem->IconOffset);
     Fvector fRot = iitem->m_3d_static_rotate;
@@ -967,7 +967,7 @@ bool CUICellContainer::AddSimilar(CUICellItem* itm)
     if (!m_pParentDragDropList->IsGrouping())
         return false;
 
-    const PIItem iitem = static_cast<PIItem>(itm->m_pData);
+    CInventoryItem* const iitem = static_cast<CInventoryItem*>(itm->m_pData);
     if (iitem && iitem->m_pInventory && iitem->m_pInventory->ItemFromSlot(iitem->BaseSlot()) == iitem)
     {
         const bool allowSlottedGrenadeStack =
@@ -983,7 +983,7 @@ bool CUICellContainer::AddSimilar(CUICellItem* itm)
     if (i == nullptr || i == itm || itm->ChildsCount() > 0)
         return false;
 
-    const PIItem iitem_parent = static_cast<PIItem>(i->m_pData);
+    CInventoryItem* const iitem_parent = static_cast<CInventoryItem*>(i->m_pData);
     if (!iitem_parent)
         return false;
     if (iitem->BaseSlot() != GRENADE_SLOT && iitem->CurrSlot() != iitem_parent->CurrSlot())
@@ -1322,7 +1322,7 @@ void CUICellContainer::ClearAll(bool bDestroy, xr_vector<ALife::_OBJECT_ID> Igno
         {
             if (CUICellItem* ci = cell.m_item)
             {
-                if (PIItem item = (PIItem)(ci->m_pData))
+                if (CInventoryItem* item = (CInventoryItem*)(ci->m_pData))
                 {
                     auto ItemId = item->object_id();
                     for (size_t i = 0; i < cnt; i++)
@@ -1360,7 +1360,7 @@ void CUICellContainer::ClearAll(bool bDestroy, xr_vector<ALife::_OBJECT_ID> Igno
 
         bool IsIgnored = false;
         if (DeepSearch) {
-            auto ItemId = ((PIItem)(wc->m_pData))->object_id();
+            auto ItemId = ((CInventoryItem*)(wc->m_pData))->object_id();
             for (size_t i = 0; i < cnt; i++)
             {
                 if (IgnoredItemsIds[i] == ItemId)

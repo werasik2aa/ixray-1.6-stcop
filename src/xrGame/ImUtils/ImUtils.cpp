@@ -41,7 +41,7 @@ bool ImGuiBoneCombo(const char* label, IKinematics* model, shared_str& bone, boo
 
 CInventoryItem* WeaponFirePointAttach(CWeapon* wpn, bool gl)
 {
-    PIItem item = gl ? wpn->m_grenade_launcher : wpn->m_muzzle;
+    CInventoryItem* item = gl ? wpn->m_grenade_launcher : wpn->m_muzzle;
     return item && item->ItemDesc().FireBone.size() ? item : nullptr;
 }
 

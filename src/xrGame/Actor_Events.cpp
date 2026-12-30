@@ -267,7 +267,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 break;//1
             }
 
-            PIItem iitem = Obj->cast_inventory_item();
+            CInventoryItem* iitem = Obj->cast_inventory_item();
             R_ASSERT(iitem);
 
             switch (type)

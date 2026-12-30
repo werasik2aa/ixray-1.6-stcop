@@ -93,7 +93,7 @@ protected:
 
     virtual void OnPlayerBuyFinished(ClientID id_who, NET_Packet& P);
 
-    virtual void CheckItem(game_PlayerState* ps, PIItem pItem, xr_vector<s16> *pItemsDesired, xr_vector<ALife::_OBJECT_ID> *pItemsToDelete, bool ExactMatch);
+    virtual void CheckItem(game_PlayerState* ps, CInventoryItem* pItem, xr_vector<s16> *pItemsDesired, xr_vector<ALife::_OBJECT_ID> *pItemsToDelete, bool ExactMatch);
     virtual bool HasChampion();
 
     virtual void check_Player_for_Invincibility(game_PlayerState* ps);

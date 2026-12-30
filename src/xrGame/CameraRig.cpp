@@ -625,7 +625,7 @@ void CCameraRig::Update(CActor* actor, float fov)
         FovValid = true;
     }
 
-    PIItem active_item = actor->inventory().ActiveItem();
+    CInventoryItem* active_item = actor->inventory().ActiveItem();
     CHudItem* item = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
     const float aim = item != nullptr ? item->GetAimFactor() : 0.f;
 

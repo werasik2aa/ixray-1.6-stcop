@@ -2113,7 +2113,7 @@ attachable_hud_item* player_hud::CarDetectorItem()
         return nullptr;
     }
 
-    PIItem Item = Actor->inventory().ItemFromSlot(DEVICE_SLOT);
+    CInventoryItem* Item = Actor->inventory().ItemFromSlot(DEVICE_SLOT);
     CHudItem* HudItem = Item != nullptr ? Item->cast_hud_item() : nullptr;
     if (HudItem == nullptr || !HudItem->UsesWorldHudModel())
     {
@@ -3202,7 +3202,7 @@ void player_hud::OnMovementChanged(ACTOR_DEFS::EMoveCommand cmd)
             }
             else
             {
-                PIItem active_item = pActor->inventory().ActiveItem();
+                CInventoryItem* active_item = pActor->inventory().ActiveItem();
 
                 if (cmd == 0)
                 {

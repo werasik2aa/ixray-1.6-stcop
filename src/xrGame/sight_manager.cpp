@@ -686,7 +686,7 @@ void CSightManager::compute_aiming(float const time_delta, float const angular_s
             bool backward_blend_callbacks = object().animation().backward_blend_callbacks();
             object().animation().remove_bone_callbacks();
             VERIFY(object().best_weapon());
-            PIItem best_weapon = object().best_weapon();
+            CInventoryItem* best_weapon = object().best_weapon();
             VERIFY(best_weapon->cast_weapon());
             const Fvector target = aiming_position();
             VERIFY(_valid(target));

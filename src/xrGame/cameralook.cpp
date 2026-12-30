@@ -228,7 +228,7 @@ void CCameraLook2::Update(Fvector& point, Fvector& noise_dangle, bool force_upda
 
     if (CActor* pActor = parent != nullptr ? parent->cast_actor() : nullptr)
     {
-        PIItem active_item = pActor->inventory().ActiveItem();
+        CInventoryItem* active_item = pActor->inventory().ActiveItem();
         CWeapon* pWeap = active_item != nullptr ? active_item->cast_weapon() : nullptr;
 
         if (pWeap != nullptr && pWeap->render_item_ui_query())

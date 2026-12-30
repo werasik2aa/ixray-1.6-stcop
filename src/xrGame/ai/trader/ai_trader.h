@@ -79,7 +79,7 @@ public:
 
     virtual bool UsedAI_Locations() override;
 
-    virtual bool CanPutInSlot(PIItem item, u32 slot) override { return (slot == PDA_SLOT); }
+    virtual bool CanPutInSlot(CInventoryItem* item, u32 slot) override { return (slot == PDA_SLOT); }
     ///////////////////////////////////////////////////////////////////////
     virtual u16 PHGetSyncItemsNumber() override {return inherited ::PHGetSyncItemsNumber();}
     virtual CPHSynchronize* PHGetSyncItem(u16 item) override {return inherited ::PHGetSyncItem(item);}

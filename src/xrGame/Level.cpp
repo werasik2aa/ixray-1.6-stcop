@@ -1267,7 +1267,7 @@ void CLevel::OnRender()
 
             if (!IsGameTypeSingle())
             {
-                if (PIItem pIItem = _O != nullptr ? _O->cast_inventory_item() : nullptr)
+                if (CInventoryItem* pIItem = _O != nullptr ? _O->cast_inventory_item() : nullptr)
                 {
                     pIItem->OnRender();
                 }

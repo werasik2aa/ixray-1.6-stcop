@@ -303,7 +303,7 @@ public:
     virtual const MonsterSpace::SBoneRotation &head_orientation() const override;
 
     //InventoryOwner stuff
-    virtual bool CanPutInSlot(PIItem item, u32 slot) override;
+    virtual bool CanPutInSlot(CInventoryItem* item, u32 slot) override;
 
     //////////////////////////////////////////////////////////////////////////
     // action/evaluators support functions

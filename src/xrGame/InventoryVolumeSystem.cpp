@@ -119,7 +119,7 @@ float CInventoryVolumeSystem::CalcRuckVolume(const CInventoryOwner& owner) const
     EnsureLoaded();
 
     float volume = 0.0f;
-    for (const PIItem item : owner.inventory().m_ruck)
+    for (CInventoryItem* const item : owner.inventory().m_ruck)
     {
         if (item != nullptr)
         {

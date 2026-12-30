@@ -317,7 +317,7 @@ void CAI_Stalker::Die(CObject* who)
 
     if (OnServer())
     {
-        for (PIItem Item : inventory().m_all)
+        for (CInventoryItem* Item : inventory().m_all)
         {
             auto& Object = Item->object();
             if (std::find(weapon->m_ammoTypes.begin(), weapon->m_ammoTypes.end(), Object.cNameSect()) == weapon->m_ammoTypes.end())

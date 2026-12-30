@@ -104,7 +104,7 @@ void CUIRadialMenuWeapon::TryActivateSelectedSector()
 
     if (slotId == DEVICE_SLOT)
     {
-        PIItem det_active = inventory.ItemFromSlot(slotId);
+        CInventoryItem* det_active = inventory.ItemFromSlot(slotId);
         if (det_active)
         {
             if (CCustomDevice* det = det_active->cast_custom_device())
@@ -113,7 +113,7 @@ void CUIRadialMenuWeapon::TryActivateSelectedSector()
     }
     else if (slotId != NO_ACTIVE_SLOT)
     {
-        PIItem item = inventory.ItemFromSlot(slotId);
+        CInventoryItem* item = inventory.ItemFromSlot(slotId);
 
         // Dont switch if weapon are blocked
         if (item && !inventory.IsSlotBlocked(item) && inventory.ActiveItem() != item)
@@ -124,7 +124,7 @@ void CUIRadialMenuWeapon::TryActivateSelectedSector()
         // HANDS
 
         // turn off device (detector/flashlight)
-        PIItem det_active = inventory.ItemFromSlot(DEVICE_SLOT);
+        CInventoryItem* det_active = inventory.ItemFromSlot(DEVICE_SLOT);
         if (det_active)
         {
             CCustomDevice* det = det_active->cast_custom_device();
@@ -317,7 +317,7 @@ void CUIRadialMenuWeapon::UpdateGamepadLegend()
     CUIWindow* nightVision = m_pGamepadLegend->FindChild("rmw_night_vision");
     if (nightVision)
     {
-        PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
+        CInventoryItem* item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
         CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
 
         bool has_nvg = owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0 || owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
@@ -357,7 +357,7 @@ void CUIRadialMenuWeapon::UpdateGamepadLegend()
         }
         else if (grenade)
         {
-            for (PIItem item : owner->inventory().m_ruck)
+            for (CInventoryItem* item : owner->inventory().m_ruck)
             {
                 CGrenade* pGrenade = item->cast_grenade();
                 if (pGrenade && xr_strcmp(pGrenade->cNameSect(), grenade->cNameSect()))

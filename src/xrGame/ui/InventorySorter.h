@@ -81,8 +81,8 @@ public:
     bool IsCostDescending() const { return _costDesc; }
     bool IsNoveltyDescending() const { return _noveltyDesc; }
 
-    EInventorySortCategory GetItemCategory(PIItem item) const;
-    bool ItemMatchesCategory(PIItem item, EInventorySortCategory category) const;
+    EInventorySortCategory GetItemCategory(CInventoryItem* item) const;
+    bool ItemMatchesCategory(CInventoryItem* item, EInventorySortCategory category) const;
 
     u32 GetCategoriesCount() const { return _categories.size(); }
     EInventorySortCategory GetCategoryByIndex(u32 index) const;
@@ -116,21 +116,21 @@ private:
 
     u8 GetCategoryPriority(EInventorySortCategory category) const;
     u8 GetCategoryPriority(EInventorySortCategory category, EInventorySortCategory pivot) const;
-    bool CompareByType(PIItem item1, PIItem item2, EInventorySortCategory pivot) const;
-    bool CompareByWeight(PIItem item1, PIItem item2, bool weightDesc) const;
-    bool CompareByCondition(PIItem item1, PIItem item2, bool conditionDesc) const;
-    bool CompareByCost(PIItem item1, PIItem item2, bool costDesc) const;
-    bool CompareByImportance(PIItem item1, PIItem item2) const;
-    bool CompareByNovelty(PIItem item1, PIItem item2, bool noveltyDesc) const;
+    bool CompareByType(CInventoryItem* item1, CInventoryItem* item2, EInventorySortCategory pivot) const;
+    bool CompareByWeight(CInventoryItem* item1, CInventoryItem* item2, bool weightDesc) const;
+    bool CompareByCondition(CInventoryItem* item1, CInventoryItem* item2, bool conditionDesc) const;
+    bool CompareByCost(CInventoryItem* item1, CInventoryItem* item2, bool costDesc) const;
+    bool CompareByImportance(CInventoryItem* item1, CInventoryItem* item2) const;
+    bool CompareByNovelty(CInventoryItem* item1, CInventoryItem* item2, bool noveltyDesc) const;
 
-    bool IsWeapon(PIItem item) const;
-    bool IsAmmo(PIItem item) const;
-    bool IsArmor(PIItem item) const;
-    bool IsDevice(PIItem item) const;
-    bool IsConsumable(PIItem item) const;
-    bool IsArtefact(PIItem item) const;
-    bool IsAttachment(PIItem item) const;
-    bool MatchesCustomCategory(PIItem item, const shared_str& categoryId) const;
+    bool IsWeapon(CInventoryItem* item) const;
+    bool IsAmmo(CInventoryItem* item) const;
+    bool IsArmor(CInventoryItem* item) const;
+    bool IsDevice(CInventoryItem* item) const;
+    bool IsConsumable(CInventoryItem* item) const;
+    bool IsArtefact(CInventoryItem* item) const;
+    bool IsAttachment(CInventoryItem* item) const;
+    bool MatchesCustomCategory(CInventoryItem* item, const shared_str& categoryId) const;
 
     EInventorySortSystem _system = EInventorySortSystem::Categories;
     bool _weightDesc = true;

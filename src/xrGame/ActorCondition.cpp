@@ -1156,7 +1156,7 @@ void CActorCondition::UpdateTutorialThresholds()
     }
 
     if (b && !m_condition_flags.test(eWeaponJammedReached)&&m_object->inventory().GetActiveSlot()!=NO_ACTIVE_SLOT){
-        PIItem item = m_object->inventory().ActiveItem();
+        CInventoryItem* item = m_object->inventory().ActiveItem();
         CWeapon* pWeapon = item ? item->cast_weapon() : nullptr;
         if (pWeapon && pWeapon->GetCondition() < _cWpnCondition)
         {
@@ -1399,7 +1399,7 @@ float CActorCondition::GetHealthBoost()
 
     total += (m_change_v.m_fV_HealthRestore + m_fBoostHpRestore);
 
-    for (const PIItem item : object().inventory().m_belt)
+    for (CInventoryItem* const item : object().inventory().m_belt)
     {
         if (CArtefact* artefact = item->cast_artefact())
         {

@@ -360,7 +360,7 @@ void CHUDTarget::Render()
         {
             CEntityAlive* E_ = const_cast<CObject*>(PP.RQ.GetDynamic())->cast_entity_alive();
             CEntityAlive* pCurEnt = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_entity_alive() : nullptr;
-            PIItem l_pI = const_cast<CObject*>(PP.RQ.GetDynamic())->cast_inventory_item();
+            CInventoryItem* l_pI = const_cast<CObject*>(PP.RQ.GetDynamic())->cast_inventory_item();
             CActor* pActor = const_cast<CObject*>(PP.RQ.GetDynamic())->cast_actor();
             CInventoryOwner* our_inv_owner = pCurEnt != nullptr ? pCurEnt->cast_inventory_owner() : nullptr;
 

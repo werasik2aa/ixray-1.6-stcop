@@ -808,7 +808,7 @@ void CUIHudStatesWnd::UpdateCaliberHudForItem(CInventoryItem* item)
 
 void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
 {
-    PIItem item = actor->inventory().ActiveItem();
+    CInventoryItem* item = actor->inventory().ActiveItem();
     CCar* car = actor->Holder() != nullptr ? actor->Holder()->cast_car() : nullptr;
 
     if (item == nullptr && car != nullptr && car->HasWeaponActive())
@@ -2369,7 +2369,7 @@ void CUIHudStatesWnd::UpdateContextualTriggers(CActor* actor)
         }
     }
 
-    PIItem activeItem = actor->inventory().ActiveItem();
+    CInventoryItem* activeItem = actor->inventory().ActiveItem();
     const shared_str activeSect = activeItem ? activeItem->m_section_id : shared_str();
 
     if (activeSect != m_context_active_item_sect)
@@ -2441,7 +2441,7 @@ void CUIHudStatesWnd::UpdateContextualTriggers(CActor* actor)
 
     if (actor->IsActionKeyPressedInGame(kWPN_RELOAD))
     {
-        PIItem peekItem = actor->inventory().ActiveItem();
+        CInventoryItem* peekItem = actor->inventory().ActiveItem();
         if (peekItem && peekItem->cast_weapon())
         {
             TriggerWeaponContext();

@@ -99,7 +99,7 @@ void InventoryUtilities::DestroyShaders()
     _weaponUpgradeIconsShaders.clear();
 }
 
-bool InventoryUtilities::GreaterRoomInRuck(PIItem item1, PIItem item2)
+bool InventoryUtilities::GreaterRoomInRuck(CInventoryItem* item1, CInventoryItem* item2)
 {
     Ivector2 r1,r2;
     r1 = item1->GetInvGridRect().rb;
@@ -124,7 +124,7 @@ bool InventoryUtilities::GreaterRoomInRuck(PIItem item1, PIItem item2)
     return false;
 }
 
-bool InventoryUtilities::FreeRoom_inBelt(TIItemContainer& item_list, PIItem _item, int width, int height)
+bool InventoryUtilities::FreeRoom_inBelt(TIItemContainer& item_list, CInventoryItem* _item, int width, int height)
 {
     bool* ruck_room = (bool*)alloca(width*height);
 
@@ -143,9 +143,9 @@ bool InventoryUtilities::FreeRoom_inBelt(TIItemContainer& item_list, PIItem _ite
 
     found_place = true;
 
-    for (xr_vector<PIItem>::iterator it = item_list.begin(); (item_list.end() != it) && found_place; ++it)
+    for (xr_vector<CInventoryItem*>::iterator it = item_list.begin(); (item_list.end() != it) && found_place; ++it)
     {
-        PIItem pItem = *it;
+        CInventoryItem* pItem = *it;
         Ivector2 iWH = pItem->GetInvGridRect().rb;
         //проверить можно ли разместить элемент,
         //проверяем последовательно каждую клеточку

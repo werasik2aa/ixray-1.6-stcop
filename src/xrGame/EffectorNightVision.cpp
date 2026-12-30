@@ -43,7 +43,7 @@ void CNightVisionEffector::SwitchNightVision()
 
 void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
 {
-    PIItem item_nvg_slot = Actor()->inventory().ItemFromSlot(NVG_SLOT);
+    CInventoryItem* item_nvg_slot = Actor()->inventory().ItemFromSlot(NVG_SLOT);
     CNVG* oCNVG = (item_nvg_slot != nullptr) ? smart_cast<CNVG*>(item_nvg_slot) : nullptr;
 
     if (!vision_on)

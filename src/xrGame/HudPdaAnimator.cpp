@@ -186,7 +186,7 @@ void CHudPdaAnimator::OnAnimationEnd(u8 state)
         u8& slot_to_restore = m_manager->SlotToRestore();
         bool& restore_device = m_manager->RestoreDevice();
 
-        PIItem item_to_restore = m_manager->Parent()->inventory().ItemFromSlot(slot_to_restore);
+        CInventoryItem* item_to_restore = m_manager->Parent()->inventory().ItemFromSlot(slot_to_restore);
         if (slot_to_restore > 0 && item_to_restore != nullptr)
         {
             u16 real_slot = item_to_restore->BaseSlot();
@@ -513,7 +513,7 @@ bool CHudPdaAnimator::InputKeyPress(int cmd)
             }
 
             u16 slot = u16(cmd - kWPN_1 + 1);
-            PIItem item_from_slot = m_manager->Parent()->inventory().ItemFromSlot(slot);
+            CInventoryItem* item_from_slot = m_manager->Parent()->inventory().ItemFromSlot(slot);
             if (item_from_slot != nullptr && !m_manager->Parent()->inventory().IsSlotBlocked(item_from_slot))
             {
                 m_manager->SlotToRestore() = slot;

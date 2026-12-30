@@ -345,7 +345,7 @@ void CInventorySorter::LoadCustomCategories()
     }
 }
 
-EInventorySortCategory CInventorySorter::GetItemCategory(PIItem item) const
+EInventorySortCategory CInventorySorter::GetItemCategory(CInventoryItem* item) const
 {
     if (!item)
     {
@@ -403,7 +403,7 @@ EInventorySortCategory CInventorySorter::GetItemCategory(PIItem item) const
     return EInventorySortCategory::All;
 }
 
-bool CInventorySorter::ItemMatchesCategory(PIItem item, EInventorySortCategory category) const
+bool CInventorySorter::ItemMatchesCategory(CInventoryItem* item, EInventorySortCategory category) const
 {
     if (category == EInventorySortCategory::All)
     {
@@ -477,12 +477,12 @@ bool CInventorySorter::ItemMatchesCategory(PIItem item, EInventorySortCategory c
     }
 }
 
-bool CInventorySorter::IsWeapon(PIItem item) const
+bool CInventorySorter::IsWeapon(CInventoryItem* item) const
 {
     return smart_cast<CWeapon*>(item) != nullptr;
 }
 
-bool CInventorySorter::IsAmmo(PIItem item) const
+bool CInventorySorter::IsAmmo(CInventoryItem* item) const
 {
     if (!item)
     {
@@ -502,13 +502,13 @@ bool CInventorySorter::IsAmmo(PIItem item) const
     return false;
 }
 
-bool CInventorySorter::IsArmor(PIItem item) const
+bool CInventorySorter::IsArmor(CInventoryItem* item) const
 {
     return smart_cast<CCustomOutfit*>(item) != nullptr ||
            smart_cast<CHelmet*>(item) != nullptr;
 }
 
-bool CInventorySorter::IsDevice(PIItem item) const
+bool CInventorySorter::IsDevice(CInventoryItem* item) const
 {
     return smart_cast<CCustomDevice*>(item) != nullptr ||
            smart_cast<CTorch*>(item) != nullptr ||
@@ -516,25 +516,25 @@ bool CInventorySorter::IsDevice(PIItem item) const
            smart_cast<CCustomDetector*>(item) != nullptr;
 }
 
-bool CInventorySorter::IsConsumable(PIItem item) const
+bool CInventorySorter::IsConsumable(CInventoryItem* item) const
 {
     return smart_cast<CEatableItem*>(item) != nullptr ||
            smart_cast<CMedkit*>(item) != nullptr;
 }
 
-bool CInventorySorter::IsArtefact(PIItem item) const
+bool CInventorySorter::IsArtefact(CInventoryItem* item) const
 {
     return smart_cast<CArtefact*>(item) != nullptr;
 }
 
-bool CInventorySorter::IsAttachment(PIItem item) const
+bool CInventorySorter::IsAttachment(CInventoryItem* item) const
 {
     return smart_cast<CScope*>(item) != nullptr ||
            smart_cast<CSilencer*>(item) != nullptr ||
            smart_cast<CGrenadeLauncher*>(item) != nullptr;
 }
 
-bool CInventorySorter::MatchesCustomCategory(PIItem item, const shared_str& categoryId) const
+bool CInventorySorter::MatchesCustomCategory(CInventoryItem* item, const shared_str& categoryId) const
 {
     auto idIt = _idToCategory.find(categoryId);
     if (idIt == _idToCategory.end())
@@ -689,7 +689,7 @@ void CInventorySorter::SortItems(TIItemContainer& items, EInventorySortCategory 
     }
 
     TIItemContainer filtered;
-    for (PIItem item : items)
+    for (CInventoryItem* item : items)
     {
         if (ItemMatchesCategory(item, category))
         {
@@ -826,7 +826,7 @@ const SInventorySortCategoryInfo* CInventorySorter::GetTypeCycleInfo(u8 cycleInd
     return GetCategoryInfo(GetTypeCycleCategory(cycleIndex));
 }
 
-bool CInventorySorter::CompareByType(PIItem item1, PIItem item2, EInventorySortCategory pivot) const
+bool CInventorySorter::CompareByType(CInventoryItem* item1, CInventoryItem* item2, EInventorySortCategory pivot) const
 {
     if (!item1 || !item2)
     {
@@ -843,7 +843,7 @@ bool CInventorySorter::CompareByType(PIItem item1, PIItem item2, EInventorySortC
     return InventoryUtilities::GreaterRoomInRuck(item1, item2);
 }
 
-bool CInventorySorter::CompareByWeight(PIItem item1, PIItem item2, bool weightDesc) const
+bool CInventorySorter::CompareByWeight(CInventoryItem* item1, CInventoryItem* item2, bool weightDesc) const
 {
     if (!item1 || !item2)
     {
@@ -865,7 +865,7 @@ bool CInventorySorter::CompareByWeight(PIItem item1, PIItem item2, bool weightDe
     return item1->object().cNameSect() > item2->object().cNameSect();
 }
 
-bool CInventorySorter::CompareByCondition(PIItem item1, PIItem item2, bool conditionDesc) const
+bool CInventorySorter::CompareByCondition(CInventoryItem* item1, CInventoryItem* item2, bool conditionDesc) const
 {
     if (!item1 || !item2)
     {
@@ -900,7 +900,7 @@ bool CInventorySorter::CompareByCondition(PIItem item1, PIItem item2, bool condi
     return InventoryUtilities::GreaterRoomInRuck(item1, item2);
 }
 
-bool CInventorySorter::CompareByCost(PIItem item1, PIItem item2, bool costDesc) const
+bool CInventorySorter::CompareByCost(CInventoryItem* item1, CInventoryItem* item2, bool costDesc) const
 {
     if (!item1 || !item2)
     {
@@ -922,7 +922,7 @@ bool CInventorySorter::CompareByCost(PIItem item1, PIItem item2, bool costDesc) 
     return item1->object().cNameSect() > item2->object().cNameSect();
 }
 
-bool CInventorySorter::CompareByImportance(PIItem item1, PIItem item2) const
+bool CInventorySorter::CompareByImportance(CInventoryItem* item1, CInventoryItem* item2) const
 {
     if (!item1 || !item2)
     {
@@ -939,7 +939,7 @@ bool CInventorySorter::CompareByImportance(PIItem item1, PIItem item2) const
     return InventoryUtilities::GreaterRoomInRuck(item1, item2);
 }
 
-bool CInventorySorter::CompareByNovelty(PIItem item1, PIItem item2, bool noveltyDesc) const
+bool CInventorySorter::CompareByNovelty(CInventoryItem* item1, CInventoryItem* item2, bool noveltyDesc) const
 {
     // Novelty no longer stores take-time on the item (that broke client_data layout).
     // Keep the mode as a stable ID/section order so the tab still does something useful.
@@ -981,7 +981,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     case EInventoryOrderMode::ByType:
     {
         const EInventorySortCategory pivot = GetTypeCycleCategory(options.typeCycle);
-        std::stable_sort(items.begin(), items.end(), [this, pivot](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this, pivot](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByType(item1, item2, pivot);
         });
@@ -990,7 +990,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     case EInventoryOrderMode::ByWeight:
     {
         const bool weightDesc = options.weightDesc;
-        std::stable_sort(items.begin(), items.end(), [this, weightDesc](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this, weightDesc](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByWeight(item1, item2, weightDesc);
         });
@@ -999,7 +999,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     case EInventoryOrderMode::ByCondition:
     {
         const bool conditionDesc = options.conditionDesc;
-        std::stable_sort(items.begin(), items.end(), [this, conditionDesc](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this, conditionDesc](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByCondition(item1, item2, conditionDesc);
         });
@@ -1008,7 +1008,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     case EInventoryOrderMode::ByCost:
     {
         const bool costDesc = options.costDesc;
-        std::stable_sort(items.begin(), items.end(), [this, costDesc](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this, costDesc](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByCost(item1, item2, costDesc);
         });
@@ -1016,7 +1016,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     }
     case EInventoryOrderMode::ByImportance:
     {
-        std::stable_sort(items.begin(), items.end(), [this](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByImportance(item1, item2);
         });
@@ -1025,7 +1025,7 @@ void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrder
     case EInventoryOrderMode::ByNovelty:
     {
         const bool noveltyDesc = options.noveltyDesc;
-        std::stable_sort(items.begin(), items.end(), [this, noveltyDesc](PIItem item1, PIItem item2)
+        std::stable_sort(items.begin(), items.end(), [this, noveltyDesc](CInventoryItem* item1, CInventoryItem* item2)
         {
             return CompareByNovelty(item1, item2, noveltyDesc);
         });

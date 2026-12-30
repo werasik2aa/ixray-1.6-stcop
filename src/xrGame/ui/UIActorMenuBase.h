@@ -94,31 +94,31 @@ protected:
 
                                 CUIActorMenuBase();
     virtual ~CUIActorMenuBase() override;
-    void PropertiesBoxForWeapon(CUICellItem* cell_item, PIItem item, bool& b_show);
-    void PropertiesBoxForAddon(PIItem item, bool& b_show);
-    void PropertiesBoxForUsing(PIItem item, bool& b_show);
-    void PropertiesBoxForQuickSlots(CUICellItem* cell_item, PIItem item, bool& b_show);
-    void PropertiesBoxForPlaying(PIItem item, bool& b_show);
-    void PropertiesBoxForDrop(CUICellItem* cell_item, PIItem item, bool& b_show);
-    void PropertiesBoxForSlots(CUICellItem* cell_item, PIItem item, bool& b_show);
-    void PropertiesBoxForParse(PIItem item, bool& b_show);
-    void PropertiesBoxForDonate(PIItem item, bool& b_show); //Alundaio
-    void PropertiesBoxForTrade(CUICellItem* cell_item, PIItem item, bool& b_show);
-    void PropertiesBoxForUpgrade(PIItem item, bool& b_show);
-    void PropertiesBoxForRepair(PIItem item, bool& b_show);
-    void PropertiesBoxForCar(PIItem item, bool& b_show);
+    void PropertiesBoxForWeapon(CUICellItem* cell_item, CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForAddon(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForUsing(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForQuickSlots(CUICellItem* cell_item, CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForPlaying(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForDrop(CUICellItem* cell_item, CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForSlots(CUICellItem* cell_item, CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForParse(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForDonate(CInventoryItem* item, bool& b_show); //Alundaio
+    void PropertiesBoxForTrade(CUICellItem* cell_item, CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForUpgrade(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForRepair(CInventoryItem* item, bool& b_show);
+    void PropertiesBoxForCar(CInventoryItem* item, bool& b_show);
     CCar* GetCarForActions();
     bool CanUseCarActions(CCar* Car);
     bool TryCarRepair(CUICellItem* cell_item);
     bool TryCarRefuel(CUICellItem* cell_item);
     bool ConsumeCarItem(CUICellItem* cell_item);
-    bool CanMoveToPartner(PIItem pItem);
-    bool CanSetItemToList(PIItem item, CUIDragDropListEx* l, u16& ret_slot);
+    bool CanMoveToPartner(CInventoryItem* pItem);
+    bool CanSetItemToList(CInventoryItem* item, CUIDragDropListEx* l, u16& ret_slot);
 
     void TryHidePropertiesBox();
     float CalcItemsWeight(CUIDragDropListEx* pList);
     u32 CalcItemsPrice(CUIDragDropListEx* pList, CTrade* pTrade, bool bBuying);
-    bool CanUpgradeItem(PIItem item);
+    bool CanUpgradeItem(CInventoryItem* item);
     void ActivatePropertiesBox();
     bool IsAllowPlaceToInvBox(CUICellItem* itm); // FFx0001
     bool IsAllowTakeFromInvBox(CUICellItem* itm); // FFx0001
@@ -126,8 +126,8 @@ protected:
 
     CUIDragDropListEx* GetListByType(EDDListType t);
 
-    void AttachAddon(PIItem item_to_upgrade);
-    void DetachAddon(const char* addon_name, PIItem itm);
+    void AttachAddon(CInventoryItem* item_to_upgrade);
+    void DetachAddon(const char* addon_name, CInventoryItem* itm);
 
     void UnloadWeapon(CWeaponMagazined* pWnp);
     void UnloadWeaponItem(CWeaponMagazined* pWpn);
@@ -140,7 +140,7 @@ protected:
     virtual void UpdateDeadBodyBag() {}
     void SetAuxMode(eActorMenuControllerAuxMode mode);
     CUIDragDropListEx* GetSlotList(u16 slot_idx);
-    CUIDragDropListEx* GetDisplayListForItem(PIItem item, const SInvItemPlace& place);
+    CUIDragDropListEx* GetDisplayListForItem(CInventoryItem* item, const SInvItemPlace& place);
     bool IsSlotHiddenInUi(u16 slot_idx) const;
     bool ShouldDisplayGrenadeInBag() const;
     CUIDragDropListEx* GetSidearmDragDropList() const;
@@ -162,30 +162,30 @@ protected:
     void clear_highlight_lists();
     void set_highlight_item(CUICellItem* cell_item);
     void highlight_item_slot(CUICellItem* cell_item);
-    void highlight_armament(PIItem item, CUIDragDropListEx* ddlist);
-    void highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDropListEx* ddlist);
-    void highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropListEx* ddlist);
-    bool highlight_addons_for_weapon(PIItem weapon_item, CUICellItem* ci);
-    void highlight_weapons_for_addon(PIItem addon_item, CUIDragDropListEx* ddlist);
-    void highlight_related_config_sections(PIItem item, CUIDragDropListEx* ddlist); // FFx001 ++
-    void highlight_antigas_for_filter(PIItem item, CUIDragDropListEx* ddlist); // FFx001 ++
-    void highlight_power_banks_for_power_cell(PIItem item, CUIDragDropListEx* ddlist);
-    void highlight_power_manager_for_power_cell(PIItem item, CUIDragDropListEx* ddlist);
+    void highlight_armament(CInventoryItem* item, CUIDragDropListEx* ddlist);
+    void highlight_ammo_for_weapon(CInventoryItem* weapon_item, CUIDragDropListEx* ddlist);
+    void highlight_weapons_for_ammo(CInventoryItem* ammo_item, CUIDragDropListEx* ddlist);
+    bool highlight_addons_for_weapon(CInventoryItem* weapon_item, CUICellItem* ci);
+    void highlight_weapons_for_addon(CInventoryItem* addon_item, CUIDragDropListEx* ddlist);
+    void highlight_related_config_sections(CInventoryItem* item, CUIDragDropListEx* ddlist); // FFx001 ++
+    void highlight_antigas_for_filter(CInventoryItem* item, CUIDragDropListEx* ddlist); // FFx001 ++
+    void highlight_power_banks_for_power_cell(CInventoryItem* item, CUIDragDropListEx* ddlist);
+    void highlight_power_manager_for_power_cell(CInventoryItem* item, CUIDragDropListEx* ddlist);
 
     void InitInventoryContents(CUIDragDropListEx* pBagList);
     void InitCellForSlot(u16 slot_idx);
     void UpdateDeadBodyBagList();
-    bool RemoveItemFromList(CUIDragDropListEx* lst, PIItem pItem);
+    bool RemoveItemFromList(CUIDragDropListEx* lst, CInventoryItem* pItem);
 
     EDDListType GetListType(CUIDragDropListEx* l);
 
-    void SendEvent_Item2Slot(PIItem pItem, ALife::_OBJECT_ID parent, u16 slot_id);
-    void SendEvent_Item2Belt(PIItem pItem, ALife::_OBJECT_ID parent);
-    void SendEvent_Item2Ruck(PIItem pItem, ALife::_OBJECT_ID parent);
-    void SendEvent_Item_Drop(PIItem pItem, ALife::_OBJECT_ID parent);
-    void SendEvent_Item_Eat(PIItem pItem, ALife::_OBJECT_ID parent);
+    void SendEvent_Item2Slot(CInventoryItem* pItem, ALife::_OBJECT_ID parent, u16 slot_id);
+    void SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT_ID parent);
+    void SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT_ID parent);
+    void SendEvent_Item_Drop(CInventoryItem* pItem, ALife::_OBJECT_ID parent);
+    void SendEvent_Item_Eat(CInventoryItem* pItem, ALife::_OBJECT_ID parent);
     void SendEvent_ActivateSlot(u16 slot, ALife::_OBJECT_ID recipient);
-    bool OnItemDropped(PIItem itm, CUIDragDropListEx* new_owner, CUIDragDropListEx* old_owner);
+    bool OnItemDropped(CInventoryItem* itm, CUIDragDropListEx* new_owner, CUIDragDropListEx* old_owner);
 
     bool OnItemFocusedUpdate(CUICellItem* itm);
     bool OnItemFocusLost(CUICellItem* itm);
@@ -350,7 +350,7 @@ protected:
     const char* m_onItemDropped = {};
     bool m_isItemDropped = false;
 
-    PIItem m_lastFocusRecivedItem = nullptr;
+    CInventoryItem* m_lastFocusRecivedItem = nullptr;
     CUICellItem* m_cell_lastFocusRecivedItem = nullptr;
     ALife::_OBJECT_ID m_lastFocusLostItem_id = ALife::INVALID_OBJECT_ID;
 
@@ -402,13 +402,13 @@ public:
     void TakeAllFromInventoryBox();
 
     CUICellItem* CurrentItem();
-    PIItem CurrentIItem();
-    PIItem get_upgrade_item();
+    CInventoryItem* CurrentIItem();
+    CInventoryItem* get_upgrade_item();
     virtual void SetCurrentItem(CUICellItem* itm) = 0;
     void RefreshCurrentItemCell();
     virtual void UpdateActor() {}
 
-    void OnInventoryAction(PIItem pItem, u16 action_type);
+    void OnInventoryAction(CInventoryItem* pItem, u16 action_type);
     virtual void Show(bool status) override;
     virtual void Update() override;
 

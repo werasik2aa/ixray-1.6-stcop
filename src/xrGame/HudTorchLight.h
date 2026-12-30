@@ -36,7 +36,7 @@ public:
     XPROPERTY(Debug, Name="Is Installed")
     bool IsTorchInstalled = false;
     RStringVec ConeBones{};
-    PIItem Owner = nullptr;
+    CInventoryItem* Owner = nullptr;
     Fvector2 PrevHP = { 0.0f, 0.0f };
     FlashlightBeam Beam;
     bool IsRenderShadow = true;
@@ -72,7 +72,7 @@ public:
     IC bool GetTorchActive() const { return IsRenderLight; }
     IC bool GetTorchInstalled() const { return IsTorchInstalled; }
 
-    void UpdateTorch(PIItem item, bool& saved_status);
+    void UpdateTorch(CInventoryItem* item, bool& saved_status);
     void SwitchTorch(bool& saved_status, bool status, bool forced = false);
 
 private:
@@ -96,7 +96,7 @@ public:
     virtual void NewTorchlight(const char* section) override;
     virtual void UpdateTorchFromObject() override;
 
-    void UpdateLaser(PIItem item, bool& saved_status);
+    void UpdateLaser(CInventoryItem* item, bool& saved_status);
     void SwitchLaser(bool& saved_status, bool status, bool forced = false);
 
 private:

@@ -67,7 +67,7 @@ u32 CAI_Stalker::fill_items(CInventory& inventory, CGameObject* old_owner, ALife
 {
     u32 result = 0;
 
-    for (PIItem item : inventory.m_all)
+    for (CInventoryItem* item : inventory.m_all)
     {
         if (!tradable_item(item, old_owner->ID()))
         {
@@ -307,7 +307,7 @@ void CAI_Stalker::update_sell_info()
     std::sort(m_temp_items.begin(), m_temp_items.end());
     select_items();
 
-    for (PIItem item : inventory().m_all)
+    for (CInventoryItem* item : inventory().m_all)
     {
         if (!tradable_item(item, ID()))
         {
@@ -450,7 +450,7 @@ bool CAI_Stalker::can_take(CInventoryItem const* item)
     bool new_weapon_enough_ammo = enough_ammo(new_weapon);
     u32 new_weapon_rank = get_rank(new_weapon->cNameSect());
 
-    for (PIItem item : inventory().m_all)
+    for (CInventoryItem* item : inventory().m_all)
     {
         if (conflicted(item, new_weapon, new_weapon_enough_ammo, new_weapon_rank))
         {
@@ -557,7 +557,7 @@ void CAI_Stalker::on_after_take(const CGameObject* object)
         return;
     }
 
-    for (PIItem item : inventory().m_all)
+    for (CInventoryItem* item : inventory().m_all)
     {
         update_conflicted(item, new_weapon);
     }

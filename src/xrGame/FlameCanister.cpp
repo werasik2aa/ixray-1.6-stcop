@@ -126,7 +126,7 @@ u32 CFlameCanister::Cost() const
     return res;
 }
 
-bool CFlameCanister::Repack(PIItem Other)
+bool CFlameCanister::Repack(CInventoryItem* Other)
 {
     CFlameCanister* OtherCasted = smart_cast<CFlameCanister*>(Other);
     VERIFY(OtherCasted);

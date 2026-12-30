@@ -459,7 +459,7 @@ void CInventoryOwner::StopTrading()
 
 void CInventoryOwner::renderable_Render()
 {
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     if (active_item != nullptr)
     {
         active_item->renderable_Render();
@@ -467,21 +467,21 @@ void CInventoryOwner::renderable_Render()
 
     if (CEntityAlive* CurrEntity = cast_entity_alive(); CurrEntity == Actor())
     {
-        PIItem rWeapon = inventory().ItemFromSlot(INV_SLOT_3);
+        CInventoryItem* rWeapon = inventory().ItemFromSlot(INV_SLOT_3);
         bool rValid = rWeapon != nullptr ? rWeapon->BaseSlot() == INV_SLOT_3 : false;
         if (rWeapon != nullptr && rValid && rWeapon != active_item)
         {
             rWeapon->renderable_Render();
         }
 
-        PIItem lWeapon = inventory().ItemFromSlot(INV_SLOT_2);
+        CInventoryItem* lWeapon = inventory().ItemFromSlot(INV_SLOT_2);
         bool lValid = lWeapon != nullptr ? lWeapon->BaseSlot() == INV_SLOT_3 : false;
         if (lWeapon != nullptr && lValid && lWeapon != active_item)
         {
             lWeapon->renderable_Render();
         }
 
-        PIItem lWeapon2 = inventory().ItemFromSlot(PISTOL_SLOT_NEW);
+        CInventoryItem* lWeapon2 = inventory().ItemFromSlot(PISTOL_SLOT_NEW);
         bool lValid2 = lWeapon2 != nullptr ? IsSidearmPhysicalSlot(lWeapon2->BaseSlot()) : false;
         if (lWeapon2 != nullptr && lValid2 && lWeapon2 != active_item)
         {
@@ -739,19 +739,19 @@ void CInventoryOwner::OnItemSlot(CInventoryItem* inventory_item, const SInvItemP
 
 CCustomOutfit* CInventoryOwner::GetOutfit() const
 {
-    PIItem item_from_slot = inventory().ItemFromSlot(OUTFIT_SLOT);
+    CInventoryItem* item_from_slot = inventory().ItemFromSlot(OUTFIT_SLOT);
     return item_from_slot != nullptr ? item_from_slot->cast_outfit() : nullptr;
 }
 
 CHelmet* CInventoryOwner::GetHelmet() const
 {
-    PIItem item_from_slot = inventory().ItemFromSlot(HELMET_SLOT);
+    CInventoryItem* item_from_slot = inventory().ItemFromSlot(HELMET_SLOT);
     return item_from_slot != nullptr ? item_from_slot->cast_helmet() : nullptr;
 }
 
 CBackpack* CInventoryOwner::GetBackpack() const
 {
-    PIItem item_from_slot = inventory().ItemFromSlot(BACKPACK_SLOT);
+    CInventoryItem* item_from_slot = inventory().ItemFromSlot(BACKPACK_SLOT);
     return item_from_slot != nullptr ? item_from_slot->cast_backpack() : nullptr;
 }
 
@@ -809,7 +809,7 @@ void CInventoryOwner::sell_useless_items()
     } else
     {
         CGameObject* object = cast_game_object();
-        for (PIItem item : inventory().m_all)
+        for (CInventoryItem* item : inventory().m_all)
         {
             if (item->cast_bolt())
             {

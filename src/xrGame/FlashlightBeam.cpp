@@ -263,7 +263,7 @@ void FlashlightBeam::UpdateWalk(CActor* Actor, float TimeDelta)
 void FlashlightBeam::UpdateHands(CActor* Actor, float TimeDelta)
 {
     CHudItem* HudItem = nullptr;
-    if (PIItem Item = Actor->inventory().ActiveItem())
+    if (CInventoryItem* Item = Actor->inventory().ActiveItem())
     {
         HudItem = Item->cast_hud_item();
     }
@@ -304,7 +304,7 @@ void FlashlightBeam::UpdateHands(CActor* Actor, float TimeDelta)
 
 float FlashlightBeam::GetAimFactor(CActor* Actor) const
 {
-    PIItem Item = Actor->inventory().ActiveItem();
+    CInventoryItem* Item = Actor->inventory().ActiveItem();
     CHudItem* HudItem = Item != nullptr ? Item->cast_hud_item() : nullptr;
     return HudItem != nullptr ? clampr(HudItem->GetAimFactor(), 0.0f, 1.0f) : 0.0f;
 }

@@ -240,10 +240,10 @@ bool CUIActorMenuBase::OnItemDrop(CUICellItem* itm)
     return true;
 }
 
-bool CUIActorMenuBase::OnItemDropped(PIItem itm, CUIDragDropListEx* new_owner, CUIDragDropListEx* old_owner)
+bool CUIActorMenuBase::OnItemDropped(CInventoryItem* itm, CUIDragDropListEx* new_owner, CUIDragDropListEx* old_owner)
 {
     CUICellItem* _citem = (new_owner->ItemsCount()==1) ? new_owner->GetItemIdx(0) : new_owner->GetItemAtPos(UI().GetUICursor().GetCursorPosition());
-    PIItem _iitem = _citem ? (PIItem)_citem->m_pData : nullptr;
+    CInventoryItem* _iitem = _citem ? (CInventoryItem*)_citem->m_pData : nullptr;
 
     if (!_iitem)
     {
@@ -279,7 +279,7 @@ bool CUIActorMenuBase::OnItemFocusedUpdate(CUICellItem* itm)
             {
                 clear_highlight_lists();
                 _tradeHoverCell = itm;
-                PIItem pitm = (PIItem)itm->m_pData;
+                CInventoryItem* pitm = (CInventoryItem*)itm->m_pData;
                 if (pitm != nullptr)
                 {
                     set_highlight_item(itm);
@@ -314,7 +314,7 @@ bool CUIActorMenuBase::OnItemFocusLost(CUICellItem* itm)
     {
         if (itm->HasValidInventoryBinding())
         {
-            if (PIItem iItm = (PIItem)itm->m_pData)
+            if (CInventoryItem* iItm = (CInventoryItem*)itm->m_pData)
             {
                 m_lastFocusLostItem_id = iItm->object_id();
             }
@@ -334,8 +334,8 @@ bool CUIActorMenuBase::OnItemFocusLost(CUICellItem* itm)
         luabind::functor<bool> funct1;
         if (ai().script_engine().functor(m_onItemFocusLost, funct1))
         {
-            PIItem _iitem = (itm != nullptr && itm->HasValidInventoryBinding())
-                ? (PIItem)itm->m_pData
+            CInventoryItem* _iitem = (itm != nullptr && itm->HasValidInventoryBinding())
+                ? (CInventoryItem*)itm->m_pData
                 : nullptr;
 
             if (CGameObject* GO = _iitem ? _iitem->cast_game_object() : nullptr)
@@ -426,13 +426,13 @@ bool CUIActorMenuBase::OnItemFocusReceive(CUICellItem* itm)
         }
     }
 
-    m_lastFocusRecivedItem = (PIItem)itm->m_pData;
+    m_lastFocusRecivedItem = (CInventoryItem*)itm->m_pData;
     m_cell_lastFocusRecivedItem = itm;
     if (m_isItemFocusReceive)
     {
         luabind::functor<bool> funct1;
         R_ASSERT2(ai().script_engine().functor(m_onItemFocusReceive, funct1), "failed to get OnItemFocusReceive functor");
-        PIItem _iitem = (PIItem)itm->m_pData;
+        CInventoryItem* _iitem = (CInventoryItem*)itm->m_pData;
 
         CGameObject* GO = _iitem ? _iitem->cast_game_object() : nullptr;
         if (GO)
@@ -475,7 +475,7 @@ bool CUIActorMenuBase::OnItemDbClick(CUICellItem* itm)
             {
                 if (pInput->GetControllerMode() && m_currMenuMode == mmUpgrade)
                 {
-                    PIItem pItem = CurrentIItem();
+                    CInventoryItem* pItem = CurrentIItem();
                     if (CanUpgradeItem(pItem))
                     {
                         SetAuxMode(eActorMenuControllerAuxMode::eAuxMode_Upgrade);
@@ -559,7 +559,7 @@ bool CUIActorMenuBase::OnItemDbClick(CUICellItem* itm)
                 break;
             }
 
-            PIItem iitem_to_place = (PIItem)real_itm ->m_pData;
+            CInventoryItem* iitem_to_place = (CInventoryItem*)real_itm ->m_pData;
             if (!ToSlot(real_itm , false, iitem_to_place->BaseSlot()))
             {
                 if (!ToBelt(real_itm , false))
@@ -580,7 +580,7 @@ bool CUIActorMenuBase::OnItemDbClick(CUICellItem* itm)
             }
             if (pInput->GetControllerMode() && m_currMenuMode == mmUpgrade)
             {
-                PIItem pItem = CurrentIItem();
+                CInventoryItem* pItem = CurrentIItem();
                 if (CanUpgradeItem(pItem))
                 {
                     SetAuxMode(eActorMenuControllerAuxMode::eAuxMode_Upgrade);
@@ -619,15 +619,15 @@ bool CUIActorMenuBase::OnItemDbClick(CUICellItem* itm)
             {
                 break;
             }
-            PIItem iitem_to_place = (PIItem)itm->m_pData;
+            CInventoryItem* iitem_to_place = (CInventoryItem*)itm->m_pData;
             if (!ToSlot(itm, false, iitem_to_place->BaseSlot()))
             {
                 if (!ToBelt(itm, false))
                 {
                     bool bResult = false;
-                    PIItem item_slot_2 = GetInventoryOwner()->inventory().ItemFromSlot(INV_SLOT_2);
-                    PIItem item_slot_3 = GetInventoryOwner()->inventory().ItemFromSlot(INV_SLOT_3);
-                    PIItem item_slot_pistol = GetInventoryOwner()->inventory().ItemFromSlot(PISTOL_SLOT_NEW);
+                    CInventoryItem* item_slot_2 = GetInventoryOwner()->inventory().ItemFromSlot(INV_SLOT_2);
+                    CInventoryItem* item_slot_3 = GetInventoryOwner()->inventory().ItemFromSlot(INV_SLOT_3);
+                    CInventoryItem* item_slot_pistol = GetInventoryOwner()->inventory().ItemFromSlot(PISTOL_SLOT_NEW);
                     if (item_slot_2 && item_slot_2->CanAttach(iitem_to_place))
                     {
                         AttachAddon(item_slot_2);

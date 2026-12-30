@@ -131,7 +131,7 @@ void restore_actor()
 
     g_debug_actor->inventory().Items_SetCurrentEntityHud(true);
 
-    PIItem active_item = g_debug_actor->inventory().ActiveItem();
+    CInventoryItem* active_item = g_debug_actor->inventory().ActiveItem();
 
     CHudItem* pHudItem = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
     if (pHudItem)

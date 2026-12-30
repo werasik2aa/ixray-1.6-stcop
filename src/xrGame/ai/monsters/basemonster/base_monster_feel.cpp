@@ -485,7 +485,7 @@ void CBaseMonster::HitEntity(const CEntity *pEntity, float fDamage, float impuls
 
             bool need_kick_animator = false;
 
-            PIItem active_item = Actor()->inventory().ActiveItem();
+            CInventoryItem* active_item = Actor()->inventory().ActiveItem();
             CCustomDevice* device = Actor()->GetDevice();
 
             if (stamina > HS.power)

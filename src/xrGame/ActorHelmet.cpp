@@ -8,7 +8,7 @@
 #include "Torch.h"
 #include "TacticalFlashLaser.h"
 
-void CHelmet::OnAttachmentInc(PIItem item)
+void CHelmet::OnAttachmentInc(CInventoryItem* item)
 {
     inherited::OnAttachmentInc(item);
 
@@ -18,7 +18,7 @@ void CHelmet::OnAttachmentInc(PIItem item)
     }
 }
 
-void CHelmet::OnAttachmentDec(PIItem item)
+void CHelmet::OnAttachmentDec(CInventoryItem* item)
 {
     inherited::OnAttachmentDec(item);
     if (CTacticalFlashLaser* light = smart_cast<CTacticalFlashLaser*>(item))

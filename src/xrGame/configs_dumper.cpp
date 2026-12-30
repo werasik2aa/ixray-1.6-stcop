@@ -88,7 +88,7 @@ static active_objects_t::size_type get_active_objects(active_objects_t & dest)
         if (!tmp_inv_item)
             continue;
 
-        PIItem casted_inv_item = const_cast<PIItem>(tmp_inv_item);
+        CInventoryItem* casted_inv_item = const_cast<CInventoryItem*>(tmp_inv_item);
 
         CWeapon const * tmp_weapon = casted_inv_item->cast_weapon();
         if (tmp_weapon)

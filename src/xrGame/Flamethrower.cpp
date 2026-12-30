@@ -405,7 +405,7 @@ void CFlamethrower::ReloadMagazine()
         if (!tmp_sect_name)
             return;
 
-        xr_vector<PIItem> canisters;
+        xr_vector<CInventoryItem*> canisters;
         m_pInventory->GetAll(tmp_sect_name, canisters);
 
         //���������� ����� � ��������� ������� �������� ����

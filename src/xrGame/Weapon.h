@@ -99,23 +99,23 @@ public:
     virtual void shedule_Update(u32 dt) override;
     virtual bool register_schedule() const override {return false;};
     virtual void renderable_Render() override;
-    virtual void OnAttachmentInc(PIItem item) override;
-    virtual void OnAttachmentDec(PIItem item) override;
+    virtual void OnAttachmentInc(CInventoryItem* item) override;
+    virtual void OnAttachmentDec(CInventoryItem* item) override;
 
-    PIItem m_muzzle = nullptr;
-    PIItem m_grenade_launcher = nullptr;
-    bool RemovesGrenadeLauncher(PIItem item) const;
-    xr_vector<PIItem> m_sights;
+    CInventoryItem* m_muzzle = nullptr;
+    CInventoryItem* m_grenade_launcher = nullptr;
+    bool RemovesGrenadeLauncher(CInventoryItem* item) const;
+    xr_vector<CInventoryItem*> m_sights;
     u32 m_sight_idx = 0;
     xr_vector<CTacticalFlashLaser*> m_flash_lasers = {};
     bool SwitchFlashLasers(bool Torch);
-    PIItem ActiveSightAttachment() const;
-    void UpdateSight(PIItem PreviousSight);
+    CInventoryItem* ActiveSightAttachment() const;
+    void UpdateSight(CInventoryItem* PreviousSight);
     void RefreshSightZoom();
     void UpdateBoneAiming(Fvector& HudOffset);
-    PIItem AimBone(attachable_hud_item* Item, Fmatrix& Local);
-    static xr_optional<float> SightAimBoneZOffset(PIItem Sight);
-    bool SightLocal(attachable_hud_item* Item, PIItem Sight, Fmatrix& Local);
+    CInventoryItem* AimBone(attachable_hud_item* Item, Fmatrix& Local);
+    static xr_optional<float> SightAimBoneZOffset(CInventoryItem* Sight);
+    bool SightLocal(attachable_hud_item* Item, CInventoryItem* Sight, Fmatrix& Local);
     bool CanSwitchSight() const;
     bool IsAlterZoomBlocked() const;
     void UpdateAimRestMotion(attachable_hud_item* Item);
@@ -490,7 +490,7 @@ public:
     template <typename T>
     T* ScopeComponent() const
     {
-        const PIItem Sight = ActiveSightAttachment();
+        CInventoryItem* const Sight = ActiveSightAttachment();
         const CInventoryItem* Self = this;
         return Sight && Sight != Self ? Sight->object().GetComponent<T>() : const_cast<CWeapon*>(this)->GetComponent<T>();
     }

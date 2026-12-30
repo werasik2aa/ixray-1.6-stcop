@@ -146,7 +146,7 @@ float CPersonalWeaponTypeFunction::ffGetTheBestWeapon()
             u16 I = tpInventoryOwner->inventory().FirstSlot();
             u16 E = tpInventoryOwner->inventory().LastSlot();
             for (; I <= E; ++I) {
-                PIItem iitem = tpInventoryOwner->inventory().ItemFromSlot(I);
+                CInventoryItem* iitem = tpInventoryOwner->inventory().ItemFromSlot(I);
                 if (iitem) {
                     CWeapon *tpCustomWeapon = iitem->cast_weapon();
                     if (tpCustomWeapon && (tpCustomWeapon->GetSuitableAmmoTotal(true) > tpCustomWeapon->GetAmmoMagSize()/10)) {

@@ -222,7 +222,7 @@ public:
 
     virtual void HideDialog() override;
 
-    void OnSuccessRepairMP(PIItem item);
+    void OnSuccessRepairMP(CInventoryItem* item);
 
     IC UIHint* get_hint_wnd() { return m_hint_wnd; }
 

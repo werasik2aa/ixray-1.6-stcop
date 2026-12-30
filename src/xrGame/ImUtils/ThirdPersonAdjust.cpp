@@ -43,7 +43,7 @@ static void ThirdAdjustDrawSaveButton()
 
     auto writeStrappedParams = [](u16 slot, CInifile& file) -> void
     {
-        if (PIItem item_from_slot = Actor()->inventory().ItemFromSlot(slot);
+        if (CInventoryItem* item_from_slot = Actor()->inventory().ItemFromSlot(slot);
             CWeapon * wpn = item_from_slot ? item_from_slot->cast_weapon() : nullptr)
         {
             if (wpn->strapped_mode() || wpn->strapped_mode_rifle())
@@ -69,7 +69,7 @@ static void ThirdAdjustDrawSaveButton()
     writeStrappedParams(INV_SLOT_3, file);
     writeStrappedParams(INV_SLOT_2, file);
 
-    PIItem active_item = Actor()->inventory().ActiveItem();
+    CInventoryItem* active_item = Actor()->inventory().ActiveItem();
 
     if (CWeapon* wpn = active_item ? active_item->cast_weapon() : nullptr)
     {
@@ -206,7 +206,7 @@ void Render3rdAdjust()
 
     auto addStrapInfo = [&base_header_name](u16 slot) -> void
     {
-        if (PIItem item_from_slot = Actor()->inventory().ItemFromSlot(slot);
+        if (CInventoryItem* item_from_slot = Actor()->inventory().ItemFromSlot(slot);
             CWeapon * wpn = item_from_slot ? item_from_slot->cast_weapon() : nullptr)
         {
             if (wpn->strapped_mode() || wpn->strapped_mode_rifle())
@@ -254,7 +254,7 @@ void Render3rdAdjust()
     addStrapInfo(INV_SLOT_3);
     addStrapInfo(INV_SLOT_2);
 
-    PIItem active_item = Actor()->inventory().ActiveItem();
+    CInventoryItem* active_item = Actor()->inventory().ActiveItem();
 
     if (CWeapon* wpn = active_item ? active_item->cast_weapon() : nullptr)
     {

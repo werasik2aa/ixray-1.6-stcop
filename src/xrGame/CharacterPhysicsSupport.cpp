@@ -855,7 +855,7 @@ void CCharacterPhysicsSupport::AddActiveWeaponCollision()
 
     CInventoryOwner* inv_owner = m_EntityAlife.cast_inventory_owner();
     VERIFY(inv_owner);
-    PIItem active_weapon_item = inv_owner->inventory().ActiveItem();
+    CInventoryItem* active_weapon_item = inv_owner->inventory().ActiveItem();
     if (!active_weapon_item)
         return;
 

@@ -111,8 +111,8 @@ public:
     virtual void LoadSounds(const char* section) override;
     void LoadSilencerKoeffs(const char* sect = nullptr);
     void InitMuzzleParams();
-    virtual void OnAttachmentInc(PIItem item) override;
-    virtual void OnAttachmentDec(PIItem item) override;
+    virtual void OnAttachmentInc(CInventoryItem* item) override;
+    virtual void OnAttachmentDec(CInventoryItem* item) override;
     void ReloadConfig() override;
     void LoadMagazineShootingParams(const char* section);
 
@@ -136,9 +136,9 @@ public:
     virtual void OnEvent(NET_Packet& P, u16 type) override;
     virtual void OnH_A_Chield() override;
 
-    virtual bool Attach(PIItem pIItem) override;
+    virtual bool Attach(CInventoryItem* pIItem) override;
     virtual bool Detach(const char* item_section_name, bool b_spawn_item) override;
-    virtual bool CanAttach(PIItem pIItem) override;
+    virtual bool CanAttach(CInventoryItem* pIItem) override;
     virtual bool CanDetach(const char* item_section_name) override;
 
     virtual void InitAddons() override;

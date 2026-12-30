@@ -2266,9 +2266,9 @@ void game_sv_mp::DestroyAllPlayerItems(ClientID id_who) //except rukzak
     if (pActor == nullptr)
         return;
 
-    for (const PIItem& item : pActor->inventory().m_all)
+    for (CInventoryItem* const& item : pActor->inventory().m_all)
     {
-        R_ASSERT2(item, make_string<const char*>("PIItem in player`s inventory not found. Destroy all items of actor[%d]", ps->GameID));
+        R_ASSERT2(item, make_string<const char*>("Inventory item in player`s inventory not found. Destroy all items of actor[%d]", ps->GameID));
 
         auto object_id = item->object().ID();
         CSE_Abstract* tempEntity = m_server->ID_to_entity(object_id);

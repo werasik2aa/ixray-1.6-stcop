@@ -2282,7 +2282,7 @@ void CCar::UpdatePassengerLook()
         // engine draws and fires along in third person, and is compared with the
         // line the chest stands on in the same seat frame.
         float TargetArm = 0.f;
-        PIItem Item = Actor->inventory().ActiveItem();
+        CInventoryItem* Item = Actor->inventory().ActiveItem();
         CWeapon* Weapon = Item != nullptr ? Item->cast_weapon() : nullptr;
         if (Actor->VehicleLookRestReady && Weapon != nullptr && Weapon->IsZoomed())
         {
@@ -2662,7 +2662,7 @@ void CCar::UpdateCL()
     {
         if (CActor* Actor = OwnerActor())
         {
-            PIItem Item = Actor->inventory().ActiveItem();
+            CInventoryItem* Item = Actor->inventory().ActiveItem();
             CWeapon* Weapon = Item != nullptr ? Item->cast_weapon() : nullptr;
             if (Weapon != nullptr && Weapon->IsZoomed())
                 Weapon->OnZoomOut();
@@ -7549,7 +7549,7 @@ u16 CCar::AllowedWeaponSlots() const
     u16 Mask = 0;
     for (u16 SlotId = ActorInventory.FirstSlot(); SlotId <= ActorInventory.LastSlot(); ++SlotId)
     {
-        PIItem Item = ActorInventory.ItemFromSlot(SlotId);
+        CInventoryItem* Item = ActorInventory.ItemFromSlot(SlotId);
         if (!IsPersonalWeaponItem(Item))
         {
             continue;
@@ -7697,7 +7697,7 @@ bool CCar::HandlePersonalWeaponHotkey(int Action)
         return false;
     }
 
-    PIItem Requested = Actor->inventory().ItemFromSlot(Slot);
+    CInventoryItem* Requested = Actor->inventory().ItemFromSlot(Slot);
     if (!IsPersonalWeaponItem(Requested))
     {
         return false;
@@ -7705,7 +7705,7 @@ bool CCar::HandlePersonalWeaponHotkey(int Action)
 
     if (PersonalWeaponActive())
     {
-        PIItem Active = Actor->inventory().ActiveItem();
+        CInventoryItem* Active = Actor->inventory().ActiveItem();
         if (Active != nullptr && Active == Requested)
         {
             // A repeated weapon hotkey leaves the seat and selects the last

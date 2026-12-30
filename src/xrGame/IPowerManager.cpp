@@ -50,7 +50,7 @@ PowerBank* IPowerManager::GetPowerBank()
 {
     if (CActor* act = Actor())
     {
-        if (PIItem item_from_slot = act->inventory().ItemFromSlot(POWER_BANK_SLOT))
+        if (CInventoryItem* item_from_slot = act->inventory().ItemFromSlot(POWER_BANK_SLOT))
         {
             return smart_cast<PowerBank*>(item_from_slot);
         }

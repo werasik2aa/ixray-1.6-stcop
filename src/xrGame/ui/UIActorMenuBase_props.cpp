@@ -76,7 +76,7 @@ void CUIActorMenuBase::ActivatePropertiesBox()
         return;
     }
 
-    PIItem item = CurrentIItem();
+    CInventoryItem* item = CurrentIItem();
     if (!item)
     {
         return;
@@ -138,7 +138,7 @@ void CUIActorMenuBase::ActivatePropertiesBox()
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForUsing(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForUsing(CInventoryItem* item, bool& b_show)
 {
     const char* act_str = nullptr;
     CGameObject* GO = smart_cast<CGameObject*>(item);
@@ -235,7 +235,7 @@ void CUIActorMenuBase::PropertiesBoxForUsing(PIItem item, bool& b_show)
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForQuickSlots(CUICellItem* cell_item, PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForQuickSlots(CUICellItem* cell_item, CInventoryItem* item, bool& b_show)
 {
     if (cell_item == nullptr || m_pQuickSlot == nullptr)
     {
@@ -270,7 +270,7 @@ void CUIActorMenuBase::PropertiesBoxForQuickSlots(CUICellItem* cell_item, PIItem
     b_show = true;
 }
 
-void CUIActorMenuBase::PropertiesBoxForPlaying(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForPlaying(CInventoryItem* item, bool& b_show)
 {
     CPda* pPda = item->cast_pda();
     if (!pPda || !pPda->CanPlayScriptFunction())
@@ -281,7 +281,7 @@ void CUIActorMenuBase::PropertiesBoxForPlaying(PIItem item, bool& b_show)
     b_show = true;
 }
 
-void CUIActorMenuBase::PropertiesBoxForSlots(CUICellItem* cell_item, PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForSlots(CUICellItem* cell_item, CInventoryItem* item, bool& b_show)
 {
     R_ASSERT(GetInventoryOwner());
     if (item->parent_id() != GetInventoryOwner()->object_id())
@@ -381,7 +381,7 @@ void CUIActorMenuBase::PropertiesBoxForSlots(CUICellItem* cell_item, PIItem item
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForDrop(CUICellItem* cell_item, PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForDrop(CUICellItem* cell_item, CInventoryItem* item, bool& b_show)
 {
     if (!item->IsQuestItem())
     {
@@ -433,7 +433,7 @@ void CUIActorMenuBase::PropertiesBoxForDrop(CUICellItem* cell_item, PIItem item,
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForParse(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForParse(CInventoryItem* item, bool& b_show)
 {
     if (pSettings->line_exist(item->m_section_id, "parse_spawn_items") && pSettings->line_exist(item->m_section_id, "parse_spawn_chances"))
     {
@@ -442,16 +442,16 @@ void CUIActorMenuBase::PropertiesBoxForParse(PIItem item, bool& b_show)
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForAddon(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForAddon(CInventoryItem* item, bool& b_show)
 {
     //присоединение аддонов к слотам
 
     CInventory* inv = GetInventory();
     R_ASSERT(inv);
 
-    PIItem item_in_slot_2 = inv->ItemFromSlot(INV_SLOT_2);
-    PIItem item_in_slot_3 = inv->ItemFromSlot(INV_SLOT_3);
-    PIItem item_in_slot_pistol_new = inv->ItemFromSlot(PISTOL_SLOT_NEW);
+    CInventoryItem* item_in_slot_2 = inv->ItemFromSlot(INV_SLOT_2);
+    CInventoryItem* item_in_slot_3 = inv->ItemFromSlot(INV_SLOT_3);
+    CInventoryItem* item_in_slot_pistol_new = inv->ItemFromSlot(PISTOL_SLOT_NEW);
 
     if (!item_in_slot_2 && !item_in_slot_3 && !item_in_slot_pistol_new)
         return;
@@ -489,7 +489,7 @@ void CUIActorMenuBase::PropertiesBoxForAddon(PIItem item, bool& b_show)
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForWeapon(CUICellItem* cell_item, PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForWeapon(CUICellItem* cell_item, CInventoryItem* item, bool& b_show)
 {
     // отсоединение аддонов от вещи
     CWeapon* pWeapon = item->cast_weapon();
@@ -540,14 +540,14 @@ void CUIActorMenuBase::PropertiesBoxForWeapon(CUICellItem* cell_item, PIItem ite
 }
 
 //Alundaio: Ability to donate item during trade
-void CUIActorMenuBase::PropertiesBoxForDonate(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForDonate(CInventoryItem* item, bool& b_show)
 {
     m_UIPropertiesBox->AddItem("st_donate", nullptr, INVENTORY_DONATE_ACTION);
     b_show = true;
 }
 //-Alundaio
 
-void CUIActorMenuBase::PropertiesBoxForTrade(CUICellItem* cell_item, PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForTrade(CUICellItem* cell_item, CInventoryItem* item, bool& b_show)
 {
     CUIDragDropListEx* pOwnerList = cell_item->OwnerList();
     if (pOwnerList == GetTradeActorList())
@@ -612,7 +612,7 @@ void CUIActorMenuBase::PropertiesBoxForTrade(CUICellItem* cell_item, PIItem item
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForUpgrade(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForUpgrade(CInventoryItem* item, bool& b_show)
 {
     if (CanUpgradeItem(item))
     {
@@ -621,7 +621,7 @@ void CUIActorMenuBase::PropertiesBoxForUpgrade(PIItem item, bool& b_show)
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForRepair(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForRepair(CInventoryItem* item, bool& b_show)
 {
     CCustomOutfit* pOutfit = item->cast_outfit();
     CWeapon* pWeapon = item->cast_weapon();
@@ -634,7 +634,7 @@ void CUIActorMenuBase::PropertiesBoxForRepair(PIItem item, bool& b_show)
     }
 }
 
-void CUIActorMenuBase::PropertiesBoxForCar(PIItem item, bool& b_show)
+void CUIActorMenuBase::PropertiesBoxForCar(CInventoryItem* item, bool& b_show)
 {
     if (!IsGameTypeSingle() || !item)
         return;
@@ -701,7 +701,7 @@ bool CUIActorMenuBase::ConsumeCarItem(CUICellItem* cell_item)
     if (!cell_item || !cell_item->OwnerList())
         return false;
 
-    PIItem Item = (PIItem)cell_item->m_pData;
+    CInventoryItem* Item = (CInventoryItem*)cell_item->m_pData;
     if (!Item)
         return false;
 
@@ -716,7 +716,7 @@ bool CUIActorMenuBase::ConsumeCarItem(CUICellItem* cell_item)
         if (!Consumed)
             return false;
 
-        PIItem ConsumedItem = (PIItem)Consumed->m_pData;
+        CInventoryItem* ConsumedItem = (CInventoryItem*)Consumed->m_pData;
         Consumed->SetOwnerList(nullptr);
         ConsumedItem->object().DestroyObject();
         delete_data(Consumed);
@@ -738,7 +738,7 @@ bool CUIActorMenuBase::TryCarRepair(CUICellItem* cell_item)
     if (!IsGameTypeSingle() || !cell_item)
         return false;
 
-    PIItem Item = (PIItem)cell_item->m_pData;
+    CInventoryItem* Item = (CInventoryItem*)cell_item->m_pData;
     CCar* Car = GetCarForActions();
     if (!Item || !CanUseCarActions(Car))
         return false;
@@ -764,7 +764,7 @@ bool CUIActorMenuBase::TryCarRefuel(CUICellItem* cell_item)
     if (!IsGameTypeSingle() || !cell_item)
         return false;
 
-    PIItem Item = (PIItem)cell_item->m_pData;
+    CInventoryItem* Item = (CInventoryItem*)cell_item->m_pData;
     CCar* Car = GetCarForActions();
     if (!Item || !CanUseCarActions(Car))
         return false;
@@ -787,7 +787,7 @@ bool CUIActorMenuBase::TryCarRefuel(CUICellItem* cell_item)
 
 void CUIActorMenuBase::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
 {
-    PIItem item = CurrentIItem();
+    CInventoryItem* item = CurrentIItem();
     CUICellItem* cell_item = CurrentItem();
     if (!m_UIPropertiesBox->GetClickedItem() || !item || !cell_item || !cell_item->OwnerList())
     {
@@ -953,8 +953,8 @@ void CUIActorMenuBase::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
         }
     case INVENTORY_ATTACH_ADDON:
         {
-            PIItem item_ = CurrentIItem(); // temporary storing because of AttachAddon is setting curiitem to nullptr
-            AttachAddon((PIItem)(m_UIPropertiesBox->GetClickedItem()->GetData()));
+            CInventoryItem* item_ = CurrentIItem(); // temporary storing because of AttachAddon is setting curiitem to nullptr
+            AttachAddon((CInventoryItem*)(m_UIPropertiesBox->GetClickedItem()->GetData()));
             if (m_currMenuMode==mmDeadBodySearch)
                 RemoveItemFromList(GetPartnerList(), item_);
 
@@ -972,7 +972,7 @@ void CUIActorMenuBase::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
             DetachAddon(addon_name(weapon).c_str(), weapon);
             for (u32 i = 0; i < cell_item->ChildsCount(); ++i)
             {
-                PIItem child_iitm = (PIItem)(cell_item->Child(i)->m_pData);
+                CInventoryItem* child_iitm = (CInventoryItem*)(cell_item->Child(i)->m_pData);
                 if (CWeapon* wpn = child_iitm ? child_iitm->cast_weapon() : nullptr)
                 {
                     DetachAddon(addon_name(wpn).c_str(), child_iitm);

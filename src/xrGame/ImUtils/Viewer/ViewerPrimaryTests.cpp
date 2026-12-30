@@ -559,7 +559,7 @@ namespace ViewerLifecycleDetail
                 manager.PrimaryLevel->InputDisabled, Device.dwPrecacheFrame, Device.Paused(), manager.PrimaryLevel->game != nullptr ? manager.PrimaryLevel->game->local_player : nullptr,
                 manager.PrimaryLevel->CurrentEntity(), actor, actor->Remote(), gameUI != nullptr ? gameUI->TopInputReceiver() : nullptr, inventory.GetActiveSlot(), inventory.GetNextActiveSlot());
         }
-        PIItem active = inventory.ActiveItem();
+        CInventoryItem* active = inventory.ActiveItem();
         CHudItem* activeHud = active != nullptr ? active->cast_hud_item() : nullptr;
         if (activeHud != nullptr)
         {
@@ -575,7 +575,7 @@ namespace ViewerLifecycleDetail
         constexpr EGameActions Actions[] = { kWPN_2, kWPN_3, kWPN_1, kWPN_6 };
         for (u32 index = 0; index < std::size(Slots); ++index)
         {
-            PIItem item = inventory.ItemFromSlot(Slots[index]);
+            CInventoryItem* item = inventory.ItemFromSlot(Slots[index]);
             if (item == nullptr || item->cast_hud_item() == nullptr)
                 continue;
             if (inventory.IsSlotBlocked(item))
@@ -586,7 +586,7 @@ namespace ViewerLifecycleDetail
                     const u16 LastSlot = std::min<u16>(inventory.LastSlot(), LAST_SLOT);
                     for (u16 Slot = inventory.FirstSlot(); Slot <= LastSlot; ++Slot)
                     {
-                        PIItem SlotItem = inventory.ItemFromSlot(Slot);
+                        CInventoryItem* SlotItem = inventory.ItemFromSlot(Slot);
                         if (SlotItem != nullptr && inventory.IsSlotBlocked(SlotItem))
                             BlockedSlots |= u16(1u << Slot);
                     }

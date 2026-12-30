@@ -25,7 +25,7 @@ namespace UIInventoryInvalidation
         }
 
         // Container owns cell widgets; never AutoDelete. Clear inventory binding so
-        // ~CUICellItem does not touch a possibly already-destroyed PIItem
+        // ~CUICellItem does not touch a possibly already-destroyed CInventoryItem*
         cell->m_b_destroy_childs = false;
         cell->m_pData = nullptr;
         cell->SetOwnerList(nullptr);

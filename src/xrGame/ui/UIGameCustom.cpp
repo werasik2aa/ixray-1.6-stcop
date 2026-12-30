@@ -160,7 +160,7 @@ void CUIGameCustom::Render()
 
             for (; ISlot<=ESlot; ++ISlot)
             {
-                PIItem itm = pActor->inventory().ItemFromSlot(ISlot);
+                CInventoryItem* itm = pActor->inventory().ItemFromSlot(ISlot);
                 if (itm && itm->render_item_ui_query())
                     itm->render_item_ui();
             }
@@ -270,7 +270,7 @@ void CUIGameCustom::RemoveCustomStatic(const char* id)
     }
 }
 
-void CUIGameCustom::OnInventoryAction(PIItem item, u16 action_type)
+void CUIGameCustom::OnInventoryAction(CInventoryItem* item, u16 action_type)
 {
     if (GetActiveInventoryWindow())
     {
@@ -350,7 +350,7 @@ CScriptGameObject* CUIGameCustom::CurrentItemAtCell()
         return 0;
     }
 
-    PIItem IItm = (PIItem)itm->m_pData;
+    CInventoryItem* IItm = (CInventoryItem*)itm->m_pData;
     if (!IItm)
     {
         return 0;

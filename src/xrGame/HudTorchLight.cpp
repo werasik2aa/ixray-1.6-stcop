@@ -16,7 +16,7 @@ void THudLightTorch::BeginComponent(IComponentOwner* O)
 {
     SetInstalled(true);
 
-    Owner = smart_cast<PIItem>(O);
+    Owner = smart_cast<CInventoryItem*>(O);
 }
 
 void THudLightTorch::EndComponent()
@@ -140,7 +140,7 @@ void THudLightTorch::SwitchTorchlight(bool isActive)
     }
 }
 
-static bool IsLightRootActive(PIItem Root)
+static bool IsLightRootActive(CInventoryItem* Root)
 {
     if (CHudItem* HudItem = Root->cast_hud_item())
     {
@@ -151,7 +151,7 @@ static bool IsLightRootActive(PIItem Root)
     return Owner && Owner->attached(Root);
 }
 
-static CActor* WornInFirstPerson(PIItem Root)
+static CActor* WornInFirstPerson(CInventoryItem* Root)
 {
     if (Root->cast_hud_item() || !Root->object().H_Parent())
     {
@@ -164,7 +164,7 @@ static CActor* WornInFirstPerson(PIItem Root)
 
 bool THudLightTorch::GetOwnerTransform(IKinematics*& kin, Fmatrix& xform) const
 {
-    PIItem Root = Owner->AttachRoot();
+    CInventoryItem* Root = Owner->AttachRoot();
     CHudItem* HudItem = Root->cast_hud_item();
     const bool hud = HudItem && HudItem->GetHUDmode() && HudItem->HudItemData();
 
@@ -196,7 +196,7 @@ void THudLightTorch::UpdateTorchFromObject()
         return;
     }
 
-    PIItem Root = Owner->AttachRoot();
+    CInventoryItem* Root = Owner->AttachRoot();
     if (Root->object().H_Parent())
     {
         if (!IsLightRootActive(Root))
@@ -225,7 +225,7 @@ void THudLightTorch::UpdateTorchFromObject()
 
             if (Owner->cast_custom_device() != nullptr)
             {
-                PIItem active_item = Actor()->inventory().ActiveItem();
+                CInventoryItem* active_item = Actor()->inventory().ActiveItem();
                 CWeapon* wpn = active_item != nullptr ? active_item->cast_weapon() : nullptr;
                 if (wpn != nullptr && wpn->WpnCanShoot() && wpn->GetAimFactor() > 0.001f)
                 {
@@ -351,7 +351,7 @@ void THudLightTorch::SwitchTorch(bool& saved_status, bool status, bool forced)
     SwitchTorchlight(status);
 }
 
-void THudLightTorch::UpdateTorch(PIItem item, bool& saved_status)
+void THudLightTorch::UpdateTorch(CInventoryItem* item, bool& saved_status)
 {
     SwitchTorch(saved_status, saved_status, true);
 
@@ -494,7 +494,7 @@ void THudLightLaser::UpdateTorchFromObject()
         return;
     }
 
-    PIItem Root = Owner->AttachRoot();
+    CInventoryItem* Root = Owner->AttachRoot();
     if (Root->object().H_Parent())
     {
         if (!IsLightRootActive(Root))
@@ -613,7 +613,7 @@ void THudLightLaser::SwitchLaser(bool& saved_status, bool status, bool forced)
     SwitchTorchlight(status);
 }
 
-void THudLightLaser::UpdateLaser(PIItem item, bool& saved_status)
+void THudLightLaser::UpdateLaser(CInventoryItem* item, bool& saved_status)
 {
     SwitchLaser(saved_status, saved_status, true);
 

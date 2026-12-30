@@ -794,7 +794,7 @@ bool CWeaponMagazined::TryReload()
             Actor()->callback(GameObject::eWeaponNoAmmoAvailable)(lua_game_object(), AC);
         }
 
-        PIItem get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
+        CInventoryItem* get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
 
         m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
@@ -846,7 +846,7 @@ bool CWeaponMagazined::TryReloadChamber()
             Actor()->callback(GameObject::eWeaponNoAmmoAvailable)(lua_game_object(), AC);
         }
 
-        PIItem get_any = m_pInventory->GetAny(m_ammoTypes[m_ChamberAmmoType].c_str());
+        CInventoryItem* get_any = m_pInventory->GetAny(m_ammoTypes[m_ChamberAmmoType].c_str());
 
         m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
@@ -883,7 +883,7 @@ bool CWeaponMagazined::TryReloadChamber()
 
 bool CWeaponMagazined::IsAmmoAvailable()
 {
-    PIItem get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
+    CInventoryItem* get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
 
     if (get_any != nullptr && get_any->cast_weapon_ammo())
     {
@@ -1025,7 +1025,7 @@ void CWeaponMagazined::ReloadMagazine()
         }
 
         //попытаться найти в инвентаре патроны текущего типа
-        PIItem get_any = m_pInventory->GetAny(tmp_sect_name);
+        CInventoryItem* get_any = m_pInventory->GetAny(tmp_sect_name);
         m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
         if (!m_pCurrentAmmo && !m_bLockType)
@@ -1167,7 +1167,7 @@ u8 CWeaponMagazined::AddCartridge(u8 cnt)
         return 0;
     }
 
-    PIItem get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
+    CInventoryItem* get_any = m_pInventory->GetAny(m_ammoTypes[AmmoType.MagazineType].c_str());
     m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
     VERIFY((u32)AmmoElapsed.MagazineElapsed == m_magazine.size());
@@ -2877,7 +2877,7 @@ bool CWeaponMagazined::Action(u16 cmd, u32 flags)
     return false;
 }
 
-bool CWeaponMagazined::CanAttach(PIItem pIItem)
+bool CWeaponMagazined::CanAttach(CInventoryItem* pIItem)
 {
     CScope* pScope = pIItem->cast_addon_scope();
     CSilencer* pSilencer = pIItem->cast_addon_silencer();
@@ -2922,7 +2922,7 @@ bool CWeaponMagazined::CanDetach(const char* item_section_name)
     return inherited::CanDetach(item_section_name);
 }
 
-bool CWeaponMagazined::Attach(PIItem pIItem)
+bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
 {
     bool result = false;
 
@@ -3135,7 +3135,7 @@ void CWeaponMagazined::InitMuzzleParams()
     }
 }
 
-void CWeaponMagazined::OnAttachmentInc(PIItem item)
+void CWeaponMagazined::OnAttachmentInc(CInventoryItem* item)
 {
     inherited::OnAttachmentInc(item);
 
@@ -3145,7 +3145,7 @@ void CWeaponMagazined::OnAttachmentInc(PIItem item)
     }
 }
 
-void CWeaponMagazined::OnAttachmentDec(PIItem item)
+void CWeaponMagazined::OnAttachmentDec(CInventoryItem* item)
 {
     inherited::OnAttachmentDec(item);
 

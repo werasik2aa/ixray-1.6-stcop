@@ -330,7 +330,7 @@ void CScriptGameObject::IterateInventory(luabind::functor<bool> functor, luabind
 {
     if (CInventoryOwner* inventory_owner = this->object().cast_inventory_owner())
     {
-        for (PIItem item : inventory_owner->inventory().m_all)
+        for (CInventoryItem* item : inventory_owner->inventory().m_all)
         {
             if (functor(object, item->object().lua_game_object()) == true)
             {

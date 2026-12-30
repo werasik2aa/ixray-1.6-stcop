@@ -117,7 +117,7 @@ public:
 
     void SetBoxCurr(u16 Count);
 
-    virtual bool Repack(PIItem Other) override;
+    virtual bool Repack(CInventoryItem* Other) override;
     virtual bool IsValid() const override;
 
     SCartridgeParam cartridge_param;

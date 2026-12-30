@@ -214,7 +214,7 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
 
             bool need_kick_animator = false;
 
-            PIItem active_item = Actor()->inventory().ActiveItem();
+            CInventoryItem* active_item = Actor()->inventory().ActiveItem();
             CCustomDevice* device = Actor()->GetDevice();
 
             if (stamina > health_loss)

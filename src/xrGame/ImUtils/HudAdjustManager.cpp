@@ -1180,7 +1180,7 @@ static void HudAdjustDrawItemSettings(attachable_hud_item* item)
         {
             const float BaseZ = item->m_measures.m_hands_positions.hands_offsets[EHudOffsetAxis::eAxisPos][EHudOffsetType::eAim].z;
             const shared_str& WeaponSection = wpn->cNameSect();
-            for (PIItem Sight : wpn->m_sights)
+            for (CInventoryItem* Sight : wpn->m_sights)
             {
                 if (!Sight->m_attach_parent)
                 {

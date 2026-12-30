@@ -159,7 +159,7 @@ void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
 
         for (; ISlot <= ESlot; ++ISlot)
         {
-            PIItem pItem = pCurActor->inventory().ItemFromSlot(ISlot);
+            CInventoryItem* pItem = pCurActor->inventory().ItemFromSlot(ISlot);
             if (!pItem) continue;
             //if (pItem->IsInvalid() || pItem->object().CLS_ID == CLSID_OBJECT_W_KNIFE)	continue;
             if (pItem->IsInvalid() || pItem->cast_weapon_knife() != nullptr) continue;
@@ -190,7 +190,7 @@ void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
 
         for (; IBelt != EBelt; ++IBelt)
         {
-            PIItem pItem = (*IBelt);
+            CInventoryItem* pItem = (*IBelt);
             //if (pItem->IsInvalid() || pItem->object().CLS_ID == CLSID_OBJECT_W_KNIFE) continue;
             if (pItem->IsInvalid() || pItem->cast_weapon_knife() != nullptr) continue;
             if (!pItem->CanTrade())
@@ -215,7 +215,7 @@ void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
 
         for (; IRuck != ERuck; ++IRuck)
         {
-            PIItem pItem = *IRuck;
+            CInventoryItem* pItem = *IRuck;
             //if (pItem->IsInvalid() || pItem->object().CLS_ID == CLSID_OBJECT_W_KNIFE) continue;
             if (pItem->IsInvalid() || pItem->cast_weapon_knife() != nullptr) continue;
             if (!pItem->CanTrade())
@@ -267,7 +267,7 @@ void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
     pCurBuyMenu->CheckBuyAvailabilityInSlots();
 };
 
-void game_cl_Deathmatch::CheckItem(PIItem pItem, PRESET_ITEMS* pPresetItems, bool OnlyPreset)
+void game_cl_Deathmatch::CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetItems, bool OnlyPreset)
 {
     R_ASSERT(pItem);
     R_ASSERT(pPresetItems);
@@ -512,7 +512,7 @@ void game_cl_Deathmatch::TryToDefuseAllWeapons(aditional_ammo_t& dest_ammo)
 
     TIItemContainer const& all_items = actor->inventory().m_all;
 
-    for (const PIItem& item : all_items)
+    for (CInventoryItem* const& item : all_items)
     {
         if (CWeapon* tmp_weapon = item->cast_weapon())
         {
@@ -532,7 +532,7 @@ struct AmmoSearcherPredicate
     {
     }
 
-    bool operator()(PIItem const & item)
+    bool operator()(CInventoryItem* const & item)
     {
         CWeaponAmmo* temp_ammo = item != nullptr ? item->cast_weapon_ammo() : nullptr;
         if (!temp_ammo)

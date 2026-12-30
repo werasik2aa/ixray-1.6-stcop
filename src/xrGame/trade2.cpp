@@ -196,7 +196,7 @@ CInventoryOwner* CTrade::GetPartner()
     return pPartner.inv_owner;
 }
 
-u32 CTrade::GetItemPrice(PIItem pItem, bool b_buying, bool b_free)
+u32 CTrade::GetItemPrice(CInventoryItem* pItem, bool b_buying, bool b_free)
 {
     if (b_free)
         return 0;

@@ -97,7 +97,7 @@ void CUIActorMenu::UpdateInfoWindowVisibility()
             if (!CUIDragDropListEx::m_drag_item && !m_UIPropertiesBox->IsShown())
             {
                 CUICellItem* pCellItem = pDragDropList->GetSelectedItem();
-                if (pCellItem && ((PIItem)pCellItem->m_pData) == m_ItemInfo->CurrentItem())
+                if (pCellItem && ((CInventoryItem*)pCellItem->m_pData) == m_ItemInfo->CurrentItem())
                     return;
 
                 InfoCurItem(pCellItem);

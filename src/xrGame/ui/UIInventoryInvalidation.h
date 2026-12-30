@@ -7,7 +7,7 @@ class CUIDragDropListEx;
 // Call sites: ClearAll, drag end, slot/list item removal, bag/quick-slot rebuild
 namespace UIInventoryInvalidation
 {
-    // Detach PIItem binding and disable destructor callbacks that touch game objects
+    // Detach CInventoryItem* binding and disable destructor callbacks that touch game objects
     // Safe to call multiple times. Does not delete the widget
     void PrepareCellForDestroy(CUICellItem* cell);
 

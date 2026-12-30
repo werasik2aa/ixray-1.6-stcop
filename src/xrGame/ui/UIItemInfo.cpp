@@ -248,7 +248,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
         return;
     }
 
-    PIItem pInvItem = (PIItem)pCellItem->m_pData;
+    CInventoryItem* pInvItem = (CInventoryItem*)pCellItem->m_pData;
     m_pInvItem = pInvItem;
     Enable(nullptr != m_pInvItem);
     if (!m_pInvItem) return;
@@ -303,7 +303,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
                 weight = pInvItem->m_pInventory ? pInvItem->m_pInventory->CalcItemWeight(pInvItem) : pInvItem->CInventoryItem::Weight();
                 for (u32 j = 0; j < pCellItem->ChildsCount(); ++j)
                 {
-                    PIItem jitem = (PIItem)pCellItem->Child(j)->m_pData;
+                    CInventoryItem* jitem = (CInventoryItem*)pCellItem->Child(j)->m_pData;
                     weight += jitem->m_pInventory ? jitem->m_pInventory->CalcItemWeight(jitem) : jitem->CInventoryItem::Weight();
                 }
 

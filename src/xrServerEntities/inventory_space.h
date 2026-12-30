@@ -43,8 +43,7 @@ enum
 class CInventoryItem;
 class CInventory;
 
-using PIItem = CInventoryItem*;
-using TIItemContainer = xr_vector<PIItem>;
+using TIItemContainer = xr_vector<CInventoryItem*>;
 
 enum eItemPlace
 {

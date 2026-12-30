@@ -195,10 +195,10 @@ void CGrenade::PrepareThrow()
 void CGrenade::OnThrowFinished(CInventoryOwner& Owner)
 {
     CInventory& Inventory = Owner.inventory();
-    PIItem SlotItem = Inventory.ItemFromSlot(GRENADE_SLOT);
+    CInventoryItem* SlotItem = Inventory.ItemFromSlot(GRENADE_SLOT);
     if (!SlotItem || xr_strcmp(SlotItem->object().cNameSect(), cNameSect()))
     {
-        PIItem Same = Inventory.Get(cNameSect().c_str(), true);
+        CInventoryItem* Same = Inventory.Get(cNameSect().c_str(), true);
         if (Same && Inventory.InRuck(Same))
         {
             if (SlotItem)
@@ -308,7 +308,7 @@ bool CGrenade::Action(u16 cmd, u32 flags)
             {
                 if (m_pInventory)
                 {
-                    for (PIItem item : m_pInventory->m_ruck)
+                    for (CInventoryItem* item : m_pInventory->m_ruck)
                     {
                         CGrenade* pGrenade = item->cast_grenade();
                         if (pGrenade && xr_strcmp(pGrenade->cNameSect(), cNameSect()))

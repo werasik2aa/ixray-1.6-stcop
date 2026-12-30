@@ -1867,7 +1867,7 @@ void game_sv_CaptureTheArtefact::FillDeathActorRejectItems(CSE_ActorMP *actor, x
 
     if (active_slot != NO_ACTIVE_SLOT)
     {
-        PIItem item = pActor->inventory().ItemFromSlot(active_slot);
+        CInventoryItem* item = pActor->inventory().ItemFromSlot(active_slot);
         if (!item)
         {
 #ifndef MASTER_GOLD

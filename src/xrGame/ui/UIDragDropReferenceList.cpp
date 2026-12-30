@@ -105,7 +105,7 @@ void CUIDragDropReferenceList::SetItem(CUICellItem* itm, Ivector2 cell_pos)
     static const bool enable3DIcons = EngineExternal()[EEngineExternalGame::Enable3DIcons];
     if (enable3DIcons)
     {
-        const PIItem iitem = static_cast<PIItem>(itm->m_pData);
+        CInventoryItem* const iitem = static_cast<CInventoryItem*>(itm->m_pData);
         ref->SetIconVisual(iitem->m_3d_static_visual_name);
         ref->SetBonesVisible(iitem->object().Visual()->dcast_PKinematics());
         ref->SetScaleFactor(iitem->m_3d_static_scale);
@@ -204,7 +204,7 @@ void CUIDragDropReferenceList::ReloadReferences(CInventoryOwner* pActor)
         const char* item_name = ACTOR_DEFS::g_quick_use_slots[i];
         if (item_name && xr_strlen(item_name))
         {
-            PIItem itm = pActor->inventory().GetAny(item_name);
+            CInventoryItem* itm = pActor->inventory().GetAny(item_name);
             if (itm)
             {
                 SetItem(create_cell_item(itm), Ivector2().set(i, 0));
@@ -232,7 +232,7 @@ void CUIDragDropReferenceList::OnItemDBClick(CUIWindow* w, void* pData)
         CObject* current_entity = Level().CurrentViewEntity();
         if (CActor* actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr)
         {
-            PIItem itm = actor->inventory().GetAny(ACTOR_DEFS::g_quick_use_slots[index]);
+            CInventoryItem* itm = actor->inventory().GetAny(ACTOR_DEFS::g_quick_use_slots[index]);
             if (itm)
             {
                 inherited::RemoveItem(GetCellAt(Ivector2().set(index, 0)).m_item, false);

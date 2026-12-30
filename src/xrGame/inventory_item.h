@@ -173,8 +173,8 @@ public:
     XPROPERTY(LuaCallable)
     virtual bool CanStack() const { return (m_flags.test(FCanStack)); };
 
-    virtual bool Attach(PIItem pIItem) { return false; }
-    virtual bool CanAttach(PIItem pIItem) { return false; }
+    virtual bool Attach(CInventoryItem* pIItem) { return false; }
+    virtual bool CanAttach(CInventoryItem* pIItem) { return false; }
     //при детаче спаунится новая вещь при заданно названии секции
     virtual bool Detach(const char* item_section_name, bool b_spawn_item);
     virtual bool CanDetach(const char* item_section_name) { return false; }
@@ -230,11 +230,11 @@ public:
         return m_3d_static_rotate;
     }
 
-    xr_hash_map<u32, PIItem> m_children = {};
+    xr_hash_map<u32, CInventoryItem*> m_children = {};
 
     CInventoryItem* GetChild(ALife::_OBJECT_ID id) const;
 
-    PIItem m_attach_parent = nullptr;
+    CInventoryItem* m_attach_parent = nullptr;
     u16 m_attach_bone_id = BI_NONE;
     shared_str m_attach_bone;
     shared_str m_attach_request;
@@ -283,14 +283,14 @@ public:
             Path = Parent->m_section_id.c_str() + ("/" + Path);
         }
     }
-    void NotifyAttachment(PIItem item, bool attached);
-    virtual void OnAttachmentInc(PIItem item) {}
-    virtual void OnAttachmentDec(PIItem item) {}
+    void NotifyAttachment(CInventoryItem* item, bool attached);
+    virtual void OnAttachmentInc(CInventoryItem* item) {}
+    virtual void OnAttachmentDec(CInventoryItem* item) {}
 
-    bool CanAttachChild(PIItem child, const shared_str& bone) const;
-    void AttachChild(PIItem child);
-    void CollectConflicts(PIItem item, xr_vector<PIItem>& conflicts) const;
-    void DetachConflicts(PIItem item);
+    bool CanAttachChild(CInventoryItem* child, const shared_str& bone) const;
+    void AttachChild(CInventoryItem* child);
+    void CollectConflicts(CInventoryItem* item, xr_vector<CInventoryItem*>& conflicts) const;
+    void DetachConflicts(CInventoryItem* item);
 
 public:
     bool m_draw_cost = true;

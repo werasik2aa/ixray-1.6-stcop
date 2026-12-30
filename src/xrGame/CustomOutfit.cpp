@@ -37,7 +37,7 @@ void CCustomOutfit::OnMoveToSlot(const SInvItemPlace& prev)
         if (pActor)
         {
             ApplySkinModel(pActor, true, false);
-            PIItem pHelmet = pActor->inventory().ItemFromSlot(HELMET_SLOT);
+            CInventoryItem* pHelmet = pActor->inventory().ItemFromSlot(HELMET_SLOT);
             if (pHelmet != nullptr && !IsHelmetAvailable())
             {
                 pActor->inventory().Ruck(pHelmet, false);

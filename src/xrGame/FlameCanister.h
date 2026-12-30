@@ -28,7 +28,7 @@ public:
     float Weight() const override;
     u32 Cost() const override;
 
-    virtual bool Repack(PIItem Other) override;
+    virtual bool Repack(CInventoryItem* Other) override;
     virtual bool IsValid() const override;
 
     float kHit;

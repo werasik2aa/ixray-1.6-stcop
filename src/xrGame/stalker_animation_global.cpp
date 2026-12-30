@@ -46,7 +46,7 @@ MotionID CStalkerAnimationManager::global_critical_hit()
     if (global().animation())
         return (global().animation());
 
-    PIItem active_item = object().inventory().ActiveItem();
+    CInventoryItem* active_item = object().inventory().ActiveItem();
     CWeapon* weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
 
     VERIFY2(

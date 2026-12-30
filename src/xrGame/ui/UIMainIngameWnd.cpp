@@ -954,7 +954,7 @@ void CUIMainIngameWnd::Update()
         {
             u16 slot = pActor->inventory().GetActiveSlot();
 
-            PIItem ActiveItem = pActor->inventory().ItemFromSlot(slot);
+            CInventoryItem* ActiveItem = pActor->inventory().ItemFromSlot(slot);
             if (CWeapon* weapon = ActiveItem ? ActiveItem->cast_weapon() : nullptr)
             {
                 value = 1 - weapon->GetConditionToShow();
@@ -1774,7 +1774,7 @@ void CUIMainIngameWnd::UpdateMainIndicators()
         m_ind_weapon_broken->Show(false);
         if (IsSidearmOrPrimaryPhysicalSlot(slot))
         {
-            PIItem item_from_slot = pActor->inventory().ItemFromSlot(slot);
+            CInventoryItem* item_from_slot = pActor->inventory().ItemFromSlot(slot);
             CWeapon* weapon = item_from_slot ? item_from_slot->cast_weapon() : nullptr;
             if (weapon)
             {

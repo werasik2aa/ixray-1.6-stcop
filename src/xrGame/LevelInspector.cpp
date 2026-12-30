@@ -3366,7 +3366,7 @@ void LevelInspector::DrawObjectInfo(CGameObject* GO, const Fvector& pos, Fvector
                 selected_info_str += '\n';
                 selected_info_height++;
             }
-            for (PIItem itm : owner->inventory().m_all)
+            for (CInventoryItem* itm : owner->inventory().m_all)
             {
                 str.printf("%s : ID %d", itm->NameItem(), itm->object_id());
                 if (text3d)
@@ -3678,17 +3678,17 @@ void LevelInspector::DrawObjects()
                         for (CAttachableItem* item : IO->attached_objects())
                             DrawSkeleton(item->object().Visual()->dcast_PKinematics(), item->object().XFORM(), &item->object());
 
-                        if (PIItem item = IO->inventory().ActiveItem())
+                        if (CInventoryItem* item = IO->inventory().ActiveItem())
                             DrawSkeleton(item->object().Visual()->dcast_PKinematics(), item->object().XFORM(), &item->object());
 
                         if (CEntityAlive* CurrEntity = GO->cast_entity_alive(); CurrEntity == Actor())
                         {
-                            PIItem rWeapon = IO->inventory().ItemFromSlot(INV_SLOT_3);
+                            CInventoryItem* rWeapon = IO->inventory().ItemFromSlot(INV_SLOT_3);
                             bool rValid = rWeapon ? rWeapon->BaseSlot() == INV_SLOT_3 : false;
                             if (rWeapon && rValid && rWeapon != IO->inventory().ActiveItem())
                                 DrawSkeleton(rWeapon->object().Visual()->dcast_PKinematics(), rWeapon->object().XFORM(), &rWeapon->object());
 
-                            PIItem lWeapon = IO->inventory().ItemFromSlot(INV_SLOT_2);
+                            CInventoryItem* lWeapon = IO->inventory().ItemFromSlot(INV_SLOT_2);
                             bool lValid = lWeapon ? lWeapon->BaseSlot() == INV_SLOT_3 : false;
                             if (lWeapon && lValid && lWeapon != IO->inventory().ActiveItem())
                                 DrawSkeleton(lWeapon->object().Visual()->dcast_PKinematics(), lWeapon->object().XFORM(), &lWeapon->object());

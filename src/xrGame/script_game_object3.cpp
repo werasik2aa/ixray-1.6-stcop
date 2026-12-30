@@ -224,10 +224,10 @@ float CScriptGameObject::GetTotalTelepaticProtection()
     {
         float result = 0.0f;
 
-        if (PIItem Outfit = pActor->inventory().ItemFromSlot(OUTFIT_SLOT))
+        if (CInventoryItem* Outfit = pActor->inventory().ItemFromSlot(OUTFIT_SLOT))
             result += (pSettings->r_float(Outfit->m_section_id, "telepatic_protection") * Outfit->GetCondition());
 
-        if (PIItem Helmet = pActor->inventory().ItemFromSlot(HELMET_SLOT))
+        if (CInventoryItem* Helmet = pActor->inventory().ItemFromSlot(HELMET_SLOT))
             result += (pSettings->r_float(Helmet->m_section_id, "telepatic_protection") * Helmet->GetCondition());
 
         return result;

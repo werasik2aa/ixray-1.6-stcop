@@ -22,7 +22,7 @@
 
 void move_item_from_to(ALife::_OBJECT_ID from_id, ALife::_OBJECT_ID to_id, ALife::_OBJECT_ID what_id);
 
-bool move_item_check(PIItem itm, CInventoryOwner* from, CInventoryOwner* to, bool weight_check)
+bool move_item_check(CInventoryItem* itm, CInventoryOwner* from, CInventoryOwner* to, bool weight_check)
 {
     if (!CInventoryVolumeSystem::Get().CanAddToRuck(*to, *itm))
     {
@@ -43,7 +43,7 @@ bool move_item_check(PIItem itm, CInventoryOwner* from, CInventoryOwner* to, boo
     return true;
 }
 
-bool FindItemInList(CUIDragDropListEx* lst, PIItem pItem, CUICellItem*& ci_res)
+bool FindItemInList(CUIDragDropListEx* lst, CInventoryItem* pItem, CUICellItem*& ci_res)
 {
     u32 count = lst->ItemsCount();
     for (u32 i=0; i<count; ++i)
@@ -69,7 +69,7 @@ bool FindItemInList(CUIDragDropListEx* lst, PIItem pItem, CUICellItem*& ci_res)
     return false;
 }
 
-bool CUIActorMenuBase::RemoveItemFromList(CUIDragDropListEx* lst, PIItem pItem)
+bool CUIActorMenuBase::RemoveItemFromList(CUIDragDropListEx* lst, CInventoryItem* pItem)
 {
     CUICellItem* ci = nullptr;
     if (FindItemInList(lst, pItem, ci))
@@ -94,7 +94,7 @@ void CUIActorMenuBase::SendEvent_ActivateSlot(u16 slot, ALife::_OBJECT_ID recipi
     clear_highlight_lists();
 }
 
-void CUIActorMenuBase::SendEvent_Item2Slot(PIItem pItem, ALife::_OBJECT_ID recipient, u16 slot_id)
+void CUIActorMenuBase::SendEvent_Item2Slot(CInventoryItem* pItem, ALife::_OBJECT_ID recipient, u16 slot_id)
 {
     if (pItem->parent_id() != recipient)
     {
@@ -115,7 +115,7 @@ void CUIActorMenuBase::SendEvent_Item2Slot(PIItem pItem, ALife::_OBJECT_ID recip
     PlaySnd(eItemToSlot);
 };
 
-void CUIActorMenuBase::SendEvent_Item2Belt(PIItem pItem, ALife::_OBJECT_ID recipient)
+void CUIActorMenuBase::SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
     if (pItem->parent_id() != recipient)
     {
@@ -135,7 +135,7 @@ void CUIActorMenuBase::SendEvent_Item2Belt(PIItem pItem, ALife::_OBJECT_ID recip
     PlaySnd(eItemToBelt);
 };
 
-void CUIActorMenuBase::SendEvent_Item2Ruck(PIItem pItem, ALife::_OBJECT_ID recipient)
+void CUIActorMenuBase::SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
     if (pItem->parent_id() != recipient)
     {
@@ -155,7 +155,7 @@ void CUIActorMenuBase::SendEvent_Item2Ruck(PIItem pItem, ALife::_OBJECT_ID recip
     PlaySnd(eItemToRuck);
 };
 
-void CUIActorMenuBase::SendEvent_Item_Eat(PIItem pItem, ALife::_OBJECT_ID recipient)
+void CUIActorMenuBase::SendEvent_Item_Eat(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
     if (pItem->parent_id() != recipient)
     {
@@ -173,7 +173,7 @@ void CUIActorMenuBase::SendEvent_Item_Eat(PIItem pItem, ALife::_OBJECT_ID recipi
     clear_highlight_lists();
 };
 
-void CUIActorMenuBase::SendEvent_Item_Drop(PIItem pItem, ALife::_OBJECT_ID recipient)
+void CUIActorMenuBase::SendEvent_Item_Drop(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
     R_ASSERT(pItem->parent_id()==recipient);
     if (!IsGameTypeSingle())
@@ -187,7 +187,7 @@ void CUIActorMenuBase::SendEvent_Item_Drop(PIItem pItem, ALife::_OBJECT_ID recip
     clear_highlight_lists();
 }
 
-void CUIActorMenuBase::OnInventoryAction(PIItem pItem, u16 action_type)
+void CUIActorMenuBase::OnInventoryAction(CInventoryItem* pItem, u16 action_type)
 {
     if (m_bIgnoreInventoryAction)
     {
@@ -363,7 +363,7 @@ void CUIActorMenuBase::AppendMissingActorBagItems()
         return;
     }
 
-    xr_set<PIItem> present;
+    xr_set<CInventoryItem*> present;
     const u32 count = bagList->ItemsCount();
     for (u32 i = 0; i < count; ++i)
     {
@@ -373,14 +373,14 @@ void CUIActorMenuBase::AppendMissingActorBagItems()
             continue;
         }
 
-        present.insert(static_cast<PIItem>(cell->m_pData));
+        present.insert(static_cast<CInventoryItem*>(cell->m_pData));
         const u32 childCount = cell->ChildsCount();
         for (u32 c = 0; c < childCount; ++c)
         {
             CUICellItem* child = cell->Child(c);
             if (child)
             {
-                present.insert(static_cast<PIItem>(child->m_pData));
+                present.insert(static_cast<CInventoryItem*>(child->m_pData));
             }
         }
     }
@@ -391,7 +391,7 @@ void CUIActorMenuBase::AppendMissingActorBagItems()
         PrepareBagItemList(ruck_list, GetActiveBagListSlot());
     }
 
-    for (PIItem item : ruck_list)
+    for (CInventoryItem* item : ruck_list)
     {
         if (!item)
         {
@@ -433,7 +433,7 @@ void CUIActorMenuBase::UnloadAllWeaponsFromRuck()
     m_bIgnoreInventoryAction = true;
 
     TIItemContainer ruck_list = GetInventoryOwner()->inventory().m_ruck;
-    for (PIItem item : ruck_list)
+    for (CInventoryItem* item : ruck_list)
     {
         CWeaponMagazined* weap_mag = item ? item->cast_weapon_magazined() : nullptr;
         if (!weap_mag)
@@ -489,11 +489,11 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
     if (bBuying)
     {
         // Sell to NPC
-        xr_vector<PIItem> items_to_destroy;
+        xr_vector<CInventoryItem*> items_to_destroy;
         while (pSellList->ItemsCount())
         {
             CUICellItem* cell_item = pSellList->GetItemIdx(0);
-            PIItem item = (PIItem)cell_item->m_pData;
+            CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
             items_to_destroy.push_back(item);
             totalPrice += pTrade->GetItemPrice(item, bBuying);
             cell_item = pSellList->RemoveItem(cell_item, false);
@@ -507,7 +507,7 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
         P.w_s32(static_cast<s32>(totalPrice)); // Total price
         P.w_u32(items_to_destroy.size()); // Items count
 
-        for (PIItem Itm : items_to_destroy)
+        for (CInventoryItem* Itm : items_to_destroy)
         {
             P.w_object_id(Itm->object_id()); // Item ID
             P.w_float(Itm->GetCondition()); // Item condition (for correct price calculation)
@@ -520,7 +520,7 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
         while (pSellList->ItemsCount())
         {
             CUICellItem* cell_item = pSellList->GetItemIdx(0);
-            PIItem item = (PIItem)cell_item->m_pData;
+            CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
             sellMap[item->object_id()] += 1;
             totalPrice += pTrade->GetItemPrice(item, bBuying);
             cell_item = pSellList->RemoveItem(cell_item, false);
@@ -542,7 +542,7 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
     pPlayer->u_EventSend(P);
 }
 
-void CUIActorMenuBase::AttachAddon(PIItem item_to_upgrade)
+void CUIActorMenuBase::AttachAddon(CInventoryItem* item_to_upgrade)
 {
     PlaySnd(eAttachAddon);
     R_ASSERT(item_to_upgrade);
@@ -559,7 +559,7 @@ void CUIActorMenuBase::AttachAddon(PIItem item_to_upgrade)
     SetCurrentItem(nullptr);
 }
 
-void CUIActorMenuBase::DetachAddon(const char* addon_name, PIItem itm)
+void CUIActorMenuBase::DetachAddon(const char* addon_name, CInventoryItem* itm)
 {
     PlaySnd(eDetachAddon);
     if (OnClient())
@@ -575,7 +575,7 @@ void CUIActorMenuBase::DetachAddon(const char* addon_name, PIItem itm)
 
 bool CUIActorMenuBase::TryActiveSlot(CUICellItem* itm)
 {
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     u16 slot = iitem->BaseSlot();
 
     if (slot == GRENADE_SLOT)
@@ -585,7 +585,7 @@ bool CUIActorMenuBase::TryActiveSlot(CUICellItem* itm)
             return false;
         }
 
-        PIItem prev_iitem = GetInventoryOwner()->inventory().ItemFromSlot(slot);
+        CInventoryItem* prev_iitem = GetInventoryOwner()->inventory().ItemFromSlot(slot);
         if (prev_iitem && (prev_iitem->object().cNameSect() != iitem->object().cNameSect()))
         {
             SendEvent_Item2Ruck(prev_iitem, GetInventoryOwner()->object_id());
@@ -612,7 +612,7 @@ bool CUIActorMenuBase::TryHolsterPistolBagDbClick(CUICellItem* itm)
         return false;
     }
 
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     if (iitem == nullptr || iitem->CurrPlace() != eItemPlaceRuck)
     {
         return false;
@@ -648,7 +648,7 @@ bool CUIActorMenuBase::TryHolsterPistolHolsterSlotDbClick(CUICellItem* itm)
         return false;
     }
 
-    PIItem current = (PIItem)itm->m_pData;
+    CInventoryItem* current = (CInventoryItem*)itm->m_pData;
     if (!InventoryHolsterExclusivePistolFootprint(current))
     {
         return false;
@@ -664,7 +664,7 @@ bool CUIActorMenuBase::TryHolsterPistolHolsterSlotDbClick(CUICellItem* itm)
     for (u32 i = 0; i < count; ++i)
     {
         CUICellItem* cell = bagList->GetItemIdx(i);
-        PIItem candidate = (PIItem)cell->m_pData;
+        CInventoryItem* candidate = (CInventoryItem*)cell->m_pData;
         if (candidate == nullptr || candidate == current)
         {
             continue;
@@ -689,7 +689,7 @@ bool CUIActorMenuBase::TryHolsterPistolHolsterSlotDbClick(CUICellItem* itm)
     for (u32 i = 0; i < count; ++i)
     {
         CUICellItem* cell = bagList->GetItemIdx(i);
-        PIItem candidate = (PIItem)cell->m_pData;
+        CInventoryItem* candidate = (CInventoryItem*)cell->m_pData;
         if (candidate == nullptr || candidate == current)
         {
             continue;
@@ -741,10 +741,10 @@ void CUIActorMenuBase::TakeAllFromPartner(CUIWindow* w, void* d)
         CUICellItem* ci = GetPartnerList()->GetItemIdx(i);
         for (u32 j = 0; j < ci->ChildsCount(); ++j)
         {
-            PIItem j_item = (PIItem)(ci->Child(j)->m_pData);
+            CInventoryItem* j_item = (CInventoryItem*)(ci->Child(j)->m_pData);
             move_item_check(j_item, GetPartner(), GetInventoryOwner(), false);
         }
-        PIItem item = (PIItem)(ci->m_pData);
+        CInventoryItem* item = (CInventoryItem*)(ci->m_pData);
         move_item_check(item, GetPartner(), GetInventoryOwner(), false);
     }
 
@@ -758,7 +758,7 @@ void CUIActorMenuBase::TakeAllFromInventoryBox()
     const auto invbox_id = GetInvBox()->ID();
     xr_vector<ALife::_OBJECT_ID> IgnoredItemsIds = {};
 
-    auto tryMoveLambda = [&](PIItem it) -> bool
+    auto tryMoveLambda = [&](CInventoryItem* it) -> bool
     {
         if (it == nullptr)
         {
@@ -779,7 +779,7 @@ void CUIActorMenuBase::TakeAllFromInventoryBox()
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = GetPartnerList()->GetItemIdx(i);
-        PIItem item = (PIItem)(ci->m_pData);
+        CInventoryItem* item = (CInventoryItem*)(ci->m_pData);
 
         // FFx0001
         if (!IsAllowTakeFromInvBox(ci))
@@ -790,7 +790,7 @@ void CUIActorMenuBase::TakeAllFromInventoryBox()
 
         for (u32 j = 0; j < ci->ChildsCount(); ++j)
         {
-            tryMoveLambda((PIItem)(ci->Child(j)->m_pData));
+            tryMoveLambda((CInventoryItem*)(ci->Child(j)->m_pData));
         }
 
         tryMoveLambda(item);
@@ -807,7 +807,7 @@ bool CUIActorMenuBase::TryUseItem(CUICellItem* cell_itm)
     {
         return false;
     }
-    PIItem item = (PIItem)cell_itm->m_pData;
+    CInventoryItem* item = (CInventoryItem*)cell_itm->m_pData;
 
     CBottleItem* pBottleItem = smart_cast<CBottleItem*> (item);
     CMedkit* pMedkit = smart_cast<CMedkit*> (item);
@@ -848,7 +848,7 @@ void CUIActorMenuBase::DonateCurrentItem(CUICellItem* cell_item)
     if (!invlist->IsOwner(cell_item))
         return;
 
-    PIItem item = (PIItem)cell_item->m_pData;
+    CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
     if (!item)
         return;
 
@@ -878,7 +878,7 @@ void CUIActorMenuBase::DonateCurrentItem(CUICellItem* cell_item)
 bool CUIActorMenuBase::ToSlot(CUICellItem* itm, bool force_place, u16 slot_id)
 {
     CUIDragDropListEx* old_owner = itm->OwnerList();
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
 
     bool b_own_item = (iitem->parent_id()==GetInventoryOwner()->object_id());
     if (!b_own_item && !GetInventoryOwner()->inventory().CanTakeItem(iitem))
@@ -954,7 +954,7 @@ bool CUIActorMenuBase::ToSlot(CUICellItem* itm, bool force_place, u16 slot_id)
         if (slot_id == INV_SLOT_3 && GetInventoryOwner()->inventory().CanPutInSlot(iitem, INV_SLOT_2) && !InventorySecondarySlotPairingStrict())
             return ToSlot(itm, force_place, INV_SLOT_2);
 
-        PIItem _iitem = GetInventoryOwner()->inventory().ItemFromSlot(slot_id);
+        CInventoryItem* _iitem = GetInventoryOwner()->inventory().ItemFromSlot(slot_id);
         CUIDragDropListEx* slot_list = GetSlotList(slot_id);
         if (slot_list == nullptr || _iitem == nullptr)
         {
@@ -965,7 +965,7 @@ bool CUIActorMenuBase::ToSlot(CUICellItem* itm, bool force_place, u16 slot_id)
         for (u32 slot_cell_idx = 0; slot_cell_idx < slot_list->ItemsCount(); ++slot_cell_idx)
         {
             CUICellItem* const candidate = slot_list->GetItemIdx(slot_cell_idx);
-            if (candidate != nullptr && (PIItem)candidate->m_pData == _iitem)
+            if (candidate != nullptr && (CInventoryItem*)candidate->m_pData == _iitem)
             {
                 slot_cell = candidate;
                 break;
@@ -1012,7 +1012,7 @@ bool CUIActorMenuBase::ToBag(CUICellItem* itm, bool b_use_cursor_pos)
         return false;
     }
 
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
 
     bool b_own_item = (iitem->parent_id()==GetInventoryOwner()->object_id());
 
@@ -1084,7 +1084,7 @@ bool CUIActorMenuBase::IsAllowTakeFromInvBox(CUICellItem* itm)
         luabind::functor<bool> funct;
         R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanTakeItem, funct), make_string<const char*>("failed to get %s functor", m_onInvBoxCanTakeItem));
 
-        if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((PIItem)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
+        if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((CInventoryItem*)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
         {
             return false;
         }
@@ -1099,7 +1099,7 @@ bool CUIActorMenuBase::IsAllowTakeFromInvBox(CUICellItem* itm)
 
 bool CUIActorMenuBase::ToBelt(CUICellItem* itm, bool b_use_cursor_pos)
 {
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     bool b_own_item = (iitem->parent_id()==GetInventoryOwner()->object_id());
     if (!b_own_item && !GetInventoryOwner()->inventory().CanTakeItem(iitem))
     {
@@ -1197,7 +1197,7 @@ void CUIActorMenuBase::DropAllCurrentItem(u32 item_amount)
         for (u32 i = 0; i < toPop; ++i)
         {
             CUICellItem* itm = CurrentItem()->PopChild(nullptr);
-            PIItem iitm = (PIItem)itm->m_pData;
+            CInventoryItem* iitm = (CInventoryItem*)itm->m_pData;
             SendEvent_Item_Drop(iitm, GetInventoryOwner()->object_id());
         }
 
@@ -1218,14 +1218,14 @@ void CUIActorMenuBase::TakeAllCurrentItem(u32 item_amount)
     for (u32 i = 0; i < childrenToTake; ++i)
     {
         CUICellItem* child_itm = CurrentItem()->Child(0);
-        PIItem child_iitm = (PIItem)child_itm->m_pData;
+        CInventoryItem* child_iitm = (CInventoryItem*)child_itm->m_pData;
         if (!GetInventoryOwner()->inventory().CanTakeItem(child_iitm))
         {
             break;
         }
 
         child_itm = CurrentItem()->PopChild(nullptr);
-        child_iitm = (PIItem)child_itm->m_pData;
+        child_iitm = (CInventoryItem*)child_itm->m_pData;
         move_item_from_to(child_iitm->parent_id(), GetInventoryOwner()->object_id(), child_iitm->object_id());
         GetActorList()->SetItem(child_itm);
         if (GetPartner() || GetInvBox())
@@ -1237,7 +1237,7 @@ void CUIActorMenuBase::TakeAllCurrentItem(u32 item_amount)
     if (toTake > childCount)
     {
         CUICellItem* parent_itm = CurrentItem();
-        PIItem parent_iitm = CurrentIItem();
+        CInventoryItem* parent_iitm = CurrentIItem();
         if (GetInventoryOwner()->inventory().CanTakeItem(parent_iitm))
         {
             move_item_from_to(parent_iitm->parent_id(), GetInventoryOwner()->object_id(), parent_iitm->object_id());
@@ -1267,7 +1267,7 @@ void CUIActorMenuBase::MoveAllCurrentItem(u32 item_amount)
     for (u32 i = 0; i < childrenToMove; ++i)
     {
         CUICellItem* child_itm = CurrentItem()->Child(i);
-        PIItem child_iitm = (PIItem)child_itm->m_pData;
+        CInventoryItem* child_iitm = (CInventoryItem*)child_itm->m_pData;
         move_item_from_to(CurrentIItem()->parent_id(), ownerID, child_iitm->object_id());
     }
     // Move parent only when moving entire stack (toMove > childCount)
@@ -1289,7 +1289,7 @@ bool CUIActorMenuBase::IsAllowPlaceToInvBox(CUICellItem* itm)
         luabind::functor<bool> funct;
         R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanPlaceItem, funct), make_string<const char*>("failed to get %s functor", m_onInvBoxCanPlaceItem));
 
-        if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((PIItem)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
+        if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((CInventoryItem*)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
         {
             return false;
         }
@@ -1299,7 +1299,7 @@ bool CUIActorMenuBase::IsAllowPlaceToInvBox(CUICellItem* itm)
 
 bool CUIActorMenuBase::ToActorTrade(CUICellItem* itm, bool b_use_cursor_pos)
 {
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     if (!CanMoveToPartner(iitem))
     {
         return false;
@@ -1370,7 +1370,7 @@ void CUIActorMenuBase::ToActorTradeAll(u32 item_amount)
 bool CUIActorMenuBase::ToPartnerTrade(CUICellItem* itm, bool b_use_cursor_pos)
 {
     //Перенос в список для покупки.
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     SInvItemPlace pl;
     pl.type = eItemPlaceRuck;
     if (!GetPartner()->AllowItemToTrade(iitem, pl))
@@ -1467,7 +1467,7 @@ void CUIActorMenuBase::ToPartnerTradeBagAll(u32 item_amount)
 
 bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
 {
-    PIItem quest_item = (PIItem)itm->m_pData;
+    CInventoryItem* quest_item = (CInventoryItem*)itm->m_pData;
     if (quest_item->IsQuestItem())
         return false;
 
@@ -1539,7 +1539,7 @@ bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
     else
         new_owner->SetItem(i);
 
-    PIItem iitem = (PIItem)i->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)i->m_pData;
 
     if (GetPartner())
     {
@@ -1558,7 +1558,7 @@ bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
 {
     if (!m_pQuickSlot)
         return false;
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     CEatableItemObject* eat_item = smart_cast<CEatableItemObject*>(iitem);
     if (!eat_item)
         return false;
@@ -1588,7 +1588,7 @@ bool CUIActorMenuBase::ToQuickSlotAt(CUICellItem* itm, u8 slotIndex)
         return false;
     }
 
-    PIItem iitem = (PIItem)itm->m_pData;
+    CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     CEatableItemObject* eatableObject = smart_cast<CEatableItemObject*>(iitem);
     if (eatableObject == nullptr)
     {
@@ -1633,7 +1633,7 @@ void CUIActorMenuBase::TransferItems(CUIDragDropListEx* pSellList, CUIDragDropLi
     while (pSellList->ItemsCount())
     {
         CUICellItem* cell_item = pSellList->RemoveItem(pSellList->GetItemIdx(0), false);
-        PIItem item = (PIItem)cell_item->m_pData;
+        CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
         pTrade->TransferItem(item, bBuying);
 
         if (bBuying)

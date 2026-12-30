@@ -252,7 +252,7 @@ void CActor::IR_OnKeyboardPress(int dik)
     }
     case kDETECTOR:
     {
-        PIItem det_active = inventory().ItemFromSlot(DEVICE_SLOT);
+        CInventoryItem* det_active = inventory().ItemFromSlot(DEVICE_SLOT);
         if (det_active)
         {
             if (CCustomDevice* dev = det_active->cast_custom_device())
@@ -263,7 +263,7 @@ void CActor::IR_OnKeyboardPress(int dik)
     }break;
     case kQUICK_KICK:
     {
-        PIItem knife_item = inventory().ItemFromSlot(KNIFE_SLOT);
+        CInventoryItem* knife_item = inventory().ItemFromSlot(KNIFE_SLOT);
         if (m_sQuickKickAnimator.size() > 0 && knife_item != nullptr && HudAnimator())
         {
             if (!HudAnimator()->IsAnyAnimatorActive())
@@ -283,7 +283,7 @@ void CActor::IR_OnKeyboardPress(int dik)
     }break;
     case kQUICK_GRENADE:
     {
-        PIItem grenade_item = inventory().ItemFromSlot(GRENADE_SLOT);
+        CInventoryItem* grenade_item = inventory().ItemFromSlot(GRENADE_SLOT);
         if (m_sQuickGrenadeAnimator.size() > 0 && grenade_item != nullptr)
         {
             if (!HudAnimator()->IsAnyAnimatorActive())
@@ -303,7 +303,7 @@ void CActor::IR_OnKeyboardPress(int dik)
     }break;
     case kQUICK_BOLT:
     {
-        PIItem bolt_item = inventory().ItemFromSlot(BOLT_SLOT);
+        CInventoryItem* bolt_item = inventory().ItemFromSlot(BOLT_SLOT);
         if (m_sQuickBoltAnimator.size() > 0 && bolt_item != nullptr)
         {
             if (!HudAnimator()->IsAnyAnimatorActive())
@@ -343,7 +343,7 @@ void CActor::IR_OnKeyboardPress(int dik)
     {
         if (IsGameTypeSingle())
         {
-            PIItem itm = inventory().item((bind == kUSE_BANDAGE) ? CLSID_IITEM_BANDAGE : CLSID_IITEM_MEDKIT);
+            CInventoryItem* itm = inventory().item((bind == kUSE_BANDAGE) ? CLSID_IITEM_BANDAGE : CLSID_IITEM_MEDKIT);
             if (itm)
             {
                 inventory().Eat(itm);
@@ -848,7 +848,7 @@ void CActor::IR_OnMouseMove(int dx, int dy)
         return;
     }
 
-    PIItem iitem = inventory().ActiveItem();
+    CInventoryItem* iitem = inventory().ActiveItem();
     if (iitem != nullptr && iitem->cast_hud_item())
     {
         iitem->cast_hud_item()->ResetSubStateTime();
@@ -906,7 +906,7 @@ void CActor::IR_OnGyroscopeMove(Fvector3 value)
         return;
     }
 
-    PIItem iitem = inventory().ActiveItem();
+    CInventoryItem* iitem = inventory().ActiveItem();
     if (iitem != nullptr && iitem->cast_hud_item())
     {
         iitem->cast_hud_item()->ResetSubStateTime();
@@ -953,7 +953,7 @@ void CActor::IR_OnTouchpadMove(Fvector2 value)
         return;
     }
 
-    PIItem iitem = inventory().ActiveItem();
+    CInventoryItem* iitem = inventory().ActiveItem();
     if (iitem != nullptr && iitem->cast_hud_item())
     {
         iitem->cast_hud_item()->ResetSubStateTime();
@@ -1090,7 +1090,7 @@ void CActor::IR_GamepadUpdateStick(int id, Fvector2 value)
     // Right stick
     case 1:
     {
-        PIItem iitem = inventory().ActiveItem();
+        CInventoryItem* iitem = inventory().ActiveItem();
         if (iitem != nullptr && iitem->cast_hud_item())
         {
             iitem->cast_hud_item()->ResetSubStateTime();
@@ -1256,7 +1256,7 @@ void CActor::IR_GamepadKeyPress(int id)
         {
             if (IsGameTypeSingle())
             {
-                PIItem itm = inventory().item((bind == kUSE_BANDAGE) ? CLSID_IITEM_BANDAGE : CLSID_IITEM_MEDKIT);
+                CInventoryItem* itm = inventory().item((bind == kUSE_BANDAGE) ? CLSID_IITEM_BANDAGE : CLSID_IITEM_MEDKIT);
                 if (itm)
                 {
                     inventory().Eat(itm);
@@ -2051,7 +2051,7 @@ float CActor::GetLookFactor()
 
     float factor = 1.f;
 
-    PIItem pItem = inventory().ActiveItem();
+    CInventoryItem* pItem = inventory().ActiveItem();
 
     static bool use_weapon_factor = EngineExternal()[EEngineExternalGame::EnableWeaponAffectsOnMouseSensitivity];
 
@@ -2095,7 +2095,7 @@ void CActor::StartNVPPE()
 
 void CActor::SwitchNightVision()
 {
-    PIItem item_from_slot = inventory().ItemFromSlot(NVG_SLOT);
+    CInventoryItem* item_from_slot = inventory().ItemFromSlot(NVG_SLOT);
     CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
 
     bool has_nvg = GetOutfit() && GetOutfit()->GetNV_Sect().size() > 0 || GetHelmet() && GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
@@ -2125,7 +2125,7 @@ void CActor::SwitchNightVision()
         return;
     }
 
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     CHudItem* itm = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
     CWeapon* wpn = itm != nullptr ? itm->cast_weapon() : nullptr;
     CCustomDevice* dev = GetDevice();
@@ -2220,7 +2220,7 @@ CTorch* CActor::HeadTorch()
     static const bool TorchOnlyInOutfit = EngineExternal()[EEngineExternalGame::EnableTorchOnlyInOutfit];
     const bool has_torch = !TorchOnlyInOutfit || GetOutfit() && GetOutfit()->IsTorchAvailable() || GetHelmet() && GetHelmet()->IsTorchAvailable();
 
-    PIItem torch_item = inventory().ItemFromSlot(TORCH_SLOT);
+    CInventoryItem* torch_item = inventory().ItemFromSlot(TORCH_SLOT);
     return has_torch && torch_item ? torch_item->cast_torch() : nullptr;
 }
 
@@ -2287,7 +2287,7 @@ void CActor::SwitchTorch()
             return;
         }
 
-        PIItem active_item = inventory().ActiveItem();
+        CInventoryItem* active_item = inventory().ActiveItem();
         CHudItem* itm = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
         CWeapon* wpn = itm != nullptr ? itm->cast_weapon() : nullptr;
         CCustomDevice* dev = GetDevice();
@@ -2376,7 +2376,7 @@ void CActor::SwitchTorch()
 
 void CActor::UseTorch()
 {
-    PIItem item = inventory().ItemFromSlot(TORCH_SLOT);
+    CInventoryItem* item = inventory().ItemFromSlot(TORCH_SLOT);
     if (CTorch* torch = item != nullptr ? item->cast_torch() : nullptr)
     {
         torch->Switch();
@@ -2412,7 +2412,7 @@ void CActor::ClearMask()
         return;
     }
 
-    PIItem active_item = inventory().ActiveItem();
+    CInventoryItem* active_item = inventory().ActiveItem();
     CHudItem* itm = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
     CWeapon* wpn = itm != nullptr ? itm->cast_weapon() : nullptr;
     CCustomDevice* dev = GetDevice();
@@ -2544,7 +2544,7 @@ void CActor::PlaceQuickPersonalSpot()
 
 void CActor::MakeKick()
 {
-    PIItem knife_item = inventory().ItemFromSlot(KNIFE_SLOT);
+    CInventoryItem* knife_item = inventory().ItemFromSlot(KNIFE_SLOT);
     if (CWeaponKnife* pWeaponKnife = knife_item != nullptr ? knife_item->cast_weapon_knife() : nullptr)
     {
         pWeaponKnife->FastKick();
@@ -2553,7 +2553,7 @@ void CActor::MakeKick()
 
 void CActor::MakeThrowBolt()
 {
-    PIItem bolt_item = inventory().ItemFromSlot(BOLT_SLOT);
+    CInventoryItem* bolt_item = inventory().ItemFromSlot(BOLT_SLOT);
     if (CBolt* pBolt = bolt_item != nullptr ? bolt_item->cast_bolt() : nullptr)
     {
         u8 slot = HudAnimator()->SlotToRestore();
@@ -2564,7 +2564,7 @@ void CActor::MakeThrowBolt()
 
 void CActor::MakeThrowGrenade()
 {
-    PIItem grenade_item = inventory().ItemFromSlot(GRENADE_SLOT);
+    CInventoryItem* grenade_item = inventory().ItemFromSlot(GRENADE_SLOT);
     if (CGrenade* pGrenade = grenade_item != nullptr ? grenade_item->cast_grenade() : nullptr)
     {
         u8 slot = HudAnimator()->SlotToRestore();
@@ -2706,7 +2706,7 @@ void CActor::NoClipFly(int cmd)
                 break;
             }
 
-            PIItem dev_active = inventory().ItemFromSlot(DEVICE_SLOT);
+            CInventoryItem* dev_active = inventory().ItemFromSlot(DEVICE_SLOT);
             if (dev_active)
             {
                 if (CCustomDevice* dev = dev_active->cast_custom_device())
@@ -2902,7 +2902,7 @@ void CActor::ActorQuickSlotUse(int cmd)
     const shared_str& item_name = g_quick_use_slots[cmd - kQUICK_USE_1];
     if (item_name.size())
     {
-        PIItem best_itm = nullptr;
+        CInventoryItem* best_itm = nullptr;
 
         for (auto& it : inventory().m_ruck)
         {

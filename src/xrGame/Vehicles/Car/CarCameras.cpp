@@ -543,7 +543,7 @@ float CCar::UpdateCameraAimFov(float Delta, float BaseFov)
     {
         m_camera_aim_held = false;
         m_camera_aim_factor = 0.f;
-        PIItem Item = !Pda && Actor ? Actor->inventory().ActiveItem() : nullptr;
+        CInventoryItem* Item = !Pda && Actor ? Actor->inventory().ActiveItem() : nullptr;
         CWeapon* Weapon = Item ? Item->cast_weapon() : nullptr;
         if (Weapon && BaseFov > EPS && psHUD_Flags.is(HUD_WEAPON | HUD_WEAPON_RT | HUD_WEAPON_RT2) &&
             !(Weapon->ZoomTexture() && Weapon->IsRotatingToZoom()))

@@ -22,8 +22,8 @@ constexpr ALife::_OBJECT_ID NoId = ALife::INVALID_OBJECT_ID;
 
 struct SPlacement
 {
-    PIItem Item = nullptr;
-    PIItem Owner = nullptr;
+    CInventoryItem* Item = nullptr;
+    CInventoryItem* Owner = nullptr;
     shared_str Bone;
 };
 
@@ -32,7 +32,7 @@ lua_State* Lua()
     return ai().script_engine().lua();
 }
 
-PIItem FindItem(ALife::_OBJECT_ID Id)
+CInventoryItem* FindItem(ALife::_OBJECT_ID Id)
 {
     if (!g_pGameLevel || Id == NoId)
     {
@@ -42,13 +42,13 @@ PIItem FindItem(ALife::_OBJECT_ID Id)
     return Object ? Object->cast_inventory_item() : nullptr;
 }
 
-bool IsActorRoot(PIItem Item)
+bool IsActorRoot(CInventoryItem* Item)
 {
     CActor* Owner = Actor();
     return Owner && Item && !Item->m_attach_parent && Item->object().H_Parent() == Owner;
 }
 
-PIItem FindAttached(PIItem Owner, const shared_str& Bone)
+CInventoryItem* FindAttached(CInventoryItem* Owner, const shared_str& Bone)
 {
     for (const auto& [Id, Child] : Owner->m_children)
     {
@@ -60,14 +60,14 @@ PIItem FindAttached(PIItem Owner, const shared_str& Bone)
     return nullptr;
 }
 
-bool IsAllowed(PIItem Owner, const shared_str& Bone, const shared_str& Section)
+bool IsAllowed(CInventoryItem* Owner, const shared_str& Bone, const shared_str& Section)
 {
     const auto& Bones = Owner->ItemDesc().m_customize_bones;
     const auto It = Bones.find(Bone);
     return It != Bones.end() && std::find(It->second.begin(), It->second.end(), Section) != It->second.end();
 }
 
-void SortedBones(PIItem Item, xr_vector<shared_str>& Result)
+void SortedBones(CInventoryItem* Item, xr_vector<shared_str>& Result)
 {
     Result.clear();
     for (const auto& [Bone, Sections] : Item->ItemDesc().m_customize_bones)
@@ -80,13 +80,13 @@ void SortedBones(PIItem Item, xr_vector<shared_str>& Result)
     });
 }
 
-void CollectPlacements(PIItem Item, xr_vector<SPlacement>& Result)
+void CollectPlacements(CInventoryItem* Item, xr_vector<SPlacement>& Result)
 {
     xr_vector<shared_str> Bones;
     SortedBones(Item, Bones);
     for (const shared_str& Bone : Bones)
     {
-        if (PIItem Child = FindAttached(Item, Bone))
+        if (CInventoryItem* Child = FindAttached(Item, Bone))
         {
             Result.push_back({ Child, Item, Bone });
             CollectPlacements(Child, Result);
@@ -94,9 +94,9 @@ void CollectPlacements(PIItem Item, xr_vector<SPlacement>& Result)
     }
 }
 
-bool IsInSubtree(PIItem Item, PIItem Root)
+bool IsInSubtree(CInventoryItem* Item, CInventoryItem* Root)
 {
-    for (PIItem It = Item; It; It = It->m_attach_parent)
+    for (CInventoryItem* It = Item; It; It = It->m_attach_parent)
     {
         if (It == Root)
         {
@@ -130,14 +130,14 @@ shared_str ReadString(luabind::object Table, const char* Key)
     return Value.type() == LUA_TSTRING ? shared_str(luabind::object_cast<const char*>(Value)) : shared_str();
 }
 
-void PushSlots(PIItem Item, int Depth, int ParentIndex, luabind::object& Result, int& Count)
+void PushSlots(CInventoryItem* Item, int Depth, int ParentIndex, luabind::object& Result, int& Count)
 {
     xr_vector<shared_str> Bones;
     SortedBones(Item, Bones);
     for (const shared_str& Bone : Bones)
     {
         const RStringVec& Sections = Item->ItemDesc().m_customize_bones.at(Bone);
-        PIItem Attached = FindAttached(Item, Bone);
+        CInventoryItem* Attached = FindAttached(Item, Bone);
 
         luabind::object Slot = luabind::newtable(Lua());
         Slot["owner"] = Item->object_id();
@@ -174,7 +174,7 @@ void PushSlots(PIItem Item, int Depth, int ParentIndex, luabind::object& Result,
 luabind::object Slots(ALife::_OBJECT_ID RootId)
 {
     luabind::object Result = luabind::newtable(Lua());
-    if (PIItem Root = FindItem(RootId))
+    if (CInventoryItem* Root = FindItem(RootId))
     {
         int Count = 0;
         PushSlots(Root, 0, 0, Result, Count);
@@ -185,7 +185,7 @@ luabind::object Slots(ALife::_OBJECT_ID RootId)
 luabind::object Layout(ALife::_OBJECT_ID RootId)
 {
     luabind::object Result = luabind::newtable(Lua());
-    PIItem Root = FindItem(RootId);
+    CInventoryItem* Root = FindItem(RootId);
     if (!Root)
     {
         return Result;
@@ -208,7 +208,7 @@ luabind::object Layout(ALife::_OBJECT_ID RootId)
 
 u32 Signature(ALife::_OBJECT_ID RootId)
 {
-    PIItem Root = FindItem(RootId);
+    CInventoryItem* Root = FindItem(RootId);
     if (!Root)
     {
         return 0;
@@ -237,24 +237,24 @@ u32 Signature(ALife::_OBJECT_ID RootId)
 luabind::object Conflicts(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_ID OwnerId, const char* BoneName)
 {
     luabind::object Result = luabind::newtable(Lua());
-    PIItem Root = FindItem(RootId);
-    PIItem Part = FindItem(PartId);
-    PIItem Owner = FindItem(OwnerId);
+    CInventoryItem* Root = FindItem(RootId);
+    CInventoryItem* Part = FindItem(PartId);
+    CInventoryItem* Owner = FindItem(OwnerId);
     if (!Root || !Part || !Owner || !BoneName)
     {
         return Result;
     }
 
     const shared_str Bone = BoneName;
-    xr_vector<PIItem> Found;
-    if (PIItem Occupant = FindAttached(Owner, Bone); Occupant && Occupant != Part)
+    xr_vector<CInventoryItem*> Found;
+    if (CInventoryItem* Occupant = FindAttached(Owner, Bone); Occupant && Occupant != Part)
     {
         Found.push_back(Occupant);
     }
 
-    xr_vector<PIItem> Collected;
+    xr_vector<CInventoryItem*> Collected;
     Root->CollectConflicts(Part, Collected);
-    for (PIItem Conflict : Collected)
+    for (CInventoryItem* Conflict : Collected)
     {
         if (Conflict == Part || IsInSubtree(Owner, Conflict) || IsInSubtree(Conflict, Part))
         {
@@ -267,7 +267,7 @@ luabind::object Conflicts(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, AL
     }
 
     int Count = 0;
-    for (PIItem Item : Found)
+    for (CInventoryItem* Item : Found)
     {
         Result[++Count] = Item->object_id();
     }
@@ -276,7 +276,7 @@ luabind::object Conflicts(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, AL
 
 bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
 {
-    PIItem Root = FindItem(RootId);
+    CInventoryItem* Root = FindItem(RootId);
     CActor* Owner = Actor();
     if (!IsActorRoot(Root) || Target.type() != LUA_TTABLE)
     {
@@ -310,7 +310,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
     xr_vector<SPlacement> Current;
     CollectPlacements(Root, Current);
 
-    auto FindWanted = [&Wanted](PIItem Item) -> const SPlacement*
+    auto FindWanted = [&Wanted](CInventoryItem* Item) -> const SPlacement*
     {
         for (const SPlacement& Placement : Wanted)
         {
@@ -322,7 +322,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
         return nullptr;
     };
 
-    xr_vector<PIItem> Available;
+    xr_vector<CInventoryItem*> Available;
     for (const SPlacement& Placement : Current)
     {
         const SPlacement* Want = FindWanted(Placement.Item);
@@ -332,7 +332,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
         }
 
         bool ParentLeaves = false;
-        for (PIItem It = Placement.Owner; It && It != Root; It = It->m_attach_parent)
+        for (CInventoryItem* It = Placement.Owner; It && It != Root; It = It->m_attach_parent)
         {
             if (std::find(Available.begin(), Available.end(), It) != Available.end())
             {
@@ -348,7 +348,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
         Available.push_back(Placement.Item);
     }
 
-    xr_vector<PIItem> Placed;
+    xr_vector<CInventoryItem*> Placed;
     Placed.push_back(Root);
     for (const SPlacement& Placement : Current)
     {
@@ -369,7 +369,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
     }
 
     xr_vector<shared_str> UsedSlots;
-    auto SlotKey = [](PIItem Item, const shared_str& Bone)
+    auto SlotKey = [](CInventoryItem* Item, const shared_str& Bone)
     {
         string256 Key;
         xr_sprintf(Key, "%u:%s", u32(Item->object_id()), Bone.c_str());
@@ -419,9 +419,9 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
 
 bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_ID OwnerId, const char* BoneName)
 {
-    PIItem Root = FindItem(RootId);
-    PIItem Part = FindItem(PartId);
-    PIItem Owner = FindItem(OwnerId);
+    CInventoryItem* Root = FindItem(RootId);
+    CInventoryItem* Part = FindItem(PartId);
+    CInventoryItem* Owner = FindItem(OwnerId);
     CActor* Holder = Actor();
     if (!IsActorRoot(Root) || !Part || !Owner || !BoneName || !Holder)
     {
@@ -448,7 +448,7 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
         SendMove(Part->m_attach_parent->object_id(), Holder->ID(), Part->object_id());
     }
 
-    if (PIItem Occupant = FindAttached(Owner, Bone))
+    if (CInventoryItem* Occupant = FindAttached(Owner, Bone))
     {
         SendMove(Owner->object_id(), Holder->ID(), Occupant->object_id());
     }
@@ -460,7 +460,7 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
 
 bool Detach(ALife::_OBJECT_ID PartId)
 {
-    PIItem Part = FindItem(PartId);
+    CInventoryItem* Part = FindItem(PartId);
     CActor* Holder = Actor();
     if (!Part || !Holder || !Part->m_attach_parent || !IsActorRoot(Part->AttachRoot()))
     {
@@ -473,19 +473,19 @@ bool Detach(ALife::_OBJECT_ID PartId)
 
 ALife::_OBJECT_ID AttachParent(ALife::_OBJECT_ID Id)
 {
-    PIItem Item = FindItem(Id);
+    CInventoryItem* Item = FindItem(Id);
     return Item && Item->m_attach_parent ? Item->m_attach_parent->object_id() : NoId;
 }
 
 ALife::_OBJECT_ID AttachRootId(ALife::_OBJECT_ID Id)
 {
-    PIItem Item = FindItem(Id);
+    CInventoryItem* Item = FindItem(Id);
     return Item ? Item->AttachRoot()->object_id() : NoId;
 }
 
 bool IsCustomizable(ALife::_OBJECT_ID Id)
 {
-    PIItem Item = FindItem(Id);
+    CInventoryItem* Item = FindItem(Id);
     return Item && !Item->ItemDesc().m_customize_bones.empty();
 }
 
@@ -499,7 +499,7 @@ luabind::object ActorParts()
     }
 
     int Count = 0;
-    for (PIItem Item : Holder->inventory().m_all)
+    for (CInventoryItem* Item : Holder->inventory().m_all)
     {
         if (!IsActorRoot(Item))
         {

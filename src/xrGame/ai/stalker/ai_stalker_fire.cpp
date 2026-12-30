@@ -459,7 +459,7 @@ void CAI_Stalker::HitSignal(float amount, Fvector& vLocalDir, CObject* who, s16 
 {
 }
 
-bool CAI_Stalker::CanPutInSlot(PIItem item, u32 slot)
+bool CAI_Stalker::CanPutInSlot(CInventoryItem* item, u32 slot)
 {
     if (IsSidearmOrPrimaryPhysicalSlot(slot))
     {

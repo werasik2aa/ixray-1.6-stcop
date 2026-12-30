@@ -287,7 +287,7 @@ void CHudItemAnimator::OnAnimationEnd()
     u8& restore_slot = m_manager->SlotToRestore();
     bool& restore_device = m_manager->RestoreDevice();
 
-    PIItem item_to_restore = m_manager->Parent()->inventory().ItemFromSlot(restore_slot);
+    CInventoryItem* item_to_restore = m_manager->Parent()->inventory().ItemFromSlot(restore_slot);
     if (restore_slot > 0 && item_to_restore != nullptr)
     {
         u16 real_slot = item_to_restore->BaseSlot();

@@ -351,7 +351,7 @@ void game_sv_freemp::OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJ
         if (cur_user_id > 0)
         {
             GSQLConnector->DeleteInventory(cur_user_id);
-            for (PIItem _item : actor->inventory().m_all)
+            for (CInventoryItem* _item : actor->inventory().m_all)
             {
                 auto item = _item->cast_game_object();
                 if (actor->is_alive()) {
@@ -441,7 +441,7 @@ void game_sv_freemp::OnPlayerRepairItem(NET_Packet& P, ClientID const& clientID)
     itemId = P.r_object_id();
     s32 cost = P.r_s32();
     CObject* finded_object = Level().Objects.net_Find(itemId);
-    PIItem item = finded_object != nullptr ? finded_object->cast_inventory_item() : nullptr;
+    CInventoryItem* item = finded_object != nullptr ? finded_object->cast_inventory_item() : nullptr;
     if (!item) return;
     if (ps->money_for_round < cost) return;
     AddMoneyToPlayer(ps, -cost);

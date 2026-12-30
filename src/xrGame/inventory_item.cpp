@@ -475,7 +475,7 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         ALife::_OBJECT_ID ItemID;
         ItemID = P.r_object_id();
         CObject* finded_addon = Level().Objects.net_Find(ItemID);
-        PIItem ItemToAttach = finded_addon != nullptr ? finded_addon->cast_inventory_item() : nullptr;
+        CInventoryItem* ItemToAttach = finded_addon != nullptr ? finded_addon->cast_inventory_item() : nullptr;
         if (ItemToAttach == nullptr)
         {
             break;
@@ -564,7 +564,7 @@ CInventoryItem* CInventoryItem::GetChild(ALife::_OBJECT_ID id) const
     return nullptr;
 }
 
-bool CInventoryItem::CanAttachChild(PIItem child, const shared_str& bone) const
+bool CInventoryItem::CanAttachChild(CInventoryItem* child, const shared_str& bone) const
 {
     for (const auto& [id, other] : m_children)
     {
@@ -576,7 +576,7 @@ bool CInventoryItem::CanAttachChild(PIItem child, const shared_str& bone) const
     return true;
 }
 
-void CInventoryItem::CollectConflicts(PIItem item, xr_vector<PIItem>& conflicts) const
+void CInventoryItem::CollectConflicts(CInventoryItem* item, xr_vector<CInventoryItem*>& conflicts) const
 {
     const RStringVec& item_conflicts = item->ItemDesc().m_conflicts;
     for (const auto& [id, child] : m_children)
@@ -609,15 +609,15 @@ void CInventoryItem::CollectConflicts(PIItem item, xr_vector<PIItem>& conflicts)
     }
 }
 
-void CInventoryItem::DetachConflicts(PIItem item)
+void CInventoryItem::DetachConflicts(CInventoryItem* item)
 {
-    xr_vector<PIItem> conflicts = {};
+    xr_vector<CInventoryItem*> conflicts = {};
     CollectConflicts(item, conflicts);
 
-    for (PIItem conflict : conflicts)
+    for (CInventoryItem* conflict : conflicts)
     {
         bool ancestor = false;
-        for (PIItem parent = item->m_attach_parent; parent; parent = parent->m_attach_parent)
+        for (CInventoryItem* parent = item->m_attach_parent; parent; parent = parent->m_attach_parent)
         {
             ancestor |= parent == conflict;
         }
@@ -649,7 +649,7 @@ void CInventoryItem::DetachConflicts(PIItem item)
     }
 }
 
-void CInventoryItem::AttachChild(PIItem child)
+void CInventoryItem::AttachChild(CInventoryItem* child)
 {
     const shared_str& section = child->object().cNameSect();
 
@@ -1021,7 +1021,7 @@ CInventoryItem* CInventoryItem::AttachRoot()
     return root;
 }
 
-void CInventoryItem::NotifyAttachment(PIItem item, bool attached)
+void CInventoryItem::NotifyAttachment(CInventoryItem* item, bool attached)
 {
     if (!item->m_attach_bone.size())
     {

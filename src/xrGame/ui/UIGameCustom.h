@@ -149,7 +149,7 @@ public:
     CUITalkWnd* TalkMenu;
 
     virtual void SetClGame(game_cl_GameState* g);
-    virtual void OnInventoryAction(PIItem item, u16 action_type);
+    virtual void OnInventoryAction(CInventoryItem* item, u16 action_type);
 
 
                         CUIGameCustom();

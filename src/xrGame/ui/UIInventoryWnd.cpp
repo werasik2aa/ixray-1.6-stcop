@@ -224,7 +224,7 @@ void CUIInventoryWnd::Update()
         UIMoneyWnd.SetText(sMoney);
 
         // update outfit parameters
-        PIItem inv_item = pOurInvOwner->inventory().m_slots[OUTFIT_SLOT].m_pIItem;
+        CInventoryItem* inv_item = pOurInvOwner->inventory().m_slots[OUTFIT_SLOT].m_pIItem;
         CCustomOutfit* outfit = inv_item != nullptr ? inv_item->cast_outfit() : nullptr;
         UIOutfitInfo.UpdateInfo(outfit);
     }

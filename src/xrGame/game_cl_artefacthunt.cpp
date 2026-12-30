@@ -740,7 +740,7 @@ void game_cl_ArtefactHunt::OnSellItemsFromRuck()
     P.w_u16(u16(pCurActor->inventory().m_ruck.size() & 0xffff));
     for (; IRuck != ERuck; ++IRuck)
     {
-        PIItem pItem = *IRuck;
+        CInventoryItem* pItem = *IRuck;
         P.w_object_id(pItem->object().ID());
     };
     pCurActor->u_EventSend(P);

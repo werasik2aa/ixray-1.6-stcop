@@ -275,7 +275,7 @@ bool anti_aim_ability::check_update_condition() const
     if (!actor)
         return false;
 
-    PIItem active_item = Actor()->inventory().ActiveItem();
+    CInventoryItem* active_item = Actor()->inventory().ActiveItem();
 
     if (active_item != nullptr && active_item->cast_weapon() == nullptr)
         return false;

@@ -145,7 +145,7 @@ void CWeaponRG6::ReloadMagazine()
             return;
 
         //попытаться найти в инвентаре патроны текущего типа
-        PIItem get_any = m_pInventory->GetAny(tmp_sect_name);
+        CInventoryItem* get_any = m_pInventory->GetAny(tmp_sect_name);
         m_pCurrentAmmo = get_any != nullptr ? get_any->cast_weapon_ammo() : nullptr;
 
         if (!m_pCurrentAmmo && !m_bLockType)

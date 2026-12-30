@@ -24,7 +24,7 @@ void game_sv_freemp::FillDeathActorRejectItems(CSE_ActorMP* actor, xr_vector<CSE
 
     if (active_slot != NO_ACTIVE_SLOT)
     {
-        PIItem item = pActor->inventory().ItemFromSlot(active_slot);
+        CInventoryItem* item = pActor->inventory().ItemFromSlot(active_slot);
         if (!item)
         {
             return;

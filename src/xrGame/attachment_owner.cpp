@@ -155,7 +155,7 @@ bool CAttachmentOwner::attached(shared_str sect_name) const
 
 bool CAttachmentOwner::can_attach(const CInventoryItem* inventory_item) const
 {
-    PIItem cast_piitem = const_cast<PIItem>(inventory_item);
+    CInventoryItem* cast_piitem = const_cast<CInventoryItem*>(inventory_item);
     const CAttachableItem* item = cast_piitem != nullptr ? cast_piitem->cast_attachable_item() : nullptr;
     if (item == nullptr || !item->enabled() || !item->can_be_attached())
     {

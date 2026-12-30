@@ -2225,7 +2225,7 @@ bool CActor::Check_for_BackStab_Bone(u16 element)
 
 bool CActor::InventoryAllowSprint()
 {
-    PIItem pActiveItem = inventory().ActiveItem();
+    CInventoryItem* pActiveItem = inventory().ActiveItem();
     if (pActiveItem && !pActiveItem->IsSprintAllowed())
         return false;
 

@@ -73,7 +73,7 @@ public :
     u32 m_dwVoteEndTime;
 
     virtual const shared_str GetBaseCostSect() {return "deathmatch_base_cost";}
-            void CheckItem(PIItem pItem, PRESET_ITEMS* pPresetItems, bool OnlyPreset);
+            void CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetItems, bool OnlyPreset);
 
             void ClearBuyMenu();
             IBuyWnd* InitBuyMenu(const shared_str& BasePriceSection, s16 Team);

@@ -190,7 +190,7 @@ bool CWeaponAmmo::Get(CCartridge &cartridge)
     return true;
 }
 
-bool CWeaponAmmo::Repack(PIItem Other)
+bool CWeaponAmmo::Repack(CInventoryItem* Other)
 {
     CWeaponAmmo* OtherCasted = Other->cast_weapon_ammo();
     VERIFY(OtherCasted);
@@ -269,7 +269,7 @@ CInventoryItem* CWeaponAmmo::can_make_killing(const CInventory* inventory) const
 {
     VERIFY(inventory);
 
-    for (const PIItem item : inventory->m_all)
+    for (CInventoryItem* const item : inventory->m_all)
     {
         CWeapon* weapon = item->cast_weapon();
 

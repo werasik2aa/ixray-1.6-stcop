@@ -261,7 +261,7 @@ static void CameraRigApply()
     }
 
     actor->Cameras().Rig().ResetWeaponCache();
-    for (PIItem item : actor->inventory().m_all)
+    for (CInventoryItem* item : actor->inventory().m_all)
     {
         if (CWeapon* weapon = item != nullptr ? item->cast_weapon() : nullptr)
         {
@@ -273,7 +273,7 @@ static void CameraRigApply()
 static shared_str CameraRigActiveHudSection()
 {
     CActor* actor = Actor();
-    PIItem active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
+    CInventoryItem* active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
     CHudItem* hud_item = active != nullptr ? active->cast_hud_item() : nullptr;
     return hud_item != nullptr ? hud_item->HudSection() : shared_str();
 }

@@ -530,7 +530,7 @@ void HudMotionPlayerRefresh()
 {
     auto& state = imgui_hud_motion_player;
     CActor* actor = Actor();
-    PIItem active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
+    CInventoryItem* active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
     CHudItem* hud_item = active != nullptr ? active->cast_hud_item() : nullptr;
     if (!state.Playing || hud_item == nullptr || hud_item != state.Item || g_player_hud == nullptr)
     {
@@ -569,7 +569,7 @@ void HudMotionPlayerClose()
     }
 
     CActor* actor = state.AdditiveMotion.valid() ? Actor() : nullptr;
-    PIItem active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
+    CInventoryItem* active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
     CHudItem* hud_item = active != nullptr ? active->cast_hud_item() : nullptr;
     if (hud_item != nullptr && hud_item == state.Item && hud_item->HudItemData() != nullptr)
     {
@@ -1111,7 +1111,7 @@ void RenderHudMotionPlayer()
     auto& state = imgui_hud_motion_player;
 
     CActor* actor = Actor();
-    PIItem active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
+    CInventoryItem* active = actor != nullptr ? actor->inventory().ActiveItem() : nullptr;
     CHudItem* hud_item = active != nullptr ? active->cast_hud_item() : nullptr;
     attachable_hud_item* item = hud_item != nullptr && g_player_hud != nullptr ? hud_item->HudItemData() : nullptr;
 

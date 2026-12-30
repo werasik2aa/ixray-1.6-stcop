@@ -341,7 +341,7 @@ void CPseudoGigant::on_threaten_execute()
 
             bool need_kick_animator = false;
 
-            PIItem active_item = pA->inventory().ActiveItem();
+            CInventoryItem* active_item = pA->inventory().ActiveItem();
             CCustomDevice* device = pA->GetDevice();
 
             if (stamina > HS.power)

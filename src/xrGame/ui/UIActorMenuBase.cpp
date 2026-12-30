@@ -66,7 +66,7 @@ void move_item_from_to(ALife::_OBJECT_ID from_id, ALife::_OBJECT_ID to_id, ALife
     CGameObject::u_EventSend(P);
 }
 
-bool is_item_in_list(CUIDragDropListEx* pList, PIItem item)
+bool is_item_in_list(CUIDragDropListEx* pList, CInventoryItem* item)
 {
     for (u16 i=0;i<pList->ItemsCount();i++)
     {
@@ -74,10 +74,10 @@ bool is_item_in_list(CUIDragDropListEx* pList, PIItem item)
         for (u16 k=0;k<cell_item->ChildsCount();k++)
         {
             CUICellItem* inv_cell_item = cell_item->Child(k);
-            if ((PIItem)inv_cell_item->m_pData==item)
+            if ((CInventoryItem*)inv_cell_item->m_pData==item)
                 return true;
         }
-        if ((PIItem)cell_item->m_pData==item)
+        if ((CInventoryItem*)cell_item->m_pData==item)
             return true;
     }
     return false;
@@ -307,14 +307,14 @@ CUICellItem* CUIActorMenuBase::CurrentItem()
     return m_pCurrentCellItem;
 }
 
-PIItem CUIActorMenuBase::CurrentIItem()
+CInventoryItem* CUIActorMenuBase::CurrentIItem()
 {
     if (m_pCurrentCellItem == nullptr || !m_pCurrentCellItem->HasValidInventoryBinding())
     {
         return nullptr;
     }
 
-    return (PIItem)m_pCurrentCellItem->m_pData;
+    return (CInventoryItem*)m_pCurrentCellItem->m_pData;
 }
 
 float CUIActorMenuBase::CalcItemsWeight(CUIDragDropListEx* pList)
@@ -324,18 +324,18 @@ float CUIActorMenuBase::CalcItemsWeight(CUIDragDropListEx* pList)
     for (u32 i = 0; i < pList->ItemsCount(); ++i)
     {
         CUICellItem* itm = pList->GetItemIdx(i);
-        PIItem iitem = (PIItem)itm->m_pData;
+        CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
         res += iitem->m_pInventory ? iitem->m_pInventory->CalcItemWeight(iitem) : iitem->Weight();
         for (u32 j = 0; j < itm->ChildsCount(); ++j)
         {
-            PIItem jitem = (PIItem)itm->Child(j)->m_pData;
+            CInventoryItem* jitem = (CInventoryItem*)itm->Child(j)->m_pData;
             res += jitem->m_pInventory ? jitem->m_pInventory->CalcItemWeight(jitem) : jitem->Weight();
         }
     }
     return res;
 }
 
-bool CUIActorMenuBase::CanMoveToPartner(PIItem pItem)
+bool CUIActorMenuBase::CanMoveToPartner(CInventoryItem* pItem)
 {
     if (!pItem->CanTrade())
         return false;
@@ -372,7 +372,7 @@ bool CUIActorMenuBase::CanMoveToPartner(PIItem pItem)
     return true;
 }
 
-bool CUIActorMenuBase::CanUpgradeItem(PIItem item)
+bool CUIActorMenuBase::CanUpgradeItem(CInventoryItem* item)
 {
     VERIFY(item);
 
@@ -432,7 +432,7 @@ CUIDragDropListEx* CUIActorMenuBase::GetListByType(EDDListType t)
 
 void CUIActorMenuBase::ColorizeItem(CUICellItem* itm, bool colorize)
 {
-    PIItem iitm = (PIItem)itm->m_pData;
+    CInventoryItem* iitm = (CInventoryItem*)itm->m_pData;
     if (colorize)
     {
         itm->SetTextureColor(m_cell_item_color_unavaliable);
@@ -462,12 +462,12 @@ u32 CUIActorMenuBase::CalcItemsPrice(CUIDragDropListEx* pList, CTrade* pTrade, b
     for (u32 i = 0; i < pList->ItemsCount(); ++i)
     {
         CUICellItem* itm = pList->GetItemIdx(i);
-        PIItem iitem = (PIItem)itm->m_pData;
+        CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
         iPrice += pTrade->GetItemPrice(iitem, bBuying);
 
         for (u32 j = 0; j < itm->ChildsCount(); ++j)
         {
-            PIItem jitem = (PIItem)itm->Child(j)->m_pData;
+            CInventoryItem* jitem = (CInventoryItem*)itm->Child(j)->m_pData;
             iPrice += pTrade->GetItemPrice(jitem, bBuying);
         }
     }
@@ -475,7 +475,7 @@ u32 CUIActorMenuBase::CalcItemsPrice(CUIDragDropListEx* pList, CTrade* pTrade, b
     return iPrice;
 }
 
-bool CUIActorMenuBase::CanSetItemToList(PIItem item, CUIDragDropListEx* l, u16& ret_slot)
+bool CUIActorMenuBase::CanSetItemToList(CInventoryItem* item, CUIDragDropListEx* l, u16& ret_slot)
 {
     u16 item_slot = item->BaseSlot();
     if (GetSlotList(item_slot) == l)
@@ -526,7 +526,7 @@ void CUIActorMenuBase::UpdateConditionProgressBars()
 {
     for (u8 i = 1; i <= LAST_SLOT; ++i)
     {
-        PIItem itm = GetInventoryOwner()->inventory().ItemFromSlot(i);
+        CInventoryItem* itm = GetInventoryOwner()->inventory().ItemFromSlot(i);
         const bool hasLegacy = m_pInvSlotProgressLegacy[i] != nullptr;
         const bool hasPercent = m_pInvSlotProgressPercent[i] != nullptr;
 
@@ -587,7 +587,7 @@ void CUIActorMenuBase::UpdateConditionProgressBars()
         for (u32 i = 0; i < cnt; ++i)
         {
             CUICellItem* ci = slot_list->GetItemIdx(i);
-            PIItem item = (PIItem)ci->m_pData;
+            CInventoryItem* item = (CInventoryItem*)ci->m_pData;
             if (!item)
                 continue;
 
@@ -673,7 +673,7 @@ CUIDragDropListEx* CUIActorMenuBase::GetSlotList(u16 slot_idx)
     return GetActorList();
 }
 
-CUIDragDropListEx* CUIActorMenuBase::GetDisplayListForItem(PIItem item, const SInvItemPlace& place)
+CUIDragDropListEx* CUIActorMenuBase::GetDisplayListForItem(CInventoryItem* item, const SInvItemPlace& place)
 {
     if (item == nullptr)
     {
@@ -964,7 +964,7 @@ void CUIActorMenuBase::InitInventoryContents(CUIDragDropListEx* pBagList)
 void CUIActorMenuBase::InitCellForSlot(u16 slot_idx)
 {
     VERIFY(KNIFE_SLOT <= slot_idx && slot_idx <= LAST_SLOT);
-    PIItem item = GetInventoryOwner()->inventory().ItemFromSlot(slot_idx);
+    CInventoryItem* item = GetInventoryOwner()->inventory().ItemFromSlot(slot_idx);
     if (!item)
     {
         return;
@@ -1044,7 +1044,7 @@ void CUIActorMenuBase::UpdateDeadBodyBagList()
         std::sort(items_list.begin(), items_list.end(), InventoryUtilities::GreaterRoomInRuck);
     }
 
-    for (PIItem item : items_list)
+    for (CInventoryItem* item : items_list)
     {
         CUICellItem* itm = create_cell_item(item);
         GetPartnerList()->SetItem(itm);
@@ -2518,7 +2518,7 @@ void CUIActorMenuBase::UpdateTradeActorBagList()
         std::sort(items_list.begin(), items_list.end(), InventoryUtilities::GreaterRoomInRuck);
     }
 
-    for (PIItem item : items_list)
+    for (CInventoryItem* item : items_list)
     {
         CMPPlayersBag* bag = smart_cast<CMPPlayersBag*>(&item->object());
         if (bag || is_item_in_list(GetTradeActorList(), item))
@@ -2563,7 +2563,7 @@ void CUIActorMenuBase::UpdateActorBagList()
         std::sort(ruck_list.begin(), ruck_list.end(), InventoryUtilities::GreaterRoomInRuck);
     }
 
-    for (PIItem item : ruck_list)
+    for (CInventoryItem* item : ruck_list)
     {
         CMPPlayersBag* bag = smart_cast<CMPPlayersBag*>(&item->object());
         if (bag)
@@ -2579,7 +2579,7 @@ void CUIActorMenuBase::UpdateActorBagList()
         }
     }
 
-    PIItem grenade_item = GetInventoryOwner()->inventory().ItemFromSlot(GRENADE_SLOT);
+    CInventoryItem* grenade_item = GetInventoryOwner()->inventory().ItemFromSlot(GRENADE_SLOT);
     if (grenade_item)
     {
         if (ShouldDisplayGrenadeInBag())
@@ -2629,7 +2629,7 @@ void CUIActorMenuBase::SetupUpgradeItem()
     }
 
     bool can_upgrade = false;
-    PIItem item = CurrentIItem();
+    CInventoryItem* item = CurrentIItem();
     if (item)
     {
         m_upgrade_selected = CurrentItem();
@@ -2736,19 +2736,19 @@ void CUIActorMenuBase::InvalidateDerivedCellRefsForCell(CUICellItem* cell)
     m_upgrade_selected = nullptr;
 }
 
-PIItem CUIActorMenuBase::get_upgrade_item()
+CInventoryItem* CUIActorMenuBase::get_upgrade_item()
 {
     if (m_upgrade_selected == nullptr || !m_upgrade_selected->HasValidInventoryBinding())
     {
         return nullptr;
     }
 
-    return (PIItem)m_upgrade_selected->m_pData;
+    return (CInventoryItem*)m_upgrade_selected->m_pData;
 }
 
 void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
 {
-    PIItem item = get_upgrade_item();
+    CInventoryItem* item = get_upgrade_item();
     if (!item)
     {
         return;
@@ -2886,7 +2886,7 @@ void CUIActorMenuBase::OnMesBoxNo(CUIWindow*, void*)
 
 void CUIActorMenuBase::RepairEffect_CurItem()
 {
-    PIItem item = CurrentIItem();
+    CInventoryItem* item = CurrentIItem();
     if (!item)
     {
         return;

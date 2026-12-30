@@ -1279,7 +1279,7 @@ bool IndicatorsShown()
         return false;
     }
 
-    PIItem active_item = actor->inventory().ActiveItem();
+    CInventoryItem* active_item = actor->inventory().ActiveItem();
 
     if (active_item == nullptr)
     {

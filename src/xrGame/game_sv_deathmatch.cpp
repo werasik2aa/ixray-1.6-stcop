@@ -856,7 +856,7 @@ bool game_sv_Deathmatch::IsBuyableItem(const char* ItemName)
     return true;
 };
 
-void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, PIItem pItem, xr_vector<s16> *pItemsDesired, xr_vector<ALife::_OBJECT_ID> *pItemsToDelete, bool ExactMatch = false)
+void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, xr_vector<s16> *pItemsDesired, xr_vector<ALife::_OBJECT_ID> *pItemsToDelete, bool ExactMatch = false)
 {
     if (!pItem || !pItemsDesired || !pItemsToDelete) return;
 
@@ -2154,7 +2154,7 @@ void game_sv_Deathmatch::FillDeathActorRejectItems(CSE_ActorMP *actor, xr_vector
 
     if (active_slot != NO_ACTIVE_SLOT)
     {
-        PIItem item = pActor->inventory().ItemFromSlot(active_slot);
+        CInventoryItem* item = pActor->inventory().ItemFromSlot(active_slot);
         if (!item)
         {
 #ifndef MASTER_GOLD

@@ -140,7 +140,7 @@ public:
             return false;
         }
 
-        PIItem I = StalkerOwner->inventory().ActiveItem();
+        CInventoryItem* I = StalkerOwner->inventory().ActiveItem();
         if (!I) return (true);
 
         if (!I->cast_hud_item() || I->cast_hud_item()->IsHidden()) return (true);
@@ -180,7 +180,7 @@ public:
 
     void StopHidingOperationIfAny() const
     {
-        PIItem active_item = GetOwner()->inventory().ActiveItem();
+        CInventoryItem* active_item = GetOwner()->inventory().ActiveItem();
         CHudItem* HudItem = active_item != nullptr ? active_item->cast_hud_item() : nullptr;
 
         if (!HudItem->IsHidden())

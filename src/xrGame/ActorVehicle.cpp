@@ -162,7 +162,7 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
         }
     }
 
-    if (PIItem torch_item = inventory().ItemFromSlot(TORCH_SLOT))
+    if (CInventoryItem* torch_item = inventory().ItemFromSlot(TORCH_SLOT))
     {
         if (CTorch* torch = torch_item->cast_torch())
         {

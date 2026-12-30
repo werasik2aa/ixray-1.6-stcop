@@ -137,7 +137,7 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
         return;
     }
 
-    m_inv_item = static_cast<PIItem>(cellItem ? cellItem->m_pData : nullptr);
+    m_inv_item = static_cast<CInventoryItem*>(cellItem ? cellItem->m_pData : nullptr);
 
     const char* upgrIconsTexture = {};
     if (m_inv_item != nullptr)

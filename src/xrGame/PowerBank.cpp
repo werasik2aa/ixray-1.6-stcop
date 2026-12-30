@@ -226,7 +226,7 @@ CInventoryItem* PowerBank::GetEquipedPowerBank()
 {
     if (CActor* act = Actor())
     {
-        if (PIItem item_from_slot = act->inventory().ItemFromSlot(POWER_BANK_SLOT))
+        if (CInventoryItem* item_from_slot = act->inventory().ItemFromSlot(POWER_BANK_SLOT))
         {
             return item_from_slot->cast_inventory_item();
         }

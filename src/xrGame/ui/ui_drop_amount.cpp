@@ -113,7 +113,7 @@ void UpdateItemNameText(CUIStatic* itemNameText, CUICellItem* cellItem, CInvento
         for (u32 i = 1; i < amount; i++)
         {
             CUICellItem* itm = cellItem->Child(i-1);
-            CInventoryItem* iitm = (PIItem)itm->m_pData;
+            CInventoryItem* iitm = (CInventoryItem*)itm->m_pData;
             count += iitm->cast_weapon_ammo()->m_boxCurr;
         }
 
@@ -360,7 +360,7 @@ void CUIItemDropAmountWnd::UpdateWeightText()
     for (u32 i = 1; i < _currentAmount; i++)
     {
         CUICellItem* itm = _pCellItem->Child(i - 1);
-        CInventoryItem* iitm = (PIItem)itm->m_pData;
+        CInventoryItem* iitm = (CInventoryItem*)itm->m_pData;
         weight += iitm->m_pInventory ? iitm->m_pInventory->CalcItemWeight(iitm) : iitm->Weight();
     }
 

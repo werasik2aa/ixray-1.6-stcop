@@ -25,7 +25,7 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
         itm->setVisible(false);
         itm->setEnabled(false);
 
-        PIItem pIItem = itm->cast_inventory_item();
+        CInventoryItem* pIItem = itm->cast_inventory_item();
         VERIFY(pIItem);
         if (CurrentGameUI())
         {
@@ -120,7 +120,7 @@ void CInventoryBox::AddAvailableItems(TIItemContainer& items_container) const
         {
             continue;
         }
-        PIItem itm = finded_object->cast_inventory_item();
+        CInventoryItem* itm = finded_object->cast_inventory_item();
         if (IVERIFY(itm)){
             items_container.push_back(itm);
         }

@@ -151,7 +151,7 @@ void CCar::UpdateDetectorTransform()
     // The mounted device is always the item in the local actor's device slot.
     // A slot change, drop or destruction removes the mount silently.
     CActor* Actor = OwnerActor();
-    PIItem Item = Actor != nullptr ? Actor->inventory().ItemFromSlot(DEVICE_SLOT) : nullptr;
+    CInventoryItem* Item = Actor != nullptr ? Actor->inventory().ItemFromSlot(DEVICE_SLOT) : nullptr;
     if (Item == nullptr || Item->cast_custom_device() != MountedDetector)
     {
         UnmountDetector(true);
@@ -214,7 +214,7 @@ void CCar::ToggleDetectorInCar()
     if (Actor == nullptr)
         return;
 
-    PIItem Item = Actor->inventory().ItemFromSlot(DEVICE_SLOT);
+    CInventoryItem* Item = Actor->inventory().ItemFromSlot(DEVICE_SLOT);
     CCustomDevice* Detector = Item != nullptr ? Item->cast_custom_device() : nullptr;
     if (Detector == nullptr)
         return;
