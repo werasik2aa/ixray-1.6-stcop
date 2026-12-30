@@ -35,6 +35,8 @@ void CUIMpTradeWnd::OnBtnPistolAmmoClicked(CUIWindow* w, void* d)
     }
 
     SBuyItemInfo* pitem = CreateItem(ammo_name, SBuyItemInfo::e_undefined, false);
+    if (!pitem)
+        return;
     bool b_res = TryToBuyItem(pitem, bf_normal, nullptr);
     if (!b_res)
     {
@@ -63,6 +65,8 @@ void CUIMpTradeWnd::OnBtnPistolSilencerClicked(CUIWindow* w, void* d)
             return;
 
         SBuyItemInfo* addon_item = CreateItem(addon_name, SBuyItemInfo::e_undefined, false);
+        if (!addon_item)
+            return;
         bool b_res_addon = TryToBuyItem(addon_item, bf_normal, pitem);
         if (!b_res_addon)
             DestroyItem(addon_item);
@@ -98,6 +102,8 @@ void CUIMpTradeWnd::OnBtnRifleAmmoClicked(CUIWindow* w, void* d)
     }
 
     SBuyItemInfo* pitem = CreateItem(ammo_name, SBuyItemInfo::e_undefined, false);
+    if (!pitem)
+        return;
     bool b_res = TryToBuyItem(pitem, bf_normal, nullptr);
 
     if (!b_res)
@@ -127,6 +133,8 @@ void CUIMpTradeWnd::OnBtnRifleSilencerClicked(CUIWindow* w, void* d)
             return;
 
         SBuyItemInfo* addon_item = CreateItem(addon_name, SBuyItemInfo::e_undefined, false);
+        if (!addon_item)
+            return;
         bool b_res_addon = TryToBuyItem(addon_item, bf_normal, pitem);
         if (!b_res_addon)
             DestroyItem(addon_item);
@@ -154,6 +162,8 @@ void CUIMpTradeWnd::OnBtnRifleScopeClicked(CUIWindow* w, void* d)
             return;
 
         SBuyItemInfo* addon_item = CreateItem(addon_name, SBuyItemInfo::e_undefined, false);
+        if (!addon_item)
+            return;
         bool b_res_addon = TryToBuyItem(addon_item, bf_normal, pitem);
         if (!b_res_addon)
             DestroyItem(addon_item);
@@ -181,6 +191,8 @@ void CUIMpTradeWnd::OnBtnRifleGLClicked(CUIWindow* w, void* d)
             return;
 
         SBuyItemInfo* addon_item = CreateItem(addon_name, SBuyItemInfo::e_undefined, false);
+        if (!addon_item)
+            return;
         bool b_res_addon = TryToBuyItem(addon_item, bf_normal, pitem);
         if (!b_res_addon)
             DestroyItem(addon_item);
@@ -217,6 +229,8 @@ void CUIMpTradeWnd::OnBtnRifleAmmo2Clicked(CUIWindow* w, void* d)
     }
 
     SBuyItemInfo* pitem = CreateItem(ammo_name, SBuyItemInfo::e_undefined, false);
+    if (!pitem)
+        return;
     bool b_res = TryToBuyItem(pitem, bf_normal, nullptr);
     if (!b_res)
     {
@@ -274,6 +288,8 @@ void CUIMpTradeWnd::SellItemAddons(SBuyItemInfo* sell_itm, item_addon_type addon
     if (IsAddonAttached(sell_itm, addon_type))
     {
         SBuyItemInfo* detached_addon = DetachAddon(sell_itm, addon_type);
+        if (!detached_addon)
+            return;
         u32 _item_cost = m_item_mngr->GetItemCost(detached_addon->m_name_sect, GetRank());
         SetMoneyAmount(GetMoneyAmount() + _item_cost);
         DestroyItem(detached_addon);
@@ -380,8 +396,9 @@ SBuyItemInfo* CUIMpTradeWnd::DetachAddon(SBuyItemInfo* itm, item_addon_type at)
 
     shared_str addon_name_sect = GetAddonNameSect(itm, at);
 
-    w->SetAddonsState(curr_addon_state);
     SBuyItemInfo* detached_addon = CreateItem(addon_name_sect, SBuyItemInfo::e_own, false);
+    if (detached_addon)
+        w->SetAddonsState(curr_addon_state);
     return detached_addon;
 }
 

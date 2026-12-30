@@ -1876,7 +1876,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
 
     for (CInventoryItem* const item : m_ruck)
     {
-        if (!for_trade || item->CanTrade())
+        if (item && (!for_trade || item->CanTrade()))
         {
             if (m_isItemAvailableToTrade && m_pOwner->is_alive())
             {
@@ -1896,7 +1896,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
     {
         for (CInventoryItem* const item : m_belt)
         {
-            if (!for_trade || item->CanTrade())
+            if (item && (!for_trade || item->CanTrade()))
             {
                 if (m_isItemAvailableToTrade && m_pOwner->is_alive())
                 {
@@ -1924,7 +1924,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
             CInventoryItem* item = ItemFromSlot(I);
             if (item != nullptr && (item->BaseSlot() != BOLT_SLOT))
             {
-                if (m_isItemAvailableToTrade && pOwner->is_alive())
+                if (m_isItemAvailableToTrade && pOwner->g_Alive())
                 {
                     luabind::functor<bool> funct;
                     R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
@@ -1957,7 +1957,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
 
                         if (slot != INV_SLOT_3)
                         {
-                            if (m_isItemAvailableToTrade && pOwner->is_alive())
+                            if (m_isItemAvailableToTrade && pOwner->g_Alive())
                             {
                                 luabind::functor<bool> funct;
                                 R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");

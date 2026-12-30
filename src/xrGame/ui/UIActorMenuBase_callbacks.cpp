@@ -393,10 +393,15 @@ bool CUIActorMenuBase::OnItemDeselected(CUICellItem* itm)
 
 void CUIActorMenuBase::ActivateStackList(CUICellItem* cell_item)
 {
+    if (!cell_item)
+        return;
+
+    CUICellItem* itm = create_cell_item(static_cast<CInventoryItem*>(cell_item->m_pData));
+    if (!itm)
+        return;
+
     GetActorState()->Show(false);
     GetStackList()->Show(true);
-
-    CUICellItem* itm = create_cell_item((CInventoryItem*)(cell_item->m_pData));
     itm->m_represent_parent_list = GetListType(cell_item->OwnerList());
     itm->m_represent_top_parent = cell_item;
     itm->m_represent_parent = cell_item;
@@ -404,10 +409,16 @@ void CUIActorMenuBase::ActivateStackList(CUICellItem* cell_item)
 
     for (u32 i = 0; i < cell_item->ChildsCount(); ++i)
     {
-        itm = create_cell_item((CInventoryItem*)(cell_item->Child(i)->m_pData));
+        CUICellItem* child = cell_item->Child(i);
+        if (!child)
+            continue;
+
+        itm = create_cell_item(static_cast<CInventoryItem*>(child->m_pData));
+        if (!itm)
+            continue;
         itm->m_represent_parent_list = GetListType(cell_item->OwnerList());
         itm->m_represent_top_parent = cell_item;
-        itm->m_represent_parent = cell_item->Child(i);
+        itm->m_represent_parent = child;
         GetStackList()->SetItem(itm);
     }
 }

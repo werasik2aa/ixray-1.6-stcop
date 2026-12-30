@@ -311,6 +311,8 @@ bool CUIMpTradeWnd::OnItemLButtonClick(CUICellItem* itm)
     const shared_str& buy_item_name = iinfo->m_name_sect;
 
     SBuyItemInfo* pitem = CreateItem(buy_item_name, SBuyItemInfo::e_undefined, false);
+    if (!pitem)
+        return false;
     bool b_res = TryToBuyItem(pitem, bf_normal, nullptr);
     if (!b_res)
     {

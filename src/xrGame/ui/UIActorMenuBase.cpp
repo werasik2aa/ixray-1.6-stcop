@@ -759,6 +759,7 @@ CUIActorMenuBase::ESortTabsLayoutSlot CUIActorMenuBase::GetActiveBagListSlot() c
 
 void CUIActorMenuBase::PrepareBagItemList(TIItemContainer& items, ESortTabsLayoutSlot slot) const
 {
+    items.erase(std::remove(items.begin(), items.end(), nullptr), items.end());
     if (!m_pInventorySorter)
     {
         std::sort(items.begin(), items.end(), InventoryUtilities::GreaterRoomInRuck);
@@ -894,10 +895,10 @@ void CUIActorMenuBase::InitInventoryContents(CUIDragDropListEx* pBagList)
     m_UIPropertiesBox->Hide();
     SetCurrentItem(nullptr);
 
-    if (GetInventoryOwner())
-    {
-        GetInventoryOwner()->inventory().RepairItemPlacements();
-    }
+    if (!GetInventoryOwner() || !pBagList)
+        return;
+
+    GetInventoryOwner()->inventory().RepairItemPlacements();
 
     for (u8 i = 1; i <= LAST_SLOT; ++i)
     {
@@ -919,6 +920,8 @@ void CUIActorMenuBase::InitInventoryContents(CUIDragDropListEx* pBagList)
         for (; itb != ite; ++itb)
         {
             CUICellItem* itm = create_cell_item(*itb);
+            if (!itm)
+                continue;
             curr_list->SetItem(itm);
             if (GetPartner() || GetInvBox())
             {
@@ -936,6 +939,7 @@ void CUIActorMenuBase::InitInventoryContents(CUIDragDropListEx* pBagList)
     }
     else
     {
+        ruck_list.erase(std::remove(ruck_list.begin(), ruck_list.end(), nullptr), ruck_list.end());
         std::sort(ruck_list.begin(), ruck_list.end(), InventoryUtilities::GreaterRoomInRuck);
     }
 
@@ -976,6 +980,9 @@ void CUIActorMenuBase::InitCellForSlot(u16 slot_idx)
     }
 
     CUIDragDropListEx* curr_list = GetSlotList(slot_idx);
+    if (!curr_list)
+        return;
+
     CUICellItem* cell_item = create_cell_item(item);
     curr_list->SetItem(cell_item);
     if (GetPartner() || GetInvBox())
@@ -1035,14 +1042,7 @@ void CUIActorMenuBase::UpdateDeadBodyBagList()
         GetInvBox()->AddAvailableItems(items_list);
     }
 
-    if (m_pInventorySorter)
-    {
-        PrepareBagItemList(items_list, eSortTabsDeadBody);
-    }
-    else
-    {
-        std::sort(items_list.begin(), items_list.end(), InventoryUtilities::GreaterRoomInRuck);
-    }
+    PrepareBagItemList(items_list, eSortTabsDeadBody);
 
     for (CInventoryItem* item : items_list)
     {
@@ -1088,14 +1088,7 @@ void CUIActorMenuBase::InitPartnerInventoryContents()
 
     TIItemContainer items_list;
     GetPartner()->inventory().AddAvailableItems(items_list, true);
-    if (m_pInventorySorter)
-    {
-        PrepareBagItemList(items_list, eSortTabsTradePartner);
-    }
-    else
-    {
-        std::sort(items_list.begin(), items_list.end(), InventoryUtilities::GreaterRoomInRuck);
-    }
+    PrepareBagItemList(items_list, eSortTabsTradePartner);
 
     TIItemContainer::iterator itb = items_list.begin();
     TIItemContainer::iterator ite = items_list.end();
@@ -2509,14 +2502,7 @@ void CUIActorMenuBase::UpdateTradeActorBagList()
     GetTradeActorBagList()->ClearAll(true);
 
     TIItemContainer items_list = GetInventoryOwner()->inventory().m_ruck;
-    if (m_pInventorySorter)
-    {
-        PrepareBagItemList(items_list, eSortTabsTradeActor);
-    }
-    else
-    {
-        std::sort(items_list.begin(), items_list.end(), InventoryUtilities::GreaterRoomInRuck);
-    }
+    PrepareBagItemList(items_list, eSortTabsTradeActor);
 
     for (CInventoryItem* item : items_list)
     {
@@ -2554,14 +2540,7 @@ void CUIActorMenuBase::UpdateActorBagList()
     GetActorList()->ClearAll(true);
 
     TIItemContainer ruck_list = GetInventoryOwner()->inventory().m_ruck;
-    if (m_pInventorySorter)
-    {
-        PrepareBagItemList(ruck_list, GetActiveBagListSlot());
-    }
-    else
-    {
-        std::sort(ruck_list.begin(), ruck_list.end(), InventoryUtilities::GreaterRoomInRuck);
-    }
+    PrepareBagItemList(ruck_list, GetActiveBagListSlot());
 
     for (CInventoryItem* item : ruck_list)
     {

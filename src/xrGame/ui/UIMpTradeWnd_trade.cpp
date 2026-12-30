@@ -275,6 +275,8 @@ void CUIMpTradeWnd::RenewShopItem(const shared_str& sect_name, bool b_just_bough
     {
         CUIDragDropListEx* pList = m_list[e_shop];
         SBuyItemInfo* pitem = CreateItem(sect_name, SBuyItemInfo::e_shop, true);
+        if (!pitem)
+            return;
 
         CUIDragDropListEx* old_parent = pitem->m_cell_item->OwnerList();
         R_ASSERT(old_parent==nullptr || old_parent==pList);
@@ -297,6 +299,8 @@ void CUIMpTradeWnd::ItemToBelt(const shared_str& sectionName)
     CUIDragDropListEx* pList = GetMatchedListForItem(sectionName);
 
     SBuyItemInfo* pitem = CreateItem(sectionName, SBuyItemInfo::e_own, false);
+    if (!pitem)
+        return;
     pList->SetItem(pitem->m_cell_item);
 }
 
@@ -307,6 +311,8 @@ void CUIMpTradeWnd::ItemToRuck(const shared_str& sectionName, u8 addons)
     CUIDragDropListEx* pList = GetMatchedListForItem(sectionName);
 
     SBuyItemInfo* pitem = CreateItem(sectionName, SBuyItemInfo::e_own, false);
+    if (!pitem)
+        return;
     SetItemAddonsState_ext(pitem, addons);
     pList->SetItem(pitem->m_cell_item);
 }
@@ -318,6 +324,8 @@ void CUIMpTradeWnd::ItemToSlot(const shared_str& sectionName, u8 addons)
     CUIDragDropListEx* pList = GetMatchedListForItem(sectionName);
 
     SBuyItemInfo* pitem = CreateItem(sectionName, SBuyItemInfo::e_own, false);
+    if (!pitem)
+        return;
     SetItemAddonsState_ext(pitem, addons);
     pList->SetItem(pitem->m_cell_item);
 

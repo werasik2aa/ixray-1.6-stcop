@@ -42,14 +42,19 @@ void CUIDragDropReferenceList::SetItem(CUICellItem* itm)
 
 bool CUIDragDropReferenceList::SetItem(CUICellItem* itm, Fvector2 abs_pos)
 {
+    if (!itm)
+        return false;
+
     const Ivector2 dest_cell_pos = m_container->PickCell(abs_pos);
+    if (!m_container->ValidCell(dest_cell_pos))
+        return false;
 
     Ivector2 ItmGridSize = itm->GetGridSize();
     bool bGridIsFull = m_container->IsRoomFree(dest_cell_pos, ItmGridSize);
 
-    if (m_container->ValidCell(dest_cell_pos) && bGridIsFull) {
+    if (bGridIsFull) {
         SetItem(itm, dest_cell_pos);
-    } else if (dest_cell_pos.x != -1 && dest_cell_pos.y != -1) {
+    } else {
         CUICell& CellRef = GetCellAt(dest_cell_pos);
         CUICellItem* old_itm = CellRef.m_item;
 
@@ -58,7 +63,8 @@ bool CUIDragDropReferenceList::SetItem(CUICellItem* itm, Fvector2 abs_pos)
             return false;
         }
 
-        RemoveItem(old_itm, false);
+        if (old_itm)
+            RemoveItem(old_itm, false);
         SetItem(itm, dest_cell_pos);
     }
 
@@ -67,6 +73,9 @@ bool CUIDragDropReferenceList::SetItem(CUICellItem* itm, Fvector2 abs_pos)
 
 bool CUIDragDropReferenceList::SetItemAtQuickSlotCell(CUICellItem* itm, u8 slotIndex)
 {
+    if (!itm)
+        return false;
+
     const Ivector2 dest_cell_pos = Ivector2().set(slotIndex, 0);
     if (!m_container->ValidCell(dest_cell_pos))
     {
@@ -101,13 +110,18 @@ bool CUIDragDropReferenceList::SetItemAtQuickSlotCell(CUICellItem* itm, u8 slotI
 
 void CUIDragDropReferenceList::SetItem(CUICellItem* itm, Ivector2 cell_pos)
 {
+    if (!itm)
+        return;
+
     CUI3dStatic *ref = m_references[cell_pos.x];
     static const bool enable3DIcons = EngineExternal()[EEngineExternalGame::Enable3DIcons];
     if (enable3DIcons)
     {
         CInventoryItem* const iitem = static_cast<CInventoryItem*>(itm->m_pData);
+        auto* visual = iitem->object().Visual();
+        IKinematics* bones = visual ? visual->dcast_PKinematics() : nullptr;
         ref->SetIconVisual(iitem->m_3d_static_visual_name);
-        ref->SetBonesVisible(iitem->object().Visual()->dcast_PKinematics());
+        ref->SetBonesVisible(bones);
         ref->SetScaleFactor(iitem->m_3d_static_scale);
         ref->SetIconOffset(iitem->IconOffset);
         Fvector fRot = iitem->m_3d_static_rotate;
@@ -118,7 +132,7 @@ void CUIDragDropReferenceList::SetItem(CUICellItem* itm, Ivector2 cell_pos)
         }
         ref->SetXYZ(fRot);
         itm->SetIconVisual(iitem->m_3d_static_visual_name);
-        itm->SetBonesVisible(iitem->object().Visual()->dcast_PKinematics());
+        itm->SetBonesVisible(bones);
         itm->SetScaleFactor(iitem->m_3d_static_scale);
         itm->SetIconOffset(iitem->IconOffset);
         if (GetVerticalPlacement())

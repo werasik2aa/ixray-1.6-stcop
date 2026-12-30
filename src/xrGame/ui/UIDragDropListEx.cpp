@@ -725,6 +725,9 @@ int CUIDragDropListEx::ScrollPos()
 
 void CUIDragDropListEx::SetItem(CUICellItem* itm) //auto
 {
+    if (!itm)
+        return;
+
     if (m_container->AddSimilar(itm)){
         return;
     }
@@ -736,6 +739,9 @@ void CUIDragDropListEx::SetItem(CUICellItem* itm) //auto
 
 bool CUIDragDropListEx::SetItem(CUICellItem* itm, Fvector2 abs_pos) // start at cursor pos
 {
+    if (!itm)
+        return false;
+
     if (m_container->AddSimilar(itm))
         return true;
 
@@ -751,6 +757,9 @@ bool CUIDragDropListEx::SetItem(CUICellItem* itm, Fvector2 abs_pos) // start at 
 
 void CUIDragDropListEx::SetItem(CUICellItem* itm, Ivector2 cell_pos) // start at cell
 {
+    if (!itm)
+        return;
+
     if (m_container->AddSimilar(itm)) return;
     R_ASSERT(m_container->IsRoomFree(cell_pos, itm->GetGridSize()));
 

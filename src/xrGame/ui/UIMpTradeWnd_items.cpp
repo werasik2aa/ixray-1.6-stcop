@@ -3,6 +3,7 @@
 #include "../inventory_item.h"
 #include "../PhysicsShellHolder.h"
 #include "object_broker.h"
+#include "object_factory.h"
 #include "UICellItem.h"
 #include "UIDragDropListEx.h"
 #include "../../xrEngine/string_table.h"
@@ -19,7 +20,7 @@ DLL_Pure* __cdecl xrFactory_Create(CLASS_ID clsid);
 extern "C"
 void __cdecl xrFactory_Destroy(DLL_Pure* O);
 
-CUICellItem* create_cell_item(CInventoryItem* itm);
+#include "UICellItemFactory.h"
 
 
 
@@ -96,14 +97,24 @@ const char* SBuyItemInfo::GetStateAsText() const
 
 CInventoryItem* CUIMpTradeWnd::CreateItem_internal(const shared_str& name_sect)
 {
-    CLASS_ID class_id = pSettings->r_clsid(name_sect,"class");
+    if (!name_sect.size() || !pSettings->line_exist(name_sect, "class"))
+        return nullptr;
 
-    DLL_Pure *dll_pure = xrFactory_Create(class_id);
-    VERIFY(dll_pure);
-    CInventoryItem* pIItem = smart_cast<CInventoryItem*>(dll_pure);
-    pIItem->object().Load(name_sect.c_str());
-    VERIFY(pIItem);
-    return (pIItem);
+    CLASS_ID class_id = pSettings->r_clsid(name_sect, "class");
+    if (!object_factory().FindItem(class_id))
+        return nullptr;
+
+    DLL_Pure* dll_pure = xrFactory_Create(class_id);
+    CInventoryItem* item = smart_cast<CInventoryItem*>(dll_pure);
+    if (!item)
+    {
+        if (dll_pure)
+            xrFactory_Destroy(dll_pure);
+        return nullptr;
+    }
+
+    item->object().Load(name_sect.c_str());
+    return item;
 }
 
 SBuyItemInfo* CUIMpTradeWnd::CreateItem(const shared_str& name_sect, SBuyItemInfo::EItmState type, bool find_if_exist)
@@ -112,12 +123,16 @@ SBuyItemInfo* CUIMpTradeWnd::CreateItem(const shared_str& name_sect, SBuyItemInf
     if (iinfo)
         return iinfo;
 
+    CInventoryItem* item = CreateItem_internal(name_sect);
+    if (!item)
+        return nullptr;
+
     iinfo = new SBuyItemInfo();
-    m_all_items.push_back(iinfo);
     iinfo->m_name_sect = name_sect;
     iinfo->SetState(type);
-    iinfo->m_cell_item = create_cell_item(CreateItem_internal(name_sect));
+    iinfo->m_cell_item = create_cell_item(item);
     iinfo->m_cell_item->m_b_destroy_childs = false;
+    m_all_items.push_back(iinfo);
     return iinfo;
 }
 
@@ -245,6 +260,8 @@ void CUIMpTradeWnd::CreateHelperItems(xr_vector<shared_str>& ammo_types)
         }
 
         SBuyItemInfo* ammo_item = CreateItem(ammo_name, SBuyItemInfo::e_undefined, false);
+        if (!ammo_item)
+            continue;
         ammo_item->m_cell_item->SetIsHelper(true);
         TryToBuyItem(ammo_item, bf_normal, nullptr);
     }
@@ -263,6 +280,8 @@ void CUIMpTradeWnd::CreateHelperItems(CUIDragDropListEx* list, const CStoreHiera
         if (match_list == list)
         {
             SBuyItemInfo* new_item = CreateItem(item_name, SBuyItemInfo::e_undefined, false);
+            if (!new_item)
+                continue;
 
             CUIInventoryCellItem* inventory_cell_item;
             if ((inventory_cell_item = dynamic_cast<CUIInventoryCellItem*>(new_item->m_cell_item)) != nullptr)
@@ -643,6 +662,8 @@ void CUIMpTradeWnd::ApplyPreset(ETradePreset idx)
         for (u32 i=_cnt; i<_one.count; ++i)
         {
             SBuyItemInfo* pitem = CreateItem(_one.sect_name, SBuyItemInfo::e_undefined, false);
+            if (!pitem)
+                break;
 
             bool b_res = TryToBuyItem(pitem, bf_normal, nullptr);
             if (!b_res)
@@ -662,6 +683,8 @@ void CUIMpTradeWnd::ApplyPreset(ETradePreset idx)
                         shared_str addon_name = GetAddonNameSect(pitem, at);
 
                         SBuyItemInfo* addon_item = CreateItem(addon_name, SBuyItemInfo::e_undefined, false);
+                        if (!addon_item)
+                            continue;
                         bool b_res_addon = TryToBuyItem(addon_item, bf_normal, pitem);
                         if (!b_res_addon)
                             DestroyItem(addon_item);
@@ -699,24 +722,30 @@ void CUIMpTradeWnd::CleanUserItems()
 
                 if (IsAddonAttached(iinfo, at_scope))
                 {
-                    SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_scope);
-                    detached_addon->SetState(SBuyItemInfo::e_undefined);
-                    detached_addon->SetState(SBuyItemInfo::e_shop);
-                    detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    if (SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_scope))
+                    {
+                        detached_addon->SetState(SBuyItemInfo::e_undefined);
+                        detached_addon->SetState(SBuyItemInfo::e_shop);
+                        detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    }
                 }
                 if (IsAddonAttached(iinfo, at_silencer))
                 {
-                    SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_silencer);
-                    detached_addon->SetState(SBuyItemInfo::e_undefined);
-                    detached_addon->SetState(SBuyItemInfo::e_shop);
-                    detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    if (SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_silencer))
+                    {
+                        detached_addon->SetState(SBuyItemInfo::e_undefined);
+                        detached_addon->SetState(SBuyItemInfo::e_shop);
+                        detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    }
                 }
                 if (IsAddonAttached(iinfo, at_glauncher))
                 {
-                    SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_glauncher);
-                    detached_addon->SetState(SBuyItemInfo::e_undefined);
-                    detached_addon->SetState(SBuyItemInfo::e_shop);
-                    detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    if (SBuyItemInfo* detached_addon = DetachAddon(iinfo, at_glauncher))
+                    {
+                        detached_addon->SetState(SBuyItemInfo::e_undefined);
+                        detached_addon->SetState(SBuyItemInfo::e_shop);
+                        detached_addon->m_cell_item->SetOwnerList(nullptr);
+                    }
                 }
 
                 iinfo->SetState(SBuyItemInfo::e_undefined);

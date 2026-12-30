@@ -189,7 +189,7 @@ void CUIActorMenuBase::SendEvent_Item_Drop(CInventoryItem* pItem, ALife::_OBJECT
 
 void CUIActorMenuBase::OnInventoryAction(CInventoryItem* pItem, u16 action_type)
 {
-    if (m_bIgnoreInventoryAction)
+    if (!pItem || m_bIgnoreInventoryAction)
     {
         return;
     }
@@ -1556,7 +1556,7 @@ bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
 
 bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
 {
-    if (!m_pQuickSlot)
+    if (!itm || !m_pQuickSlot)
         return false;
     CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     CEatableItemObject* eat_item = smart_cast<CEatableItemObject*>(iitem);
@@ -1573,17 +1573,20 @@ bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
     if (slot_idx >= std::size(ACTOR_DEFS::g_quick_use_slots))
         return false;
 
-    if (m_pQuickSlot && m_pQuickSlot->SetItem(create_cell_item(iitem), GetUICursor().GetCursorPosition())) {
+    CUICellItem* slotCellItem = create_cell_item(iitem);
+    if (m_pQuickSlot->SetItem(slotCellItem, GetUICursor().GetCursorPosition()))
+    {
         xr_strcpy(ACTOR_DEFS::g_quick_use_slots[slot_idx], iitem->m_section_id.c_str());
         return false;
     }
 
+    xr_delete(slotCellItem);
     return true;
 }
 
 bool CUIActorMenuBase::ToQuickSlotAt(CUICellItem* itm, u8 slotIndex)
 {
-    if (m_pQuickSlot == nullptr || slotIndex > 3)
+    if (!itm || !GetInventoryOwner() || !m_pQuickSlot || slotIndex > 3)
     {
         return false;
     }
