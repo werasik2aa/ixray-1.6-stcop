@@ -448,19 +448,8 @@ private:
 					CRandom		m_relevent_random;
 
 public:
-	enum {
-		inventory_item_state_enabled	= u8(1) << 0,
-		inventory_item_angular_null		= u8(1) << 1,
-		inventory_item_linear_null		= u8(1) << 2//,
-		//animated						= u8(1) << 3
-	};
-	union mask_num_items {
-		struct {
-			u8	num_items : 5;
-			u8	mask      : 3;
-		};
-		u8		common;
-	};
+	using enum SPHNetState::ItemFlags;
+	using mask_num_items = SPHNetState::mask_num_items;
 	/////////// network ///////////////
 	u8								m_u8NumItems;
 	Flags8							m_State;

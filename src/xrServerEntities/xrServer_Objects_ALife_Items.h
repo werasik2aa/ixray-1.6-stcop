@@ -22,19 +22,8 @@ class CSE_ALifeItemAmmo;
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeInventoryItem, IPureStateUpdateObject)
 public:
-	enum {
-		inventory_item_state_enabled	= u8(1) << 0,
-		inventory_item_angular_null		= u8(1) << 1,
-		inventory_item_linear_null		= u8(1) << 2,
-	};
-
-	union mask_num_items {
-		struct {
-			u8	num_items : 5;
-			u8	mask      : 3;
-		};
-		u8		common;
-	};
+	using enum SPHNetState::ItemFlags;
+	using mask_num_items = SPHNetState::mask_num_items;
 
 public:
 	float							m_fCondition;

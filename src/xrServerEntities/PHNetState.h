@@ -29,6 +29,25 @@ struct SPHNetState
 
 	bool enabled = false;
 
+	enum ItemFlags : u8
+	{
+		inventory_item_state_enabled = 1 << 0,
+		inventory_item_angular_null = 1 << 1,
+		inventory_item_linear_null = 1 << 2
+	};
+	union mask_num_items
+	{
+		struct
+		{
+			u8 num_items : 5;
+			u8 mask : 3;
+		};
+		u8 common;
+	};
+
+	mask_num_items update_mask(u16 count) const;
+	void net_Export(NET_Packet& P, u8 mask) const;
+	void net_Import(NET_Packet& P, u8 mask, u16 version);
 	void net_Export(NET_Packet& P);
 	void net_Import(NET_Packet& P);
 	void net_Import(IReader& P);

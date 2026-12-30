@@ -147,40 +147,9 @@ void CSE_ALifeInventoryItem::UPDATE_Write(NET_Packet& tNetPacket)
 		return;
 	}
 
-	mask_num_items num_items;
-	num_items.mask = 0;
-	num_items.num_items = m_u8NumItems;
-	R_ASSERT2(m_u8NumItems < (u8(1) << 5), make_string<const char*>("%d", m_u8NumItems));
-
-	if (State.enabled)
-		num_items.mask |= inventory_item_state_enabled;
-	if (fis_zero(State.angular_vel.square_magnitude()))
-		num_items.mask |= inventory_item_angular_null;
-	if (fis_zero(State.linear_vel.square_magnitude()))
-		num_items.mask |= inventory_item_linear_null;
-
+	const mask_num_items num_items = State.update_mask(m_u8NumItems);
 	tNetPacket.w_u8(num_items.common);
-	tNetPacket.w_vec3(State.force);
-	tNetPacket.w_vec3(State.torque);
-	tNetPacket.w_vec3(State.position);
-
-	tNetPacket.w_float(State.quaternion.x);
-	tNetPacket.w_float(State.quaternion.y);
-	tNetPacket.w_float(State.quaternion.z);
-	tNetPacket.w_float(State.quaternion.w);
-
-	if (!(num_items.mask & inventory_item_angular_null))
-	{
-		tNetPacket.w_float(State.angular_vel.x);
-		tNetPacket.w_float(State.angular_vel.y);
-		tNetPacket.w_float(State.angular_vel.z);
-	}
-	if (!(num_items.mask & inventory_item_linear_null))
-	{
-		tNetPacket.w_float(State.linear_vel.x);
-		tNetPacket.w_float(State.linear_vel.y);
-		tNetPacket.w_float(State.linear_vel.z);
-	}
+	State.net_Export(tNetPacket, num_items.mask);
 	tNetPacket.w_u8(1);
 }
 
@@ -193,65 +162,8 @@ void CSE_ALifeInventoryItem::UPDATE_Read(NET_Packet& tNetPacket)
 		return;
 
 	const u16 version = base()->m_wVersion;
-	if (version >= 122)
-	{
-		tNetPacket.r_vec3(State.force);
-		tNetPacket.r_vec3(State.torque);
-	}
-	else
-	{
-		State.force.set(0.f, 0.f, 0.f);
-		State.torque.set(0.f, 0.f, 0.f);
-	}
-
-	tNetPacket.r_vec3(State.position);
+	State.net_Import(tNetPacket, num_items.mask, version);
 	base()->o_Position.set(State.position);
-
-	if (version >= 122)
-	{
-		tNetPacket.r_float(State.quaternion.x);
-		tNetPacket.r_float(State.quaternion.y);
-		tNetPacket.r_float(State.quaternion.z);
-		tNetPacket.r_float(State.quaternion.w);
-	}
-	else
-	{
-		tNetPacket.r_float_q8(State.quaternion.x, 0.f, 1.f);
-		tNetPacket.r_float_q8(State.quaternion.y, 0.f, 1.f);
-		tNetPacket.r_float_q8(State.quaternion.z, 0.f, 1.f);
-		tNetPacket.r_float_q8(State.quaternion.w, 0.f, 1.f);
-	}
-
-	State.enabled = !!(num_items.mask & inventory_item_state_enabled);
-	if (num_items.mask & inventory_item_angular_null)
-		State.angular_vel.set(0.f, 0.f, 0.f);
-	else if (version >= 122)
-	{
-		tNetPacket.r_float(State.angular_vel.x);
-		tNetPacket.r_float(State.angular_vel.y);
-		tNetPacket.r_float(State.angular_vel.z);
-	}
-	else
-	{
-		tNetPacket.r_float_q8(State.angular_vel.x, 0.f, 10 * PI_MUL_2);
-		tNetPacket.r_float_q8(State.angular_vel.y, 0.f, 10 * PI_MUL_2);
-		tNetPacket.r_float_q8(State.angular_vel.z, 0.f, 10 * PI_MUL_2);
-	}
-
-	if (num_items.mask & inventory_item_linear_null)
-		State.linear_vel.set(0.f, 0.f, 0.f);
-	else if (version >= 122)
-	{
-		tNetPacket.r_float(State.linear_vel.x);
-		tNetPacket.r_float(State.linear_vel.y);
-		tNetPacket.r_float(State.linear_vel.z);
-	}
-	else
-	{
-		tNetPacket.r_float_q8(State.linear_vel.x, -32.f, 32.f);
-		tNetPacket.r_float_q8(State.linear_vel.y, -32.f, 32.f);
-		tNetPacket.r_float_q8(State.linear_vel.z, -32.f, 32.f);
-	}
 
 	prev_freezed = freezed;
 	if (version < 122 || tNetPacket.r_eof() || tNetPacket.r_u8())

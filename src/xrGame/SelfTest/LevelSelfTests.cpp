@@ -3079,6 +3079,62 @@ SELFTEST(alife_registry_object_id_width, false)
 	return true;
 }
 
+SELFTEST(physics_update_packet_layout, false)
+{
+	SPHNetState state;
+	state.enabled = true;
+	state.force.set(1.f, 2.f, 3.f);
+	state.torque.set(4.f, 5.f, 6.f);
+	state.position.set(7.f, 8.f, 9.f);
+	state.quaternion.set(1.f, 0.f, 0.f, 0.f);
+	state.angular_vel.set(2.f, 3.f, 4.f);
+	state.linear_vel.set(0.f, 0.f, 0.f);
+	const SPHNetState::mask_num_items items = state.update_mask(1);
+	SELFTEST_CHECK(items.common == ((SPHNetState::inventory_item_state_enabled | SPHNetState::inventory_item_linear_null) << 5 | 1), "physics mask must preserve the existing packed byte");
+
+	NET_Packet packet;
+	packet.w_u8(items.common);
+	state.net_Export(packet, items.mask);
+	packet.w_u8(0x5a);
+
+	NET_Packet expected;
+	expected.w_u8(items.common);
+	expected.w_vec3(state.force);
+	expected.w_vec3(state.torque);
+	expected.w_vec3(state.position);
+	expected.w_float(state.quaternion.x);
+	expected.w_float(state.quaternion.y);
+	expected.w_float(state.quaternion.z);
+	expected.w_float(state.quaternion.w);
+	expected.w_float(state.angular_vel.x);
+	expected.w_float(state.angular_vel.y);
+	expected.w_float(state.angular_vel.z);
+	expected.w_u8(0x5a);
+	SELFTEST_CHECK(packet.w_tell() == expected.w_tell() && std::memcmp(packet.B.data.data(), expected.B.data.data(), expected.w_tell()) == 0, "shared physics codec must keep the original wire layout");
+
+	packet.read_start();
+	SPHNetState decoded;
+	SPHNetState::mask_num_items incoming;
+	incoming.common = packet.r_u8();
+	decoded.net_Import(packet, incoming.mask, SPAWN_VERSION);
+	SELFTEST_CHECK(decoded.enabled && decoded.force.similar(state.force) && decoded.torque.similar(state.torque) && decoded.position.similar(state.position), "full update state must round trip");
+	SELFTEST_CHECK(decoded.angular_vel.similar(state.angular_vel) && decoded.linear_vel.similar(state.linear_vel), "masked velocity must round trip");
+	SELFTEST_CHECK(packet.r_u8() == 0x5a && packet.r_eof(), "next packet field must remain aligned");
+
+	NET_Packet legacy;
+	legacy.w_vec3(state.position);
+	legacy.w_float_q8(0.f, 0.f, 1.f);
+	legacy.w_float_q8(0.f, 0.f, 1.f);
+	legacy.w_float_q8(0.f, 0.f, 1.f);
+	legacy.w_float_q8(1.f, 0.f, 1.f);
+	legacy.w_u8(0x5a);
+	legacy.read_start();
+	decoded.net_Import(legacy, SPHNetState::inventory_item_angular_null | SPHNetState::inventory_item_linear_null, 121);
+	SELFTEST_CHECK(decoded.position.similar(state.position) && fis_zero(decoded.force.square_magnitude()) && fis_zero(decoded.angular_vel.square_magnitude()), "legacy quantized update must still load");
+	SELFTEST_CHECK(legacy.r_u8() == 0x5a && legacy.r_eof(), "legacy update must consume only its own fields");
+	return true;
+}
+
 SELFTEST(packet_buffer_copy_move, false)
 {
 	for (size_t size : {size_t(1), size_t(NET_PacketSizeLimit - 1), size_t(NET_PacketSizeLimit), size_t(NET_PacketSizeLimit + 1), size_t(NET_PacketSizeLimit * 2)})

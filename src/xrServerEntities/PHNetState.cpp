@@ -149,6 +149,102 @@ static void r_qt_q16(NET_Packet& P,Fquaternion& q)
 }
 #endif
 ///////////////////////////////////////////////////////////////////////////////////
+SPHNetState::mask_num_items SPHNetState::update_mask(u16 count) const
+{
+	R_ASSERT(count < 32);
+	mask_num_items result{};
+	result.num_items = count;
+	if (enabled)
+		result.mask |= inventory_item_state_enabled;
+	if (fis_zero(angular_vel.square_magnitude()))
+		result.mask |= inventory_item_angular_null;
+	if (fis_zero(linear_vel.square_magnitude()))
+		result.mask |= inventory_item_linear_null;
+	return result;
+}
+
+void SPHNetState::net_Export(NET_Packet& P, u8 mask) const
+{
+	P.w_vec3(force);
+	P.w_vec3(torque);
+	P.w_vec3(position);
+	P.w_float(quaternion.x);
+	P.w_float(quaternion.y);
+	P.w_float(quaternion.z);
+	P.w_float(quaternion.w);
+	if (!(mask & inventory_item_angular_null))
+	{
+		P.w_float(angular_vel.x);
+		P.w_float(angular_vel.y);
+		P.w_float(angular_vel.z);
+	}
+	if (!(mask & inventory_item_linear_null))
+	{
+		P.w_float(linear_vel.x);
+		P.w_float(linear_vel.y);
+		P.w_float(linear_vel.z);
+	}
+}
+
+void SPHNetState::net_Import(NET_Packet& P, u8 mask, u16 version)
+{
+	if (version >= 122)
+	{
+		P.r_vec3(force);
+		P.r_vec3(torque);
+	}
+	else
+	{
+		force.set(0.f, 0.f, 0.f);
+		torque.set(0.f, 0.f, 0.f);
+	}
+	P.r_vec3(position);
+	if (version >= 122)
+	{
+		P.r_float(quaternion.x);
+		P.r_float(quaternion.y);
+		P.r_float(quaternion.z);
+		P.r_float(quaternion.w);
+	}
+	else
+	{
+		P.r_float_q8(quaternion.x, 0.f, 1.f);
+		P.r_float_q8(quaternion.y, 0.f, 1.f);
+		P.r_float_q8(quaternion.z, 0.f, 1.f);
+		P.r_float_q8(quaternion.w, 0.f, 1.f);
+	}
+
+	enabled = !!(mask & inventory_item_state_enabled);
+	if (mask & inventory_item_angular_null)
+		angular_vel.set(0.f, 0.f, 0.f);
+	else if (version >= 122)
+	{
+		P.r_float(angular_vel.x);
+		P.r_float(angular_vel.y);
+		P.r_float(angular_vel.z);
+	}
+	else
+	{
+		P.r_float_q8(angular_vel.x, 0.f, 10 * PI_MUL_2);
+		P.r_float_q8(angular_vel.y, 0.f, 10 * PI_MUL_2);
+		P.r_float_q8(angular_vel.z, 0.f, 10 * PI_MUL_2);
+	}
+	if (mask & inventory_item_linear_null)
+		linear_vel.set(0.f, 0.f, 0.f);
+	else if (version >= 122)
+	{
+		P.r_float(linear_vel.x);
+		P.r_float(linear_vel.y);
+		P.r_float(linear_vel.z);
+	}
+	else
+	{
+		P.r_float_q8(linear_vel.x, -32.f, 32.f);
+		P.r_float_q8(linear_vel.y, -32.f, 32.f);
+		P.r_float_q8(linear_vel.z, -32.f, 32.f);
+	}
+}
+
 void	SPHNetState::net_Export(NET_Packet& P)
 {
 	P.w_vec3(linear_vel);

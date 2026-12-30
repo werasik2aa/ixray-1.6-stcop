@@ -544,28 +544,13 @@ void CPhysicObject::net_Export(NET_Packet& P)
 		State.position.set(this->Position());
 	}
 
-	mask_num_items num_items;
-	num_items.mask = 0;
-	u16 temp = this->PHGetSyncItemsNumber();
-	R_ASSERT(temp < (u16(1) << 5));
-	num_items.num_items = u8(temp);
-
-	if (State.enabled)
-	{
-		num_items.mask |= CSE_ALifeObjectPhysic::inventory_item_state_enabled;
-	}
-	if (fis_zero(State.angular_vel.square_magnitude()))
-	{
-		num_items.mask |= CSE_ALifeObjectPhysic::inventory_item_angular_null;
-	}
-	if (fis_zero(State.linear_vel.square_magnitude()))
-	{
-		num_items.mask |= CSE_ALifeObjectPhysic::inventory_item_linear_null;
-	}
+	const mask_num_items num_items = State.update_mask(PHGetSyncItemsNumber());
 
 	P.w_u8(num_items.common);
 
-	net_Export_PH_Params(P, State, num_items);
+	if (fis_zero(_sqrt(State.quaternion.magnitude())))
+		State.quaternion.set(0.f, 0.f, 0.f, 1.f);
+	State.net_Export(P, num_items.mask);
 
 	if (PPhysicsShell()->isEnabled())
 	{
@@ -574,42 +559,6 @@ void CPhysicObject::net_Export(NET_Packet& P)
 	else
 	{
 		P.w_u8(0); // freezed
-	}
-}
-
-void CPhysicObject::net_Export_PH_Params(NET_Packet& P, SPHNetState& State, mask_num_items& num_items)
-{
-	P.w_vec3(State.force);
-	P.w_vec3(State.torque);
-	P.w_vec3(State.position);
-
-	float magnitude = _sqrt(State.quaternion.magnitude());
-	if (fis_zero(magnitude))
-	{
-		magnitude = 1;
-		State.quaternion.x = 0.f;
-		State.quaternion.y = 0.f;
-		State.quaternion.z = 1.f;
-		State.quaternion.w = 0.f;
-	}
-
-	P.w_float(State.quaternion.x);
-	P.w_float(State.quaternion.y);
-	P.w_float(State.quaternion.z);
-	P.w_float(State.quaternion.w);
-
-	if (!(num_items.mask & CSE_ALifeObjectPhysic::inventory_item_angular_null))
-	{
-		P.w_float(State.angular_vel.x);
-		P.w_float(State.angular_vel.y);
-		P.w_float(State.angular_vel.z);
-	}
-
-	if (!(num_items.mask & CSE_ALifeObjectPhysic::inventory_item_linear_null))
-	{
-		P.w_float(State.linear_vel.x);
-		P.w_float(State.linear_vel.y);
-		P.w_float(State.linear_vel.z);
 	}
 }
 
@@ -629,7 +578,9 @@ void CPhysicObject::net_Import(NET_Packet& P)
 	net_update_PItem N;
 	N.dwTimeStamp = Device.dwTimeGlobal;
 
-	net_Import_PH_Params(P, N, num_items);
+	N.State.net_Import(P, num_items.mask, SPAWN_VERSION);
+	N.State.previous_position = N.State.position;
+	N.State.previous_quaternion = N.State.quaternion;
 	////////////////////////////////////////////
 	P.r_u8(); // freezed or not..
 
@@ -654,46 +605,6 @@ void CPhysicObject::net_Import(NET_Packet& P)
 		processing_activate();
 		m_activated = true;
 	}
-}
-
-void CPhysicObject::net_Import_PH_Params(NET_Packet& P, net_update_PItem& N, mask_num_items& num_items)
-{
-	P.r_vec3(N.State.force);
-	P.r_vec3(N.State.torque);
-	P.r_vec3(N.State.position);
-
-	P.r_float(N.State.quaternion.x);
-	P.r_float(N.State.quaternion.y);
-	P.r_float(N.State.quaternion.z);
-	P.r_float(N.State.quaternion.w);
-
-
-	N.State.enabled = num_items.mask & CSE_ALifeObjectPhysic::inventory_item_state_enabled;
-
-	if (!(num_items.mask & CSE_ALifeObjectPhysic::inventory_item_angular_null))
-	{
-		N.State.angular_vel.x = P.r_float();
-		N.State.angular_vel.y = P.r_float();
-		N.State.angular_vel.z = P.r_float();
-	}
-	else
-	{
-		N.State.angular_vel.set(0.f, 0.f, 0.f);
-	}
-
-	if (!(num_items.mask & CSE_ALifeObjectPhysic::inventory_item_linear_null))
-	{
-		N.State.linear_vel.x = P.r_float();
-		N.State.linear_vel.y = P.r_float();
-		N.State.linear_vel.z = P.r_float();
-	}
-	else
-	{
-		N.State.linear_vel.set(0.f, 0.f, 0.f);
-	}
-
-	N.State.previous_position = N.State.position;
-	N.State.previous_quaternion = N.State.quaternion;
 }
 
 void CPhysicObject::PH_B_CrPr()
