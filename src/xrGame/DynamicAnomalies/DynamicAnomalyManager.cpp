@@ -126,7 +126,7 @@ void CDynamicAnomalyManager::UpdateEpochBase(CALifeSimulator& Alife)
     if (Function.size() != 0 && EpochFunctionAvailable)
     {
         luabind::functor<int> Functor;
-        if (ai().script_engine().functor(Function.c_str(), Functor))
+        if (ai().script_engine().functor(Function.c_str(), Functor, true))
         {
             EpochBase = static_cast<u32>(Functor());
             EpochFromScript = true;
@@ -434,7 +434,7 @@ bool CDynamicAnomalyManager::PassesVeto(const IGameGraph& Graph, u32 Vertex, con
         return true;
     }
     luabind::functor<bool> Functor;
-    if (!ai().script_engine().functor(Function.c_str(), Functor))
+    if (!ai().script_engine().functor(Function.c_str(), Functor, true))
     {
         Msg("! [DynamicAnomalies] veto_function '%s' not found, veto disabled", Function.c_str());
         VetoAvailable = false;

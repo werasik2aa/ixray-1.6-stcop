@@ -24,7 +24,7 @@ void CAnimNotifyLuaFunctor::Execute(IRenderVisual* visual, u16 bone_id)
     try
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(Func.c_str(), funct))
+        if (ai().script_engine().functor(Func.c_str(), funct, true))
         {
             ALife::_OBJECT_ID id = visual->dcast_PKinematics()->GetParentObjectId();
             if (CObject* obj = Level().Objects.net_Find(id))

@@ -374,7 +374,7 @@ void CLevel::IR_OnKeyboardPress(int key)
         if (m_isStartAttack)
         {
         luabind::functor<void> functor;
-            R_ASSERT2(ai().script_engine().functor(m_onStartAttack, functor), "failed to get OnStartAttack functor");
+            R_ASSERT2(ai().script_engine().functor(m_onStartAttack, functor, true), "failed to get OnStartAttack functor");
         functor();
         }
     }break;
@@ -395,7 +395,7 @@ void CLevel::IR_OnKeyboardPress(int key)
     if (m_isKeyPress)
     {
         luabind::functor<bool> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onKeyPress, funct), "failed to get OnKeyPress functor");
+        R_ASSERT2(ai().script_engine().functor(m_onKeyPress, funct, true), "failed to get OnKeyPress functor");
 
         if (funct(key, _curr))
             return;

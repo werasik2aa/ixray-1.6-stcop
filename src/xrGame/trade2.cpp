@@ -291,11 +291,11 @@ u32 CTrade::GetItemPrice(CInventoryItem* pItem, bool b_buying, bool b_free)
 
     if (b_buying)
     {
-        ai().script_engine().functor("trade_manager.get_buy_discount", func);
+        ai().script_engine().functor("trade_manager.get_buy_discount", func, true);
     }
     else
     {
-        ai().script_engine().functor("trade_manager.get_sell_discount", func);
+        ai().script_engine().functor("trade_manager.get_sell_discount", func, true);
     }
 
     if (func)

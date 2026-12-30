@@ -1589,7 +1589,7 @@ bool CInventory::Eat(CInventoryItem* pIItem)
     if (m_isInventoryEat)
     {
         luabind::functor<bool> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onInventoryEat, funct), "failed to get OnInventoryEat functor");
+        R_ASSERT2(ai().script_engine().functor(m_onInventoryEat, funct, true), "failed to get OnInventoryEat functor");
 
         CObject* object_parent = pItemToEat->object().H_Parent();
         CGameObject* object_parent_go = object_parent != nullptr ? object_parent->cast_game_object() : nullptr;
@@ -1888,7 +1888,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
             if (m_isItemAvailableToTrade && m_pOwner->is_alive())
             {
                 luabind::functor<bool> funct;
-                R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
+                R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct, true), "failed to get OnItemAvailableToTrade functor");
                 if (!funct(m_pOwner->cast_game_object()->lua_game_object(), item->cast_game_object()->lua_game_object()))
                 {
                     continue;
@@ -1908,7 +1908,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
                 if (m_isItemAvailableToTrade && m_pOwner->is_alive())
                 {
                     luabind::functor<bool> funct;
-                    R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
+                    R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct, true), "failed to get OnItemAvailableToTrade functor");
                     if (!funct(m_pOwner->cast_game_object()->lua_game_object(), item->cast_game_object()->lua_game_object()))
                     {
                         continue;
@@ -1934,7 +1934,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
                 if (m_isItemAvailableToTrade && pOwner->g_Alive())
                 {
                     luabind::functor<bool> funct;
-                    R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
+                    R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct, true), "failed to get OnItemAvailableToTrade functor");
 
                     if (!funct(pOwner->cast_game_object()->lua_game_object(), item->cast_game_object()->lua_game_object()))
                     {
@@ -1967,7 +1967,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
                             if (m_isItemAvailableToTrade && pOwner->g_Alive())
                             {
                                 luabind::functor<bool> funct;
-                                R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
+                                R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct, true), "failed to get OnItemAvailableToTrade functor");
                                 if (!funct(pOwner->cast_game_object()->lua_game_object(), item->cast_game_object()->lua_game_object()))
                                 {
                                     continue;
@@ -1983,7 +1983,7 @@ void CInventory::AddAvailableItems(TIItemContainer& items_container, bool for_tr
                         if (m_isItemAvailableToTrade && m_pOwner->is_alive())
                         {
                             luabind::functor<bool> funct;
-                            R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct), "failed to get OnItemAvailableToTrade functor");
+                            R_ASSERT2(ai().script_engine().functor(m_onItemAvailableToTrade, funct, true), "failed to get OnItemAvailableToTrade functor");
 
                             if (!funct(m_pOwner->cast_game_object()->lua_game_object(), item->cast_game_object()->lua_game_object()))
                             {

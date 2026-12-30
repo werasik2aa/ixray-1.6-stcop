@@ -193,7 +193,7 @@ luabind::object story_object_id(const char* storyId)
     const ALife::_OBJECT_ID result = ScriptALifeDetail::RunInServerContext<ALife::_OBJECT_ID>(simulator, [&]
     {
         luabind::functor<luabind::object> getRegistry;
-        if (!engine->functor("story_objects.get_story_objects_registry", getRegistry))
+        if (!engine->functor("story_objects.get_story_objects_registry", getRegistry, true))
             return ALife::INVALID_OBJECT_ID;
         luabind::object registry = getRegistry();
         luabind::object ids = registry["id_by_story_id"];

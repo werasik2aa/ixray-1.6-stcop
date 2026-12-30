@@ -103,7 +103,7 @@ void CHudAnimatorBase::CallLeftCallback()
     if (m_sLuaLeftCallback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaLeftCallback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaLeftCallback, lua_func, true))
         {
             lua_func();
             m_sLuaLeftCallback = "null";
@@ -126,7 +126,7 @@ void CHudAnimatorBase::CallLeft2Callback()
     if (m_sLuaLeft2Callback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaLeft2Callback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaLeft2Callback, lua_func, true))
         {
             lua_func();
             m_sLuaLeft2Callback = "null";
@@ -149,7 +149,7 @@ void CHudAnimatorBase::CallRightCallback()
     if (m_sLuaRightCallback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaRightCallback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaRightCallback, lua_func, true))
         {
             lua_func();
             m_sLuaRightCallback = "null";
@@ -172,7 +172,7 @@ void CHudAnimatorBase::CallRight2Callback()
     if (m_sLuaRight2Callback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaRight2Callback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaRight2Callback, lua_func, true))
         {
             lua_func();
             m_sLuaRight2Callback = "null";
@@ -195,7 +195,7 @@ void CHudAnimatorBase::CallEndCallback()
     if (m_sLuaEndCallback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaEndCallback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaEndCallback, lua_func, true))
         {
             lua_func();
             m_sLuaEndCallback = "null";
@@ -218,7 +218,7 @@ void CHudAnimatorBase::CallStartCallback()
     if (m_sLuaStartCallback != "null")
     {
         luabind::functor<void> lua_func;
-        if (ai().script_engine().functor(*m_sLuaStartCallback, lua_func))
+        if (ai().script_engine().functor(*m_sLuaStartCallback, lua_func, true))
         {
             lua_func();
             m_sLuaStartCallback = "null";
@@ -795,7 +795,7 @@ void CHudStateAnimator::SwitchAnimator()
         if (m_sLuaModifySect != "null")
         {
             luabind::functor<const char*> lua_func;
-            if (ai().script_engine().functor(*m_sLuaModifySect, lua_func))
+            if (ai().script_engine().functor(*m_sLuaModifySect, lua_func, true))
             {
                 m_section = lua_func(m_section.c_str());
                 m_sLuaModifySect = "null";
@@ -832,7 +832,7 @@ void CHudStateAnimator::ShowStateAnimator(const shared_str& section)
     if (m_sLuaModifySect != "null")
     {
         luabind::functor<const char*> lua_func;
-        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func))
+        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func, true))
         {
             m_section = lua_func(m_section.c_str());
             m_sLuaModifySect = "null";

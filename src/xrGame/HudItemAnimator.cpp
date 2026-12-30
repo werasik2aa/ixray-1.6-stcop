@@ -112,7 +112,7 @@ void CHudItemAnimator::StartAnimator(const shared_str& section)
     if (m_sLuaModifySect != "null")
     {
         luabind::functor<const char*> lua_func;
-        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func))
+        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func, true))
         {
             m_section = lua_func(m_section.c_str());
             m_sLuaModifySect = "null";
@@ -128,7 +128,7 @@ void CHudItemAnimator::StartAnimator(const shared_str& section)
     if (m_sLuaPrecondFunc != "null")
     {
         luabind::functor<bool> precondition;
-        if (ai().script_engine().functor(*m_sLuaPrecondFunc, precondition))
+        if (ai().script_engine().functor(*m_sLuaPrecondFunc, precondition, true))
         {
             m_sLuaPrecondFunc = "null";
             if (!precondition())
@@ -354,7 +354,7 @@ void CBackpackAnimator::SwitchAnimator()
         if (m_sLuaModifySect != "null")
         {
             luabind::functor<const char*> lua_func;
-            if (ai().script_engine().functor(*m_sLuaModifySect, lua_func))
+            if (ai().script_engine().functor(*m_sLuaModifySect, lua_func, true))
             {
                 m_section = lua_func(m_section.c_str());
                 m_sLuaModifySect = "null";
@@ -609,7 +609,7 @@ void CBurnAnimator::StartAnimator()
     if (m_sLuaModifySect != "null")
     {
         luabind::functor<const char*> lua_func;
-        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func))
+        if (ai().script_engine().functor(*m_sLuaModifySect, lua_func, true))
         {
             m_section = lua_func(m_section.c_str());
             m_sLuaModifySect = "null";
@@ -625,7 +625,7 @@ void CBurnAnimator::StartAnimator()
     if (m_sLuaPrecondFunc != "null")
     {
         luabind::functor<bool> precondition;
-        if (ai().script_engine().functor(*m_sLuaPrecondFunc, precondition))
+        if (ai().script_engine().functor(*m_sLuaPrecondFunc, precondition, true))
         {
             m_sLuaPrecondFunc = "null";
             if (!precondition())

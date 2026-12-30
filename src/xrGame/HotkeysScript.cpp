@@ -30,7 +30,7 @@ bool DispatchCustom(EGameActions Id)
     }
 
     luabind::functor<bool> Handler;
-    if (!ai().script_engine().functor("hotkeys.dispatch", Handler))
+    if (!ai().script_engine().functor("hotkeys.dispatch", Handler, true))
     {
         return false;
     }

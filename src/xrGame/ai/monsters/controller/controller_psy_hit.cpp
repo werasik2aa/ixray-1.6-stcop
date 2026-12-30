@@ -128,7 +128,7 @@ void CControllerPsyHit::OnPsyHitActivate(CController* monster_controller)
     if (Actor->m_bIsControllerPsiAttackPrepare)
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(Actor->m_sControllerPsiAttackPrepare, funct))
+        if (ai().script_engine().functor(Actor->m_sControllerPsiAttackPrepare, funct, true))
         {
             funct("", monster_controller->ID());
         }
@@ -687,7 +687,7 @@ bool CControllerPsyHit::PsiStart(CController* monster_controller)
         if ((Actor->PlanningSuicide || Actor->SuicideNow) && Actor->m_bIsControllerSuicideAttack)
         {
             luabind::functor<void> funct;
-            if (ai().script_engine().functor(Actor->m_sControllerSuicideAttack, funct))
+            if (ai().script_engine().functor(Actor->m_sControllerSuicideAttack, funct, true))
             {
                 funct("", monster_controller->ID());
             }
@@ -698,7 +698,7 @@ bool CControllerPsyHit::PsiStart(CController* monster_controller)
         if (Actor->m_bIsControllerStdAttack)
         {
             luabind::functor<void> funct;
-            if (ai().script_engine().functor(Actor->m_sControllerStdAttack, funct))
+            if (ai().script_engine().functor(Actor->m_sControllerStdAttack, funct, true))
             {
                 funct("", monster_controller->ID());
             }

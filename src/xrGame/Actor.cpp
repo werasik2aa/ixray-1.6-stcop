@@ -1042,7 +1042,7 @@ void CActor::Hit(SHit* pHDS)
                     tLuaHit.m_tpDraftsman = HDS.who != nullptr ? HDS.who->cast_game_object()->lua_game_object() : nullptr;
 
                     luabind::functor<bool> funct;
-                    R_ASSERT2(ai().script_engine().functor(m_onBeforeHitCallback, funct), "failed to get OnBeforeHitCallback functor");
+                    R_ASSERT2(ai().script_engine().functor(m_onBeforeHitCallback, funct, true), "failed to get OnBeforeHitCallback functor");
                     if (!funct(lua_game_object()->cast_GameObject(), &tLuaHit, HDS.boneID))
                         return;
 
@@ -4295,7 +4295,7 @@ void CActor::AddActiveController(CController* monster_controller)
     if (ActiveControllers.empty() && m_bIsControllerSuicideSchemeStart)
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(m_sControllerSuicideSchemeStart, funct))
+        if (ai().script_engine().functor(m_sControllerSuicideSchemeStart, funct, true))
         {
             funct("", monster_controller->ID());
         }
@@ -4306,7 +4306,7 @@ void CActor::AddActiveController(CController* monster_controller)
     if (m_bIsControllerSuicideSelectedByController)
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(m_sControllerSuicideSelectedByController, funct))
+        if (ai().script_engine().functor(m_sControllerSuicideSelectedByController, funct, true))
         {
             funct("", monster_controller->ID());
         }
@@ -4600,7 +4600,7 @@ void CActor::NotifySuicideStopCallbackIfNeeded()
     if (!ActiveControllers.empty() && m_bIsControllerStopSuicide)
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(m_sControllerStopSuicide, funct))
+        if (ai().script_engine().functor(m_sControllerStopSuicide, funct, true))
         {
             funct("", 0);
         }
@@ -4612,7 +4612,7 @@ void CActor::NotifySuicideShotCallbackIfNeeded()
     if (!ActiveControllers.empty() && m_bIsControllerSuicideShot)
     {
         luabind::functor<void> funct;
-        if (ai().script_engine().functor(m_sControllerSuicideShot, funct))
+        if (ai().script_engine().functor(m_sControllerSuicideShot, funct, true))
         {
             funct("", 0);
         }
