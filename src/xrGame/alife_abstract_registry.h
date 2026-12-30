@@ -28,6 +28,7 @@ public:
 	virtual ~CALifeAbstractRegistry	() override;
 	virtual void					save					(IWriter &memory_stream) override;
 	virtual void					load					(IReader &file_stream) override;
+	void load_legacy_object_ids(IReader& file_stream) requires std::is_same_v<_index_type, ALife::_OBJECT_ID>;
 	virtual void					serialize				(ISaveObject& Object);
 	IC		const OBJECT_REGISTRY	&objects				() const;
 	IC		void					add						(const _index_type &index, _data_type &data, bool no_assert = false);

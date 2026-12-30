@@ -772,14 +772,14 @@ void CSE_ALifeGroupAbstract::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	m_bCreateSpawnPositions		= !!dwDummy;
 	tNetPacket.r_u16			(m_wCount);
 	if (m_wVersion > 19)
-		SpawnRead::ObjectIDs(tNetPacket, m_wVersion, m_tpMembers);
+		tNetPacket.r_object_ids(m_tpMembers, m_wVersion < SPAWN_VERSION_U32_ID);
 };
 
 void CSE_ALifeGroupAbstract::STATE_Write	(NET_Packet	&tNetPacket)
 {
 	tNetPacket.w_u32			(m_bCreateSpawnPositions);
 	tNetPacket.w_u16			(m_wCount);
-	SpawnWrite::ObjectIDs(tNetPacket, m_tpMembers);
+	tNetPacket.w_object_ids(m_tpMembers, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
 };
 
 void CSE_ALifeGroupAbstract::UPDATE_Read	(NET_Packet	&tNetPacket)
@@ -1361,16 +1361,9 @@ void CSE_ALifeObjectPhysic::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 
 		if (m_wVersion>56)
 		{
-			if (m_wVersion < SPAWN_VERSION_U32_ID)
-			{
-				u16 ID;
-				tNetPacket.r_u16(ID);
-				source_id = ID;
-			}
-			else
-				{
-				tNetPacket.r_u32(source_id);
-			}
+			source_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+			if (m_wVersion < SPAWN_VERSION_U32_ID && source_id == u16(-1))
+				source_id = ALife::INVALID_OBJECT_ID;
 		}
 
 		if (m_wVersion>60	&&	_flags.test(flSavedData)) {

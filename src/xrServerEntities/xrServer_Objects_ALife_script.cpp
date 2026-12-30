@@ -60,7 +60,7 @@ void CSE_ALifeObject::script_register(lua_State *L)
 		.def			("get_script_story_id",	+[](const CSE_ALifeObject& object) -> const char* { return object.m_script_story_ID.c_str(); })
 		// Layout of the packet STATE_Write produces, for scripts that parse it by hand (legacy SoC packet libraries)
 		.def			("state_has_script_story_id", +[](const CSE_ALifeObject& object) -> bool { return g_SpawnWriteVersion > 134 && object.s_flags.test(M_SPAWN_FLAG_B); })
-		.def			("state_object_id_size", +[](const CSE_ALifeObject&) -> u32 { return SpawnWrite::UseU16ObjectID() ? 2 : 4; })
+		.def			("state_object_id_size", +[](const CSE_ALifeObject&) -> u32 { return g_SpawnWriteVersion < SPAWN_VERSION_U32_ID ? sizeof(u16) : sizeof(ALife::_OBJECT_ID); })
 	];
 }
 

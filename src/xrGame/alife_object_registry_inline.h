@@ -112,7 +112,7 @@ IC CSE_ALifeDynamicObject* CALifeObjectRegistry::object(const char* name) const
 	{
 		for (u16 i = 0; i < ALIFE_OBJECT_ID_S::SIZE; ++i)
 		{
-			if (itc->second.ids[i] != 0xFFFF)
+			if (itc->second.ids[i] != ALife::INVALID_OBJECT_ID)
 			{
 				auto ito = m_objects.find(itc->second.ids[i]);
 				if (ito != m_objects.end() && xr_strcmp(ito->second->name_replace(), name) == 0)

@@ -37,20 +37,44 @@ namespace SaveSystemDefined {
 	}
 
 	template<>
-	void Serialize2<u16, ARTICLE_VECTOR>(ISaveObject& Object, std::pair<u16, ARTICLE_VECTOR>& Value)
+	void Serialize2<ALife::_OBJECT_ID, ARTICLE_VECTOR>(ISaveObject& Object, std::pair<ALife::_OBJECT_ID, ARTICLE_VECTOR>& Value)
 	{
-		BEGIN_CHUNK(Object,"Registry::u16+ARTICLE_VECTOR")
+		if (Object.IsSave() || Object.HasChunk("Registry::object_id+ARTICLE_VECTOR"))
 		{
-			Object << Value.first << Value.second;
+			BEGIN_CHUNK(Object,"Registry::object_id+ARTICLE_VECTOR")
+			{
+				Object << Value.first << Value.second;
+			}
+		}
+		else
+		{
+			BEGIN_CHUNK(Object,"Registry::u16+ARTICLE_VECTOR")
+			{
+				u16 id;
+				Object << id << Value.second;
+				Value.first = id == u16(-1) ? ALife::INVALID_OBJECT_ID : ALife::_OBJECT_ID(id);
+			}
 		}
 	}
 
 	template<>
-	void Serialize2<u16, GAME_NEWS_VECTOR>(ISaveObject& Object, std::pair<u16, GAME_NEWS_VECTOR>& Value)
+	void Serialize2<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>(ISaveObject& Object, std::pair<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>& Value)
 	{
-		BEGIN_CHUNK(Object,"Registry::u16+GAME_NEWS_VECTOR")
+		if (Object.IsSave() || Object.HasChunk("Registry::object_id+GAME_NEWS_VECTOR"))
 		{
-			Object << Value.first << Value.second;
+			BEGIN_CHUNK(Object,"Registry::object_id+GAME_NEWS_VECTOR")
+			{
+				Object << Value.first << Value.second;
+			}
+		}
+		else
+		{
+			BEGIN_CHUNK(Object,"Registry::u16+GAME_NEWS_VECTOR")
+			{
+				u16 id;
+				Object << id << Value.second;
+				Value.first = id == u16(-1) ? ALife::INVALID_OBJECT_ID : ALife::_OBJECT_ID(id);
+			}
 		}
 	}
 
@@ -135,15 +159,15 @@ namespace SaveSystemDefined {
 	}
 
 	template<>
-	void Serialize<u16, ARTICLE_VECTOR>(ISaveObject& Object, xr_map<u16, ARTICLE_VECTOR>& Value)
+	void Serialize<ALife::_OBJECT_ID, ARTICLE_VECTOR>(ISaveObject& Object, xr_map<ALife::_OBJECT_ID, ARTICLE_VECTOR>& Value)
 	{
-		((CSaveObject&)Object).Serialize(Value, fastdelegate::MakeDelegate(&SaveSystemDefined::Serialize2<u16, ARTICLE_VECTOR>));
+		((CSaveObject&)Object).Serialize(Value, fastdelegate::MakeDelegate(&SaveSystemDefined::Serialize2<ALife::_OBJECT_ID, ARTICLE_VECTOR>));
 	}
 
 	template<>
-	void Serialize<u16, GAME_NEWS_VECTOR>(ISaveObject& Object, xr_map<u16, GAME_NEWS_VECTOR>& Value)
+	void Serialize<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>(ISaveObject& Object, xr_map<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>& Value)
 	{
-		((CSaveObject&)Object).Serialize(Value, fastdelegate::MakeDelegate(&SaveSystemDefined::Serialize2<u16, GAME_NEWS_VECTOR>));
+		((CSaveObject&)Object).Serialize(Value, fastdelegate::MakeDelegate(&SaveSystemDefined::Serialize2<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>));
 	}
 
 	template<>

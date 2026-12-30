@@ -951,11 +951,10 @@ void CVisualMemoryManager::Serialize(ISaveObject& Object)
 							Object << obj.m_visible.flags;
 						}
 						VERIFY(obj.m_object);
-						BEGIN_CHUNK(Object,"CHitObject::ID")
+						BEGIN_CHUNK(Object,"CHitObject::ObjectID")
 						{
-							u16 IDValue = u16(-1);
-							IDValue = obj.m_object->ID();
-							Object << IDValue;
+							ALife::_OBJECT_ID id = obj.m_object->ID();
+							Object << id;
 						}
 						obj.Serialize(Object);
 					}
@@ -972,9 +971,22 @@ void CVisualMemoryManager::Serialize(ISaveObject& Object)
 					BEGIN_CHUNK(Object,"CHitObject")
 					{
 						CDelayedVisibleObject			delayed_object;
-						BEGIN_CHUNK(Object,"CHitObject::ID")
+						delayed_object.m_object_id = ALife::INVALID_OBJECT_ID;
+						if (Object.HasChunk("CHitObject::ObjectID"))
 						{
-							Object << delayed_object.m_object_id;
+							BEGIN_CHUNK(Object,"CHitObject::ObjectID")
+							{
+								Object << delayed_object.m_object_id;
+							}
+						}
+						else
+						{
+							BEGIN_CHUNK(Object,"CHitObject::ID")
+							{
+								u16 id;
+								Object << id;
+								delayed_object.m_object_id = id == u16(-1) ? ALife::INVALID_OBJECT_ID : ALife::_OBJECT_ID(id);
+							}
 						}
 						delayed_object.m_visible_object.Serialize(Object);
 

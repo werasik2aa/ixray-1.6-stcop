@@ -203,18 +203,20 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 	tNetPacket.w_vec3			(o_Position		);
 	tNetPacket.w_vec3			(o_Angle		);
 	tNetPacket.w_u16			(RespawnTime	);
-	const bool U16ObjectID = SpawnWrite::UseU16ObjectID();
-	if (U16ObjectID)
+	if (g_SpawnWriteVersion < SPAWN_VERSION_HEADER_U32_ID)
 	{
-		SpawnWrite::ObjectID(tNetPacket, ID);
-		SpawnWrite::ObjectID(tNetPacket, ID_Parent);
-		SpawnWrite::ObjectID(tNetPacket, ID_Phantom);
+		R_ASSERT2(ID == ALife::INVALID_OBJECT_ID || ID < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(ID));
+		R_ASSERT2(ID_Parent == ALife::INVALID_OBJECT_ID || ID_Parent < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(ID_Parent));
+		R_ASSERT2(ID_Phantom == ALife::INVALID_OBJECT_ID || ID_Phantom < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(ID_Phantom));
 	}
 	else
 	{
-		tNetPacket.w_u16(ID & 0xffff);
-		tNetPacket.w_u16(ID_Parent & 0xffff);
-		tNetPacket.w_u16(ID_Phantom & 0xffff);
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID));
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Parent));
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Phantom));
 	}
 
 	s_flags.set					(M_SPAWN_VERSION,true);
@@ -228,11 +230,11 @@ void CSE_Abstract::Spawn_Write				(NET_Packet	&tNetPacket, bool bLocal)
 	
 	tNetPacket.w_u16			(g_SpawnWriteVersion);
 
-	if (!U16ObjectID)
+	if (g_SpawnWriteVersion >= SPAWN_VERSION_HEADER_U32_ID)
 	{
-		tNetPacket.w_u16(ID >> 16);
-		tNetPacket.w_u16(ID_Parent >> 16);
-		tNetPacket.w_u16(ID_Phantom >> 16);
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID >> 16));
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Parent >> 16));
+		tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Phantom >> 16));
 	}
 
 	tNetPacket.w_u16			(m_gameType.m_GameType.get());
@@ -330,19 +332,19 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 
 	if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID)
 	{
-		ID = (tNetPacket.r_u16() << 16)&0xffff0000;
+		ID = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
 		ID |= OldType_ID;
 		
-		ID_Parent = (tNetPacket.r_u16() << 16)&0xffff0000;
+		ID_Parent = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
 		ID_Parent |= OldType_ID_Parent;
 		
-		ID_Phantom = (tNetPacket.r_u16() << 16)&0xffff0000;
+		ID_Phantom = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
 		ID_Phantom |= OldType_ID_Phantom;
 	} else
 	{
-		ID = OldType_ID == 0xffff ? ALife::INVALID_OBJECT_ID : OldType_ID;
-		ID_Parent = OldType_ID_Parent == 0xffff ? ALife::INVALID_OBJECT_ID : OldType_ID_Parent;
-		ID_Phantom = OldType_ID_Phantom == 0xffff ? ALife::INVALID_OBJECT_ID : OldType_ID_Phantom;
+		ID = OldType_ID == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID;
+		ID_Parent = OldType_ID_Parent == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID_Parent;
+		ID_Phantom = OldType_ID_Phantom == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID_Phantom;
 	}
 	
 	if(m_wVersion > 120)
@@ -406,36 +408,30 @@ bool CSE_Abstract::Spawn_ReadWithOptions(NET_Packet& tNetPacket, bool PromoteRun
 		}
 	}
 
-	// Text (ltx) packets have no byte positions: the state size and bounds checks apply to binary packets only.
-	const bool IsBinary = (tNetPacket.inistream == nullptr);
-	const u32 sizeOffset = IsBinary ? tNetPacket.r_tell() : 0;
-	u16							size;
-	tNetPacket.r_u16			(size);	// size
-	bool b1						= (m_tClassID == CLSID_SPECTATOR);
-	bool b2						= size > sizeof(size)|| !IsBinary;
-	R_ASSERT3					( (b1 || b2),"cannot read object, which is not successfully saved :(",name_replace());
-	if (!IsBinary)
+	const bool binary = !tNetPacket.inistream;
+	const u32 stateOffset = binary ? tNetPacket.r_tell() : 0;
+	const u16 size = tNetPacket.r_u16();
+	R_ASSERT3(m_tClassID == CLSID_SPECTATOR || size > sizeof(size) || !binary,
+		"cannot read object, which is not successfully saved :(", name_replace());
+
+	const u32 stateEnd = stateOffset + size;
+	if (binary && (size < sizeof(size) || stateEnd > tNetPacket.B.data.size()))
 	{
-		STATE_Read(tNetPacket, size);
-		if (PromoteRuntimeVersion)
-			m_wVersion = SPAWN_VERSION;
-		return true;
+		Msg("! Spawn state is invalid for '%s': size=%u", s_name.c_str(), size);
+		return false;
 	}
 
-	const u32 updateOffset = sizeOffset + size;
-	if (updateOffset > tNetPacket.B.data.size())
+	STATE_Read(tNetPacket, size);
+	if (binary)
 	{
-		Msg("! Spawn state is invalid for '%s': size=%u exceeds the packet boundary", s_name.c_str(), size);
-		return false;
+		if (tNetPacket.r_tell() > stateEnd)
+		{
+			Msg("! Spawn state is invalid for '%s': size=%u, consumed=%u", s_name.c_str(), size, tNetPacket.r_tell() - stateOffset);
+			return false;
+		}
+		if (tNetPacket.r_tell() < stateEnd)
+			tNetPacket.r_seek(stateEnd);
 	}
-	STATE_Read					(tNetPacket,size);
-	if (tNetPacket.r_tell() > updateOffset)
-	{
-		Msg("! Spawn state is invalid for '%s': size=%u, consumed=%u", s_name.c_str(), size, tNetPacket.r_tell() - sizeOffset);
-		return false;
-	}
-	if (tNetPacket.r_tell() < updateOffset && updateOffset < tNetPacket.B.data.size())
-		tNetPacket.r_seek(updateOffset);
 
 	// File wrappers may need the legacy version for their adjacent update packet.
 	if (PromoteRuntimeVersion)

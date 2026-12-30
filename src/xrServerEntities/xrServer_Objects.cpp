@@ -219,17 +219,9 @@ void CSE_PHSkeleton::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	auto self = dynamic_cast<CSE_ALifeDynamicObjectVisual*>(this); // I need to access netpacket version here
 	R_ASSERT(self);
 	
-	if(self->m_wVersion < SPAWN_VERSION_U32_ID)
-	{
-		u16 ID16;
-		tNetPacket.r_u16(ID16);
-		source_id = ID16 == 0xffff ? ALife::INVALID_OBJECT_ID : ID16;
-	} else
-	{
-		u32 ID32;
-		tNetPacket.r_u32(ID32);
-		source_id = ID32;
-	}
+	source_id = self->m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+	if (self->m_wVersion < SPAWN_VERSION_U32_ID && source_id == u16(-1))
+		source_id = ALife::INVALID_OBJECT_ID;
 	if (_flags.test(flSavedData)) {
 		data_load(tNetPacket);
 	}
@@ -241,7 +233,13 @@ void CSE_PHSkeleton::STATE_Write		(NET_Packet	&tNetPacket)
 	R_ASSERT				(visual);
 	tNetPacket.w_stringZ	(visual->startup_animation);
 	tNetPacket.w_u8			(_flags.flags);
-	SpawnWrite::ObjectID(tNetPacket, source_id);
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(source_id == ALife::INVALID_OBJECT_ID || source_id < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(source_id));
+	}
+	else
+		tNetPacket.w_object_id(source_id);
 	////////////////////////saving///////////////////////////////////////
 	if(_flags.test(flSavedData))
 	{

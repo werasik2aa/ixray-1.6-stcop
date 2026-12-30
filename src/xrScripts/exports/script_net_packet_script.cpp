@@ -49,14 +49,12 @@ ClientID r_clientID(NET_Packet *self_)
 
 static void w_object_id(NET_Packet* self_, ALife::_OBJECT_ID id)
 {
-	(*self_) << id;
+	self_->w_object_id(id);
 }
 
 static ALife::_OBJECT_ID r_object_id(NET_Packet* self_)
 {
-	ALife::_OBJECT_ID id;
-	(*self_) >> id;
-	return id;
+	return self_->r_object_id();
 }
 
 u32 r_begin(NET_Packet* self)

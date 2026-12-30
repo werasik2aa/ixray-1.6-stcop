@@ -2,6 +2,7 @@
 //////////////////////////////////////////////////////////////////////
 #pragma once
 #include "Template/Concepts.h"
+#include "../xrEngine/AI/alife_space.h"
 
 #define CFS_CompressMark	(1ul << 31ul)
 #define CFS_HeaderChunkID	(666)
@@ -35,6 +36,7 @@ public:
 	// generalized writing functions
 	IC void			w_buff	(xr_span<const u8> buff)		{	w(buff.data(), buff.size());	}
 	IC void			w_u64	(u64 d)					{	w(&d,sizeof(u64));	}
+	IC void w_object_id(ALife::_OBJECT_ID id) { w(&id, sizeof(id)); }
 	IC void			w_u32	(u32 d)					{	w(&d,sizeof(u32));	}
 	IC void			w_u16	(u16 d)					{	w(&d,sizeof(u16));	}
 	IC void			w_u8	(u8 d)					{	w(&d,sizeof(u8));	}
@@ -212,12 +214,12 @@ public:
 	IC u32			r_u32		()			{	u32 tmp;	r(&tmp,sizeof(tmp)); return tmp;	};
 	IC u16			r_u16		()			{	u16 tmp;	r(&tmp,sizeof(tmp)); return tmp;	};
 	IC u8			r_u8		()			{	u8 tmp;		r(&tmp,sizeof(tmp)); return tmp;	};
-	IC u32			r_object_id	()
+	IC ALife::_OBJECT_ID r_object_id	()
 	{
 		if (m_script_object_id_size == sizeof(u32))
 			return r_u32();
 		const u16 id = r_u16();
-		return id == u16(-1) ? u32(-1) : id;
+		return id == u16(-1) ? ALife::INVALID_OBJECT_ID : ALife::_OBJECT_ID(id);
 	}
 	IC void			set_script_object_id_size(u32 size)	{	VERIFY(size == sizeof(u16) || size == sizeof(u32)); m_script_object_id_size = u8(size);	}
 	IC s64			r_s64		()			{	s64 tmp;	r(&tmp,sizeof(tmp)); return tmp;	};

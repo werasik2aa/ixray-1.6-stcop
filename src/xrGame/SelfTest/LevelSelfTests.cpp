@@ -22,6 +22,8 @@
 #include "../ai_space.h"
 #include "../alife_smart_terrain_task.h"
 #include "../alife_simulator.h"
+#include "../alife_registry_container.h"
+#include "../xrCore/Save/SaveObject.h"
 #include "../alife_monster_patrol_path_manager.h"
 
 extern CALifeSimulator* alife();
@@ -1850,6 +1852,8 @@ SELFTEST(vehicle_bullet_damage, true)
 	SELFTEST_CHECK(!Shot.RegisterCarDamage(1) && !Shot.RegisterCarDamage(2), "returning to either car must not deal another hit");
 	SBullet Next{};
 	SELFTEST_CHECK(Next.RegisterCarDamage(1), "each bullet has independent damage history");
+	SELFTEST_CHECK(Next.RegisterCarDamage(65535) && Next.RegisterCarDamage(65536) && Next.RegisterCarDamage(65537), "32-bit car IDs must remain distinct from the legacy sentinel and their low 16 bits");
+	SELFTEST_CHECK(!Next.RegisterCarDamage(65535) && !Next.RegisterCarDamage(65536) && !Next.RegisterCarDamage(65537), "32-bit car IDs must retain their history");
 	return true;
 }
 
@@ -2932,8 +2936,134 @@ SELFTEST(entity_save_version_bridge, false)
 	return true;
 }
 
+SELFTEST(alife_registry_object_id_width, false)
+{
+	CGameNewsRegistry news;
+	CEncyclopediaRegistry encyclopedia;
+	const ALife::_OBJECT_ID ids[] = {1, 65534, 65535, 65536, 65537, 0xfffffffeu};
+	for (ALife::_OBJECT_ID id : ids)
+	{
+		GAME_NEWS_DATA entry;
+		entry.receive_time = id;
+		entry.news_caption = "test";
+		entry.news_text = "registry";
+		entry.texture_name = "test_texture";
+		GAME_NEWS_VECTOR entries{entry};
+		news.add(id, entries);
+		ARTICLE_VECTOR articles{ARTICLE_DATA("test_article", id, ARTICLE_DATA::eEncyclopediaArticle)};
+		encyclopedia.add(id, articles);
+	}
+
+	CMemoryWriter stream;
+	news.save(stream);
+	encyclopedia.save(stream);
+	IReader reader(stream.pointer(), stream.size());
+	CGameNewsRegistry loaded_news;
+	CEncyclopediaRegistry loaded_encyclopedia;
+	loaded_news.load(reader);
+	loaded_encyclopedia.load(reader);
+	SELFTEST_CHECK(loaded_news.objects().size() == std::size(ids), "news keys must not alias at the 16-bit boundary");
+	SELFTEST_CHECK(loaded_encyclopedia.objects().size() == std::size(ids), "article keys must not alias at the 16-bit boundary");
+	for (ALife::_OBJECT_ID id : ids)
+	{
+		const auto* entries = loaded_news.object(id, true);
+		const auto* articles = loaded_encyclopedia.object(id, true);
+		SELFTEST_CHECK(entries && entries->size() == 1 && entries->front().receive_time == id, "news ID %u must round-trip", u32(id));
+		SELFTEST_CHECK(articles && articles->size() == 1 && articles->front().receive_time == id, "article ID %u must round-trip", u32(id));
+	}
+
+	CSaveObjectSave named_save;
+	BEGIN_CHUNK(named_save, "News")
+	{
+		news.serialize(named_save);
+	}
+	BEGIN_CHUNK(named_save, "Articles")
+	{
+		encyclopedia.serialize(named_save);
+	}
+	CGameNewsRegistry named_news;
+	CEncyclopediaRegistry named_encyclopedia;
+	CSaveObjectLoad named_load;
+	named_load.TransferSaveData(named_save);
+	BEGIN_CHUNK(named_load, "News")
+	{
+		named_news.serialize(named_load);
+	}
+	BEGIN_CHUNK(named_load, "Articles")
+	{
+		named_encyclopedia.serialize(named_load);
+	}
+	for (ALife::_OBJECT_ID id : ids)
+	{
+		const auto* entries = named_news.object(id, true);
+		const auto* articles = named_encyclopedia.object(id, true);
+		SELFTEST_CHECK(entries && entries->size() == 1 && entries->front().receive_time == id, "named news ID %u must round-trip", u32(id));
+		SELFTEST_CHECK(articles && articles->size() == 1 && articles->front().receive_time == id, "named article ID %u must round-trip", u32(id));
+	}
+
+	xr_map<u16, GAME_NEWS_VECTOR> legacy_news;
+	xr_map<u16, ARTICLE_VECTOR> legacy_encyclopedia;
+	legacy_news.emplace(65534, news.objects().at(65534));
+	legacy_encyclopedia.emplace(65534, encyclopedia.objects().at(65534));
+	CMemoryWriter old_stream;
+	save_data(legacy_news, old_stream);
+	save_data(legacy_encyclopedia, old_stream);
+	IReader old_reader(old_stream.pointer(), old_stream.size());
+	loaded_news.load_legacy_object_ids(old_reader);
+	loaded_encyclopedia.load_legacy_object_ids(old_reader);
+	SELFTEST_CHECK(loaded_news.objects().size() == 1 && loaded_news.objects().at(65534).front().receive_time == 65534, "legacy news must load with widened IDs");
+	SELFTEST_CHECK(loaded_encyclopedia.objects().size() == 1 && loaded_encyclopedia.objects().at(65534).front().receive_time == 65534, "legacy articles must load with widened IDs");
+
+	CSaveObjectSave legacy_named_save;
+	ISaveObject& old_object = legacy_named_save;
+	u16 legacy_id = 65534;
+	BEGIN_CHUNK(old_object, "News")
+	{
+		BEGIN_ARRAY(old_object)
+		{
+			BEGIN_CHUNK(old_object, "Registry::u16+GAME_NEWS_VECTOR")
+			{
+				old_object << legacy_id << legacy_news.at(legacy_id);
+			}
+		}
+	}
+	BEGIN_CHUNK(old_object, "Articles")
+	{
+		BEGIN_ARRAY(old_object)
+		{
+			BEGIN_CHUNK(old_object, "Registry::u16+ARTICLE_VECTOR")
+			{
+				old_object << legacy_id << legacy_encyclopedia.at(legacy_id);
+			}
+		}
+	}
+	CSaveObjectLoad legacy_named_load;
+	legacy_named_load.TransferSaveData(legacy_named_save);
+	BEGIN_CHUNK(legacy_named_load, "News")
+	{
+		named_news.serialize(legacy_named_load);
+	}
+	BEGIN_CHUNK(legacy_named_load, "Articles")
+	{
+		named_encyclopedia.serialize(legacy_named_load);
+	}
+	SELFTEST_CHECK(named_news.objects().size() == 1 && named_news.objects().at(65534).front().receive_time == 65534, "legacy named news must load with widened IDs");
+	SELFTEST_CHECK(named_encyclopedia.objects().size() == 1 && named_encyclopedia.objects().at(65534).front().receive_time == 65534, "legacy named articles must load with widened IDs");
+	return true;
+}
+
 SELFTEST(script_object_id_version_bridge, false)
 {
+	for (ALife::_OBJECT_ID id : { 65534u, 65535u, 65536u, 70000u, ALife::INVALID_OBJECT_ID })
+	{
+		NET_Packet packet;
+		packet.w_object_id(id);
+		packet.w_u8(1);
+		packet.read_start();
+		const ALife::_OBJECT_ID decoded = packet.r_object_id();
+		SELFTEST_CHECK(decoded == id, "network object ID must round trip without truncation");
+		SELFTEST_CHECK(packet.r_u8() == 1 && packet.r_eof(), "ownership event flag must follow the complete object ID");
+	}
 	u8 data[sizeof(u32) + sizeof(u16)];
 	constexpr u32 CurrentId = 0x12345678;
 	constexpr u16 LegacyId = 0xfedc;
@@ -3156,7 +3286,9 @@ SELFTEST(spawn_protocol_version_bridge, false)
 SELFTEST(spawn_v134_legacy_ids, false)
 {
 	CSE_ALifeDynamicObject server("actor");
-	server.ID = 0x12345;
+	server.ID = 0xffab2345u;
+	server.ID_Parent = 0x8000ffffu;
+	server.ID_Phantom = ALife::INVALID_OBJECT_ID;
 	server.m_tGraphID = 7;
 	server.m_script_story_ID = "";
 	server.s_flags.assign(M_SPAWN_UPDATE);
@@ -3185,6 +3317,7 @@ SELFTEST(spawn_v134_legacy_ids, false)
 	SELFTEST_CHECK(loaded.Spawn_ReadWithOptions(adjusted, false), "version 134 high-word IDs must be read");
 	SELFTEST_CHECK(loaded.m_wVersion == LegacyVersion, "the saved version must be retained for the adjacent update");
 	SELFTEST_CHECK(loaded.ID == server.ID, "the 32-bit actor ID must survive version 134 loading");
+	SELFTEST_CHECK(loaded.ID_Parent == server.ID_Parent && loaded.ID_Phantom == server.ID_Phantom, "high parent ID and invalid phantom ID must survive version 134 loading");
 	SELFTEST_CHECK(loaded.m_tGraphID == server.m_tGraphID, "the actor graph vertex must not be shifted");
 	SELFTEST_CHECK(adjusted.r_eof(), "the legacy spawn must consume its complete packet: pos=%u size=%u expected=%u", adjusted.r_tell(), u32(adjusted.B.data.size()), legacySizeOffset + adjustedStateSize);
 	return true;

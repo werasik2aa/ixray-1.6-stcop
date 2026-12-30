@@ -1533,15 +1533,9 @@ void CSE_ALifeItemPDA::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	inherited::STATE_Read		(tNetPacket,size);
 	if (m_wVersion > 58)
 	{
-		if (m_wVersion < SPAWN_VERSION_U32_ID)
-		{
-			u16 ID;
-			tNetPacket.r_u16(ID);
-			m_original_owner = ID == 0xffff ? ALife::INVALID_OBJECT_ID : ID;
-		} else
-		{
-			tNetPacket.r_u32(m_original_owner);
-		}
+		m_original_owner = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && m_original_owner == u16(-1))
+			m_original_owner = ALife::INVALID_OBJECT_ID;
 	}
 
 	if (m_wVersion > 89)
@@ -1563,7 +1557,13 @@ void CSE_ALifeItemPDA::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 void CSE_ALifeItemPDA::STATE_Write		(NET_Packet	&tNetPacket)
 {
 	inherited::STATE_Write		(tNetPacket);
-	SpawnWrite::ObjectID(tNetPacket, m_original_owner);
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(m_original_owner == ALife::INVALID_OBJECT_ID || m_original_owner < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(m_original_owner));
+	}
+	else
+		tNetPacket.w_object_id(m_original_owner);
 #ifdef XRGAME_EXPORTS
 	tNetPacket.w_stringZ		(m_specific_character);
 	tNetPacket.w_stringZ		(m_info_portion);

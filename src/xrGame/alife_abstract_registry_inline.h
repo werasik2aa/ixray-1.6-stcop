@@ -39,6 +39,16 @@ void CSALifeAbstractRegistry ::load					(IReader &file_stream)
 }
 
 TEMPLATE_SPECIALIZATION
+void CSALifeAbstractRegistry::load_legacy_object_ids(IReader& file_stream) requires std::is_same_v<_index_type, ALife::_OBJECT_ID>
+{
+	xr_map<u16, _data_type> legacy;
+	load_data(legacy, file_stream);
+	delete_data(m_objects);
+	for (auto& [id, data] : legacy)
+		m_objects.emplace(id == u16(-1) ? ALife::INVALID_OBJECT_ID : ALife::_OBJECT_ID(id), std::move(data));
+}
+
+TEMPLATE_SPECIALIZATION
 void CSALifeAbstractRegistry ::serialize					(ISaveObject& Object)
 {
 	SaveSystemDefined::Serialize(Object, m_objects);

@@ -1229,14 +1229,20 @@ void CSE_ALifeCreatureAbstract::STATE_Write	(NET_Packet &tNetPacket)
 		return !ai().alife().objects().object(elem, true);
 	});
 #endif // XRGAME_EXPORTS
-	SpawnWrite::ObjectIDs(tNetPacket, m_dynamic_out_restrictions);
-	SpawnWrite::ObjectIDs(tNetPacket, m_dynamic_in_restrictions);
+	tNetPacket.w_object_ids(m_dynamic_out_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
+	tNetPacket.w_object_ids(m_dynamic_in_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
 	if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
 	{
 		Msg("! Discarding stale killer before saving living creature [%s][%u]: version=%u health=%.6f killer=%u", name_replace(), ID, m_wVersion, get_health(), get_killer_id());
 		set_killer_id(ALife::INVALID_OBJECT_ID);
 	}
-	SpawnWrite::ObjectID(tNetPacket, get_killer_id());
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(get_killer_id() == ALife::INVALID_OBJECT_ID || get_killer_id() < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(get_killer_id()));
+	}
+	else
+		tNetPacket.w_object_id(get_killer_id());
 	R_ASSERT(!(get_health() > 0.0f && get_killer_id() != ALife::INVALID_OBJECT_ID));
 	tNetPacket.w_u64			(m_game_death_time);
 }
@@ -1258,19 +1264,15 @@ void CSE_ALifeCreatureAbstract::STATE_Read	(NET_Packet &tNetPacket, u16 size)
 	o_model						= o_torso.yaw;
 
 	if (m_wVersion > 87) {
-		SpawnRead::ObjectIDs(tNetPacket, m_wVersion, m_dynamic_out_restrictions);
-		SpawnRead::ObjectIDs(tNetPacket, m_wVersion, m_dynamic_in_restrictions);
+		tNetPacket.r_object_ids(m_dynamic_out_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
+		tNetPacket.r_object_ids(m_dynamic_in_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
 	}
 	if (m_wVersion > 94)
 	{
-		if (m_wVersion < SPAWN_VERSION_U32_ID)
-		{
-			auto ID = tNetPacket.r_u16();
-			set_killer_id(ID == 0xffff ? ALife::INVALID_OBJECT_ID : ID);
-		} else
-		{
-			set_killer_id( tNetPacket.r_u32() );
-		}
+		ALife::_OBJECT_ID killer = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && killer == u16(-1))
+			killer = ALife::INVALID_OBJECT_ID;
+		set_killer_id(killer);
 	}
 	if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
 	{
@@ -1544,7 +1546,13 @@ void CSE_ALifeMonsterAbstract::STATE_Write(NET_Packet& tNetPacket)
 	inherited1::STATE_Write(tNetPacket);
 	tNetPacket.w_stringZ(m_out_space_restrictors);
 	tNetPacket.w_stringZ(m_in_space_restrictors);
-	SpawnWrite::ObjectID(tNetPacket, m_smart_terrain_id);
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(m_smart_terrain_id == ALife::INVALID_OBJECT_ID || m_smart_terrain_id < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(m_smart_terrain_id));
+	}
+	else
+		tNetPacket.w_object_id(m_smart_terrain_id);
 
 	if (tNetPacket.inistream)
 		tNetPacket.w_u16((m_task_reached) ? 1 : 0);
@@ -1563,16 +1571,9 @@ void CSE_ALifeMonsterAbstract::STATE_Read(NET_Packet& tNetPacket, u16 size)
 
 	if (m_wVersion > 111)
 	{
-		if (m_wVersion < SPAWN_VERSION_U32_ID)
-		{
-			u16 ID;
-			tNetPacket.r_u16(ID);
-			m_smart_terrain_id = ID == 0xffff ? ALife::INVALID_OBJECT_ID : ID;
-		}
-		else
-			{
-			tNetPacket.r_u32(m_smart_terrain_id);
-		}
+		m_smart_terrain_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && m_smart_terrain_id == u16(-1))
+			m_smart_terrain_id = ALife::INVALID_OBJECT_ID;
 	}
 
 	if (m_wVersion > 113)
@@ -1742,14 +1743,9 @@ void CSE_ALifeCreatureActor::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	}
 	if(m_wVersion>88)
 	{
-		if (m_wVersion < SPAWN_VERSION_U32_ID)
-		{
-			m_holderID=tNetPacket.r_u16();
-			m_holderID = m_holderID == 0xffff ? ALife::INVALID_OBJECT_ID : m_holderID;
-		} else
-		{
-			m_holderID=tNetPacket.r_u32();
-		}
+		m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
+			m_holderID = ALife::INVALID_OBJECT_ID;
 	}
 };
 
@@ -1758,24 +1754,22 @@ void CSE_ALifeCreatureActor::STATE_Write	(NET_Packet	&tNetPacket)
 	inherited1::STATE_Write		(tNetPacket);
 	inherited2::STATE_Write		(tNetPacket);
 	inherited3::STATE_Write		(tNetPacket);
-	SpawnWrite::ObjectID(tNetPacket, m_holderID);
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(m_holderID == ALife::INVALID_OBJECT_ID || m_holderID < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(m_holderID));
+	}
+	else
+		tNetPacket.w_object_id(m_holderID);
 };
 
 void CSE_ALifeCreatureActor::load(NET_Packet &tNetPacket)
 {
 	inherited1::load(tNetPacket);
 	inherited3::load(tNetPacket);
-	if (m_wVersion < SPAWN_VERSION_U32_ID)
-	{
-		m_holderID=tNetPacket.r_u16();
-		if (m_holderID == 0xffff)
-		{
-			m_holderID = ALife::INVALID_OBJECT_ID;
-		}
-	} else
-	{
-		m_holderID=tNetPacket.r_u32();
-	}
+	m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+	if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
+		m_holderID = ALife::INVALID_OBJECT_ID;
 }
 
 bool CSE_ALifeCreatureActor::Net_Relevant()
@@ -2399,25 +2393,26 @@ void CSE_ALifeMonsterBase::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
 	if(m_wVersion>=68)
 		inherited2::STATE_Read		(tNetPacket,size);
 
-	if (m_wVersion>=109 && m_wVersion < SPAWN_VERSION_U32_ID)
+	if (m_wVersion >= 109)
 	{
-		u16 ID16;
-		tNetPacket.r_u16(ID16);
-		m_spec_object_id = ID16 == 0xffff ? ALife::INVALID_OBJECT_ID : ID16;
-	} else if (m_wVersion >= SPAWN_VERSION_U32_ID)
-	{
-		u32 ID32;
-		tNetPacket.r_u32(ID32);
-		m_spec_object_id = ID32;
+		m_spec_object_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && m_spec_object_id == u16(-1))
+			m_spec_object_id = ALife::INVALID_OBJECT_ID;
 	}
-	
+
 }
 
 void CSE_ALifeMonsterBase::STATE_Write	(NET_Packet	&tNetPacket)
 {
 	inherited1::STATE_Write		(tNetPacket);
 	inherited2::STATE_Write		(tNetPacket);
-	SpawnWrite::ObjectID(tNetPacket, m_spec_object_id);
+	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+	{
+		R_ASSERT2(m_spec_object_id == ALife::INVALID_OBJECT_ID || m_spec_object_id < u16(-1), "Object ID does not fit legacy spawn format");
+		tNetPacket.w_u16(u16(m_spec_object_id));
+	}
+	else
+		tNetPacket.w_object_id(m_spec_object_id);
 }
 
 void CSE_ALifeMonsterBase::SyncWrite(NET_Packet& Packet)
@@ -2714,9 +2709,8 @@ void CSE_ALifeHumanAbstract::STATE_Read		(NET_Packet &tNetPacket, u16 size)
 	brain().on_state_read		(tNetPacket);
 	if ((m_wVersion >= 110) && (m_wVersion < 112))
 	{
-		u16 ID;
-		tNetPacket.r_u16(ID);
-		m_smart_terrain_id = ID == 0xffff ? ALife::INVALID_OBJECT_ID : ID;
+		const u16 id = tNetPacket.r_u16();
+		m_smart_terrain_id = id == u16(-1) ? ALife::INVALID_OBJECT_ID : id;
 	}
 }
 
@@ -2939,7 +2933,13 @@ void CSE_ALifeOnlineOfflineGroup::STATE_Write				(NET_Packet &tNetPacket)
 	MEMBERS::iterator			I = m_members.begin();
 	MEMBERS::iterator			E = m_members.end();
 	for ( ; I != E; ++I)
-		SpawnWrite::ObjectID(tNetPacket, (*I).first);
+		if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+		{
+			R_ASSERT2((*I).first == ALife::INVALID_OBJECT_ID || (*I).first < u16(-1), "Object ID does not fit legacy spawn format");
+			tNetPacket.w_u16(u16((*I).first));
+		}
+		else
+			tNetPacket.w_object_id((*I).first);
 #endif
 }
 
@@ -2951,7 +2951,9 @@ void CSE_ALifeOnlineOfflineGroup::STATE_Read				(NET_Packet &tNetPacket, u16 siz
 	u32							container_size = tNetPacket.r_u32();
 	for (u32 i=0; i<container_size; ++i) {
 		MEMBERS::value_type		pair;
-		pair.first				= SpawnRead::ObjectID(tNetPacket, m_wVersion);
+		pair.first = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+		if (m_wVersion < SPAWN_VERSION_U32_ID && pair.first == u16(-1))
+			pair.first = ALife::INVALID_OBJECT_ID;
 		pair.second				= 0;
 		m_members.insert		(pair);
 	}

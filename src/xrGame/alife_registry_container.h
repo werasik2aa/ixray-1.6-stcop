@@ -23,9 +23,9 @@
 
 using CInfoPortionRegistry = CALifeAbstractRegistry<ALife::_OBJECT_ID, KNOWN_INFO_CONTAINER>;
 using CRelationRegistry = CALifeAbstractRegistry<ALife::_OBJECT_ID, RELATION_DATA>;
-using CGameNewsRegistry = CALifeAbstractRegistry<u16, GAME_NEWS_VECTOR>;
+using CGameNewsRegistry = CALifeAbstractRegistry<ALife::_OBJECT_ID, GAME_NEWS_VECTOR>;
 using CSpecificCharacterRegistry = CALifeAbstractRegistry<shared_str, int>;
-using CEncyclopediaRegistry = CALifeAbstractRegistry<u16, ARTICLE_VECTOR>;
+using CEncyclopediaRegistry = CALifeAbstractRegistry<ALife::_OBJECT_ID, ARTICLE_VECTOR>;
 
 class CALifeRegistryContainer
 {

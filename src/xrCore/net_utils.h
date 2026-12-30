@@ -1,6 +1,7 @@
 #pragma once
 
 #include "client_id.h"
+#include "../xrEngine/AI/alife_space.h"
 
 #pragma pack(push,1)
 
@@ -185,6 +186,23 @@ public:
 	IC void	w_u8		( u8 a			)	{ W_guard g(&w_allow);  w(&a,1);				INI_W(w_u8(a));			}			// byte (1b)
 	IC void	w_s8		( s8 a			)	{ W_guard g(&w_allow);  w(&a,1);				INI_W(w_s8(a));			}			// byte (1b)
 
+	IC void w_object_id(ALife::_OBJECT_ID id) { w_u32(id); }
+
+	IC void w_object_ids(const ALife::OBJECT_VECTOR& ids, bool legacy = false)
+	{
+		w_u32(u32(ids.size()));
+		for (ALife::_OBJECT_ID id : ids)
+		{
+			if (legacy)
+			{
+				R_ASSERT2(id == ALife::INVALID_OBJECT_ID || id < u16(-1), "Object ID does not fit legacy spawn format");
+				w_u16(u16(id));
+			}
+			else
+				w_object_id(id);
+		}
+	}
+
 	IC void w_float_q16	( float a, float min, float max)
 	{
 		VERIFY		(a>=min && a<=max);
@@ -315,6 +333,26 @@ public:
 	s16			r_s16			();
 	u8			r_u8			();
 	s8			r_s8			();
+
+	IC ALife::_OBJECT_ID r_object_id() { return r_u32(); }
+
+	IC void r_object_ids(ALife::OBJECT_VECTOR& ids, bool legacy = false)
+	{
+		const u32 count = r_u32();
+		if (!inistream && count > r_elapsed() / (legacy ? sizeof(u16) : sizeof(ALife::_OBJECT_ID)))
+		{
+			R_ASSERT2(false, "Object ID list exceeds packet data");
+			ids.clear();
+			return;
+		}
+		ids.resize(count);
+		for (ALife::_OBJECT_ID& id : ids)
+		{
+			id = legacy ? r_u16() : r_object_id();
+			if (legacy && id == u16(-1))
+				id = ALife::INVALID_OBJECT_ID;
+		}
+	}
 
 	void		r_float_q16		(float& A, float min, float max);
 	void		r_float_q8		(float& A, float min, float max);

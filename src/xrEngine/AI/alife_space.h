@@ -17,6 +17,7 @@
 #define OBJECT_CHUNK_DATA			0x0002
 #define GAME_TIME_CHUNK_DATA		0x0005
 #define REGISTRY_CHUNK_DATA			0x0009
+#define REGISTRY_CHUNK_DATA_OBJECT_IDS 0x000C
 #define MARSHAL_CHUNK_DATA			0x000A
 #define GAMEDATA_MOUNTS_CHUNK_DATA	0x000B
 #define SECTION_HEADER				"location_"
@@ -192,7 +193,15 @@ namespace ALife
 		return(eHitTypeMax);
 	}
 
-	extern ENGINE_API xr_token hit_types_token[ ];
+#if defined(ENGINE_API)
+	extern ENGINE_API xr_token hit_types_token[];
+#elif defined(XRCORE_EXPORTS) || defined(XRSE_FACTORY_EXPORTS)
+	extern xr_token hit_types_token[];
+#elif defined(ENGINE_BUILD)
+	extern __declspec(dllexport) xr_token hit_types_token[];
+#else
+	extern __declspec(dllimport) xr_token hit_types_token[];
+#endif
 
 	IC const char* g_cafHitType2String(EHitType tHitType)
 	{
