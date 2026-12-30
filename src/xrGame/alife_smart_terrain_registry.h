@@ -24,8 +24,11 @@ public:
 	virtual						~CALifeSmartTerrainRegistry	();
 			void				add							(CSE_ALifeDynamicObject *object);
 			void				remove						(CSE_ALifeDynamicObject *object);
-	IC		const OBJECTS		&objects					() const;
-	IC		CSE_ALifeSmartZone	*object						(const ALife::_OBJECT_ID &id) const;
+	IC		const OBJECTS		&objects					() const { return					(m_objects); }
+	IC		CSE_ALifeSmartZone	*object						(const ALife::_OBJECT_ID &id) const
+	{
+		OBJECTS::const_iterator	I = objects().find(id);
+		VERIFY					(I != objects().end());
+		return					((*I).second);
+	}
 };
-
-#include "alife_smart_terrain_registry_inline.h"

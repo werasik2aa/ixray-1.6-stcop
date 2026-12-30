@@ -25,16 +25,22 @@ private:
 	TO_BE_DESTROYED			m_explosives_to_remove;
 
 protected:
-	IC		CAgentManager	&object					() const;
-	IC		EXPLOSIVES		&explosives				();
+	IC		CAgentManager	&object					() const
+	{
+		VERIFY		(m_object);
+		return		(*m_object);
+	}
+	IC		EXPLOSIVES		&explosives				() { return		(m_explosives); }
 			bool			process_explosive		(CMemberOrder &member);
 
 public:
-	IC						CAgentExplosiveManager	(CAgentManager *object);
+	IC						CAgentExplosiveManager	(CAgentManager *object)
+	{
+		VERIFY		(object);
+		m_object	= object;
+	}
 			void			remove_links			(CObject *object);
 			void			register_explosive		(const CExplosive *explosive, const CGameObject *game_object);
 			void			react_on_explosives		();
 			void			update					();
 };
-
-#include "agent_explosive_manager_inline.h"

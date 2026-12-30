@@ -35,13 +35,10 @@ public:
 	virtual bool				net_SaveRelevant();
 	virtual void				net_Relcase		(CObject *object);
 			void				set_object		(CScriptBinderObject *object);
-	IC		CScriptBinderObject	*object			();
+	IC		CScriptBinderObject	*object			() { return			(m_object); }
 };
 
 namespace ScriptBinding
 {
 	bool HasActor();
 }
-
-#include "script_binder_inline.h"
-

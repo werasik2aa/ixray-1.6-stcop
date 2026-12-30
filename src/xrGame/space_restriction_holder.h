@@ -44,13 +44,15 @@ protected:
 			void					clear							();
 
 public:
-	IC								CSpaceRestrictionHolder			();
+	IC								CSpaceRestrictionHolder			()
+	{
+		m_default_out_restrictions	= "";
+		m_default_in_restrictions	= "";
+	}
 	virtual							~CSpaceRestrictionHolder		();
 			SpaceRestrictionHolder::CBaseRestrictionPtr	restriction	(shared_str space_restrictors);
 			void					register_restrictor				(CSpaceRestrictor *space_restrictor, const RestrictionSpace::ERestrictorTypes &restrictor_type);
 			void					unregister_restrictor			(CSpaceRestrictor *space_restrictor);
-	IC		shared_str				default_out_restrictions		() const;
-	IC		shared_str				default_in_restrictions			() const;
+	IC		shared_str				default_out_restrictions		() const { return					(m_default_out_restrictions); }
+	IC		shared_str				default_in_restrictions			() const { return					(m_default_in_restrictions); }
 };
-
-#include "space_restriction_holder_inline.h"

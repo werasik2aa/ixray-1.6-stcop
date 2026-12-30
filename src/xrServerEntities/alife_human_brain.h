@@ -44,10 +44,16 @@ public:
 			void						on_state_serialize(ISaveObject& Object);
 
 public:
-	IC		object_type					&object				() const;
-	IC		object_handler_type			&objects			() const;
+	IC		object_type					&object				() const
+	{
+		VERIFY		(m_object);
+		return		(*m_object);
+	}
+	IC		object_handler_type			&objects			() const
+	{
+		VERIFY		(m_object_handler);
+		return		(*m_object_handler);
+	}
 
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "alife_human_brain_inline.h"

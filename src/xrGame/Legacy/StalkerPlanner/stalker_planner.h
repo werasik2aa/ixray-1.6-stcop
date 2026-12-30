@@ -39,12 +39,10 @@ public:
 	virtual ~CStalkerPlanner	() override;
 	virtual void			setup				(CAI_Stalker *object) override;
 	virtual	void			update				(u32 time_delta);
-	IC		void			affect_cover		(bool value);
-	IC		bool			affect_cover		() const;
+	IC		void			affect_cover		(bool value) { m_affect_cover	= value; }
+	IC		bool			affect_cover		() const { return			(m_affect_cover); }
 
 #ifdef LOG_ACTION
 	virtual const char*			object_name			() const override;
 #endif
 };
-
-#include "stalker_planner_inline.h"

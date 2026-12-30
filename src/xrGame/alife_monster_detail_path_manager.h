@@ -53,7 +53,11 @@ private:
 
 public:
 						CALifeMonsterDetailPathManager	(object_type *object);
-	IC		object_type	&object							() const;
+	IC		object_type	&object							() const
+	{
+		VERIFY		(m_object);
+		return		(*m_object);
+	}
 
 public:
 			void		target							(const GameGraph::_GRAPH_ID &game_vertex_id, const u32 &level_vertex_id, const Fvector &position);
@@ -65,19 +69,29 @@ public:
 			void		update							();
 			void		on_switch_online				();
 			void		on_switch_offline				();
-	IC		void		speed							(const float &speed);
+	IC		void		speed							(const float &speed)
+	{
+		VERIFY		(_valid(speed));
+		m_speed		= speed;
+	}
 
 public:
-	IC		const float	&speed							() const;
+	IC		const float	&speed							() const
+	{
+		VERIFY		(_valid(m_speed));
+		return		(m_speed);
+	}
 			bool		completed						() const;
 			bool		actual							() const;
 			void		make_inactual					();
 			bool		failed							() const;
-	IC		const PATH	&path							() const;
-	IC		const float	&walked_distance				() const;
+	IC		const PATH	&path							() const { return		(m_path); }
+	IC		const float	&walked_distance				() const
+	{
+		VERIFY		(path().size() > 1);
+		return		(m_walked_distance);
+	}
 			Fvector		draw_level_position				() const;
 
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "alife_monster_detail_path_manager_inline.h"

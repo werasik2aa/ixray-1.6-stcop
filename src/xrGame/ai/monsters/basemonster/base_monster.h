@@ -509,8 +509,8 @@ public:
 	//--------------------------------------------------------------------
 
 		float				m_default_panic_threshold;
-	IC	void				set_custom_panic_threshold	(float value);
-	IC	void				set_default_panic_threshold	();
+	IC	void				set_custom_panic_threshold	(float value) { m_panic_threshold = value; }
+	IC	void				set_default_panic_threshold	() { m_panic_threshold = m_default_panic_threshold; }
 	//--------------------------------------------------------------------
 
 
@@ -823,5 +823,3 @@ Type   CBaseMonster::override_if_debug (const char* var_name, Type value)
 		return		value;
 	#endif // DEBUG
 }
-
-#include "base_monster_inline.h"

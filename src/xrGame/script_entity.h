@@ -119,7 +119,9 @@ public:
 			void				set_script_capture		(bool val = true) {m_can_capture = val;}
 			bool				can_script_capture		(){return m_can_capture;}
 public:
-	IC		CGameObject			&object					() const;
+	IC		CGameObject			&object					() const
+	{
+		VERIFY			(m_object);
+		return			(*m_object);
+	}
 };
-
-#include "script_entity_inline.h"

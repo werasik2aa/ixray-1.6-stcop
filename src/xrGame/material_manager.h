@@ -32,9 +32,11 @@ public:
 	virtual void				reload					(const char* section);
 	virtual void				set_run_mode			(bool run_mode);
 	virtual void				update					(float time_delta, float volume, float step_time, bool standing);
-	IC		u16					last_material_idx		() const;
-	IC		u16					self_material_idx		() const;
-	IC		SGameMtlPair		*get_current_pair		();
+	IC		u16					last_material_idx		() const { return				(m_last_material_idx); }
+	IC		u16					self_material_idx		() const { return				(m_my_material_idx); }
+	IC		SGameMtlPair		*get_current_pair		()
+	{
+		m_movement_control->update_last_material	();
+		return GMLib.GetMaterialPair(m_my_material_idx,m_last_material_idx);
+	}
 };
-
-#include "material_manager_inline.h"

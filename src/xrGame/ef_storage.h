@@ -201,10 +201,14 @@ public:
 											CEF_Storage		();
 	virtual									~CEF_Storage	();
 			CBaseFunction					*function		(const char* function) const;
-	IC		void							alife_evaluation(bool value);
-	IC		CNonALifeParams					&non_alife		();
-	IC		CALifeParams					&alife			();
+	IC		void							alife_evaluation(bool value)
+	{
+		if (value)
+			non_alife().clear	();
+		else
+			alife().clear		();
+	}
+	IC		CNonALifeParams					&non_alife		() { return					(m_non_alife_params); }
+	IC		CALifeParams					&alife			() { return					(m_alife_params); }
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "ef_storage_inline.h"

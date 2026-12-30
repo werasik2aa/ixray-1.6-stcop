@@ -21,7 +21,10 @@ public:
 	virtual CGameObject* cast_game_object() { return nullptr; }
 	virtual CAttachmentOwner*	cast_attachment_owner	() {return this;}
 public:
-	IC						CAttachmentOwner	();
+	IC						CAttachmentOwner	()
+	{
+
+	}
 	virtual					~CAttachmentOwner	();
 	virtual	void			reinit				();
 	virtual	void			reload				(const char* section);
@@ -33,11 +36,9 @@ public:
 			bool			attached			(const CInventoryItem *inventory_item) const;
 			bool			attached			(shared_str sect_name)  const;
 			virtual void	reattach_items		();
-	IC		const xr_vector<CAttachableItem*> &attached_objects	()		const;
+	IC		const xr_vector<CAttachableItem*> &attached_objects	()		const { return			(m_attached_objects); }
 
 	CAttachableItem*		attachedItem		(CLASS_ID clsid)		const;
 	CAttachableItem*		attachedItem		(ALife::_OBJECT_ID id)				const;
 	CAttachableItem*		attachedItem		(shared_str& section)	const;
 };
-
-#include "attachment_owner_inline.h"

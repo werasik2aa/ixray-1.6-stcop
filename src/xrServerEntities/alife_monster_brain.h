@@ -40,7 +40,7 @@ public:
 private:
 			void						process_task			();
 			void						default_behaviour		();
-	IC		bool						can_choose_alife_tasks	() const;
+	IC		bool						can_choose_alife_tasks	() const { return						(m_can_choose_alife_tasks); }
 
 public:
 										CALifeMonsterBrain		(object_type *object);
@@ -61,12 +61,18 @@ public:
 			ALife::EMeetActionType		action_type				(CSE_ALifeSchedulable *tpALifeSchedulable, const int &iGroupIndex, const bool &bMutualDetection);
 
 public:
-	IC		object_type					&object					() const;
-	IC		movement_manager_type		&movement				() const;
+	IC		object_type					&object					() const
+	{
+		VERIFY						(m_object);
+		return						(*m_object);
+	}
+	IC		movement_manager_type		&movement				() const
+	{
+		VERIFY						(m_movement_manager);
+		return						(*m_movement_manager);
+	}
 	CSE_ALifeSmartZone			&smart_terrain			();
-	IC		void						can_choose_alife_tasks	(bool value);
+	IC		void						can_choose_alife_tasks	(bool value) { m_can_choose_alife_tasks	= value; }
 
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "alife_monster_brain_inline.h"

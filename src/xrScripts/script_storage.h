@@ -43,9 +43,13 @@ public:
 public:
 								CScriptStorage				();
 	virtual						~CScriptStorage				();
-	IC		lua_State			*lua						();
-	IC		void				current_thread				(CScriptThread *thread);
-	IC		CScriptThread		*current_thread				() const;
+	IC		lua_State			*lua						() { return				(m_virtual_machine); }
+	IC		void				current_thread				(CScriptThread *thread)
+	{
+		VERIFY					((thread && !m_current_thread) || !thread);
+		m_current_thread		= thread;
+	}
+	IC		CScriptThread		*current_thread				() const { return					(m_current_thread); }
 			bool				load_buffer					(lua_State *L, const char* caBuffer, size_t tSize, const char* caScriptName, const char* caNameSpaceName = 0);
 			bool				load_file_into_namespace	(const char*	caScriptName, const char* caNamespaceName);
 			bool				namespace_loaded			(const char*	caName, bool remove_from_stack = true);
@@ -63,5 +67,3 @@ public:
 			void				flush_log					();
 #endif // DEBUG
 };
-
-#include "script_storage_inline.h"

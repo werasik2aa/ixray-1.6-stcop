@@ -24,14 +24,25 @@ public:
 
 public:
 	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	();
+	IC				CScriptMonsterAction	()
+	{
+		m_tAction		= MonsterSpace::eGA_None;
+		m_bCompleted	= true;
+	}
 	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action);
+	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action)
+	{
+		m_tAction		= action;
+		m_bCompleted	= false;
+	}
 	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action, CScriptGameObject *tObj);
+	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action, CScriptGameObject *tObj)
+	{
+		m_tAction		= action;
+		m_bCompleted	= false;
+		SetObject		(tObj);
+	}
 	virtual ~CScriptMonsterAction	() override;
 			void	SetObject				(CScriptGameObject *tObj);
 
 };
-
-#include "script_monster_action_inline.h"

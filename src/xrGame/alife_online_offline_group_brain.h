@@ -43,10 +43,16 @@ public:
 public:
 	void						update					();
 public:
-	IC		object_type				&object				() const;
-	IC		movement_manager_type	&movement			() const;
+	IC		object_type				&object				() const
+	{
+		VERIFY						(m_object);
+		return						(*m_object);
+	}
+	IC		movement_manager_type	&movement			() const
+	{
+		VERIFY						(m_movement_manager);
+		return						(*m_movement_manager);
+	}
 
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "alife_online_offline_group_brain_inline.h"

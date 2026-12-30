@@ -23,8 +23,16 @@ private:
 	object_type						*m_object;
 
 public:
-	IC								CALifeHumanObjectHandler	(object_type *object);
-	IC		object_type				&object						() const;
+	IC								CALifeHumanObjectHandler	(object_type *object)
+	{
+		VERIFY		(object);
+		m_object	= object;
+	}
+	IC		object_type				&object						() const
+	{
+		VERIFY		(m_object);
+		return		(*m_object);
+	}
 
 public:
 			u16						get_available_ammo_count	(const CSE_ALifeItemWeapon *weapon, ALife::OBJECT_VECTOR &objects);
@@ -51,5 +59,3 @@ public:
 			void					choose_group				(CSE_ALifeGroupAbstract *group_abstract);
 			void					attach_items				();
 };
-
-#include "alife_human_object_handler_inline.h"

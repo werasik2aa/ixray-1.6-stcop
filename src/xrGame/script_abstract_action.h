@@ -13,9 +13,7 @@ public:
 	bool			m_bCompleted;
 
 public:
-	IC				CScriptAbstractAction	();
+	IC				CScriptAbstractAction	() { m_bCompleted		= true; }
 	virtual			~CScriptAbstractAction	();
 	virtual	bool	completed				();
 };
-
-#include "script_abstract_action_inline.h"

@@ -21,8 +21,16 @@ private:
 	u32					m_last_update_time;
 
 public:
-	IC					refreshable_obstacles_query		();
-	IC		const float	&refresh_radius					();
-};
+	IC					refreshable_obstacles_query		() { m_last_update_time	= 0; }
+	IC		const float	&refresh_radius					()
+	{
+		static const float	m_update_objects_radius			= 2.f;
+		static const float	m_large_update_objects_radius	= 100.f;
 
-#include "refreshable_obstacles_query_inline.h"
+		if (Device.dwTimeGlobal < (m_update_objects_radius + m_large_update_check_time))
+			return			(m_update_objects_radius);
+
+		m_last_update_time	= Device.dwTimeGlobal;
+		return				(m_large_update_objects_radius);
+	}
+};

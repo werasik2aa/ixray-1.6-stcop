@@ -32,10 +32,8 @@ public:
 							CScriptThread		(CScriptEngine& engine, const char* caNamespaceName, bool do_string = false, bool reload = false);
 	virtual					~CScriptThread		();
 			bool			update				();
-	IC		bool			active				() const;
-	IC		shared_str		script_name			() const;
-	IC		int				thread_reference	() const;
-	IC		lua_State		*lua				() const;
+	IC		bool			active				() const { return		(m_active); }
+	IC		shared_str		script_name			() const { return		(m_script_name); }
+	IC		int				thread_reference	() const { return		(m_thread_reference); }
+	IC		lua_State		*lua				() const { return		(m_virtual_machine); }
 };
-
-#include "script_thread_inline.h"

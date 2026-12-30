@@ -23,18 +23,31 @@ private:
 	
 public:
 			void	init_external			(CBaseMonster *obj) {m_object = obj;}
-	IC		void	load					(const char* section);
+	IC		void	load					(const char* section)
+	{
+		m_as_min_dist			= pSettings->r_float(section,"as_min_dist");
+		m_as_step				= pSettings->r_float(section,"as_step");
+
+		m_min_attack_distance	= pSettings->r_float(section,"MinAttackDist");
+		m_max_attack_distance	= pSettings->r_float(section,"MaxAttackDist");
+	}
 			
 	// инициализировано состо€ние атаки
-	IC		void	init_attack				();
+	IC		void	init_attack				()
+	{
+		// инициализировать стек
+		for (u32 i=0; i < HIT_STACK_SIZE; i++) m_hit_stack[i] = true;
+
+		m_current_min_distance	= m_min_attack_distance;
+	}
 			void	on_hit_attempt			(bool hit_success);
 
 			// ѕолучить рассто€ние от fire_bone до врага
 			// ¬ыполнить RayQuery от fire_bone в enemy.center
 			float	distance_to_enemy		(const CEntityAlive *enemy);
 
-	IC		float	get_min_distance		();
-	IC		float	get_max_distance		();
+	IC		float	get_min_distance		() { return m_current_min_distance; }
+	IC		float	get_max_distance		() { return (m_max_attack_distance - (m_min_attack_distance - m_current_min_distance)); }
 
 			bool	can_start_melee			(const CEntityAlive *enemy);
 			bool	should_stop_melee		(const CEntityAlive *enemy);
@@ -45,5 +58,3 @@ public:
 #endif
 
 };
-
-#include "melee_checker_inline.h"

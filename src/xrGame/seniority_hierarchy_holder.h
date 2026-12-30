@@ -24,10 +24,8 @@ private:
 	TEAM_REGISTRY					m_teams;
 
 public:
-	IC								CSeniorityHierarchyHolder	();
+	IC								CSeniorityHierarchyHolder	() { SeniorityHierarchy::assign_svector	(m_teams,max_team_count,0); }
 	virtual							~CSeniorityHierarchyHolder	();
 			CTeamHierarchyHolder	&team						(u32 team_id);
-	IC		const TEAM_REGISTRY		&teams						() const;
+	IC		const TEAM_REGISTRY		&teams						() const { return								(m_teams); }
 };
-
-#include "seniority_hierarchy_holder_inline.h"

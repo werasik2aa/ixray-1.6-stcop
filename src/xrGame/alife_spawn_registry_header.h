@@ -21,11 +21,9 @@ protected:
 public:
 	virtual					~CALifeSpawnHeader	();
 	virtual void			load				(IReader &file_stream);
-	IC		u32				version				() const;
-	IC		const xrGUID	&guid				() const;
-	IC		const xrGUID	&graph_guid			() const;
-	IC		u32				count				() const;
-	IC		u32				level_count			() const;
+	IC		u32				version				() const { return			(m_version); }
+	IC		const xrGUID	&guid				() const { return			(m_guid); }
+	IC		const xrGUID	&graph_guid			() const { return			(m_graph_guid); }
+	IC		u32				count				() const { return			(m_count); }
+	IC		u32				level_count			() const { return			(m_level_count); }
 };
-
-#include "alife_spawn_registry_header_inline.h"

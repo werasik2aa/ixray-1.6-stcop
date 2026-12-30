@@ -19,11 +19,13 @@ protected:
 	shared_str					m_name;
 
 public:
-	IC CScriptValue(luabind::object object, const char* name);
+	IC CScriptValue(luabind::object object, const char* name)
+	{
+		m_object	= object;
+		m_name		= name;
+	}
 	virtual ~CScriptValue() = default;
 
 	virtual	void			assign			() = 0;
-	IC		shared_str			name			();
+	IC		shared_str			name			() { return		(m_name); }
 };
-
-#include "script_value_inline.h"

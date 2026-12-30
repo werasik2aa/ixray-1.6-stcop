@@ -18,10 +18,16 @@ private:
 	CAI_Stalker			*m_object;
 
 public:
-	IC					CStalkerSoundDataVisitor	(CAI_Stalker *object);
+	IC					CStalkerSoundDataVisitor	(CAI_Stalker *object)
+	{
+		VERIFY		(object);
+		m_object	=object;
+	}
 	virtual ~CStalkerSoundDataVisitor	() override;
 	virtual void		visit						(CStalkerSoundData *data) override;
-	IC		CAI_Stalker	&object						() const;
+	IC		CAI_Stalker	&object						() const
+	{
+		VERIFY		(m_object);
+		return		(*m_object);
+	}
 };
-
-#include "stalker_sound_data_visitor_inline.h"

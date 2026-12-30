@@ -67,9 +67,13 @@ public:
 			void					set_goal				(MonsterSpace::EObjectAction object_action, CGameObject *game_object = 0, u32 min_queue_size = -1, u32 max_queue_size = -1, u32 min_queue_interval = 300, u32 max_queue_interval = 300);
 			void					set_goal				(MonsterSpace::EObjectAction object_action, CInventoryItem *inventory_item, u32 min_queue_size = -1, u32 max_queue_size = -1, u32 min_queue_interval = 300, u32 max_queue_interval = 300);
 			bool					goal_reached			();
-	IC		bool					hammer_is_clutched		() const;
-	IC		bool const&				infinite_ammo			() const;
-	IC		CObjectHandlerPlanner	&planner				() const;
+	IC		bool					hammer_is_clutched		() const { return				(m_hammer_is_clutched); }
+	IC		bool const&				infinite_ammo			() const { return				(m_infinite_ammo); }
+	IC		CObjectHandlerPlanner	&planner				() const
+	{
+		VERIFY				(m_planner);
+		return				(*m_planner);
+	}
 			void					weapon_bones			(u16 &b0, u16 &b1, u16 &b2) const;
 			bool					weapon_strapped			() const;
 			bool					weapon_strapped			(CWeapon *weapon) const;
@@ -85,5 +89,3 @@ public:
 			void					aim_time				(const CWeapon &weapon, const u32 &aim_time) const;
 			u32						aim_time				(const CWeapon &weapon) const;
 };
-
-#include "object_handler_inline.h"

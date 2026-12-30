@@ -187,7 +187,11 @@ protected:
 	virtual CEntityConditionSimple	*create_entity_condition	(CEntityConditionSimple* ec) override;
 
 public:
-	IC		CEntityCondition	&conditions					() const;
+	IC		CEntityCondition	&conditions					() const
+	{
+		VERIFY		(m_entity_condition);
+		return		(*m_entity_condition);
+	}
 	IC		CMaterialManager	&material					() const {VERIFY(m_material_manager); return(*m_material_manager);}
 
 
@@ -213,10 +217,10 @@ public:
 public:
 	virtual	Fvector				predict_position			(const float &time_to_check) const;
 	virtual	Fvector				target_position				() const;
-	IC		bool const			&is_agresive				() const;
-	IC		void				is_agresive					(bool const &value);
-	IC		bool const			&is_start_attack			() const;
-	IC		void				is_start_attack				(bool const &value);
+	IC		bool const			&is_agresive				() const { return		(m_is_agresive); }
+	IC		void				is_agresive					(bool const &value) { m_is_agresive = value; }
+	IC		bool const			&is_start_attack			() const { return		(m_is_start_attack); }
+	IC		void				is_start_attack				(bool const &value) { m_is_start_attack = value; }
 
 
 public:
@@ -236,5 +240,3 @@ private:
 	mutable CRandom						m_hit_bones_random;
 	mutable xr_atomic_bool				m_hit_bone_surface_areas_actual;
 };
-
-#include "entity_alive_inline.h"

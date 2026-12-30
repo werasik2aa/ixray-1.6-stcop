@@ -42,13 +42,23 @@ protected:
 			void			assign_enemy_masks	();
 			float			evaluate			(const CEntityAlive *object0, const CEntityAlive *object1) const;
 			void			exchange_enemies	(CMemberOrder &member0, CMemberOrder &member1);
-	IC		CAgentManager	&object				() const;
+	IC		CAgentManager	&object				() const
+	{
+		VERIFY				(m_object);
+		return				(*m_object);
+	}
 
 public:
-	IC						CAgentEnemyManager	(CAgentManager *object);
+	IC						CAgentEnemyManager	(CAgentManager *object)
+	{
+		VERIFY				(object);
+		m_object			= object;
+		m_only_wounded_left	= false;
+		m_is_any_wounded	= false;
+	}
 			void			update				();
 			void			distribute_enemies	();
-	IC		ENEMIES			&enemies			();
+	IC		ENEMIES			&enemies			() { return				(m_enemies); }
 			void			remove_links		(CObject *object);
 
 private:
@@ -61,5 +71,3 @@ public:
 			bool			assigned_wounded	(const CEntityAlive *wounded, const CAI_Stalker *member);
 			bool			useful_enemy		(const CEntityAlive *enemy, const CAI_Stalker *member) const;
 };
-
-#include "agent_enemy_manager_inline.h"

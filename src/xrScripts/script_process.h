@@ -62,9 +62,7 @@ public:
 	virtual							~CScriptProcess	();
 			void					update			();
 			void					add_script		(const char*	script_name, bool string, bool reload);
-	IC		const SCRIPT_REGISTRY	&scripts		() const;
-	IC		shared_str				name			() const;
+	IC		const SCRIPT_REGISTRY	&scripts		() const { return	(m_scripts); }
+	IC		shared_str				name			() const { return	(m_name); }
 	void DestroyScripts();
 };
-
-#include "script_process_inline.h"
