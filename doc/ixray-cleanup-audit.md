@@ -2163,3 +2163,17 @@ AST первого уровня и вложенных инструкций по 
 - После функции: 1375
 
 *Полная таблица (3467 строк) находится в HTML-аудите; вручную разобранные примеры сохранены выше.*
+
+## Дополнительный аудит Publish* / публикации состояния (30.12, после разделения сети)
+
+**Не считать название Publish доказательством мусора/AI.** Найдены пять разных runtime-реализаций; у некоторых реально есть mutex, snapshot или profiler. SDK/tools оставлены вне этой задачи. Проверить смысл и стоимость, не удалять механизм синхронизации потоков.
+
+| Место | Фактическая роль / что проверить |
+|---|---|
+| `src/Layers/xrRenderPC_R4/SkeletonDents.cpp:381`, BodyDentState::PublishGlass | Введён upstream `4676a2109` (2026-12-28, Himeko5170, Cars: trace bullets against vehicle meshes and break individual glass panes; 31 файл, 2316 добавленных строк). Два writer-вызова SetBulletGlassDamage (:358–378) и UpdateGlass (:398–452), под Mutex; пересобирает Pending.BrokenGlass из указателей на Pieces, увеличивает GlassRevision, ставит атомарный GlassChanged. PrepareDraw (:570–625) копирует Pending→Current под lock, инвалидирует только поверхности стёкол; SkeletonBulletCollision.cpp:510–518 тоже потребляет revision/PaneDamage. Это не пустой proxy. Аудит: lifetime layout/pointers при смене визуала, размер PaneDamage vs Layout, только изменившиеся стёкла, нет ли избыточной перестройки списка и копии, смена shot/crushed без изменения broken-mask, повторный publish, очистка/repair. Сохранить разделение visual snapshot и состояния игровой физики, измерить выгоду до замены структуры. |
+| `CCar::PublishDashboardNeedleLight`, Car.cpp:4499 | Однострочный atomic store release с двумя вызовами; можно проверить, достаточно ли существующего SyncDashboardNeedleLight и общей установки состояния. Не терять atomic/Unbound и потребителей render thread. |
+| `ScopeViewState::PublishViewProjection`, ScopeViewState.h:42 | Записывает матрицу и frame, GetViewProjection возвращает только актуальное значение. По смыслу обычный setter (SetViewProjection), убрать лишний слой нельзя без проверки getter/одного frame. Источник `9da8c14d1`; переименование P3, не FPS-фикс. |
+| `CarTraceStats::Publish`, Car.cpp:816 | Только IXRAY_TRACE, при выключенном канале сразу возвращает. Реальные диагностические счётчики; оценить повторный проход по Cars и lookup при включённом профилировании, не убирать метрики. Источник `8ad48d950`. |
+| `Panel::Publish`, ImUtils/PlacementPanel.cpp:386 | Снимок Lua-таблицы в native rows для deferred UI, с lock и ограничением 4096. Не заменить ссылкой на Lua-объект из render callback. Источник `d6cd5ab42`. Проверить duplicate caption/строки/переоткрытие, а не убрать snapshot. |
+
+Upstream `13bba3fa7` «Fix build» — не новый алгоритм PublishGlass: исправил вставку определения GetGlassPaneCenter внутрь незакрытой UpdateGlass, переместив завершение предыдущей функции перед ним. Уже перенесён. Широкий commit 4676a2109 и его соседние изменения в SkeletonDents, SkeletonBulletCollision, CarBulletGlass, CarDeformation, HUDTarget/Level_Bullet_Manager — отдельный аудит архитектуры игрового столкновения/рендера, не возвращать целиком старые файлы. Проверять полезность и реальные дубли после сравнения, не утверждать происхождение AI по имени. SDK utility PublishLightPreview*, xrInsights::Publish: исключены из основной чистки.

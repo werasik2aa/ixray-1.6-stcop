@@ -172,3 +172,10 @@ GitHub-ветка clean_sync_mt подтверждена на c81292063ffa61e773
 | 9. Car | Первичная карта цепочек; пофайловый аудит впереди |
 
 Предыдущие связанные решения и MPFutWerasik коммиты: `doc/ixray-cleanup-audit.md`. Не считать этот документ доказательством runtime-багов без проверки игры; найденные расхождения — конкретные места для исправления/подтверждения. Ни код, ни сборка, ни push на этом этапе не выполнялись.
+
+## Чекпоинт структурного этапа
+
+- `88f7ec33b` разнёс 4232 строки xrServer.cpp по Connect/Disconnect, Update, Message, process_event, ownership, destroy, spawn, SLS и ID. Основной файл 405 строк до удаления wrapper.
+- `49bc238a1` отделил Level_network_connect и Level_network_disconnect от отправки и циклов репликации. Основной файл 223 строки. Проверены исходные тела побайтово и баланс директив препроцессора; CMake glob подхватывает новые файлы. Сборка/runtime не запускались.
+- `2c15c0655` убран невиртуальный proxy entity_Create (3 вызова перенесены на F_entity_Create); entity_Destroy сохранён, поскольку реально управляет ID и ownership.
+- Уточнение №12: map_location.cpp:465,512 — ePosToActor может привязать полученную метку к CurrentEntity получателя. Проверять ID именно собственного player actor, а не наблюдаемого camera entity; snapshot и delta не должны привязывать чужой marker к себе. Нативная self marker одна на host и client, отдельные teammate marker только если нужны, повторный импорт идемпотентен, rejoin/respawn меняют ID корректно.
