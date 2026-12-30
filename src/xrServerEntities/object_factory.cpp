@@ -25,3 +25,18 @@ void CObjectFactory::init()
 {
     register_script_classes();
 }
+
+// Originally implemented by Oles Shyshkovtsov, Alexander Maksimchuk, Victor Reutskiy and Dmitriy Iassenev.
+CSE_Abstract* F_entity_Create(const char* section)
+{
+    // A missing section (or one without a server 'class') is a data problem,
+    // not a fatal one: log and skip so a bad spawn request can never take the
+    // game down (viewer/sandbox spawns hit this with arbitrary section names).
+    if (pSettings->section_exist(section) && pSettings->line_exist(section, "class"))
+    {
+        return (object_factory().server_object(pSettings->r_clsid(section, "class"), section));
+    }
+
+    Msg("! Error: cannot spawn - section '%s' is missing or has no 'class' line", section);
+    return nullptr;
+}

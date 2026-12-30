@@ -228,7 +228,7 @@ namespace ViewerSimulationStressDetail
 
     bool ValidateObject(CObject& object, ImUtils::Viewer::SSimulationStressCounters& counters)
     {
-        if (object.OwnerLevel != g_pGameLevel || !_valid(object.Position()))
+        if ((object.getReady() && object.ID() != ALife::INVALID_OBJECT_ID && Level().Objects.net_Find(object.ID()) != &object) || !_valid(object.Position()))
             return false;
         ++counters.ValidatedObjects;
         CGameObject* gameObject = object.cast_game_object();

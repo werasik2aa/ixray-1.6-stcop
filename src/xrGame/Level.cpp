@@ -282,6 +282,12 @@ CLevel::~CLevel()
     Flow.ActiveInput = nullptr;
 
     WaitLevelLoad();
+    if (Objects.o_count())
+    {
+        R_ASSERT(g_pGameLevel == this);
+        Objects.Unload();
+    }
+
     if (!LevelDesc.Parallel)
         ai().DropLevelPreload();
     if (!LevelDesc.Parallel)

@@ -397,7 +397,17 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GEG_PLAYER_DISABLE_SPRINT:
         case GEG_PLAYER_WEAPON_HIDE_STATE:
         {
-            SendTo(SV_Client->ID, P, net_flags(true, true));
+            if (!receiver || !receiver->owner)
+                break;
+
+            const bool fromServer = SV_Client && sender == SV_Client->ID;
+            if (!fromServer && (type == GEG_PLAYER_DISABLE_SPRINT || sender != receiver->owner->ID))
+                break;
+
+            if (SV_Client)
+                SendTo(SV_Client->ID, P, net_flags(true, true));
+            if (receiver->owner != SV_Client)
+                SendTo(receiver->owner->ID, P, net_flags(true, true));
 
 #ifdef SLOW_VERIFY_ENTITIES
             VERIFY(verify_entities());

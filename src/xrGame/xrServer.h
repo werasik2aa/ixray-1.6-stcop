@@ -71,7 +71,6 @@ private:
 
     file_transfer::server_site* m_file_transfers;
 
-    u32 m_last_update_time;
 
 
 
@@ -127,13 +126,13 @@ public:
 #endif
 
     void net_Export(xrClientData* CL, NET_Packet& P);
+    void ServerSave(bool broadcast = true, bool forceLegacy = false);
     void Perform_transfer(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
     void Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta);
     void Perform_destroy(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);
 
     CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstract* existingEntity = nullptr);
     void Process_update(NET_Packet& P, ClientID sender);
-    void Process_save(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
     void Process_event_ownership(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, bool bForced = false);
     bool Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);
@@ -158,7 +157,6 @@ public:
 
     // extended functionality
     virtual u32 OnMessage(NET_Packet& P, ClientID sender) override; // Non-Zero means broadcasting with "flags" as returned
-            u32 OnMessageSync(NET_Packet& P, ClientID sender);
     virtual void OnCL_Connected(IClient* CL) override;
     virtual void OnCL_Disconnected(IClient* CL) override;
     virtual bool OnCL_QueryHost() override;

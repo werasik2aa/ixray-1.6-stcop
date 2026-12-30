@@ -125,10 +125,10 @@ namespace CarCorpsePlacement
 #ifdef IXRAY_TRACE
         if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
         {
-            static_cast<CLevel&>(Victim.OwningLevel()).CarTrace.OtherBoxes.fetch_add(1, std::memory_order_relaxed);
+            Level().CarTrace.OtherBoxes.fetch_add(1, std::memory_order_relaxed);
         }
 #endif
-        Collider.box_query(Victim.OwningLevel().ObjectSpace, WorldBounds);
+        Collider.box_query(Level().ObjectSpace, WorldBounds);
         for (const CDB::RESULT& Hit : Collider.r_vec())
         {
             const auto& Triangle = Hit.model->get_tris()[Hit.tris_id];
@@ -300,7 +300,7 @@ CarCorpsePlacement::SPlacement CarCorpsePlacement::Calculate(const SRagdollImpac
     {
         return Result;
     }
-    const Fbox& LevelBounds = Victim.OwningLevel().ObjectSpace.GetBoundingVolume();
+    const Fbox& LevelBounds = Level().ObjectSpace.GetBoundingVolume();
     const Fvector Original = Direction;
     float BestDistance = 0.f;
     float BestLift = 0.f;

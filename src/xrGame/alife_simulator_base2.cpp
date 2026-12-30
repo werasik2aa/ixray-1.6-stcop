@@ -96,8 +96,8 @@ u32 CALifeSimulatorBase::net_Export(NET_Packet& P, u32 start, u32 end) const
         if ((object->m_bOnline && !object->cast_online_offline_group()) || !object->Net_Relevant())
             continue;
 
-        const u32 chunk = P.w_tell();
-        P.w_u32(0);
+        u32 chunk;
+        P.w_chunk_open32(chunk);
         P.w_object_id(object->ID);
         P.w_u32(object->s_name._get()->dwCRC);
         if (CSE_ALifeMonsterAbstract* monster = object->cast_monster_abstract())
@@ -112,8 +112,7 @@ u32 CALifeSimulatorBase::net_Export(NET_Packet& P, u32 start, u32 end) const
         }
         object->UPDATE_Write(P);
 
-        const u32 size = P.w_tell() - chunk - sizeof(u32);
-        P.w_seek(chunk, &size, sizeof(size));
+        P.w_chunk_close32(chunk);
         if (P.w_tell() >= NET_PacketSizeLimit / 2)
             return it->first + 1;
     }

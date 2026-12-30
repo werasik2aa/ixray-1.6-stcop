@@ -431,9 +431,5 @@ void CALifeStorageManager::prepare_objects_for_save()
     if (!m_server)
         return;
 
-    Level().ClientSend(true);
-    if (!EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        Level().ClientSave();
-    }
+    m_server->ServerSave();
 }

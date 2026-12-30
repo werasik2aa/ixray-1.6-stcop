@@ -403,6 +403,9 @@ void CScriptGameObject::SetActorPosition(Fvector pos)
 
 void CScriptGameObject::SetNpcPosition(Fvector pos)
 {
+    if (OnClient())
+        return;
+
     if (CCreature* obj = object().cast_creature())
     {
         Fmatrix F = obj->XFORM();

@@ -93,7 +93,7 @@ void CLevel::ClientReceive()
                 continue;
             }
             P->r_begin(m_type);
-            if (m_type != M_SV_SPAWNS && m_type != M_UPDATE_OBJECTS && m_type != M_SV_UPDATE_OBJECTS)
+            if (m_type != M_SV_SPAWNS && m_type != M_CL_UPDATE_OBJECTS && m_type != M_SV_UPDATE_OBJECTS)
             {
                 net_msg_Release();
                 continue;
@@ -175,9 +175,12 @@ void CLevel::ClientReceive()
             {
                 game->net_import_update(*P);
             }break;
-        case M_UPDATE_OBJECTS:
+        case M_GTIME_UPDATE:
+            game->net_import_GameTime(*P);
+            break;
+        case M_CL_UPDATE_OBJECTS:
             {
-                Objects.net_Import(P);
+                Objects.net_Import(*P);
 
                 if (OnClient()) UpdateDeltaUpd(timeServer());
                 IClientStatistic pStat = Level().GetStatistic();
@@ -197,7 +200,6 @@ void CLevel::ClientReceive()
             if (OnClient() && IsGameTypeSingle() && ai().get_alife())
                 ai().alife().net_Import(*P);
             break;
-        case M_CL_UPDATE:
         case M_CL_UPDATE_1OBJECT:
             {
                 if (OnClient())
@@ -206,7 +208,6 @@ void CLevel::ClientReceive()
                 }
 
                 ID = P->r_object_id();
-                u32 Ping = m_type == M_CL_UPDATE ? P->r_u32() : 0;
                 CObject* finded = Objects.net_Find(ID);
                 CGameObject* O = finded != nullptr ? finded->cast_game_object() : nullptr;
                 if (O == nullptr)
@@ -226,13 +227,8 @@ void CLevel::ClientReceive()
                     break;
                 }
 
-                u32 dTime = 0;
-                if ((Level().timeServer() + Ping) < P->timeReceive)
-                {
-                    dTime = Ping;
-                }
-                else
-                    dTime = Level().timeServer() - P->timeReceive + Ping;
+                const u32 now = timeServer();
+                const u32 dTime = now >= P->timeReceive ? now - P->timeReceive : 0;
                 u32 NumSteps = physics_world()->CalcNumSteps(dTime);
                 SetNumCrSteps(NumSteps);
 
@@ -302,10 +298,9 @@ void CLevel::ClientReceive()
                 }
                 MakeReconnect();
             }break;
-        case M_SAVE_GAME:
-            {
-                ClientSave();
-            }break;
+        case M_SAVE_PACKET_OBJECTS:
+            Objects_net_Load(*P);
+            break;
         case M_CLIENT_CONNECT_RESULT:
             {
                 OnConnectResult(*P);

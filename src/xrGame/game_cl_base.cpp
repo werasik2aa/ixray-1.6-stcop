@@ -213,9 +213,6 @@ void game_cl_GameState::net_import_update(NET_Packet& P)
         //that store GAME_EVENT_PLAYER_CONNECTED
         game_PlayerState::skip_Import(P);
     }
-
-    //Syncronize GameTime
-    net_import_GameTime(P);
 }
 
 void game_cl_GameState::net_signal(NET_Packet& P)

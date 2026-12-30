@@ -21,8 +21,8 @@ protected:
     float m_online_distance;
     float m_offline_distance;
     mutable xrSRWLock SwitchCentreLock;
-    mutable Fvector SwitchCentre;
-    mutable u32 SwitchCentreFrame = u32(-8);
+    Fvector SwitchCentre;
+    bool HasSwitchCentre = false;
 
 protected:
             bool synchronize_location(CSE_ALifeDynamicObject *object);
@@ -66,8 +66,9 @@ public:
     IC float switch_distance() const;
     IC void set_switch_distance(float switch_distance);
     IC void set_switch_factor(float switch_factor);
-            void set_switch_centre(const Fvector& centre) const;
-            Fvector switch_centre() const;
+            void set_switch_centre(const Fvector& centre);
+            void clear_switch_centre();
+            float nearest_client_distance_sqr(const Fvector& position) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////

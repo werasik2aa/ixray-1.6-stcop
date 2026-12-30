@@ -81,14 +81,14 @@ void CObjectList::o_activate(CObject* O)
     VERIFY(O && O->processing_enabled());
     o_remove(objects_sleeping,O);
     objects_active.push_back(O);
-    O->MakeMeCrow();
+    O->RequestFrameUpdate();
 }
 void CObjectList::o_sleep(CObject* O)
 {
     VERIFY(O && !O->processing_enabled());
     o_remove(objects_active,O);
     objects_sleeping.push_back(O);
-    O->MakeMeCrow();
+    O->RequestFrameUpdate();
 }
 
 void CObjectList::SingleUpdate(CObject* O)
@@ -343,87 +343,74 @@ void CObjectList::net_Unregister(CObject* O)
 
 int g_Dump_Export_Obj = 0;
 
-u32 CObjectList::net_Export(NET_Packet* _Packet, u32 start, u32 max_object_size)
+u32 CObjectList::net_Export(NET_Packet& P, u32 start, u32 end)
 {
-    PROF_EVENT("CObjectList::net_Export")
-    if (g_Dump_Export_Obj) Msg("---- net_export --- ");
+    PROF_EVENT("CObjectList::net_Export");
+    if (g_Dump_Export_Obj)
+        Msg("---- net_export --- ");
 
-    NET_Packet& Packet = *_Packet;
-    u32 position;
-    for (; start<objects_active.size() + objects_sleeping.size(); start++) {
-        PROF_EVENT("CObjectList::net_Export::elem")
-        CObject* P = (start<objects_active.size()) ? objects_active[start] : objects_sleeping[start-objects_active.size()];
-        if (P->net_Relevant() && !P->getDestroy()) {
-            Packet.w_object_id(P->ID());
-            Packet.w_chunk_open8(position);
-            //Msg						("cl_export: %d '%s'",P->ID(),*P->cName());
-            P->net_Export(Packet);
+    for (; start < end; ++start)
+    {
+        CObject* object = o_get_by_iterator(start);
+        if (!object || !object->net_Relevant() || object->getDestroy())
+            continue;
 
-            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-            {
-                P->SyncWrite(Packet);
-            }
+        u32 chunk;
+        P.w_chunk_open16(chunk);
+        P.w_object_id(object->ID());
+        object->net_Export(P);
+        if (g_pGamePersistent->GameType() == eGameIDFreeMP)
+            object->SyncWrite(P);
 
-#ifdef DEBUG
-            u32 size = u32(Packet.w_tell()-position)-sizeof(u8);
-            if (size>=256) {
-                Debug.fatal(DEBUG_INFO,"Object [%s][%d] exceed network-data limit\n size=%d, Pend=%d, Pstart=%d",
-                    *P->cName(), P->ID(), size, Packet.w_tell(), position);
-            }
-#endif
-            if (g_Dump_Export_Obj)
-            {
-                u32 size_ = u32(Packet.w_tell()-position)-sizeof(u8);
-                Msg("* %s : %d", *(P->cNameSect()), size_);
-            }
-            Packet.w_chunk_close8(position);
-            if (Packet.w_tell() >= max_object_size)
-                break;
+        if (P.w_tell() - chunk + sizeof(u16) >= NET_PacketSizeLimit)
+        {
+            Msg("! Object %u update exceeds packet limit", object->ID());
+            P.B.data.resize(chunk);
+            continue;
         }
+
+        if (P.w_tell() >= NET_PacketSizeLimit)
+        {
+            P.B.data.resize(chunk);
+            return start;
+        }
+
+        P.w_chunk_close16(chunk);
+        if (g_Dump_Export_Obj)
+            Msg("* %s : %u", *object->cNameSect(), P.w_tell() - chunk - sizeof(u16));
+
+        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+            return start + 1;
     }
-    if (g_Dump_Export_Obj) Msg("------------------- ");
-    return start+1;
+    return start;
 }
 
 int g_Dump_Import_Obj = 0;
 
-void CObjectList::net_Import(NET_Packet* Packet)
+void CObjectList::net_Import(NET_Packet& P)
 {
-    PROF_EVENT("CObjectList::net_Import")
-    if (g_Dump_Import_Obj) Msg("---- net_import --- ");
-
-    while (!Packet->r_eof())
+    PROF_EVENT("CObjectList::net_Import");
+    while (P.r_elapsed() >= sizeof(u16))
     {
-        PROF_EVENT("CObjectList::net_Import::elem")
-        ALife::_OBJECT_ID ID;
-        ID = Packet->r_object_id();
-        u8 size; Packet->r_u8(size);
-
-        CObject* P = net_Find(ID);
-        if (P)
+        const u16 size = P.r_u16();
+        if (size < sizeof(ALife::_OBJECT_ID) || size > P.r_elapsed())
         {
-
-            u32 rsize = Packet->r_tell();
-
-            P->net_Import(*Packet);
-
-            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-            {
-                P->SyncRead(*Packet);
-            }
-
-            if ((Packet->r_tell() - rsize) != size)
-            {
-                Debug.fatal(DEBUG_INFO, "BEER");
-            }
-
-            if (g_Dump_Import_Obj) Msg("* %s : %d - %d", *(P->cNameSect()), size, Packet->r_tell() - rsize);
-
+            Msg("! Invalid object update chunk size [%u]", size);
+            break;
         }
-        else Packet->r_advance(size);
-    }
 
-    if (g_Dump_Import_Obj) Msg("------------------- ");
+        const u32 end = P.r_tell() + size;
+        if (CObject* object = net_Find(P.r_object_id()))
+        {
+            object->net_Import(P);
+            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
+                object->SyncRead(P);
+            if (g_Dump_Import_Obj)
+                Msg("* %s : %u", *object->cNameSect(), size);
+        }
+
+        P.r_seek(end);
+    }
 }
 
 /*
@@ -478,9 +465,9 @@ bool CObjectList::RegisterExternal(CObject& object)
     if (std::find(objects_sleeping.begin(), objects_sleeping.end(), &object) != objects_sleeping.end() ||
         std::find(objects_active.begin(), objects_active.end(), &object) != objects_active.end())
         return false;
-    object.OwnerLevel = OwnerLevel != nullptr ? OwnerLevel : g_pGameLevel;
-    if (object.OwnerLevel != nullptr && object.OwnerLevel->Services.Spatial != nullptr)
-        object.SpatialComponent->space = object.OwnerLevel->Services.Spatial;
+    IGame_Level* level = OwnerLevel ? OwnerLevel : g_pGameLevel;
+    if (level && level->Services.Spatial)
+        object.SpatialComponent->space = level->Services.Spatial;
     objects_sleeping.push_back(&object);
     return true;
 }
@@ -489,9 +476,9 @@ CObject* CObjectList::Create(const char* name)
 {
     CObject* O = g_pGamePersistent->ObjectPool.create(name);
 //	Msg("CObjectList::Create [%x]%s", O, name);
-    O->OwnerLevel = OwnerLevel != nullptr ? OwnerLevel : g_pGameLevel;
-    if (O->OwnerLevel != nullptr && O->OwnerLevel->Services.Spatial != nullptr)
-        O->SpatialComponent->space = O->OwnerLevel->Services.Spatial;
+    IGame_Level* level = OwnerLevel ? OwnerLevel : g_pGameLevel;
+    if (level && level->Services.Spatial)
+        O->SpatialComponent->space = level->Services.Spatial;
     objects_sleeping.push_back(O);
     return O;
 }

@@ -585,7 +585,7 @@ void CCar::SWheel::WheellCollisionCallback(bool& do_colide,bool bo1,CPHContact& 
         const auto* Params = static_cast<const SWheelCollisionParams*>(cphc.GetCallbackData(bo1));
         if (Params && Params->pwheel && Params->pwheel->car)
         {
-            auto& Owner = static_cast<CLevel&>(Params->pwheel->car->OwningLevel());
+            auto& Owner = Level();
             Owner.CarTrace.WheelContacts.fetch_add(1, std::memory_order_relaxed);
         }
     }
@@ -1178,7 +1178,7 @@ void CCar::SWheel::Play(Fvector c_pos, u16 m1_id, u16 m2_id, bool tire_fulleffec
 #ifdef IXRAY_TRACE
                     if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
                     {
-                        static_cast<CLevel&>(car->OwningLevel()).CarTrace.SkidParticleRequests.fetch_add(1, std::memory_order_relaxed);
+                        Level().CarTrace.SkidParticleRequests.fetch_add(1, std::memory_order_relaxed);
                     }
 #endif
                 }

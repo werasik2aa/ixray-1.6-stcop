@@ -33,191 +33,198 @@
 
 ENGINE_API bool g_dedicated_server;
 
-const int max_objects_size = 2*1024;
 const int max_objects_size_in_save = 8*1024;
 
-void CLevel::ClientSend(bool force)
+void CLevel::UpdateSVCL()
 {
+    PROF_EVENT("CLevel::UpdateSVCL");
+    if (!game_configured)
+        return;
+
+    u32 server_time = timeServer();
+    const int update_rate = Server ? psNET_ServerUpdate : psNET_ClientUpdate;
+    if (update_rate <= 0) return;
+
+    u32 update_interval = 10000 / update_rate;
     if (OnClient())
     {
-        if (!net_HasBandwidth())
+        CActor* pActor = Actor();
+        if (server_time - m_dwLastClientSendTime >= update_interval &&
+            pActor && !pActor->getDestroy() && pActor->net_Relevant() && net_HasBandwidth())
+        {
+            m_dwLastClientSendTime = server_time;
+            NET_Packet P;
+            P.w_begin(M_CL_UPDATE_1OBJECT);
+            P.w_object_id(pActor->ID());
+            pActor->net_Export(P);
+            Send(P, net_flags(false, false, false, true));
+
+            CGameObject* holder = pActor->Holder() ? pActor->Holder()->cast_game_object() : nullptr;
+            if (holder)
+            {
+                NET_Packet P;
+                P.w_begin(M_CL_UPDATE_1OBJECT);
+                P.w_object_id(holder->ID());
+                holder->net_Export(P);
+                Send(P, net_flags(false, false, false, true));
+            }
+        }
+        Flush_Send_Buffer();
+        return;
+    }
+
+    if (!Server || Server->GetClientsCount() <= 1)
+        return;
+
+    IClient* host = Server->GetServerClient();
+    if (!host)
+        return;
+
+    NET_Packet P;
+    if (server_time - m_lastNetUpdate >= update_interval)
+    {
+        m_lastNetUpdate = server_time;
+        const u32 count = Objects.o_count();
+        for (u32 start = 0; start < count; )
+        {
+            P.w_begin(M_CL_UPDATE_OBJECTS);
+            start = Objects.net_Export(P, start, count);
+
+            if (P.w_tell() <= sizeof(u16))
+                continue;
+
+            CompressPacket(P);
+            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+        }
+
+        if (server_time - m_dwLastWeatherUpdateTime >= 1000)
+        {
+            m_dwLastWeatherUpdateTime = server_time;
+            P.w_begin(M_GTIME_UPDATE);
+            Server->game->net_Export_GameTime(P);
+            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+        }
+
+        if (server_time - m_lastALifeUpdate >= 10000)
+        {
+            m_lastALifeUpdate = server_time;
+            if (ai().get_alife())
+            {
+                const auto& objects = ai().alife().objects().objects();
+                const u32 count = objects.empty() ? 0 : u32(objects.rbegin()->first) + 1;
+                for (u32 start = 0; start < count; )
+                {
+                    P.w_begin(M_SV_UPDATE_OBJECTS);
+                    start = ai().alife().net_Export(P, start, count);
+
+                    if (P.w_tell() <= sizeof(u16))
+                        continue;
+
+                    CompressPacket(P);
+                    Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+                }
+            }
+        }
+    }
+}
+
+void CLevel::Objects_net_Load(NET_Packet& P)
+{
+    NET_Packet object_packet;
+    while (!P.r_eof())
+    {
+        if (P.r_elapsed() < sizeof(u32))
             return;
 
-        CObject* object = CurrentControlEntity();
-        const bool coop = IsGameTypeSingle() && !UseLocalTransport();
-        if (object && !coop)
+        const u32 size = P.r_u32();
+        if (size < sizeof(ALife::_OBJECT_ID) + sizeof(u16) || size > P.r_elapsed())
+            return;
+
+        const u32 chunk_end = P.r_tell() + size;
+        const ALife::_OBJECT_ID ID = P.r_object_id();
+        const u32 data_start = P.r_tell();
+        const u16 client_data_size = P.r_u16();
+        const u32 client_data_start = P.r_tell();
+        P.r_seek(chunk_end);
+        if (client_data_size > chunk_end - client_data_start)
+            continue;
+
+        if (Server)
         {
-            if (CActor* actor = object->cast_actor())
-                if (actor->Holder())
-                    if (CObject* holder = actor->Holder()->cast_game_object())
-                        object = holder;
+            CSE_Abstract* E = Server->ID_to_entity(ID);
+            if (!E)
+                continue;
+
+            object_packet.construct(P.B.data.data() + data_start, chunk_end - data_start);
+            object_packet.read_start();
+            E->net_Ready = true;
+            E->load(object_packet);
+            if (!object_packet.r_eof())
+                Msg("! load/save mismatch, object: '%s', remaining=%u", E->name_replace(), object_packet.r_elapsed());
+            continue;
         }
 
-        if (object && !object->getDestroy() && object->net_Relevant())
+        CGameObject* O = smart_cast<CGameObject*>(Objects.net_Find(ID));
+        if (O && !O->getDestroy() && client_data_size)
         {
-            NET_Packet P;
-            P.w_begin(coop ? M_CL_UPDATE_1OBJECT : M_CL_UPDATE);
-            P.w_object_id(object->ID());
-            if (!coop)
-                P.w_u32(0); // legacy ping slot
-
-            const u32 payload = P.w_tell();
-            object->net_Export(P);
-            if (P.w_tell() > payload)
-                Send(P, net_flags(false, false, false, true));
+            O->set_client_data_version(SPAWN_VERSION);
+            IReader reader(P.B.data.data() + client_data_start, client_data_size);
+            O->net_Load(reader);
         }
+    }
+}
 
+u32 CLevel::Objects_net_Save(NET_Packet& P, u32 start)
+{
+    for (; start < Objects.o_count(); ++start)
+    {
+        CGameObject* O = smart_cast<CGameObject*>(Objects.o_get_by_iterator(start));
+        if (!O || O->getDestroy() || !O->net_SaveRelevant())
+            continue;
+
+        u32 position;
+        P.w_chunk_open32(position);
+        P.w_object_id(O->ID());
+        O->net_Save(P);
+        P.w_chunk_close32(position);
+        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+            return start + 1;
+    }
+    return start;
+}
+
+void CLevel::Send(NET_Packet& P, u32 dwFlags, u32 dwTimeout)
+{
+    if (IsDemoPlayStarted() || IsDemoPlayFinished())
+        return;
+
+    if (Server)
+    {
+		Server->OnMessage(P, GetClientID());
+		return;
+    }
+
+    IPureClient::Send(P, dwFlags, dwTimeout);
+}
+
+void CLevel::net_Update()
+{
+    if (game_configured)
+    {
+        Device.Statistic->netClient2.Begin();
         if (m_file_transfer)
         {
             m_file_transfer->update_transfer();
             m_file_transfer->stop_obsolete_receivers();
         }
 
-        Flush_Send_Buffer();
-        return;
-    }
+        UpdateSVCL();
 
-    if (!Server)
-        return;
-
-    IClient* host = Server->GetServerClient();
-    const bool coop = IsGameTypeSingle() && !UseDirectConnection() && !UseLocalTransport();
-    const u32 now = timeServer();
-    const bool due = psNET_ServerUpdate > 0 && now - m_lastCoopUpdate >= u32(1000 / psNET_ServerUpdate);
-    if (!force && IsGameTypeSingle() && (coop ? !due : !net_HasBandwidth()))
-        return;
-
-    if (coop && due)
-        m_lastCoopUpdate = now;
-    const bool broadcast = coop && due && host && game_configured && Server->GetClientsCount() > 1;
-
-    // Keep the host's live CSE state current, including explicit save and level-change calls.
-    NET_Packet P;
-    const u32 count = Objects.o_count();
-    for (u32 start = 0; start < count;)
-    {
-        P.w_begin(M_UPDATE);
-        start = Objects.net_Export(&P, start, max_objects_size);
-        if (P.w_tell() <= sizeof(u16))
-            continue;
-
-        if (coop && host)
-            Server->OnMessageSync(P, host->ID);
-        else
-            Send(P, net_flags(false));
-
-        if (broadcast)
-        {
-            const u16 message = M_UPDATE_OBJECTS;
-            P.w_seek(0, &message, sizeof(message));
-            CompressPacket(P);
-            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
-        }
-    }
-
-    if (m_file_transfer)
-    {
-        m_file_transfer->update_transfer();
-        m_file_transfer->stop_obsolete_receivers();
-    }
-
-    if (!broadcast || !ai().get_alife())
-        return;
-
-    if (m_nextALifeObject == ALife::INVALID_OBJECT_ID)
-    {
-        if (now - m_lastALifeUpdate < 10000)
-            return;
-        m_lastALifeUpdate = now;
-        m_nextALifeObject = 0;
-    }
-
-    CALifeSimulator& alife = ai().alife();
-    const auto& registry = alife.objects().objects();
-    const u32 end = registry.empty() ? 0 : registry.rbegin()->first + 1;
-    if (m_nextALifeObject < end)
-    {
-        P.w_begin(M_SV_UPDATE_OBJECTS);
-        m_nextALifeObject = alife.net_Export(P, m_nextALifeObject, end);
-        if (P.w_tell() > sizeof(u16))
-        {
-            CompressPacket(P);
-            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
-        }
-    }
-
-    if (m_nextALifeObject >= end)
-        m_nextALifeObject = ALife::INVALID_OBJECT_ID;
-}
-
-void CLevel::ClientSave()
-{
-    ProcessPostponed(false);
-    u32 Iter = 0;
-    u32 ChunkID = 0;
-
-    while (Iter < Objects.o_count())
-    {
-        NET_Packet Packet;
-
-        Packet.w_begin(M_SAVE_PACKET);
-        CObject* O = Objects.o_get_by_iterator(Iter);
-        Iter++;
-        if (!O || O->getDestroy())
-            continue;
-
-        CGameObject* GO = O->cast_game_object();
-        if (!GO || !GO->net_SaveRelevant())
-            continue;
-
-        Packet.w_object_id(GO->ID());
-        Packet.w_chunk_open16(ChunkID);
-        GO->net_Save(Packet);
-        Packet.w_chunk_close16(ChunkID);
-
-        if (Packet.B.data.size() > 2)
-        {
-            Send(Packet, net_flags(false));
-        }
-    }
-}
-
-void CLevel::Send(NET_Packet& P, u32 dwFlags, u32 dwTimeout)
-{
-    if (IsDemoPlayStarted() || IsDemoPlayFinished()) return;
-    // optimize the case when server located in our memory
-
-    if (UseDirectConnection())
-    {
-        ClientID _clid;
-        _clid.set(1);
-        Server->OnMessage(P, _clid);
-    }
-    else if (Server && game_configured && OnServer())
-    {
-        Server->OnMessageSync(P, LevelDesc.RemoteTransport ? RemoteClientID : Game().local_svdpnid);
-    }
-    else
-    {
-        IPureClient::Send(P, dwFlags, dwTimeout);
-    }
-
-    if (g_pGameLevel && Level().game && !IsGameTypeSingle()) {
-        // anti-cheat
-        phTimefactor = 1.f;
-    }
-}
-
-void CLevel::net_Update()
-{
-    if (game_configured){
-        // If we have enought bandwidth - replicate client data on to server
-        Device.Statistic->netClient2.Begin();
-        ClientSend();
         Device.Statistic->netClient2.End();
     }
-    // If server - perform server-update
-    if (Server && OnServer()) {
+
+    if (Server && OnServer())
+    {
         Device.Statistic->netServer.Begin();
         Server->Update();
         Device.Statistic->netServer.End();

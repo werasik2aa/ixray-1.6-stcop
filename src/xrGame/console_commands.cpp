@@ -1271,7 +1271,7 @@ public:
 
         CCC_ReloadSystemLtx("").Execute("");
         Level().net_Update();
-        Level().ClientSave();
+        Level().Server->ServerSave(false, true);
         Level().ClientReceive();
 
         // ClientReceive may have replaced the entity, so fetch it again before

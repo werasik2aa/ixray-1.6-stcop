@@ -120,69 +120,10 @@ void xrServer::SendGameUpdateTo(IClient* client)
 
 void xrServer::SendUpdatesToAll()
 {
-    if (IsGameTypeSingle() && (UseDirectConnection() ||
-        Level().UseLocalTransport() || GetClientsCount() <= (GetServerClient() ? 1u : 0u)))
-        return;
-
-
-
-    // sending game_update
     xr_delegate<void(IClient*)> sendtofd;
     sendtofd.bind(this, &xrServer::SendGameUpdateTo);
     ForEachClientDoSender(sendtofd);
 
-    if (psNET_ServerUpdate > 0 && Device.dwTimeGlobal - m_last_update_time >= u32(1000 / psNET_ServerUpdate))
-    {
-        // Keep the original SE payload for classic MP until its replication is ported.
-        if (!IsGameTypeSingle() && SV_Client)
-        {
-            NET_Packet packet;
-            packet.w_begin(M_UPDATE_OBJECTS);
-            for (const auto& [id, entity] : entities)
-            {
-                if (!entity->owner || !entity->net_Ready || entity->s_flags.is(M_SPAWN_OBJECT_PHANTOM) || !entity->Net_Relevant())
-                    continue;
-
-                NET_Packet update;
-                entity->UPDATE_Write(update);
-                if (game->Type() == eGameIDFreeMP)
-                    entity->SyncWrite(update);
-
-                const u32 size = update.w_tell();
-                if (!size)
-                    continue;
-                if (size > u8(-1))
-                {
-                    Msg("! Entity %u update exceeds the legacy packet chunk size", id);
-                    continue;
-                }
-
-                if (packet.w_tell() + sizeof(id) + sizeof(u8) + size > NET_PacketSizeLimit / 2)
-                {
-                    Level().CompressPacket(packet);
-                    SendBroadcast(SV_Client->ID, packet, net_flags(false, true));
-                    packet.w_begin(M_UPDATE_OBJECTS);
-                }
-
-                packet.w_object_id(id);
-                packet.w_u8(u8(size));
-                packet.w(update.B.data.data(), size);
-            }
-
-            if (packet.w_tell() > sizeof(u16))
-            {
-                Level().CompressPacket(packet);
-                SendBroadcast(SV_Client->ID, packet, net_flags(false, true));
-            }
-        }
-
-#ifdef DEBUG
-#	ifdef SLOW_VERIFY_ENTITIES
-        VERIFY(verify_entities());
-#	endif
-#endif
-        m_last_update_time = Device.dwTimeGlobal;
-    }
     if (m_file_transfers)
     {
         m_file_transfers->update_transfer();
@@ -199,80 +140,90 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
         return;
     }
 
-    // while has information
-    while (!P.r_eof())
+    while (P.r_elapsed() >= sizeof(u16))
     {
-        // find entity
-        ALife::_OBJECT_ID ID;
-        u8 size;
+        const u16 size = P.r_u16();
+        if (size < sizeof(ALife::_OBJECT_ID) || size > P.r_elapsed())
+        {
+            Msg("! Invalid server object update chunk [%u]", size);
+            break;
+        }
 
-        ID = P.r_object_id();
-        P.r_u8(size);
-        u32 _pos = P.r_tell();
-        CSE_Abstract* E = ID_to_entity(ID);
-
-        if (E)
+        const u32 end = P.r_tell() + size;
+        if (CSE_Abstract* E = ID_to_entity(P.r_object_id()))
         {
             E->net_Ready = true;
             E->UPDATE_Read(P);
-
-            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-            {
+            if (game->Type() == eGameIDFreeMP)
                 E->SyncRead(P);
-            }
 
-            if ((P.r_tell() - _pos) != size)
-            {
-                string16 tmp;
-                CLSID2TEXT(E->m_tClassID, tmp);
-                Debug.fatal(DEBUG_INFO, "Beer from the creator of '%s'; initiator: 0x%08x, r_tell() = %d, pos = %d, objectID = %d", tmp, CL->ID.value(), P.r_tell(), _pos, E->ID);
-            }
+            R_ASSERT2(P.r_tell() == end, "Server object update payload mismatch");
         }
-        else
-        {
-            P.r_advance(size);
-        }
+        P.r_seek(end);
     }
 }
 
-void xrServer::Process_save(NET_Packet& P, ClientID sender)
+void xrServer::ServerSave(bool broadcast, bool forceLegacy)
 {
-    xrClientData* CL = ID_to_client(sender);
-    if (CL == nullptr || !CL->flags.bLocal)
-    {
-        Msg("! Save data from a non-local client 0x%08x is ignored", sender.value());
+    if (!g_pGameLevel || Level().Server != this)
         return;
-    }
-    CL->net_Ready = true;
 
-    // while has information
-    while (!P.r_eof())
+    IClient* host = GetServerClient();
+    if (!host)
+        return;
+
+    Level().ProcessPostponed(false);
+
+    NET_Packet P;
+    const u32 count = Level().Objects.o_count();
+    for (u32 start = 0; start < count;)
     {
-        // find entity
-        ALife::_OBJECT_ID ID;
-        u16 size;
+        P.w_begin(M_UPDATE);
+        start = Level().Objects.net_Export(P, start, count);
+        u16 type;
+        P.r_begin(type);
+        Process_update(P, host->ID);
+    }
 
-        ID = P.r_object_id();
-        P.r_u16(size);
-        s32 _pos_start = P.r_tell();
-        CSE_Abstract* E = ID_to_entity(ID);
+    if (!forceLegacy && EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
+        return;
 
-        if (E)
+    for (u32 start = 0; start < count;)
+    {
+        P.w_begin(M_SAVE_PACKET_OBJECTS);
+        start = Level().Objects_net_Save(P, start);
+        if (P.w_tell() <= sizeof(u16))
+            continue;
+
+        u16 type;
+        P.r_begin(type);
+        Level().Objects_net_Load(P);
+        if (!broadcast || GetClientsCount() <= 1)
+            continue;
+
+        if (P.w_tell() + sizeof(u16) < NET_PacketSizeLimit)
         {
-            E->net_Ready = true;
-            E->load(P);
+            SendBroadcast(host->ID, P, net_flags(true));
+            continue;
         }
-        else
+
+        // Keep oversized save data locally; send each fitting record separately.
+        P.r_begin(type);
+        NET_Packet packet;
+        while (!P.r_eof())
         {
+            const u32 position = P.r_tell();
+            const u32 size = P.r_u32();
             P.r_advance(size);
-        }
-        s32 _pos_end = P.r_tell();
-        s32 _size = size;
-        if (_size != (_pos_end - _pos_start))
-        {
-            Msg("! load/save mismatch, object: '%s'", E ? E->name_replace() : "unknown");
-            s32 _rollback = _pos_start + _size;
-            P.r_seek(_rollback);
+            const u32 record_size = P.r_tell() - position;
+            if (record_size + 2 * sizeof(u16) >= NET_PacketSizeLimit)
+            {
+                Msg("! Object save data exceeds network packet limit: %u", record_size);
+                continue;
+            }
+            packet.w_begin(M_SAVE_PACKET_OBJECTS);
+            packet.w(P.B.data.data() + position, record_size);
+            SendBroadcast(host->ID, packet, net_flags(true));
         }
     }
 }

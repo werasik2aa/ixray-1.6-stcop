@@ -295,6 +295,20 @@ public:
         INI_ASSERT(w_chunk_close16)
     }
 
+    IC void w_chunk_open32(u32& position)
+    {
+        position = w_tell();
+        w_u32(0);
+        INI_ASSERT(w_chunk_open32)
+    }
+
+    IC void w_chunk_close32(u32 position)
+    {
+        u32 size = w_tell() - position - sizeof(u32);
+        w_seek(position, &size, sizeof(size));
+        INI_ASSERT(w_chunk_close32)
+    }
+
     // reading
     void read_start();
     u32 r_begin(u16& type);

@@ -268,3 +268,59 @@ GitHub-ветка clean_sync_mt подтверждена на c81292063ffa61e773
 
 - create_direct_client и ReceiveLocalPacket в xrServer удалены. CLevelEditor в EditorLevel.cpp использует обычный AttachClient для прямого локального запуска; SDK не менялся. Linked Viewer временно отключён, вместо его транспорта нужно проектировать общую модель уровней.
 - mtNetwork: перестроить обработку сети при мультилоке на массив активных CLevel, маршрутизацию по level_id, единое владение ALife и явный порядок обновления; не запускать несколько конкурирующих обработчиков одного сервера.
+
+## P1 - Actor fire parameters in co-op
+
+- `CActor::g_fireParams` (Actor_Weapon.cpp) combines third-person camera, FreeLook, personal weapons in cars, real muzzle position and dedicated-server behavior. Preserve these features when adapting to Clean Sync, rather than replacing the whole function blindly.
+- `HUD().GetWeaponAimRange()` (both branches) comes from HUDTarget using the local Level().CurrentEntity(), not the actor owning the item. Remote actors can consume the local player HUD result. Audit local/remote ownership and dedicated-server paths; only the local view may depend on global HUD/Device transforms.
+- Inspect the existing network actor state and its replication together with weapon and vehicle events; verify host, guest, dedicated server, third-person and car passenger behavior. Keep the existing net_Export/net_Import packet order. Compared and adapted to clean_sync_mt: remote actors now take the world-space path before local HUD/camera logic; runtime verification is pending.
+- Provenance: 25509f3fe (third-person camera), 6900a2a01 (FreeLook), eaf43159b0 / 280189d10b (muzzle), 4ff4c37bb (car HUD), 28c9a130c (dedicated server).
+
+## P1 - Server authority for actor and ALife script operations
+
+- Ported server guards for alife create/spawn/kill/release/teleport/register/clone and set_npc_position; client lookups remain available. Existing update and switch functions already require m_server.
+- Script sprint and weapon-hide calls now target their own actor; server routes the existing events to the authoritative host inventory and the actual owning client. Local UI/ladder hide requests remain valid only for the sender-owned actor. Packet payloads are unchanged; verify in co-op and classic MP.
+
+## P1 - OwningLevel / isLocalPlayer and multi-level context
+
+- OwningLevel(): 34 matching source lines in 10 files (including declaration/definition); introduced by de117758c (wh1t3lord, 2026-11-27, parallel level viewers). The method returns CObject::OwnerLevel or falls back to *g_pGameLevel.
+- xrEngine/xr_object.cpp (11 lines) and header (1): active/sleeping/crow lists, destruction, scheduled callback removal, CurrentEntity/ViewEntity/ControlEntity comparisons. CObjectList::Create/RegisterExternal set OwnerLevel and spatial database; GameObject.cpp directly uses OwnerLevel->Objects.net_Register/net_Unregister. These must migrate as one lifecycle unit, not just replace OwningLevel() with the global Level().
+- R4 LightTrack.cpp (7 lines): environment, renderer, ObjectSpace, spatial query and ray tests. PHMovementControl.cpp (1): source object lookup on the owning level. Replacing with global level without context can accidentally read another map.
+- Cars (13 lines across Car.cpp, CarCorpsePlacement.cpp, CarDoors.cpp, CarWheels.cpp, CarTireEffects.cpp): mostly CarTrace counters plus real collider and level bounds queries; ViewerPrimaryTests.cpp (1): ray pick. Remove obsolete viewer-only instrumentation separately; preserve actual per-level physics and rendering behavior.
+- isLocalPlayer(): definition/declaration plus 3 current call sites, all in the recent actor/HUD and inventory authority changes. No other existing use; can remove the wrapper and express control-entity comparison at the call sites. OnServer() is not equivalent to local ownership, particularly on listen/dedicated servers.
+- OwnerLevel search: 49 matching lines in 15 files; do not confuse CObject/CObjectList pointer with separately named HUD/tutorial/particles/anomaly/debug ownership members. g_pGameLevel is global (not thread_local); RunInContext and per-level services exist. Before removing object OwnerLevel, ensure one-server/multiple-level dispatch guarantees the correct context across physics, rendering, scheduler, destruction, and mtNetwork. Do not replace mechanically with global Level() while those paths still run outside the correct context.
+
+- Status: user approved temporarily disabling old parallel Viewer sessions; StartSession is now blocked, without deleting Viewer source. OwningLevel(), CObject::OwnerLevel and isLocalPlayer() removed, single active game context restored. Object list retains its spatial-service binding and remaining objects unload before level services are destroyed. No new per-object ID field until the unified server level registry is implemented. Compile/runtime validation deferred.
+
+## P1 - Unified multi-level server and ALife activity points
+
+- One xrServer owns the loaded levels and a single ALife simulator; no per-viewer servers or isolated authoritative ALife instances.
+- Put the authoritative loaded-level registry on xrServer; expose level_Find(level_id) (analogous to Objects.net_Find(object_id)). Reuse existing graph/level IDs rather than inventing another ID type. Unknown or unloaded levels must not resolve to the current global level.
+- CSE objects retain their level identity through offline state (derive it from the game vertex where available). Live CObject can carry a level ID; cache a non-owning IGame_Level* only where needed and only with guaranteed lifetime. A level must unload its objects and queued callbacks before destruction. No silent fallback to a different active map.
+- ALife online/offline selection based on activity points: level ID, position and radius for each connected player. An object goes online if any point on its level activates it; it goes offline only after leaving all relevant zones (with transition hysteresis). No assumption of a single db.actor.
+- Server scripts receive explicit actor/object and level context. Provide player enumeration and keep UI/current camera client-local. Preserve existing Lua API where possible; multiplayer-specific mod logic must be adapted explicitly rather than silently using the host actor.
+- Rework M_CHANGE_LEVEL_GAME, mtNetwork, spawn/despawn order, ownership transfer and per-level physics/render/scheduler routing together. Test concurrent players on the same and different levels, level unload/reload, reconnect, offline graph state and object destruction before enabling Viewer again.
+- Status: design agreed; first finish the single-map clean_sync_mt port. Do not pre-create speculative level registries or change packet formats before the multi-level task.
+
+## P0 - UpdateSVCL and current ALife switching
+
+- ClientSend(bool force) replaced by UpdateSVCL() with distinct guest and host branches; SyncServerObjects(M_UPDATE) is the explicit save/level-transition state flush. Normal host co-op batch uses M_UPDATE_OBJECTS from the start, avoiding header rewrite; only the local authoritative server client can submit this batch; xrServer applies the SE update and broadcasts it.
+- Preserve IX classic MP holder/ping path, file-transfer pump, main-thread ClientReceive, bounded compression and incremental 10-second ALife export; do not restore the Clean Sync pending-spawn queue. Actual runtime verification pending.
+- ALife dynamic objects and groups now compare squared online/offline distance against all connected, accepted, ready players (host graph actor fallback for initialization). Cinematic point is additive, explicitly enabled/cleared, no SwitchCentreFrame. Client ALife replicas never calculate server distance. alife():actor() is again a graph actor lookup.
+- Remaining: frame-update relevance should use nearest-player distance on server via the level interface; preserve camera distance on clients. Verify guest mount/dragging and owner transfer, Process_event/SwitchState/SendActionEvent, M_CLIENTREADY/conn_spawned_ids, and then CActorMP/game_sv_single, map, quest and dialogue snapshots.
+- Follow-up: unified M_CL_UPDATE_1OBJECT for all modes (object ID + existing payload; no legacy ping placeholder). Live batch format is [u16 chunk size][object ID][payload] as in clean_sync_mt; client and server readers migrated together, FreeMP SyncRead/SyncWrite retained. Removed the duplicate SE-only object broadcast, keeping game-state updates. Old packet ID 7 reserved in log; M_CHANGE_LEVEL remains 13. Host-only synchronization remains necessary until the direct SE state synchronization/save path is fully ported.
+
+## Upstream 2026-12-30: выборочный перенос
+
+- `upstream/default` = `dd95d55d3`, `upstream/develop` = `6b4f85ae4`. Default отличается по дереву и истории от develop: не выполнять общий merge.
+- Перенесены `3e63c1666` → `89505f6b7` (пустой сохранённый физический state раненного сталкера до контроллера движения), `381ff5bcb` → `fa2473b5d` (включение света фонаря после трансформации, сохранён процедурный Beam). Автор исходных правок сохранён.
+- `76b12a443`: устранить повторный GE_INFO_TRANSFER, но не переносить запрет для Single — это теперь сетевой режим. Проверить при переносе infoportion/диалогов; использовать object ID.
+- `79046235a`: гонка callback скелета, проверить отдельно по текущему API рендера и жизненному циклу объекта; прямой патч конфликтует с очисткой/разными путями рендера.
+- `bd1c1dbff`, `d325ac314`, `6b4f85ae4`: деформация кузова, давление шин и проверка кости эмиттера стекла. Отложить до CAR/сетевого аудита, простой guard взять отдельно при проверке `PlayGlassBreakParticles` и `DoorDentOffset`.
+- SDK, third-party, Lua/gamedata, косметические настройки UI и реорганизация сайта не переносились. HUD FOV/PDA hotkeys/hiding уже переносились из develop. Сборка не запускалась.
+
+- UpdateSVCL: заменён предыдущий промежуточный вариант на схему clean_sync_mt c8129206: прямые M_CL_UPDATE_OBJECTS и M_SV_UPDATE_OBJECTS (без SyncServerObjects и Process_update в тике), M_GTIME_UPDATE раз в секунду, интервал 10000 / rate как в источнике. SyncServerObjects только для существующего сохранения/смены уровня до переноса ServerSave; очередь spawn не переносилась.
+
+- Следующий этап: параметры `psNET_ServerUpdate`/`psNET_ClientUpdate` получать с сервера при подключении (согласованная частота вместо локальных CVAR); пока оставить `Server ? psNET_ServerUpdate : psNET_ClientUpdate`.
+- Перенос сохранения: `ServerSave` использует текущий `net_Export`/`UPDATE_Read` локально перед сохранением, без `net_Mirror`, `ClientSave`, `SyncServerObjects` и сетевого `Process_save`. `Objects_net_Save/Load` передают `M_SAVE_PACKET_OBJECTS` с u32 размером записи и object ID. `AdvancedSerialization` сохраняет собственный путь без повторного legacy-вызова; синхронизация advanced-снимков гостям — отдельно. Перегрузка машины через консоль пока сохраняет legacy-пакет, как до переноса. Проверить сохранение/загрузку и смену уровня в реальной игре.
+- `CLevel::Send` по clean_sync направляет пакет напрямую в сервер по его реальному host ID, иначе в IPureClient. `OnMessageSync` оставлен для текущей MT-блокировки; обходы `UseDirectConnection`, `LevelDesc.RemoteTransport` и принудительный phTimefactor удалены из Send.

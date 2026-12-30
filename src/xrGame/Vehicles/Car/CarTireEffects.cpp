@@ -245,7 +245,7 @@ void CCar::UpdateWheelWaterSplash(SWheel& Wheel, CPhysicsElement* Element, const
 #ifdef IXRAY_TRACE
                 if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
                 {
-                    static_cast<CLevel&>(OwningLevel()).CarTrace.WaterSplashRequests.fetch_add(1, std::memory_order_relaxed);
+                    Level().CarTrace.WaterSplashRequests.fetch_add(1, std::memory_order_relaxed);
                 }
 #endif
             }

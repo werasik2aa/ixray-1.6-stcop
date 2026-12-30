@@ -1385,12 +1385,20 @@ void CScriptGameObject::attachable_item_load_attach(const char* section)
 
 void CScriptGameObject::RestoreWeapon()
 {
-    Actor()->SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
+    if (OnClient())
+        return;
+
+    if (CActor* actor = object().cast_actor())
+        actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
 }
 
 void CScriptGameObject::HideWeapon()
 {
-    Actor()->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
+    if (OnClient())
+        return;
+
+    if (CActor* actor = object().cast_actor())
+        actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
 }
 
 void CScriptGameObject::HideDetector()
@@ -1497,7 +1505,11 @@ bool CScriptGameObject::Weapon_IsSilencerAttached()
 
 void CScriptGameObject::AllowSprint(bool b)
 {
-    Actor()->SetCantRunState(!b);
+    if (OnClient())
+        return;
+
+    if (CActor* actor = object().cast_actor())
+        actor->SetCantRunState(!b);
 }
 
 int CScriptGameObject::animation_slot() const

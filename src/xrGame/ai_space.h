@@ -90,7 +90,7 @@ public:
             const IGameLevelCrossTable *get_cross_table() const;
     IC const CPatrolPathStorage &patrol_paths() const;
     IC CEF_Storage &ef_storage() const;
-    IC const CALifeSimulator &alife() const;
+    IC CALifeSimulator &alife() const;
     IC CALifeSimulator *get_alife() const;
     IC const CCoverManager &cover_manager() const;
     IC CScriptEngine &script_engine() const;

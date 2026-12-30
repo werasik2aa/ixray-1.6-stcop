@@ -1021,7 +1021,7 @@ bool CCar::net_Spawn(CSE_Abstract* DC)
 #ifdef IXRAY_TRACE
     if (Spawned)
     {
-        static_cast<CLevel&>(OwningLevel()).CarTrace.Register(ID());
+        Level().CarTrace.Register(ID());
     }
 #endif
     return Spawned;
@@ -1057,7 +1057,7 @@ void CCar::CarBodySurfaceCallback(bool& do_colide, bool bo1, CPHContact& cphc, S
 #ifdef IXRAY_TRACE
     if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
     {
-        static_cast<CLevel&>(Car->OwningLevel()).CarTrace.BodyContacts.fetch_add(1, std::memory_order_relaxed);
+        Level().CarTrace.BodyContacts.fetch_add(1, std::memory_order_relaxed);
     }
 #endif
 
@@ -1815,7 +1815,7 @@ void CCar::BindSuspension(const char* Section, u16 BoneId, IKinematics* K, CInif
 void CCar::net_Destroy()
 {
 #ifdef IXRAY_TRACE
-    static_cast<CLevel&>(OwningLevel()).CarTrace.Unregister(ID());
+    Level().CarTrace.Unregister(ID());
 #endif
     UnmountDetector(true);
 
@@ -5926,7 +5926,7 @@ void CCar::PhDataUpdate(float step)
 #ifdef IXRAY_TRACE
     if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
     {
-        static_cast<CLevel&>(OwningLevel()).CarTrace.PhysicsUpdates.fetch_add(1, std::memory_order_relaxed);
+        Level().CarTrace.PhysicsUpdates.fetch_add(1, std::memory_order_relaxed);
     }
 #endif
     UpdatePhDataObjects(step);
@@ -6470,7 +6470,7 @@ void CCar::UpdateSleepingWheels(float StepSeconds)
 #ifdef IXRAY_TRACE
     if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
     {
-        static_cast<CLevel&>(OwningLevel()).CarTrace.SleepingWheelUpdates.fetch_add(1, std::memory_order_relaxed);
+        Level().CarTrace.SleepingWheelUpdates.fetch_add(1, std::memory_order_relaxed);
     }
 #endif
     // The first contact on wake reads the previous step's grip and tire heat.

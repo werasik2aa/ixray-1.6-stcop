@@ -301,7 +301,6 @@ void game_sv_GameState::net_Export_Update(NET_Packet& P, ClientID id_to, ClientI
         A->net_Export(P);
         A->flags__ = bk_flags;
     }
-    net_Export_GameTime(P);
 }
 
 void game_sv_GameState::net_Export_GameTime(NET_Packet& P)

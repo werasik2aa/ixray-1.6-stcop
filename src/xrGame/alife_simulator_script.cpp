@@ -308,11 +308,17 @@ void generate_story_ids
 
 void kill_entity0(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, const GameGraph::_GRAPH_ID &game_vertex_id)
 {
+    if (OnClient())
+        return;
+
     alife->kill_entity(monster,game_vertex_id,0);
 }
 
 void kill_entity1(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster)
 {
+    if (OnClient())
+        return;
+
     alife->kill_entity(monster,monster->m_tGraphID,0);
 }
 
@@ -344,6 +350,8 @@ u32 get_level_id(CALifeSimulator *self_)
 luabind::object CALifeSimulator__create(CALifeSimulator *self_, ALife::_SPAWN_ID spawn_id)
 {
     lua_State* state = ai().script_engine().lua();
+    if (OnClient())
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     return ScriptALifeDetail::RunInServerContext<luabind::object>(self_, [&]() -> luabind::object
     {
@@ -373,6 +381,8 @@ luabind::object CALifeSimulator__create(CALifeSimulator *self_, ALife::_SPAWN_ID
 luabind::object CALifeSimulator__spawn_item(CALifeSimulator *self_, const char* section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id)
 {
     lua_State* state = ai().script_engine().lua();
+    if (OnClient())
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     return ScriptALifeDetail::RunInServerContext<luabind::object>(self_, [&]() -> luabind::object
     {
@@ -394,6 +404,9 @@ luabind::object CALifeSimulator__spawn_item(CALifeSimulator *self_, const char* 
 
 CSE_Abstract *CALifeSimulator__spawn_item_build(CALifeSimulator *self_, const char* section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent, const char* build, const char* attach_bone)
 {
+    if (OnClient())
+        return nullptr;
+
     auto SetAttachBone = [attach_bone](CSE_Abstract* Item)
     {
         CSE_ALifeInventoryItem* InventoryItem = attach_bone && Item ? Item->cast_inventory_item() : nullptr;
@@ -454,6 +467,8 @@ CSE_Abstract *CALifeSimulator__spawn_item2(CALifeSimulator *self_, const char* s
 luabind::object CALifeSimulator__spawn_item2_script(CALifeSimulator* self_, const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent)
 {
     lua_State* state = ai().script_engine().lua();
+    if (OnClient())
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     CSE_Abstract* result = CALifeSimulator__spawn_item2(self_, section, position, level_vertex_id, game_vertex_id, id_parent);
     luabind::object bound = ScriptALifeDetail::ObjectForScript(state, caller, result);
@@ -466,6 +481,8 @@ luabind::object CALifeSimulator__spawn_item2_script(CALifeSimulator* self_, cons
 luabind::object CALifeSimulator__spawn_item3(CALifeSimulator *self, const char* section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent, bool reg = true)
 {
     lua_State* state = ai().script_engine().lua();
+    if (OnClient())
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     return ScriptALifeDetail::RunInServerContext<luabind::object>(self, [&]() -> luabind::object
     {
@@ -501,6 +518,8 @@ luabind::object CALifeSimulator__spawn_item3(CALifeSimulator *self, const char* 
 luabind::object CALifeSimulator__spawn_ammo(CALifeSimulator *self_, const char* section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent, int ammo_to_spawn)
 {
     lua_State* state = ai().script_engine().lua();
+    if (OnClient())
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     if (!self_ || !self_->server_ptr())
         return ScriptALifeDetail::NilForScript(state);
@@ -557,6 +576,9 @@ ALife::_SPAWN_ID CALifeSimulator__spawn_id(CALifeSimulator *self_, ALife::_SPAWN
 
 void CALifeSimulator__release(CALifeSimulator* self_, CSE_Abstract* object, bool)
 {
+    if (OnClient())
+        return;
+
     VERIFY(self_);
 
     if (!self_->server_ptr() || object == nullptr)
@@ -596,41 +618,20 @@ const char* get_level_name(const CALifeSimulator *self_, int level_id)
 
 CSE_ALifeCreatureActor *get_actor(const CALifeSimulator *self_)
 {
-    if (self_ == nullptr)
-        return nullptr;
-    if (!self_->server_ptr())
-        return self_->graph().actor();
-    CLevel* caller = (CLevel*)g_pGameLevel;
-    return ScriptALifeDetail::RunInServerContext<CSE_ALifeCreatureActor*>(const_cast<CALifeSimulator*>(self_), [&]() -> CSE_ALifeCreatureActor*
-    {
-        if (caller && caller != g_pGameLevel && caller->GetLevelDesc().RemoteTransport)
-        {
-            const xrClientData* remoteClient = self_->server().ID_to_client(caller->GetClientID());
-            if (remoteClient != nullptr && remoteClient->owner != nullptr)
-                return smart_cast<CSE_ALifeCreatureActor*>(remoteClient->owner);
-        }
-        if (CSE_ALifeCreatureActor* actor = self_->graph().actor())
-            return actor;
-        const IClient* serverClient = self_->server().GetServerClient();
-        const xrClientData* client = serverClient != nullptr ? self_->server().ID_to_client(serverClient->ID) : nullptr;
-        return client != nullptr && client->owner != nullptr ? smart_cast<CSE_ALifeCreatureActor*>(client->owner) : nullptr;
-    });
+	THROW(self_);
+    return self_->graph().actor();
 }
 
 KNOWN_INFO_CONTAINER* registry(const CALifeSimulator* self_, const ALife::_OBJECT_ID& id)
 {
     THROW(self_);
-    return (self_->registry().get<CInfoPortionRegistry>().object(id, true));
+    return self_->registry().get<CInfoPortionRegistry>().object(id, true);
 }
 
 bool has_info(const CALifeSimulator *self_, const ALife::_OBJECT_ID &id, const char* info_id)
 {
-    auto known_info = registry(self_,id);
-    if (!known_info)
-    {
-        return false;
-    }
-    return known_info->HasInfo(info_id);
+	KNOWN_INFO_CONTAINER* known_info = registry(self_, id);
+	return known_info && known_info->HasInfo(info_id);
 }
 
 bool dont_has_info(const CALifeSimulator *self_, const ALife::_OBJECT_ID &id, const char* info_id)
@@ -647,98 +648,90 @@ void set_objects_per_update(CALifeSimulator* self, u32 count)
 
 void AlifeGiveInfo(const CALifeSimulator *alife, const ALife::_OBJECT_ID &id, const char* info_id)
 {
-    auto known_info = alife->registry().get<CInfoPortionRegistry>().object(id, true);
-    if (!known_info)
-    {
-        return;
-    }
+	KNOWN_INFO_CONTAINER* known_info = alife->registry().get<CInfoPortionRegistry>().object(id, true);
+    if (!known_info) return;
     known_info->AddInfo(info_id, Level().GetGameTime());
 }
 
 void AlifeRemoveInfo(const CALifeSimulator *alife, const ALife::_OBJECT_ID &id, const char* info_id)
 {
-    auto known_info = alife->registry().get<CInfoPortionRegistry>().object(id, true);
-    if (!known_info)
-    {
-        return;
-    }
+    KNOWN_INFO_CONTAINER* known_info = alife->registry().get<CInfoPortionRegistry>().object(id, true);
+    if (!known_info) return;
     known_info->RemoveInfo(info_id);
 }
 
 void teleport_object(CALifeSimulator* alife, ALife::_OBJECT_ID id, GameGraph::_GRAPH_ID game_vertex_id, u32 level_vertex_id, const Fvector& position)
 {
+    if (OnClient())
+        return;
+
     alife->teleport_object(id, game_vertex_id, level_vertex_id, position);
 }
 
 void IterateInfo(const CALifeSimulator* alife, const ALife::_OBJECT_ID& id, const luabind::functor<bool>& functor)
 {
-    const auto known_info = registry(alife, id);
-    if (!known_info)
-    {
-        return;
-    }
-
+	const KNOWN_INFO_CONTAINER* known_info = registry(alife, id);
+    if (!known_info) return;
+	// iterate over all known info portions and call the provided functor for each one
     for (const auto& it : known_info->Data)
-    {
         if (functor(id, (const char*)(it).info_id.c_str()))
-        {
             return;
-        }
+}
+
+CSE_Abstract* reprocess_spawn(CALifeSimulator* self, CSE_Abstract* object)
+{
+    if (OnClient() || !self || !self->server_ptr() || !object || object->ID == ALife::INVALID_OBJECT_ID)
+        return nullptr;
+
+    xrServer& server = self->server();
+    if (CSE_Abstract* registered = server.ID_to_entity(object->ID))
+        return registered == object ? object : nullptr;
+    if (CSE_Abstract* registered = self->objects().object(object->ID, true))
+        return registered == object ? object : nullptr;
+
+    NET_Packet P;
+    object->Spawn_Write(P, false);
+
+    ClientID clientID(ALife::INVALID_OBJECT_ID);
+    if (CSE_Abstract* parent = server.ID_to_entity(object->ID_Parent))
+        if (parent->owner)
+            clientID = parent->owner->ID;
+
+    server.FreeID(object->ID, 0);
+    F_entity_Destroy(object);
+
+    return server.Process_spawn(P, clientID);
+}
+
+CSE_Abstract* try_to_clone_object(CALifeSimulator* self, CSE_Abstract* object, const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent, bool bRegister = true)
+{
+    if (OnClient() || !self || !self->server_ptr())
+        return nullptr;
+
+    CSE_ALifeItemWeaponMagazined* wpnmag = smart_cast<CSE_ALifeItemWeaponMagazined*>(object);
+    if (!wpnmag)
+        return nullptr;
+
+    CSE_Abstract* absClone = self->spawn_item(section, position, level_vertex_id, game_vertex_id, id_parent, false);
+    if (!absClone)
+        return nullptr;
+
+    CSE_ALifeItemWeaponMagazined* clone = smart_cast<CSE_ALifeItemWeaponMagazined*>(absClone);
+    if (!clone)
+    {
+        self->server().FreeID(absClone->ID, 0);
+        F_entity_Destroy(absClone);
+        return nullptr;
     }
-}
 
-luabind::object reprocess_spawn(CALifeSimulator* self, CSE_Abstract* object)
-{
-    lua_State* state = ai().script_engine().lua();
-    if (!self || !self->server_ptr() || !object)
-        return ScriptALifeDetail::NilForScript(state);
-    CLevel* caller = (CLevel*)g_pGameLevel;
-    return ScriptALifeDetail::RunInServerContext<luabind::object>(self, [&]() -> luabind::object
-    {
-        NET_Packet packet;
-        object->Spawn_Write(packet, false);
-        self->server().FreeID(object->ID, 0);
-        F_entity_Destroy(object);
+    clone->wpn_flags = wpnmag->wpn_flags;
+    clone->m_addon_flags = wpnmag->m_addon_flags;
+    clone->m_fCondition = wpnmag->m_fCondition;
+    clone->a_ammo_type = wpnmag->a_ammo_type;
+    clone->m_upgrades = wpnmag->m_upgrades;
+    clone->a_elapsed = wpnmag->a_elapsed;
 
-        ClientID clientID;
-        clientID.set(ALife::INVALID_OBJECT_ID);
-
-        u16 dummy;
-        packet.r_begin(dummy);
-
-        return ScriptALifeDetail::ObjectForScript(state, caller, self->server().Process_spawn(packet, clientID));
-    });
-}
-
-luabind::object try_to_clone_object(CALifeSimulator* self, CSE_Abstract* object, const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent, bool bRegister = true)
-{
-    lua_State* state = ai().script_engine().lua();
-    CLevel* caller = (CLevel*)g_pGameLevel;
-    return ScriptALifeDetail::RunInServerContext<luabind::object>(self, [&]() -> luabind::object
-    {
-        CSE_ALifeItemWeaponMagazined* wpnmag = smart_cast<CSE_ALifeItemWeaponMagazined*>(object);
-        if (wpnmag)
-        {
-            CSE_Abstract* absClone = self->spawn_item(section, position, level_vertex_id, game_vertex_id, id_parent, false);
-            if (!absClone)
-                return ScriptALifeDetail::NilForScript(state);
-
-            CSE_ALifeItemWeaponMagazined* clone = smart_cast<CSE_ALifeItemWeaponMagazined*>(absClone);
-            if (!clone)
-                return ScriptALifeDetail::NilForScript(state);
-
-            clone->wpn_flags = wpnmag->wpn_flags;
-            clone->m_addon_flags = wpnmag->m_addon_flags;
-            clone->m_fCondition = wpnmag->m_fCondition;
-            clone->a_ammo_type = wpnmag->a_ammo_type;
-            clone->m_upgrades = wpnmag->m_upgrades;
-            clone->a_elapsed = wpnmag->a_elapsed;
-
-            return bRegister ? reprocess_spawn(self, absClone) : ScriptALifeDetail::ObjectForScript(state, caller, absClone);
-        }
-
-        return ScriptALifeDetail::NilForScript(state);
-    });
+    return bRegister ? reprocess_spawn(self, absClone) : absClone;
 }
 
 xr_vector<ALife::_OBJECT_ID>& get_children(const CALifeSimulator* self, CSE_Abstract* object)

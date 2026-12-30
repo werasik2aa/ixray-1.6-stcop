@@ -9,6 +9,7 @@
 #include "StdAfx.h"
 #include "alife_switch_manager.h"
 #include "xrServer_Objects_ALife.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
 #include "alife_schedule_registry.h"
@@ -40,13 +41,9 @@ void CALifeSwitchManager::add_online(CSE_ALifeDynamicObject *object, bool update
     object->s_flags.bor(M_SPAWN_UPDATE);
     ClientID clientID;
     clientID.set(server().GetServerClient() ? server().GetServerClient()->ID.value() : 0);
-    const bool spawned = server().Process_spawn(tNetPacket, clientID, object) != nullptr;
+    CSE_Abstract* spawned = server().Process_spawn(tNetPacket, clientID, object);
     object->s_flags.set(M_SPAWN_UPDATE, false);
-    if (!spawned)
-    {
-        object->m_bOnline = false;
-        return;
-    }
+    R_ASSERT(spawned);
     //R_ASSERT3						(!object->used_ai_locations() || ai().level_graph().valid_vertex_id(object->m_tNodeID),"Invalid vertex for object ",object->name_replace());
 
 #ifdef DEBUG
@@ -191,15 +188,44 @@ void CALifeSwitchManager::switch_object(CSE_ALifeDynamicObject *I)
         release(I);
 }
 
-void CALifeSwitchManager::set_switch_centre(const Fvector& centre) const
+void CALifeSwitchManager::set_switch_centre(const Fvector& centre)
 {
     xrSRWLockGuard Guard(SwitchCentreLock);
     SwitchCentre = centre;
-    SwitchCentreFrame = Device.dwFrame;
+    HasSwitchCentre = true;
 }
 
-Fvector CALifeSwitchManager::switch_centre() const
+void CALifeSwitchManager::clear_switch_centre()
 {
+    xrSRWLockGuard Guard(SwitchCentreLock);
+    HasSwitchCentre = false;
+}
+
+float CALifeSwitchManager::nearest_client_distance_sqr(const Fvector& position) const
+{
+    if (!m_server)
+        return flt_max;
+
+    float distance_sqr = flt_max;
+    if (CSE_ALifeCreatureActor* host = graph().actor())
+        distance_sqr = host->o_Position.distance_to_sqr(position);
+
+    auto check_client = [&](IClient* client)
+    {
+        xrClientData* data = static_cast<xrClientData*>(client);
+        if (!data || !data->flags.bConnected || !data->ps || !data->net_Accepted || !data->net_Ready || !data->owner)
+            return;
+
+        CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(data->owner);
+        if (actor)
+            distance_sqr = std::min(distance_sqr, actor->o_Position.distance_to_sqr(position));
+    };
+    server().ForEachClientDo(check_client);
+
+    // The cinematic camera can activate an additional area, not replace player positions.
     xrSRWLockGuard Guard(SwitchCentreLock, true);
-    return Device.dwFrame - SwitchCentreFrame <= 2 ? SwitchCentre : graph().actor()->o_Position;
+    if (HasSwitchCentre)
+        distance_sqr = std::min(distance_sqr, SwitchCentre.distance_to_sqr(position));
+
+    return distance_sqr;
 }

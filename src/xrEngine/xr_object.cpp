@@ -14,11 +14,6 @@
 
 #include "xr_collide_form.h"
 
-IGame_Level& CObject::OwningLevel() const
-{
-    return OwnerLevel != nullptr ? *OwnerLevel : *g_pGameLevel;
-}
-
 inline void CObjectList::o_crow(CObject* O)
 {
     Objects& crows = get_crows();
@@ -33,7 +28,7 @@ void CObject::OnRainCollide(Fvector rainCollisionPosition)
     return;
 }
 
-void CObject::MakeMeCrow()
+void CObject::RequestFrameUpdate()
 {
     if (Props.crow)
         return;
@@ -55,22 +50,17 @@ void CObject::MakeMeCrow()
     VERIFY(dwFrame_AsCrow == device_frame_id);
 
     Props.crow = 1;
-    OwningLevel().Objects.o_crow(this);
+    g_pGameLevel->Objects.o_crow(this);
 }
 
 bool CObject::IsFocused() const
 {
-    return OwningLevel().CurrentEntity() == this;
+    return g_pGameLevel->CurrentEntity() == this;
 }
 
 bool CObject::IsMyCamera() const
 {
-    return OwningLevel().CurrentViewEntity() == this;
-}
-
-bool CObject::isLocalPlayer() const
-{
-    return OwningLevel().CurrentControlEntity() == this;
+    return g_pGameLevel->CurrentViewEntity() == this;
 }
 
 void CObject::cName_set(shared_str N)
@@ -126,7 +116,7 @@ void CObject::processing_activate()
     Props.bActiveCounter++;
     if (0 == (Props.bActiveCounter - 1))
     {
-        OwningLevel().Objects.o_activate(this);
+        g_pGameLevel->Objects.o_activate(this);
     }
 }
 
@@ -141,7 +131,7 @@ void CObject::processing_deactivate()
 
     if (0 == Props.bActiveCounter)
     {
-        OwningLevel().Objects.o_sleep(this);
+        g_pGameLevel->Objects.o_sleep(this);
     }
 }
 
@@ -280,7 +270,7 @@ bool CObject::net_Spawn(CSE_Abstract* data)
     processing_activate();
     setDestroy(false);
 
-    MakeMeCrow();
+    RequestFrameUpdate();
 
     return true ;
 }
@@ -289,7 +279,7 @@ void CObject::net_Destroy()
 {
     VERIFY(getDestroy());
 
-    std::erase_if(OwningLevel().scheduled_tasks, [&](const IGame_Level::ScheduledCallbackItem& item)
+    std::erase_if(g_pGameLevel->scheduled_tasks, [&](const IGame_Level::ScheduledCallbackItem& item)
     {
         return item.item_ptr == this;
     });
@@ -386,18 +376,18 @@ void CObject::UpdateCL()
     spatial_update(base_spu_epsP*5,base_spu_epsR*5);
 
     // crow
-    if (Parent == OwningLevel().CurrentViewEntity())
-        MakeMeCrow();
+    if (Parent == g_pGameLevel->CurrentViewEntity())
+        RequestFrameUpdate();
     else if (AlwaysTheCrow())
-        MakeMeCrow();
+        RequestFrameUpdate();
     else
     {
         float dist = Device.vCameraPosition.distance_to_sqr(Position());
         if (dist < CROW_RADIUS*CROW_RADIUS)
-            MakeMeCrow();
+            RequestFrameUpdate();
         else
         if ((Visual() && Visual()->getVisData().hom_frame+2 > Device.dwFrame) && (dist < CROW_RADIUS2*CROW_RADIUS2))
-            MakeMeCrow();
+            RequestFrameUpdate();
     }
 
     if (register_schedule())
@@ -411,12 +401,12 @@ void CObject::shedule_Update(u32 T)
     ISheduled::shedule_Update(T);
     spatial_update(base_spu_epsP*1,base_spu_epsR*1);
 
-    // Always make me crow on shedule-update
+    // Request a frame update on shedule-update
     // Makes sure that update-cl called at least with freq of shedule-update
-    MakeMeCrow();
+    RequestFrameUpdate();
     /*
-    if (AlwaysTheCrow())																	MakeMeCrow	();
-    else if (Device.vCameraPosition.distance_to_sqr(Position()) < CROW_RADIUS*CROW_RADIUS)	MakeMeCrow	();
+    if (AlwaysTheCrow())																	RequestFrameUpdate	();
+    else if (Device.vCameraPosition.distance_to_sqr(Position()) < CROW_RADIUS*CROW_RADIUS)	RequestFrameUpdate	();
     */
 }
 
@@ -448,7 +438,7 @@ CObject::SavedPosition CObject::ps_Element(u32 ID) const
 
 void CObject::renderable_Render()
 {
-    MakeMeCrow();
+    RequestFrameUpdate();
 }
 
 #include "IGame_Persistent.h"
@@ -470,7 +460,7 @@ CObject* CObject::H_SetParent(CObject* new_parent, bool just_before_destroy)
     if (!old_parent) OnH_A_Chield(); // after attach
     else OnH_A_Independent(); // after detach
     // if (Parent)	Parent->H_ChildAdd		(this);
-    MakeMeCrow();
+    RequestFrameUpdate();
     return old_parent;
 }
 
@@ -498,7 +488,7 @@ void CObject::setDestroy(bool _destroy)
     Props.bDestroy = _destroy?1:0;
     if (_destroy)
     {
-        OwningLevel().Objects.register_object_to_destroy(this);
+        g_pGameLevel->Objects.register_object_to_destroy(this);
 #ifdef DEBUG
         extern bool debug_destroy;
         if (debug_destroy)
@@ -508,7 +498,7 @@ void CObject::setDestroy(bool _destroy)
         Msg("cl setDestroy [%d][%d]",ID(),Device.dwFrame);
 #endif //#ifdef MP_LOGGING
     }else
-        VERIFY(!OwningLevel().Objects.registered_object_to_destroy(this));
+        VERIFY(!g_pGameLevel->Objects.registered_object_to_destroy(this));
 }
 
 Fvector CObject::get_new_local_point_on_mesh(u16& bone_id) const

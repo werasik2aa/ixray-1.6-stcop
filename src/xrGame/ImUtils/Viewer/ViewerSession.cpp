@@ -1015,30 +1015,8 @@ void CViewerSession::RequestHandler_LevelViewer(const SViewerRequest& request)
     switch (request.Type)
     {
     case EViewerRequest::StartSession:
-        if (request.Preset.Role == EViewerRole::Client && request.Preset.RemoteLevel == nullptr)
-        {
-            CViewerSession* server = ViewerSessionAt(0);
-            if (server != nullptr && server->IsActive() && server->GetLevel()->Server != nullptr && server->GetLevel()->Server->game != nullptr)
-            {
-                SViewerRequest linked = request;
-                linked.Preset.RemoteLevel = server->GetLevel();
-                HandleStart(linked.Preset);
-            }
-            else if (request.IntValue < 600)
-            {
-                SViewerRequest retry = request;
-                retry.IntValue = request.IntValue + 1;
-                PushRequest(retry);
-            }
-            else
-            {
-                Msg("! Level viewer: timed out waiting for the server before starting the client");
-            }
-        }
-        else
-        {
-            HandleStart(request.Preset);
-        }
+        ViewerState.StartRequested = false;
+        Msg("! Level viewer: parallel sessions are disabled during the network refactor.");
         break;
     case EViewerRequest::StopSession:
         HandleStop();

@@ -122,17 +122,10 @@ u32 xrServer::OnDelayedMessage(NET_Packet& P, ClientID sender) // Non-Zero means
     return 0;
 }
 
-u32 xrServer::OnMessageSync(NET_Packet& P, ClientID sender)
-{
-    csMessage.Enter();
-    u32 ret = OnMessage(P, sender);
-    csMessage.Leave();
-    return ret;
-}
-
 extern float g_fCatchObjectTime;
 u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadcasting with "flags" as returned
 {
+    xrCriticalSectionGuard guard(csMessage);
     u16 type;
     P.r_begin(type);
 #ifdef DEBUG
@@ -144,10 +137,11 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
 
     switch (type)
     {
-        case M_UPDATE:
-            {
-                Process_update(P,sender); // No broadcast
-            }break;
+		case M_UPDATE:
+		{
+			Process_update(P, sender); // No broadcast
+		}
+		break;
         case M_SPAWN:
         {
             if (CL && CL->flags.bLocal)
@@ -174,15 +168,13 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                 P.r(tmpP.B.data.data(), packet_size);
 
                 OnMessage(tmpP, sender);
-            };
+            }
         }
         break;
-        case M_CL_UPDATE:
         case M_CL_UPDATE_1OBJECT:
         {
             if (!CL || !CL->net_Accepted || !CL->flags.bConnected || !CL->net_PassUpdates ||
-                (type == M_CL_UPDATE_1OBJECT && !IsGameTypeSingle()) ||
-                P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) + (type == M_CL_UPDATE ? sizeof(u32) : 0))
+                P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
                 break;
 
             const ALife::_OBJECT_ID id = P.r_object_id();
@@ -191,13 +183,8 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                 break;
 
             CL->net_Ready = true;
-            if (type == M_CL_UPDATE)
-            {
-                const u32 clientPing = CL->stats.getPing();
-                P.w_seek(P.r_tell(), &clientPing, sizeof(clientPing));
-            }
             if (SV_Client)
-                SendTo(SV_Client->ID, P, type == M_CL_UPDATE_1OBJECT ? net_flags(false, false, false, true) : net_flags(true, true));
+                SendTo(SV_Client->ID, P, net_flags(false, false, false, true));
         }
         break;
         case M_MOVE_PLAYERS_RESPOND:
@@ -252,11 +239,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         case M_RELOAD_GAME:
         {
             SendBroadcast(BroadcastCID, P, net_flags(true, true));
-        }
-        break;
-        case M_SAVE_PACKET:
-        {
-            Process_save(P, sender);
         }
         break;
         case M_CHAT_MESSAGE:

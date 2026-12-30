@@ -205,13 +205,7 @@ bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
         funct(&net_packet);
     }
 
-    //	prepare_objects_for_save		();
-    // we couldn't use prepare_objects_for_save since we need
-    // get updates from client
-    // then change actor server entity
-    // then call client net_Save
-    // then restore actor server entity
-    Level().ClientSend(true);
+    m_server->ServerSave(false);
 
     m_changing_level = true;
 
@@ -231,11 +225,6 @@ bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
     net_packet.r(&graph().actor()->m_tNodeID,sizeof(graph().actor()->m_tNodeID));
     net_packet.r_vec3(graph().actor()->o_Position);
     net_packet.r_vec3(graph().actor()->o_Angle);
-
-    if (!EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        Level().ClientSave();
-    }
 
     graph().actor()->o_torso.yaw = graph().actor()->o_Angle.y;
     graph().actor()->o_torso.pitch = graph().actor()->o_Angle.x;

@@ -542,9 +542,7 @@ void IPureServer::ProcessMessagesQueue()
     {
         for (auto& msg : m_messagesQueue)
         {
-            csMessage.Enter();
             u32 result = OnMessage(msg.P, msg.Id);
-            csMessage.Leave();
 
             if (result)
                 SendBroadcast(msg.Id, msg.P, result);

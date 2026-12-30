@@ -2108,10 +2108,10 @@ namespace CarDoorExit
 #ifdef IXRAY_TRACE
             if (g_TraceRecorder.HasChannel(Trace::ChannelCpu))
             {
-                static_cast<CLevel&>(Car.OwningLevel()).CarTrace.OtherBoxes.fetch_add(1, std::memory_order_relaxed);
+                Level().CarTrace.OtherBoxes.fetch_add(1, std::memory_order_relaxed);
             }
 #endif
-            Collider.box_query(Car.OwningLevel().ObjectSpace, WorldBounds);
+            Collider.box_query(Level().ObjectSpace, WorldBounds);
             for (const CDB::RESULT& Hit : Collider.r_vec())
             {
                 const auto& Tri = Hit.model->get_tris()[Hit.tris_id];

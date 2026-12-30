@@ -1599,7 +1599,7 @@ bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID ei
                 //destroy the BAG
                 NET_Packet P;
                 u_EventGen(P,GE_DESTROY,e_what->ID);
-                m_server->OnMessageSync(P, m_server->GetServerClient()->ID);//m_server->OnMessage(P, m_server->GetServerClient()->ID);
+                m_server->OnMessage(P, m_server->GetServerClient()->ID);
                 //-------------------------------
 
                 game_PlayerState* pKiller = get_eid(eid_who);

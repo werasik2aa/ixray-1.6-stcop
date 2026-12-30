@@ -248,7 +248,7 @@ void CSE_ALifeOnlineOfflineGroup::try_switch_online()
         VERIFY3((*I).second->g_Alive(),"Incorrect situation : some of the OnlineOffline group members is dead",(*I).second->name_replace());
         VERIFY3((*I).second->can_switch_online(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
         VERIFY3((*I).second->can_switch_offline(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
-        if (alife().switch_centre().distance_to((*I).second->o_Position) > alife().online_distance()){
+        if (alife().nearest_client_distance_sqr((*I).second->o_Position) > _sqr(alife().online_distance())){
             continue;
         }
         inherited1::try_switch_online();
@@ -277,7 +277,7 @@ void CSE_ALifeOnlineOfflineGroup::try_switch_offline()
         VERIFY3((*I).second->can_switch_offline(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
         VERIFY3((*I).second->can_switch_online(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
 
-        if (alife().switch_centre().distance_to((*I).second->o_Position) <= alife().offline_distance())
+        if (alife().nearest_client_distance_sqr((*I).second->o_Position) <= _sqr(alife().offline_distance()))
             return;
     }
 

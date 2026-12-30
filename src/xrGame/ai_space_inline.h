@@ -82,7 +82,7 @@ IC CEF_Storage &CAI_Space::ef_storage() const
     return (*m_ef_storage);
 }
 
-IC const CALifeSimulator &CAI_Space::alife() const
+IC CALifeSimulator &CAI_Space::alife() const
 {
     VERIFY(m_alife_simulator);
     return (*m_alife_simulator);

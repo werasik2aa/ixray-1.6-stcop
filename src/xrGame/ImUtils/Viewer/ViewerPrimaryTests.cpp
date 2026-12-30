@@ -306,6 +306,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         {
             ai().alife().set_switch_centre(g_actor->Position());
             ai().get_alife()->update_switch();
+            ai().alife().clear_switch_centre();
         }
         Msg("* [hud-isolation] bringing the existing ALife NPC %u ('%s') online through the stock switch: level=%u graph=%u position=[%.3f %.3f %.3f] online=%d",
             PrimaryNpcId, object->name(), ai().level_graph().level_id(), object->m_tGraphID, VPUSH(object->o_Position), object->m_bOnline);
@@ -764,7 +765,7 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
             if (distance < EPS_S)
                 continue;
             collide::rq_result result;
-            if (!actor->OwningLevel().ObjectSpace.RayPick(origin, direction.normalize(), distance, collide::rqtBoth, result, actor))
+            if (!Level().ObjectSpace.RayPick(origin, direction.normalize(), distance, collide::rqtBoth, result, actor))
                 continue;
             if ((!result.IsStatic() && result.GetDynamic() == target) || (result.IsStatic() && result.range >= distance - 0.05f))
                 return true;

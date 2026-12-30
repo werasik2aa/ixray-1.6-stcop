@@ -9,9 +9,9 @@ string64 PacketName[] = {
     "M_SV_CONFIG_GAME",
     "M_SV_CONFIG_FINISHED",
     "M_EVENT",
-    "M_CL_UPDATE",
+    "RESERVED",
     "M_CL_UPDATE_1OBJECT",
-    "M_UPDATE_OBJECTS",
+    "M_CL_UPDATE_OBJECTS",
     "M_SV_UPDATE_OBJECTS",
     "M_CLIENTREADY",
     "M_CREATE_PLAYER_STATE",
@@ -19,7 +19,7 @@ string64 PacketName[] = {
     "M_LOAD_GAME",
     "M_RELOAD_GAME",
     "M_SAVE_GAME",
-    "M_SAVE_PACKET",
+    "M_SAVE_PACKET_OBJECTS",
     "M_SWITCH_DISTANCE",
     "M_GAMEMESSAGE",
     "M_EVENT_PACK",
@@ -39,6 +39,7 @@ string64 PacketName[] = {
     "M_VOICE_MESSAGE",
     "M_SCRIPT_EVENT",
     "M_COMPRESSED_PACKET",
+    "M_GTIME_UPDATE",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

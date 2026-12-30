@@ -918,7 +918,7 @@ void CPHMovementControl::UpdateCollisionDamage()
 
     if (pObject && ContactRagdollImpact.HasSource())
     {
-        if (CObject* Source = pObject->OwningLevel().Objects.net_Find(ContactRagdollImpact.SourceID))
+        if (CObject* Source = Level().Objects.net_Find(ContactRagdollImpact.SourceID))
         {
             Car = Source->cast_physics_shell_holder();
         }

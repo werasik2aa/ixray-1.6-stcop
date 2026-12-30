@@ -98,10 +98,9 @@ void CSE_ALifeDynamicObject::add_online(const bool& update_registries)
         child->o_Position = o_Position;
         child->m_tNodeID = m_tNodeID;
         child->s_flags.set(M_SPAWN_UPDATE, true);
-        const bool spawned = alife().server().Process_spawn(packet, client_id, child) != nullptr;
+        CSE_Abstract* spawned = alife().server().Process_spawn(packet, client_id, child);
         child->s_flags.set(M_SPAWN_UPDATE, false);
-        if (!spawned)
-            continue;
+        R_ASSERT(spawned);
         child->m_bOnline = true;
         if (!child->children.empty())
             child->add_online(update_registries);
@@ -192,7 +191,7 @@ void CSE_ALifeDynamicObject::try_switch_online()
         return;
     }
 
-    if (alife().switch_centre().distance_to(o_Position) > alife().online_distance()) {
+    if (alife().nearest_client_distance_sqr(o_Position) > _sqr(alife().online_distance())) {
         on_failed_switch_online();
         return;
     }
@@ -210,7 +209,7 @@ void CSE_ALifeDynamicObject::try_switch_offline()
         return;
     }
 
-    if (alife().switch_centre().distance_to(o_Position) <= alife().offline_distance())
+    if (alife().nearest_client_distance_sqr(o_Position) <= _sqr(alife().offline_distance()))
         return;
 
     alife().switch_offline(this);

@@ -220,6 +220,8 @@ void Player::Stop()
 {
     IsPlaying = false;
     Time = PlayStart;
+    if (g_pGameLevel && g_ai_space && OnServer() && ai().get_alife())
+        ai().alife().clear_switch_centre();
 }
 
 void Player::Seek(float Target)
@@ -1186,6 +1188,9 @@ void Player::OutputCamera()
     }
     if (!Camera && Manager.GetCamEffector(cefDemo))
     {
+        if (g_ai_space && OnServer() && ai().get_alife())
+            ai().alife().clear_switch_centre();
+
         GamePersistent().DofManager().SetCinema(nullptr);
         GamePersistent().DofManager().SetCinemaCamera(nullptr);
         CurrentView = ViewSource::Busy;
@@ -1222,9 +1227,12 @@ void Player::OutputCamera()
     {
         Device.MarkCameraCut();
     }
-    if (IsGlobal && Data.Header.IsWorldFollowing && ai().get_alife())
+    if (g_ai_space && OnServer() && ai().get_alife())
     {
-        ai().alife().set_switch_centre(Pose.Position);
+        if (IsGlobal && Data.Header.IsWorldFollowing)
+            ai().alife().set_switch_centre(Pose.Position);
+        else
+            ai().alife().clear_switch_centre();
     }
     LastPose = Pose;
     LastBlock = Block;
@@ -1509,6 +1517,9 @@ void Player::FlushCamera()
 
 void Player::Release()
 {
+    if (g_pGameLevel && g_ai_space && OnServer() && ai().get_alife())
+        ai().alife().clear_switch_centre();
+
     if (g_pGamePersistent)
     {
         GamePersistent().DofManager().SetCinema(nullptr);

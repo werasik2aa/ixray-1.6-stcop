@@ -74,7 +74,6 @@ xrServer::xrServer()
     m_aDelayedPackets.clear();
     m_server_logo = nullptr;
     m_server_rules = nullptr;
-    m_last_update_time = 0;
 }
 
 xrServer::~xrServer()

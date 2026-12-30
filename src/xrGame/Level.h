@@ -288,9 +288,10 @@ protected:
 
     u32 m_dwDeltaUpdate ;
     u32 m_dwLastNetUpdateTime;
-    u32 m_lastCoopUpdate = 0;
+    u32 m_dwLastClientSendTime = 0;
+    u32 m_lastNetUpdate = 0;
+    u32 m_dwLastWeatherUpdateTime = 0;
     u32 m_lastALifeUpdate = 0;
-    ALife::_OBJECT_ID m_nextALifeObject = ALife::INVALID_OBJECT_ID;
     void UpdateDeltaUpd(u32 LastTime);
     void BlockCheatLoad() ;
 
@@ -470,11 +471,12 @@ public:
     // Game
     void InitializeClientGame(NET_Packet& P);
     void ClientReceive();
-    void ClientSend(bool force = false);
+    void UpdateSVCL();
+    u32 Objects_net_Save(NET_Packet& P, u32 start);
+    void Objects_net_Load(NET_Packet& P);
     void CompressPacket(NET_Packet& P);
     bool DecompressPacket(NET_Packet& P);
     void SendPlayerState();
-    void ClientSave();
     virtual void Send(NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0);
 
     void g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos); // only ask server
@@ -692,7 +694,7 @@ IC CPHCommander & CLevel::ph_commander_physics_worldstep()
 //by Mad Max
 IC bool OnServer() { return Level().IsServer();}
 IC bool OnClient() { return Level().IsClient();}
-IC bool IsGameTypeSingle() { return (g_pGamePersistent->GameType() == eGameIDSingle);};
+IC bool IsGameTypeSingle() { return (g_pGamePersistent->GameType() == eGameIDSingle); }
 bool IsGameTypeSingleCompatible();
 
 #ifdef _WIN32

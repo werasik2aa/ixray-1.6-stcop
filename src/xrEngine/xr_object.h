@@ -153,7 +153,7 @@ public:
 #ifdef	DEBUG
         void DBGGetProps(ObjectProperties &p) const { p = Props; }
 #endif
-        void MakeMeCrow();
+        void RequestFrameUpdate();
 
     ICF void SetRainCollide(bool val) { Props.bRainCollide = val; }
     ICF bool GetRainCollide() { return Props.bRainCollide; }
@@ -271,7 +271,6 @@ public:
 
     bool IsFocused() const;
     bool IsMyCamera() const;
-    bool isLocalPlayer() const;
 
     virtual void OnChangeVisual() { }
     virtual IPhysicsShell *physics_shell() { return 0; }
@@ -306,8 +305,6 @@ virtual const IObjectPhysicsCollision *physics_collision() { return 0; }
     ICF bool getReady() const { return Props.net_Ready; }
 
     //---------------------------------------------------------------------
-    IGame_Level* OwnerLevel = nullptr;
-    IGame_Level& OwningLevel() const;
                                         CObject();
     virtual ~CObject() override;
 

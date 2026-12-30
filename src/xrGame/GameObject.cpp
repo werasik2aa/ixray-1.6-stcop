@@ -140,7 +140,7 @@ void CGameObject::net_Destroy()
         Msg("Destroying demo_spectator object");
     } else
     {
-        OwnerLevel->Objects.net_Unregister(this);
+        Level().Objects.net_Unregister(this);
     }
 
     if (this == Level().CurrentEntity())
@@ -265,7 +265,7 @@ void CGameObject::OnEvent(NET_Packet& P, u16 type)
 #endif // MP_LOGGING
 
             setDestroy(true);
-//			MakeMeCrow		();
+//			RequestFrameUpdate		();
         }
         break;
     }
@@ -381,7 +381,7 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
     setReady(true);
     if (!demo_spectator)
     {
-        OwnerLevel->Objects.net_Register(this);
+        Level().Objects.net_Register(this);
     }
 
     m_server_flags.one();

@@ -139,6 +139,29 @@ void CActor::g_fireParams(const CHudItem* pHudItem, Fvector& fire_pos, Fvector& 
         return;
     }
 
+    if (g_dedicated_server || Level().CurrentControlEntity() != this || !IsFocused())
+    {
+        if (pWeap)
+        {
+            fire_pos = pWeap->get_CurrentFirePoint();
+            fire_dir = pWeap->get_LastFD();
+        }
+        else if (CMissile* missile = casted_hud_item ? casted_hud_item->cast_missile() : nullptr)
+        {
+            fire_pos = missile->Position();
+            fire_dir = missile->Direction();
+            Fvector offset;
+            XFORM().transform_dir(offset, missile->throw_point_offset());
+            fire_pos.add(offset);
+        }
+        else
+        {
+            fire_pos = Position();
+            fire_dir = Direction();
+        }
+        return;
+    }
+
     if (CCar* Car = GetCar(); Car != nullptr && Car->HasPersonalWeaponHud() && Car->Camera() != nullptr)
     {
         // The actor camera is not updated while seated. Fire along the vehicle
@@ -173,10 +196,7 @@ void CActor::g_fireParams(const CHudItem* pHudItem, Fvector& fire_pos, Fvector& 
             fire_pos = pWeap->get_LastFP();
             fire_dir = Cameras().Direction();
 
-            if (IsFocused())
-            {
-                Device.transform_hud2world(fire_pos, fire_dir);
-            }
+            Device.transform_hud2world(fire_pos, fire_dir);
 
             Fvector ToMuzzle;
             ToMuzzle.sub(fire_pos, Cameras().Position());
@@ -248,7 +268,7 @@ bool CActor::g_State(SEntityState& state) const
 
 void CActor::SetCantRunState(bool bDisable)
 {
-    if (g_Alive() && this == Level().CurrentControlEntity())
+    if (g_Alive() && OnServer())
     {
         NET_Packet P;
         u_EventGen(P, GEG_PLAYER_DISABLE_SPRINT, ID());
@@ -258,7 +278,7 @@ void CActor::SetCantRunState(bool bDisable)
 }
 void CActor::SetWeaponHideState(u16 State, bool bSet)
 {
-    if (g_Alive() && this == Level().CurrentControlEntity())
+    if (g_Alive() && (OnServer() || Level().CurrentControlEntity() == this))
     {
         NET_Packet P;
         u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, ID());
