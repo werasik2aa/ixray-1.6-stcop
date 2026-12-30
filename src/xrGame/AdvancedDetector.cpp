@@ -13,18 +13,14 @@ void CAdvancedDetector::CreateUI()
 {
     R_ASSERT(nullptr == m_ui);
 
-    m_ui = new CUIArtefactDetectorAdv();
-    ui().construct(this);
+    auto* screen = new CUIArtefactDetectorAdv();
+    m_ui = screen;
+    screen->construct(this);
 }
 
-CUIArtefactDetectorAdv& CAdvancedDetector::ui()
+CUIArtefactDetectorAdv* CAdvancedDetector::ui()
 {
-    if (m_ui == nullptr)
-    {
-        CreateUI();
-    }
-
-    return *((CUIArtefactDetectorAdv*)m_ui);
+    return static_cast<CUIArtefactDetectorAdv*>(m_ui);
 }
 
 void CAdvancedDetector::shedule_Update(u32 dt)
@@ -50,7 +46,9 @@ void CAdvancedDetector::shedule_Update(u32 dt)
 
 void CAdvancedDetector::UpdateAf()
 {
-    ui().SetValue(0.0f, zero_vel);
+    CUIArtefactDetectorAdv* screen = HudItemData() ? ui() : nullptr;
+    if (screen)
+        screen->SetValue(0.0f, zero_vel);
     if (m_artefacts.m_ItemInfos.empty())
     {
         return;
@@ -131,7 +129,8 @@ void CAdvancedDetector::UpdateAf()
         af_info.snd_time += Device.fTimeDelta;
     }
 
-    ui().SetValue(_diff, dir_to_artefact);
+    if (screen)
+        screen->SetValue(_diff, dir_to_artefact);
 }
 
 void CUIArtefactDetectorAdv::construct(CAdvancedDetector* p)
@@ -149,7 +148,7 @@ void CUIArtefactDetectorAdv::update()
     if (!m_parent)
         return;
     attachable_hud_item* hid = m_parent->HudItemData();
-    if (hid == nullptr || m_bid == u16(-1))
+    if (!hid || !hid->m_model || m_bid == BI_NONE)
     {
         return;
     }
@@ -191,21 +190,27 @@ void CUIArtefactDetectorAdv::update()
 void CAdvancedDetector::on_a_hud_attach()
 {
     inherited::on_a_hud_attach();
-    ui().SetBoneCallbacks();
+    if (CUIArtefactDetectorAdv* screen = ui())
+        screen->SetBoneCallbacks();
 }
 
 void CAdvancedDetector::on_b_hud_detach()
 {
     inherited::on_b_hud_detach();
-    ui().ResetBoneCallbacks();
+    if (CUIArtefactDetectorAdv* screen = ui())
+        screen->ResetBoneCallbacks();
 }
 
 void CUIArtefactDetectorAdv::SetBoneCallbacks()
 {
-    attachable_hud_item* itm = m_parent->HudItemData();
-    R_ASSERT(itm);
+    attachable_hud_item* itm = m_parent ? m_parent->HudItemData() : nullptr;
+    if (!itm || !itm->m_model)
+        return;
+
     IKinematics* kin = itm->m_model;
     m_bid = kin->LL_BoneID("screen_bone");
+    if (m_bid == BI_NONE)
+        return;
 
     CBoneInstance& bi = kin->LL_GetBoneInstance(m_bid);
     bi.set_callback(bctCustom, [](CBoneInstance* B)
@@ -222,15 +227,39 @@ void CUIArtefactDetectorAdv::SetBoneCallbacks()
 
 void CUIArtefactDetectorAdv::ResetBoneCallbacks()
 {
+    if (!m_parent || m_bid == BI_NONE)
+        return;
+
     attachable_hud_item* itm = m_parent->HudItemData();
-    R_ASSERT(itm);
-    IKinematics* kin = itm->m_model;
-    u16 bid = kin->LL_BoneID("screen_bone");
+    if (!itm && g_player_hud)
+    {
+        for (u16 idx = 0; idx < 2; ++idx)
+        {
+            attachable_hud_item* attached = g_player_hud->attached_item(idx);
+            if (attached && attached->m_parent_hud_item == m_parent)
+            {
+                itm = attached;
+                break;
+            }
+        }
+    }
 
-    CBoneInstance& bi = kin->LL_GetBoneInstance(bid);
-    bi.reset_callback();
+    if (itm && itm->m_model)
+    {
+        IKinematics* kin = itm->m_model;
+        const u16 bid = kin->LL_BoneID("screen_bone");
+        if (bid != BI_NONE)
+        {
+            CBoneInstance& bi = kin->LL_GetBoneInstance(bid);
+            if (bi.callback_param() == this)
+            {
+                bi.reset_callback();
+                kin->LL_SetBoneVisible(bid, false, true);
+            }
+        }
+    }
 
-    kin->LL_SetBoneVisible(bid, false, true);
+    m_bid = BI_NONE;
     m_target_dir = zero_vel;
 }
 

@@ -22,7 +22,7 @@ public:
 protected:
     virtual void UpdateAf() final;
     virtual void CreateUI() final;
-    CUIArtefactDetectorElite& ui();
+    CUIArtefactDetectorElite* ui();
     virtual const SCustomDetectorDesc& AcquireDetectorDesc(const shared_str& Section) const override { return SEliteDetectorDesc::Registry::Get(Section); }
     virtual bool NeedDetectSounds() const override { return false; }
 };

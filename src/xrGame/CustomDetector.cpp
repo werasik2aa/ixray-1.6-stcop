@@ -74,14 +74,13 @@ void CCustomDetector::shedule_Update(u32 dt)
 
 void CCustomDetector::UpdateWork()
 {
-    if (!IsWorking() || !m_ui)
-    {
+    if (!IsWorking())
         return;
-    }
 
     UpdateAf();
 
-    m_ui->update();
+    if (m_ui && HudItemData())
+        m_ui->update();
 }
 
 void CCustomDetector::OnH_B_Independent(bool just_before_destroy)
@@ -99,11 +98,14 @@ void CCustomDetector::TurnDetectorInternal(bool b)
     {
         m_bWorking = false;
     }
+}
 
-    if (b && m_ui == nullptr)
-    {
+void CCustomDetector::on_a_hud_attach()
+{
+    inherited::on_a_hud_attach();
+
+    if (!m_ui && HudItemData())
         CreateUI();
-    }
 }
 
 void CCustomDetector::save(NET_Packet& output_packet)

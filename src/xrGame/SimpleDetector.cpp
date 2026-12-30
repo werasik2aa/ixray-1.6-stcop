@@ -15,13 +15,22 @@ void CSimpleDetector::CreateUI()
 {
     R_ASSERT(nullptr == m_ui);
 
-    m_ui = new CUIArtefactDetectorSimple();
-    ui().construct(this);
+    auto* screen = new CUIArtefactDetectorSimple();
+    m_ui = screen;
+    screen->construct(this);
 }
 
-CUIArtefactDetectorSimple& CSimpleDetector::ui()
+CUIArtefactDetectorSimple* CSimpleDetector::ui()
 {
-    return *((CUIArtefactDetectorSimple*)m_ui);
+    return static_cast<CUIArtefactDetectorSimple*>(m_ui);
+}
+
+void CSimpleDetector::on_b_hud_detach()
+{
+    if (CUIArtefactDetectorSimple* screen = ui())
+        screen->Deactivate();
+
+    inherited::on_b_hud_detach();
 }
 
 void CSimpleDetector::UpdateAf()
@@ -83,7 +92,8 @@ void CSimpleDetector::UpdateAf()
     {
         af_info.snd_time = 0;
         HUD_SOUND_ITEM::PlaySound(item_type->detect_snds, Fvector().set(0, 0, 0), this, true, false, true);
-        ui().Flash(true, fRelPow);
+        if (CUIArtefactDetectorSimple* screen = HudItemData() ? ui() : nullptr)
+            screen->Flash(true, fRelPow);
 
         if (item_type->detect_snds.m_activeSnd)
         {
@@ -111,14 +121,23 @@ CUIArtefactDetectorSimple::~CUIArtefactDetectorSimple()
     m_on_off_light.destroy();
 }
 
+void CUIArtefactDetectorSimple::Deactivate()
+{
+    Flash(false, 0.0f);
+    if (m_flash_light)
+        m_flash_light->set_active(false);
+    if (m_on_off_light)
+        m_on_off_light->set_active(false);
+
+    m_turn_off_flash_time = 0;
+}
+
 void CUIArtefactDetectorSimple::Flash(bool bOn, float fRelPower)
 {
-    attachable_hud_item* hid = m_parent->HudItemData();
+    attachable_hud_item* hid = m_parent ? m_parent->HudItemData() : nullptr;
 
-    if (hid == nullptr)
-    {
+    if (!hid || !hid->m_model || !m_flash_light)
         return;
-    }
 
     if (m_flash_bone == BI_NONE)
     {

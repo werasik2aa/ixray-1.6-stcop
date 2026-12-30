@@ -53,6 +53,7 @@ public:
     ~CUIArtefactDetectorSimple() override;
     void update() override;
     void Flash(bool bOn, float fRelPower);
+    void Deactivate();
 
     void construct(CSimpleDetector* p);
 };

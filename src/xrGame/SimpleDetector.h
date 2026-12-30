@@ -13,10 +13,11 @@ public:
 
     virtual CCustomDetector* cast_custom_detector() override { return this; }
     virtual CCustomDevice* cast_custom_device() override { return this; }
+    void on_b_hud_detach() override;
 
 protected:
     void UpdateAf() override;
     void CreateUI() override;
-    CUIArtefactDetectorSimple& ui();
+    CUIArtefactDetectorSimple* ui();
 };
 

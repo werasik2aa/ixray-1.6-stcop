@@ -18,6 +18,6 @@ public:
 protected:
     virtual void UpdateAf() override;
     virtual void CreateUI() override;
-    CUIArtefactDetectorAdv& ui();
+    CUIArtefactDetectorAdv* ui();
 
 };

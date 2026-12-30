@@ -25,6 +25,7 @@ public:
     void Load(const char* section) override;
     void OnH_B_Independent(bool just_before_destroy) override;
     void shedule_Update(u32 dt) override;
+    void on_a_hud_attach() override;
     virtual void TurnDetectorInternal(bool b) final;
 
     const SCustomDetectorDesc& DetectorDesc() const { VERIFY(CurrentDetectorDesc); return *CurrentDetectorDesc; }

@@ -16,23 +16,21 @@ void CEliteDetector::CreateUI()
 {
     R_ASSERT(nullptr == m_ui);
 
-    m_ui = new CUIArtefactDetectorElite();
-    ui().construct(this);
+    auto* screen = new CUIArtefactDetectorElite();
+    m_ui = screen;
+    screen->construct(this);
 }
 
-CUIArtefactDetectorElite& CEliteDetector::ui()
+CUIArtefactDetectorElite* CEliteDetector::ui()
 {
-    return *((CUIArtefactDetectorElite*)m_ui);
+    return static_cast<CUIArtefactDetectorElite*>(m_ui);
 }
 
 void CEliteDetector::UpdateAf()
 {
-    if (m_ui == nullptr)
-    {
-        return;
-    }
-
-    ui().Clear();
+    CUIArtefactDetectorElite* screen = HudItemData() ? ui() : nullptr;
+    if (screen)
+        screen->Clear();
 
     if (m_artefacts.m_ItemInfos.empty())
     {
@@ -54,7 +52,8 @@ void CEliteDetector::UpdateAf()
             continue;
         }
 
-        ui().RegisterItemToDraw(pAf->Position(), "af_sign");
+        if (screen)
+            screen->RegisterItemToDraw(pAf->Position(), "af_sign");
 
         if (pAf->CanBeInvisible())
         {
@@ -69,14 +68,17 @@ void CEliteDetector::UpdateAf()
 
 bool CEliteDetector::render_item_3d_ui_query()
 {
-    return IsWorking();
+    return IsWorking() && m_ui && HudItemData();
 }
 
 void CEliteDetector::render_item_3d_ui()
 {
-    R_ASSERT(HudItemData());
+    CUIArtefactDetectorElite* screen = HudItemData() ? ui() : nullptr;
+    if (!screen || !IsWorking())
+        return;
+
     inherited::render_item_3d_ui();
-    ui().Draw();
+    screen->Draw();
     //	Restore cull mode
     UIRender->CacheSetCullMode(ERHI_CULLMODE::BACK);
 }
@@ -265,12 +267,12 @@ void CScientificDetector::Load(const char* section)
 
 void CScientificDetector::UpdateWork()
 {
-    ui().Clear();
-
-    if (!m_bWorking)
-    {
+    if (!IsWorking())
         return;
-    }
+
+    CUIArtefactDetectorElite* screen = HudItemData() ? ui() : nullptr;
+    if (screen)
+        screen->Clear();
 
     CAfList::ItemsMapIt ait_b = m_artefacts.m_ItemInfos.begin();
     CAfList::ItemsMapIt ait_e = m_artefacts.m_ItemInfos.end();
@@ -286,7 +288,8 @@ void CScientificDetector::UpdateWork()
             continue;
         }
 
-        ui().RegisterItemToDraw(pAf->Position(), pAf->cNameSect());
+        if (screen)
+            screen->RegisterItemToDraw(pAf->Position(), pAf->cNameSect());
 
         if (pAf->CanBeInvisible())
         {
@@ -298,17 +301,13 @@ void CScientificDetector::UpdateWork()
         }
     }
 
-    CZoneList::ItemsMapIt zit_b = m_zones.m_ItemInfos.begin();
-    CZoneList::ItemsMapIt zit_e = m_zones.m_ItemInfos.end();
-    CZoneList::ItemsMapIt zit = zit_b;
-
-    for (; zit_b != zit_e; ++zit_b)
+    if (screen)
     {
-        CAnomalyZone* pZone = zit_b->first;
-        ui().RegisterItemToDraw(pZone->Position(), pZone->cNameSect());
-    }
+        for (const auto& [zone, info] : m_zones.m_ItemInfos)
+            screen->RegisterItemToDraw(zone->Position(), zone->cNameSect());
 
-    m_ui->update();
+        screen->update();
+    }
 }
 
 void CScientificDetector::shedule_Update(u32 dt)
