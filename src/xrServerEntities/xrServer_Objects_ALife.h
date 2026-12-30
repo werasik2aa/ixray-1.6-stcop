@@ -451,8 +451,8 @@ public:
     using enum SPHNetState::ItemFlags;
     using mask_num_items = SPHNetState::mask_num_items;
     /////////// network ///////////////
-    u8 m_u8NumItems;
-    Flags8 m_State;
+    u8 m_u8NumItems = 0;
+    Flags8 m_State = {};
     bool prev_freezed = false;
     bool freezed = false;
     SPHNetState State;

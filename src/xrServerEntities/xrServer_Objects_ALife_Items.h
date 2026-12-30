@@ -72,7 +72,7 @@ public:
     virtual bool bfUseful();
 
     /////////// network ///////////////
-    u8 m_u8NumItems;
+    u8 m_u8NumItems = 0;
     SPHNetState State;
     ///////////////////////////////////
 SERVER_ENTITY_DECLARE_END
