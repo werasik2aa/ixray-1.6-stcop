@@ -573,7 +573,7 @@ void EParticleAction::SaveOriginal(IWriter& F)
 
 void 	EParticleAction::Save		(IWriter& F)
 {
-	if (PAPI::ActionWrite::UseOriginalFormat())
+	if (PAPI::g_ParticleActionWriteVersion == PAPI::ParticleActionVersion::Original)
 	{
 		SaveOriginal(F);
 		return;

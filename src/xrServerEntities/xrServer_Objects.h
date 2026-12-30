@@ -213,27 +213,6 @@ namespace SpawnWrite
 	{
 		return Index < TargetCount ? Targets[Index].Version : SPAWN_VERSION;
 	}
-
-	// Sets the write version for the lifetime of the object.
-	class ScopedVersion
-	{
-	public:
-		explicit ScopedVersion(u16 Version) : Previous(g_SpawnWriteVersion)
-		{
-			g_SpawnWriteVersion = Version;
-		}
-
-		~ScopedVersion()
-		{
-			g_SpawnWriteVersion = Previous;
-		}
-
-		ScopedVersion(const ScopedVersion&) = delete;
-		ScopedVersion& operator=(const ScopedVersion&) = delete;
-
-	private:
-		u16 Previous;
-	};
 }
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_Shape,ISE_Shape,CShapeData)

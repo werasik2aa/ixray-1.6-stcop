@@ -16,25 +16,3 @@ public:
 };
 
 extern XrSEFactoryManager* g_SEFactoryManager;
-
-// Sets the factory spawn write version for the lifetime of the object.
-class SEFactorySpawnVersionScope
-{
-public:
-	explicit SEFactorySpawnVersionScope(u16 Version) : Previous(g_SEFactoryManager->SetSpawnWriteVersion(Version))
-	{
-	}
-
-	~SEFactorySpawnVersionScope()
-	{
-		g_SEFactoryManager->SetSpawnWriteVersion(Previous);
-	}
-
-	SEFactorySpawnVersionScope(const SEFactorySpawnVersionScope&) = delete;
-	SEFactorySpawnVersionScope& operator=(const SEFactorySpawnVersionScope&) = delete;
-
-private:
-	u16 Previous;
-};
-
-extern XrSEFactoryManager* g_SEFactoryManager;

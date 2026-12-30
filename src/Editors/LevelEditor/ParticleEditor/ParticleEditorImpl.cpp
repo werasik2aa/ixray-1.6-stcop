@@ -970,7 +970,8 @@ bool CPSLibrary::SaveOriginal(const char* nm)
     u32 DroppedActions = 0;
 
     {
-        PAPI::ActionWrite::ScopedVersion WriteVersion(PAPI::ParticleActionVersion::Original);
+        const auto PreviousVersion = std::exchange(PAPI::g_ParticleActionWriteVersion, PAPI::ParticleActionVersion::Original);
+        const xr_scope_exit RestoreVersion([PreviousVersion] { PAPI::g_ParticleActionWriteVersion = PreviousVersion; });
 
         F.open_chunk(PS::Chunks::VERSION);
         F.w_enum(PS::Version::Original);
@@ -982,7 +983,7 @@ bool CPSLibrary::SaveOriginal(const char* nm)
         {
             for (const EParticleAction* Action : Def->m_EActionList)
             {
-                if (Action != nullptr && !PAPI::ActionWrite::IsOriginalAction(Action->type))
+                if (Action != nullptr && Action->type >= PAPI::PABindVelocityValueID)
                 {
                     Msg("! Effect [%s]: action [%s] is not supported by the original engine and was dropped", Def->Name(), Action->actionName.c_str());
                     DroppedActions++;
@@ -1036,7 +1037,7 @@ bool CPSLibrary::SaveOriginal(const char* nm)
 void PS::CPEDef::CompileEditorActions()
 {
 	// Actions unknown to the original engine are left out of its action list.
-	const bool OriginalOnly = PAPI::ActionWrite::UseOriginalFormat();
+	const bool OriginalOnly = PAPI::g_ParticleActionWriteVersion == PAPI::ParticleActionVersion::Original;
 
 	m_Actions.clear();
 	m_Actions.w_u32(m_EActionList.size());
@@ -1046,7 +1047,7 @@ void PS::CPEDef::CompileEditorActions()
 	{
 		if (Action != nullptr && Action->flags.is(EParticleAction::flEnabled))
 		{
-			if (OriginalOnly && !PAPI::ActionWrite::IsOriginalAction(Action->type))
+			if (OriginalOnly && Action->type >= PAPI::PABindVelocityValueID)
 			{
 				continue;
 			}
@@ -1080,11 +1081,11 @@ namespace
 
 		void SaveActions(PS::CPEDef& Def, IWriter& F) override
 		{
-			const bool OriginalOnly = PAPI::ActionWrite::UseOriginalFormat();
+			const bool OriginalOnly = PAPI::g_ParticleActionWriteVersion == PAPI::ParticleActionVersion::Original;
 			u32 Count = 0;
 			for (const EParticleAction* Action : Def.m_EActionList)
 			{
-				if (!OriginalOnly || PAPI::ActionWrite::IsOriginalAction(Action->type))
+				if (!OriginalOnly || Action->type < PAPI::PABindVelocityValueID)
 				{
 					Count++;
 				}
@@ -1093,7 +1094,7 @@ namespace
 			F.w_u32(Count);
 			for (EParticleAction* Action : Def.m_EActionList)
 			{
-				if (OriginalOnly && !PAPI::ActionWrite::IsOriginalAction(Action->type))
+				if (OriginalOnly && Action->type >= PAPI::PABindVelocityValueID)
 				{
 					continue;
 				}

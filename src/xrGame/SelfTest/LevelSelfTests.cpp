@@ -3207,7 +3207,8 @@ SELFTEST(script_object_id_version_bridge, false)
 	original.client_data.back() = 0x5a;
 	NET_Packet legacySpawn;
 	{
-		SpawnWrite::ScopedVersion legacyVersion(SPAWN_VERSION_HEADER_U32_ID);
+		const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, SPAWN_VERSION_HEADER_U32_ID);
+		const xr_scope_exit RestoreVersion([PreviousVersion] { g_SpawnWriteVersion = PreviousVersion; });
 		original.Spawn_Write(legacySpawn, true);
 	}
 	CSE_ALifeCreatureActor stored("actor");
@@ -3326,7 +3327,8 @@ SELFTEST(spawn_protocol_version_bridge, false)
 	const u16 LegacyVersion = 126;
 	NET_Packet LegacySpawn, LegacyUpdate;
 	{
-		SpawnWrite::ScopedVersion legacyVersion(LegacyVersion);
+		const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, LegacyVersion);
+		const xr_scope_exit RestoreVersion([PreviousVersion] { g_SpawnWriteVersion = PreviousVersion; });
 		Server.ID = 0x2345;
 		Server.Spawn_Write(LegacySpawn, true);
 		Server.UPDATE_Write(LegacyUpdate);
@@ -3380,7 +3382,8 @@ SELFTEST(spawn_v134_legacy_ids, false)
 	constexpr u16 LegacyVersion = 134;
 	NET_Packet adjusted;
 	{
-		SpawnWrite::ScopedVersion legacyWriter(LegacyVersion);
+		const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, LegacyVersion);
+		const xr_scope_exit RestoreVersion([PreviousVersion] { g_SpawnWriteVersion = PreviousVersion; });
 		server.Spawn_Write(adjusted, true);
 	}
 
@@ -3415,7 +3418,8 @@ SELFTEST(car_part_max_health_save, false)
 
 	NET_Packet current;
 	{
-		SpawnWrite::ScopedVersion version(SPAWN_VERSION);
+		const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, SPAWN_VERSION);
+		const xr_scope_exit RestoreVersion([PreviousVersion] { g_SpawnWriteVersion = PreviousVersion; });
 		source.Spawn_Write(current, true);
 	}
 	CSE_ALifeCar currentLoaded("wpn_ak74");
@@ -3431,7 +3435,8 @@ SELFTEST(car_part_max_health_save, false)
 	// maximum and leave it unknown (-1) instead of consuming the next field.
 	NET_Packet legacy;
 	{
-		SpawnWrite::ScopedVersion version(SPAWN_VERSION_CAR_PART_MAX_HEALTH - 1);
+		const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, SPAWN_VERSION_CAR_PART_MAX_HEALTH - 1);
+		const xr_scope_exit RestoreVersion([PreviousVersion] { g_SpawnWriteVersion = PreviousVersion; });
 		source.Spawn_Write(legacy, true);
 	}
 	CSE_ALifeCar legacyLoaded("wpn_ak74");

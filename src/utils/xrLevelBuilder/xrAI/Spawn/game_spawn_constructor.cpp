@@ -187,8 +187,13 @@ void CGameSpawnConstructor::save_spawn(const char* output)
 	CMemoryWriter					stream;
 
 	const u16 SpawnVersion = SpawnWrite::TargetVersion(gCompilerMode.AI_SpawnTarget);
-	SpawnWrite::ScopedVersion SpawnWriteVersion(SpawnVersion);
+	const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, SpawnVersion);
 	const u16 PreviousFactoryVersion = set_spawn_write_version(SpawnVersion);
+	const xr_scope_exit RestoreVersion([PreviousVersion, PreviousFactoryVersion]
+	{
+		g_SpawnWriteVersion = PreviousVersion;
+		set_spawn_write_version(PreviousFactoryVersion);
+	});
 	if (SpawnVersion != SPAWN_VERSION)
 	{
 		Msg("~ Writing all.spawn as spawn version %u", SpawnVersion);
@@ -224,7 +229,6 @@ void CGameSpawnConstructor::save_spawn(const char* output)
 	m_game_graph->save				(stream);
 	stream.close_chunk				();
 
-	set_spawn_write_version(PreviousFactoryVersion);
 
 #if defined(IXRAY_UNIT_TEST)
 	Msg("* COMPILER_SMOKE: writing spawn chunks");

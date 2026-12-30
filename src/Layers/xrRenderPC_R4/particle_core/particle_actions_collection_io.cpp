@@ -16,7 +16,7 @@ RENDER_API ParticleActionVersion PAPI::g_ParticleActionWriteVersion = ParticleAc
 
 void ParticleAction::Save	(IWriter& F)
 {
-	if (ActionWrite::UseOriginalFormat())
+	if (g_ParticleActionWriteVersion == ParticleActionVersion::Original)
 	{
 		// The original engine has neither the extensions flag nor the version field.
 		F.w_u32			(m_Flags.get() & ~u32(EXTENSIONS));
@@ -396,7 +396,7 @@ void PASource::Save			(IWriter& F)
     F.w(&velocity,sizeof(pDomain));
     F.w(&rot,sizeof(pDomain));
 	// Rotation velocity, random alpha and the second alpha are extensions.
-	const bool OriginalFormat = ActionWrite::UseOriginalFormat();
+	const bool OriginalFormat = g_ParticleActionWriteVersion == ParticleActionVersion::Original;
 	if (!OriginalFormat)
 	{
 		F.w_u8(AlighRotVelocityToVelocity);

@@ -15,7 +15,8 @@ bool SceneBuilder::BuildGame()
 
     {
         const u16 SpawnVersion = SpawnWrite::TargetVersion(Scene->SpawnTarget);
-        SEFactorySpawnVersionScope SpawnWriteVersion(SpawnVersion);
+        const u16 PreviousVersion = g_SEFactoryManager->SetSpawnWriteVersion(SpawnVersion);
+        const xr_scope_exit RestoreVersion([PreviousVersion] { g_SEFactoryManager->SetSpawnWriteVersion(PreviousVersion); });
         if (SpawnVersion != SPAWN_VERSION)
         {
             Msg("~ Writing level.spawn as spawn version %u", SpawnVersion);
