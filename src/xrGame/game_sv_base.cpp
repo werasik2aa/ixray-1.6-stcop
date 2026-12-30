@@ -735,7 +735,7 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             tNetPacket.r_clientID(ID);
             string1024 PlayerName;
             tNetPacket.r_stringZ(PlayerName);
-            ALife::_OBJECT_ID GameID = tNetPacket.r_u32();
+            ALife::_OBJECT_ID GameID = tNetPacket.r_object_id();
             OnPlayerDisconnect(ID, PlayerName, GameID);
         }break;
 
