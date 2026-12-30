@@ -69,6 +69,11 @@ public:
 	virtual bool CanSprint() const { return m_bCanSprint; }
 
 	void SetLeftCallback(xr_delegate<void()> callback) { m_left_callback = callback; }
+	void ClearLeftCallback(const xr_delegate<void()>& callback)
+	{
+		if (m_left_callback == callback)
+			m_left_callback.clear();
+	}
 	void SetLeft2Callback(xr_delegate<void()> callback) { m_left2_callback = callback; }
 	void SetRightCallback(xr_delegate<void()> callback) { m_right_callback = callback; }
 	void SetRight2Callback(xr_delegate<void()> callback) { m_right2_callback = callback; }

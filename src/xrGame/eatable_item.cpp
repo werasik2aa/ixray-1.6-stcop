@@ -122,8 +122,23 @@ void CEatableItem::OnH_A_Independent()
 	}
 }
 
+void CEatableItem::CancelUseAnimation()
+{
+	CObject* parent = object().H_Parent();
+	CActor* actor = parent ? parent->cast_actor() : nullptr;
+	if (actor && actor->HudAnimator())
+		actor->HudAnimator()->ItemAnimator()->ClearLeftCallback({this, &CEatableItem::EatableEffects});
+}
+
+void CEatableItem::net_Destroy()
+{
+	CancelUseAnimation();
+	inherited::net_Destroy();
+}
+
 void CEatableItem::OnH_B_Independent(bool just_before_destroy)
 {
+	CancelUseAnimation();
 	if (!Useful())
 	{
 		object().setVisible(false);
@@ -154,7 +169,7 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 	const SEatableItemDesc& Desc = EatableDesc();
 	bool use_animator = Desc.m_sUseAnimator.size() > 0;
 
-	if (!use_animator || use_animator && !actor)
+	if (!use_animator || !actor)
 	{
 		const SEatableEffectsDesc& Effects = SEatableEffectsDesc::Registry::Get(m_section_id);
 
@@ -182,11 +197,11 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 	{
 		NET_Packet tmp_packet;
 		CGameObject::u_EventGen(tmp_packet, GEG_PLAYER_USE_BOOSTER, entity_alive->ID());
-		tmp_packet << object_id();
+		tmp_packet.w_object_id(object_id());
 		Level().Send(tmp_packet);
 	}
 
-	if (!use_animator || use_animator && !actor)
+	if (!use_animator || !actor)
 	{
 		// If uses 255, then skip the decrement for infinite usages
 		if (m_iRemainingUses != u8(-1))
@@ -224,7 +239,8 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 
 void CEatableItem::EatableEffects()
 {
-	CActor* actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CObject* parent = object().H_Parent();
+	CActor* actor = parent ? parent->cast_actor() : nullptr;
 
 	if (actor == nullptr)
 	{

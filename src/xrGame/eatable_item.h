@@ -12,6 +12,7 @@ class CEatableItem : public CInventoryItem
 	XGENERATED_BODY()
 private:
 	using inherited = CInventoryItem;
+	void CancelUseAnimation();
 
 protected:
 	CPhysicItem* m_physic_item = nullptr;
@@ -41,6 +42,7 @@ public:
 	virtual bool Useful() const override;
 
 	virtual bool net_Spawn(CSE_Abstract* DC) override;
+	virtual void net_Destroy() override;
 
 	virtual void OnH_B_Independent(bool just_before_destroy) override;
 	virtual void OnH_A_Independent() override;
