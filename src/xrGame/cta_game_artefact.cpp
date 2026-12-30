@@ -33,13 +33,13 @@ bool CtaGameArtefact::IsMyTeamArtefact()
     R_ASSERT(ps != nullptr);
     if (ps->team == etGreenTeam)
     {
-        if (m_game->GetGreenArtefactID() == this->ID())
+        if (m_game->GetGreenArtefactID() == ID())
         {
             return true;
         }
     } else if (ps->team == etBlueTeam)
     {
-        if (m_game->GetBlueArtefactID() == this->ID())
+        if (m_game->GetBlueArtefactID() == ID())
         {
             return true;
         }

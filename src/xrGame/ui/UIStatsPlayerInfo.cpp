@@ -82,11 +82,11 @@ void CUIStatsPlayerInfo::AddField(float len, CGameFont* pF, u32 text_col, bool i
     if (m_fields.empty())
     {
         wnd->SetWndPos(Fvector2().set(5,0));
-        wnd->SetWndSize(Fvector2().set(len,this->GetHeight()));
+        wnd->SetWndSize(Fvector2().set(len,GetHeight()));
     }else
     {
         wnd->SetWndPos(Fvector2().set(m_fields.back()->GetWndRect().right,0.0f));
-        wnd->SetWndSize(Fvector2().set(len,this->GetHeight()));
+        wnd->SetWndSize(Fvector2().set(len,GetHeight()));
 
         wnd->TextItemControl()->SetTextAlignment(CGameFont::alCenter);
     }

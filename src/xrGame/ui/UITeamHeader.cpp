@@ -47,7 +47,7 @@ void UITeamHeader::InitColumnsStatics(CUIXml& uiXml)
             "column_not_set_in_name_attribute");
         CUIStatic* tempColumn = new CUIStatic();
         VERIFY(tempColumn);
-        this->AttachChild(static_cast<CUIWindow*>(tempColumn));
+        AttachChild(static_cast<CUIWindow*>(tempColumn));
         tempColumn->SetAutoDelete(true);
         CUIXmlInit::InitStatic(uiXml, COLUMN_NODE_NAME, i, tempColumn);
         //tempColumn->SetTextST(tempColumnName);
@@ -70,7 +70,7 @@ void UITeamHeader::InitFieldsStatics(CUIXml& uiXml)
             "field_not_set_in_name_attribute");
         CUIStatic* tempField = new CUIStatic();
         VERIFY(tempField);
-        this->AttachChild(static_cast<CUIWindow*>(tempField));
+        AttachChild(static_cast<CUIWindow*>(tempField));
         tempField->SetAutoDelete(true);
         CUIXmlInit::InitStatic(uiXml, FILED_NODE_NAME, i, tempField);
         m_translated_strings.insert(std::make_pair(shared_str(tempFieldName),

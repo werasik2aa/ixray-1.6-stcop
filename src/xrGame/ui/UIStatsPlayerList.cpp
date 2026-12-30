@@ -122,7 +122,7 @@ void CUIStatsPlayerList::InitHeader(CUIXml& xml_doc, const char* path)
 {
     string256 _path;
     CUIXmlInit::InitStatic(xml_doc, xr_strconcat(_path, path, ":list_header"), 0, m_header);
-    m_header->SetWidth(this->GetDesiredChildWidth());
+    m_header->SetWidth(GetDesiredChildWidth());
     m_h.h = m_header->GetHeight();
 
     CUIXmlInit::InitFont(xml_doc, xr_strconcat(_path, path, ":list_header:text_format"), 0, m_h.c, m_h.f);
@@ -161,7 +161,7 @@ void CUIStatsPlayerList::InitHeader(CUIXml& xml_doc, const char* path)
         CUIStatic* st = new CUIStatic();
         st->SetAutoDelete(true);
         st->SetWndPos(Fvector2().set(10,0));
-        st->SetWndSize(Fvector2().set(this->GetDesiredChildWidth(),m_h.h));
+        st->SetWndSize(Fvector2().set(GetDesiredChildWidth(),m_h.h));
         if (m_h.f)
             st->SetFont(m_h.f);
 
@@ -178,7 +178,7 @@ void CUIStatsPlayerList::InitTeamHeader(CUIXml& xml_doc, const char* path){
     m_header_team = new CUIWindow();
     m_header_team->SetAutoDelete(true);
     CUIXmlInit::InitWindow(xml_doc, xr_strconcat(_path, path, ":team_header"), 0, m_header_team);
-    m_header_team->SetWidth(this->GetDesiredChildWidth());
+    m_header_team->SetWidth(GetDesiredChildWidth());
 
     CUIStatic* logo = new CUIStatic();
     logo->SetAutoDelete(true);
@@ -290,7 +290,7 @@ void CUIStatsPlayerList::Update()
         for (int i = 0; i<n; i++)
         {
             CUIStatsPlayerInfo* pi = new CUIStatsPlayerInfo(&m_field_info, m_i.f, m_i.c);
-            pi->InitPlayerInfo(Fvector2().set(0,0), Fvector2().set(this->GetDesiredChildWidth(),m_i.h));
+            pi->InitPlayerInfo(Fvector2().set(0,0), Fvector2().set(GetDesiredChildWidth(),m_i.h));
             CUIScrollView::AddWindow(pi, true);
             m_flags.set(eNeedRecalc,true);
         }

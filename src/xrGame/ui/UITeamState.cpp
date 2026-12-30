@@ -111,9 +111,9 @@ int UITeamState::InitScrollPanels()
         temp_panel.first->SetAutoDelete(true);
         temp_panel.second->SetAutoDelete(true);
 
-        this->AttachChild(temp_panel.first);
+        AttachChild(temp_panel.first);
         CUIXmlInit::InitScrollView(*mainUiXml, "scroll_panel", 0, temp_panel.first);
-        this->AttachChild(temp_panel.second);
+        AttachChild(temp_panel.second);
         temp_panel.second->Init(*mainUiXml, "team_header");
         m_scroll_panels.push_back(temp_panel);
     }

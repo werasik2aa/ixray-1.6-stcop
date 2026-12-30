@@ -220,7 +220,7 @@ void CInteractiveObject::OnUse()
 
     if (m_bone_names.size() == 0)
     {
-        this->DestroyObject();
+        DestroyObject();
     }
 }
 

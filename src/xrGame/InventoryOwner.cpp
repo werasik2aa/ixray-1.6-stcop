@@ -301,7 +301,7 @@ void CInventoryOwner::load(IReader& input_packet)
     CharacterInfo().load(input_packet);
     load_data(m_game_name_str, input_packet);
     load_data(m_money, input_packet);
-    if (g_actor != nullptr && this->object_id() != Actor()->object_id())
+    if (g_actor != nullptr && object_id() != Actor()->object_id())
     {
         m_game_name = TranslateName(m_game_name_str.c_str());
     }
@@ -320,7 +320,7 @@ void CInventoryOwner::Serialize(ISaveObject& Object)
         m_tmp_active_slot_num = active_slot;
         CharacterInfo().Serialize(Object);
         Object << m_game_name_str << m_money;
-        if (!Object.IsSave() && g_actor != nullptr && this->object_id() != Actor()->object_id())
+        if (!Object.IsSave() && g_actor != nullptr && object_id() != Actor()->object_id())
         {
             m_game_name = TranslateName(m_game_name_str.c_str());
         }

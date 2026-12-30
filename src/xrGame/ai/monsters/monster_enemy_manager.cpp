@@ -192,7 +192,7 @@ void CMonsterEnemyManager::update()
 
 void CMonsterEnemyManager::force_enemy(const CEntityAlive *enemy_)
 {
-    this->enemy = enemy_;
+    enemy = enemy_;
     position = enemy_->Position();
     vertex = enemy_->ai_location().level_vertex_id();
     time_last_seen = time();

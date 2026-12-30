@@ -69,7 +69,7 @@ void UIPlayerItem::InitTextParams(CUIXml& uiXml)
             "param_name_not_set_in_name_attribute");
         CUIStatic* temp_static = new CUIStatic();
         VERIFY(temp_static);
-        this->AttachChild(temp_static);
+        AttachChild(temp_static);
         temp_static->SetAutoDelete(true);
         CUIXmlInit::InitStatic(uiXml, TEXTPARAM_NODE_NAME, i, temp_static);
         m_text_params.insert(std::make_pair(shared_str(param_name), temp_static));
@@ -90,7 +90,7 @@ void UIPlayerItem::InitIconParams(CUIXml& uiXml)
             "param_name_not_set_in_name_attribute");
         CUIStatsIcon* temp_static = new CUIStatsIcon();
         VERIFY(temp_static);
-        this->AttachChild(temp_static);
+        AttachChild(temp_static);
         temp_static->SetAutoDelete(true);
         CUIXmlInit::InitStatic(uiXml, ICONPARAM_NODE_NAME, i, temp_static);
         m_icon_params.insert(std::make_pair(shared_str(param_name), temp_static));

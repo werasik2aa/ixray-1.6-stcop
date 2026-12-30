@@ -178,7 +178,7 @@ void CUIInventoryCellItem::UpdateItemText()
     }
     else
     {
-        this->SetText(finalText);
+        SetText(finalText);
     }
 }
 
@@ -232,7 +232,7 @@ void CUIAmmoCellItem::UpdateItemText()
     }
     else
     {
-        this->SetText(finalText);
+        SetText(finalText);
     }
 }
 
@@ -606,7 +606,7 @@ bool CUIWeaponCellItem::EqualTo(CUICellItem* itm)
     {
         return false;
     }
-    if (this->is_scope() && ci->is_scope())
+    if (is_scope() && ci->is_scope())
     {
         if (object()->GetScopeName() != ci->object()->GetScopeName())
         {

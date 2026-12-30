@@ -77,7 +77,7 @@ target_fire::target_fire(animation_planner *object, const char* name, StalkerDec
 
 void target_fire::initialize()
 {
-    if (this->m_object->m_object->agent_manager().enemy().enemies().size() > 1)
+    if (m_object->m_object->agent_manager().enemy().enemies().size() > 1)
         set_inertia_time(6000 + ::Random.randI(3000));
     else
         set_inertia_time(0);
@@ -99,9 +99,9 @@ void target_fire::execute()
         return;
     }
 
-    if (this->m_object->m_object->ready_to_kill())
+    if (m_object->m_object->ready_to_kill())
     {
-        CInventoryItem* item_to_kill = this->m_object->m_object->m_best_item_to_kill;
+        CInventoryItem* item_to_kill = m_object->m_object->m_best_item_to_kill;
         if (CWeapon* weapon = item_to_kill != nullptr ? item_to_kill->cast_weapon() : nullptr)
         {
             if (weapon->GetAmmoElapsed() <= weapon->GetAmmoMagSize() / 6)

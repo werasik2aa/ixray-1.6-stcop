@@ -145,7 +145,7 @@ void CActorMP::net_Import(NET_Packet& P)
 
     if (OnClient())
     {
-        game_PlayerState* ps = Game().GetPlayerByGameID(this->object_id());
+        game_PlayerState* ps = Game().GetPlayerByGameID(object_id());
         float new_health = m_state_holder.state().health;
         if (GetfHealth() < new_health)
         {

@@ -384,7 +384,7 @@ void CEntityAlive::Hit(SHit* pHDS)
         CEntityAlive* EA = HDS.who ? HDS.who->cast_entity_alive() : NULL;
         if (EA && EA->g_Alive() && EA->ID() != ID())
         {
-            RELATION_REGISTRY().FightRegister(EA->ID(), ID(), this->tfGetRelationType(EA), HDS.damage());
+            RELATION_REGISTRY().FightRegister(EA->ID(), ID(), tfGetRelationType(EA), HDS.damage());
             RELATION_REGISTRY().Action(EA, this, RELATION_REGISTRY::ATTACK);
         }
     }
@@ -609,7 +609,7 @@ ALife::ERelationType CEntityAlive::tfGetRelationType(const CEntityAlive *tpEntit
     if (tpEntityAlive == nullptr)
         return ALife::eRelationTypeDummy;
 
-    int relation = MONSTER_COMMUNITY::relation(this->monster_community->index(), tpEntityAlive->monster_community->index());
+    int relation = MONSTER_COMMUNITY::relation(monster_community->index(), tpEntityAlive->monster_community->index());
 
     switch (relation) {
         case 1: return(ALife::eRelationTypeFriend); break;

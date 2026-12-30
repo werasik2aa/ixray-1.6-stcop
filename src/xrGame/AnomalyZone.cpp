@@ -1891,7 +1891,7 @@ void CAnomalyZone::CreateHit(ALife::_OBJECT_ID id_to,
         SHit Hit = SHit(hit_power, hdir, this, bone_id, pos_in_bone, hit_impulse, hit_type, 0.0f, false);
         Hit.GenHeader(GE_HIT, id_to);
         Hit.whoID = id_from;
-        Hit.weaponID = this->ID();
+        Hit.weaponID = ID();
         Hit.Write_Packet(l_P);
         u_EventSend(l_P);
     };

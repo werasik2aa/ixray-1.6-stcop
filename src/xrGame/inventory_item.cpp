@@ -1211,7 +1211,7 @@ void CInventoryItem::net_Import(NET_Packet& P)
     ////////////////////////////////////////////
     P.r_u8(); //active (not freezed ot not)
 
-    if (this->cast_game_object()->Local())
+    if (cast_game_object()->Local())
     {
         return;
     }
@@ -1246,7 +1246,7 @@ void CInventoryItem::net_Export(NET_Packet& P)
 
         //To fix condition not persisting offline for items except weapons
         //Optimization, as I can't think of very many cases where we need update condition change when item is not actor's
-        if (g_actor && this->parent_id() == g_actor->ID())
+        if (g_actor && parent_id() == g_actor->ID())
         {
             CGameObject* obj = cast_game_object();
             NET_Packet stpk;

@@ -161,7 +161,7 @@ void CBastArtefact::UpdateCLChild()
                 //бросить артефакт на выбранную цель
                 Fvector dir;
                 m_AttakingEntity->Center(dir);
-                dir.sub(this->Position());
+                dir.sub(Position());
                 dir.y += ::Random.randF(-0.05f, 0.5f);
 
                 m_pPhysicsShell->applyImpulse(dir,

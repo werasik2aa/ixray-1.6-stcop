@@ -31,7 +31,7 @@ void CAI_Rat::Exec_Action(float /**dt/**/)
                 Fvector position_in_bone_space;
                 position_in_bone_space.set(0.f,0.f,0.f);
 
-                if (this->Local() && memory().enemy().selected()) {
+                if (Local() && memory().enemy().selected()) {
                     CEntityAlive *entity_alive = const_cast<CEntityAlive*>(memory().enemy().selected());
                     VERIFY(entity_alive);
 
@@ -42,7 +42,7 @@ void CAI_Rat::Exec_Action(float /**dt/**/)
 
                     const Fvector Target = InCar ? Actor->GetCarNearestPoint(Position()) : entity_alive->Position();
                     Fvector tDirection;
-                    tDirection.sub(Target, this->Position());
+                    tDirection.sub(Target, Position());
                     vfNormalizeSafe(tDirection);
 
 //					entity_alive->Hit(m_fHitPower,tDirection,this,0,position_in_bone_space,0);

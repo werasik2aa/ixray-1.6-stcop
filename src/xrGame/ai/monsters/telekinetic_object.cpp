@@ -24,7 +24,7 @@ void SCollisionHitCallback::call(IPhysicsShellHolder* ph_shell, float min_collis
 STelekineticObject::STelekineticObject(const STelekineticObjectParams& tele_params) : params(tele_params)
 {
     STelekineticObject::switch_state(ETelekineticState::TS_RAISE);
-    this->params.target_height = params.object->Position().y + this->params.target_height;
+    params.target_height = params.object->Position().y + params.target_height;
 }
 
 STelekineticObject::~STelekineticObject()

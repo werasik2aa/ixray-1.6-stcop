@@ -933,7 +933,7 @@ void CUICellItem::UpdateItemText()
     }
     else
     {
-        this->SetText(finalText);
+        SetText(finalText);
     }
 }
 

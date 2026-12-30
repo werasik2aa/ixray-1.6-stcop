@@ -19,7 +19,7 @@ CUIWindow* CUIStats::InitStats(CUIXml& xml_doc, const char* path, int team)
 {
     string256 _path;
     CUIXmlInit::InitScrollView(xml_doc, path, 0, this);
-    this->SetFixedScrollBar(false);
+    SetFixedScrollBar(false);
     CUIWindow* pWnd = nullptr;
     CUIWindow* pTinfo = nullptr;
 

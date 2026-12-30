@@ -148,9 +148,9 @@ SCutsceneObjectElement* SCutsceneObjectElement::DrawChildren(xr_set<SCutsceneObj
 }
 #endif
 
-void SCutsceneObjectElement::SetAnimToPlay(LPCSTR AnimName)
+void SCutsceneObjectElement::SetAnimToPlay(LPCSTR animName)
 {
-    this->AnimName = AnimName;
+    AnimName = animName;
 }
 
 void SCutsceneObjectElement::SetOnFinishFunc(LPCSTR Name)
@@ -221,9 +221,9 @@ SCutsceneObjectElement* CCutsceneItem::CreateObjectElement(LPCSTR ObjectName)
     return RetValue;
 }
 
-void CCutsceneItem::SetPivotObject(CScriptGameObject* PivotObject)
+void CCutsceneItem::SetPivotObject(CScriptGameObject* pivotObject)
 {
-    this->PivotObject = &PivotObject->object();
+    PivotObject = &pivotObject->object();
 }
 
 #ifndef MASTER_GOLD

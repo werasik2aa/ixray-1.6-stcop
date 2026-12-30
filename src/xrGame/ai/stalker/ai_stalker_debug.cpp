@@ -527,7 +527,7 @@ void CAI_Stalker::debug_text()
     DBG_OutText("brain");
 
     // actions
-    draw_planner(this->brain(),indent,indent,"root");
+    draw_planner(brain(),indent,indent,"root");
     draw_planner(movement().animation_selector().planner(), indent, indent, "smart cover planner");
 
     // debug planner

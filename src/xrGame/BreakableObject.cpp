@@ -32,8 +32,8 @@ void CBreakableObject::Load(const char* section)
     m_health_threshhold=pSettings ->r_float(section,"hit_break_threthhold");
     m_damage_threshold=pSettings ->r_float(section,"collision_break_threthhold");
     m_immunity_factor =pSettings ->r_float(section,"immunity_factor");
-    this->shedule.t_min = 1000;
-    this->shedule.t_max = 1000;
+    shedule.t_min = 1000;
+    shedule.t_max = 1000;
 }
 
 bool CBreakableObject::net_Spawn(CSE_Abstract* DC)

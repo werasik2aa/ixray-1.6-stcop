@@ -472,12 +472,12 @@ xr_vector<xr_string> CActor::GetKnownPortionTasks(shared_str id) const
 
 void CActor::GiveInfoPortion(const char* infoPortion)
 {
-    this->TransferInfo(infoPortion, true);
+    TransferInfo(infoPortion, true);
 }
 
 void CActor::DisableInfoPortion(const char* infoPortion)
 {
-    this->TransferInfo(infoPortion, false);
+    TransferInfo(infoPortion, false);
 }
 
 void CActor::SetActorPosition(Fvector pos)
@@ -495,7 +495,7 @@ void CActor::SetActorPosition(Fvector pos)
 
 void CActor::SetActorDirection(float dir)
 {
-    this->cam_Active()->Set(dir, 0.0f, 0.0f);
+    cam_Active()->Set(dir, 0.0f, 0.0f);
 }
 
 CCar* CActor::GetCar() const
@@ -2351,7 +2351,7 @@ void CActor::UpdateCL()
             }
         }
 
-        if (Level().CurrentEntity() && this->ID()==Level().CurrentEntity()->ID())
+        if (Level().CurrentEntity() && ID()==Level().CurrentEntity()->ID())
         {
             float fire_disp_full = pWeapon->GetFireDispersion(true, true);
             m_fdisp_controller.SetDispertion(fire_disp_full);
@@ -2385,7 +2385,7 @@ void CActor::UpdateCL()
     }
     else
     {
-        if (Level().CurrentEntity() && this->ID()==Level().CurrentEntity()->ID())
+        if (Level().CurrentEntity() && ID()==Level().CurrentEntity()->ID())
         {
             if (g_hud)
             {
@@ -4201,7 +4201,7 @@ float CActor::GetHandJitterScale(CHudItem* itm) const
 
 float CActor::GetNoclipSpeedScale() const
 {
-    return this->m_fNoclipSpeedScale;
+    return m_fNoclipSpeedScale;
 }
 
 void CActor::SetNoclipSpeedScale(float scale)

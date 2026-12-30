@@ -29,7 +29,7 @@ bool CActor::use_HolderEx(CHolderCustom* object, bool bForce)
 
                 if (CGameObject* go = m_holder->cast_game_object())
                 {
-                    this->callback(GameObject::eDetachVehicle)(go->lua_game_object());
+                    callback(GameObject::eDetachVehicle)(go->lua_game_object());
                 }
 
                 character_physics_support()->movement()->CreateCharacter();
@@ -65,7 +65,7 @@ bool CActor::use_HolderEx(CHolderCustom* object, bool bForce)
 
                     if (CGameObject* go = m_holder->cast_game_object())
                     {
-                        this->callback(GameObject::eAttachVehicle)(go->lua_game_object());
+                        callback(GameObject::eAttachVehicle)(go->lua_game_object());
                     }
                     return true;
                 }

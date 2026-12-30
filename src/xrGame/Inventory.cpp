@@ -330,7 +330,7 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
     if (current_entity != nullptr)
     {
         auto actor_id = current_entity->ID();
-        if (GetOwner()->object_id() == actor_id && this->m_pOwner->object_id() == actor_id) // actors inventory
+        if (m_pOwner->object_id() == actor_id) // actors inventory
         {
             CWeaponMagazined* pWeapon = pIItem->cast_weapon_magazined();
             if (pWeapon && pWeapon->strapped_mode())
@@ -1120,7 +1120,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
                     if (pItem && !IsSidearmPhysicalSlot(pItem->BaseSlot()))
                     {
                         pDevice->HideAndSetCallback([cmd, flags, this]() {
-                            this->SendActionEvent(cmd, flags);
+                            SendActionEvent(cmd, flags);
                             });
                         return false;
                     }

@@ -66,7 +66,7 @@ void CUIGameLog::AddChatMessage(const char* msg, const char* author)
     pItem->SetFont(m_pFont);
     pItem->SetTextColor(txt_color);
     pItem->SetColorAnimation("ui_main_msgs_short", LA_ONLYALPHA|LA_TEXTCOLOR, 5000.0f);
-    pItem->SetWidth(this->GetDesiredChildWidth());
+    pItem->SetWidth(GetDesiredChildWidth());
     pItem->AdjustHeightToText();
     AddWindow(pItem, true);
 }

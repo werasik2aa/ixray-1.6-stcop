@@ -180,7 +180,7 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
         ReapplyVehicleVisual();
     }
 
-    this->callback(GameObject::eAttachVehicle)(car->lua_game_object());
+    callback(GameObject::eAttachVehicle)(car->lua_game_object());
 }
 
 void CActor::InvalidateVehiclePose()
@@ -397,7 +397,7 @@ void CActor::detach_Vehicle()
     cam_Set(eacFirstEye);
     m_holderID = ALife::INVALID_OBJECT_ID;
 
-    this->callback(GameObject::eDetachVehicle)(car->lua_game_object());
+    callback(GameObject::eDetachVehicle)(car->lua_game_object());
 }
 
 bool CActor::use_Vehicle(CHolderCustom* object)
@@ -439,7 +439,7 @@ bool CActor::use_Vehicle(CHolderCustom* object)
             }
             else if (CCar* car = vehicle->cast_car())
             {
-                this->callback(GameObject::eUseVehicle)(car->lua_game_object());
+                callback(GameObject::eUseVehicle)(car->lua_game_object());
             }
 
             return true;

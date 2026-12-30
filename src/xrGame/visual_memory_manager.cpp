@@ -721,7 +721,7 @@ void CVisualMemoryManager::update(float time_delta)
 
     m_last_update_time = Device.dwTimeGlobal;
 
-    u64 mask = this->mask();
+    const u64 visibility_mask = mask();
     VERIFY(m_objects);
     m_visible_objects.clear();
 
@@ -738,7 +738,7 @@ void CVisualMemoryManager::update(float time_delta)
         xr_vector<CVisibleObject>::iterator E = m_objects->end();
         for (; I != E; ++I)
             if ((*I).m_level_time + current_state().m_still_visible_time < Device.dwTimeGlobal)
-                (*I).visible(mask, false);
+                (*I).visible(visibility_mask, false);
     }
 
     {

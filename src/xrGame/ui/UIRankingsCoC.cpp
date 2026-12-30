@@ -93,7 +93,7 @@ void CUIRankingsCoC::Update()
                 */
 
                 m_parent->AddWindow(this, false);
-                if (!this->IsShown())
+                if (!IsShown())
                     Show(true);
             }
         }

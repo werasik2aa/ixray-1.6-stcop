@@ -460,7 +460,7 @@ void CUIMainIngameWnd::Init()
     {
         m_artefactPanel = new CUIArtefactPanel();
         m_artefactPanel->InitFromXML(uiXml, "artefact_panel", 0);
-        this->AttachChild(m_artefactPanel);
+        AttachChild(m_artefactPanel);
     }
 
     m_ui_hud_states = new CUIHudStatesWnd();

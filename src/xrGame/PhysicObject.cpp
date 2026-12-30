@@ -525,7 +525,7 @@ net_updatePhData* CPhysicObject::NetSync()
 
 void CPhysicObject::net_Export(NET_Packet& P)
 {
-    if (this->H_Parent() || IsGameTypeSingle())
+    if (H_Parent() || IsGameTypeSingle())
     {
         P.w_u8(0);
         return;
@@ -533,15 +533,15 @@ void CPhysicObject::net_Export(NET_Packet& P)
 
     CPHSynchronize* pSyncObj = nullptr;
     SPHNetState State;
-    pSyncObj = this->PHGetSyncItem(0);
+    pSyncObj = PHGetSyncItem(0);
 
-    if (pSyncObj && !this->H_Parent())
+    if (pSyncObj && !H_Parent())
     {
         pSyncObj->get_State(State);
     }
     else
     {
-        State.position.set(this->Position());
+        State.position.set(Position());
     }
 
     const mask_num_items num_items = State.update_mask(PHGetSyncItemsNumber());
@@ -585,7 +585,7 @@ void CPhysicObject::net_Import(NET_Packet& P)
     P.r_u8(); // freezed or not..
 
 
-    if (this->cast_game_object()->Local())
+    if (cast_game_object()->Local())
     {
         return;
     }
@@ -656,7 +656,7 @@ void CPhysicObject::CalculateInterpolationParams()
 void CPhysicObject::Interpolate()
 {
     net_updatePhData* p = NetSync();
-    CPHSynchronize* pSyncObj = this->PHGetSyncItem(0);
+    CPHSynchronize* pSyncObj = PHGetSyncItem(0);
 
     // simple linear interpolation...
     if (!H_Parent() && getVisible() && m_pPhysicsShell && !OnServer() && p->NET_IItem.size())

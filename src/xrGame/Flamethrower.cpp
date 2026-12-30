@@ -193,9 +193,9 @@ void CFlamethrower::FireStart()
         //misfire
         CGameObject* object = smart_cast<CGameObject*>(H_Parent());
         if (object)
-            object->callback(GameObject::eOnWeaponJammed)(object->lua_game_object(), this->lua_game_object());
+            object->callback(GameObject::eOnWeaponJammed)(object->lua_game_object(), lua_game_object());
 
-        if (smart_cast<CActor*>(this->H_Parent()) && (Level().CurrentViewEntity() == H_Parent()))
+        if (smart_cast<CActor*>(H_Parent()) && (Level().CurrentViewEntity() == H_Parent()))
             CurrentGameUI()->AddCustomStatic("gun_jammed", true);
 
         OnEmptyClick();
@@ -719,7 +719,7 @@ void CFlamethrower::OnShot()
 
     CGameObject* object = H_Parent() ? H_Parent()->cast_game_object() : nullptr;
     if (object)
-        object->callback(GameObject::eOnWeaponFired)(object->lua_game_object(), this->lua_game_object(), 0);
+        object->callback(GameObject::eOnWeaponFired)(object->lua_game_object(), lua_game_object(), 0);
 }
 
 void CFlamethrower::StopShooting()
@@ -881,13 +881,13 @@ bool CFlamethrower::Action(u16 cmd, u32 flags)
         CGameObject* object = H_Parent() ? H_Parent()->cast_game_object() : nullptr;
         if (flags & CMD_START) {
             if (object) {
-                object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), this->lua_game_object());
+                object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), lua_game_object());
             }
             m_keep_charge = true;
         }
         if (flags & CMD_STOP) {
             if (object) {
-                object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), this->lua_game_object());
+                object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), lua_game_object());
             }
             m_keep_charge = false;
         }
@@ -1064,7 +1064,7 @@ void CFlamethrower::OnZoomIn()
     CGameObject* object = smart_cast<CGameObject*>(H_Parent());
 
     if (object)
-        object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), this->lua_game_object());
+        object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), lua_game_object());
     //-Alundaio
 
     m_keep_charge = true;
@@ -1082,7 +1082,7 @@ void CFlamethrower::OnZoomOut()
     //Alundaio
     CGameObject* object = H_Parent() ? H_Parent()->cast_game_object() : nullptr;
     if (object)
-        object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), this->lua_game_object());
+        object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), lua_game_object());
     //-Alundaio
 
     m_keep_charge = false;

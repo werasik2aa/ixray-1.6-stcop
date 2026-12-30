@@ -46,10 +46,7 @@ struct predicate_old_hit {
     TTime cur_time;
     TTime mem_time;
 
-    predicate_old_hit(TTime mem_time, TTime cur_time){
-        this->cur_time = cur_time;
-        this->mem_time = mem_time;
-    }
+    predicate_old_hit(TTime memoryTime, TTime currentTime) : cur_time(currentTime), mem_time(memoryTime) {}
 
     IC bool operator() (const SMonsterHit &hit_info) {
         if ((mem_time + hit_info.time) < cur_time) return true;

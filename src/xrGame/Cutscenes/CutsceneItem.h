@@ -16,7 +16,7 @@ struct SCutsceneObjectElement
     XPROPERTY(LuaCallable, Name="set_parent")
     void SetParent(SCutsceneObjectElement* Parent, u16 BoneID);
     XPROPERTY(LuaCallable, Name="set_anim_to_play")
-    void SetAnimToPlay(LPCSTR AnimName);
+    void SetAnimToPlay(LPCSTR animName);
     XPROPERTY(LuaCallable, Name="set_on_finish_func")
     void SetOnFinishFunc(LPCSTR Name);
     XPROPERTY(LuaCallable, Name="get_bone_id")
@@ -73,7 +73,7 @@ public:
     XPROPERTY(LuaCallable, Name="create_object_element")
     SCutsceneObjectElement* CreateObjectElement(LPCSTR ObjectName);
     XPROPERTY(LuaCallable, Name="set_pivot_object")
-    void SetPivotObject(CScriptGameObject* PivotObject);
+    void SetPivotObject(CScriptGameObject* pivotObject);
     CObject* GetPivotObject() const {return PivotObject;}
     
 #ifndef MASTER_GOLD

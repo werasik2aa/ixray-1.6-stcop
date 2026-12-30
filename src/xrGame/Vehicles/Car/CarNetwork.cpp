@@ -221,7 +221,7 @@ void CCar::Interpolate()
             if (f == 0)
                 return;
 
-            CPHSynchronize* pSyncObj = this->PHGetSyncItem(i);
+            CPHSynchronize* pSyncObj = PHGetSyncItem(i);
             SPHNetState oldState;
             pSyncObj->get_State(oldState);
 

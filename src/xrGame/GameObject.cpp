@@ -1319,7 +1319,7 @@ void CGameObject::FootStepCallback(float power, bool b_play, bool b_on_ground, b
 {
     if (ScriptCallbacksEnabled())
     {
-        callback(GameObject::eOnFootStep)(this->lua_game_object(), power, b_play, b_on_ground, b_hud_view);
+        callback(GameObject::eOnFootStep)(lua_game_object(), power, b_play, b_on_ground, b_hud_view);
     }
 }
 

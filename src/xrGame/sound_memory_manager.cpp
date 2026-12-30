@@ -333,14 +333,14 @@ void CSoundMemoryManager::update()
 
 #ifdef USE_SELECTED_SOUND
     xr_delete(m_selected_sound);
-    u32 priority = u32(-1);
+    u32 best_priority = u32(-1);
     xr_vector<CSoundObject>::const_iterator I = m_sounds->begin();
     xr_vector<CSoundObject>::const_iterator E = m_sounds->end();
     for (; I != E; ++I) {
-        u32 cur_priority = this->priority(*I);
-        if (cur_priority < priority) {
+        u32 cur_priority = priority(*I);
+        if (cur_priority < best_priority) {
             m_selected_sound = new CSoundObject(*I);
-            priority = cur_priority;
+            best_priority = cur_priority;
         }
     }
 #endif

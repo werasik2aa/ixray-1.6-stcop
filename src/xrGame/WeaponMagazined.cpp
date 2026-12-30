@@ -732,7 +732,7 @@ void CWeaponMagazined::FireStart()
         {
             if (CGameObject* object = parent->cast_game_object())
             {
-                object->callback(GameObject::eOnWeaponJammed)(object->lua_game_object(), this->lua_game_object());
+                object->callback(GameObject::eOnWeaponJammed)(object->lua_game_object(), lua_game_object());
             }
 
             if (IsActor)
@@ -1992,7 +1992,7 @@ void CWeaponMagazined::OnShot()
     {
         if (CGameObject* object = H_Parent()->cast_game_object())
         {
-            object->callback(GameObject::eOnWeaponFired)(object->lua_game_object(), this->lua_game_object(), (u16)AmmoElapsed.MagazineElapsed, (u8)AmmoType.MagazineType);
+            object->callback(GameObject::eOnWeaponFired)(object->lua_game_object(), lua_game_object(), (u16)AmmoElapsed.MagazineElapsed, (u8)AmmoType.MagazineType);
         }
     }
 }
@@ -3625,7 +3625,7 @@ void CWeaponMagazined::OnZoomIn()
     {
         CGameObject* object = H_Parent()->cast_game_object();
         if (object)
-            object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), this->lua_game_object());
+            object->callback(GameObject::eOnWeaponZoomIn)(object->lua_game_object(), lua_game_object());
 
         if (CActor* actor = H_Parent()->cast_actor())
         {
@@ -3658,7 +3658,7 @@ void CWeaponMagazined::OnZoomOut()
     {
         CGameObject* object = H_Parent()->cast_game_object();
         if (object)
-            object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), this->lua_game_object());
+            object->callback(GameObject::eOnWeaponZoomOut)(object->lua_game_object(), lua_game_object());
 
         CActor* actor = H_Parent()->cast_actor();
         if (actor)

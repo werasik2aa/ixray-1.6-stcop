@@ -245,7 +245,7 @@ void CTelekineticPoltergeist::tele_find_objects(xr_vector<CObject*>& objects, co
         }
 
         CPhysicsShellHolder* obj = pObject->cast_physics_shell_holder();
-        CMonsterEnemyManager& enemy = this->poltergeist->EnemyMan;
+        CMonsterEnemyManager& enemy = poltergeist->EnemyMan;
 
         // A car that explicitly allows poltergeist lifting bypasses the
         // regular object mass cap; other objects keep their normal filtering.
@@ -285,7 +285,7 @@ bool CTelekineticPoltergeist::tele_raise_objects()
 {
     // find objects near enemy
     xr_vector<CObject*>& tele_objects = poltergeist->tele_objects;
-    const CEntityAlive* enemy = this->poltergeist->EnemyMan.get_enemy();
+    const CEntityAlive* enemy = poltergeist->EnemyMan.get_enemy();
 
     // получить список объектов вокруг врага
     tele_find_objects(tele_objects, enemy->Position());
@@ -325,7 +325,7 @@ bool CTelekineticPoltergeist::tele_raise_objects()
 
     STelekineticObjectParams tele_object_params
     {
-        .telekinesis = this->poltergeist->telekinesis(),
+        .telekinesis = poltergeist->telekinesis(),
         .object = physics_object,
         .strength = raise_speed,
         .target_height = object_height,
@@ -409,7 +409,7 @@ bool CTelekineticPoltergeist::trace_object(CObject* obj, const Fvector& target)
     if (Level().ObjectSpace.RayPick(trace_from, dir, range, collide::rqtBoth, rq_result, obj))
     {
         auto raypicked_object = !rq_result.IsStatic() ? rq_result.GetDynamic() : nullptr;
-        const CEntityAlive* our_enemy = this->poltergeist->EnemyMan.get_enemy();
+        const CEntityAlive* our_enemy = poltergeist->EnemyMan.get_enemy();
 
         if (raypicked_object == our_enemy)
         {
@@ -421,7 +421,7 @@ bool CTelekineticPoltergeist::trace_object(CObject* obj, const Fvector& target)
 
 void CTelekineticPoltergeist::throw_objects()
 {
-    const CEntityAlive* enemy = this->poltergeist->EnemyMan.get_enemy();
+    const CEntityAlive* enemy = poltergeist->EnemyMan.get_enemy();
 
     for (STelekineticObject* tele_object : poltergeist->telekinetic_objects)
     {

@@ -283,7 +283,7 @@ void CHelicopter::startRocket(u16 idx)
     if ((getRocketCount()>=1)&&m_use_rocket_on_attack) {
         CExplosiveRocket* pGrenade = getCurrentRocket()->cast_explosive_rocket();
         VERIFY(pGrenade);
-        pGrenade->SetInitiator(this->ID());
+        pGrenade->SetInitiator(ID());
 
         Fmatrix rocketXFORM;
         (idx==1)?rocketXFORM=m_left_rocket_bone_xform:rocketXFORM=m_right_rocket_bone_xform;

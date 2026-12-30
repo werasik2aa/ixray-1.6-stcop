@@ -156,7 +156,7 @@ void CAI_Stalker::OnAnimationChangeTorso(const MotionID& motionID, bool mix, boo
     if (OnServer())
     {
         NET_Packet packet;
-        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
         packet.w_u32(1);
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
@@ -177,7 +177,7 @@ void CAI_Stalker::OnAnimationChangeHead(const MotionID& motionID, bool mix, bool
     if (OnServer())
     {
         NET_Packet packet;
-        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
         packet.w_u32(2);
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
@@ -199,7 +199,7 @@ void CAI_Stalker::OnAnimationChangeLegs(const MotionID& motionID, bool mix, bool
     {
         // SCRIPT TO PLAY ANY FASTER
         NET_Packet packet;
-        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
         packet.w_u32(3);
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
@@ -226,7 +226,7 @@ void CAI_Stalker::OnAnimationChangeScript(u8 boneID, const MotionID& motionID, b
     {
         // SCRIPT TO PLAY ANY FASTER
         NET_Packet packet;
-        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+        Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
         packet.w_u32(4);
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
@@ -347,7 +347,7 @@ void CAI_Stalker::ApplyAnimation(StalkerMotionData& anims)
         {
             // Msg("Recvest Sync Packet From NPC: %s", cName().c_str());
             NET_Packet packet;
-            u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+            u_EventGen(packet, GE_STALKER_ANIMATION, ID());
             packet.w_u32(eRecvestIDX);
             packet.w_clientID(Level().game->local_svdpnid);
             u_EventSend(packet);
@@ -380,7 +380,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                 {
                     NET_Packet packet;
                     state_manager.motions_data.GetLegs(data);
-                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(3);
                     packet.w_u16(data.id.idx);
                     packet.w_u16(data.id.slot);
@@ -393,7 +393,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                 {
                     NET_Packet packet;
                     state_manager.motions_data.GetLegs(data);
-                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(1);
                     packet.w_u16(data.id.idx);
                     packet.w_u16(data.id.slot);
@@ -405,7 +405,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                 {
                     NET_Packet packet;
                     state_manager.motions_data.GetLegs(data);
-                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+                    Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(2);
                     packet.w_u16(data.id.idx);
                     packet.w_u16(data.id.slot);
@@ -419,7 +419,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
 
                 // SCRIPT TO PLAY ANY FASTER
                 NET_Packet packet;
-                Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, this->ID());
+                Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                 packet.w_u32(4);
                 packet.w_u16(datascript.id.idx);
                 packet.w_u16(datascript.id.slot);

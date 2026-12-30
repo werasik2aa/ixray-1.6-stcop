@@ -173,9 +173,9 @@ bool CUISpawnWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 void CUISpawnWnd::SetVisibleForBtn(ETEAMMENU_BTN btn, bool state){
     switch (btn)
     {
-    case TEAM_MENU_BACK: this->m_pBtnBack->SetVisible(state); break;
-    case TEAM_MENU_SPECTATOR: this->m_pBtnSpectator->SetVisible(state); break;
-    case TEAM_MENU_AUTOSELECT: this->m_pBtnAutoSelect->SetVisible(state); break;
+    case TEAM_MENU_BACK: m_pBtnBack->SetVisible(state); break;
+    case TEAM_MENU_SPECTATOR: m_pBtnSpectator->SetVisible(state); break;
+    case TEAM_MENU_AUTOSELECT: m_pBtnAutoSelect->SetVisible(state); break;
     default:
         R_ASSERT2(false,"invalid btn ID");
     }
