@@ -1539,6 +1539,8 @@ CInventoryItem* CInventory::get_object_by_id(ALife::_OBJECT_ID tObjectID)
 
 bool CInventory::Eat(CInventoryItem* pIItem)
 {
+    if (!pIItem)
+        return false;
     //установить съедобна ли вещь
     CEatableItem* pItemToEat = pIItem->cast_eatable_item();
     if (pItemToEat == nullptr)
@@ -1569,7 +1571,7 @@ bool CInventory::Eat(CInventoryItem* pIItem)
         return false;
     }
 
-    if (pItemToEat->object().H_Parent()->ID() != entity_alive->ID())
+    if (pItemToEat->object().H_Parent() != entity_alive)
     {
         return false;
     }
@@ -1583,6 +1585,7 @@ bool CInventory::Eat(CInventoryItem* pIItem)
     Msg("--- Actor [%d] use or eat [%d][%s]", entity_alive->ID(), pItemToEat->object().ID(), pItemToEat->object().cNameSect().c_str());
 #endif // MP_LOGGING
 
+    CActor* ownerActor = entity_alive->cast_actor();
     if (m_isInventoryEat)
     {
         luabind::functor<bool> funct;
@@ -1595,28 +1598,30 @@ bool CInventory::Eat(CInventoryItem* pIItem)
             return false;
         }
 
-        if (Actor()->m_inventory == this)
+        if (ownerActor && ownerActor->IsFocused())
         {
             if (IsGameTypeSingle())
             {
-                Actor()->callback(GameObject::eUseObject)(pIItem->cast_game_object()->lua_game_object());
+                ownerActor->callback(GameObject::eUseObject)(pIItem->cast_game_object()->lua_game_object());
             }
 
-            if (CurrentGameUI()->GetActiveInventoryWindow())
+            auto* gameUI = CurrentGameUI();
+            auto* inventoryWindow = gameUI ? gameUI->GetActiveInventoryWindow() : nullptr;
+            if (inventoryWindow)
             {
                 if (pItemToEat->IsUsingCondition() && pItemToEat->GetRemainingUses() < 1 && pItemToEat->GetMaxUses() > 1 && pItemToEat->CanDelete())
                 {
-                    CurrentGameUI()->GetActiveInventoryWindow()->RefreshCurrentItemCell();
+                    inventoryWindow->RefreshCurrentItemCell();
                 }
 
-                CurrentGameUI()->GetActiveInventoryWindow()->SetCurrentItem(nullptr);
+                inventoryWindow->SetCurrentItem(nullptr);
             }
         }
     }
-    else if (IsGameTypeSingle() && Actor()->m_inventory == this)
+    else if (IsGameTypeSingle() && ownerActor && ownerActor->IsFocused())
     {
         CGameObject* item_game_object = pIItem->cast_game_object();
-        Actor()->callback(GameObject::eUseObject)(item_game_object->lua_game_object());
+        ownerActor->callback(GameObject::eUseObject)(item_game_object->lua_game_object());
     }
 
     if (pItemToEat->Empty())
@@ -1634,6 +1639,8 @@ bool CInventory::Eat(CInventoryItem* pIItem)
 
 bool CInventory::ClientEat(CInventoryItem* pIItem)
 {
+    if (!pIItem)
+        return false;
     CEatableItem* pItemToEat = pIItem->cast_eatable_item();
     if (pItemToEat == nullptr)
     {
@@ -1663,7 +1670,7 @@ bool CInventory::ClientEat(CInventoryItem* pIItem)
         return false;
     }
 
-    if (pItemToEat->object().H_Parent()->ID() != entity_alive->ID())
+    if (pItemToEat->object().H_Parent() != entity_alive)
     {
         return false;
     }
