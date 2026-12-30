@@ -56,65 +56,26 @@ IC const CObjectFactory::OBJECT_ITEM_STORAGE &CObjectFactory::clsids() const
 #ifndef NO_XR_GAME
 IC const CObjectItemAbstract &CObjectFactory::item(const CLASS_ID &clsid) const
 {
-    actualize();
-    const_iterator I = std::lower_bound(clsids().begin(),clsids().end(),clsid,CObjectItemPredicate());
-
-    if (I == clsids().end())
+    const CObjectItemAbstract* found = FindItem(clsid);
+    if (!found)
     {
         string16 temp;
-        CLSID2TEXT(clsid,temp);
-        R_ASSERT3(I != clsids().end(), "Unable to find class_id", temp);
-        return (**I);
+        CLSID2TEXT(clsid, temp);
+        R_ASSERT3(found, "Unable to find class_id", temp);
     }
-#ifdef DEBUG
-    string16 temp;
-    CLSID2TEXT(clsid,temp);
-    xr_string expected = "Expected ";
-    expected.append(temp);
-    CLSID2TEXT((*I)->clsid(),temp);
-    xr_string actual = "Actual ";
-    actual.append(temp);
-    VERIFY4((*I)->clsid() == clsid, "Invalid found value", expected.c_str(), actual.c_str());
-#endif
-
-    /*{
-        string16			temp;
-        CLSID2TEXT(clsid,temp);
-        Msg("Get obj of clsid! %s", temp);
-    }*/
-
-    return (**I);
+    return *found;
 }
 #else
 IC const CObjectItemAbstract *CObjectFactory::item(const CLASS_ID &clsid, bool no_assert) const
 {
-    actualize();
-    const_iterator I = std::lower_bound(clsids().begin(),clsids().end(),clsid,CObjectItemPredicate());
-    if (I == clsids().end())
+    const CObjectItemAbstract* found = FindItem(clsid);
+    if (!found)
     {
         string16 temp;
-        CLSID2TEXT(clsid,temp);
-        R_ASSERT3(I != clsids().end(), "Unable to find class_id", temp);
-        return nullptr;
+        CLSID2TEXT(clsid, temp);
+        R_ASSERT3(found, "Unable to find class_id", temp);
     }
-#ifdef DEBUG
-    string16 temp;
-    CLSID2TEXT(clsid,temp);
-    xr_string expected = "Expected ";
-    expected.append(temp);
-    CLSID2TEXT((*I)->clsid(),temp);
-    xr_string actual = "Actual ";
-    actual.append(temp);
-    VERIFY4((*I)->clsid() == clsid, "Invalid found value", expected.c_str(), actual.c_str());
-#endif
-
-    /*{
-        string16			temp;
-        CLSID2TEXT(clsid,temp);
-        Msg("Get obj of clsid! %s", temp);
-    }*/
-
-    return (*I);
+    return found;
 }
 #endif
 
@@ -150,32 +111,15 @@ IC void CObjectFactory::add(CObjectItemAbstract *item)
 IC int CObjectFactory::script_clsid(const CLASS_ID &clsid) const
 {
     actualize();
-    const_iterator I = std::lower_bound(clsids().begin(),clsids().end(),clsid,CObjectItemPredicate());
-    if (I == clsids().end())
+    const_iterator I = std::lower_bound(clsids().begin(), clsids().end(), clsid, CObjectItemPredicate());
+    if (I == clsids().end() || (*I)->clsid() != clsid)
     {
         string16 temp;
-        CLSID2TEXT(clsid,temp);
-        R_ASSERT3(I != clsids().end(), "Unable to find class_id", temp);
-        return (int(I - clsids().begin()));
+        CLSID2TEXT(clsid, temp);
+        R_ASSERT3(false, "Unable to find class_id", temp);
+        return -1;
     }
-#ifdef DEBUG
-    string16 temp;
-    CLSID2TEXT(clsid,temp);
-    xr_string expected = "Expected ";
-    expected.append(temp);
-    CLSID2TEXT((*I)->clsid(),temp);
-    xr_string actual = "Actual ";
-    actual.append(temp);
-    VERIFY4((*I)->clsid() == clsid, "Invalid found value", expected.c_str(), actual.c_str());
-#endif
-
-    /*{
-        string16			temp;
-        CLSID2TEXT(clsid,temp);
-        Msg("Get obj of clsid! %s", temp);
-    }*/
-
-    return (int(I - clsids().begin()));
+    return int(I - clsids().begin());
 }
 
 #ifndef NO_XR_GAME

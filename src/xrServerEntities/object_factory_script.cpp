@@ -92,8 +92,8 @@ void CObjectFactory::register_script_classes()
 const CObjectItemAbstract* CObjectFactory::FindItem(const CLASS_ID& clsid) const
 {
     actualize();
-    const auto it = std::find_if(m_clsids.begin(), m_clsids.end(), CObjectItemPredicateCLSID(clsid));
-    return it == m_clsids.end() ? nullptr : *it;
+    const auto it = std::lower_bound(m_clsids.begin(), m_clsids.end(), clsid, CObjectItemPredicate());
+    return it != m_clsids.end() && (*it)->clsid() == clsid ? *it : nullptr;
 }
 
 void CObjectFactory::release_script_engine(const CScriptEngine* engine) const
