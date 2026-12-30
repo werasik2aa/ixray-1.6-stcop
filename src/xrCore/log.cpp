@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include <time.h>
+#include <cstdio>
 #include "log.h"
 
 static xrLogger* theLogger = nullptr;
@@ -63,12 +64,10 @@ void Log(const char* msg, const Fmatrix& dop)
 void xrLogger::Msg(const char* Msg, va_list argList)
 {
     string4096 formattedMessage;
-    int MsgSize = _vsnprintf(formattedMessage, sizeof(formattedMessage) - 1, Msg, argList);
+    const int MsgSize = std::vsnprintf(formattedMessage, sizeof(formattedMessage), Msg, argList);
 
-    if (MsgSize < 0)
+    if (MsgSize < 0 || static_cast<size_t>(MsgSize) >= sizeof(formattedMessage))
         return;
-
-    formattedMessage[MsgSize] = 0;
 
     if (EchoToDebugOutput() && bFastDebugLog)
     {
