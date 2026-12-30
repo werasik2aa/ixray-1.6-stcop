@@ -324,5 +324,3 @@ public:
 						CStalkerPropertyEvaluatorLowCover	(CAI_Stalker *object = 0, const char* evaluator_name = "");
 	virtual bool	evaluate							() override;
 };
-
-#include "stalker_property_evaluators_inline.h"

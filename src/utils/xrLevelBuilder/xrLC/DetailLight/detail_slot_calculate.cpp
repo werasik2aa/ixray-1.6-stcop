@@ -5,7 +5,6 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "detail_slot_calculate.h"
 #include "../../UI/CompilersUI.h"
 
 #include "../../../../xrCore/Collision/cl_intersect.h"
@@ -163,4 +162,3 @@ void xrLight_Details()
 
 	Msg("Total processing: %u ms.", start_time.GetElapsed_ms());
 }
-

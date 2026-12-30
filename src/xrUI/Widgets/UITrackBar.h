@@ -4,7 +4,6 @@
 #include "UI_IB_Static.h"
 
 class CUI3tButton;
-class CUITrackButton;
 
 enum ETrackBarMode
 {
@@ -18,7 +17,6 @@ class UI_API CUITrackBar :
 	public CUI_IB_FrameLineWnd, 
 	public CUIOptionsItem 
 {
-	friend class CUITrackButton;
 public:
 					CUITrackBar				();
 	// CUIOptionsItem

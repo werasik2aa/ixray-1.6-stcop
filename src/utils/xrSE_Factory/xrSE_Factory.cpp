@@ -7,7 +7,6 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "pch_script.h"
-#include "xrSE_Factory.h"
 #include "ai_space.h"
 #include "../xrScripts/script_engine.h"
 #include "object_factory.h"

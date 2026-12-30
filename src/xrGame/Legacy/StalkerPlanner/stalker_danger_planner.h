@@ -27,5 +27,3 @@ public:
 	virtual void		update					() override;
 	virtual void		finalize				() override;
 };
-
-#include "stalker_danger_planner_inline.h"

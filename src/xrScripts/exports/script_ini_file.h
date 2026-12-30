@@ -66,5 +66,3 @@ public:
 
 			DECLARE_SCRIPT_REGISTER_FUNCTION
 };
-
-#include "script_ini_file_inline.h"
