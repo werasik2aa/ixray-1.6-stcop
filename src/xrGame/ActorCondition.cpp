@@ -297,7 +297,7 @@ void CActorCondition::UpdateCondition()
 
     if (IsGameTypeSingleCompatible() && !g_dedicated_server)
     {
-        CEffectorCam* pAlcoholEffector = Actor()->Cameras().GetCamEffector((ECamEffectorType)effAlcohol);
+        CEffectorCam* pAlcoholEffector = m_object->Cameras().GetCamEffector((ECamEffectorType)effAlcohol);
         if ((Alcohol.Current > 0.0001f))
         {
             if (pAlcoholEffector == nullptr)
@@ -485,7 +485,7 @@ float CActorCondition::GetInjuriousMaterialDamage()
         R_ASSERT(mtl);
         if (mtl->m_DangerTouchType.size())
         {
-            Actor()->callback(GameObject::ECallbackType::eDangerousMaterialTouch)(mtl->m_DangerTouchType.c_str());
+            m_object->callback(GameObject::ECallbackType::eDangerousMaterialTouch)(mtl->m_DangerTouchType.c_str());
         }
         return mtl->fInjuriousSpeed;
     }else
@@ -653,7 +653,7 @@ void CActorCondition::UpdateIntoxication()
         return;
     }
 
-    CEffectorCam* pCamEffector = Actor()->Cameras().GetCamEffector((ECamEffectorType)effIntoxication);
+    CEffectorCam* pCamEffector = m_object->Cameras().GetCamEffector((ECamEffectorType)effIntoxication);
     if (I >= 0.7f)
     {
         if (pCamEffector == nullptr)
