@@ -55,16 +55,18 @@ IC void CAgentMemoryManager::update_memory_masks(const u64 &mask, T &objects)
 
 void CAgentMemoryManager::update_memory_masks(const u64 &mask)
 {
-    update_memory_masks(mask,visibles());
-    update_memory_masks(mask,sounds());
-    update_memory_masks(mask,hits());
+    update_memory_masks(mask, sounds());
+    update_memory_masks(mask, hits());
 
-    VISIBLES::iterator I = visibles().begin();
-    VISIBLES::iterator E = visibles().end();
-    for (; I != E; ++I) {
-        u64 m = (*I).m_visible.get();
-        update_memory_mask(mask,m);
-        (*I).m_visible.assign(m);
+    for (auto& object : visibles())
+    {
+        u64 squad_mask = object.m_squad_mask.get();
+        update_memory_mask(mask, squad_mask);
+        object.m_squad_mask.assign(squad_mask);
+
+        u64 visible_mask = object.m_visible.get();
+        update_memory_mask(mask, visible_mask);
+        object.m_visible.assign(visible_mask);
     }
 }
 

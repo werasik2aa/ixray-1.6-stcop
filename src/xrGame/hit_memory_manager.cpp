@@ -209,16 +209,18 @@ void CHitMemoryManager::update()
 
 #ifdef USE_SELECTED_HIT
     xr_delete(m_selected_hit);
+    const CHitObject* selected = nullptr;
     u32 level_time = 0;
-    HITS::const_iterator I = m_hits->begin();
-    HITS::const_iterator E = m_hits->end();
-    for (; I != E; ++I) {
-        if ((*I).m_level_time > level_time) {
-            xr_delete(m_selected_hit);
-            m_selected_hit = new CHitObject(*I);
-            level_time = (*I).m_level_time;
+    for (const CHitObject& hit : *m_hits)
+    {
+        if (hit.m_level_time > level_time)
+        {
+            selected = &hit;
+            level_time = hit.m_level_time;
         }
     }
+    if (selected)
+        m_selected_hit = new CHitObject(*selected);
 #endif
 }
 
