@@ -144,16 +144,15 @@ void CMonsterSquad::GetGoal(CEntity *pE, SMemberGoal &goal)
 void CMonsterSquad::UpdateSquadCommands()
 {
     // Отменить все команды в группе
-    for (MEMBER_COMMAND_MAP_IT it = m_commands.begin(); it != m_commands.end(); it++) {
-        it->second.type = SC_NONE;
-    }
+    for (auto& entry : m_commands)
+        entry.second.type = SC_NONE;
 
     // Удалить все цели, объекты которых невалидны или ушли в оффлайн
-    for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); ++it_goal) {
-        SMemberGoal goal = it_goal->second;
-        if (!goal.entity || goal.entity->getDestroy()) {
-            it_goal->second.type = MG_None;
-        }
+    for (auto& entry : m_goals)
+    {
+        SMemberGoal& goal = entry.second;
+        if (!goal.entity || goal.entity->getDestroy())
+            goal.type = MG_None;
     }
 
     ProcessAttack();
@@ -166,20 +165,24 @@ void CMonsterSquad::remove_links(CObject *O)
         [O](const CEntityAlive* corpse) { return static_cast<const CObject*>(corpse) == O; }), m_locked_corpses.end());
 
     // Удалить все цели, объекты которых невалидны или ушли в оффлайн
-    for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); ++it_goal) {
-        SMemberGoal goal = it_goal->second;
-        if (goal.entity == O) {
-            it_goal->second.entity = 0;
-            it_goal->second.type = MG_None;
+    for (auto& entry : m_goals)
+    {
+        SMemberGoal& goal = entry.second;
+        if (goal.entity == O)
+        {
+            goal.entity = nullptr;
+            goal.type = MG_None;
         }
     }
 
     // Удалить все цели, объекты которых невалидны или ушли в оффлайн
-    for (MEMBER_COMMAND_MAP_IT it = m_commands.begin(); it != m_commands.end(); it++) {
-        SSquadCommand com = it->second;
-        if (com.entity == O) {
-            it->second.entity = 0;
-            it->second.type = SC_NONE;
+    for (auto& entry : m_commands)
+    {
+        SSquadCommand& command = entry.second;
+        if (command.entity == O)
+        {
+            command.entity = nullptr;
+            command.type = SC_NONE;
         }
     }
 }
@@ -219,9 +222,9 @@ u8 CMonsterSquad::get_count(const CEntity *object, float radius)
 {
     u8 count = 0;
 
-    for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); ++it_goal) {
-        SMemberGoal goal = it_goal->second;
-        if ((goal.entity != 0) && (goal.entity != object) && (goal.entity->g_Alive())) {
+    for (const auto& entry : m_goals) {
+        const SMemberGoal& goal = entry.second;
+        if (goal.entity && goal.entity != object && goal.entity->g_Alive()) {
             if (goal.entity->Position().distance_to(object->Position()) < radius) count++;
         }
     }

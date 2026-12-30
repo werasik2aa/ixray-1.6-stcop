@@ -9,11 +9,10 @@ void CMonsterSquad::ProcessIdle()
     VERIFY(leader && !leader->getDestroy());
 
     // ¬ыделить элементы с общими врагами и сост€нием атаки
-    for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); it_goal++) {
-        SMemberGoal goal = it_goal->second;
-        if ((goal.type == MG_Rest) || (goal.type == MG_WalkGraph)) {
-            m_temp_entities.push_back(it_goal->first);
-        }
+    for (const auto& [member, goal] : m_goals)
+    {
+        if (member && (goal.type == MG_Rest || goal.type == MG_WalkGraph))
+            m_temp_entities.push_back(member);
     }
 
     Idle_AssignAction(m_temp_entities);

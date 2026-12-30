@@ -11,19 +11,17 @@ void CMonsterSquad::ProcessAttack()
     m_enemy_map.clear();
 
     // Выделить элементы с общими врагами и состянием атаки
-    for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); it_goal++) {
-//		CEntity *member = it_goal->first;
-        SMemberGoal goal = it_goal->second;
+    for (const auto& [member, goal] : m_goals)
+    {
+        if (goal.type != MG_AttackEnemy)
+            continue;
 
-        if (goal.type == MG_AttackEnemy) {
-            VERIFY(goal.entity && !goal.entity->getDestroy());
+        VERIFY(member && goal.entity && !goal.entity->getDestroy());
+        if (!member || !goal.entity || goal.entity->getDestroy())
+            continue;
 
-            if (!goal.entity || goal.entity->getDestroy() || !it_goal->first)
-                continue;
-
-            ENTITY_VEC& members = m_enemy_map[goal.entity];
-            members.push_back(it_goal->first);
-        }
+        ENTITY_VEC& members = m_enemy_map[goal.entity];
+        members.push_back(member);
     }
 
     // Пройти по всем группам и назначить углы всем елементам в группе
