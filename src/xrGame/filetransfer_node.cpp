@@ -19,17 +19,14 @@ disk_file_reader::~disk_file_reader()
 
 bool disk_file_reader::make_data_packet(NET_Packet& packet, u32 chunk_size)
 {
-	u32 size_to_write	= (static_cast<u32>(m_reader->elapsed()) >= chunk_size) ? 
-		chunk_size : m_reader->elapsed();
-	
-	void* pointer		= _alloca(size_to_write);
-		
-	R_ASSERT(size_to_write < (NET_PacketSizeLimit - packet.w_tell()));
-
-	m_reader->r	(pointer, size_to_write);
-	packet.w	(pointer, size_to_write);
-
-	return m_reader->eof() ? true : false;
+	const u32 size_to_write = static_cast<u32>(std::min<size_t>(m_reader->elapsed(), chunk_size));
+	R_ASSERT(size_to_write < NET_PacketSizeLimit - packet.w_tell());
+	if (size_to_write)
+	{
+		packet.w(m_reader->pointer(), size_to_write);
+		m_reader->advance(size_to_write);
+	}
+	return m_reader->eof();
 };
 
 bool disk_file_reader::is_first_packet()
@@ -61,17 +58,14 @@ memory_reader::~memory_reader()
 
 bool memory_reader::make_data_packet(NET_Packet &packet, u32 chunk_size)
 {
-	u32 size_to_write	= (static_cast<u32>(m_reader->elapsed()) >= chunk_size) ? 
-		chunk_size : m_reader->elapsed();
-	
-	void* pointer		= _alloca(size_to_write);
-		
-	R_ASSERT(size_to_write < (NET_PacketSizeLimit - packet.w_tell()));
-
-	m_reader->r	(pointer, size_to_write);
-	packet.w	(pointer, size_to_write);
-
-	return m_reader->eof() ? true : false;
+	const u32 size_to_write = static_cast<u32>(std::min<size_t>(m_reader->elapsed(), chunk_size));
+	R_ASSERT(size_to_write < NET_PacketSizeLimit - packet.w_tell());
+	if (size_to_write)
+	{
+		packet.w(m_reader->pointer(), size_to_write);
+		m_reader->advance(size_to_write);
+	}
+	return m_reader->eof();
 }
 
 bool memory_reader::is_first_packet()
@@ -130,18 +124,16 @@ void buffers_vector_reader::read_from_current_buf(NET_Packet & dest, u32 read_si
 	//each buffer contains its size in header 
 	if (m_current_buf_offs == 0)
 	{
-		VERIFY					(read_size > sizeof(u32));
+		VERIFY					(read_size >= sizeof(u32));
 		dest.w_u32				(buffer_size);
 		read_size				-= sizeof(u32);
 		m_complete_buffers_size	+= sizeof(u32);
 	}
 	
-	VERIFY(read_size <= buffer_size);
+	VERIFY(read_size <= buffer_size - m_current_buf_offs);
 	
-	dest.w(
-		static_cast<void*>(m_buffers.front().first + m_current_buf_offs),
-		read_size
-	);
+	if (read_size)
+		dest.w(m_buffers.front().first + m_current_buf_offs, read_size);
 	m_current_buf_offs += read_size;
 	
 	if (m_current_buf_offs == buffer_size)
@@ -154,31 +146,19 @@ void buffers_vector_reader::read_from_current_buf(NET_Packet & dest, u32 read_si
 
 bool buffers_vector_reader::make_data_packet(NET_Packet & packet, u32 chunk_size)
 {
-	u32 buffer_size		= m_buffers.front().second;
-	VERIFY(buffer_size > m_current_buf_offs);
-	do
+	while (!m_buffers.empty() && chunk_size)
 	{
-		u32 buff_size_header = 0;
-		if (m_current_buf_offs == 0)
-		{
-			buff_size_header = sizeof(u32);
-		}
-		u32 rest_size		= (buffer_size - m_current_buf_offs) + buff_size_header;
-		if ((chunk_size <= rest_size) && (chunk_size > buff_size_header))
-		{
-			read_from_current_buf(packet, chunk_size);
+		const u32 buffer_size = m_buffers.front().second;
+		VERIFY(buffer_size >= m_current_buf_offs);
+		const u32 header_size = m_current_buf_offs == 0 ? sizeof(u32) : 0;
+		if (chunk_size < header_size || (chunk_size == header_size && buffer_size != 0))
 			break;
-		} else if (chunk_size <= buff_size_header)
-		{
-#ifdef DEBUG
-			Msg("! Not enough chunk, writing is deferred ...");
-#endif
-			break;
-		}
-		read_from_current_buf	(packet, rest_size);
-		chunk_size				-= rest_size;
-	} while (chunk_size == 0);
-	
+
+		const u32 read_size = std::min(chunk_size, buffer_size - m_current_buf_offs + header_size);
+		read_from_current_buf(packet, read_size);
+		chunk_size -= read_size;
+	}
+
 	return (size() == tell());
 }
 
