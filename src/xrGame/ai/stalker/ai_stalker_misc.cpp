@@ -60,9 +60,7 @@ bool CAI_Stalker::useful		(const CItemManager *manager, const CGameObject *objec
 	if (!memory().item().useful(object))
 		return			(false);
 
-	const CInventoryItem *inventory_item = GO->cast_inventory_item();
-	if (!inventory_item || !inventory_item->useful_for_NPC())
-		return			(false);
+	CInventoryItem* inventory_item = GO->cast_inventory_item();
 
 	if(GO->cast_missile())
 	{
@@ -72,8 +70,7 @@ bool CAI_Stalker::useful		(const CItemManager *manager, const CGameObject *objec
 	}
 
 	CInventory			*inventory_non_const = const_cast<CInventory*>(&inventory());
-	CInventoryItem		*inventory_item_non_const = const_cast<CInventoryItem*>(inventory_item);
-	if (!inventory_non_const->CanTakeItem(inventory_item_non_const))
+	if (!inventory_non_const->CanTakeItem(inventory_item))
 		return			(false);
 
 	return				(true);

@@ -36,15 +36,14 @@ bool CItemManager::is_useful		(const CGameObject *object) const
 
 bool CItemManager::useful			(const CGameObject *object) const
 {
+	if (!object)
+		return false;
+
 	if (object->getDestroy())
 		return false;
 
 	if (!object->getEnabled())
 		return false;
-
-	// FX: чзнх
-	//if (!&object->ai_location())
-	//	return false;
 
 	if (!inherited::is_useful(object))
 		return false;
@@ -56,8 +55,8 @@ bool CItemManager::useful			(const CGameObject *object) const
 	if (m_object->H_Parent())
 		return false;
 
-	auto gameObject = const_cast<CGameObject*>(object);
-	if (!gameObject || !gameObject->UsedAI_Locations())
+	CGameObject* gameObject = const_cast<CGameObject*>(object);
+	if (!gameObject->UsedAI_Locations())
 		return false;
 
 	const CInventoryItem* inventory_item = gameObject->cast_inventory_item();
@@ -67,24 +66,13 @@ bool CItemManager::useful			(const CGameObject *object) const
 	if (m_stalker && !m_stalker->can_take(inventory_item))
 		return (false);
 
-	if (m_stalker && !m_stalker->memory().enemy().selected())
+	if (!m_stalker || !m_stalker->memory().enemy().selected())
 	{
 		if (!m_object->movement().restrictions().accessible(object->Position()))
-			return (false);
+			return false;
 
 		if (!m_object->movement().restrictions().accessible(object->ai_location().level_vertex_id()))
-			return (false);
-
-		if (!m_stalker->movement().restrictions().accessible(inventory_item->object().Position()))
-			return (false);
-	}
-	else if (!m_stalker)
-	{
-		if (!m_object->movement().restrictions().accessible(object->Position()))
-			return (false);
-
-		if (!m_object->movement().restrictions().accessible(object->ai_location().level_vertex_id()))
-			return (false);
+			return false;
 	}
 
 	if ( !ai().get_level_graph() )
