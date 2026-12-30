@@ -7,6 +7,8 @@
 #include "xr_collide_form.h"
 #include "IGame_Level.h"
 #include "../xrCore/Collision/cl_intersect.h"
+#include <functional>
+#include <iterator>
 
 using Feel::Vision;
 
@@ -45,16 +47,6 @@ bool Vision::o_new(CObject* O)
     I.cp_LAST = O->get_last_local_point_on_mesh(I.cp_LP, I.bone_id);
     return true;
 }
-void Vision::o_delete(CObject* O)
-{
-    xr_vector<feel_visible_Item>::iterator I = feel_visible.begin(), TE = feel_visible.end();
-    for (; I != TE; I++)
-        if (I->O == O) {
-            feel_visible.erase(I);
-            return;
-        }
-}
-
 void Vision::feel_vision_clear()
 {
     xrSRWLockGuard guard_query(&lock_query, false);
@@ -136,7 +128,7 @@ void Vision::feel_vision_query(Fmatrix& mFull)
     }
     if (seen.size() > 1)
     {
-        std::sort(seen.begin(), seen.end());
+        std::sort(seen.begin(), seen.end(), std::less<CObject*>{});
         xr_vector<CObject*>::iterator end = std::unique(seen.begin(), seen.end());
         if (end != seen.end()) seen.erase(end, seen.end());
     }
@@ -148,43 +140,32 @@ void Vision::feel_vision_update(Fvector& P, float dt, float vis_threshold)
     {
         xrSRWLockGuard guard_q(&lock_query, false);
         xrSRWLockGuard guard_v(&lock_visible, false);
-        // B-A = objects, that become visible
-        if (!seen.empty())
+        seen.erase(std::remove(seen.begin(), seen.end(), m_owner), seen.end());
+        if (seen != query)
         {
-            xr_vector<CObject*>::iterator E = std::remove(seen.begin(), seen.end(), m_owner);
-            seen.resize(E - seen.begin());
-
+            const std::less<CObject*> less;
+            diff.clear();
+            std::set_difference(seen.begin(), seen.end(), query.begin(), query.end(), std::back_inserter(diff), less);
+            for (CObject* object : diff)
             {
-                diff.resize(std::max(seen.size(), query.size()));
-                xr_vector<CObject*>::iterator E_ = std::set_difference(
-                    seen.begin(), seen.end(),
-                    query.begin(), query.end(),
-                    diff.begin());
-                diff.resize(E_ - diff.begin());
-                for (u32 i = 0; i < diff.size(); i++)
+                if (!o_new(object))
                 {
-                    if (!o_new(diff[i]))
-                        seen[i] = nullptr;
+                    const auto I = std::lower_bound(seen.begin(), seen.end(), object, less);
+                    if (I != seen.end() && *I == object)
+                        seen.erase(I);
                 }
-                seen.erase(std::remove(seen.begin(), seen.end(), nullptr), seen.end());
             }
-        }
 
-        // A-B = objects, that are invisible
-        if (!query.empty())
-        {
-            diff.resize(std::max(seen.size(), query.size()));
-            xr_vector<CObject*>::iterator E = std::set_difference(
-                query.begin(), query.end(),
-                seen.begin(), seen.end(),
-                diff.begin());
-            diff.resize(E - diff.begin());
-            for (u32 i = 0; i < diff.size(); i++)
-                o_delete(diff[i]);
+            diff.clear();
+            std::set_difference(query.begin(), query.end(), seen.begin(), seen.end(), std::back_inserter(diff), less);
+            if (!diff.empty())
+            {
+                feel_visible.erase(std::remove_if(feel_visible.begin(), feel_visible.end(),
+                    [&](const feel_visible_Item& item) { return std::binary_search(diff.begin(), diff.end(), item.O, less); }),
+                    feel_visible.end());
+            }
+            query = seen;
         }
-
-        // Copy results and perform traces
-        query = seen;
     }
     o_trace(P, dt, vis_threshold);
 }

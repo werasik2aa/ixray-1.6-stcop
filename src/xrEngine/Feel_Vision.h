@@ -32,7 +32,6 @@ namespace Feel
         xrSRWLock lock_query, lock_visible;
 
         bool o_new(CObject* E);
-        void o_delete(CObject* E);
         void o_trace(Fvector& P, float dt, float vis_threshold);
     public:
                                     Vision(CObject* owner);
