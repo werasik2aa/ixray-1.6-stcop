@@ -590,20 +590,6 @@ void CLocatorAPI::ProcessOne(const char* path, system_file* F)
     }
 }
 
-IC bool pred_str_ff(const system_file& x, const system_file& y)
-{
-    return xr_strcmp(x.name,y.name)<0;
-}
-
-// we need to check for file existance
-// because Unicode file names can
-// be interpolated by FindNextFile()
-
-bool ignore_path(const char* _path)
-{
-    return !std::filesystem::exists(_path);
-}
-
 namespace Platform
 {
     XRCORE_API xr_string TCHAR_TO_ANSI_U8(const xr_special_char* C);
@@ -644,9 +630,6 @@ bool CLocatorAPI::Recurse(const char* path)
     {
         return false;
     }
-
-    string_path scanPath;
-    xr_strcpy(scanPath, sizeof(scanPath), path);
 
     size_t oldSize = GetScanCacheBuffer()->size();
     GetScanCacheBuffer()->reserve(oldSize + 256);
@@ -714,9 +697,8 @@ bool CLocatorAPI::Recurse(const char* path)
 
                 if (!m_Flags.test(flReady))
                 {
-                    if (GetScannedDirsBuffer()->find(N) == GetScannedDirsBuffer()->end())
+                    if (GetScannedDirsBuffer()->insert(N).second)
                     {
-                        GetScannedDirsBuffer()->insert(N);
                         xr_strcat(N, Platform::kPreferredSeparator);
                         Recurse(N);
                     }
