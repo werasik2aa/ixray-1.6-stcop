@@ -1281,9 +1281,9 @@ xr_deque<shared_str>& Strings()
 	return Items;
 }
 
-xr_map<int, SHotkeyInfo>& Infos()
+xr_map<EGameActions, SHotkeyInfo>& Infos()
 {
-	static xr_map<int, SHotkeyInfo> Items;
+	static xr_map<EGameActions, SHotkeyInfo> Items;
 	return Items;
 }
 
@@ -1465,7 +1465,7 @@ bool KeyboardHasKey(const _binding& Binding, int Dik)
 
 EGameActions FindKeyboardMatch(EGameActions Id, int Dik, bool SameContext)
 {
-	if (u32(Id) >= u32(kNOTBINDED) || !actions[Id].action_name)
+	if (Id >= kNOTBINDED || !actions[Id].action_name)
 	{
 		return kNOTBINDED;
 	}
@@ -1701,7 +1701,7 @@ EGameActions Register(const char* Name, const char* ContextName)
 
 const char* Context(EGameActions Id)
 {
-	if (u32(Id) >= u32(kNOTBINDED) || !actions[Id].action_name)
+	if (Id >= kNOTBINDED || !actions[Id].action_name)
 	{
 		return "";
 	}
@@ -1710,11 +1710,11 @@ const char* Context(EGameActions Id)
 
 void SetInfo(EGameActions Id, const char* Label, const char* OptionsGroup, int Hint)
 {
-	if (u32(Id) >= u32(kNOTBINDED))
+	if (Id >= kNOTBINDED)
 	{
 		return;
 	}
-	SHotkeyInfo& Info = HotkeyStorage::Infos()[int(Id)];
+	SHotkeyInfo& Info = HotkeyStorage::Infos()[Id];
 	if (Label && Label[0])
 	{
 		Info.Label = Label;
@@ -1729,7 +1729,7 @@ void SetInfo(EGameActions Id, const char* Label, const char* OptionsGroup, int H
 
 const SHotkeyInfo* Info(EGameActions Id)
 {
-	const auto Found = HotkeyStorage::Infos().find(int(Id));
+	const auto Found = HotkeyStorage::Infos().find(Id);
 	return Found != HotkeyStorage::Infos().end() ? &Found->second : nullptr;
 }
 
@@ -1766,9 +1766,9 @@ void ContextActions(const char* ContextName, xr_vector<EGameActions>& Result)
 	Result.clear();
 	for (const auto& [Id, Item] : HotkeyStorage::Infos())
 	{
-		if (Item.Hint > 0 && !xr_strcmp(Context(EGameActions(Id)), ContextName))
+		if (Item.Hint > 0 && !xr_strcmp(Context(Id), ContextName))
 		{
-			Result.push_back(EGameActions(Id));
+			Result.push_back(Id);
 		}
 	}
 	std::stable_sort(Result.begin(), Result.end(), [](EGameActions Left, EGameActions Right)
@@ -1784,7 +1784,7 @@ void OptionsActions(xr_vector<EGameActions>& Result)
 	{
 		if (Item.OptionsGroup.size())
 		{
-			Result.push_back(EGameActions(Id));
+			Result.push_back(Id);
 		}
 	}
 	std::stable_sort(Result.begin(), Result.end(), [](EGameActions Left, EGameActions Right)
@@ -1856,7 +1856,7 @@ const char* ActiveContext()
 void KeyText(EGameActions Id, char* Buffer, int BufferSize)
 {
 	Buffer[0] = 0;
-	if (u32(Id) >= u32(kNOTBINDED) || !actions[Id].action_name)
+	if (Id >= kNOTBINDED || !actions[Id].action_name)
 	{
 		return;
 	}
