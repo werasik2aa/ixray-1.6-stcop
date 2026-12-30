@@ -243,12 +243,15 @@ void TBinocularsVision::Update(bool UpdateProjection)
             m_sounds.PlaySound("found_snd", Fvector().set(0,0,0), nullptr, true);
         }
     }
-    std::sort(m_active_objects.begin(), m_active_objects.end());
-
-    while (m_active_objects.size() && m_active_objects.back()->m_flags.test(flVisObjNotValid)){
-        xr_delete(m_active_objects.back());
-        m_active_objects.pop_back();
-    }
+    m_active_objects.erase(
+        std::remove_if(m_active_objects.begin(), m_active_objects.end(), [](SBinocVisibleObj* object)
+        {
+            if (!object->m_flags.test(flVisObjNotValid))
+                return false;
+            xr_delete(object);
+            return true;
+        }),
+        m_active_objects.end());
 
     if (UpdateProjection)
     {
@@ -330,5 +333,6 @@ void TBinocularsVision::remove_links(CObject *object)
     if (I == m_active_objects.end())
         return;
 
+    xr_delete(*I);
     m_active_objects.erase(I);
 }

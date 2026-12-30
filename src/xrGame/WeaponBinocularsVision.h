@@ -25,7 +25,6 @@ struct SBinocVisibleObj
     void create_default(u32 color);
     void Draw();
     void Update();
-    bool operator<(const SBinocVisibleObj& other) const { return m_flags.test(flVisObjNotValid) < other.m_flags.test(flVisObjNotValid); } //move non-actual to tail
 };
 
 XREFLECT(Component)
