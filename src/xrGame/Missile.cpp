@@ -781,7 +781,8 @@ void CMissile::FinishThrow()
     if (m_hud_held)
     {
         m_hud_held = false;
-        g_player_hud->detach_item(this);
+        if (g_player_hud)
+            g_player_hud->detach_item(this);
     }
 
     CObject* Thrower = Level().Objects.net_Find(m_last_dropped_owner_id);

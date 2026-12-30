@@ -395,7 +395,7 @@ void CCustomDevice::OnStateSwitch(u8 S)
     {
     case eShowing:
     {
-        if (g_player_hud)
+        if (CObject* parent = H_Parent(); g_player_hud && parent && parent->IsFocused())
             g_player_hud->attach_item(this);
 
         m_sounds.PlaySound("sndShow", Fvector().set(0, 0, 0), this, true, false);
@@ -648,7 +648,9 @@ void CCustomDevice::OnAnimationEnd(u8 state)
     {
         SwitchState(eHidden);
         TurnDetectorInternal(false);
-        g_player_hud->detach_item(this);
+        if (CHudItem::HudItemData())
+            g_player_hud->detach_item(this);
+
         m_bIsZoomed = false;
     } break;
     case eHandThrowStart:
@@ -932,7 +934,6 @@ void CCustomDevice::OnMoveToRuck(const SInvItemPlace& prev)
     if (prev.type == eItemPlaceSlot)
     {
         SwitchState(eHidden);
-        g_player_hud->detach_item(this);
         m_bNeedActivation = false;
         m_bIsZoomed = false;
     }
@@ -992,12 +993,8 @@ bool CCustomDevice::MountInCar(CCar* Car)
         m_bIsZoomed = false;
     }
 
-    if (g_player_hud != nullptr)
-    {
-        // Safe when the device is not in a hand slot. It must run before the
-        // mount flag is set, otherwise HudItemData() already points at the car.
+    if (CHudItem::HudItemData())
         g_player_hud->detach_item(this);
-    }
 
     if (g_player_hud != nullptr)
     {

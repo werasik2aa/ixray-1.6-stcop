@@ -49,7 +49,7 @@ void CFlare::OnStateSwitch(u8 S)
     {
     case eFlareShowing:
         {
-            if (g_player_hud)
+            if (CObject* parent = H_Parent(); g_player_hud && parent && parent->IsFocused())
                 g_player_hud->attach_item(this);
 
             PlayHUDMotion("anm_show", EHudMixType::eMixAll, GetState());

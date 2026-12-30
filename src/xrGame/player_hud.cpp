@@ -3007,12 +3007,13 @@ void player_hud::detach_item_idx(u16 idx)
 
 void player_hud::detach_item(CHudItem* item)
 {
-    if (nullptr==item->HudItemData()) return;
-    u16 item_idx = item->HudItemData()->m_attach_place_idx;
-
-    if (m_attached_items[item_idx]==item->HudItemData())
+    for (u16 idx = 0; idx < 2; ++idx)
     {
-        detach_item_idx(item_idx);
+        if (m_attached_items[idx] && m_attached_items[idx]->m_parent_hud_item == item)
+        {
+            detach_item_idx(idx);
+            return;
+        }
     }
 }
 
