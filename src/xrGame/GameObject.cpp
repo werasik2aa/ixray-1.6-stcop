@@ -1307,25 +1307,11 @@ void CGameObject::OnRender			()
 	if (Visual()->getVisData().hom_frame != Device.dwFrame)
 		return;
 
-	CDebugRenderer					&renderer = Level().debug_renderer();
 	float						half_cell_size = 1.f*ai().level_graph().header().cell_size()*.5f;
 	Fvector						additional = Fvector().set(half_cell_size,half_cell_size,half_cell_size);
 
 	render_box					(Visual(),XFORM(),Fvector().set(0.f,0.f,0.f),true,color_rgba(0,0,255,255));
 	render_box					(Visual(),XFORM(),additional,false,color_rgba(0,255,0,255));
-
-
-	if (0) {
-		Fvector						bc,bd; 
-		Visual()->getVisData().box.get_CD	(bc,bd);
-		Fmatrix						M = Fidentity;
-		float						half_cell_size = ai().level_graph().header().cell_size()*.5f;
-		bd.add						(Fvector().set(half_cell_size,half_cell_size,half_cell_size));
-		M.scale						(bd);
-		Fmatrix						T = XFORM();
-		T.c.add						(bc);
-		renderer.draw_obb			(T,bd,color_rgba(255,255,255,255));
-	}
 }
 #endif // DEBUG
 

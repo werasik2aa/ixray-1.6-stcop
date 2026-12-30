@@ -612,7 +612,6 @@ private:
 	const CCoverPoint					*m_best_cover;
 	float								m_best_cover_value;
 	bool								m_best_cover_actual;
-	bool								m_best_cover_can_try_advance;
 	const CCoverPoint					*m_best_cover_advance_cover;
 
 public:

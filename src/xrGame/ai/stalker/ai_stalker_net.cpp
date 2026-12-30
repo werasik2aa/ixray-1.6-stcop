@@ -254,7 +254,6 @@ void CAI_Stalker::OnAnimationChangeGlobal(u8 boneID, const MotionID& motionID, b
 
 // APPLY
 extern int g_stalker_event_anim;
-extern int g_stalker_activate_animator;
  
 void ApplyBYParts_Event(IKinematicsAnimated* ka, CAI_Stalker* stalker, StalkerMotionData& anims, MotionID& motion, u8 bone_part)
 { 	 	
@@ -264,26 +263,12 @@ void ApplyBYParts_Event(IKinematicsAnimated* ka, CAI_Stalker* stalker, StalkerMo
 		if (!(bone_part & (1 << i)))
 			continue;
 
-		if (true) // g_stalker_activate_animator
+		CBlend* blend = ka->LL_PlayCycle(i, motion, true, 0, 0);
+		if (!m_blend && blend)
 		{
-			CBlend* blend = 0;
-			if (!m_blend)
-			{
-				blend = ka->LL_PlayCycle(i, motion, true, 0, 0);
-				if (blend && !m_blend)
-					m_blend = blend;
-
-				if (anims.ScriptAnimCtrl && blend)
-					stalker->create_anim_mov_ctrl(blend, &stalker->UpdateMatrix, true);
-			}
-			else
-			{
-				ka->LL_PlayCycle(i, motion, true, 0, 0);
-			}
-		}
-		else
-		{
-			ka->LL_PlayCycle(i, motion, true, 0, 0);
+			m_blend = blend;
+			if (anims.ScriptAnimCtrl)
+				stalker->create_anim_mov_ctrl(blend, &stalker->UpdateMatrix, true);
 		}
 	}
 }

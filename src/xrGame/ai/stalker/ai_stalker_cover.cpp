@@ -149,7 +149,6 @@ void CAI_Stalker::best_cover_can_try_advance		()
 	if (m_best_cover_advance_cover == m_best_cover)
 		return;
 
-	m_best_cover_can_try_advance		= true;
 }
 
 void CAI_Stalker::update_best_cover_actuality		(const Fvector &position_to_cover_from)
@@ -196,14 +195,10 @@ void CAI_Stalker::update_best_cover_actuality		(const Fvector &position_to_cover
 //		return;
 //	}
 
-	if (false)//!m_best_cover_can_try_advance)
-		return;
-
 	if (m_best_cover_advance_cover == m_best_cover)
 		return;
 
 	m_best_cover_advance_cover			= m_best_cover;
-	m_best_cover_can_try_advance		= false;
 
 #ifdef _DEBUG
 //	Msg									("* [%6d][%s] advance search performed",Device.dwTimeGlobal,*cName());
@@ -235,7 +230,6 @@ const CCoverPoint *CAI_Stalker::best_cover			(const Fvector &position_to_cover_f
 		on_best_cover_changed			(best_cover,m_best_cover);
 		m_best_cover					= best_cover;
 		m_best_cover_advance_cover		= 0;
-		m_best_cover_can_try_advance	= false;
 	}
 
 	m_best_cover_value					= m_best_cover ? best_cover_value(position_to_cover_from) : flt_max;
@@ -258,7 +252,6 @@ void CAI_Stalker::on_level_graph_change()
 	m_best_cover = nullptr;
 	m_best_cover_advance_cover = nullptr;
 	m_best_cover_actual = false;
-	m_best_cover_can_try_advance = false;
 	m_best_cover_value = flt_max;
 	CGroupHierarchyHolder& group = Level().seniority_holder().team(g_Team()).squad(g_Squad()).group(g_Group());
 	if (hadCover && !group.members().empty())

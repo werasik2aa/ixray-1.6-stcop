@@ -638,17 +638,17 @@ bool PS::CPGDef::Validate(bool bMsg)
         PS::CPEDef* ped				= RImplementation.PSLibrary.FindPED(Eff->m_EffectName.c_str());
         if(!ped)
         {
-            failed = failed||true;
+            failed = true;
             Msg("Validation FAILED (non-existent effect used) group[%s] effect[%s]", m_Name.c_str(), Eff->m_EffectName.c_str());
 			break;
         }
     
         if(Eff->m_Flags.test(SEffect::flOnPlayChild) && Eff->m_OnPlayChildName.size()==0)
-            failed = failed||true;
+            failed = true;
         if(Eff->m_Flags.test(SEffect::flOnBirthChild) && Eff->m_OnBirthChildName.size()==0)
-            failed = failed||true;
+            failed = true;
         if(Eff->m_Flags.test(SEffect::flOnDeadChild) && Eff->m_OnDeadChildName.size()==0)
-            failed = failed||true;
+            failed = true;
 
         if(failed && bMsg) 
             Msg("Validation FAILED (incorrect child event settings) group[%s] effect[%s]", m_Name.c_str(), Eff->m_EffectName.c_str());

@@ -231,17 +231,14 @@ void  CHUDManager::RenderUI()
 
 	if(!ReadyForFrame())					return;
 	PROF_EVENT("CHUDManager::RenderUI");
-	if (true /*|| psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT)*/)
+	HitMarker.Render			();
+	if(pUIGame)
 	{
-		HitMarker.Render			();
-		if(pUIGame)
-		{
-			xrCriticalSectionGuard guard(&ui_lock);
-			pUIGame->Render();
-		}
-
-		m_pHUDTarget->Render();
+		xrCriticalSectionGuard guard(&ui_lock);
+		pUIGame->Render();
 	}
+
+	m_pHUDTarget->Render();
 
 	if( Device.Paused() && bShowPauseString)
 	{

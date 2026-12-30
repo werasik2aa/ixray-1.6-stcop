@@ -91,14 +91,11 @@ void CServerList::Update()
 //		m_frame[LST_PLAYERS].SetColor(subst_alpha(0xffffffff, color_get_A(m_pAnimation->GetColor())));
 
 
-		if ( true /*m_pAnimation->Done()*/)
-		{
-			m_bAnimation = false;
-			if (m_bShowServerInfo)
-				AfterAppear();
-			else
-				AfterDisappear();
-		}
+		m_bAnimation = false;
+		if (m_bShowServerInfo)
+			AfterAppear();
+		else
+			AfterDisappear();
 	}
 	CUIWindow::Update();
 }

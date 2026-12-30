@@ -242,12 +242,7 @@ void CHelicopter::Hit(SHit* pHDS)
 #endif
 	};
 
-	CGameObject* go = pHDS->who->cast_game_object();
-
-	bool have_actor = go != nullptr && go->cast_actor() != nullptr;
-	bool can_cast = go->cast_stalker() != nullptr || go->cast_game_object() != nullptr || go->cast_anomaly_zone();
-
-	if (have_actor && can_cast)
+	if (pHDS->who && pHDS->who->cast_actor())
 		callback(GameObject::eHelicopterOnHit)(pHDS->damage(), pHDS->impulse, pHDS->hit_type, pHDS->who->ID());
 
 	CPHDestroyable::SetFatalHit(*pHDS);
@@ -289,22 +284,20 @@ void CHelicopter::DieHelicopter()
 
 
 	IKinematics* K		= PKinematics(Visual());
-	if(true /*!PPhysicsShell()*/){
-		string256						I;
-		const char* bone;
-		
-		u16 bone_id;
-		for (u32 i=0, n=_GetItemCount(*m_death_bones_to_hide); i<n; ++i){
-			bone = _GetItem(*m_death_bones_to_hide,i,I);
-			bone_id		= K->LL_BoneID	(bone);
-			K->LL_SetBoneVisible(bone_id,false,true);
-		}
+	string256						I;
+	const char* bone;
 
-		///PPhysicsShell()=P_build_Shell	(this,false);
-		PPhysicsShell()->EnabledCallbacks(true);
-		PPhysicsShell()->set_ObjectContactCallback(CollisionCallbackDead);
-		PPhysicsShell()->set_ContactCallback(ContactShotMark);
+	u16 bone_id;
+	for (u32 i=0, n=_GetItemCount(*m_death_bones_to_hide); i<n; ++i){
+		bone = _GetItem(*m_death_bones_to_hide,i,I);
+		bone_id		= K->LL_BoneID	(bone);
+		K->LL_SetBoneVisible(bone_id,false,true);
 	}
+
+	///PPhysicsShell()=P_build_Shell	(this,false);
+	PPhysicsShell()->EnabledCallbacks(true);
+	PPhysicsShell()->set_ObjectContactCallback(CollisionCallbackDead);
+	PPhysicsShell()->set_ContactCallback(ContactShotMark);
 	Fvector lin_vel;
 
 	Fvector prev_pos				= PositionStack.front().vPosition;
