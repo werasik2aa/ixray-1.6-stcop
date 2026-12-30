@@ -506,7 +506,7 @@ bool CUISequencer::ButtonPress(int id)
 
 	if (g_pGameLevel)
 	{
-		actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+		actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 		if (actor != nullptr)
 		{
 			if (actor->HudAnimator()->ItemAnimator() != nullptr && actor->HudAnimator()->ItemAnimator()->IsActive())

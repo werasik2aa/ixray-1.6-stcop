@@ -2323,7 +2323,7 @@ void CWeaponMagazined::PlayReloadSound()
 	}
 
 	bool empty = m_bAmmoInChamber ? iAmmoChamberElapsed == 0 : AmmoElapsed.MagazineElapsed == 0;
-	CActor* actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	bool detector = actor != nullptr && actor->GetDevice() != nullptr;
 
 	if (m_eSoundsFlags.test(ESoundsFlags::sf_reload_jam_last_det) && IsMisfire() && bMisfireReload && empty && detector)

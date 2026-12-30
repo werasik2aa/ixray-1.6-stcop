@@ -428,7 +428,7 @@ void CUISequenceSimpleItem::OnKeyboardPress	(int dik)
 			{
 				if (g_pGameLevel)
 				{
-					CActor* actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+					CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 					if (actor != nullptr)
 					{
 						CHudAnimatorBase* current_animator = actor->HudAnimator()->CurrentAnimator();

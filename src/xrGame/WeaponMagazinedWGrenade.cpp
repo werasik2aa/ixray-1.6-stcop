@@ -1101,7 +1101,7 @@ shared_str CWeaponMagazinedWGrenade::SetCurrentStateAnimation(const shared_str& 
 
 	shared_str anim = first_name;
 
-	if (H_Parent() && H_Parent() == Level().CurrentControlEntity())
+	if (CObject* parent = H_Parent(); parent && parent == Level().CurrentControlEntity())
 	{
 		if (GetQueueSize() == -1)
 		{
@@ -1138,7 +1138,7 @@ shared_str CWeaponMagazinedWGrenade::SetCurrentStateAnimation(const shared_str& 
 			AddSuffixName(anim, "_empty", end_suffix);
 		}
 
-		if (const CActor* pActor = Level().CurrentControlEntity()->cast_actor())
+		if (const CActor* pActor = smart_cast<CActor*>(parent))
 		{
 			if (pActor->IsSafemode())
 			{

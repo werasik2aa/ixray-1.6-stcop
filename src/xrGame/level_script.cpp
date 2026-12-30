@@ -1273,7 +1273,7 @@ bool IndicatorsShown()
 		return false;
 	}
 
-	CActor* actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (actor == nullptr)
 	{
 		return false;
@@ -1335,7 +1335,7 @@ bool ElectronicsBreak()
 
 bool IsPickupMode()
 {
-	if (CActor* actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr)
+	if (CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity()))
 	{
 		return actor->GetPickupManager()->GetPickupMode();
 	}
@@ -1345,7 +1345,7 @@ bool IsPickupMode()
 
 bool IsActorBurned()
 {
-	if (CActor* actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr)
+	if (CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity()))
 	{
 		return actor->IsActorBurning();
 	}
@@ -1396,7 +1396,7 @@ int ValidSavedGameInt(int number, const char* name)
 
 bool IsTacticalHud()
 {
-	if (CActor* actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr)
+	if (CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity()))
 	{
 		if (CHelmet* helmet = actor->GetHelmet())
 		{

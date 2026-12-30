@@ -668,7 +668,7 @@ void game_cl_CaptureTheArtefact::OnGameMenuRespond_ChangeSkin(NET_Packet& P)
 
 void game_cl_CaptureTheArtefact::SpawnMe()
 {
-	CActor* currActor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* currActor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (!currActor)
 		return;
 

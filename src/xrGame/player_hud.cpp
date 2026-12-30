@@ -30,7 +30,7 @@ float CalcMotionSpeed(const shared_str& anim_name)
 	{
 		return 2.0f;
 	}
-	else if (CActor* Actor = (Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr); Actor && Actor->HudAnimator()->TargetAnimator())
+	else if (CActor* Actor = (smart_cast<CActor*>(Level().CurrentControlEntity())); Actor && Actor->HudAnimator()->TargetAnimator())
 	{
 		return AnimatorHideSpeedFactor;
 	}
@@ -2107,7 +2107,7 @@ void player_hud::render_item_ui()
 
 attachable_hud_item* player_hud::CarDetectorItem()
 {
-	CActor* Actor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* Actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (Actor == nullptr)
 	{
 		return nullptr;
@@ -2799,7 +2799,7 @@ void player_hud::UpdateWeaponOffset(u32 delta)
 		return;
 	}
 
-	CActor* actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 
 	if (actor == nullptr)
 	{

@@ -82,7 +82,7 @@ bool CControllerPsyHit::tube_ready() const
 
 bool CControllerPsyHit::IsNeedPsiHitOverride()
 {
-	CActor* pActor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	return pActor && pActor->inventory().ActiveItem();
 }
 
@@ -111,7 +111,7 @@ void CControllerPsyHit::UpdatePsiBlockFailedState(CController* monster_controlle
 
 void CControllerPsyHit::OnPsyHitActivate(CController* monster_controller)
 {
-	CActor* Actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* Actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (!Actor)
 	{
 		return;
@@ -546,7 +546,7 @@ bool CControllerPsyHit::PsiEffects(CController* monster_controller, CActor* Acto
 
 bool CControllerPsyHit::PsiStart(CController* monster_controller)
 {
-	CActor* Actor = Level().CurrentControlEntity() ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* Actor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (!Actor)
 	{
 		return false;

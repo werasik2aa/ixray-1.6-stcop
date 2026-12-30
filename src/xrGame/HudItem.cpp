@@ -456,7 +456,7 @@ void CHudItem::SendHiddenItem()
 
 void CHudItem::UpdateHudAdditonal(Fmatrix& trans)
 {
-	CActor* pActor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+	CActor* pActor = smart_cast<CActor*>(Level().CurrentControlEntity());
 	if (pActor == nullptr)
 		return;
 

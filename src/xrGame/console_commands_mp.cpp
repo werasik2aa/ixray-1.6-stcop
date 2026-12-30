@@ -2158,7 +2158,7 @@ public:
 		if (Game().local_player && Game().local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
 			return;
 
-		CActor* pActor = Level().CurrentControlEntity() != nullptr ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+		CActor* pActor = smart_cast<CActor*>(Level().CurrentControlEntity());
 		if (!pActor || !pActor->is_alive())
 			return;
 
