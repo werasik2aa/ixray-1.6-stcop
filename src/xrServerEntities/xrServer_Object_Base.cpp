@@ -329,7 +329,7 @@ bool CSE_Abstract::Spawn_Read(NET_Packet& tNetPacket)
         s_flags.set(M_SPAWN_FLAG_B, true); // for develop spawn of version 135 and 136 without flag
     }
 
-    if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID)
+    if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID && s_flags.test(M_SPAWN_FLAG_B))
     {
         ID = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
         ID |= OldType_ID;
