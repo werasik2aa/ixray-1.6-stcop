@@ -152,7 +152,7 @@ XRCORE_API bool _parse(char* dest, const char* src)
 					*dest++ = *src++;
 					continue;
 				}
-				while (*src && isspace(*src))
+				while (*src && isspace((u8)*src))
 				{
 					++src;
 				}
@@ -844,45 +844,40 @@ IC bool	is_empty_line_now(IReader* F)
 
 void CInifile::save_as	(IWriter& writer, bool bcheck) const
 {
-	string4096 temp,val;
-	const CInifile::Root& sections = DATA;
-	for (const CInifile::Sect& sect : sections)
+	xr_string temp, value;
+	for (const Sect& sect : DATA)
 	{
 		const shared_str& sect_name = sect.Name;
-		xr_sprintf		(temp, sizeof(temp), "[%s]", sect_name.c_str());
-		writer.w_string	(temp);
-		if(bcheck)
+		temp = "[";
+		temp += sect_name.c_str();
+		temp += ']';
+		writer.w_string(temp.c_str());
+		if (bcheck)
 		{
-			xr_sprintf		(temp, sizeof(temp), "; %d %d %d", sect_name._get()->dwCRC,
-																sect_name._get()->dwReference.load(),
-																sect_name._get()->dwLength);
-			writer.w_string	(temp);
+			string128 info;
+			xr_sprintf(info, sizeof(info), "; %d %d %d", sect_name._get()->dwCRC,
+				sect_name._get()->dwReference.load(), sect_name._get()->dwLength);
+			writer.w_string(info);
 		}
-		const CInifile::Items& items = sect.Data;
-		for (const CInifile::Item& item : items)
+		for (const Item& item : sect.Data)
 		{
-			const shared_str& line_name = item.first;
-			if (*line_name)
+			if (!*item.first)
+				continue;
+			temp.assign(8, ' ');
+			temp += item.first.c_str();
+			if (item.first.size() < 32)
+				temp.append(32 - item.first.size(), ' ');
+			temp += " = ";
+			if (*item.second)
 			{
-				if (*item.second)
-				{
-					_decorate	(val, *item.second);
-					// only name and value
-					xr_sprintf	(temp, sizeof(temp), "%8s%-32s = %-32s"," ", line_name.c_str(),val);
-				}else 
-				{
-					// only name
-					xr_sprintf(temp, sizeof(temp), "%8s%-32s = "," ", line_name.c_str());
-				}
-			}else 
-			{
-				// no name, so no value
-				temp[0]		= 0;
+				value.resize(size_t(item.second.size()) * 2 + 1);
+				_decorate(value.data(), item.second.c_str());
+				temp += value.c_str();
 			}
-			_TrimRight			(temp);
-			if (temp[0])		writer.w_string	(temp);
+			_TrimRight(temp);
+			writer.w_string(temp.c_str());
 		}
-		writer.w_string			(" ");
+		writer.w_string(" ");
 	}
 }
 
@@ -1046,57 +1041,29 @@ str_c	CInifile::r_string(str_c S, str_c L) const
 	return Result;
 }
 
+static shared_str strip_value_quotes(const char* value)
+{
+	if (!value)
+		return {};
+	const size_t length = xr_strlen(value);
+	if (!length)
+		return {""};
+	const size_t begin = value[0] == '"' ? 1 : 0;
+	if (value[length - 1] != '"')
+		return {value + begin};
+	if (length <= begin)
+		return {""};
+	return {xr_string(value + begin, length - begin - 1).c_str()};
+}
+
 shared_str CInifile::r_string_wb_nullable(str_c S, str_c L) const
 {
-	auto Result = r_string_nullable(S, L);
-	if (!Result)
-	{
-		return shared_str();
-	}
-
-	string4096 _original;
-	xr_strcpy(_original,sizeof(_original),Result);
-	u32 _len = xr_strlen(_original);
-	if (0==_len)
-	{
-		return {""};
-	}
-	if ('"'==_original[_len-1])
-	{
-		_original[_len-1]=0; // skip end
-	}
-	if ('"'==_original[0])
-	{
-		return {&_original[0] + 1}; // skip begin
-	}
-	return {_original};
+	return strip_value_quotes(r_string_nullable(S, L));
 }
 
 shared_str CInifile::r_string_wb(str_c S, str_c L) const
 {
-	str_c _base = r_string(S,L);
-	
-	if(!_base)
-	{
-		return shared_str();
-	}
-
-	string4096 _original;
-	xr_strcpy(_original,sizeof(_original),_base);
-	u32 _len = xr_strlen(_original);
-	if (0==_len)
-	{
-		return {""};
-	}
-	if ('"'==_original[_len-1])
-	{
-		_original[_len-1]=0; // skip end
-	}
-	if ('"'==_original[0])
-	{
-		return {&_original[0] + 1}; // skip begin
-	}
-	return {_original};
+	return strip_value_quotes(r_string(S, L));
 }
 
 bool CInifile::r_u8_nullable(str_c S, str_c L, u8& Out)const
@@ -1511,29 +1478,28 @@ void CInifile::w_string(const char* S, const char* L, const char* V, const char*
 {
 	R_ASSERT(!m_flags.test(eReadOnly));
 
-	// section
-	string256			sect;
-	_parse(sect, S);
-	_strlwr(sect);
+	xr_string sect = S ? S : "";
+	_parse(sect.data(), sect.c_str());
+	sect.resize(xr_strlen(sect.c_str()));
+	_strlwr(sect.data());
 
-	if (!section_exist(sect))
+	if (!section_exist(sect.c_str()))
 	{
-		// create _new_ section
-		RootIt I = std::lower_bound(DATA.begin(), DATA.end(), sect, sect_pred);
-		DATA.insert(I, Sect{ sect });
+		RootIt I = std::lower_bound(DATA.begin(), DATA.end(), sect.c_str(), sect_pred);
+		DATA.insert(I, Sect{ sect.c_str() });
 	}
 
-	// parse line/value
-	string4096			line;
-	_parse(line, L);
-	string4096			value;
-	_parse(value, V);
+	xr_string line = L ? L : "";
+	_parse(line.data(), line.c_str());
+	line.resize(xr_strlen(line.c_str()));
+	xr_string value = V ? V : "";
+	_parse(value.data(), value.c_str());
+	value.resize(xr_strlen(value.c_str()));
 
-	// duplicate & insert
-	Item	I;
-	Sect& data = r_section(sect);
-	I.first = (line[0] ? line : nullptr);
-	I.second = (value[0] ? value : nullptr);
+	Item I;
+	Sect& data = r_section(sect.c_str());
+	I.first = line.empty() ? nullptr : line.c_str();
+	I.second = value.empty() ? nullptr : value.c_str();
 
 	//#ifdef DEBUG
 	//	I.comment		= (comment?comment:0);
@@ -1546,7 +1512,7 @@ void CInifile::w_string(const char* S, const char* L, const char* V, const char*
 		if (0 == xr_strcmp(*it->first, *I.first))
 		{
 			bool b = m_flags.test(eOverrideNames);
-			R_ASSERT2(b, make_string<const char*>("name[%s] already exist in section[%s]", line, sect));
+			R_ASSERT2(b, make_string<const char*>("name[%s] already exist in section[%s]", line.c_str(), sect.c_str()));
 			*it = I;
 		}
 		else
@@ -1907,8 +1873,6 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 		SourceFile = xr_path(SourcePath.lexically_normal()).xstring().c_str();
 	}
 
-	string4096 LTXHelpStr1;
-	string4096 LTXHelpStr2;
 
 	xr_string_map<xr_string, xr_string> SectionToFilename;
 
@@ -1916,15 +1880,15 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 	Sect* Current = nullptr;
 	bool bIsCurrentSectionOverride = false;
 
-	auto GetParentsSetFromString = [&LTXHelpStr2](const char* ParentString)
+	auto GetParentsSetFromString = [](const char* ParentString)
 	{
 		xr_vector<xr_string> ParentSet;
 		u32 ItemCount = _GetItemCount(ParentString);
 
 		for (u32 i = 0; i < ItemCount; i++)
 		{
-			_GetItem(ParentString, i, LTXHelpStr2, sizeof(LTXHelpStr2));
-			ParentSet.push_back(LTXHelpStr2);
+			ParentSet.emplace_back();
+			_GetItem(ParentString, i, ParentSet.back());
 		}
 
 		return ParentSet;
@@ -2045,10 +2009,10 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 
 	u32 LineNumber = 1;
 	xr_string RawLine;
-	auto ReadLineLambda = [&]()
+	auto ReadLineLambda = [&](xr_string& Line)
 	{
 		const char* Begin = static_cast<const char*>(F->pointer());
-		F->r_string(RawLine);
+		F->r_string(Line);
 		const char* End = static_cast<const char*>(F->pointer());
 		for (const char* Cursor = Begin; Cursor < End; ++Cursor)
 		{
@@ -2065,14 +2029,8 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 		const u32 ValueLineNumber = LineNumber;
 		if (!F->eof())
 		{
-			ReadLineLambda();
-			if (RawLine.size() >= sizeof(LTXHelpStr1) - 1)
-			{
-				Debug.fatal(DEBUG_INFO, "! LTX line too long: %s:%u", SourceFileName, ValueLineNumber);
-				return;
-			}
-			xr_strcpy(LTXHelpStr1, sizeof(LTXHelpStr1), RawLine.c_str());
-			_Trim(LTXHelpStr1);
+			ReadLineLambda(RawLine);
+			_Trim(RawLine);
 		}
 		else if (!bHasLoadedModFiles && bIsRootFile)
 		{
@@ -2105,30 +2063,16 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 			continue;
 		}
 
-		LPSTR comm = strchr(LTXHelpStr1, ';');
-		LPSTR comm_1 = strchr(LTXHelpStr1, '/');
-
-		if (comm_1 && (*(comm_1 + 1) == '/') && ((!comm) || (comm && (comm_1 < comm))))
+		char* LTXHelpStr1 = RawLine.data();
+		bool quoted = false;
+		for (char* cursor = LTXHelpStr1; *cursor; ++cursor)
 		{
-			comm = comm_1;
-		}
-
-		if (comm)
-		{
-			char quot = '"';
-			bool in_quot = false;
-
-			const char* q1 = strchr(LTXHelpStr1, quot);
-			if (q1 && q1 < comm)
+			if (*cursor == '"')
+				quoted = !quoted;
+			else if (!quoted && (*cursor == ';' || (*cursor == '/' && cursor[1] == '/')))
 			{
-				const char* q2 = strchr(++q1, quot);
-				if (q2 && q2 > comm)
-					in_quot = true;
-			}
-
-			if (!in_quot)
-			{
-				*comm = 0;
+				*cursor = 0;
+				break;
 			}
 		}
 
@@ -2191,10 +2135,16 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 				continue;
 			}
 
+			char* sectionEnd = strchr(LTXHelpStr1, ']');
+			if (!sectionEnd)
+			{
+				Msg("! Bad LTX section: %s:%u", SourceFileName, ValueLineNumber);
+				continue;
+			}
 			CurrentStorage = Sect();
 			Current = &CurrentStorage;
 			Current->SourceFile = SourceFile;
-			*strchr(LTXHelpStr1, ']') = 0;
+			*sectionEnd = 0;
 			Current->Name = strlwr(&LTXHelpStr1[3]);
 
 			bIsCurrentSectionOverride = true;
@@ -2212,6 +2162,12 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 			// insert previous filled section
 			StashCurrentSection();
 
+			const char* sectionEnd = strchr(LTXHelpStr1, ']');
+			if (!sectionEnd)
+			{
+				Msg("! Bad LTX section: %s:%u", SourceFileName, ValueLineNumber);
+				continue;
+			}
 			bIsCurrentSectionOverride = strstr(LTXHelpStr1, "![") == &LTXHelpStr1[0]; // Used to detect bad or unintended overrides
 
 			CurrentStorage = Sect();
@@ -2219,17 +2175,15 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 			Current->SourceFile = SourceFile;
 
 			u32 SectionNameStartPos = (bIsCurrentSectionOverride ? 2 : 1);
-			xr_string SecName = xr_string(LTXHelpStr1).substr(SectionNameStartPos, strchr(LTXHelpStr1, ']') - LTXHelpStr1 - SectionNameStartPos).c_str();
+			xr_string SecName(LTXHelpStr1 + SectionNameStartPos, sectionEnd - LTXHelpStr1 - SectionNameStartPos);
 
 			for (auto i = SecName.begin(); i != SecName.end(); ++i)
 			{
-				*i = tolower(*i);
+				*i = tolower((u8)*i);
 			}
 
 			Current->Name = SecName.c_str();
 
-			// start new section
-			R_ASSERT3(strchr(LTXHelpStr1, ']'), "Bad ini section found: ", LTXHelpStr1);
 
 			if (bIsCurrentSectionOverride == bOverridesOnly)
 			{
@@ -2257,69 +2211,66 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 
 				char* name = (char*)(LTXHelpStr1 + (bIsDelete ? 1 : 0));
 				char* t = strchr(name, '=');
+				xr_string value;
 				if (t)
 				{
 					*t = 0;
 					_Trim(name);
 					++t;
 
-					xr_string value_raw = t;
-					bool bInsideSTR = _parse(LTXHelpStr2, value_raw.data());
-
-					if (bInsideSTR)
+					value = t;
+					bool inside = std::count(value.begin(), value.end(), '"') % 2 != 0;
+					if (inside)
 					{
-						const auto ValueEnd = F->tell();
-						const u32 NextLineNumber = LineNumber;
-						const auto InitialValueSize = value_raw.size();
-						auto FixQuoteLambda = [&]()
+						const u32 valueEnd = F->tell();
+						const u32 nextLine = LineNumber;
+						const size_t firstLineSize = value.size();
+						xr_string continuation;
+						while (inside && !F->eof())
 						{
-							string1024 QuoteError;
-							xr_sprintf(QuoteError, sizeof(QuoteError), "Unclosed LTX quote: %s:%u", SourceFileName, ValueLineNumber);
-							R_ASSERT2(!bInsideSTR, QuoteError);
+							ReadLineLambda(continuation);
+							const char* next = continuation.c_str();
+							while (isspace((u8)*next))
+								++next;
+							if (*next == '[' || *next == '#' || !strncmp(next, "![", 2) || !strncmp(next, "!![", 3))
+								break;
 
-							F->seek(ValueEnd);
-							LineNumber = NextLineNumber;
-							value_raw.resize(InitialValueSize);
-							value_raw += '"';
-							_parse(LTXHelpStr2, value_raw.c_str());
+							// A new key must not become part of an accidentally unclosed value.
+							const char* keyEnd = next;
+							while (*keyEnd && !isspace((u8)*keyEnd) && *keyEnd != '=' && *keyEnd != '"')
+								++keyEnd;
+							if (keyEnd != next)
+							{
+								while (isspace((u8)*keyEnd))
+									++keyEnd;
+								if (*keyEnd == '=')
+									break;
+							}
+
+							value += "\r\n";
+							value += continuation;
+							inside = std::count(continuation.begin(), continuation.end(), '"') % 2 == 0;
+							if (inside && F->tell() >= 4 && is_empty_line_now(F))
+								value += "\r\n";
+						}
+						if (inside)
+						{
+							F->seek(valueEnd);
+							LineNumber = nextLine;
+							value.resize(firstLineSize);
+							value += '"';
 							Msg("! LTX quote fixed: %s:%u", SourceFileName, ValueLineNumber);
-						};
-
-						while (bInsideSTR)
-						{
-							if (F->eof())
-							{
-								FixQuoteLambda();
-								break;
-							}
-
-							ReadLineLambda();
-
-							value_raw += "\r\n";
-							value_raw += RawLine;
-							if (value_raw.size() >= sizeof(LTXHelpStr2))
-							{
-								FixQuoteLambda();
-								break;
-							}
-
-							bInsideSTR = _parse(LTXHelpStr2, value_raw.data());
-							if (bInsideSTR && F->tell() >= 4 && is_empty_line_now(F))
-							{
-								value_raw += "\r\n";
-							}
 						}
 					}
+					_parse(value.data(), value.c_str());
+					value.resize(xr_strlen(value.c_str()));
 				}
 				else
-				{
 					_Trim(name);
-					LTXHelpStr2[0] = 0;
-				}
 
 				Item I;
 				I.first = (name[0] ? name : nullptr);
-				I.second = bIsDelete ? DLTX_DELETE : (LTXHelpStr2[0] ? LTXHelpStr2 : nullptr);
+				I.second = bIsDelete ? DLTX_DELETE : (value.empty() ? nullptr : value.c_str());
 
 				if (*I.first && I.first.c_str()[0] != '<' && I.first.c_str()[0] != '>' && Current != nullptr && bIsCurrentSectionOverride == bOverridesOnly)
 				{

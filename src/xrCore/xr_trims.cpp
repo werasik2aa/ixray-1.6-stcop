@@ -14,11 +14,12 @@ LPSTR _TrimLeft( LPSTR str )
 	return str;
 }
 
-LPSTR _TrimRight( LPSTR str )
+LPSTR _TrimRight(LPSTR str)
 {
-	LPSTR p 	= str+xr_strlen(str);
-	while( (p!=str) && (u8(*p)<=u8(' ')) ) p--;
-    *(++p) 		= 0;
+	char* end = str + xr_strlen(str);
+	while (end > str && u8(end[-1]) <= u8(' '))
+		--end;
+	*end = 0;
 	return str;
 }
 
@@ -209,18 +210,12 @@ xr_string& _TrimLeft( xr_string& str )
 	return str;
 }
 
-xr_string& _TrimRight( xr_string& str )
+xr_string& _TrimRight(xr_string& str)
 {
-	const char* b		= str.c_str();
-    size_t l		= str.length();
-    if (l){
-        const char* p 		= str.c_str()+l-1;
-        while( (p!=b) && (u8(*p)<=u8(' ')) ) p--;
-		if (p != b + l - 1)
-		{
-			str.erase(p - b + 1, l - (p - b));
-		}
-	}
+	size_t end = str.size();
+	while (end && u8(str[end - 1]) <= u8(' '))
+		--end;
+	str.resize(end);
 	return str;
 }
 

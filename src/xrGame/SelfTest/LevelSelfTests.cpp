@@ -1443,6 +1443,33 @@ SELFTEST(ini_include_without_base, false)
 	return true;
 }
 
+SELFTEST(ini_long_values_and_missing_quotes, false)
+{
+	xr_string data = "[section]\nm_index = \"hello world\nm_desc = 5\nm_high = \"use\"\n"
+		"multiline = \"line one\nline two\"\ncomments = \"a;b\", \"c//d\" ; outside\nlong = \"";
+	const xr_string payload(6000, 'x');
+	data += payload;
+	data += "\"\n[broken\nignored = 9\n[following]\nkey = ok\n";
+	IReader reader(data.data(), data.size());
+	CInifile ini(&reader);
+	SELFTEST_CHECK(xr_strcmp(ini.r_string_wb("section", "m_index").c_str(), "hello world") == 0, "unclosed quote must stop before the next key");
+	SELFTEST_CHECK(ini.r_u32("section", "m_desc") == 5, "next numeric key must survive quote recovery");
+	SELFTEST_CHECK(xr_strcmp(ini.r_string_wb("section", "m_high").c_str(), "use") == 0, "next quoted key must survive quote recovery");
+	SELFTEST_CHECK(xr_strcmp(ini.r_string_wb("section", "multiline").c_str(), "line one\r\nline two") == 0, "valid multiline value must remain intact");
+	SELFTEST_CHECK(xr_strcmp(ini.r_string("section", "comments"), "\"a;b\",\"c//d\"") == 0, "comments inside quoted strings must remain intact");
+	SELFTEST_CHECK(ini.line_exist("following", "key"), "malformed section must not consume the following section");
+	SELFTEST_CHECK(xr_strcmp(ini.r_string_wb("section", "long").c_str(), payload.c_str()) == 0, "long value must not be truncated");
+	ini.MakeEditable();
+	ini.w_string("section", "long_written", payload.c_str());
+	CMemoryWriter writer;
+	ini.save_as(writer);
+	IReader saved(writer.pointer(), writer.size());
+	CInifile roundtrip(&saved);
+	SELFTEST_CHECK(xr_strcmp(roundtrip.r_string_wb("section", "long").c_str(), payload.c_str()) == 0, "long quoted value must survive save and load");
+	SELFTEST_CHECK(xr_strcmp(roundtrip.r_string_wb("section", "long_written").c_str(), payload.c_str()) == 0, "long written value must survive save and load");
+	return true;
+}
+
 SELFTEST(script_ini_exports, true)
 {
 	CAI_Space Space;
