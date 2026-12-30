@@ -4478,7 +4478,7 @@ void CCar::BindDashboardNeedleShader()
     switch (Model->BindSurfaceShaderSwitch(Source.c_str(), Target.c_str(), EmissiveScale))
     {
         case Result::Bound:
-            PublishDashboardNeedleLight();
+            DashboardNeedleState.store(m_lights.IsOn() ? NeedleLight::Lit : NeedleLight::Day, std::memory_order_release);
             break;
 #ifndef MASTER_GOLD
         case Result::NoSurface:
@@ -4496,16 +4496,11 @@ void CCar::BindDashboardNeedleShader()
     }
 }
 
-void CCar::PublishDashboardNeedleLight()
-{
-    DashboardNeedleState.store(m_lights.IsOn() ? NeedleLight::Lit : NeedleLight::Day, std::memory_order_release);
-}
-
 void CCar::SyncDashboardNeedleLight(const CCarLights& Group)
 {
     if (&Group == &m_lights && DashboardNeedleState.load(std::memory_order_relaxed) != NeedleLight::Unbound)
     {
-        PublishDashboardNeedleLight();
+        DashboardNeedleState.store(m_lights.IsOn() ? NeedleLight::Lit : NeedleLight::Day, std::memory_order_release);
     }
 }
 

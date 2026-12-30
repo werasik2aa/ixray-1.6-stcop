@@ -2006,7 +2006,6 @@ private:
     std::atomic<NeedleLight> DashboardNeedleState = NeedleLight::Unbound;
     bool VisualLightsReady = false;
     void BindDashboardNeedleShader();
-    void PublishDashboardNeedleLight();
     void SyncDashboardNeedleLight(const CCarLights& Group);
     ////////////////////////////////////////////////////
     /////////////////////////////////////////////////
