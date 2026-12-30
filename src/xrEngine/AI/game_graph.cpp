@@ -38,48 +38,6 @@ void IGameGraph::save(IWriter& stream)
 
 bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>& OutPath,const xr_vector<GameGraph::STerrainPlace>* VertexTypes, float MaxRange, u32 MaxIterationCount,u32 MaxVisitedNodeCount) const
 {
-	bool StartIsAccessible = true;
-	auto IsAccessible = [this,&StartIsAccessible,VertexTypes](u32 VertexID)
-	{
-		if(!accessible(VertexID))
-		{
-			return false;
-		}
-
-		if (!StartIsAccessible)
-		{
-			return true;
-		}
-
-		if (!VertexTypes||VertexTypes->empty()) 
-		{
-			return true;
-		}
-
-		xr_vector<GameGraph::STerrainPlace>::const_iterator I = VertexTypes->begin();
-		xr_vector<GameGraph::STerrainPlace>::const_iterator E = VertexTypes->end();
-		const u8* type = vertex(VertexID)->vertex_type();
-		for (; I != E; ++I)
-		{
-			if (mask((*I).tMask, type))
-			{
-				return true;
-			}
-		}
-
-		return false;
-	};
-
-	auto CalcCost = [](const CVertex* Node1,const CVertex* Node2, const CEdge* Edge)
-	{
-		return Edge->distance();
-	};
-
-	auto DistanceNode = [](const CVertex* Node1, const CVertex* Node2)
-	{
-		return Node1->game_point().distance_to(Node2->game_point());
-	};
-
 	thread_local xr_vector<std::pair<float, u32>>	TempPriorityNode;
 	thread_local xr_map<u32, u32>					TempCameFrom;
 	thread_local xr_map<u32, float>					TempCostSoFar;
@@ -89,8 +47,8 @@ bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>&
 	TempCostSoFar.clear();
 	OutPath.clear();
 
-	u32 FromID = start_vertex_id;
-	u32 ToID = dest_vertex_id;
+	const u32 FromID = start_vertex_id;
+	const u32 ToID = dest_vertex_id;
 	if (!valid_vertex_id(FromID) || !valid_vertex_id(ToID))
 		return false;
 		
@@ -100,6 +58,7 @@ bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>&
 		return true;
 	}
 		
+	const Fvector& Goal = vertex(ToID)->game_point();
 	TempPriorityNode.push_back({0.f, FromID});
 	TempCameFrom.insert({FromID, FromID});
 	TempCostSoFar.insert( {FromID, 0.f});
@@ -114,37 +73,50 @@ bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>&
 			u32 NextNode = ToID;
 			while (NextNode != FromID)
 			{
-				OutPath.insert( OutPath.begin(),NextNode);
-				NextNode = TempCameFrom[NextNode];
+				OutPath.push_back(NextNode);
+				NextNode = TempCameFrom.at(NextNode);
 			}
-			OutPath.insert( OutPath.begin(),NextNode);
+			OutPath.push_back(FromID);
+			std::reverse(OutPath.begin(), OutPath.end());
 			return true;
 		}
 		
-		const CVertex* Node = vertex(CurrentNodeID);
-
+		const float CurrentCost = TempCostSoFar.at(CurrentNodeID);
 		IGameGraph::const_iterator	i,e;
 		begin		(CurrentNodeID,i,e);
 
-		for (; i != e; i++)
+		for (; i != e && MaxIterationCount; ++i)
 		{
-			u32 NeighborID = i->vertex_id();
-			if (!IsAccessible(NeighborID)) continue;
-
-			if(MaxIterationCount == 0) continue;
-			MaxIterationCount--;
+			const u32 NeighborID = i->vertex_id();
+			if (!accessible(NeighborID))
+				continue;
 
 			const CVertex* Neighbor = vertex(NeighborID);
-			float NewCost = TempCostSoFar[CurrentNodeID] + CalcCost(Node, Neighbor,i);
+			if (VertexTypes && !VertexTypes->empty())
+			{
+				bool matches = false;
+				for (const GameGraph::STerrainPlace& terrain : *VertexTypes)
+				{
+					if (mask(terrain.tMask, Neighbor->vertex_type()))
+					{
+						matches = true;
+						break;
+					}
+				}
+				if (!matches)
+					continue;
+			}
+			--MaxIterationCount;
+			const float NewCost = CurrentCost + i->distance();
 			auto TempCostSoFarIterator = TempCostSoFar.find(NeighborID);
 			if ((TempCostSoFarIterator != TempCostSoFar.end() &&TempCostSoFarIterator->second > NewCost)|| (TempCostSoFarIterator == TempCostSoFar.end() &&MaxVisitedNodeCount > TempCostSoFar.size()))
 			{
-				const float Distance = DistanceNode(vertex(ToID), Neighbor);
+				const float Distance = Goal.distance_to(Neighbor->game_point());
 				if(Distance>MaxRange)
 				{
 					continue;
 				}
-;
+
 				if(TempCostSoFarIterator!=TempCostSoFar.end())
 				{
 					TempCostSoFarIterator->second = NewCost; 
@@ -158,15 +130,7 @@ bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>&
 				TempPriorityNode.insert(std::upper_bound(TempPriorityNode.begin(),TempPriorityNode.end(),std::pair<float, u32>{priority,NeighborID},[](const std::pair<float, u32>& Left, const std::pair<float, u32>& Right) {return Left.first > Right.first; }),{priority,NeighborID});
 
 				
-				auto TempCameFromIterator = TempCameFrom.find(NeighborID);
-				if(TempCameFromIterator!=TempCameFrom.end())
-				{
-					TempCameFromIterator->second = CurrentNodeID; 
-				}
-				else
-				{
-					TempCameFrom.insert({NeighborID,CurrentNodeID});
-				}
+				TempCameFrom.insert_or_assign(NeighborID, CurrentNodeID);
 			}
 		}
 	}
