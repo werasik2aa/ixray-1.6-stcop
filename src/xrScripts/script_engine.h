@@ -53,6 +53,8 @@ private:
     bool m_reload_modules;
     // _g is loaded into _G, so namespace_loaded cannot tell that it has already run
     bool GlobalScriptLoaded = false;
+    xr_map<xr_string, luabind::object, std::less<>> m_cached_functions;
+    bool cached_function_object(const char* function_to_call, luabind::object& object);
 
 protected:
     CScriptProcessStorage m_script_processes;
@@ -94,7 +96,7 @@ public:
     IC void parse_script_namespace(const char* function_to_call, LPSTR name_space, u32 const namespace_size, LPSTR function, u32 const function_size);
 
     template <typename _result_type>
-    IC bool functor(const char* function_to_call, luabind::functor<_result_type> &lua_function);
+    IC bool functor(const char* function_to_call, luabind::functor<_result_type> &lua_function, bool cache = false);
 
     virtual void on_error(lua_State* state);
             void collect_all_garbage();

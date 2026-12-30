@@ -516,7 +516,7 @@ void CAI_Stalker::update_best_item_info_impl()
     if (m_isUpdateBestWeapon)
     {
         luabind::functor<CScriptGameObject*> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onUpdateBestWeaponName, funct), "failed to get OnUpdateBestWeapon functor");
+        R_ASSERT2(ai().script_engine().functor(m_onUpdateBestWeaponName, funct, true), "failed to get OnUpdateBestWeapon functor");
         CScriptGameObject* GO = funct(lua_game_object(), (m_item_actuality && m_best_item_to_kill) ? m_best_item_to_kill->cast_game_object()->lua_game_object() : nullptr);
         if (GO)
         {

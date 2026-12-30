@@ -58,6 +58,7 @@ CScriptEngine::~CScriptEngine()
     while (!m_script_processes.empty())
         remove_script_process(m_script_processes.begin()->first);
 
+    m_cached_functions.clear();
 #ifdef DEBUG
     flush_log();
 #endif // DEBUG
@@ -65,6 +66,7 @@ CScriptEngine::~CScriptEngine()
 
 void CScriptEngine::unload()
 {
+    m_cached_functions.clear();
     lua_settop(lua(),m_stack_level);
     m_last_no_file_length = 0;
     *m_last_no_file = 0;
@@ -290,6 +292,7 @@ void CScriptEngine::init()
 
     {
         PROF_EVENT("ScriptEngine: new VM");
+        m_cached_functions.clear();
         CScriptStorage::reinit();
     }
 
@@ -446,9 +449,12 @@ void CScriptEngine::process_file_if_exists(const char* file_name, bool warn_if_n
     if (it != xray_scripts.end())
     {
         Msg("* loading script %s.script", file_name);
+        if (m_reload_modules)
+            m_cached_functions.clear();
         m_reload_modules = false;
 
         load_file_into_namespace(it->second.c_str(), IsGlobalScript ? "_G" : file_name);
+        m_cached_functions.clear();
         if (IsGlobalScript)
         {
             GlobalScriptLoaded = true;
@@ -528,6 +534,25 @@ bool CScriptEngine::function_object(const char* function_to_call, luabind::objec
     luabind::object lua_namespace = this->name_space(name_space);
     object = lua_namespace[function];
     return (true);
+}
+
+bool CScriptEngine::cached_function_object(const char* function_to_call, luabind::object& object)
+{
+    if (!function_to_call || !*function_to_call)
+        return false;
+
+    const auto I = m_cached_functions.find(function_to_call);
+    if (I != m_cached_functions.end())
+    {
+        object = I->second;
+        return true;
+    }
+
+    if (!function_object(function_to_call, object))
+        return false;
+
+    m_cached_functions.try_emplace(xr_string(function_to_call), object);
+    return true;
 }
 
 bool CScriptEngine::no_file_exists(const char* file_name, u32 string_length)

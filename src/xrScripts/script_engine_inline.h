@@ -50,10 +50,10 @@ IC void CScriptEngine::parse_script_namespace(const char* function_to_call, LPST
 }
 
 template <typename _result_type>
-IC bool CScriptEngine::functor(const char* function_to_call, luabind::functor<_result_type>& lua_function)
+IC bool CScriptEngine::functor(const char* function_to_call, luabind::functor<_result_type>& lua_function, bool cache)
 {
     luabind::object object;
-    if (!function_object(function_to_call, object))
+    if (!(cache ? cached_function_object(function_to_call, object) : function_object(function_to_call, object)))
         return false;
 
     lua_function = luabind::object_cast<luabind::functor<_result_type>>(object);
