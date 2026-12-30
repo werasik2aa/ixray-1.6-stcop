@@ -162,6 +162,9 @@ void CMonsterSquad::UpdateSquadCommands()
 
 void CMonsterSquad::remove_links(CObject *O)
 {
+    m_locked_corpses.erase(std::remove_if(m_locked_corpses.begin(), m_locked_corpses.end(),
+        [O](const CEntityAlive* corpse) { return static_cast<const CObject*>(corpse) == O; }), m_locked_corpses.end());
+
     // Удалить все цели, объекты которых невалидны или ушли в оффлайн
     for (MEMBER_GOAL_MAP_IT it_goal = m_goals.begin(); it_goal != m_goals.end(); ++it_goal) {
         SMemberGoal goal = it_goal->second;
@@ -244,7 +247,8 @@ bool CMonsterSquad::is_locked_corpse(const CEntityAlive *corpse)
 
 void CMonsterSquad::lock_corpse(const CEntityAlive *corpse)
 {
-    m_locked_corpses.push_back(corpse);
+    if (corpse)
+        m_locked_corpses.push_back(corpse);
 }
 
 void CMonsterSquad::unlock_corpse(const CEntityAlive *corpse)
