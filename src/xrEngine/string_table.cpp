@@ -127,53 +127,36 @@ void CStringTable::Init		()
 		pData->m_sLanguage = languages_token[0].name;
 	}
 
-	FS_FileSet fset;
-	FS_FileSet efset;
+	LoadLanguages();
+}
 
-	string_path files_mask = {};
-	string_path exclude_files_mask = {};
-
-	xr_sprintf(files_mask, "text\\%s\\*.xml", pData->m_sLanguage.c_str());
-	FS.file_list(fset, _game_config_, FS_ListFiles, files_mask);
-
-	xr_sprintf(exclude_files_mask, "text\\%s\\mod_*.xml", pData->m_sLanguage.c_str());
-	FS.file_list(efset, _game_config_, FS_ListFiles, exclude_files_mask);
-
-	for (const FS_File& File : fset)
+void CStringTable::LoadLanguages()
+{
+	for (bool fallback : {false, true})
 	{
-		if (efset.contains(File))
+		const shared_str& language = fallback ? pData->m_sFallbackLanguage : pData->m_sLanguage;
+		if (fallback && (!language.size() || language == pData->m_sLanguage))
 			continue;
 
-		string_path fn, ext;
-		_splitpath(File.name.c_str(), 0, 0, fn, ext);
-		xr_strcat(fn, ext);
+		FS_FileSet files, excluded;
+		string_path mask = {};
+		xr_sprintf(mask, "text\\%s\\*.xml", language.c_str());
+		FS.file_list(files, _game_config_, FS_ListFiles, mask);
+		xr_sprintf(mask, "text\\%s\\mod_*.xml", language.c_str());
+		FS.file_list(excluded, _game_config_, FS_ListFiles, mask);
 
-		Load(fn);
-	}
-
-	// Load fallback language files if fallback language is different from main language
-	if (pData->m_sFallbackLanguage.size() > 0 && 
-	    xr_strcmp(pData->m_sLanguage.c_str(), pData->m_sFallbackLanguage.c_str()) != 0)
-	{
-		FS_FileSet fallback_fset;
-		FS_FileSet fallback_efset;
-
-		xr_sprintf(files_mask, "text\\%s\\*.xml", pData->m_sFallbackLanguage.c_str());
-		FS.file_list(fallback_fset, _game_config_, FS_ListFiles, files_mask);
-
-		xr_sprintf(exclude_files_mask, "text\\%s\\mod_*.xml", pData->m_sFallbackLanguage.c_str());
-		FS.file_list(fallback_efset, _game_config_, FS_ListFiles, exclude_files_mask);
-
-		for (const FS_File& File : fallback_fset)
+		for (const FS_File& file : files)
 		{
-			if (fallback_efset.contains(File))
+			if (excluded.contains(file))
 				continue;
 
-			string_path fn, ext;
-			_splitpath(File.name.c_str(), 0, 0, fn, ext);
-			xr_strcat(fn, ext);
-
-			LoadFallback(fn);
+			string_path name = {}, extension = {};
+			_splitpath(file.name.c_str(), nullptr, nullptr, name, extension);
+			xr_strcat(name, extension);
+			if (fallback)
+				LoadFallback(name);
+			else
+				Load(name);
 		}
 	}
 
@@ -287,57 +270,7 @@ void CStringTable::ReloadLanguage(const char* lang)
 	// Get preferred fallback language from EngineExternal
 	pData->m_sFallbackLanguage = EngineExternal().GetPreferredFallbackLanguage();
 
-	FS_FileSet fset;
-	FS_FileSet efset;
-
-	string_path files_mask = {};
-	string_path exclude_files_mask = {};
-
-	xr_sprintf(files_mask, "text\\%s\\*.xml", pData->m_sLanguage.c_str());
-	FS.file_list(fset, _game_config_, FS_ListFiles, files_mask);
-
-	xr_sprintf(exclude_files_mask, "text\\%s\\mod_*.xml", pData->m_sLanguage.c_str());
-	FS.file_list(efset, _game_config_, FS_ListFiles, exclude_files_mask);
-
-	for (const FS_File& File : fset)
-	{
-		if (efset.contains(File))
-			continue;
-
-		string_path fn = {}, ext = {};
-		_splitpath(File.name.c_str(), 0, 0, fn, ext);
-		xr_strcat(fn, ext);
-
-		Load(fn);
-	}
-
-	// Load fallback language files if fallback language is different from main language
-	if (pData->m_sFallbackLanguage.size() > 0 && 
-	    xr_strcmp(pData->m_sLanguage.c_str(), pData->m_sFallbackLanguage.c_str()) != 0)
-	{
-		FS_FileSet fallback_fset;
-		FS_FileSet fallback_efset;
-
-		xr_sprintf(files_mask, "text\\%s\\*.xml", pData->m_sFallbackLanguage.c_str());
-		FS.file_list(fallback_fset, _game_config_, FS_ListFiles, files_mask);
-
-		xr_sprintf(exclude_files_mask, "text\\%s\\mod_*.xml", pData->m_sFallbackLanguage.c_str());
-		FS.file_list(fallback_efset, _game_config_, FS_ListFiles, exclude_files_mask);
-
-		for (const FS_File& File : fallback_fset)
-		{
-			if (fallback_efset.contains(File))
-				continue;
-
-			string_path fn, ext;
-			_splitpath(File.name.c_str(), 0, 0, fn, ext);
-			xr_strcat(fn, ext);
-
-			LoadFallback(fn);
-		}
-	}
-
-	ReparseKeyBindings();
+	LoadLanguages();
 }
 
 xr_string CStringTable::LangName()

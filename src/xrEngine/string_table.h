@@ -43,6 +43,7 @@ public:
 			STRING_VALUE		ParseStringFromScript	(STRING_ID input);
 private:
 			void				Init					();
+			void				LoadLanguages			();
 			void				Load					(const char* xml_file);
 			void				LoadFallback			(const char* xml_file);
 	static STRING_VALUE			ParseLine				(const char* str, const char* key, bool bFirst, bool isGamepad = false);
