@@ -125,7 +125,7 @@ void RELATION_REGISTRY::Action (CEntityAlive* from, CEntityAlive* to, ERelationA
 					CAI_Stalker* defending_stalker = GOD->cast_stalker();
 					if(defending_stalker)	
 					{
-						CObject* OA = Level().Objects.net_Find(fight_data->defender);
+						CObject* OA = Level().Objects.net_Find(fight_data->attacker);
 						if (!OA) break;
 						CGameObject* GOA = OA->cast_game_object();
 						if (!GOA) break;
