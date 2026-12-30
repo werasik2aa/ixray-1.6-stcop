@@ -2177,3 +2177,8 @@ AST первого уровня и вложенных инструкций по 
 | `Panel::Publish`, ImUtils/PlacementPanel.cpp:386 | Снимок Lua-таблицы в native rows для deferred UI, с lock и ограничением 4096. Не заменить ссылкой на Lua-объект из render callback. Источник `d6cd5ab42`. Проверить duplicate caption/строки/переоткрытие, а не убрать snapshot. |
 
 Upstream `13bba3fa7` «Fix build» — не новый алгоритм PublishGlass: исправил вставку определения GetGlassPaneCenter внутрь незакрытой UpdateGlass, переместив завершение предыдущей функции перед ним. Уже перенесён. Широкий commit 4676a2109 и его соседние изменения в SkeletonDents, SkeletonBulletCollision, CarBulletGlass, CarDeformation, HUDTarget/Level_Bullet_Manager — отдельный аудит архитектуры игрового столкновения/рендера, не возвращать целиком старые файлы. Проверять полезность и реальные дубли после сравнения, не утверждать происхождение AI по имени. SDK utility PublishLightPreview*, xrInsights::Publish: исключены из основной чистки.
+
+**Реализация после аудита Publish:**
+- `c95ebd439` RebuildBrokenGlass; под прежним Mutex меняем местами Pending/Current.BrokenGlass вместо копирования. Pending используется только для следующей полной пересборки; ревизия и флаг GlassChanged оставлены.
+- `10cde8cfb` удалена тонкая обёртка PublishDashboardNeedleLight, оба atomic store сохранены.
+- `31eb37556` SetViewProjection, RecordCounters, SetContent; все вызовы и существующий self-test согласованы. Lua-facing имена не изменены. В runtime исходниках xrGame/xrEngine/xrCore/xrPhysics/Layers больше нет Publish-функций. Tools/SDK не менялись, сборка не запускалась.
