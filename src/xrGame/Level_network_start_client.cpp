@@ -199,11 +199,13 @@ bool CLevel::net_start_client4()
 
         if (!UseDirectConnection())
         {
-            // Waiting for connection/configuration completition
-            CTimer timer_sync; timer_sync.Start();
-            while (!net_isCompleted_Connect()) Sleep(5);
-            Msg("* connection sync: %d ms", timer_sync.GetElapsed_ms());
-            while (!net_isCompleted_Sync()) { ClientReceive(); Sleep(5); }
+            // Both phases normally completed in Connect2Server.
+            if (!net_isCompleted_Connect() || !net_isCompleted_Sync())
+            {
+                connected_to_server = false;
+                net_start_result_total = false;
+                Disconnect();
+            }
         }
     }
     return true;
@@ -218,7 +220,7 @@ void CLevel::ClientSendProfileData()
     NP.w_begin(M_CREATE_PLAYER_STATE);
     game_PlayerState tmp_player_state(nullptr);
     tmp_player_state.net_Export(NP, true);
-    SecureSend(NP,net_flags(true, true, true, true));
+    Send(NP,net_flags(true, true, true, true));
 }
 
 bool CLevel::net_start_client5()

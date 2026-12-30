@@ -12,8 +12,7 @@ list(APPEND NETSERV_SRC_FILES ${NETSERV_SOURCE_ALL_FILES})
 
 # Remove unused files
 if (NOT IXRAY_MP)
-	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SteamNetClient.cpp$")
-	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SteamNetServer.cpp$")
+	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "NET_(ClientSteam|ServerSteam|Steam)[.]cpp$")
 	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SQLConnect.*")
 elseif (NOT IXRAY_MP_SQL)
 	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SQLConnect.*")
@@ -54,6 +53,7 @@ target_validate_pch(xrNetServer ${CMAKE_CURRENT_SOURCE_DIR})
 # Steam Sockets
 if(IXRAY_MP)
     target_link_libraries(xrNetServer PUBLIC Steam::Sockets)
+    target_link_libraries(xrNetServer PRIVATE Steamworks::Steamworks)
 endif()
 
 # MySQL Connector

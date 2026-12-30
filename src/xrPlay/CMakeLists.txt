@@ -46,7 +46,3 @@ endif()
 if (WIN32)
     add_dependencies(xrEngine xrGame xrRender_R4 xrCrashDumpHelper)
 endif()
-
-if(IXRAY_MP)
-    add_dependencies(xrEngine xrGameSpy)
-endif()

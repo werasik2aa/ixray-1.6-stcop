@@ -1,7 +1,12 @@
 #pragma once
 #include "../xrNetServer/NET_Server.h"
+#ifdef XR_MP_BUILD
+#include "../xrNetServer/NET_ServerSteam.h"
+using NetworkServer = IPureServerSteam;
+#else
+using NetworkServer = IPureServer;
+#endif
 #include "game_sv_base.h"
-#include "secure_messaging.h"
 #include "xrServer_updates_compressor.h"
 #include "xrClientsPool.h"
 #include "FreeMP/ScriptEvents.h"
@@ -36,8 +41,6 @@ public:
     }m_admin_rights;
 
     shared_str m_cdkey_digest;
-    secure_messaging::key_t m_secret_key;
-    s32 m_last_key_sync_request_seed;
 
 
     u32 m_last_update_time_15 = 0;
@@ -75,10 +78,11 @@ class clientdata_proxy;
 class server_info_uploader;
 
 class xrServer :
-    public IPureServer
+    public NetworkServer
 {
 private:
     CLevel* OwnerLevel = nullptr;
+    shared_str m_host_name;
     xrS_entities entities;
     xr_hash_set<ALife::_OBJECT_ID> LevelSpawnIds;
     xr_hash_map<u32, CLevel*> LocalClients;
@@ -172,7 +176,6 @@ private:
     xr_map<ALife::_OBJECT_ID, ALife::_TIME_ID> m_pending_delete_id_set;
     ALife::_OBJECT_ID m_TopValidID = ALife::INVALID_OBJECT_ID;
     xrCriticalSection m_id_chunksCS;
-    secure_messaging::seed_generator m_seed_generator;
 
     static constexpr size_t i1Shift = size_t(255)*255*8;
     static constexpr size_t i2Shift = size_t(255)*8;
@@ -196,7 +199,7 @@ public:
     game_sv_GameState* game;
 
     void Export_game_type(IClient* CL);
-    void Perform_game_export();
+    void Perform_game_export(IClient* target = nullptr);
 
     void clear_ids();
     ALife::_OBJECT_ID PerformIDgen(ALife::_OBJECT_ID ID);
@@ -206,7 +209,7 @@ public:
     bool IsIDUsed(ALife::_OBJECT_ID ID);
 #endif
 
-    bool Perform_connect_spawn(CSE_Abstract* E, xrClientData* to, NET_Packet& P, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned);
+    bool Perform_connect_spawn(CSE_Abstract* E, xrClientData* to, NET_Packet& P, NET_Packet& batch, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned);
     void Perform_transfer(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
     void Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta);
     void Perform_destroy(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);
@@ -232,8 +235,7 @@ protected:
 
     virtual bool Check_ServerAccess(IClient* CL, string512& reason) override { return true; }
 
-    virtual bool NeedToCheckClient_GameSpy_CDKey(IClient* CL) { return false; }
-    virtual void Check_GameSpy_CDKey_Success(IClient* CL);
+    virtual void BeginClientAuthentication(IClient* CL);
             void RequestClientDigest(IClient* CL);
             void ProcessClientDigest(xrClientData* xrCL, NET_Packet* P);
             void KickCheaters();
@@ -246,12 +248,6 @@ protected:
     void OnVoiceMessage(NET_Packet& P, ClientID sender);
     void OnProcessClientMapData(NET_Packet& P, ClientID const & clientID);
 
-private:
-    void PerformSecretKeysSync(xrClientData* xrCL);
-    void PerformSecretKeysSyncAck(xrClientData* xrCL, NET_Packet & P);
-protected:
-    void OnSecureMessage(NET_Packet & P, xrClientData* xrClSender);
-
 public:
     // constr / destr
     xrServer();
@@ -263,9 +259,8 @@ public:
     virtual void OnCL_Connected(IClient* CL) override;
     virtual void OnCL_Disconnected(IClient* CL) override;
     virtual bool OnCL_QueryHost() override;
-    virtual void SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0) override;
-            void SecureSendTo(xrClientData* xrCL, NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);
-    virtual void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED) override;
+    virtual void SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0) override;
+    virtual void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE) override;
             void GetPooledState(xrClientData* xrCL);
             void ClearDisconnectedPool() { m_disconnected_clients.Clear(); }
 
@@ -306,11 +301,9 @@ public:
     bool IsDedicated() const {return m_bDedicated;}
 
     virtual void Assign_ServerType(string512& res) override {}
-    virtual bool HasPassword() { return false; }
-    virtual bool HasProtected() { return false; }
+    const shared_str& GetHostName() const { return m_host_name; }
             void AddCheater(shared_str const & reason, ClientID const & cheaterID);
             void MakeScreenshot(ClientID const & admin_id, ClientID const & cheater_id);
-            void MakeConfigDump(ClientID const & admin_id, ClientID const & cheater_id);
 
     virtual void GetServerInfo(CServerInfo* si) override;
             void SendPlayersInfo(ClientID const & to_client);

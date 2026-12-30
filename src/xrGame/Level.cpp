@@ -99,7 +99,7 @@ int psLUA_GCSTEP = 10;
 //////////////////////////////////////////////////////////////////////
 
 CLevel::CLevel() :
-    IPureClient(Device.GetTimerGlobal()), NetworkProcessor(this)
+    NetworkClient(Device.GetTimerGlobal()), NetworkProcessor(this)
 {
     PROF_EVENT("CLevel::CLevel");
     GameHotkeyLayer.SetContext("game");

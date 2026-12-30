@@ -58,6 +58,7 @@ static bool SimmulateNetworkLag()
 void CLevel::ClientReceive()
 {
     PROF_EVENT("CLevel::ClientReceive");
+    ReceivePackets();
     m_dwRPC = 0;
     m_dwRPS = 0;
 
@@ -103,6 +104,41 @@ void CLevel::ClientReceive()
                 }
                 game_events->insert(*P);
                 if (DebugEvents) ProcessGameEvents();
+            }
+            break;
+        case M_SV_SPAWNS:
+            {
+                if (!bReady)
+                    break;
+
+                NET_Packet spawn;
+                while (!P->r_eof())
+                {
+                    if (P->r_elapsed() < sizeof(u32))
+                        break;
+
+                    const u32 size = P->r_u32();
+                    if (size < sizeof(u16) || size > P->r_elapsed())
+                    {
+                        Msg("! Invalid spawn batch record size: %u", size);
+                        break;
+                    }
+
+                    spawn.B.data.resize(size);
+                    P->r(spawn.B.data.data(), size);
+                    spawn.timeReceive = P->timeReceive;
+
+                    u16 type;
+                    spawn.r_begin(type);
+                    if (type != M_SPAWN && type != M_SPAWN_LOCAL)
+                    {
+                        Msg("! Invalid packet type in spawn batch: %u", type);
+                        break;
+                    }
+
+                    game_events->insert(spawn);
+                    if (DebugEvents) ProcessGameEvents();
+                }
             }
             break;
         case M_EVENT:
@@ -281,10 +317,6 @@ void CLevel::ClientReceive()
             {
                 ClientSave();
             }break;
-        case M_GAMESPY_CDKEY_VALIDATION_CHALLENGE:
-            {
-                OnGameSpyChallenge(P);
-            }break;
         case M_AUTH_CHALLENGE:
             {
                 ClientSendProfileData();
@@ -390,14 +422,6 @@ void CLevel::ClientReceive()
             {
                 game_events->insert(*P);
                 if (DebugEvents) ProcessGameEvents();
-            }break;
-        case M_SECURE_KEY_SYNC:
-            {
-                OnSecureKeySync(*P);
-            }break;
-        case M_SECURE_MESSAGE:
-            {
-                OnSecureMessage(*P);
             }break;
         case M_SCRIPT_EVENT:
         {

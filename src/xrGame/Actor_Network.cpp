@@ -49,7 +49,7 @@
 #include "ParticlesObject.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../xrEngine/xr_collide_form.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 #ifdef DEBUG
 #	include "debug_renderer.h"
 #	include "../xrPhysics/phvalide.h"
@@ -113,6 +113,7 @@ void CActor::net_Export(NET_Packet& P) // export to server
         NumItems = 0;
 
     if (!g_Alive()) NumItems = 0;
+    else if (NumItems > 1) NumItems = 1;
 
     P.w_u16(NumItems);
     if (!NumItems)
@@ -282,7 +283,12 @@ void CActor::net_Import_Base(NET_Packet& P)
     float health;
     P.r_float(health);
     //----------- for E3 -----------------------------
-    if (OnClient())SetfHealth(health);
+    if (OnClient())
+    {
+        game_PlayerState* player = !IsGameTypeSingle() ? Game().GetPlayerByGameID(ID()) : nullptr;
+        if (!player || !player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE) || GetfHealth() < health)
+            SetfHealth(health);
+    }
     //------------------------------------------------
     P.r_u32(N.dwTimeStamp);
     //---------------------------------------------
@@ -298,9 +304,15 @@ void CActor::net_Import_Base(NET_Packet& P)
 
     if (N.o_torso.roll > PI) N.o_torso.roll -= PI_MUL_2;
 
-    id_Team = P.r_u8();
-    id_Squad = P.r_u8();
-    id_Group = P.r_u8();
+    const u8 team = P.r_u8();
+    const u8 squad = P.r_u8();
+    const u8 group = P.r_u8();
+    if (OnClient() || IsGameTypeSingle())
+    {
+        id_Team = team;
+        id_Squad = squad;
+        id_Group = group;
+    }
 
     if (Level().IsDemoPlay())
     {
@@ -510,7 +522,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     }
     else
     {
-        if (OnServer())
+        if (OnServer() && (Level().UseDirectConnection() || Level().UseLocalTransport()))
         {
             E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
         }
@@ -1054,6 +1066,7 @@ void CActor::PH_B_CrPr() // actions & operations before physic correction-predic
 
     if (g_Alive())
     {
+        if (NET.empty() || NET_A.empty()) return;
         CrPr_SetActivated(true);
         {
             ///////////////////////////////////////////////

@@ -14,12 +14,14 @@ u64 g_qwEStartGameTime = 12*60*60*1000;
 
 EGameIDs ParseStringToGameType(const char* str);
 
-game_PlayerState::game_PlayerState(NET_Packet* account_info)
+game_PlayerState::game_PlayerState(NET_Packet* packet)
 {
     skin = 0;
     m_online_time = 0;
     team = 0;
     money_for_round = 0;
+    GameID = ALife::_OBJECT_ID(-1);
+    ping = 0;
 
     experience_Real = 0;
     rank = 0;
@@ -33,19 +35,11 @@ game_PlayerState::game_PlayerState(NET_Packet* account_info)
 
     clear();
 
-    if (account_info)
-    {
-        net_Import(*account_info);
-    } else
-    {
-        if (g_dedicated_server)
-        {
-            setFlag(GAME_PLAYER_FLAG_SKIP);
-        } else
-        {
-            m_account.load_account();
-        }
-    }
+    setName(psNET_Name);
+    if (packet)
+        net_Import(*packet);
+    else if (g_dedicated_server)
+        setFlag(GAME_PLAYER_FLAG_SKIP);
 }
 
 void game_PlayerState::clear()
@@ -118,7 +112,7 @@ void game_PlayerState::net_Export(NET_Packet& P, bool Full)
     P.w_u32(Device.dwTimeGlobal - DeathTime);
     if (Full)
     {
-        m_account.net_Export(P);
+        P.w_stringZ(m_player_name);
     }
 }
 
@@ -146,7 +140,7 @@ void game_PlayerState::net_Import(NET_Packet& P)
     DeathTime = P.r_u32();
     if (bFullUpdate)
     {
-        m_account.net_Import(P);
+        P.r_stringZ(m_player_name);
     }
 }
 
@@ -175,7 +169,8 @@ void game_PlayerState::skip_Import(NET_Packet& P)
     P.r_u32(); //DeathTime
     if (bFullUpdate)
     {
-        player_account::skip_Import(P);
+        string256 name;
+        P.r_stringZ_s(name);
     }
 }
 

@@ -2,7 +2,7 @@
 #include "game_sv_freemp.h"
 #include "Level.h"
 #include "trade.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 
 void game_sv_freemp::OnPlayerTrade(NET_Packet& P, ClientID const& clientID)
 {

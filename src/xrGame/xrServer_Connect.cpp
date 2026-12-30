@@ -128,7 +128,7 @@ bool xrServer::AcceptLocalClient(CLevel* client, const ClientConnectionOptions& 
         if (localClient->ps == nullptr)
         {
             localClient->ps = game->createPlayerState(nullptr);
-            localClient->ps->m_account.set_player_name(options.user_name);
+            localClient->ps->setName(options.user_name);
         }
         MSYS_CONFIG config;
         config.sign1 = 0x12071980;
@@ -214,7 +214,7 @@ void xrServer::create_direct_client()
     if (client != nullptr && client->ps == nullptr && game != nullptr)
     {
         client->ps = game->createPlayerState(nullptr);
-        client->ps->m_account.set_player_name(cl_data.name);
+        client->ps->setName(cl_data.name);
     }
 }
 
@@ -253,101 +253,27 @@ void xrServer::OnProcessClientMapData(NET_Packet& P, ClientID const& clientID)
     SendTo(clientID, responseP, net_flags(true, true));
 }
 
-void xrServer::PerformSecretKeysSync(xrClientData* xrCL)
+void xrServer::Perform_game_export(IClient* target)
 {
-    VERIFY(xrCL);
-    xrCL->m_last_key_sync_request_seed = m_seed_generator.genrate();
-
-    NET_Packet key_sync_command;
-    key_sync_command.w_begin(M_SECURE_KEY_SYNC);
-    key_sync_command.w_s32(xrCL->m_last_key_sync_request_seed);
-    SendTo(xrCL->ID, key_sync_command);
-}
-
-void xrServer::PerformSecretKeysSyncAck(xrClientData* xrCL, NET_Packet& P)
-{
-    VERIFY(xrCL);
-    s32 new_seed;
-    P.r_s32(new_seed); // only for DEBUG
-    VERIFY2(new_seed == xrCL->m_last_key_sync_request_seed, "cracker detected !");
-    secure_messaging::generate_key(xrCL->m_last_key_sync_request_seed, xrCL->m_secret_key);
-}
-
-void xrServer::SecureSendTo(xrClientData* xrCL, NET_Packet& P, u32 dwFlags, u32 dwTimeout)
-{
-    VERIFY(xrCL);
-
-    NET_Packet enc_packet;
-
-    enc_packet.w_begin(M_SECURE_MESSAGE);
-    enc_packet.w(P.B.data.data(), P.B.data.size());
-    u32 checksum = secure_messaging::encrypt(
-        enc_packet.B.data.data() + sizeof(u16),
-        enc_packet.B.data.size() - sizeof(u16),
-        xrCL->m_secret_key
-    );
-    enc_packet.w_u32(checksum);
-    SendTo(xrCL->ID, enc_packet, dwFlags, dwTimeout);
-}
-
-void xrServer::OnSecureMessage(NET_Packet& P, xrClientData* xrClSender)
-{
-#ifdef DEBUG
-    char dbg_tmp_buff[33];
-    ZeroMemory(dbg_tmp_buff, sizeof(dbg_tmp_buff));
-    xr_strcpy(dbg_tmp_buff, "xray crypt check");
-    u32 dbg_encrypt_checksum = secure_messaging::encrypt(dbg_tmp_buff, sizeof(dbg_tmp_buff), xrClSender->m_secret_key);
-    u32 dbg_decrypt_checksum = secure_messaging::decrypt(dbg_tmp_buff, sizeof(dbg_tmp_buff), xrClSender->m_secret_key);
-    VERIFY(dbg_encrypt_checksum == dbg_decrypt_checksum);
-#endif
-    // Message type, at least a message type inside and the checksum.
-    if (P.B.data.size() < sizeof(u16) + sizeof(u16) + sizeof(u32))
+    auto send = [this](IClient* client)
     {
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        if (!CL->net_Accepted)
+            return;
+
+        NET_Packet P;
+        P.w_begin(M_SV_CONFIG_GAME);
+        game->net_Export_State(P, client->ID);
+        SendTo(client->ID, P, net_flags(true, true));
+    };
+
+    if (target)
+    {
+        send(target);
         return;
     }
 
-    NET_Packet dec_packet;
-    dec_packet.B.data.resize(P.B.data.size() - sizeof(u16) - sizeof(u32)); // - r_begin - crypt_check_sum
-    P.r(dec_packet.B.data.data(), dec_packet.B.data.size());
-    u32 checksum = secure_messaging::decrypt(dec_packet.B.data.data(), dec_packet.B.data.size(), xrClSender->m_secret_key);
-    u32 real_checksum = 0;
-    P.r_u32(real_checksum);
-    VERIFY2(checksum == real_checksum, "caught cheater");
-    if (checksum != real_checksum)
-    {
-        return; // WARNING!: do not add any log messages - security treat!
-    }
-
-    OnMessage(dec_packet, xrClSender->ID);
-}
-
-void xrServer::Perform_game_export()
-{
-    struct NetExportToClientFunctor
-    {
-        xrServer* server_ptr;
-        NetExportToClientFunctor(xrServer* server)
-            : server_ptr(server)
-        {
-        }
-        void operator()(IClient* client)
-        {
-            R_ASSERT(server_ptr);
-            NET_Packet P;
-            u32 mode = net_flags(true, true);
-
-            xrClientData* CL = (xrClientData*)client;
-            if (!CL->net_Accepted)
-            {
-                return;
-            }
-            P.w_begin(M_SV_CONFIG_GAME);
-            server_ptr->game->net_Export_State(P, client->ID);
-            server_ptr->SendTo(client->ID, P, mode);
-        }
-    };
-    NetExportToClientFunctor temp_functor(this);
-    ForEachClientDoSender(temp_functor);
+    ForEachClientDoSender(send);
     game->sv_force_sync = false;
 }
 
@@ -360,7 +286,7 @@ void xrServer::Export_game_type(IClient* CL)
     SendTo(CL->ID, P, mode);
 }
 
-bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Packet& P, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned)
+bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Packet& P, NET_Packet& batch, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned)
 {
     if (!E || E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
         return false;
@@ -370,7 +296,7 @@ bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Pack
         return entry->second;
     bool& sent = entry->second;
 
-    if (E->ID_Parent != ALife::INVALID_OBJECT_ID && !Perform_connect_spawn(ID_to_entity(E->ID_Parent), CL, P, spawned))
+    if (E->ID_Parent != ALife::INVALID_OBJECT_ID && !Perform_connect_spawn(ID_to_entity(E->ID_Parent), CL, P, batch, spawned))
     {
         Msg("! Connect spawn: object [%u] has missing or cyclic parent [%u]", E->ID, E->ID_Parent);
         return false;
@@ -381,7 +307,14 @@ bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Pack
     Flags16 save = E->s_flags;
     //-------------------------------------------------
     E->s_flags.set(M_SPAWN_UPDATE, true);
-    if (0 == E->owner)
+
+    // Joining a single-player world does not make the guest its owner.
+    if (!E->owner && game->Type() == eGameIDSingle && SV_Client && CL != SV_Client)
+    {
+        E->owner = SV_Client;
+    }
+
+    if (!E->owner)
     {
         // PROCESS NAME; Name this entity
         if (E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))
@@ -426,7 +359,26 @@ bool xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Pack
     }
     //-----------------------------------------------------
     E->s_flags = save;
-    SendTo(CL->ID, P, net_flags(true, true));
+
+    // Keep the original spawn record intact. Only group records in transit.
+    const u32 recordSize = u32(P.B.data.size());
+    constexpr u32 batchLimit = NET_PacketSizeLimit / 2;
+    if (batch.B.data.size() + sizeof(u32) + recordSize > batchLimit)
+    {
+        if (batch.B.data.size() > sizeof(u16))
+            SendTo(CL->ID, batch, net_flags(true, true));
+        batch.w_begin(M_SV_SPAWNS);
+    }
+
+    if (sizeof(u16) + sizeof(u32) + recordSize > batchLimit)
+    {
+        SendTo(CL->ID, P, net_flags(true, true));
+    }
+    else
+    {
+        batch.w_u32(recordSize);
+        batch.w(P.B.data.data(), recordSize);
+    }
     sent = true;
     return true;
 }
@@ -442,13 +394,15 @@ void xrServer::SendConnectionData(IClient* _CL)
 {
     xrClientData* CL = static_cast<xrClientData*>(_CL);
     NET_Packet P;
+    NET_Packet batch;
+    batch.w_begin(M_SV_SPAWNS);
     xr_hash_map<ALife::_OBJECT_ID, bool> spawned;
     spawned.reserve(entities.size());
     for (const auto& entry : entities)
-        Perform_connect_spawn(entry.second, CL, P, spawned);
+        Perform_connect_spawn(entry.second, CL, P, batch, spawned);
 
-    // Start to send server logo and rules
-    SendServerInfoToClient(CL->ID);
+    if (batch.B.data.size() > sizeof(u16))
+        SendTo(CL->ID, batch, net_flags(true, true));
 }
 
 void xrServer::OnCL_Connected(IClient* _CL)
@@ -465,24 +419,30 @@ void xrServer::OnCL_Connected(IClient* _CL)
         return;
     }
 
-    xrClientData* CL = (xrClientData*)_CL;
+    xrClientData* CL = static_cast<xrClientData*>(_CL);
+    if (!CL || !CL->ps || CL->net_Accepted)
+        return;
+
     CL->net_Accepted = true;
 
     Export_game_type(CL);
-    Perform_game_export();
+    Perform_game_export(CL);
     SendConnectionData(CL);
 
-    const bool remoteSinglePlayer = OwnerLevel != nullptr && OwnerLevel->GetLevelDesc().RemoteTransport;
-    if (game->Type() != eGameIDSingle || remoteSinglePlayer)
+    if (game->Type() == eGameIDSingle)
     {
-        VERIFY2(CL->ps, "Player state not created");
-        if (!CL->ps)
-        {
-            Msg("! ERROR: Player state not created - incorect message sequence!");
-            return;
-        }
+        // game_sv_Single finishes guest configuration after creating its actor.
         game->OnPlayerConnect(CL->ID);
+        if (CL == SV_Client || CL->flags.bLocal)
+        {
+            Perform_game_export(CL);
+            SendConfigFinished(CL->ID);
+        }
+        return;
     }
+
+    SendServerInfoToClient(CL->ID);
+    game->OnPlayerConnect(CL->ID);
 }
 
 void xrServer::SendConnectResult(IClient* CL, u8 res, u8 res1, char* ResultStr)
@@ -542,7 +502,7 @@ void xrServer::SendProfileCreationError(IClient* CL, char const* reason)
 // the first validation is CDKEY, then gamedata checksum (NeedToCheckClient_BuildVersion), then
 // banned or not...
 // WARNING ! if you will change this method see M_AUTH_CHALLENGE event handler
-void xrServer::Check_GameSpy_CDKey_Success(IClient* CL)
+void xrServer::BeginClientAuthentication(IClient* CL)
 {
     if (NeedToCheckClient_BuildVersion(CL))
     {
@@ -561,9 +521,6 @@ bool xrServer::NeedToCheckClient_BuildVersion(IClient* CL)
         return false;
 
     #endif*/
-    xrClientData* TempClient = smart_cast<xrClientData*>(CL);
-    VERIFY(TempClient);
-    PerformSecretKeysSync(TempClient);
 
 
     if (g_SV_Disable_Auth_Check)
@@ -615,6 +572,15 @@ void xrServer::OnBuildVersionRespond(IClient* CL, NET_Packet& P)
 
 void xrServer::Check_BuildVersion_Success(IClient* CL)
 {
+    // For a network single-player session, wait for the host world to exist.
+    if (game->Type() == eGameIDSingle && OwnerLevel && !OwnerLevel->UseDirectConnection() &&
+        !OwnerLevel->GetLevelDesc().RemoteTransport && CL != SV_Client &&
+        (!SV_Client || !OwnerLevel->game_configured))
+    {
+        SendConnectResult(CL, 0, 0, (char*)"The host is still loading");
+        return;
+    }
+
     CL->flags.bVerified = true;
     SendConnectResult(CL, 1, 0, (char*)"All Ok");
 }
@@ -694,6 +660,8 @@ xrServer::EConnect xrServer::Connect(shared_str& session_name, GameDescriptionDa
     xr_strcpy(game_descr.map_version, game_sv_GameState::parse_level_version(session_name.c_str()).c_str());
     xr_strcpy(game_descr.download_url, get_map_download_url(game_descr.map_name, game_descr.map_version));
 
+    const char* name = game->get_option_s(*session_name, "hname", "");
+    m_host_name = name && *name ? name : Platform::GetCompName().c_str();
     game->Create(session_name);
 
     return IPureServer::Connect(*session_name, game_descr);
@@ -740,10 +708,10 @@ void xrServer::AttachNewClient(IClient* CL)
 
     // gen message
     const bool localSinglePlayerTransport = OwnerLevel != nullptr && OwnerLevel->GetLevelDesc().RemoteTransport && game->Type() == eGameIDSingle;
-    if (!localSinglePlayerTransport && !NeedToCheckClient_GameSpy_CDKey(CL))
+    if (!localSinglePlayerTransport)
     {
         //-------------------------------------------------------------
-        Check_GameSpy_CDKey_Success(CL);
+        BeginClientAuthentication(CL);
     }
 
     CL->m_guid[0] = 0;
@@ -756,9 +724,6 @@ void xrServer::RequestClientDigest(IClient* CL)
         Check_BuildVersion_Success(CL);
         return;
     }
-    xrClientData* TempClient = smart_cast<xrClientData*>(CL);
-    VERIFY(TempClient);
-    PerformSecretKeysSync(TempClient);
 
     NET_Packet P;
     P.w_begin(M_SV_DIGEST);
@@ -792,6 +757,5 @@ void xrServer::ProcessClientDigest(xrClientData* xrCL, NET_Packet* P)
         return;
     }
     GetPooledState(xrCL);
-    PerformSecretKeysSync(xrCL);
     Check_BuildVersion_Success(TempClient);
 }

@@ -72,7 +72,7 @@ xrClientData::~xrClientData()
 }
 
 xrServer::xrServer()
-    : IPureServer(Device.GetTimerGlobal(), g_dedicated_server)
+    : NetworkServer(Device.GetTimerGlobal(), g_dedicated_server)
 {
     m_file_transfers = nullptr;
     m_aDelayedPackets.clear();
@@ -236,6 +236,11 @@ void xrServer::GetServerInfo(CServerInfo* si)
     string32 tmp;
     string256 tmp256;
 
+    si->AddItem("Server name", GetHostName().c_str(), RGB(128,128,255));
+    si->AddItem("Map", m_game_description.map_name, RGB(255,0,128));
+    xr_sprintf(tmp, "%u / %u", GetClientsCount(), GetMaxPlayers());
+    si->AddItem("Players", tmp, RGB(255,128,255));
+
     si->AddItem("Server port", _itoa(GetPort(), tmp, 10), RGB(128, 128, 255));
     const char* time = InventoryUtilities::GetTimeAsString(Device.dwTimeGlobal, InventoryUtilities::etpTimeToSecondsAndDay).c_str();
     si->AddItem("Uptime", time, RGB(255, 228, 0));
@@ -337,25 +342,6 @@ void xrServer::MakeScreenshot(ClientID const& admin_id, ClientID const& cheater_
     }
     Msg("! ERROR: SV: not enough file transfer proxies for downloading screenshot, please try later ...");
 }
-void xrServer::MakeConfigDump(ClientID const& admin_id, ClientID const& cheater_id)
-{
-    if ((cheater_id == SV_Client->ID) && g_dedicated_server)
-    {
-        return;
-    }
-    for (int i = 0; i < sizeof(m_screenshot_proxies) / sizeof(clientdata_proxy*); ++i)
-    {
-        if (!m_screenshot_proxies[i]->is_active())
-        {
-            m_screenshot_proxies[i]->make_config_dump(admin_id, cheater_id);
-            Msg("* admin [%u] is making config dump of client [%u]", admin_id.value(), cheater_id.value());
-            return;
-        }
-    }
-    Msg("! ERROR: SV: not enough file transfer proxies for downloading file, please try later ...");
-}
-
-
 void xrServer::initialize_screenshot_proxies()
 {
     for (int i = 0; i < sizeof(m_screenshot_proxies) / sizeof(clientdata_proxy*); ++i)

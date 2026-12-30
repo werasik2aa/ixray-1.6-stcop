@@ -214,7 +214,7 @@ void CLevel::DestroyConnection()
 {
     if (!UseLocalTransport())
     {
-        IPureClient::DestroyConnection();
+        NetworkClient::DestroyConnection();
         return;
     }
 

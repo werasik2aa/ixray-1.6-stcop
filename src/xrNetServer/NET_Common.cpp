@@ -34,22 +34,22 @@ void MultipacketSender::SendPacket(const void* packet_data, u32 packet_sz, u32 f
     {
         case NET_GUARANTEEDPACKET_IGNORE :
         {
-            flags &= ~DPNSEND_GUARANTEED;
+            flags &= ~NET_SEND_RELIABLE;
         } break;
 
         case NET_GUARANTEEDPACKET_SEPARATE :
         {
-            if (flags & DPNSEND_GUARANTEED)
+            if (flags & NET_SEND_RELIABLE)
                 buf = &_gbuf;
         } break;
     }
 
-    u32 old_flags = (buf->last_flags) & (~DPNSEND_IMMEDIATELLY);
-    u32 new_flags = flags & (~DPNSEND_IMMEDIATELLY);
+    u32 old_flags = (buf->last_flags) & (~NET_SEND_NO_NAGLE);
+    u32 new_flags = flags & (~NET_SEND_NO_NAGLE);
 
     if ((buf->buffer.B.data.size() + packet_sz + sizeof(u16) >= NET_PacketSizeLimit)
         || (old_flags != new_flags)
-        || (flags & DPNSEND_IMMEDIATELLY)
+        || (flags & NET_SEND_NO_NAGLE)
       )
     {
         _FlushSendBuffer(timeout, buf);
@@ -59,7 +59,7 @@ void MultipacketSender::SendPacket(const void* packet_data, u32 packet_sz, u32 f
     buf->buffer.w(packet_data, packet_sz);
     buf->last_flags = flags;
 
-    if (flags & DPNSEND_IMMEDIATELLY)
+    if (flags & NET_SEND_NO_NAGLE)
         _FlushSendBuffer(timeout, buf);
 
     _buf_cs.Leave();
@@ -104,7 +104,7 @@ void MultipacketSender::_FlushSendBuffer(u32 timeout, Buffer* buf)
 
         #if NET_LOG_PACKETS
         Msg("#send %smulti-packet %u    flags= %08X",
-             (buf->last_flags & DPNSEND_IMMEDIATELLY)?"IMMEDIATE ":"",
+             (buf->last_flags & NET_SEND_NO_NAGLE)?"IMMEDIATE ":"",
              buf->buffer.B.data.size(), buf->last_flags
            );
         #endif // NET_LOG_PACKETS

@@ -8,41 +8,15 @@
 #	pragma warning(pop)
 #endif
 
-#include "NET_DeprecatedConstants.h"
-#pragma pack(push,1)
-
-#define	DPNSEND_IMMEDIATELLY 0x0100
-
-IC u32 net_flags(bool bReliable=false, bool bSequental=true, bool bHighPriority=false,
-                     bool bSendImmediatelly = false)
-{
-    return
-        (bReliable?DPNSEND_GUARANTEED:DPNSEND_NOCOMPLETE) |
-        (bSequental?0:DPNSEND_NONSEQUENTIAL) |
-        (bHighPriority?DPNSEND_PRIORITY_HIGH:0) |
-        (bSendImmediatelly?DPNSEND_IMMEDIATELLY:0)
-        ;
-}
-
-IC int convert_flags_for_steam(u32 flags)
-{
-    int steam_flags = 0;
+#include "NET_SendFlags.h"
 
 #ifdef XR_MP_BUILD
-    bool bReliable = (flags & DPNSEND_GUARANTEED);
-    bool bHighPriority = (flags & DPNSEND_PRIORITY_HIGH);
-
-    if (bReliable)
-    {
-        steam_flags = (!bHighPriority) ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_ReliableNoNagle;
-    }
-    else
-    {
-        steam_flags = k_nSteamNetworkingSend_UnreliableNoDelay; // k_nSteamNetworkingSend_Unreliable|k_nSteamNetworkingSend_NoDelay|k_nSteamNetworkingSend_NoNagle;
-    }
+static_assert(NET_SEND_RELIABLE == k_nSteamNetworkingSend_Reliable);
+static_assert(NET_SEND_NO_NAGLE == k_nSteamNetworkingSend_NoNagle);
+static_assert(NET_SEND_NO_DELAY == k_nSteamNetworkingSend_NoDelay);
 #endif
-    return steam_flags;
-}
+
+#pragma pack(push,1)
 
 #ifdef XR_MP_BUILD
 // net_sv_pending_lim and net_cl_pending_lim count packets, while the library reports queued bytes.
@@ -76,6 +50,7 @@ struct MSYS_CLIENT_DATA
 
     string64 name;
     string64 pass;
+    string64 server_pass;
     ProcessID process_id;
 };
 

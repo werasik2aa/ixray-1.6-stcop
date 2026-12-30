@@ -23,7 +23,6 @@ CEngineAPI::CEngineAPI()
     hRender = 0;
     pCreate = 0;
     pDestroy = 0;
-    hGameSpy = 0;
 }
 
 CEngineAPI::~CEngineAPI()
@@ -178,17 +177,6 @@ void CEngineAPI::Initialize(void)
             pxrGameInitialize();
         }
     }
-
-    // GameSpy
-    {
-        const char* g_name = "xrGameSpy";
-        hGameSpy = Platform::LoadLibrary(g_name);
-
-        if (hGameSpy != 0)
-        {
-            Msg("Found %s DLL! Enable MP subsystem!", g_name);
-        }
-    }
 }
 
 void CEngineAPI::Destroy(void)
@@ -208,7 +196,6 @@ void CEngineAPI::Destroy(void)
         hGame = 0;
     }
     if (hRender) { Platform::FreeLibrary(hRender); hRender = 0; }
-    if (hGameSpy) { Platform::FreeLibrary(hGameSpy); hGameSpy = 0; }
 
     pCreate = 0;
     pDestroy = 0;

@@ -3,7 +3,7 @@
 #include "clsid_game.h"
 #include "../../xrEngine/xr_level_controller.h"
 #include "UIGameFreeMP.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 #include "game_sv_freemp.h"
 #include "ui/UIActorMenu.h"
 #include "ui/UIMainIngameWnd.h"

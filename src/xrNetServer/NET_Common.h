@@ -30,15 +30,10 @@ struct GameDescriptionData
 #define NET_GUARANTEEDPACKET_IGNORE     1
 #define NET_GUARANTEEDPACKET_SEPARATE   2
 
-#define	GAMESPY_QR2_BASEPORT				5445
-#define GAMESPY_BROWSER_MAX_UPDATES			20
-
-#define START_PORT							0
-#define END_PORT							65535
-#define START_PORT_LAN						GAMESPY_QR2_BASEPORT
-#define START_PORT_LAN_SV					START_PORT_LAN + 1
-#define START_PORT_LAN_CL					START_PORT_LAN + 2
-#define END_PORT_LAN						START_PORT_LAN + 250//GameSpy only process 500 ports
+constexpr u32 START_PORT = 0;
+constexpr u32 END_PORT = 65535;
+constexpr u32 START_PORT_LAN_SV = 5446;
+constexpr u32 START_PORT_LAN_CL = 5447;
 
 extern XRNETSERVER_API int psNET_GuaranteedPacketMode;
 

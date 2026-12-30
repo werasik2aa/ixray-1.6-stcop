@@ -1,5 +1,9 @@
 #pragma once
 
+#ifdef XR_MP_BUILD
+#include "../xrEngine/pure.h"
+#endif
+
 enum class ESteamAppID
 {
     Unknown = 0,
@@ -14,12 +18,20 @@ enum class ESteamAppID
 };
 
 class CSteamOverlay
+#ifdef XR_MP_BUILD
+    : public pureFrame, public pureAppEnd
+#endif
 {
 public:
     CSteamOverlay();
     ~CSteamOverlay();
 
     void BeginPlay();
+    void StartCallbacks();
+#ifdef XR_MP_BUILD
+    void OnFrame() override;
+    void OnAppEnd() override;
+#endif
     void EndPlay();
 
 public:
@@ -27,4 +39,7 @@ public:
 
 private:
     bool Created = false;
+#ifdef XR_MP_BUILD
+    bool CallbacksStarted = false;
+#endif
 };

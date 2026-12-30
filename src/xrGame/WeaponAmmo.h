@@ -1,6 +1,5 @@
 #pragma once
 #include "inventory_item_object.h"
-#include "anticheat_dumpable_object.h"
 #include "../xrScripts/script_export_space.h"
 #include "RepackerInterface.h"
 
@@ -41,8 +40,7 @@ struct SCartridgeParam
 };
 
 XREFLECT(LuaExport, Constructible)
-class CCartridge final :
-    public IAnticheatDumpable
+class CCartridge final
 {
 public:
     CCartridge();
@@ -80,8 +78,6 @@ public:
 
     XPROPERTY(LuaCallable)
     const char* GetInventoryName() { return m_InvShortName.c_str(); }
-    virtual void DumpActiveParams(shared_str const & section_name, CInifile & dst_ini) const override;
-    virtual shared_str const GetAnticheatSectionName() const override { return m_ammoSect; }
 };
 
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)

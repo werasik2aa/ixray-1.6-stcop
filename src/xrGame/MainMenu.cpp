@@ -10,10 +10,6 @@
 #include "../../xrUI/UIXmlInit.h"
 #include "../../xrUI/Widgets/UIBtnHint.h"
 #include "../../xrUI/UICursor.h"
-#include "gamespy/GameSpy_Full.h"
-#include "gamespy/GameSpy_HTTP.h"
-#include "gamespy/GameSpy_Available.h"
-#include "gamespy/CdkeyDecode/cdkeydecode.h"
 #include "../xrEngine/string_table.h"
 #include "../xrCore/Kernel/os_clipboard.h"
 
@@ -83,7 +79,6 @@ CMainMenu::CMainMenu()
     m_deactivated_frame = 0;
 
     m_sPatchURL = "";
-    m_pGameSpyFull = nullptr;
 
     m_sPDProgress.IsInProgress = false;
     m_downloaded_mp_map_url._set("");
@@ -94,7 +89,6 @@ CMainMenu::CMainMenu()
     m_start_time = 0;
 
     GetPlayerName();
-    GetCDKeyFromRegistry();
     m_demo_info_loader = nullptr;
 
     if (!g_dedicated_server)
@@ -109,7 +103,6 @@ CMainMenu::CMainMenu()
             m_pMB_ErrDlgs.push_back(pNewErrDlg);
         }
 
-        m_pGameSpyFull = new CGameSpy_Full();
         m_pMB_ErrDlgs[PatchDownloadSuccess]->AddCallbackStr("button_yes", MESSAGE_BOX_YES_CLICKED, CUIWndCallback::void_function(this, &CMainMenu::OnRunDownloadedPatch));
         m_pMB_ErrDlgs[PatchDownloadSuccess]->AddCallbackStr("button_yes", MESSAGE_BOX_OK_CLICKED, CUIWndCallback::void_function(this, &CMainMenu::OnConnectToMasterServerOkClicked));
 
@@ -128,7 +121,6 @@ CMainMenu::~CMainMenu()
     xr_delete(m_startDialog);
     g_pGamePersistent->m_pMainMenu = nullptr;
 
-    xr_delete(m_pGameSpyFull);
 
     xr_delete(m_demo_info_loader);
     delete_data(m_pMB_ErrDlgs);
@@ -541,10 +533,6 @@ void CMainMenu::OnFrame()
             Console->Show();
     }
 
-    if (IsActive() || m_sPDProgress.IsInProgress)
-    {
-        m_pGameSpyFull->Update();
-    }
 
     if (IsActive())
     {
@@ -673,38 +661,8 @@ void CMainMenu::OnNoNewPatchFound()
 
 void CMainMenu::OnDownloadPatch(CUIWindow*, void*)
 {
-#ifdef IXR_WINDOWS
-    CGameSpy_Available GSA;
-    shared_str result_string;
-    if (!GSA.CheckAvailableServices(result_string))
-    {
-        Msg(*result_string);
-        return;
-    };
-
-    const char* fileName = *m_sPatchURL;
-    if (!fileName) return;
-
-    string4096 FilePath = "";
-    char* FileName = nullptr;
-    GetFullPathNameA(fileName, 4096, FilePath, &FileName);
-
-    string_path fname;
-    if (FS.path_exist("$downloads$"))
-    {
-        FS.update_path(fname, "$downloads$", FileName);
-        m_sPatchFileName = fname;
-    }
-    else
-        m_sPatchFileName.printf("downloads\\%s", FileName);
-
-    m_sPDProgress.IsInProgress = true;
-    m_sPDProgress.Progress = 0;
-    m_sPDProgress.FileName = m_sPatchFileName;
-    m_sPDProgress.Status = "";
-
-    m_pGameSpyFull->GetGameSpyHTTP()->DownloadFile(*m_sPatchURL, *m_sPatchFileName);
-#endif
+    // Legacy GameSpy patch service has no active backend.
+    m_sPDProgress.IsInProgress = false;
 }
 
 void CMainMenu::OnDownloadPatchError()
@@ -762,15 +720,11 @@ extern ENGINE_API string512 g_sLaunchOnExit_params;
 extern ENGINE_API string_path g_sLaunchWorkingFolder;
 void CMainMenu::OnRunDownloadedPatch(CUIWindow*, void*)
 {
-    xr_strcpy(g_sLaunchOnExit_app,*m_sPatchFileName);
-    xr_strcpy(g_sLaunchOnExit_params,"");
-    xr_strcpy(g_sLaunchWorkingFolder, "");
-    Console->Execute("quit");
+    // No legacy patch backend is active.
 }
 
 void CMainMenu::CancelDownload()
 {
-    m_pGameSpyFull->GetGameSpyHTTP()->StopDownload();
     m_sPDProgress.IsInProgress = false;
 }
 
@@ -862,33 +816,19 @@ void CMainMenu::OnConnectToMasterServerOkClicked(CUIWindow*, void*)
 
 const char* CMainMenu::GetGSVer()
 {
-    static string256 buff;
-    if (m_pGameSpyFull && Engine.External.hGameSpy != 0)
-    {
-        xr_strcpy(buff, m_pGameSpyFull->GetGameVersion());
-    }
-    else
-    {
-        xr_strcpy(buff, "1.6.02");
-    }
-
-    return buff;
+    return "1.6.02";
 }
 
 const char* CMainMenu::GetPlayerName()
 {
-    string512 name;
-    GetPlayerName_FromRegistry(name, sizeof(name));
-    m_player_name = name;
-    return m_player_name.c_str();
+    return psNET_Name;
 }
 
 const char* CMainMenu::GetCDKeyFromRegistry()
 {
-    string512 key;
-    GetCDKey_FromRegistry(key);
-    m_cdkey._set(key);
-    return m_cdkey.c_str();
+    // Legacy script compatibility. The actual client digest reads the legacy
+    // local value directly; the menu no longer exposes it.
+    return "";
 }
 
 void CMainMenu::Show_DownloadMPMap(const char* text, const char* url)

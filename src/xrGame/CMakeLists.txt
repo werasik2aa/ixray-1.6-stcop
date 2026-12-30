@@ -11,6 +11,8 @@ file(GLOB_RECURSE XGM_SOURCE_ALL_FILES CONFIGURE_DEPENDS
 	"../xrGameSpy/gamespy/md5c.c"
 )
 
+list(FILTER XGM_SOURCE_ALL_FILES EXCLUDE REGEX "/gamespy/CdkeyDecode/")
+
 file(GLOB_RECURSE XGM_SOURCE_AI_PLANNERS
 	"*_planner_*.*"
 	"planner_*.*"

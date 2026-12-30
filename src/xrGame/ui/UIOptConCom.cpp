@@ -4,10 +4,8 @@
 #include "../../xrCore/xrCore.h"
 //#include "game_base_space.h"
 #include "gametype_chooser.h"
-#include "../RegistryFuncs.h"
-#include "../../xrGameSpy/xrGameSpy_MainDefs.h"
 
-#include "gamespy/GameSpy_GP.h"
+#include "../../xrNetServer/NET_Shared.h"
 
 #include "ui/UICDkey.h"
 
@@ -20,37 +18,25 @@ xr_token g_GameModes [] = {
     { 0, 0 }
 };
 
-CUIOptConCom::CUIOptConCom()
+CUIOptConCom::CUIOptConCom() = default;
+
+class CCC_PlayerName final : public CCC_String
 {
-    xr_strcpy(m_playerName, "");
-}
-
-class CCC_UserName: public CCC_String{
 public:
-    CCC_UserName(const char* N, LPSTR V, int _size) : CCC_String(N, V, _size) { bEmptyArgsHandled = false; }
-
-    virtual void Execute(const char* arguments) override
+    CCC_PlayerName(const char* name, LPSTR value, int size) : CCC_String(name, value, size)
     {
-        string512 str;
-        xr_strcpy(str, arguments);
-
-        u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
-        if (xr_strlen(str)>max_name_length)
-            str[max_name_length] = 0;
-
-        CCC_String::Execute(str);
-
-        WritePlayerName_ToRegistry(value);
+        bEmptyArgsHandled = false;
     }
 
-    virtual void Save(IWriter *F) override {}
+    void Execute(const char* arguments) override
+    {
+        SetNetPlayerName(arguments);
+    }
 };
-
 
 void CUIOptConCom::Init()
 {
-    ReadPlayerNameFromRegistry();
-    CMD3(CCC_UserName, "mm_net_player_name", m_playerName, 64);
+    CMD3(CCC_PlayerName, "mm_net_player_name", psNET_Name, sizeof(psNET_Name));
 
     m_iMaxPlayers = 32;
     m_curGameMode = eGameIDDeathmatch;
@@ -82,14 +68,4 @@ void CUIOptConCom::Init()
     CMD3(CCC_Mask32, "mm_net_filter_wo_pass", &m_uNetFilter, fl_wo_pass);
     CMD3(CCC_Mask32, "mm_net_filter_wo_ff", &m_uNetFilter, fl_wo_ff);
     CMD3(CCC_Mask32, "mm_net_filter_listen", &m_uNetFilter, fl_listen);
-}
-
-void CUIOptConCom::ReadPlayerNameFromRegistry()
-{
-    GetPlayerName_FromRegistry(m_playerName, sizeof(m_playerName));
-}
-
-void CUIOptConCom::WritePlayerNameToRegistry()
-{
-    WritePlayerName_ToRegistry(m_playerName);
 }

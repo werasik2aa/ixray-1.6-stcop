@@ -42,9 +42,6 @@ CUIMpPlayersAdm::CUIMpPlayersAdm()
     m_pScreenAllBtn->SetAutoDelete(true);
     AttachChild(m_pScreenAllBtn);
 
-    m_pConfigAllBtn = new CUI3tButton();
-    m_pConfigAllBtn->SetAutoDelete(true);
-    AttachChild(m_pConfigAllBtn);
 
     m_pPingLimitBtn = new CUI3tButton();
     m_pPingLimitBtn->SetAutoDelete(true);
@@ -62,9 +59,6 @@ CUIMpPlayersAdm::CUIMpPlayersAdm()
     m_pScreenPlayerBtn->SetAutoDelete(true);
     AttachChild(m_pScreenPlayerBtn);
 
-    m_pConfigPlayerBtn = new CUI3tButton();
-    m_pConfigPlayerBtn->SetAutoDelete(true);
-    AttachChild(m_pConfigPlayerBtn);
 
     m_pKickPlayerBtn = new CUI3tButton();
     m_pKickPlayerBtn->SetAutoDelete(true);
@@ -97,12 +91,10 @@ void CUIMpPlayersAdm::Init(CUIXml& xml_doc)
     CUIXmlInit::InitListBox(xml_doc, "players_adm:players_list", 0, m_pPlayersList);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:refresh_button", 0, m_pRefreshBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:screen_all_button", 0, m_pScreenAllBtn);
-    CUIXmlInit::Init3tButton(xml_doc, "players_adm:config_all_button", 0, m_pConfigAllBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:max_ping_limit_button", 0, m_pPingLimitBtn);
     CUIXmlInit::InitTrackBar(xml_doc, "players_adm:max_ping_limit_track", 0, m_pPingLimitTrack);
     CUIXmlInit::InitStatic(xml_doc, "players_adm:max_ping_limit_text", 0, m_pPingLimitText);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:screen_player_button", 0, m_pScreenPlayerBtn);
-    CUIXmlInit::Init3tButton(xml_doc, "players_adm:config_player_button", 0, m_pConfigPlayerBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:kick_player_button", 0, m_pKickPlayerBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:ban_player_button", 0, m_pBanPlayerBtn);
     CUIXmlInit::InitComboBox(xml_doc, "players_adm:ban_player_combo", 0, m_pBanPlayerCombo);
@@ -159,16 +151,12 @@ void CUIMpPlayersAdm::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
                 RefreshPlayersList();
             else if (pWnd==m_pScreenAllBtn)
                 Console->Execute("ra screenshot_all");
-            else if (pWnd==m_pConfigAllBtn)
-                Console->Execute("ra config_dump_all");
             else if (pWnd==m_pPingLimitBtn)
                 SetMaxPingLimit();
             else if (pWnd==m_pPingLimitTrack)
                 SetMaxPingLimitText();
             else if (pWnd==m_pScreenPlayerBtn)
                 GetSelPlayerScreenshot();
-            else if (pWnd==m_pConfigPlayerBtn)
-                GetSelPlayerConfig();
             else if (pWnd==m_pKickPlayerBtn)
                 KickSelPlayer();
             else if (pWnd==m_pBanPlayerBtn)
@@ -203,17 +191,6 @@ void CUIMpPlayersAdm::GetSelPlayerScreenshot()
     u32 client_id = itm->GetTAG();
     string512 tmp_string;
     xr_sprintf(tmp_string, "ra make_screenshot %u", client_id);
-    Console->Execute(tmp_string);
-}
-void CUIMpPlayersAdm::GetSelPlayerConfig()
-{
-    CUIListBoxItem* itm = m_pPlayersList->GetSelectedItem();
-    if (!itm)
-        return;
-
-    u32 client_id = itm->GetTAG();
-    string512 tmp_string;
-    xr_sprintf(tmp_string, "ra make_config_dump %u", client_id);
     Console->Execute(tmp_string);
 }
 void CUIMpPlayersAdm::KickSelPlayer()

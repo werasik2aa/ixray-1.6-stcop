@@ -4,7 +4,6 @@
 #include "xrServer.h"
 #include "game_cl_base.h"
 #include "xrMessages.h"
-#include "xrGameSpyServer.h"
 #include "../xrEngine/x_ray.h"
 #include "../xrEngine/device.h"
 #include "../xrEngine/IGame_Persistent.h"
@@ -20,8 +19,6 @@
 #include "../xrCore/StackTrace/StackTrace.h"
 
 // lua to cpp
-
-extern XRCORE_API bool g_allow_heap_min;
 
 shared_str CLevel::OpenDemoFile(const char* demo_file_name)
 {
@@ -46,13 +43,7 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
         pApp->LoadBegin();
 
     string64 player_name;
-    GetPlayerName_FromRegistry(player_name, sizeof(player_name));
-
-    if (xr_strlen(player_name) == 0)
-    {
-        xr_strcpy(player_name, xr_strlen(Core.UserName) ? Core.UserName : Core.CompName);
-    }
-    VERIFY(xr_strlen(player_name));
+    xr_strcpy(player_name, psNET_Name[0] ? psNET_Name : "Stalker");
 
     //make Client Name if options doesn't have it
     const char* NameStart = strstr(op_client,"/name=");
@@ -160,14 +151,7 @@ bool CLevel::net_start1()
         typedef IGame_Persistent::params params;
         params &p = g_pGamePersistent->m_game_params;
         // Connect
-        if (!xr_strcmp(p.m_game_type,"single"))
-        {
-            Server = new xrServer();
-        } else
-        {
-            g_allow_heap_min = false;
-            Server = new xrGameSpyServer();
-        }
+        Server = new xrServer();
         Server->SetDirectConnection(UseDirectConnection());
         SetDirectConnection(UseDirectConnection());
 
@@ -188,9 +172,6 @@ bool CLevel::net_start1()
                 return true;
             }
         }
-    } else
-    {
-        g_allow_heap_min = false;
     }
     return true;
 }

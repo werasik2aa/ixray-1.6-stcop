@@ -107,7 +107,6 @@ private:
 
 public:
     HMODULE hGame;
-    HMODULE hGameSpy;
 
     Factory_Create* pCreate;
     Factory_Destroy* pDestroy;

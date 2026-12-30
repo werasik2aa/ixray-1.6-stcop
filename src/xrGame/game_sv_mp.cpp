@@ -7,7 +7,7 @@
 #include "Level.h"
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "Actor.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 #include "actor_mp_server.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/IGame_Persistent.h"
@@ -20,7 +20,6 @@
 #include "MPPlayersBag.h"
 #include "WeaponKnife.h"
 #include "game_cl_base_weapon_usage_statistic.h"
-#include "xrGameSpyServer.h"
 
 #include "game_sv_mp_vote_flags.h"
 #include "player_name_modifyer.h"
@@ -49,7 +48,6 @@ bool g_sv_mp_bCountParticipants = false;
 float g_sv_mp_fVoteQuota = VOTE_QUOTA;
 float g_sv_mp_fVoteTime = VOTE_LENGTH_TIME;
 bool g_sv_mp_save_proxy_screenshots = false;
-bool g_sv_mp_save_proxy_configs = false;
 //-----------------------------------------------------------------
 u32 g_sv_adm_menu_ban_time = 600;
 int g_sv_adm_menu_ping_limit = 25;
@@ -301,7 +299,7 @@ struct real_sender
     NET_Packet* P;
     u32 flags_to_send;
 
-    real_sender(xrServer* server, NET_Packet* Packet, u32 flags=DPNSEND_GUARANTEED)
+    real_sender(xrServer* server, NET_Packet* Packet, u32 flags=NET_SEND_RELIABLE)
     {
         server_for_send = server;
         P = Packet;
@@ -1595,7 +1593,7 @@ void game_sv_mp::SendPlayerKilledMessage(ALife::_OBJECT_ID KilledID, KILL_TYPE K
             game_PlayerState* ps = tmp_client->ps;
             if (!ps || !tmp_client->net_Ready)
                 return;
-            server_for_send->SecureSendTo(tmp_client, *P);
+            server_for_send->SendTo(tmp_client->ID, *P);
         }
     };
 
@@ -1977,11 +1975,10 @@ void game_sv_mp::RejectGameItem(CSE_Abstract* entity)
 #include "../xrEngine/string_table.h"
 void game_sv_mp::DumpOnlineStatistic()
 {
-    xrGameSpyServer* srv = smart_cast<xrGameSpyServer*>(m_server);
 
     string_path fn;
     FS.update_path(fn,"$logs$","mp_stats\\");
-    xr_strcat(fn, srv->HostName.c_str());
+    xr_strcat(fn, m_server->GetHostName().c_str());
     xr_strcat(fn, "\\online_dump.ltx");
 
     string64 t_stamp;
@@ -2050,10 +2047,6 @@ void game_sv_mp::DumpOnlineStatistic()
 void game_sv_mp::WritePlayerStats(CInifile& ini, const char* sect, xrClientData* pCl)
 {
     ini.w_string(sect,"player_name", pCl->ps->getName());
-    if (pCl->ps->m_account.is_online())
-    {
-        ini.w_u32(sect,"player_profile_id", pCl->ps->m_account.profile_id());
-    }
     ini.w_u32(sect,"player_team", pCl->ps->team);
     ini.w_u32(sect,"kills_rival", pCl->ps->m_iRivalKills);
     ini.w_u32(sect,"kills_self", pCl->ps->m_iSelfKills);
@@ -2162,11 +2155,10 @@ void game_sv_mp::StartToDumpStatistics()
         StopToDumpStatistics();
     }
 
-    xrGameSpyServer* srv = smart_cast<xrGameSpyServer*>(m_server);
     FS.update_path(round_statistics_dump_fn,"$logs$","mp_stats\\");
     string64 t_stamp;
     timestamp(t_stamp);
-    xr_strcat(round_statistics_dump_fn, srv->HostName.c_str());
+    xr_strcat(round_statistics_dump_fn, m_server->GetHostName().c_str());
     xr_strcat(round_statistics_dump_fn, "\\games\\dmp");
     xr_strcat(round_statistics_dump_fn, t_stamp);
     xr_strcat(round_statistics_dump_fn, ".ltx");
@@ -2376,22 +2368,9 @@ void game_sv_mp::OnPlayerChangeName(NET_Packet& P, ClientID sender)
     game_PlayerState* ps = pClient->ps;
     if (!ps) return;
 
-    xrGameSpyServer* sv = smart_cast<xrGameSpyServer*>(m_server);
-    if (sv && sv->HasProtected())
-    {
-        Msg("Player \"%s\" try to change name on \"%s\" at protected server.", ps->getName(), NewName);
-
-        NET_Packet P_;
-        GenerateGameMessage(P_);
-        P_.w_u32(GAME_EVENT_SERVER_STRING_MESSAGE);
-        P_.w_stringZ("Server is protected. Can\'t change player name!");
-        m_server->SendTo(sender, P_);
-        return;
-    }
-
     shared_str old_name = ps->getName();
     pClient->name = NewName;
-    ps->m_account.set_player_name(NewName);
+    ps->setName(NewName);
     CheckPlayerName(pClient);
 
     if (pClient->owner)

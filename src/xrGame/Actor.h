@@ -1108,7 +1108,7 @@ public:
             bool pda_disabled() const { return m_pda_disabled; }
             void set_use_disabled(bool is_disabled) { m_use_disabled = is_disabled; }
     IInputReceiver* GetIIR() override { return this; }
-private:
+protected:
             void set_state_box(u32 mstate);
 private:
     bool m_disabled_hitmarks;

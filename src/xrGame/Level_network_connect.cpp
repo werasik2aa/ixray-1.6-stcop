@@ -33,7 +33,7 @@ bool CLevel::CreateConnection(ClientConnectionOptions& options)
 {
     if (!UseLocalTransport())
     {
-        return IPureClient::CreateConnection(options);
+        return NetworkClient::CreateConnection(options);
     }
 
     xrServer* server = RemoteServerEndpoint();
@@ -64,6 +64,9 @@ bool CLevel::Connect2Server(const char* options)
         size_t EndTime = CPU::GetTickCount() + (LevelDesc.RemoteTransport ? 5000 : ConnectionTimeOut);
         while (!HasSessionName())
         {
+            if (Server)
+                Server->ReceivePackets();
+            ReceivePackets();
             Sleep(5);
             size_t CurTime = CPU::GetTickCount();
             if (CurTime > EndTime || net_isFails_Connect())
@@ -113,31 +116,39 @@ bool CLevel::Connect2Server(const char* options)
     Msg("%c client : connection %s - <%s>", m_bConnectResult ?'*':'!', m_bConnectResult ? "accepted" : "rejected", m_sConnectResult.c_str());
     if (!m_bConnectResult)
     {
+        Disconnect();
         if (Server)
         {
             Server->Disconnect();
             xr_delete(Server);
         }
         OnConnectRejected();
-        Disconnect();
         return false ;
     }
 
 
     if (UseDirectConnection() || LevelDesc.RemoteTransport)
         net_Syncronised = true;
-    else
-        net_Syncronize();
+    else if (!net_Syncronize())
+    {
+        OnConnectRejected();
+        Disconnect();
+        return false;
+    }
 
-    while (!net_IsSyncronised()) {
-        Sleep(1);
-        if (net_Disconnected)
+    const size_t syncDeadline = CPU::GetTickCount() + 5000;
+    while (!net_IsSyncronised())
+    {
+        UpdateRemoteServer();
+        ReceivePackets();
+        if (net_Disconnected || CPU::GetTickCount() >= syncDeadline)
         {
             OnConnectRejected();
             Disconnect();
             return false;
         }
-    };
+        Sleep(1);
+    }
 
     //---------------------------------------------------------------------------
     //P.w_begin	(M_CLIENT_REQUEST_CONNECTION_DATA);
@@ -157,7 +168,7 @@ void CLevel::OnBuildVersionChallenge()
     u64 auth = FS.auth_get();
 #endif //#ifdef DEBUG
     P.w_u64(auth);
-    SecureSend(P, net_flags(true, true, true, true));
+    Send(P, net_flags(true, true, true, true));
 }
 
 void CLevel::OnConnectResult(NET_Packet* P)

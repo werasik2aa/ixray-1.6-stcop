@@ -173,7 +173,7 @@
 #	include "InventoryBox.h"
 
 #	include "actor_mp_server.h"
-#	include "actor_mp_client.h"
+#	include "ActorMP.h"
 #	include "smart_cover_object.h"
 #	include "EditorLevel.h"
 
@@ -236,7 +236,7 @@ void CObjectFactory::register_classes()
     add<CUIGameFMP> (CLSID_GAME_UI_FREEMP, "game_ui_freemp");
 
 #	ifndef NO_SINGLE
-    ADD_MP(CActor,CActorMP,CSE_ALifeCreatureActor,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
+    ADD_MP(CActorMP,CActorMP,CSE_ALifeCreatureActor,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
 #	else // #ifndef NO_SINGLE
         ADD(CActorMP,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
 #	endif // #ifndef NO_SINGLE

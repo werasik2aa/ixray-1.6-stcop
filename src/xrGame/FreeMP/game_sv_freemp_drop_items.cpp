@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "game_sv_freemp.h"
 #include "clsid_game.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 #include "Inventory.h"
 
 void game_sv_freemp::FillDeathActorRejectItems(CSE_ActorMP* actor, xr_vector<CSE_Abstract*>& to_reject)

@@ -4,7 +4,7 @@
 #pragma once
 #include "../xrEngine/xr_object.h"
 #include "../xrCore/Components/ComponentOwner.h"
-#include "../xrNetServer/NET_DeprecatedConstants.h"
+#include "../xrNetServer/NET_SendFlags.h"
 
 #include "xrServer_Space.h"
 #include "alife_space.h"
@@ -215,7 +215,7 @@ public:
 
     // Utilities
     static void u_EventGen(NET_Packet& P, u32 type, ALife::_OBJECT_ID dest);
-    static void u_EventSend(NET_Packet& P, u32 dwFlags = DPNSEND_GUARANTEED);
+    static void u_EventSend(NET_Packet& P, u32 dwFlags = NET_SEND_RELIABLE);
 
     // Methods
     virtual void Load(const char* section) override;

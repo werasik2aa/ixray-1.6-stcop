@@ -3,6 +3,12 @@
 #include "../xrEngine/IGame_Level.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrNetServer/NET_Client.h"
+#ifdef XR_MP_BUILD
+#include "../xrNetServer/NET_ClientSteam.h"
+using NetworkClient = IPureClientSteam;
+#else
+using NetworkClient = IPureClient;
+#endif
 #include "../xrScripts/script_export_space.h"
 #include "xrMessages.h"
 #include "alife_space.h"
@@ -11,7 +17,6 @@
 #include "GlobalFeelTouch.hpp"
 
 #include "Level_network_map_sync.h"
-#include "secure_messaging.h"
 #include "../xrEngine/xr_level_controller.h"
 
 #include "game_cl_base.h"
@@ -139,7 +144,7 @@ namespace ScriptPlacement { class Session; }
 
 class CLevel:
     public IGame_Level,
-    public IPureClient
+    public NetworkClient
 {
     u32 NextMonsterCountUpdate = 0;
     u32 MonsterCountGeneration = u32(-1);
@@ -244,23 +249,18 @@ public:
 
 private:
 
-            void OnSecureMessage(NET_Packet & P);
-            void OnSecureKeySync(NET_Packet & P);
-            void SecureSend(NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);
-
-    secure_messaging::key_t m_secret_key;
     xrServer* RemoteServer = nullptr;
     ClientID RemoteClientID = ClientID(0);
     xr_hash_map<ALife::_OBJECT_ID, xr_unique_ptr<CRemoteSmartZone>> RemoteSmartZones;
 
     bool CreateConnection(ClientConnectionOptions& options) override;
     void DestroyConnection() override;
-    void SendTo_LL(void* data, u32 size, u32 dwFlags = DPNSEND_GUARANTEED, u32 dwTimeout = 0) override;
+    void SendTo_LL(void* data, u32 size, u32 dwFlags = NET_SEND_RELIABLE, u32 dwTimeout = 0) override;
 
 public:
     void SetRemoteServer(xrServer* server) { RemoteServer = server; }
     xrServer* RemoteServerEndpoint() const { return RemoteServer != nullptr ? RemoteServer : Server; }
-    ClientID const& GetClientID() { return LevelDesc.RemoteTransport ? RemoteClientID : BaseClient::GetClientID(); }
+    ClientID const& GetClientID() { return LevelDesc.RemoteTransport ? RemoteClientID : IPureClient::GetClientID(); }
     // In-process transport of linked viewer sessions; regular multiplayer goes through the network client.
     bool UseLocalTransport() const { return LevelDesc.RemoteTransport || RemoteServer != nullptr; }
     bool HasSessionName() override { return UseLocalTransport() ? RemoteServerEndpoint() != nullptr && m_game_description.map_name[0] != 0 : IPureClient::HasSessionName(); }
@@ -303,7 +303,6 @@ protected:
     bool m_bConnectResult;
     xr_string m_sConnectResult;
 public:
-    void OnGameSpyChallenge(NET_Packet* P);
     void OnBuildVersionChallenge();
     void OnConnectResult(NET_Packet* P);
 public:
@@ -474,7 +473,7 @@ public:
     void ClientSend();
     void ClientSendProfileData();
     void ClientSave();
-    virtual void Send(NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);
+    virtual void Send(NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0);
 
     void g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos); // only ask server
     void g_sv_Spawn(CSE_Abstract* E); // server reply/command spawning

@@ -58,7 +58,6 @@ endif()
 if(IXRAY_MP AND NOT IXRAY_COMPRESSOR_ONLY AND IXR_TEST_CI)
     add_subdirectory("xrServer")
     add_subdirectory("xrServerCLI")
-    add_subdirectory("xrGameSpy")
 endif()
 
 if(NOT IXRAY_COMPRESSOR_ONLY AND IXR_TEST_CI)
@@ -86,10 +85,6 @@ if(NOT IXRAY_COMPRESSOR_ONLY)
     if(IXRAY_MP)
         set_target_properties(xrRender_DS0 PROPERTIES ${IXRAY_FOLDER_RENDER})
     endif()
-endif()
-
-if(IXRAY_MP AND NOT IXRAY_COMPRESSOR_ONLY AND IXR_TEST_CI)
-    set_target_properties(xrGameSpy PROPERTIES ${IXRAY_FOLDER_GAME})
 endif()
 
 if(WIN32)

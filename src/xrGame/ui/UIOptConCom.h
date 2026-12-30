@@ -22,13 +22,10 @@ protected:
     Flags32 m_uNetSrvParams;
     Flags32 m_uNetFilter;
     u32 m_curGameMode;
-    string64 m_playerName;
     string64 m_serverName;
     int m_iNetConSpectator;
     int m_iReinforcementType;
     //string64	m_sReinforcementType;
     float m_fNetWeatherRate;
 
-    void ReadPlayerNameFromRegistry();
-    void WritePlayerNameToRegistry();
 };

@@ -152,8 +152,8 @@ namespace
             case M_REMOTE_CONTROL_AUTH:
             case M_REMOTE_CONTROL_CMD:
             case M_CLIENT_REQUEST_CONNECTION_DATA:
-            case M_SECURE_KEY_SYNC:
-            case M_SECURE_MESSAGE:
+            case M_CL_AUTH:
+            case M_CREATE_PLAYER_STATE:
                 return true;
             default:
                 return false;
@@ -384,9 +384,7 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                     my_game->m_async_stats.set_responded(CL->ID);
                     if (static_cast<IClient*>(CL) != GetServerClient())
                     {
-                        game_PlayerState* tmp_ps = CL->ps;
-                        u32 tmp_pid = tmp_ps != nullptr ? tmp_ps->m_account.profile_id() : 0;
-                        Game().m_WeaponUsageStatistic->OnUpdateRespond(&P, CL->m_cdkey_digest, tmp_pid);
+                        Game().m_WeaponUsageStatistic->OnUpdateRespond(&P, CL->m_cdkey_digest, 0);
                     }
                 }
                 else
@@ -458,16 +456,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         case M_FILE_TRANSFER:
         {
             AddDelayedPacket(P, sender);
-        }
-        break;
-        case M_SECURE_KEY_SYNC:
-        {
-            PerformSecretKeysSyncAck(CL, P);
-        }
-        break;
-        case M_SECURE_MESSAGE:
-        {
-            OnSecureMessage(P, CL);
         }
         break;
         case M_SCRIPT_EVENT:

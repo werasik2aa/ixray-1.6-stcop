@@ -16,12 +16,10 @@
 #include "../xrEngine/date_time.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../xrEngine/string_table.h"
-#include "../xrGameSpy/xrGameSpy_MainDefs.h"
 #include "DemoPlay_Control.h"
-#include "gamespy/GameSpy_GP.h"
 #include "HUDManager.h"
 
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 #include "ai/stalker/ai_stalker.h"
 #include "InventoryBox.h"
 
@@ -34,7 +32,7 @@ const char* DelHyphens(const char* c);
 
 extern int g_cl_InterpolationType; //0 - Linear, 1 - BSpline, 2 - HSpline
 extern u32 g_cl_InterpolationMaxPoints;
-extern string64 gsCDKey;
+string64 gsCDKey = {};
 extern u32 g_dwMaxCorpses;
 extern float g_fTimeFactor;
 extern int g_iWeaponRemove ;
@@ -104,7 +102,6 @@ extern u32 g_sv_cta_rankUpToArtsCountDiv;
 
 extern bool g_draw_downloads;
 extern bool g_sv_mp_save_proxy_screenshots;
-extern bool g_sv_mp_save_proxy_configs;
 
 #ifdef DEBUG
 extern s32 lag_simmulator_min_ping;
@@ -374,7 +371,7 @@ public:
             return;
         }
         string4096 PlayerName = "";
-        u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
+        u32 const max_name_length = sizeof(psNET_Name) - 1;
         if (xr_strlen(args)>max_name_length)
         {
             strncpy_s(PlayerName, args, max_name_length);
@@ -547,54 +544,6 @@ public:
 
 }; //class CCC_MakeScreenshot
 
-class CCC_MakeConfigDump : public IConsole_Command {
-public:
-    CCC_MakeConfigDump(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
-
-    virtual void Execute(const char* args_) override
-    {
-        if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-        u32 len = xr_strlen(args_);
-        if ((len == 0) || (len >= 256)) //two digits and raid:%u
-            return;
-
-        ClientID client_id = 0;
-        if (!strncmp(args_, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
-        {
-            client_id = last_printed_player;
-        } else
-        {
-            u32 tmp_client_id;
-            if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
-            {
-                Msg("! ERROR: bad command parameters.");
-                Msg("Make screenshot. Format: \"make_config_dump <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
-                    LAST_PRINTED_PLAYER_STR
-                );
-                return;
-            }
-            client_id.set(tmp_client_id);
-        }
-        xrClientData* admin_client = exclude_command_initiator(args_);
-        if (!admin_client)
-        {
-            Msg("! ERROR: only radmin can make config dumps ...");
-            return;
-        }
-        Level().Server->MakeConfigDump(admin_client->ID, client_id);
-    }
-
-    virtual void Info(TInfo& I) override
-    {
-        xr_strcpy(I,
-            make_string<const char*>(
-                "Make config dump. Format: \"make_config_dump <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
-                LAST_PRINTED_PLAYER_STR
-            )
-        );
-    }
-
-}; //class CCC_MakeConfigDump
 
 
 
@@ -866,37 +815,6 @@ public:
 
 }; //class CCC_ScreenshotAllPlayers
 
-class CCC_ConfigsDumpAll : public IConsole_Command {
-public:
-    CCC_ConfigsDumpAll(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
-
-    virtual void Execute(const char* args_) override
-    {
-        if (!g_pGameLevel || !Level().Server) return;
-        struct ConfigDumper
-        {
-            xrClientData* admin_client;
-            void operator()(IClient* C)
-            {
-                Level().Server->MakeConfigDump(admin_client->ID, C->ID);
-            }
-        };
-        ConfigDumper tmp_functor;
-        tmp_functor.admin_client = exclude_command_initiator(args_);
-        if (!tmp_functor.admin_client)
-        {
-            Msg("! ERROR: only radmin can make config dumps (use \"ra login\")");
-            return;
-        }
-        Level().Server->ForEachClientDo(tmp_functor);
-    }
-
-    virtual void Info(TInfo& I) override
-    {
-        xr_strcpy(I,
-            "Make config dump of each player in the game. Format: \"config_dump_all");
-    }
-}; //class CCC_ConfigsDumpAll
 
 
 #ifdef DEBUG
@@ -1102,7 +1020,7 @@ public:
             return;
         }
         string4096 PlayerName = "";
-        u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
+        u32 const max_name_length = sizeof(psNET_Name) - 1;
         if (xr_strlen(buff)>max_name_length)
         {
 
@@ -1305,12 +1223,6 @@ public:
         game_PlayerState* tmp_player = Game().local_player;
         if (!tmp_player) return;
 
-        if (tmp_player->m_account.is_online())
-        {
-            Msg("! Can't change name in online mode.");
-            return;
-        }
-
         if (!xr_strlen(args)) return;
         if (strchr(args, '/'))
         {
@@ -1318,7 +1230,7 @@ public:
             return;
         }
         string4096 NewName = "";
-        u32 const max_name_length = GP_UNIQUENICK_LEN - 1;
+        u32 const max_name_length = sizeof(psNET_Name) - 1;
         if (xr_strlen(args)>max_name_length)
         {
             strncpy_s(NewName, args, max_name_length);
@@ -2297,9 +2209,7 @@ void register_mp_console_commands()
     CMD1(CCC_BanPlayerByCDKEYDirectly, "sv_banplayer_by_digest");
     CMD1(CCC_BanPlayerByIP, "sv_banplayer_ip");
     CMD1(CCC_MakeScreenshot, "make_screenshot");
-    CMD1(CCC_MakeConfigDump, "make_config_dump");
     CMD1(CCC_ScreenshotAllPlayers, "screenshot_all");
-    CMD1(CCC_ConfigsDumpAll, "config_dump_all");
 
 
     CMD1(CCC_SetDemoPlaySpeed, "mpdemoplay_speed_set");
@@ -2318,7 +2228,6 @@ void register_mp_console_commands()
 #endif
     CMD2(CCC_Boolean, "draw_downloads", &g_draw_downloads);
     CMD2(CCC_Boolean, "sv_savescreenshots", &g_sv_mp_save_proxy_screenshots);
-    CMD2(CCC_Boolean, "sv_saveconfigs", &g_sv_mp_save_proxy_configs);
 
 
     CMD1(CCC_UnBanPlayerByIP, "sv_unbanplayer_ip");

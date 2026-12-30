@@ -7,7 +7,6 @@
 #include "game_cl_mp.h"
 
 extern bool g_sv_mp_save_proxy_screenshots;
-extern bool g_sv_mp_save_proxy_configs;
 
 clientdata_proxy::clientdata_proxy(file_transfer::server_site * ft_server) :
     m_ft_server(ft_server)
@@ -54,7 +53,7 @@ void clientdata_proxy::make_screenshot(ClientID const & admin_id, ClientID const
     ssr_packet.w_u16(u16(Random.randI(2)));
     ssr_packet.w_u8(u8(Random.randI(2)));
 
-    Level().Server->SecureSendTo(tmp_cheater, ssr_packet, net_flags(true, true));
+    Level().Server->SendTo(tmp_cheater->ID, ssr_packet, net_flags(true, true));
 
     file_transfer::receiving_state_callback_t receiving_cb =
         fastdelegate::MakeDelegate(this, &clientdata_proxy::download_screenshot_callback);
@@ -62,47 +61,6 @@ void clientdata_proxy::make_screenshot(ClientID const & admin_id, ClientID const
         my_proxy_mem_file.clear();
     m_first_receive = true;
     m_receiver = m_ft_server->start_receive_file(my_proxy_mem_file, m_chearer_id, receiving_cb);
-}
-
-void clientdata_proxy::make_config_dump(ClientID const & admin_id, ClientID const & cheater_id)
-{
-    m_admin_id = admin_id;
-    m_chearer_id = cheater_id;
-    xrClientData* tmp_cheater = static_cast<xrClientData*>(
-        Level().Server->GetClientByID(m_chearer_id));
-    if (!tmp_cheater)
-    {
-        Msg("! ERROR: SV: client [%u] not found ...", cheater_id.value());
-        return;
-    }
-    if (m_ft_server->is_receiving_active(cheater_id))
-    {
-        Msg("! Receiving from client [%u] already active, please try later", cheater_id.value());
-        return;
-    }
-    m_cheater_digest = tmp_cheater->m_cdkey_digest;
-    m_cheater_name = tmp_cheater->ps ? tmp_cheater->ps->getName() : "unknown";
-    NET_Packet ssr_packet;
-    ssr_packet.w_begin(M_GAMEMESSAGE);
-    ssr_packet.w_u32(GAME_EVENT_MAKE_DATA);
-    ssr_packet.w_u8(e_configs_request); //make screenshot
-
-    //alligning size to GAME_EVENT_PLAYER_KILLED message size
-    ssr_packet.w_u16(u16(Random.randI(2))); //food for thought for crackers :)
-    ssr_packet.w_u16(u16(Random.randI(2)));
-    ssr_packet.w_u16(u16(Random.randI(2)));
-    ssr_packet.w_u8(u8(Random.randI(2)));
-
-    Level().Server->SecureSendTo(tmp_cheater, ssr_packet, net_flags(true, true));
-
-    file_transfer::receiving_state_callback_t receiving_cb =
-        fastdelegate::MakeDelegate(this, &clientdata_proxy::download_config_callback);
-
-    if (my_proxy_mem_file.size())
-        my_proxy_mem_file.clear();
-    m_first_receive = true;
-    m_receiver = m_ft_server->start_receive_file(my_proxy_mem_file, m_chearer_id, receiving_cb);
-
 }
 
 bool clientdata_proxy::is_active()
@@ -119,8 +77,7 @@ void clientdata_proxy::notify_admin(clientdata_event_t event_for_admin, char con
     ssr_packet.w_u8(static_cast<u8>(event_for_admin)); //receive data
     ssr_packet.w_u32(m_chearer_id.value());
 
-    if ((event_for_admin == e_screenshot_response) ||
-        (event_for_admin == e_configs_response))
+    if (event_for_admin == e_screenshot_response)
     {
         ssr_packet.w_stringZ(m_cheater_name);
     } else
@@ -160,35 +117,6 @@ void clientdata_proxy::save_proxy_screenshot()
         my_proxy_mem_file.size(),
         m_receiver->get_user_param()
     );
-#endif
-}
-
-void clientdata_proxy::save_proxy_config()
-{
-#ifdef XR_MP_BUILD
-    game_cl_mp* clgame = Level().game != nullptr ? Level().game->cast_game_cl_mp() : nullptr;
-    if (!clgame)
-        return;
-
-    string_path config_fn;
-    string256 fn_suffix = {};
-    string_path dest_file_name;
-
-    xr_strconcat(fn_suffix,
-        clgame->make_file_name(m_cheater_name.c_str(), config_fn),
-        ".cltx");
-
-    SYSTEMTIME date_time;
-    GetLocalTime(&date_time);
-    clgame->generate_file_name(dest_file_name, fn_suffix, date_time);
-    IWriter* tmp_writer = FS.w_open("$screenshots$", dest_file_name);
-    if (!tmp_writer)
-        return;
-    tmp_writer->w_u32(m_receiver->get_user_param()); //unpacked size
-    tmp_writer->w(
-        my_proxy_mem_file.pointer(),
-        my_proxy_mem_file.size());
-    FS.w_close(tmp_writer);
 #endif
 }
 
@@ -259,79 +187,6 @@ void clientdata_proxy::download_screenshot_callback(file_transfer::receiving_sta
             if (g_sv_mp_save_proxy_screenshots)
             {
                 save_proxy_screenshot();
-            }
-        }break;
-    };
-#endif
-}
-
-void clientdata_proxy::download_config_callback(file_transfer::receiving_status_t status,
-                                                    u32 downloaded,
-                                                    u32 total)
-{
-#ifdef XR_MP_BUILD
-    switch (status)
-    {
-    case file_transfer::receiving_data:
-        {
-            Msg("* downloaded %d from %d bytes of config from client [%d]", downloaded, total, m_chearer_id);
-            if (m_first_receive)
-            {
-                notify_admin(e_configs_response, "prepare for receive...");
-                file_transfer::sending_state_callback_t sending_cb =
-                    fastdelegate::MakeDelegate(
-                        this, &clientdata_proxy::upload_file_callback);
-                m_ft_server->start_transfer_file(
-                    my_proxy_mem_file,
-                    total,
-                    m_admin_id,
-                    m_chearer_id,
-                    sending_cb,
-                    m_receiver->get_user_param()
-                );
-                m_first_receive = false;
-            }
-        }break;
-    case file_transfer::receiving_aborted_by_user:
-        {
-            FATAL("* download config aborted by user...");
-        }break;
-    case file_transfer::receiving_aborted_by_peer:
-        {
-            Msg("* download config aborted by peer [%u]", m_chearer_id);
-            string256 error_msg = {};
-            char bufforint[16];
-            xr_strconcat(error_msg, "download config terminated by peer [",
-                _ultoa(m_chearer_id.value(), bufforint, 10), "]");
-            notify_admin(e_configs_error_notif, error_msg);
-        }break;
-    case file_transfer::receiving_timeout:
-        {
-            const char* error_msg = "* download config incomplete - timeout";
-            Msg(error_msg);
-            notify_admin(e_configs_error_notif, error_msg);
-        }break;
-    case file_transfer::receiving_complete:
-        {
-            if (m_first_receive)
-            {
-                notify_admin(e_configs_response, "prepare for receive...");
-                file_transfer::sending_state_callback_t sending_cb =
-                    fastdelegate::MakeDelegate(
-                        this, &clientdata_proxy::upload_file_callback);
-                m_ft_server->start_transfer_file(
-                    my_proxy_mem_file,
-                    total,
-                    m_admin_id,
-                    m_chearer_id,
-                    sending_cb,
-                    m_receiver->get_user_param()
-                );
-                m_first_receive = false;
-            }
-            if (g_sv_mp_save_proxy_configs)
-            {
-                save_proxy_config();
             }
         }break;
     };

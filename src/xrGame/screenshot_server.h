@@ -5,11 +5,8 @@
 enum clientdata_event_t
 {
     e_screenshot_request = 0x00,
-    e_configs_request,
-    e_screenshot_response,
-    e_configs_response,
-    e_screenshot_error_notif,
-    e_configs_error_notif
+    e_screenshot_response = 0x02,
+    e_screenshot_error_notif = 0x04
 };
 
 class clientdata_proxy
@@ -21,7 +18,6 @@ private:
     shared_str m_cheater_digest;
     CMemoryWriter my_proxy_mem_file;
     void save_proxy_screenshot();
-    void save_proxy_config();//compressed
     bool m_first_receive;
     file_transfer::filereceiver_node* m_receiver;
 
@@ -37,13 +33,10 @@ public:
     ~clientdata_proxy();
 
     void make_screenshot(ClientID const & admin_id, ClientID const & cheater_id);
-    void make_config_dump(ClientID const & admin_id, ClientID const & cheater_id);
 
     bool is_active();
 
     void download_screenshot_callback(file_transfer::receiving_status_t status,
-                                        u32 downloaded, u32 total);
-    void download_config_callback(file_transfer::receiving_status_t status,
                                         u32 downloaded, u32 total);
     void upload_file_callback(file_transfer::sending_status_t status,
                                         u32 uploaded, u32 total);

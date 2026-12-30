@@ -38,6 +38,7 @@ int CApplication::Run()
 
     SteamWorks.BeginPlay();
     InitEngine();
+    SteamWorks.StartCallbacks();
     CrashDumpHelper::Start();
 
     MigrateToGameWindow();

@@ -37,14 +37,25 @@ void game_sv_Single::Create(shared_str& options)
 void game_sv_Single::OnPlayerConnect(ClientID id_who)
 {
     inherited::OnPlayerConnect(id_who);
-    if (server().GetOwnerLevel() == nullptr || !server().GetOwnerLevel()->GetLevelDesc().RemoteTransport)
+    if (!server().GetOwnerLevel())
         return;
 
     xrClientData* client = server().ID_to_client(id_who);
-    if (client == nullptr || client->owner != nullptr)
+    if (!client || !client->ps || !client->net_Accepted)
         return;
 
-    const bool localHost = client->flags.bLocal || (server().GetServerClient() != nullptr && id_who == server().GetServerClient()->ID);
+    const bool localHost = client->flags.bLocal || client == server().GetServerClient();
+    if (client->owner)
+    {
+        client->ps->SetGameID(client->owner->ID);
+        if (!localHost)
+        {
+            server().Perform_game_export(client);
+            server().SendConfigFinished(id_who);
+        }
+        return;
+    }
+
     if (localHost)
     {
         CSE_ALifeCreatureActor* actor = ai().get_alife() != nullptr ? ai().alife().graph().actor() : nullptr;
@@ -75,9 +86,13 @@ void game_sv_Single::OnPlayerConnect(ClientID id_who)
     Fvector position = referenceActor != nullptr ? referenceActor->o_Position : referenceObject->Position();
     u32 levelVertex = referenceActor != nullptr ? referenceActor->m_tNodeID : ai().level_graph().vertex_id(position);
     GameGraph::_GRAPH_ID gameVertex = referenceActor != nullptr ? referenceActor->m_tGraphID : ai().cross_table().vertex(levelVertex).game_vertex_id();
-    position.x += 2.f;
-    if (ai().level_graph().valid_vertex_position(position))
+    Fvector candidate = position;
+    candidate.x += 2.f;
+    if (ai().level_graph().valid_vertex_position(candidate))
+    {
+        position = candidate;
         levelVertex = ai().level_graph().vertex_id(position);
+    }
     if (ai().get_cross_table() != nullptr && ai().level_graph().valid_vertex_id(levelVertex))
         gameVertex = ai().cross_table().vertex(levelVertex).game_vertex_id();
 
@@ -112,8 +127,9 @@ void game_sv_Single::OnPlayerConnect(ClientID id_who)
         return;
     }
     client->net_PassUpdates = true;
-    if (client->ps != nullptr)
-        client->ps->SetGameID(entity->ID);
+    client->ps->SetGameID(entity->ID);
+    server().Perform_game_export(client);
+    server().SendConfigFinished(id_who);
     Msg("* Remote single-player client %u received actor %u (client %u, owner %u)", id_who.value(), entity->ID, client->ID.value(), client->owner != nullptr ? client->owner->ID : ALife::INVALID_OBJECT_ID);
 }
 

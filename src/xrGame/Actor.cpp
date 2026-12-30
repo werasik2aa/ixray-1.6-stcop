@@ -1545,7 +1545,7 @@ void CActor::Die(CObject* who)
         m_DangerSnd.stop();
     }
 
-    if (HudAnimator()->IsAnyAnimatorActive())
+    if (this == Level().CurrentViewEntity() && HudAnimator() && HudAnimator()->IsAnyAnimatorActive())
     {
         HudAnimator()->StopGetAnimator();
     }
@@ -1554,11 +1554,14 @@ void CActor::Die(CObject* who)
 
     if (IsGameTypeSingle())
     {
-        if (!fp_die)
-            cam_Set(eacFreeLook);
-        if (CurrentGameUI() != nullptr)
-            CurrentGameUI()->HideShownDialogs();
-        start_tutorial("game_over");
+        if (this == Level().CurrentControlEntity())
+        {
+            if (!fp_die)
+                cam_Set(eacFreeLook);
+            if (CurrentGameUI() != nullptr)
+                CurrentGameUI()->HideShownDialogs();
+            start_tutorial("game_over");
+        }
     }
     else
     {

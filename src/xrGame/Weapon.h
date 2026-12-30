@@ -1124,8 +1124,6 @@ public:
 
     //bool					m_bRememberActorNVisnStatus; //оно тут в омп висело но я не знаю где используется. оставил что бы не запутаться
 
-    virtual void DumpActiveParams(shared_str const & section_name, CInifile & dst_ini) const override;
-    virtual shared_str const GetAnticheatSectionName() const override { return cNameSect(); }
 
     bool bUseAltScope{};
     bool bScopeIsHasTexture{};

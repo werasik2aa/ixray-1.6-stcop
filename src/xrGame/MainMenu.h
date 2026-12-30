@@ -4,8 +4,6 @@ class CUIWindow;
 class CUIDialogWnd;
 class CUICursor;
 class CUIMessageBoxEx;
-class CGameSpy_HTTP;
-class CGameSpy_Full;
 
 class demo_info_loader;
 
@@ -59,7 +57,6 @@ class CMainMenu :
 
     xr_vector<CUIWindow*> m_pp_draw_wnds;
 
-    CGameSpy_Full* m_pGameSpyFull;
 
     demo_info_loader* m_demo_info_loader;
 
@@ -94,7 +91,6 @@ public:
     Patch_Dawnload_Progress* GetPatchProgress() {return &m_sPDProgress;}
     void CancelDownload();
 
-    CGameSpy_Full* GetGS() {return m_pGameSpyFull;}
 protected:
     EErrorDlg m_NeedErrDialog;
     u32 m_start_time;
@@ -102,8 +98,6 @@ protected:
     shared_str m_sPatchURL;
     shared_str m_sPatchFileName;
     shared_str m_downloaded_mp_map_url;
-    shared_str m_player_name;
-    shared_str m_cdkey;
 
     xr_vector<CUIMessageBoxEx*> m_pMB_ErrDlgs;
     bool ReloadUI();

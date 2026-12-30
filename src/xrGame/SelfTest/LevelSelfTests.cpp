@@ -56,7 +56,7 @@ extern CALifeSimulator* alife();
 #include "../ImUtils/Viewer/ViewerSession.h"
 #include "../ImUtils/Viewer/ViewerViewport.h"
 #include "../ImUtils/Viewer/ViewerEditor.h"
-#include "../xrNetServer/BaseClient.h"
+#include "../xrNetServer/NET_Client.h"
 #include "../xrScripts/script_engine.h"
 #include "../xrCore/Kernel/EngineExternal.h"
 #include "../xrScripts/exports/script_ini_file.h"
@@ -64,7 +64,7 @@ extern CALifeSimulator* alife();
 #include "../saved_game_wrapper.h"
 #include "../entity_alive.h"
 #include "../DamagableItem.h"
-#include "../xrNetServer/BaseServer.h"
+#include "../xrNetServer/NET_Server.h"
 #include "../xrServerEntities/xrServer_Objects_ALife_All.h"
 #include "../xrServerEntities/object_factory.h"
 #include "../xrServerEntities/object_item_script.h"
@@ -776,14 +776,14 @@ SELFTEST(path_without_graph, false)
 SELFTEST(session_ownership, false)
 {
     CTimer_paused* timer = Device.GetTimerGlobal();
-    BaseClient directClient(timer);
-    BaseClient remoteClient(timer);
+    IPureClient directClient(timer);
+    IPureClient remoteClient(timer);
     directClient.SetDirectConnection(true);
     remoteClient.SetDirectConnection(false);
     SELFTEST_CHECK(directClient.UseDirectConnection() && !remoteClient.UseDirectConnection(), "client transport modes must be independent");
 
-    BaseServer directServer(timer, false);
-    BaseServer remoteServer(timer, false);
+    IPureServer directServer(timer, false);
+    IPureServer remoteServer(timer, false);
     directServer.SetDirectConnection(true);
     remoteServer.SetDirectConnection(false);
     SELFTEST_CHECK(directServer.UseDirectConnection() && !remoteServer.UseDirectConnection(), "server transport modes must be independent");
@@ -3290,7 +3290,7 @@ SELFTEST(precache_light_cleanup, true)
 SELFTEST(local_transport_roundtrip, false)
 {
     CTimer_paused* timer = Device.GetTimerGlobal();
-    BaseClient client(timer);
+    IPureClient client(timer);
     client.SetDirectConnection(false);
     MSYS_CONFIG config = {};
     config.sign1 = 0x12071980;

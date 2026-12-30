@@ -15,7 +15,7 @@
 #include "object_broker.h"
 #include "game_base.h"
 
-#include "UICDkey.h"
+#include "../../xrNetServer/NET_Shared.h"
 #include "UIGameCustom.h"
 
 extern ENGINE_API string512 g_sLaunchOnExit_app;
@@ -264,16 +264,7 @@ const char* CUIMapList::GetCommandLineDedicated(const char* player_name)
 const char* CUIMapList::GetPlayerName(const char* player_name) {
     static string256 final_name;
     if (player_name == nullptr || 0 == xr_strlen(player_name)) {
-        string64 player_name2;
-        GetPlayerName_FromRegistry(player_name2, sizeof(player_name2));
-
-        if (xr_strlen(player_name2) == 0) {
-            xr_strcpy(player_name2, xr_strlen(Core.UserName) ? Core.UserName : Core.CompName);
-        }
-
-        VERIFY(xr_strlen(player_name2));
-
-        xr_strcpy(final_name, player_name2);
+        xr_strcpy(final_name, psNET_Name[0] ? psNET_Name : "Stalker");
     }
     else {
         xr_strcpy(final_name, player_name);
@@ -514,7 +505,7 @@ void CUIMapList::script_register(lua_State* L)
         .def("ConnectToSelected", &CServerList::ConnectToSelected)
         .def("SetFilters", &CServerList::SetFilters)
         .def("SetPlayerName", &CServerList::SetPlayerName)
-        .def("RefreshList", &CServerList::RefreshGameSpyList)
+        .def("RefreshList", &CServerList::RefreshList)
         .def("RefreshQuick", &CServerList::RefreshQuick)
         .def("ShowServerInfo", &CServerList::ShowServerInfo)
         .def("NetRadioChanged", &CServerList::NetRadioChanged)

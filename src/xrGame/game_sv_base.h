@@ -79,7 +79,6 @@ public:
     virtual bool HasMapRotation() {return m_bMapRotation; }
 
                 bool FindPlayerName(char const * name, IClient const * to_exclude);
-                void GenerateNewName(char const * old_name, char * dest, u32 const dest_size);
                 void CheckPlayerName(xrClientData* CL);
 public:
     virtual void OnPlayerConnect(ClientID id_who);
@@ -146,7 +145,7 @@ public:
     virtual u32 get_alive_count(u32 team);
     virtual xr_vector<ALife::_OBJECT_ID>* get_children(ClientID id_who);
     void u_EventGen(NET_Packet& P, u16 type, ALife::_OBJECT_ID dest);
-    void u_EventSend(NET_Packet& P, u32 dwFlags = DPNSEND_GUARANTEED);
+    void u_EventSend(NET_Packet& P, u32 dwFlags = NET_SEND_RELIABLE);
 
     // Events
     virtual bool OnPreCreate(CSE_Abstract* E) {return true;}
@@ -198,7 +197,6 @@ public:
 
     virtual void DumpOnlineStatistic(){}
 
-                bool CheckNewPlayer(xrClientData* CL);
                 DECLARE_SCRIPT_REGISTER_FUNCTION
 
     IC CALifeSimulator &alife() const

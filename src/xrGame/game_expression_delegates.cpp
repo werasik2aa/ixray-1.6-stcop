@@ -8,7 +8,7 @@
 #include "ActorCondition.h"
 #include "PDA.h"
 #include "Level.h"
-#include "actor_mp_client.h"
+#include "ActorMP.h"
 
 inline CActor* GetActor()
 {

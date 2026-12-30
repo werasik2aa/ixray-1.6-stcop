@@ -4,8 +4,6 @@
 #include "../../xrUI/ui_defs.h"
 #include "Spectator.h"
 #include "file_transfer.h"
-#include "configs_dumper.h"
-#include "configs_dump_verifyer.h"
 #include "screenshot_server.h"
 
 #ifdef XR_MP_BUILD
@@ -258,8 +256,6 @@ public:
 
 #ifdef XR_MP_BUILD
     screenshot_manager ss_manager;
-    mp_anticheat::configs_dumper cd_manager;
-    mp_anticheat::configs_verifyer cd_verifyer;
 #endif //  XR_MP_BUILD
 
                 void AddSoundMessage(const char* sound_name, u32 const sound_priority, u32 const soundID);
@@ -279,13 +275,12 @@ private:
                 void ProcessPlayersInfoReply(NET_Packet & P);
 public:
                 void SendCollectedData(u8 const* buffer, u32 buffer_size, u32 uncompressed_size);
-                void PrepareToReceiveFile(ClientID const & from_client, shared_str const & client_session_id, clientdata_event_t response_event);
+                void PrepareToReceiveFile(ClientID const & from_client, shared_str const & client_session_id);
 
                 struct fr_callback_binder
                 {
                     file_transfer::filereceiver_node* m_frnode;
                     shared_str m_file_name;
-                    clientdata_event_t m_response_type;
                     bool m_active;
                     u32 m_downloaded_size;
                     u32 m_max_size;
@@ -295,25 +290,14 @@ public:
                     void receiving_file_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                     void receiving_serverinfo_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                 };
-                struct detected_cheater_t
-                {
-                    shared_str m_file_name;
-                    string256 m_diff;
-                    u32 m_detect_time;
-                    static u32 const max_showing_time = 10000; //10 seconds
-                };//struct detected_cheater_t
-                void add_detected_cheater(shared_str const & file_name, string256 diff);
 private:
                 fr_callback_binder m_client_receiver_cbs[MAX_PLAYERS_COUNT];
-                typedef xr_vector<detected_cheater_t> cheaters_collection_t;
-                cheaters_collection_t m_detected_cheaters;
                 bool m_ready_to_open_buy_menu;
 public:
                 bool is_buy_menu_ready() const { return m_ready_to_open_buy_menu; }
                 void set_buy_menu_not_ready() { m_ready_to_open_buy_menu = false; }
 
                 void decompress_and_save_screenshot(const char* file_name, u8* data, u32 data_size, u32 file_size);
-                void decompress_and_process_config(const char* file_name, u8* data, u32 data_size, u32 file_size);
 
                 void extract_server_info(u8* data_ptr, u32 data_size);
                 fr_callback_binder* get_receiver_cb_binder();

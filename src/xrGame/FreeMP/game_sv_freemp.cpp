@@ -12,7 +12,7 @@
 #include "../../xrNetServer/SQLConnect.h"
 #include "../Actor.h"
 #include "../ActorCondition.h"
-#include <actor_mp_client.h>
+#include <ActorMP.h>
 #include <Inventory.h>
 #include <Weapon.h>
 #include <WeaponMagazined.h>

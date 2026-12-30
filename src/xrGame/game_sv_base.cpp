@@ -14,7 +14,6 @@
 #include "alife_simulator.h"
 #include "debug_renderer.h"
 #include "SaveObjectHelpers.h"
-#include "xrGameSpyServer.h"
 
 #define			MAPROT_LIST_NAME		"maprot_list.ltx"
 string_path MAPROT_LIST = "";
@@ -796,7 +795,7 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             if (g_dedicated_server && (CL == m_server->GetServerClient()))
                 break;
 
-            CheckNewPlayer(CL);
+            CheckPlayerName(CL);
         }break;
     default:
         {
@@ -804,26 +803,6 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             R_ASSERT3(Device.IsEditorMode(), "Game Event not implemented!!!", _itoa(type, tmp, 10));
         };
     }
-}
-
-bool game_sv_GameState::CheckNewPlayer(xrClientData* CL)
-{
-    xrGameSpyServer* gs_server = smart_cast<xrGameSpyServer*>(m_server);
-    R_ASSERT(gs_server);
-
-    char const * error_msg = nullptr;
-    ClientID tmp_client_id(CL->ID);
-
-    CheckPlayerName(CL);
-
-    if (error_msg)
-    {
-        m_server->SendProfileCreationError(CL, error_msg);
-        if (CL != m_server->GetServerClient()) //CL can be nullptr
-            CleanDelayedEventFor(tmp_client_id);
-        return false;
-    }
-    return true;
 }
 
 void game_sv_GameState::OnSwitchPhase(u32 old_phase, u32 new_phase)
@@ -1241,61 +1220,18 @@ bool game_sv_GameState::FindPlayerName(char const * name, IClient const * to_exc
     return tmp_client != nullptr;
 }
 
-void game_sv_GameState::GenerateNewName(char const * old_name, char * dest, u32 const dest_size)
-{
-    u32 old_name_size = xr_strlen(old_name);
-    R_ASSERT(old_name && old_name_size);
-
-    static char const suffix_symbol = '#';
-
-    char const * currc = old_name + old_name_size - 1;
-    while (currc > old_name)
-    {
-        if (*currc == suffix_symbol)
-            break;
-
-        --currc;
-    }
-    if (*currc != suffix_symbol)
-        currc = old_name + old_name_size - 1;
-
-    int curret_number = atoi(currc + 1);
-    ++curret_number;
-
-    u32 name_length = static_cast<u32>(currc - old_name);
-    char new_suffix[16];
-
-
-    strncpy_s(dest, dest_size, old_name, name_length);
-    xr_sprintf(new_suffix, "%c%u", suffix_symbol, curret_number);
-    xr_strcat(dest, dest_size, new_suffix);
-}
-
 void game_sv_GameState::CheckPlayerName(xrClientData* CL)
 {
     R_ASSERT(CL && CL->ps);
-    R_ASSERT(!CL->ps->m_account.is_online());
 
-    char const * current_name = nullptr;
-    if (CL->ps->m_account.name().size()) //in case of logging from gamespy login page
+    const char* name = CL->name.size() ? CL->name.c_str() : CL->ps->getName();
+    CL->ps->setName(name);
+
+    const shared_str originalName = CL->ps->getName();
+    string256 candidate;
+    for (u32 suffix = 2; FindPlayerName(CL->ps->getName(), CL); ++suffix)
     {
-        current_name = CL->ps->getName();
-    } else
-    {
-        current_name = CL->name.c_str();
-        CL->ps->m_account.set_player_name(current_name);
-    }
-    u32 current_name_length = xr_strlen(current_name);
-
-
-    u32 new_name_dest_size = current_name_length + 16;
-    char * new_name_dest = static_cast<char*>(
-        _alloca(new_name_dest_size));
-
-    while (FindPlayerName(current_name, CL))
-    {
-        GenerateNewName(current_name, new_name_dest, new_name_dest_size);
-        CL->ps->m_account.set_player_name(new_name_dest);
-        current_name = new_name_dest;
+        xr_sprintf(candidate, "%s#%u", originalName.c_str(), suffix);
+        CL->ps->setName(candidate);
     }
 }

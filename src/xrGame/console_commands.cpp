@@ -54,7 +54,6 @@
 #include "ParticlesObject.h"
 #include "Weapon.h"
 #include "HUDCrosshair.h"
-#include "gamespy/GameSpy_Full.h"
 #include "../xrCore/discord/discord.h"
 #include "../xrCore/FormatParsers/XML/xrXMLParser.h"
 #include "ai_debug_variables.h"

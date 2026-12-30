@@ -8,7 +8,6 @@
 
 #include "alife_space.h"
 #include "../xrEngine/Render.h"
-#include "anticheat_dumpable_object.h"
 #include "../xrPhysics/DamageSource.h"
 #include "WeaponsModifiers.h"
 
@@ -19,7 +18,6 @@ class IRender_Sector;
 #define WEAPON_MATERIAL_NAME "objects\\bullet"
 
 class CShootingObject :
-    public IAnticheatDumpable,
     public IDamageSource
 {
 protected:
@@ -217,7 +215,6 @@ protected:
     ALife::_OBJECT_ID initiator_id;
 
 public:
-    virtual void DumpActiveParams(shared_str const& section_name, CInifile& dst_ini) const override;
 
     void SetInitiator(ALife::_OBJECT_ID id) override { initiator_id = id; }
     ALife::_OBJECT_ID Initiator() override { return initiator_id; }
