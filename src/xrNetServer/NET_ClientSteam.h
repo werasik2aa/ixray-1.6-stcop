@@ -9,7 +9,7 @@ public:
     ~IPureClientSteam() override;
 
 protected:
-    bool CreateConnection(ClientConnectionOptions& options) override;
+    bool CreateConnection(ConnectionOptions& options) override;
     void DestroyConnection() override;
     void ProcessCallbacks() override;
 };

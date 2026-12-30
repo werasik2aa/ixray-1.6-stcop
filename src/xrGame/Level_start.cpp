@@ -109,12 +109,12 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start1));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start2));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start3));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client1));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client2));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client3));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client4));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client5));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client6));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_connect));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_wait_connection));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_load_level));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_create_physics));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_send_player_data));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_finish));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start5));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start6));
         SandboxStageIndex = 0;
@@ -184,21 +184,21 @@ void CLevel::ConnectServer()
     GameDescriptionData game_descr;
     try
     {
-        m_connect_server_err = Server->Connect(m_caServerOptions, game_descr, this);
+        m_server_initialized = Server->InitServer(m_caServerOptions, game_descr);
     }
     catch (const std::exception& error)
     {
         Msg("! Failed to connect server: %s", error.what());
         xrLogger::FlushLog();
-        m_connect_server_err = xrServer::ErrConnect;
+        m_server_initialized = false;
     }
     catch (...)
     {
         Msg("! Failed to connect server: unknown exception");
         xrLogger::FlushLog();
-        m_connect_server_err = xrServer::ErrConnect;
+        m_server_initialized = false;
     }
-    if (m_connect_server_err != xrServer::ErrNoError)
+    if (!m_server_initialized)
     {
         extern void WaitLevelLoad();
         WaitLevelLoad();
@@ -323,12 +323,12 @@ bool CLevel::net_start4()
 
     g_loading_events.pop_front();
 
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client6));
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client5));
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client4));
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client3));
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client2));
-    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client1));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_finish));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_send_player_data));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_create_physics));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_load_level));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_wait_connection));
+    g_loading_events.push_front(LOADING_EVENT(this,&CLevel::net_start_client_connect));
 
     return false;
 }
@@ -385,7 +385,7 @@ bool CLevel::net_start6()
             return true;
         }
 
-        if (m_connect_server_err==xrServer::ErrConnect&&!UseDirectConnection() && !g_dedicated_server)
+        if (!m_server_initialized && !UseDirectConnection() && !g_dedicated_server)
         {
             DEL_INSTANCE(g_pGameLevel);
             Console->Execute("main_menu on");
@@ -393,7 +393,7 @@ bool CLevel::net_start6()
             MainMenu()->SwitchToMultiplayerMenu();
         }
         else
-        if (!map_data.m_map_loaded && map_data.m_name.size() && m_bConnectResult) //if (map_data.m_name == "") - level not loaded, see CLevel::net_start_client3
+        if (!map_data.m_map_loaded && map_data.m_name.size() && m_bConnectResult) //if (map_data.m_name == "") - level not loaded, see CLevel::net_start_client_load_level
         {
             string256 level_id_string = {};
             string256 dialog_string = {};
@@ -407,27 +407,6 @@ bool CLevel::net_start6()
             DEL_INSTANCE(g_pGameLevel);
             Console->Execute("main_menu on");
 
-            if (!g_dedicated_server)
-            {
-                MainMenu()->SwitchToMultiplayerMenu();
-                MainMenu()->Show_DownloadMPMap(dialog_string, download_url);
-            }
-        }
-        else
-        if (map_data.IsInvalidClientChecksum())
-        {
-            string256 level_id_string = {};
-            string256 dialog_string = {};
-            const char* download_url = !!map_data.m_map_download_url ? map_data.m_map_download_url.c_str() : "";
-            const char* tmp_map_ver = !!map_data.m_map_version ? map_data.m_map_version.c_str() : "";
-
-            xr_strconcat(level_id_string, g_pStringTable->translate("st_level").c_str(), ":",
-                map_data.m_name.c_str(), "(", tmp_map_ver, "). ");
-            xr_strconcat(dialog_string, level_id_string, g_pStringTable->translate("ui_st_map_data_corrupted").c_str());
-
-            g_pGameLevel->net_Stop();
-            DEL_INSTANCE(g_pGameLevel);
-            Console->Execute("main_menu on");
             if (!g_dedicated_server)
             {
                 MainMenu()->SwitchToMultiplayerMenu();
@@ -471,10 +450,6 @@ void CLevel::InitializeClientGame(NET_Packet& P)
     m_bGameConfigStarted = true;
 
 
-    if (!IsGameTypeSingle())
-    {
-        init_compression();
-    }
 
     R_ASSERT(Load_GameSpecific_After());
 }

@@ -15,7 +15,6 @@
 #include "Level_Bullet_Manager.h"
 #include "game_cl_single.h"
 #include "ParticlesObject.h"
-#include "SaveObjectHelpers.h"
 #include "ShellManager.h"
 
 #define HIT_POWER_EPSILON 0.05f
@@ -289,14 +288,7 @@ void CShootingObject::SpawnShell(const shared_str& Section, const ShellSpawnPara
     }
 
     NET_Packet p;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(p, *o);
-    }
-    else
-    {
-        o->Spawn_Write(p, true);
-    }
+    o->Spawn_Write(p, true);
     Level().Send(p, net_flags(true));
 
     Level().ClientReceive();

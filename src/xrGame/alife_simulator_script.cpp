@@ -26,7 +26,6 @@
 #include <luabind/iterator_pair_policy.hpp>
 #include <Actor.h>
 
-#include "SaveObjectHelpers.h"
 
 using namespace luabind;
 
@@ -52,8 +51,8 @@ namespace ScriptALifeDetail
     {
         if (self == nullptr || !Level().GetLevelDesc().RemoteTransport)
             return work();
-        CLevel* owner = self->server().GetOwnerLevel();
-        if (owner == nullptr || owner == g_pGameLevel)
+        CLevel* owner = Level().GetRemoteLevel();
+        if (owner == nullptr || owner == g_pGameLevel || owner->Server != self->server_ptr())
             return work();
         SContextCall<T> call{ std::move(work) };
         owner->RunInContext(xr_make_delegate(&call, &SContextCall<T>::Invoke));
@@ -96,8 +95,12 @@ namespace ScriptALifeDetail
     {
         if (smart == nullptr)
             return NilForScript(state);
-        CLevel* server = smart->m_alife_simulator != nullptr ? smart->m_alife_simulator->server().GetOwnerLevel() : nullptr;
-        if (caller != nullptr && server != nullptr && caller != server && caller->GetLevelDesc().RemoteTransport && caller->Services.ScriptEngine != server->Services.ScriptEngine)
+        if (caller == nullptr || !caller->GetLevelDesc().RemoteTransport || !smart->m_alife_simulator)
+            return { state, smart };
+
+        xrServer* endpoint = smart->m_alife_simulator->server_ptr();
+        CLevel* server = caller->GetRemoteLevel();
+        if (server && server->Server == endpoint && caller->Services.ScriptEngine != server->Services.ScriptEngine)
         {
             if (CSE_ALifeSmartZone* proxy = caller->RemoteSmartZoneProxy(smart, server); proxy != nullptr)
                 return { state, proxy };
@@ -154,9 +157,12 @@ luabind::object alife_object(const CALifeSimulator *self_, ALife::_OBJECT_ID obj
     {
         if (CSE_ALifeDynamicObject* object = self_->objects().object(object_id, true))
             return ScriptALifeDetail::ObjectForScript(state, caller, object);
-        CSE_Abstract* entity = self_->server().ID_to_entity(object_id);
+        xrServer* server = self_->server_ptr();
+        if (!server)
+            return ScriptALifeDetail::NilForScript(state);
+        CSE_Abstract* entity = server->ID_to_entity(object_id);
         if (entity == nullptr && self_->MissingObjectDiagnosticCount++ < 64)
-            Msg("* ALife object lookup: id=%u, entity=%p, registry=%zu, online=%u", object_id, entity, self_->objects().objects().size(), self_->server().GetEntitiesNum());
+            Msg("* ALife object lookup: id=%u, entity=%p, registry=%zu, online=%u", object_id, entity, self_->objects().objects().size(), server->GetEntitiesNum());
         return ScriptALifeDetail::ObjectForScript(state, caller, entity);
     });
 }
@@ -176,7 +182,10 @@ bool valid_object_id(const CALifeSimulator *self_, ALife::_OBJECT_ID object_id)
 ALife::_OBJECT_ID last_valid_id(const CALifeSimulator *self_)
 {
     VERIFY(self_);
-    return self_->server().TopValidID();
+    if (xrServer* server = self_->server_ptr())
+        return server->TopValidID();
+    const auto& objects = self_->objects().objects();
+    return objects.empty() ? ALife::INVALID_OBJECT_ID : objects.rbegin()->first;
 }
 
 luabind::object story_object_id(const char* storyId)
@@ -188,7 +197,10 @@ luabind::object story_object_id(const char* storyId)
     if (simulator == nullptr)
         return ScriptALifeDetail::NilForScript(state);
 
-    CLevel* owner = simulator->server().GetOwnerLevel();
+    xrServer* server = simulator->server_ptr();
+    CLevel* owner = Level().GetRemoteLevel();
+    if (owner && owner->Server != server)
+        owner = nullptr;
     CScriptEngine* engine = owner != nullptr && owner->Services.ScriptEngine != nullptr ? (CScriptEngine*)owner->Services.ScriptEngine : &ai().script_engine();
     const ALife::_OBJECT_ID result = ScriptALifeDetail::RunInServerContext<ALife::_OBJECT_ID>(simulator, [&]
     {
@@ -235,8 +247,10 @@ luabind::object alife_object(const CALifeSimulator *self_, ALife::_OBJECT_ID id,
     {
         if (CSE_ALifeDynamicObject* object = self_->objects().object(id, no_assert))
             return ScriptALifeDetail::ObjectForScript(state, caller, object);
-        CSE_Abstract* entity = self_->server().ID_to_entity(id);
-        return ScriptALifeDetail::ObjectForScript(state, caller, entity);
+        xrServer* server = self_->server_ptr();
+        if (!server)
+            return ScriptALifeDetail::NilForScript(state);
+        return ScriptALifeDetail::ObjectForScript(state, caller, server->ID_to_entity(id));
     });
 }
 
@@ -416,14 +430,7 @@ CSE_Abstract *CALifeSimulator__spawn_item_build(CALifeSimulator *self_, const ch
         if (item == nullptr)
             return nullptr;
         NET_Packet packet;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(packet, *item);
-        else
-        {
-            packet.w_begin(M_SPAWN);
-            packet.w_stringZ(section);
-            item->Spawn_Write(packet, false);
-        }
+        item->Spawn_Write(packet, false);
         self_->server().FreeID(item->ID, 0);
         F_entity_Destroy(item);
 
@@ -431,7 +438,7 @@ CSE_Abstract *CALifeSimulator__spawn_item_build(CALifeSimulator *self_, const ch
         clientID.set(ALife::INVALID_OBJECT_ID);
         u16 dummy;
         packet.r_begin(dummy);
-        VERIFY(dummy == M_SPAWN || dummy == M_SPAWN_LOCAL);
+        VERIFY(dummy == M_SPAWN);
         CSE_Abstract* result = self_->server().Process_spawn(packet, clientID);
         if (CSE_ALifeObject* alifeObject = smart_cast<CSE_ALifeObject*>(result))
             alifeObject->spawn_build(build);
@@ -495,6 +502,9 @@ luabind::object CALifeSimulator__spawn_ammo(CALifeSimulator *self_, const char* 
 {
     lua_State* state = ai().script_engine().lua();
     CLevel* caller = (CLevel*)g_pGameLevel;
+    if (!self_ || !self_->server_ptr())
+        return ScriptALifeDetail::NilForScript(state);
+
     return ScriptALifeDetail::RunInServerContext<luabind::object>(self_, [&]() -> luabind::object
     {
         if (Level().GetLevelDesc().RemoteTransport && !ScriptALifeDetail::ResolveServerLocation(position, level_vertex_id, game_vertex_id))
@@ -527,16 +537,7 @@ luabind::object CALifeSimulator__spawn_ammo(CALifeSimulator *self_, const char* 
         THROW(ammo->m_boxSize >= ammo_to_spawn);
         ammo->a_elapsed = (u16)ammo_to_spawn;
         NET_Packet packet;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-        {
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(packet, *item);
-        }
-        else
-        {
-            packet.w_begin(M_SPAWN);
-            packet.w_stringZ(section);
-            item->Spawn_Write(packet, false);
-        }
+        item->Spawn_Write(packet, false);
         self_->server().FreeID(item->ID, 0);
         F_entity_Destroy(item);
 
@@ -544,7 +545,7 @@ luabind::object CALifeSimulator__spawn_ammo(CALifeSimulator *self_, const char* 
         clientID.set(ALife::INVALID_OBJECT_ID);
         u16 dummy;
         packet.r_begin(dummy);
-        VERIFY(dummy == M_SPAWN || dummy == M_SPAWN_LOCAL);
+        VERIFY(dummy == M_SPAWN);
         return ScriptALifeDetail::ObjectForScript(state, caller, self_->server().Process_spawn(packet, clientID));
     });
 }
@@ -558,7 +559,7 @@ void CALifeSimulator__release(CALifeSimulator* self_, CSE_Abstract* object, bool
 {
     VERIFY(self_);
 
-    if (object == nullptr)
+    if (!self_->server_ptr() || object == nullptr)
     {
         return;
     }
@@ -597,11 +598,12 @@ CSE_ALifeCreatureActor *get_actor(const CALifeSimulator *self_)
 {
     if (self_ == nullptr)
         return nullptr;
+    if (!self_->server_ptr())
+        return self_->graph().actor();
     CLevel* caller = (CLevel*)g_pGameLevel;
     return ScriptALifeDetail::RunInServerContext<CSE_ALifeCreatureActor*>(const_cast<CALifeSimulator*>(self_), [&]() -> CSE_ALifeCreatureActor*
     {
-        CLevel* owner = self_->server().GetOwnerLevel();
-        if (caller != nullptr && owner != nullptr && caller != owner && caller->GetLevelDesc().RemoteTransport)
+        if (caller && caller != g_pGameLevel && caller->GetLevelDesc().RemoteTransport)
         {
             const xrClientData* remoteClient = self_->server().ID_to_client(caller->GetClientID());
             if (remoteClient != nullptr && remoteClient->owner != nullptr)
@@ -688,19 +690,13 @@ void IterateInfo(const CALifeSimulator* alife, const ALife::_OBJECT_ID& id, cons
 luabind::object reprocess_spawn(CALifeSimulator* self, CSE_Abstract* object)
 {
     lua_State* state = ai().script_engine().lua();
+    if (!self || !self->server_ptr() || !object)
+        return ScriptALifeDetail::NilForScript(state);
     CLevel* caller = (CLevel*)g_pGameLevel;
     return ScriptALifeDetail::RunInServerContext<luabind::object>(self, [&]() -> luabind::object
     {
         NET_Packet packet;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-        {
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(packet, *object);
-        } else
-        {
-            packet.w_begin(M_SPAWN);
-            packet.w_stringZ(object->s_name);
-            object->Spawn_Write(packet, false);
-        }
+        object->Spawn_Write(packet, false);
         self->server().FreeID(object->ID, 0);
         F_entity_Destroy(object);
 

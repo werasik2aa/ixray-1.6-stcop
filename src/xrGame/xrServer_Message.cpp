@@ -10,7 +10,6 @@
 #include "ai_space.h"
 #include "object_broker.h"
 #include "file_transfer.h"
-#include "screenshot_server.h"
 #include "xrServer_info.h"
 #include "xrServer_Objects.h"
 #include "../xrCore/ConnectionSecrets.h"
@@ -19,7 +18,6 @@
 #pragma warning(disable:4995)
 #include <functional>
 
-#include "SaveObjectHelpers.h"
 #pragma warning(pop)
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -70,15 +68,6 @@ u32 xrServer::OnDelayedMessage(NET_Packet& P, ClientID sender) // Non-Zero means
 
     switch (type)
     {
-        case M_CLIENT_REQUEST_CONNECTION_DATA:
-        {
-            IClient* TempClient = net_players.GetFoundClient(
-                ClientIdSearchPredicate(sender)
-            );
-            VERIFY(TempClient);
-            OnCL_Connected(TempClient);
-        }
-        break;
         case M_REMOTE_CONTROL_CMD:
         {
 #ifdef DEBUG
@@ -119,7 +108,8 @@ u32 xrServer::OnDelayedMessage(NET_Packet& P, ClientID sender) // Non-Zero means
         break;
         case M_FILE_TRANSFER:
         {
-            m_file_transfers->on_message(&P, sender);
+            if (CL && m_file_transfers)
+                m_file_transfers->on_message(&P, sender);
         }
         break;
     }
@@ -140,44 +130,9 @@ u32 xrServer::OnMessageSync(NET_Packet& P, ClientID sender)
     return ret;
 }
 
-namespace
-{
-    bool MessageNeedsClient(u16 type)
-    {
-        switch (type)
-        {
-            case M_CHAT_MESSAGE:
-            case M_SV_MAP_NAME:
-            case M_SV_DIGEST:
-            case M_REMOTE_CONTROL_AUTH:
-            case M_REMOTE_CONTROL_CMD:
-            case M_CLIENT_REQUEST_CONNECTION_DATA:
-            case M_CL_AUTH:
-            case M_CREATE_PLAYER_STATE:
-                return true;
-            default:
-                return false;
-        }
-    }
-}
-
 extern float g_fCatchObjectTime;
 u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadcasting with "flags" as returned
 {
-    if (OwnerLevel != nullptr && g_pGameLevel != OwnerLevel)
-    {
-        struct SMessageCall
-        {
-            xrServer* Server;
-            NET_Packet* Packet;
-            ClientID Sender;
-            u32 Result;
-            void Invoke() { Result = Server->OnMessage(*Packet, Sender); }
-        } call{ this, &P, sender, 0 };
-        OwnerLevel->RunInContext(xr_make_delegate(&call, &SMessageCall::Invoke));
-        return call.Result;
-    }
-
     u16 type;
     P.r_begin(type);
 #ifdef DEBUG
@@ -187,12 +142,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
 #endif
     xrClientData* CL = ID_to_client(sender);
 
-    // The sender may be gone by the time its queued messages are processed.
-    if (CL == nullptr && MessageNeedsClient(type))
-    {
-        return 0;
-    }
-
     switch (type)
     {
         case M_UPDATE:
@@ -200,12 +149,9 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                 Process_update(P,sender); // No broadcast
             }break;
         case M_SPAWN:
-        case M_SPAWN_LOCAL:
         {
-            if (CL && (CL->flags.bLocal || LocalClients.contains(sender.value())))
-            {
+            if (CL && CL->flags.bLocal)
                 Process_spawn(P, sender);
-            }
         }
         break;
         case M_EVENT:
@@ -232,26 +178,26 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         }
         break;
         case M_CL_UPDATE:
+        case M_CL_UPDATE_1OBJECT:
         {
-            xrClientData* CL_ = ID_to_client(sender);
-            if (!CL_)
-            {
+            if (!CL || !CL->net_Accepted || !CL->flags.bConnected || !CL->net_PassUpdates ||
+                (type == M_CL_UPDATE_1OBJECT && !IsGameTypeSingle()) ||
+                P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) + (type == M_CL_UPDATE ? sizeof(u32) : 0))
                 break;
-            }
-            CL_->net_Ready = true;
 
-            if (!CL_->net_PassUpdates)
-            {
+            const ALife::_OBJECT_ID id = P.r_object_id();
+            CSE_Abstract* entity = ID_to_entity(id);
+            if (!entity || entity->owner != CL)
                 break;
-            }
-            //-------------------------------------------------------------------
-            u32 ClientPing = CL_->stats.getPing();
-            P.w_seek(P.r_tell() + 2, &ClientPing, 4);
-            //-------------------------------------------------------------------
-            if (SV_Client)
+
+            CL->net_Ready = true;
+            if (type == M_CL_UPDATE)
             {
-                SendTo(SV_Client->ID, P, net_flags(true, true));
+                const u32 clientPing = CL->stats.getPing();
+                P.w_seek(P.r_tell(), &clientPing, sizeof(clientPing));
             }
+            if (SV_Client)
+                SendTo(SV_Client->ID, P, type == M_CL_UPDATE_1OBJECT ? net_flags(false, false, false, true) : net_flags(true, true));
         }
         break;
         case M_MOVE_PLAYERS_RESPOND:
@@ -266,19 +212,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         }
         break;
         //-------------------------------------------------------------------
-        case M_CL_INPUT:
-        {
-            xrClientData* CL_ = ID_to_client(sender);
-            if (CL_)
-            {
-                CL_->net_Ready = true;
-            }
-            if (SV_Client)
-            {
-                SendTo(SV_Client->ID, P, net_flags(true, true));
-            }
-        }
-        break;
         case M_GAMEMESSAGE:
         {
             SendBroadcast(BroadcastCID, P, net_flags(true, true));
@@ -286,6 +219,9 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CLIENTREADY:
         {
+            if (!CL || !CL->net_Accepted)
+                break;
+
             game->OnPlayerConnectFinished(sender);
         }
         break;
@@ -323,32 +259,15 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             Process_save(P, sender);
         }
         break;
-        case M_CLIENT_REQUEST_CONNECTION_DATA:
-        {
-            AddDelayedPacket(P, sender);
-        }
-        break;
         case M_CHAT_MESSAGE:
         {
-            xrClientData* l_pC = ID_to_client(sender);
-            OnChatMessage(&P, l_pC);
+            if (CL)
+                OnChatMessage(&P, CL);
         }
         break;
         case M_VOICE_MESSAGE:
         {
             OnVoiceMessage(P, sender);
-        }
-        break;
-        case M_SV_MAP_NAME:
-        {
-            xrClientData* l_pC = ID_to_client(sender);
-            OnProcessClientMapData(P, l_pC->ID);
-        }
-        break;
-        case M_SV_DIGEST:
-        {
-            R_ASSERT(CL);
-            ProcessClientDigest(CL, &P);
         }
         break;
         case M_CHANGE_LEVEL_GAME:
@@ -358,14 +277,22 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             SendBroadcast(CID, P, net_flags(true, true));
         }
         break;
-        case M_CL_AUTH:
-        {
-            game->AddDelayedEvent(P, GAME_EVENT_PLAYER_AUTH, 0, sender);
-        }
-        break;
         case M_CREATE_PLAYER_STATE:
         {
-            game->AddDelayedEvent(P, GAME_EVENT_CREATE_PLAYER_STATE, 0, sender);
+            if (!CL || !CL->flags.bConnected || !CL->flags.bVerified || CL->net_Accepted)
+                break;
+
+            if (P.r_elapsed() < sizeof(u32))
+                break;
+            const u32 map_crc = P.r_u32();
+            if (!IsGameTypeSingle() && !Level().IsChecksumsEqual(map_crc))
+            {
+                DisconnectClient(CL, "Map geometry checksum mismatch");
+                break;
+            }
+
+            game->OnEvent(P, GAME_EVENT_CREATE_PLAYER_STATE, 0, sender);
+            OnCL_Connected(CL);
         }
         break;
         case M_STATISTIC_UPDATE:
@@ -404,6 +331,9 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_REMOTE_CONTROL_AUTH:
         {
+            if (!CL)
+                break;
+
             string512 reason;
             shared_str user;
             shared_str pass;
@@ -446,16 +376,14 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
 
         case M_REMOTE_CONTROL_CMD:
         {
-            AddDelayedPacket(P, sender);
-        }
-        break;
-        case M_BATTLEYE:
-        {
+            if (CL)
+                AddDelayedPacket(P, sender);
         }
         break;
         case M_FILE_TRANSFER:
         {
-            AddDelayedPacket(P, sender);
+            if (CL)
+                AddDelayedPacket(P, sender);
         }
         break;
         case M_SCRIPT_EVENT:
@@ -505,42 +433,12 @@ bool xrServer::CheckAdminRights(const shared_str& user, const shared_str& pass, 
     return res;
 }
 
-bool xrServer::ReceiveLocalPacket(ClientID sender, const void* data, u32 size)
-{
-    if (!LocalClients.contains(sender.value()))
-        return false;
-    RecievePacket(data, size, sender.value());
-    return true;
-}
-
-void xrServer::_SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags, u32 dwTimeout)
-{
-    const auto it = LocalClients.find(ID.value());
-    if (it != LocalClients.end())
-    {
-        it->second->ReceiveLocalPacket(data, size);
-        return;
-    }
-
-    // Linked viewer sessions have no network peers: a packet for a detached client is dropped.
-    if (OwnerLevel != nullptr && (OwnerLevel->GetLevelDesc().RemoteTransport || OwnerLevel->UseDirectConnection()))
-    {
-        return;
-    }
-    IPureServer::_SendTo_LL(ID, data, size, dwFlags, dwTimeout);
-}
-
 void xrServer::SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags, u32 dwTimeout)
 {
-    const auto local = LocalClients.find(ID.value());
-    if (local != LocalClients.end())
+    if (g_pGameLevel && Level().Server == this &&
+        (UseDirectConnection() || (Level().game_configured && SV_Client && SV_Client->ID == ID)))
     {
-        local->second->ReceiveLocalPacket(data, size);
-        return;
-    }
-    if (OwnerLevel != nullptr && ((SV_Client != nullptr && SV_Client->ID == ID) || OwnerLevel->UseDirectConnection()))
-    {
-        OwnerLevel->OnMessage(data, size);
+        Level().OnMessage(data, size);
         return;
     }
 
@@ -717,14 +615,13 @@ void xrServer::OnVoiceMessage(NET_Packet& P, ClientID sender)
 
 void xrServer::ProceedDelayedPackets()
 {
+    xr_deque<DelayedPacket> packets;
     DelayedPackestCS.Enter();
-    while (!m_aDelayedPackets.empty())
-    {
-        DelayedPacket& DPacket = *m_aDelayedPackets.begin();
-        OnDelayedMessage(DPacket.Packet, DPacket.SenderID);
-        m_aDelayedPackets.pop_front();
-    }
+    packets.swap(m_aDelayedPackets);
     DelayedPackestCS.Leave();
+
+    for (DelayedPacket& packet : packets)
+        OnDelayedMessage(packet.Packet, packet.SenderID);
 }
 
 void xrServer::AddDelayedPacket(NET_Packet& Packet, ClientID Sender)

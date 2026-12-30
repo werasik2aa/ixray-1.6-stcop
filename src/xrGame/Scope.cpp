@@ -5,7 +5,7 @@
 #include "GrenadeLauncher.h"
 #include "Weapons/Components/ScopeLensZoom.h"
 #include "Weapons/Components/ScopeBrightness.h"
-#include "SaveObjectHelpers.h"
+#include "../xrCore/Save/SaveObject.h"
 #include "../Include/xrRender/Kinematics.h"
 
 CScope::CScope()

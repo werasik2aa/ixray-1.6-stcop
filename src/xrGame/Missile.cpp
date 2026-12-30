@@ -12,7 +12,6 @@
 #include "Grenade.h"
 #include "../../xrUI/Widgets/UIProgressShape.h"
 #include "../../xrUI/UIXmlInit.h"
-#include "SaveObjectHelpers.h"
 #ifdef DEBUG
 #	include "PHDebug.h"
 #endif

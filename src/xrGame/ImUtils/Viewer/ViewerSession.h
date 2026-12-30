@@ -72,7 +72,7 @@ namespace ImUtils::Viewer
         bool ArmActor = true;
         bool StartAlife = false;
         EViewerRole Role = EViewerRole::Standalone;
-        xrServer* RemoteServer = nullptr;
+        CLevel* RemoteLevel = nullptr;
         xr_string AlifeSpawnFile = "all";
         xr_string WeatherCycle = "default_clear";
         EViewerEditorKind EditorKind = EViewerEditorKind::LevelSandbox;

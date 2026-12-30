@@ -50,7 +50,7 @@
 #include "../xrEngine/xr_input.h"
 #include <algorithm>
 
-#include "SaveObjectHelpers.h"
+#include "../xrCore/Save/SaveObject.h"
 
 #define WEAPON_REMOVE_TIME		60000
 #define ROTATION_TIME			0.25f
@@ -3127,14 +3127,7 @@ void CWeapon::SpawnAmmo(u32 boxCurr, const char* ammoSect, ALife::_OBJECT_ID Par
         {
             l_pA->a_elapsed = (u16)(boxCurr > l_pA->m_boxSize ? l_pA->m_boxSize : boxCurr);
             NET_Packet P;
-            if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-            {
-                SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *D);
-            }
-            else
-            {
             D->Spawn_Write(P, true);
-            }
             Level().Send(P,net_flags(true));
 
             if (boxCurr > l_pA->m_boxSize)

@@ -11,18 +11,24 @@
 #include "relation_registry.h"
 #include "alife_registry_wrappers.h"
 #include "xrServer_Objects_ALife_Items.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
 #include "alife_story_registry.h"
 #include "alife_schedule_registry.h"
 #include "alife_smart_terrain_registry.h"
 #include "alife_group_registry.h"
+#include "Level.h"
+#include "map_manager.h"
+#include "xrServer.h"
+#include "game_sv_base.h"
 
 using namespace ALife;
 
 void CALifeSimulatorBase::register_object(CSE_ALifeDynamicObject *object, bool add_object)
 {
-    object->on_before_register();
+    if (m_server)
+        object->on_before_register();
 
     if (add_object)
         objects().add(object);
@@ -50,20 +56,170 @@ void CALifeSimulatorBase::register_object(CSE_ALifeDynamicObject *object, bool a
     if (parent && std::ranges::find(parent->children, object->ID) == parent->children.end())
         parent->children.push_back(object->ID);
 
-    if (can_register_objects())
+    if (m_server && can_register_objects())
         object->on_register();
+    else if (!m_server)
+        if (CSE_ALifeOnlineOfflineGroup* group = object->cast_online_offline_group())
+            group->refresh_member_links();
+}
+
+void CALifeSimulatorBase::replicate_offline(CSE_ALifeDynamicObject* object)
+{
+    if (!m_server || object->m_bOnline || !g_pGameLevel || !Level().game_configured ||
+        !IsGameTypeSingle() || Level().UseDirectConnection() || Level().UseLocalTransport())
+        return;
+
+    IClient* host = server().GetServerClient();
+    if (!host || server().GetClientsCount() <= 1)
+        return;
+
+    NET_Packet P;
+    const Flags16 flags = object->s_flags;
+    object->s_flags.set(M_SPAWN_OFFLINE | M_SPAWN_UPDATE, true);
+    object->Spawn_Write(P, false);
+    object->UPDATE_Write(P);
+    object->s_flags = flags;
+    server().SendBroadcast(host->ID, P, net_flags(true, true));
+}
+
+u32 CALifeSimulatorBase::net_Export(NET_Packet& P, u32 start, u32 end) const
+{
+    const auto& registry = objects().objects();
+    constexpr u32 maxObjectsPerUpdate = 512;
+    u32 visited = 0;
+    for (auto it = registry.lower_bound(start); it != registry.end() && it->first < end; ++it)
+    {
+        if (visited++ == maxObjectsPerUpdate)
+            return it->first;
+
+        CSE_ALifeDynamicObject* object = it->second;
+        if ((object->m_bOnline && !object->cast_online_offline_group()) || !object->Net_Relevant())
+            continue;
+
+        const u32 chunk = P.w_tell();
+        P.w_u32(0);
+        P.w_object_id(object->ID);
+        P.w_u32(object->s_name._get()->dwCRC);
+        if (CSE_ALifeMonsterAbstract* monster = object->cast_monster_abstract())
+        {
+            // These offline ALife fields do not belong to the live CGameObject update.
+            P.w_u16(monster->m_tGraphID);
+            P.w_u32(monster->m_tNodeID);
+            P.w_float(monster->m_fDistance);
+            P.w_object_id(monster->m_smart_terrain_id);
+            P.w_u8(monster->m_task_reached);
+            P.w_object_id(monster->m_group_id);
+        }
+        object->UPDATE_Write(P);
+
+        const u32 size = P.w_tell() - chunk - sizeof(u32);
+        P.w_seek(chunk, &size, sizeof(size));
+        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+            return it->first + 1;
+    }
+    return end;
+}
+
+void CALifeSimulatorBase::net_Import(NET_Packet& P)
+{
+    if (m_server)
+        return;
+
+    while (P.r_elapsed() >= sizeof(u32))
+    {
+        const u32 size = P.r_u32();
+        const u32 start = P.r_tell();
+        if (size > P.r_elapsed())
+            break;
+
+        if (size > sizeof(ALife::_OBJECT_ID) + sizeof(u32))
+        {
+            const ALife::_OBJECT_ID id = P.r_object_id();
+            const u32 sectionCRC = P.r_u32();
+            CSE_ALifeDynamicObject* object = objects().object(id, true);
+            if (object && object->s_name._get()->dwCRC == sectionCRC &&
+                (!object->m_bOnline || object->cast_online_offline_group()))
+            {
+                bool moved = false;
+                if (CSE_ALifeMonsterAbstract* monster = object->cast_monster_abstract())
+                {
+                    constexpr u32 locationSize = sizeof(GameGraph::_GRAPH_ID) + sizeof(u32) + sizeof(float) +
+                        sizeof(ALife::_OBJECT_ID) * 2 + sizeof(u8);
+                    if (start + size - P.r_tell() < locationSize)
+                    {
+                        P.r_seek(start + size);
+                        continue;
+                    }
+
+                    const GameGraph::_GRAPH_ID graphId = P.r_u16();
+                    moved = monster->m_tGraphID != graphId;
+                    if (moved)
+                        graph().remove(monster, monster->m_tGraphID);
+                    monster->m_tGraphID = graphId;
+                    monster->m_tNodeID = P.r_u32();
+                    monster->m_fDistance = P.r_float();
+                    monster->m_smart_terrain_id = P.r_object_id();
+                    monster->m_task_reached = P.r_u8() != 0;
+
+                    const ALife::_OBJECT_ID groupId = P.r_object_id();
+                    if (monster->m_group_id != groupId)
+                    {
+                        const auto it = groups().objects().find(monster->m_group_id);
+                        if (it != groups().objects().end())
+                            it->second->unregister_member(monster->ID);
+                        monster->m_group_id = groupId;
+                    }
+                }
+
+                object->UPDATE_Read(P);
+                if (moved)
+                    graph().update(object);
+            }
+        }
+        P.r_seek(start + size);
+    }
+}
+
+void CALifeSimulatorBase::set_offline(ALife::_OBJECT_ID id)
+{
+    if (m_server)
+        return;
+
+    CSE_ALifeDynamicObject* object = objects().object(id, true);
+    if (!object || !object->m_bOnline)
+        return;
+
+    graph().remove(object, object->m_tGraphID);
+    scheduled().remove(object, true);
+    object->m_bOnline = false;
+    graph().update(object);
+    scheduled().add(object);
 }
 
 void CALifeSimulatorBase::unregister_object(CSE_ALifeDynamicObject *object, bool alife_query)
 {
-    object->on_unregister();
+    if (m_server)
+        object->on_unregister();
+    else
+    {
+        Level().MapManager().OnObjectDestroyNotify(object->ID);
+        if (CSE_ALifeOnlineOfflineGroup* group = object->cast_online_offline_group())
+            group->clear_member_links();
+        if (CSE_ALifeMonsterAbstract* monster = object->cast_monster_abstract())
+        {
+            const auto it = groups().objects().find(monster->m_group_id);
+            if (it != groups().objects().end())
+                it->second->unregister_member(monster->ID);
+        }
+    }
 
     if (object->ID_Parent != ALife::INVALID_OBJECT_ID)
     {
         if (CSE_ALifeDynamicObject* parent = objects().object(object->ID_Parent, true))
         {
-            if (CSE_ALifeInventoryItem* item = object->cast_inventory_item())
-                graph().detach(*parent, item, parent->m_tGraphID, alife_query);
+            if (m_server)
+                if (CSE_ALifeInventoryItem* item = object->cast_inventory_item())
+                    graph().detach(*parent, item, parent->m_tGraphID, alife_query);
             std::erase(parent->children, object->ID);
         }
         object->ID_Parent = ALife::INVALID_OBJECT_ID;
@@ -73,6 +229,22 @@ void CALifeSimulatorBase::unregister_object(CSE_ALifeDynamicObject *object, bool
     story_objects().remove(object->m_story_id);
     smart_terrains().remove(object);
     groups().remove(object);
+
+    if (!m_server)
+    {
+        graph().remove(object, object->m_tGraphID);
+        scheduled().remove(object, true);
+        graph().clear_actor(smart_cast<CSE_ALifeCreatureActor*>(object));
+        return;
+    }
+
+    if (g_pGameLevel && IsGameTypeSingle() && !Level().UseDirectConnection() && !Level().UseLocalTransport())
+    {
+        NET_Packet P;
+        server().game->u_EventGen(P, GE_OBJECT_DESTROY, object->ID);
+        IClient* host = server().GetServerClient();
+        server().SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+    }
 
     if (!object->m_bOnline) {
         graph().remove(object,object->m_tGraphID);

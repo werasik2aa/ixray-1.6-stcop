@@ -6,64 +6,6 @@
 #define SERVER_LOGO_FN	"server_logo.jpg"
 #define SERVER_RULES_FN "server_rules.txt"
 
-server_info_uploader& xrServer::GetServerInfoUploader()
-{
-    VERIFY(m_server_logo && m_server_rules);
-
-    struct free_info_searcher
-    {
-        bool operator()(server_info_uploader const * uplinfo)
-        {
-            return !uplinfo->is_active();
-        }
-    }; //struct free_info_searcher
-
-    info_uploaders_t::iterator tmp_iter = std::find_if(
-        m_info_uploaders.begin(),
-        m_info_uploaders.end(),
-        free_info_searcher()
-    );
-
-    server_info_uploader* result = nullptr;
-    if (tmp_iter != m_info_uploaders.end())
-    {
-        result = *tmp_iter;
-    } else
-    {
-        result = new server_info_uploader(m_file_transfers);
-        m_info_uploaders.push_back(result);
-    }
-    return *result;
-}
-
-void xrServer::SendServerInfoToClient(ClientID const & new_client) //WARNING ! this function is thread unsafe !!!
-{
-    if (IsGameTypeSingle())
-    {
-        SendConfigFinished(new_client);
-        return;
-    }
-
-    if (!m_server_logo || !m_server_rules)
-    {
-        SendConfigFinished(new_client);
-        return;
-    }
-
-
-    NET_Packet sinfo_packet;
-
-    sinfo_packet.w_begin(M_GAMEMESSAGE);
-    sinfo_packet.w_u32(GAME_EVENT_RECEIVE_SERVER_LOGO);
-    sinfo_packet.w_u32(GetServerClient()->ID.value());
-
-    SendTo(new_client, sinfo_packet, net_flags(true, true));
-
-    svinfo_upload_complete_cb upload_compl_cb(this, &xrServer::SendConfigFinished);
-    server_info_uploader& tmp_uploader = GetServerInfoUploader();
-    tmp_uploader.start_upload_info(m_server_logo, m_server_rules, new_client, upload_compl_cb);
-}
-
 void xrServer::LoadServerInfo()
 {
     if (!FS.exist("$app_data_root$", SERVER_LOGO_FN) ||

@@ -87,6 +87,7 @@ public:
     IC const CALifeGroupRegistry &groups() const;
     IC CRandom32 &random();
     IC xrServer &server() const;
+    xrServer* server_ptr() const { return m_server; }
     IC const CALifeTimeManager &time_manager() const;
     IC shared_str *server_command_line() const;
     template <typename T>
@@ -108,6 +109,9 @@ public:
 
             void register_object(CSE_ALifeDynamicObject *object, bool add_object = false);
             void unregister_object(CSE_ALifeDynamicObject *object, bool alife_query = true);
+            void set_offline(ALife::_OBJECT_ID id);
+            u32 net_Export(NET_Packet& P, u32 start, u32 end) const;
+            void net_Import(NET_Packet& P);
             void release(CSE_Abstract *object, bool alife_query = true);
             void create(CSE_ALifeDynamicObject *&object, CSE_ALifeDynamicObject *spawn_object, const ALife::_SPAWN_ID &spawn_id);
             void create(CSE_ALifeObject *object);
@@ -119,6 +123,7 @@ public:
             void on_death(CSE_Abstract *killed, CSE_Abstract *killer);
 
 private:
+            void replicate_offline(CSE_ALifeDynamicObject* object);
             CSE_Abstract *spawn_item_impl(const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID parent_id, bool registration, const char* build, const SSpawnIdentity* identity, const ClientID* onlineClient);
 
 public:

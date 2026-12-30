@@ -21,7 +21,6 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "../xrPhysics/IPHWorld.h"
 #include "restriction_space.h"
-#include "SaveObjectHelpers.h"
 #include "../xrEngine/IGame_Persistent.h"
 
 SArtefactActivation::SArtefactActivation(CArtefact* af,ALife::_OBJECT_ID owner_id)
@@ -198,14 +197,7 @@ void SArtefactActivation::SpawnAnomaly()
     AlifeZone->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 
     NET_Packet P;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *object);
-    }
-    else
-    {
-        object->Spawn_Write(P,true);
-    }
+    object->Spawn_Write(P,true);
     Level().Send(P,net_flags(true));
     F_entity_Destroy(object);
     Msg("artefact [%s] spawned a zone [%s] at [%f]", *m_af->cName(), zone_sect, Device.fTimeGlobal);

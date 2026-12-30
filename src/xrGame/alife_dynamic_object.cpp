@@ -98,7 +98,7 @@ void CSE_ALifeDynamicObject::add_online(const bool& update_registries)
         child->o_Position = o_Position;
         child->m_tNodeID = m_tNodeID;
         child->s_flags.set(M_SPAWN_UPDATE, true);
-        const bool spawned = alife().server().Process_spawn(packet, client_id, false, child, true) != nullptr;
+        const bool spawned = alife().server().Process_spawn(packet, client_id, child) != nullptr;
         child->s_flags.set(M_SPAWN_UPDATE, false);
         if (!spawned)
             continue;

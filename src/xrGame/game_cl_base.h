@@ -92,7 +92,6 @@ public:
 
     virtual void ChatSay(const char* phrase, bool bAll) {}
     virtual void OnChatMessage(NET_Packet* P) {}
-    virtual void OnWarnMessage(NET_Packet* P) {}
     virtual void OnRadminMessage(u16 type, NET_Packet* P) {}
     virtual void OnVoiceMessage(NET_Packet* P) {}
 

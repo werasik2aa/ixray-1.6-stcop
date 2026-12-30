@@ -116,6 +116,9 @@ void CALifeUpdateManager::update_scheduled(bool init_ef)
 
 void CALifeUpdateManager::update()
 {
+    if (!m_server)
+        return;
+
     PROF_EVENT("AI: A-Life Update");
 #if defined(IXRAY_UNIT_TEST)
     UpdateStats.UpdateCalls.fetch_add(1, std::memory_order_relaxed);
@@ -149,6 +152,9 @@ void CALifeUpdateManager::new_game_for_editor()
 
 void CALifeUpdateManager::shedule_Update(u32 dt)
 {
+    if (!m_server)
+        return;
+
     if (ai().get_game_graph() == nullptr || !Level().HasLevelResource(ELevelResource::Spawn))
         return;
     ISheduled::shedule_Update(dt);
@@ -186,6 +192,9 @@ void CALifeUpdateManager::init_ef_storage() const
 
 bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
 {
+    if (!m_server)
+        return false;
+
     if (m_changing_level)
         return (false);
 
@@ -202,7 +211,7 @@ bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
     // then change actor server entity
     // then call client net_Save
     // then restore actor server entity
-    Level().ClientSend();
+    Level().ClientSend(true);
 
     m_changing_level = true;
 
@@ -302,6 +311,15 @@ void CALifeUpdateManager::new_game(const char* save_name)
         PROF_EVENT("new_game: graph on_load");
         graph().on_load();
     }
+
+    if (!m_server)
+    {
+        // The guest loads the same spawn and graph; only the host generates the world.
+        time_manager().init(m_section);
+        ai().load(Level().name().c_str());
+        return;
+    }
+
     server().PerformIDgen(0x0000);
     time_manager().init(m_section);
     VERIFY(can_register_objects());
@@ -353,7 +371,8 @@ void CALifeUpdateManager::load(const char* game_name, bool no_assert, bool new_o
     //u32									memory_usage = Memory.mem_usage();
 #endif
 
-    xr_strcpy(g_last_saved_game,game_name);
+    if (m_server)
+        xr_strcpy(g_last_saved_game,game_name);
 
     if (new_only || !CALifeStorageManager::load(game_name)) {
         R_ASSERT3(new_only || no_assert && xr_strlen(game_name),"Cannot find the specified saved game ",game_name);
@@ -384,6 +403,9 @@ void CALifeUpdateManager::reload(const char* section)
 
 bool CALifeUpdateManager::load_game(const char* game_name, bool no_assert)
 {
+    if (!m_server)
+        return false;
+
     {
         string_path temp,file_name;
         xr_strconcat(temp,game_name, IXRAY_DEF_SAVE_EXTENSION);
@@ -414,6 +436,9 @@ void CALifeUpdateManager::load_from_editor()
 
 void CALifeUpdateManager::set_switch_online(ALife::_OBJECT_ID id, bool value)
 {
+    if (!m_server)
+        return;
+
     if (CSE_ALifeDynamicObject* object = objects().object(id))
     {
         object->can_switch_online(value);
@@ -422,6 +447,9 @@ void CALifeUpdateManager::set_switch_online(ALife::_OBJECT_ID id, bool value)
 
 void CALifeUpdateManager::set_switch_offline(ALife::_OBJECT_ID id, bool value)
 {
+    if (!m_server)
+        return;
+
     if (CSE_ALifeDynamicObject* object = objects().object(id))
     {
         object->can_switch_offline(value);
@@ -430,6 +458,9 @@ void CALifeUpdateManager::set_switch_offline(ALife::_OBJECT_ID id, bool value)
 
 void CALifeUpdateManager::set_interactive(ALife::_OBJECT_ID id, bool value)
 {
+    if (!m_server)
+        return;
+
     if (CSE_ALifeDynamicObject* object = objects().object(id))
     {
         object->interactive(value);
@@ -438,6 +469,9 @@ void CALifeUpdateManager::set_interactive(ALife::_OBJECT_ID id, bool value)
 
 void CALifeUpdateManager::jump_to_level(const char* level_name) const
 {
+    if (!m_server)
+        return;
+
     const IGameGraph::SLevel &level = ai().game_graph().header().level(level_name);
     u32 dest = u32(-1);
     bool failed = !ai().game_graph().SearchNearestVertex(graph().actor()->m_tGraphID,level.id(),dest);
@@ -477,6 +511,9 @@ void CALifeUpdateManager::jump_to_level(const char* level_name) const
 
 void CALifeUpdateManager::teleport_object(ALife::_OBJECT_ID id, GameGraph::_GRAPH_ID game_vertex_id, u32 level_vertex_id, const Fvector &position)
 {
+    if (!m_server)
+        return;
+
     CSE_ALifeDynamicObject *object = objects().object(id,true);
     if (!object) {
         Msg("! cannot teleport entity with id %d",id);

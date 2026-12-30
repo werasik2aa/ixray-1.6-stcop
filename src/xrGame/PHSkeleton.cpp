@@ -14,7 +14,6 @@
 #include "ai_space.h"
 #include "game_graph.h"
 #include "PHDestroyable.h"
-#include "SaveObjectHelpers.h"
 
 #define F_MAX         3.402823466e+38F
 
@@ -361,14 +360,7 @@ void CPHSkeleton::SpawnCopy()
         InitServerObject(D);
         // Send
         NET_Packet P;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-        {
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *D);
-        }
-        else
-        {
-            D->Spawn_Write(P,true);
-        }
+        D->Spawn_Write(P,true);
         Level().Send(P,net_flags(true));
         // Destroy
         F_entity_Destroy(D);

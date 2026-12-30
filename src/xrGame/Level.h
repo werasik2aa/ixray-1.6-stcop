@@ -16,7 +16,6 @@ using NetworkClient = IPureClient;
 #include "xrServer.h"
 #include "GlobalFeelTouch.hpp"
 
-#include "Level_network_map_sync.h"
 #include "../xrEngine/xr_level_controller.h"
 
 #include "game_cl_base.h"
@@ -249,22 +248,21 @@ public:
 
 private:
 
-    xrServer* RemoteServer = nullptr;
+    CLevel* RemoteLevel = nullptr;
     ClientID RemoteClientID = ClientID(0);
     xr_hash_map<ALife::_OBJECT_ID, xr_unique_ptr<CRemoteSmartZone>> RemoteSmartZones;
 
-    bool CreateConnection(ClientConnectionOptions& options) override;
+    bool CreateConnection(ConnectionOptions& options) override;
     void DestroyConnection() override;
-    void SendTo_LL(void* data, u32 size, u32 dwFlags = NET_SEND_RELIABLE, u32 dwTimeout = 0) override;
 
 public:
-    void SetRemoteServer(xrServer* server) { RemoteServer = server; }
-    xrServer* RemoteServerEndpoint() const { return RemoteServer != nullptr ? RemoteServer : Server; }
+    void SetRemoteLevel(CLevel* level) { RemoteLevel = level; }
+    CLevel* GetRemoteLevel() const { return RemoteLevel; }
+    xrServer* RemoteServerEndpoint() const { return RemoteLevel ? RemoteLevel->Server : Server; }
     ClientID const& GetClientID() { return LevelDesc.RemoteTransport ? RemoteClientID : IPureClient::GetClientID(); }
     // In-process transport of linked viewer sessions; regular multiplayer goes through the network client.
-    bool UseLocalTransport() const { return LevelDesc.RemoteTransport || RemoteServer != nullptr; }
+    bool UseLocalTransport() const { return LevelDesc.RemoteTransport || RemoteLevel != nullptr; }
     bool HasSessionName() override { return UseLocalTransport() ? RemoteServerEndpoint() != nullptr && m_game_description.map_name[0] != 0 : IPureClient::HasSessionName(); }
-    void UpdateRemoteServer();
     CSE_ALifeSmartZone* RemoteSmartZoneProxy(CSE_ALifeSmartZone* object, CLevel* serverLevel);
 
 private:
@@ -278,7 +276,7 @@ private:
     OBJECTS_LIST pObjects4CrPr;
     OBJECTS_LIST pActors4CrPr;
 
-    xrServer::EConnect m_connect_server_err;
+    bool m_server_initialized;
 public:
     void AddObject_To_Objects4CrPr(CGameObject* pObj);
     void AddActor_To_Actors4CrPr(CGameObject* pActor);
@@ -290,21 +288,20 @@ protected:
 
     u32 m_dwDeltaUpdate ;
     u32 m_dwLastNetUpdateTime;
+    u32 m_lastCoopUpdate = 0;
+    u32 m_lastALifeUpdate = 0;
+    ALife::_OBJECT_ID m_nextALifeObject = ALife::INVALID_OBJECT_ID;
     void UpdateDeltaUpd(u32 LastTime);
     void BlockCheatLoad() ;
 
     bool Connect2Server(const char* options);
-    void SendClientDigestToServer();
-    shared_str m_client_digest; //for screenshots
-public:
-    shared_str const get_cdkey_digest() const { return m_client_digest; }
-protected:
+    size_t m_connect_deadline = 0;
+    bool m_connect_sync_started = false;
     bool m_bConnectResultReceived;
     bool m_bConnectResult;
     xr_string m_sConnectResult;
 public:
-    void OnBuildVersionChallenge();
-    void OnConnectResult(NET_Packet* P);
+    void OnConnectResult(NET_Packet& P);
 public:
     //////////////////////////////////////////////
     // static particles
@@ -352,12 +349,18 @@ protected:
 
     bool deny_m_spawn = false; //only for debug...
 
-    bool sended_request_connection_data = false;
+    bool player_state_sent = false;
 
     void MakeReconnect();
 
-    LevelMapSyncData map_data;
-    bool synchronize_map_data();
+    struct
+    {
+        shared_str m_name;
+        shared_str m_map_version;
+        shared_str m_map_download_url;
+        bool m_map_loaded = false;
+        u32 m_level_geom_crc32 = 0;
+    } map_data;
     bool synchronize_client();
 
     bool net_start1();
@@ -372,12 +375,12 @@ protected:
     bool net_start5();
     bool net_start6();
 
-    bool net_start_client1();
-    bool net_start_client2();
-    bool net_start_client3();
-    bool net_start_client4();
-    bool net_start_client5();
-    bool net_start_client6();
+    bool net_start_client_connect();
+    bool net_start_client_wait_connection();
+    bool net_start_client_load_level();
+    bool net_start_client_create_physics();
+    bool net_start_client_send_player_data();
+    bool net_start_client_finish();
 
 protected:
     // Stage list storage for the parallel pump (see PumpSandboxLoading).
@@ -391,7 +394,6 @@ public:
     bool PumpSandboxLoading();
     bool SandboxLoadingDone() const { return SandboxStageIndex >= SandboxStages.size(); }
 
-    void net_OnChangeSelfName(NET_Packet* P);
 
     void CalculateLevelCrc32();
 public:
@@ -426,8 +428,7 @@ public:
     virtual void net_StartPlayDemo();
 
     void cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P);
-    void cl_Process_Spawn(NET_Packet& P);
-    void local_Process_Spawn(NET_Packet& P);
+    void seobject_spawn(NET_Packet& P);
     void ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type);
     void ProcessPostponed(bool timeLimit);
     int GameEventsBudget() const;
@@ -441,7 +442,6 @@ public:
     ALife::_OBJECT_ID PendingSpawnID = ALife::INVALID_OBJECT_ID;
     u32 m_IniReadAheadStopTime = 0;
     xr_vector<shared_str> m_PendingSpawnVisuals;
-    void ProcessCompressedUpdate(NET_Packet& P, u8 const compression_type);
 
     // Input
     bool IsPausedForInput() const { return LevelDesc.Parallel ? false : Device.Paused(); }
@@ -470,8 +470,10 @@ public:
     // Game
     void InitializeClientGame(NET_Packet& P);
     void ClientReceive();
-    void ClientSend();
-    void ClientSendProfileData();
+    void ClientSend(bool force = false);
+    void CompressPacket(NET_Packet& P);
+    bool DecompressPacket(NET_Packet& P);
+    void SendPlayerState();
     void ClientSave();
     virtual void Send(NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0);
 
@@ -514,7 +516,16 @@ public:
             shared_str version() const { return map_data.m_map_version.c_str(); } //this method can be used ONLY from CCC_ChangeGameType
 
     virtual void GetLevelInfo(CServerInfo* si);
-    bool UseDirectConnection() const { return Server != nullptr && !LevelDesc.RemoteTransport && strstr(m_caServerOptions.c_str(), "/single") != nullptr; }
+    bool UseDirectConnection() const
+    {
+        if (!Server || LevelDesc.RemoteTransport || !strstr(m_caServerOptions.c_str(), "/single"))
+            return false;
+#ifdef XR_MP_BUILD
+        return Device.IsEditorMode() || LevelDesc.Parallel || LevelDesc.Sandbox;
+#else
+        return true;
+#endif
+    }
     bool InputDisabled = false;
     bool MouseMoveDisabled = false;
     bool DebugEvents = false;
@@ -601,15 +612,6 @@ public:
             virtual void OnSessionTerminate(const char* reason);
 
             file_transfer::client_site* m_file_transfer;
-
-    compression::ppmd_trained_stream* m_trained_stream;
-    compression::lzo_dictionary_buffer m_lzo_dictionary;
-    //alligned to 16 bytes m_lzo_working_buffer
-    u8* m_lzo_working_memory;
-    u8* m_lzo_working_buffer;
-
-    void init_compression();
-    void deinit_compression();
 
 private:
     int blocked_bings[ActionSlotsCount]{ 0 };

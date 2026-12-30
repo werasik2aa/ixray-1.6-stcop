@@ -42,7 +42,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     SetDirectConnection(UseDirectConnection());
 
     GameDescriptionData game_descr;
-    if ((Server->Connect(m_caServerOptions, game_descr, this)) != xrServer::ErrNoError)
+    if (!Server->InitServer(m_caServerOptions, game_descr))
     {
         net_start_result_total = false;
         Msg("! Failed to start server.");
@@ -53,9 +53,12 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
 
     if (UseDirectConnection())
     {
-        Server->create_direct_client();
-        //offline account creation
         m_bConnectResultReceived = false;
+        SClientConnectData client;
+        client.clientID.set(1);
+        xr_strcpy(client.name, "single_player");
+        client.process_id = Platform::GetCurrentProcessId();
+        Server->AttachClient(&client);
         while (!m_bConnectResultReceived)
         {
             ClientReceive();
@@ -83,7 +86,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
         }
 
 #ifdef DEBUG
-        Msg("--- net_start_client3: level_id [%d], level_name[%s], level_version[%s]", 0, level_name, level_ver);
+        Msg("--- net_start_client_load_level: level_id [%d], level_name[%s], level_version[%s]", 0, level_name, level_ver);
 #endif // #ifdef DEBUG
         map_data.m_name = level_name;
         map_data.m_map_version = level_ver;
@@ -139,7 +142,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     }
 
     deny_m_spawn = true;
-    sended_request_connection_data = false;
+    player_state_sent = false;
 
     {
         IReader F(nullptr, 0, 0);
@@ -149,7 +152,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     if (connected_to_server)
     {
         // Sync
-        while (!synchronize_map_data()) {}
+        while (!synchronize_client()) {}
 
         if (!game_configured)
         {

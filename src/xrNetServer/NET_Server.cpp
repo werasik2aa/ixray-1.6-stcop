@@ -9,6 +9,7 @@ XRNETSERVER_API ClientID BroadcastCID(0xffffffff);
 XRNETSERVER_API int psNET_ServerUpdate = 30; // FPS
 XRNETSERVER_API int psNET_ServerPending = 3;
 XRNETSERVER_API bool psNET_direct_connect = false;
+XRNETSERVER_API u32 psNET_CoopMode = NET_COOP_OFFLINE;
 
 // -----------------------------------------------------------------------------
 
@@ -65,12 +66,11 @@ IClient* IPureServer::ID_to_client(ClientID ID, bool ScanAll)
 
 #pragma region connect / disconnect
 
-void IPureServer::ParseConnectionOptions(const char* options, ServerConnectionOptions& out)
+void IPureServer::ParseConnectionOptions(const char* options, ConnectionOptions& out)
 {
-    // SESSION NAME
-    xr_strcpy(out.session_name, options); //sertanly we can use game_descr structure for determinig level_name,
-                                                 // but for backward compatibility we save next line...
-    if (strchr(out.session_name, '/')) *strchr(out.session_name, '/') = 0;
+    const char* end = strchr(options, '/');
+    const size_t length = end ? size_t(end - options) : xr_strlen(options);
+    strncpy_s(out.session_name, options, _min(length, sizeof(out.session_name) - 1));
 
     // PASSWORD
     if (strstr(options, "psw="))
@@ -91,17 +91,16 @@ void IPureServer::ParseConnectionOptions(const char* options, ServerConnectionOp
             strncpy_s(tmpStr, sMaxPlayers, strchr(sMaxPlayers, '/') - sMaxPlayers);
         else
             strncpy_s(tmpStr, sMaxPlayers, 63);
-        out.dwMaxPlayers = atol(tmpStr);
+        out.max_players = atol(tmpStr);
     }
 
-    if (out.dwMaxPlayers > GetMaxPlayers() || out.dwMaxPlayers < 1)
+    if (out.max_players > GetMaxPlayers() || out.max_players < 1)
     {
-        out.dwMaxPlayers = GetMaxPlayers();
+        out.max_players = GetMaxPlayers();
     }
 
     // SERVER PORT
-    out.bPortWasSet = false;
-    out.dwServerPort = START_PORT_LAN_SV;
+    out.server_port = START_PORT_LAN_SV;
     if (strstr(options, "portsv="))
     {
         const char* ServerPort = strstr(options, "portsv=") + 7;
@@ -110,14 +109,13 @@ void IPureServer::ParseConnectionOptions(const char* options, ServerConnectionOp
             strncpy_s(tmpStr, ServerPort, strchr(ServerPort, '/') - ServerPort);
         else
             strncpy_s(tmpStr, ServerPort, 63);
-        out.dwServerPort = atol(tmpStr);
-        clamp(out.dwServerPort, u32(START_PORT), u32(END_PORT));
-        out.bPortWasSet = true; //this is not casual game
+        out.server_port = atol(tmpStr);
+        clamp(out.server_port, int(START_PORT), int(END_PORT));
     }
 }
 
 #ifndef XR_MP_BUILD
-bool IPureServer::CreateConnection(GameDescriptionData& game_descr, ServerConnectionOptions& opt)
+bool IPureServer::CreateConnection(GameDescriptionData& game_descr, ConnectionOptions& opt)
 {
     // set m_game_description
     CopyMemory(&m_game_description, &game_descr, sizeof(game_descr));
@@ -128,9 +126,10 @@ bool IPureServer::CreateConnection(GameDescriptionData& game_descr, ServerConnec
 
 #endif
 
-IPureServer::EConnect IPureServer::Connect(const char* options, GameDescriptionData & game_descr)
+bool IPureServer::CreateServer(shared_str& session_name, GameDescriptionData& game_descr)
 {
-    connect_options = options;
+    const char* options = *session_name;
+    connect_options = session_name;
     if (!DirectConnectionConfigured)
     {
         DirectConnection = strstr(options, "/single") != nullptr;
@@ -139,7 +138,7 @@ IPureServer::EConnect IPureServer::Connect(const char* options, GameDescriptionD
 
 
     // Parse options
-    ServerConnectionOptions connectOpt;
+    ConnectionOptions connectOpt;
     ParseConnectionOptions(options, connectOpt);
 
     if (!UseDirectConnection())
@@ -152,7 +151,7 @@ IPureServer::EConnect IPureServer::Connect(const char* options, GameDescriptionD
         {
             // The listener may be created only in part.
             DestroyConnection();
-            return ErrConnect;
+            return false;
         }
     }
     else
@@ -160,7 +159,7 @@ IPureServer::EConnect IPureServer::Connect(const char* options, GameDescriptionD
         m_game_description = game_descr;
     }
 
-    return EConnect::ErrNoError;
+    return true;
 }
 
 void IPureServer::Disconnect()
@@ -639,7 +638,7 @@ void IPureServer::_SendTo_LL(ClientID ID, void * data, u32 size, u32 dwFlags, u3
 
 #pragma region create / destroy listener
 
-bool IPureServer::CreateConnection(GameDescriptionData & game_descr, ServerConnectionOptions & connectOpt)
+bool IPureServer::CreateConnection(GameDescriptionData & game_descr, ConnectionOptions & connectOpt)
 {
     SteamDatagramErrMsg errMsg;
     SteamNetworkingIdentity identity;
@@ -664,9 +663,12 @@ bool IPureServer::CreateConnection(GameDescriptionData & game_descr, ServerConne
     // SETUP SERVER PORT
     SteamNetworkingIPAddr bindServerAddress;
     bindServerAddress.Clear();
-    bindServerAddress.m_port = (uint16)connectOpt.dwServerPort;
+    const bool coop = strstr(connect_options.c_str(), "/single") != nullptr;
+    if (coop && psNET_CoopMode != NET_COOP_DIRECT_IP)
+        bindServerAddress.ParseString("127.0.0.1");
+    bindServerAddress.m_port = (uint16)connectOpt.server_port;
 
-    psNET_Port = connectOpt.dwServerPort;
+    psNET_Port = connectOpt.server_port;
 
     // SET UPPER LIMIT OF BUFFERED PENDING BYTES TO BE SENT
     SteamNetworkingUtils()->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_SendBufferSize, 24 * 1024 * 1024);
@@ -706,7 +708,8 @@ bool IPureServer::CreateConnection(GameDescriptionData & game_descr, ServerConne
         // Clients pass the password in the identity string, which is limited in size.
         Msg("! [NET_Server] Server password is longer than %d characters, clients will not be able to connect", SteamNetworkingIdentity::k_cchMaxGenericString - 1);
     }
-    m_max_players = (m_bDedicated) ? (connectOpt.dwMaxPlayers + 1) : (connectOpt.dwMaxPlayers);
+    m_max_players = coop && psNET_CoopMode == NET_COOP_OFFLINE ? 1 :
+        (m_bDedicated ? connectOpt.max_players + 1 : connectOpt.max_players);
 
     Msg("- [NET_Server] created on port %d", bindServerAddress.m_port);
     GServerCallback = this;
@@ -936,6 +939,8 @@ void IPureServer::OnClientDataReceived(ISteamNetworkingSockets* sockets, HSteamN
 
     SClientConnectData cl_data;
     cl_data.clientID = transport->id;
+    if (sockets != m_pInterface)
+        cl_data.steam_id = identity.GetSteamID64();
 
     if (GetClientByID(cl_data.clientID) != nullptr)
     {
@@ -988,17 +993,14 @@ void IPureServer::OnClientDataReceived(ISteamNetworkingSockets* sockets, HSteamN
 
 void IPureServer::FinishConnection(SClientConnectData &cl_data)
 {
-    // register client
-    if (!new_client(&cl_data))
-        return;
-
-    // send game description to client
+    // Send the transport description before AttachClient starts the game handshake.
     MSYS_GAME_DESCRIPTION sys_gd;
     sys_gd.sign1 = 0x02281488;
     sys_gd.sign2 = 0x01488228;
     CopyMemory(&sys_gd.data, &m_game_description, sizeof(m_game_description));
 
     _SendTo_LL(cl_data.clientID, &sys_gd, sizeof(sys_gd), net_flags(true, true, false, false));
+    AttachClient(&cl_data);
 }
 
 
@@ -1116,7 +1118,7 @@ void IPureServer::DestroyClient(ClientID clientId)
         tmp_client->flags.bReconnect = false;
         OnCL_Disconnected(tmp_client);
         // real destroy
-        client_Destroy(tmp_client);
+        DetachClient(tmp_client);
     }
 }
 

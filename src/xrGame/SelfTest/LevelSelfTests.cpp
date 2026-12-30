@@ -3297,16 +3297,16 @@ SELFTEST(local_transport_roundtrip, false)
     config.sign2 = 0x26111975;
     client.ReceiveLocalPacket(&config, sizeof(config));
     SELFTEST_CHECK(client.net_isCompleted_Connect(), "local connection control must complete the client connection");
-    NET_Packet challenge;
-    challenge.w_begin(M_AUTH_CHALLENGE);
-    client.ReceiveLocalPacket(challenge.B.data.data(), u32(challenge.B.data.size()));
+    NET_Packet message;
+    message.w_begin(M_SV_CONFIG_FINISHED);
+    client.ReceiveLocalPacket(message.B.data.data(), u32(message.B.data.size()));
     bool received = false;
     client.StartProcessQueue();
     if (NET_Packet* packet = client.net_msg_Retreive())
     {
         u16 type = 0;
         packet->r_begin(type);
-        received = type == M_AUTH_CHALLENGE;
+        received = type == M_SV_CONFIG_FINISHED;
         client.net_msg_Release();
     }
     client.EndProcessQueue();

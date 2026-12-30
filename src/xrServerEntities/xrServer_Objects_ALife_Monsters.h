@@ -205,6 +205,7 @@ public:
 
                                     CSE_ALifeCreatureAbstract(const char* caSection);
 virtual ~CSE_ALifeCreatureAbstract() override;
+    bool Net_Relevant() override;
     virtual u8 g_team();
     virtual u8 g_squad();
     virtual u8 g_group();
@@ -542,6 +543,7 @@ SERVER_ENTITY_DECLARE_BEGIN3(CSE_ALifeOnlineOfflineGroup,CSE_ALifeDynamicObject,
 public:
                                     CSE_ALifeOnlineOfflineGroup(const char* caSection);
 virtual ~CSE_ALifeOnlineOfflineGroup() override;
+    bool Net_Relevant() override;
 virtual CSE_Abstract *base() override;
 virtual const CSE_Abstract *base() const override;
 virtual CSE_Abstract *init() override;
@@ -578,7 +580,9 @@ virtual bool need_update(CSE_ALifeDynamicObject *object) override;
             void register_member(ALife::_OBJECT_ID member_id);
             void unregister_member(ALife::_OBJECT_ID member_id);
             void notify_on_member_death(MEMBER *member);
-            MEMBER *member(ALife::_OBJECT_ID member_id, bool no_assert = false);
+            MEMBER *member(ALife::_OBJECT_ID member_id, bool no_assert = false) const;
+            void clear_member_links();
+            void refresh_member_links();
 virtual void on_before_register() override;
             void on_after_game_load();
 virtual bool synchronize_location() override;
@@ -593,7 +597,7 @@ virtual CSE_ALifeDynamicObject& get_object() override { return *this; }
             ALife::_OBJECT_ID commander_id();
             MEMBERS const& squad_members() const;
             ALife::_OBJECT_ID get_squad_memberId(int index) const { return m_members.get_key_at(index); }
-            MEMBER* get_squad_member(int index) const { return m_members.get_value_at(index); }
+            MEMBER* get_squad_member(int index) const { return member(m_members.get_key_at(index), true); }
             u32 npc_count() const;
             void clear_location_types();
             void add_location_type(const char* mask);

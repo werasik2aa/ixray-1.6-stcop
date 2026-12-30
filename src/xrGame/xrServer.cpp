@@ -14,7 +14,6 @@
 #include "ai_space.h"
 #include "object_broker.h"
 #include "file_transfer.h"
-#include "screenshot_server.h"
 #include "xrServer_info.h"
 #include "xrServer_Objects.h"
 #include "../xrCore/ConnectionSecrets.h"
@@ -23,7 +22,6 @@
 #pragma warning(disable:4995)
 #include <functional>
 
-#include "SaveObjectHelpers.h"
 #pragma warning(pop)
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -61,8 +59,6 @@ void xrClientData::Clear()
     net_Ready = false;
     net_Accepted = false;
     net_PassUpdates = true;
-    m_ping_warn.m_maxPingWarnings = 0;
-    m_ping_warn.m_dwLastMaxPingWarningTime = 0;
     m_admin_rights.m_has_admin_rights = false;
 }
 
@@ -78,7 +74,6 @@ xrServer::xrServer()
     m_aDelayedPackets.clear();
     m_server_logo = nullptr;
     m_server_rules = nullptr;
-    m_last_updates_size = 0;
     m_last_update_time = 0;
 }
 
@@ -95,7 +90,7 @@ xrServer::~xrServer()
     IClient* TempClient = net_players.GetFoundClient(&ClientDestroyer::true_generator);
     while (TempClient)
     {
-        client_Destroy(TempClient);
+        DetachClient(TempClient);
         TempClient = net_players.GetFoundClient(&ClientDestroyer::true_generator);
     }
 
@@ -292,68 +287,6 @@ void xrServer::GetServerInfo(CServerInfo* si)
         string32 FPSText = {};
         xr_strcat(FPSText, itoa((int)(1.f / Device.fTimeDelta), tmp, 10));
         si->AddItem("FPS", FPSText, RGB(205, 228, 178));
-    }
-}
-
-void xrServer::AddCheater(shared_str const& reason, ClientID const& cheaterID)
-{
-    CheaterToKick NewCheater;
-    NewCheater.reason = reason;
-    NewCheater.cheater_id = cheaterID;
-    m_cheaters.push_back(NewCheater);
-}
-
-void xrServer::KickCheaters()
-{
-    for (const CheaterToKick& ID : m_cheaters)
-    {
-        IClient* TempClient = GetClientByID(ID.cheater_id);
-        if (!TempClient)
-        {
-            Msg("! ERROR: KickCheaters: client [%u] not found", ID.cheater_id.value());
-            continue;
-        }
-        ClientID TempClientID = TempClient->ID;
-        DisconnectClient(TempClient, ID.reason.c_str());
-
-        NET_Packet P;
-        P.w_begin(M_GAMEMESSAGE);
-        P.w_u32(GAME_EVENT_SERVER_STRING_MESSAGE);
-        P.w_stringZ(ID.reason.c_str() + 2);
-        Level().Server->SendBroadcast(TempClientID, P);
-    }
-    m_cheaters.clear();
-}
-
-void xrServer::MakeScreenshot(ClientID const& admin_id, ClientID const& cheater_id)
-{
-    if ((cheater_id == SV_Client->ID) && g_dedicated_server)
-    {
-        return;
-    }
-    for (int i = 0; i < sizeof(m_screenshot_proxies) / sizeof(clientdata_proxy*); ++i)
-    {
-        if (!m_screenshot_proxies[i]->is_active())
-        {
-            m_screenshot_proxies[i]->make_screenshot(admin_id, cheater_id);
-            Msg("* admin [%u] is making screeshot of client [%u]", admin_id.value(), cheater_id.value());
-            return;
-        }
-    }
-    Msg("! ERROR: SV: not enough file transfer proxies for downloading screenshot, please try later ...");
-}
-void xrServer::initialize_screenshot_proxies()
-{
-    for (int i = 0; i < sizeof(m_screenshot_proxies) / sizeof(clientdata_proxy*); ++i)
-    {
-        m_screenshot_proxies[i] = new clientdata_proxy(m_file_transfers);
-    }
-}
-void xrServer::deinitialize_screenshot_proxies()
-{
-    for (int i = 0; i < sizeof(m_screenshot_proxies) / sizeof(clientdata_proxy*); ++i)
-    {
-        xr_delete(m_screenshot_proxies[i]);
     }
 }
 

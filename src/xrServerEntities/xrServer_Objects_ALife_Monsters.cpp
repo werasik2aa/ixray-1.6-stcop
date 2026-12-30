@@ -27,6 +27,7 @@
 #	include "game_graph.h"
 #	include "ai_space.h"
 #	include "alife_group_registry.h"
+#	include "alife_graph_registry.h"
 #	include "alife_simulator.h"
 #	include "alife_registry_container.h"
 #	include "ef_primary.h"
@@ -1288,6 +1289,11 @@ void CSE_ALifeCreatureAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
         tNetPacket.r_u64(m_game_death_time);
 }
 
+bool CSE_ALifeCreatureAbstract::Net_Relevant()
+{
+    return !m_bOnline && ID_Parent == ALife::INVALID_OBJECT_ID;
+}
+
 void CSE_ALifeCreatureAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Write(tNetPacket);
@@ -1775,11 +1781,7 @@ void CSE_ALifeCreatureActor::load(NET_Packet &tNetPacket)
 
 bool CSE_ALifeCreatureActor::Net_Relevant()
 {
-#ifdef XRGAME_EXPORTS
-    return IsGameTypeSingle(); // this is a big question ;)
-#else
     return true;
-#endif
 }
 
 void CSE_ALifeCreatureActor::SyncRead(NET_Packet& Packet)
@@ -2512,7 +2514,7 @@ void CSE_ALifeMonsterBase::SyncRead(NET_Packet& Packet)
 void CSE_ALifeMonsterBase::UPDATE_Read(NET_Packet &tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    if (!IsGameTypeSingle())
     {
         return;
     }
@@ -2525,7 +2527,7 @@ void CSE_ALifeMonsterBase::UPDATE_Read(NET_Packet &tNetPacket)
 void CSE_ALifeMonsterBase::UPDATE_Write(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    if (!IsGameTypeSingle())
     {
         return;
     }
@@ -2550,7 +2552,7 @@ void CSE_ALifeMonsterBase::UPDATE_Serialize(ISaveObject& Object)
     BEGIN_CHUNK(Object,"CSE_ALifeMonsterBase::UPDATE")
     {
 #ifdef XRGAME_EXPORTS
-        if (g_pGamePersistent->GameType() != eGameIDSingle)
+        if (!IsGameTypeSingle())
         {
             Object << o_torso.pitch << o_torso.yaw << phSyncFlag;
             if (phSyncFlag) {
@@ -2584,13 +2586,7 @@ void CSE_ALifeMonsterBase::UPDATE_Serialize(ISaveObject& Object)
 
 bool CSE_ALifeMonsterBase::Net_Relevant()
 {
-#ifdef XRGAME_EXPORTS
-    if (g_pGamePersistent->GameType() != eGameIDSingle)
-    {
-        return g_Alive();
-    }
-#endif
-    return inherited1::Net_Relevant();
+    return g_Alive() || inherited1::Net_Relevant();
 }
 
 void CSE_ALifeMonsterBase::load(NET_Packet &tNetPacket)
@@ -2794,7 +2790,7 @@ void CSE_ALifeHumanStalker::STATE_Read(NET_Packet &tNetPacket, u16 size)
 void CSE_ALifeHumanStalker::UPDATE_Write(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    if (!IsGameTypeSingle())
     {
         return;
     }
@@ -2808,7 +2804,7 @@ void CSE_ALifeHumanStalker::UPDATE_Write(NET_Packet& tNetPacket)
 void CSE_ALifeHumanStalker::UPDATE_Read(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    if (!IsGameTypeSingle())
     {
         return;
     }
@@ -2856,6 +2852,10 @@ void CSE_ALifeHumanStalker::SyncWrite(NET_Packet& Packet)
 
 bool CSE_ALifeHumanStalker::Net_Relevant()
 {
+#ifdef XRGAME_EXPORTS
+    if (!m_bOnline)
+        return IsGameTypeSingle();
+#endif
     return g_Alive();
 }
 
@@ -2909,8 +2909,10 @@ CSE_Abstract *CSE_ALifeOnlineOfflineGroup::init()
 CSE_ALifeOnlineOfflineGroup::~CSE_ALifeOnlineOfflineGroup()
 {
 #ifdef XRGAME_EXPORTS
-    while (!m_members.empty())
-        unregister_member((*m_members.begin()).first);
+    if (m_alife_simulator && m_alife_simulator->server_ptr() && (!g_pGameLevel || !Level().IsWorldTeardown()))
+        while (!m_members.empty())
+            unregister_member(m_members.begin()->first);
+
     xr_delete(m_brain);
 #endif
 }
@@ -2950,6 +2952,10 @@ void CSE_ALifeOnlineOfflineGroup::STATE_Read(NET_Packet& tNetPacket, u16 size)
         R_ASSERT2(false, "ALife group member list exceeds packet data");
         return;
     }
+#ifdef XRGAME_EXPORTS
+    clear_member_links();
+#endif
+    m_members.clear();
     for (u32 i = 0; i < count; ++i)
     {
         ALife::_OBJECT_ID id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
@@ -2959,14 +2965,72 @@ void CSE_ALifeOnlineOfflineGroup::STATE_Read(NET_Packet& tNetPacket, u16 size)
     }
 }
 
+bool CSE_ALifeOnlineOfflineGroup::Net_Relevant()
+{
+    return true;
+}
+
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
+    if (g_SpawnWriteVersion < SPAWN_VERSION)
+        return;
+
+    tNetPacket.w_vec3(o_Position);
+    tNetPacket.w_u16(m_tGraphID);
+    tNetPacket.w_u32(m_tNodeID);
+    tNetPacket.w_float(m_fDistance);
+    tNetPacket.w_u32(u32(m_members.size()));
+    for (const auto& member : m_members)
+        tNetPacket.w_object_id(member.first);
 }
 
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Read(tNetPacket);
+    if (tNetPacket.r_eof()) // Older saves have no group update data.
+        return;
+
+    if (tNetPacket.r_elapsed() < sizeof(Fvector) + sizeof(GameGraph::_GRAPH_ID) + sizeof(u32) * 2 + sizeof(float))
+        return;
+
+    Fvector position;
+    tNetPacket.r_vec3(position);
+    const GameGraph::_GRAPH_ID graphId = tNetPacket.r_u16();
+    const u32 nodeId = tNetPacket.r_u32();
+    const float distance = tNetPacket.r_float();
+    const u32 count = tNetPacket.r_u32();
+    if (count > tNetPacket.r_elapsed() / sizeof(ALife::_OBJECT_ID))
+        return;
+
+#ifdef XRGAME_EXPORTS
+    const bool replica = m_alife_simulator && !m_alife_simulator->server_ptr() &&
+        alife().objects().object(ID, true) == this;
+    if (replica)
+        alife().graph().remove(this, m_tGraphID);
+    clear_member_links();
+#endif
+
+    o_Position = position;
+    m_tGraphID = graphId;
+    m_tNodeID = nodeId;
+    m_fDistance = distance;
+    m_members.clear();
+    for (u32 i = 0; i < count; ++i)
+    {
+        const ALife::_OBJECT_ID id = tNetPacket.r_object_id();
+        if (id != ALife::INVALID_OBJECT_ID)
+            m_members.insert(MEMBERS::value_type(id, nullptr));
+    }
+
+#ifdef XRGAME_EXPORTS
+    if (replica)
+    {
+        m_flags.set(flUsedAI_Locations, !m_members.empty() && ai().game_graph().valid_vertex_id(m_tGraphID));
+        alife().graph().update(this);
+        refresh_member_links();
+    }
+#endif
 }
 
 void CSE_ALifeOnlineOfflineGroup::STATE_Serialize(ISaveObject& Object)

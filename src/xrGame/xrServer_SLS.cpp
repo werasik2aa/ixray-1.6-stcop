@@ -10,7 +10,6 @@
 #include "ai_space.h"
 #include "object_broker.h"
 #include "file_transfer.h"
-#include "screenshot_server.h"
 #include "xrServer_info.h"
 #include "xrServer_Objects.h"
 #include "../xrCore/ConnectionSecrets.h"
@@ -19,7 +18,6 @@
 #pragma warning(disable:4995)
 #include <functional>
 
-#include "SaveObjectHelpers.h"
 #pragma warning(pop)
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -90,7 +88,7 @@ void xrServer::SLS_Clear()
 
 bool xrServer::LoadSpawnResource()
 {
-    if (OwnerLevel == nullptr || !OwnerLevel->HasLevelResource(ELevelResource::Spawn))
+    if (!g_pGameLevel || !Level().HasLevelResource(ELevelResource::Spawn))
         return false;
     if (game_sv_Single* single = game != nullptr ? game->cast_game_sv_single() : nullptr; single != nullptr && single->custom_sls_default())
     {
@@ -155,7 +153,7 @@ bool xrServer::UnloadSpawnResource()
 
 void xrServer::SLS_Default()
 {
-    if (OwnerLevel != nullptr && !OwnerLevel->HasLevelResource(ELevelResource::Spawn))
+    if (g_pGameLevel && !Level().HasLevelResource(ELevelResource::Spawn))
         return;
     if (game->custom_sls_default())
     {
@@ -218,14 +216,7 @@ void xrServer::SLS_Default()
     _actor->set_name_replace("designer");
     _actor->s_flags.flags |= M_SPAWN_OBJECT_ASPLAYER;
     NET_Packet packet;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(packet, *_actor);
-    } else
-    {
-        packet.w_begin(M_SPAWN);
-        _actor->Spawn_Write(packet, true);
-    }
+    _actor->Spawn_Write(packet, true);
 
     u16 id;
     packet.r_begin(id);

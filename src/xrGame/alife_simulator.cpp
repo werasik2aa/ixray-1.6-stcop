@@ -71,7 +71,7 @@ CALifeSimulator::CALifeSimulator(xrServer* server, shared_str* command_line) :
 
     bool is_single = !xr_strcmp(p.m_game_type, "single");
 
-    if (is_single)
+    if (is_single && server)
     {
         string256 temp;
     xr_strcpy(temp,p.m_game_or_spawn);
@@ -93,7 +93,9 @@ CALifeSimulator::CALifeSimulator(xrServer* server, shared_str* command_line) :
         load_from_editor();
         return;
     }
-    if (is_single) {
+    if (!server)
+        load(p.m_game_or_spawn, true, true);
+    else if (is_single) {
         load(p.m_game_or_spawn, !xr_strcmp(p.m_new_or_load, "load") ? false : true, !xr_strcmp(p.m_new_or_load, "new"));
     }
     else //if(!xr_strcmp(p.m_alife, "alife"))

@@ -7,12 +7,11 @@ using NetworkServer = IPureServerSteam;
 using NetworkServer = IPureServer;
 #endif
 #include "game_sv_base.h"
-#include "xrServer_updates_compressor.h"
 #include "xrClientsPool.h"
 #include "FreeMP/ScriptEvents.h"
-#include "../xrNetServer/ClientConnectionOptions.h"
 
 class CSE_Abstract;
+class CALifeObjectRegistry;
 class CLevel;
 constexpr u32 NET_Latency = 50; // time in (ms)
 
@@ -26,15 +25,12 @@ public:
     CSE_Abstract* owner;
     bool net_Ready;
     bool net_Accepted;
+    xr_hash_set<ALife::_OBJECT_ID> conn_spawned_ids;
 
     bool net_PassUpdates;
     u32 net_LastMoveUpdateTime;
 
     game_PlayerState* ps;
-    struct{
-        u8 m_maxPingWarnings;
-        u32 m_dwLastMaxPingWarningTime;
-    }m_ping_warn;
     struct{
         bool m_has_admin_rights;
         u32 m_dwLoginTime;
@@ -43,11 +39,6 @@ public:
     shared_str m_cdkey_digest;
 
 
-    u32 m_last_update_time_15 = 0;
-    u32 m_last_update_time_10 = 0;
-    u32 m_last_update_time_05 = 0;
-    u32 m_last_update_time_5 = 0;
-    u32 m_last_update_time_1 = 0;
 
                             xrClientData();
     virtual ~xrClientData() override;
@@ -62,52 +53,27 @@ struct svs_respawn
 };
 IC bool operator < (const svs_respawn& A, const svs_respawn& B) { return A.timestamp<B.timestamp; }
 
-struct CheaterToKick
-{
-    shared_str reason;
-    ClientID cheater_id;
-};
-typedef xr_vector<CheaterToKick> cheaters_t;
-
 namespace file_transfer
 {
     class server_site;
-}//namespace file_transfer
+}
 
-class clientdata_proxy;
 class server_info_uploader;
 
 class xrServer :
     public NetworkServer
 {
 private:
-    CLevel* OwnerLevel = nullptr;
     shared_str m_host_name;
     xrS_entities entities;
     xr_hash_set<ALife::_OBJECT_ID> LevelSpawnIds;
-    xr_hash_map<u32, CLevel*> LocalClients;
-    u32 NextLocalClientId = 1;
     xr_multiset<svs_respawn> q_respawn;
-    cheaters_t m_cheaters;
 
     file_transfer::server_site* m_file_transfers;
-    clientdata_proxy* m_screenshot_proxies[MAX_PLAYERS_COUNT*2];
-    void initialize_screenshot_proxies();
-    void deinitialize_screenshot_proxies();
 
-    typedef server_updates_compressor::send_ready_updates_t::const_iterator update_iterator_t;
-    update_iterator_t m_update_begin;
-    update_iterator_t m_update_end;
-    server_updates_compressor m_updator;
-
-    void MakeUpdatePackets();
-    void SendUpdatePacketsToAll();
-    u32 m_last_updates_size;
     u32 m_last_update_time;
 
 
-    void SendServerInfoToClient(ClientID const & new_client);
-    server_info_uploader& GetServerInfoUploader();
 
     void LoadServerInfo();
 
@@ -118,14 +84,6 @@ private:
     IReader* m_server_rules;
 
     xr_deque<ScriptEvent> script_server_events;
-
-    struct UpdatePacket
-    {
-        CSE_Abstract* Entity = nullptr;
-        NET_Packet Packet;
-    };
-
-    xr_vector<UpdatePacket> m_update_packets;
 
     struct DelayedPacket
     {
@@ -147,56 +105,15 @@ private:
     void SendGameUpdateTo(IClient* client);
 
 private:
-    // use multiple generators, which allocates only when we need new IDs
-    struct IDChunkSet
-    {
-        struct IDChunkSetLow
-        {
-            union USet // 8 IDs in one set
-            {
-                struct BitSet
-                {
-                    u8 n1 : 1;
-                    u8 n2 : 1;
-                    u8 n3 : 1;
-                    u8 n4 : 1;
-                    u8 n5 : 1;
-                    u8 n6 : 1;
-                    u8 n7 : 1;
-                    u8 n8 : 1;
-                } bset;
-                u8 set;
-            } pack[255] = {}; // 8 * 255 = 2040 IDs in one low-level chunk
-            u8 empty = 255; // amount of free packs in chunk for fast search
-        } data[255] = {}; // 8*255*255 = 520200 IDs in one chunk (engine will melt down earlier than this will be full)
-        u8 empty = 255; // amout of empty low-level chunks for fast search
-    };
-    xr_vector<xr_unique_ptr<IDChunkSet>> m_id_chunks;
-    xr_queue<xr_pair<ALife::_TIME_ID, ALife::_OBJECT_ID>> m_pending_delete_id_queue;
-    xr_map<ALife::_OBJECT_ID, ALife::_TIME_ID> m_pending_delete_id_set;
-    ALife::_OBJECT_ID m_TopValidID = ALife::INVALID_OBJECT_ID;
-    xrCriticalSection m_id_chunksCS;
-
-    static constexpr size_t i1Shift = size_t(255)*255*8;
-    static constexpr size_t i2Shift = size_t(255)*8;
-    static constexpr size_t i3Shift = 8;
-    static constexpr ALife::_TIME_ID ID_delete_delay = 100000;
-
-    void FreeIDImpl(ALife::_OBJECT_ID ID);
-
-#ifdef DEBUG
-    // The IDs set in m_id_chunks, kept per server like them
-    size_t DebugIDCount = 0;
-    xr_set<ALife::_OBJECT_ID> DebugUsedIDs;
-
-    void VerifyIDDebug();
-#endif
+    xr_set<ALife::_OBJECT_ID> m_used_ids;
+    ALife::_OBJECT_ID m_next_id = 0;
+    xrCriticalSection m_idCS;
 
 protected:
-    void Server_Client_Check(IClient* CL);
-    void PerformCheckClientsForMaxPing();
+    void RefreshLocalHostClient(IClient* CL);
+    bool IsReadyToJoin();
 public:
-    game_sv_GameState* game;
+    game_sv_GameState* game = nullptr;
 
     void Export_game_type(IClient* CL);
     void Perform_game_export(IClient* target = nullptr);
@@ -204,17 +121,17 @@ public:
     void clear_ids();
     ALife::_OBJECT_ID PerformIDgen(ALife::_OBJECT_ID ID);
     void FreeID(ALife::_OBJECT_ID ID, u32 time);
-    ALife::_OBJECT_ID TopValidID() const;
+    ALife::_OBJECT_ID TopValidID();
 #ifdef DEBUG
     bool IsIDUsed(ALife::_OBJECT_ID ID);
 #endif
 
-    bool Perform_connect_spawn(CSE_Abstract* E, xrClientData* to, NET_Packet& P, NET_Packet& batch, xr_hash_map<ALife::_OBJECT_ID, bool>& spawned);
+    void net_Export(xrClientData* CL, NET_Packet& P);
     void Perform_transfer(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
     void Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta);
     void Perform_destroy(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);
 
-    CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, bool bSpawnWithClientsMainEntityAsParent=false, CSE_Abstract* tpExistedEntity=0, bool idReserved=false);
+    CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstract* existingEntity = nullptr);
     void Process_update(NET_Packet& P, ClientID sender);
     void Process_save(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
@@ -223,30 +140,16 @@ public:
     void Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, NET_Packet* pEPack);
     void Process_event_activate(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);
 
-    void SendConnectResult(IClient* CL, u8 res, u8 res1, char* ResultStr);
-    void SendConfigFinished(ClientID const & clientId);
-    void SendProfileCreationError(IClient* CL, char const * reason);
-    void AttachNewClient(IClient* CL);
-    virtual void OnBuildVersionRespond(IClient* CL, NET_Packet& P);
+    void SendConnectResult(IClient* CL);
 protected:
     xrClientsPool m_disconnected_clients;
     bool CheckAdminRights(const shared_str& user, const shared_str& pass, string512& reason);
-    virtual IClient* new_client(SClientConnectData* cl_data) override;
 
-    virtual bool Check_ServerAccess(IClient* CL, string512& reason) override { return true; }
 
-    virtual void BeginClientAuthentication(IClient* CL);
-            void RequestClientDigest(IClient* CL);
-            void ProcessClientDigest(xrClientData* xrCL, NET_Packet* P);
-            void KickCheaters();
 
-    virtual bool NeedToCheckClient_BuildVersion(IClient* CL);
-    virtual void Check_BuildVersion_Success(IClient* CL);
 
-    void SendConnectionData(IClient* CL);
     void OnChatMessage(NET_Packet* P, xrClientData* CL);
     void OnVoiceMessage(NET_Packet& P, ClientID sender);
-    void OnProcessClientMapData(NET_Packet& P, ClientID const & clientID);
 
 public:
     // constr / destr
@@ -261,30 +164,20 @@ public:
     virtual bool OnCL_QueryHost() override;
     virtual void SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0) override;
     virtual void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE) override;
-            void GetPooledState(xrClientData* xrCL);
             void ClearDisconnectedPool() { m_disconnected_clients.Clear(); }
 
-    virtual IClient* client_Create() override; // create client info
-    virtual IClient* client_Find_Get(ClientID ID); // Find earlier disconnected client
-    virtual void client_Destroy(IClient* C) override; // destroy client info
+    void DetachClient(IClient* CL) override;
 
     // utilities
     void entity_Destroy(CSE_Abstract *&P, bool release_id = true);
     u32 GetEntitiesNum() { return (u32)entities.size(); }
     CSE_Abstract* GetEntity(u32 Num);
-    u32 const GetLastUpdatesSize() const { return m_last_updates_size; }
 
     xrClientData* ID_to_client(ClientID ID, bool ScanAll = false) { return (xrClientData*)(IPureServer::ID_to_client(ID, ScanAll)); }
     CSE_Abstract* ID_to_entity(ALife::_OBJECT_ID ID);
 
     // main
-    virtual EConnect Connect(shared_str& session_name, GameDescriptionData & game_descr, CLevel* owner);
-    CLevel* GetOwnerLevel() const { return OwnerLevel; }
-    bool AcceptLocalClient(CLevel* client, const ClientConnectionOptions& options, ClientID& clientID);
-    void AttachLocalHostClient(CLevel* client);
-    bool ReceiveLocalPacket(ClientID sender, const void* data, u32 size);
-    void DisconnectLocalClient(ClientID clientID);
-    void _SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags, u32 dwTimeout) override;
+    bool InitServer(shared_str& session_name, GameDescriptionData& game_descr);
     virtual void Disconnect();
     virtual void Update();
     void SLS_Default();
@@ -297,13 +190,11 @@ public:
             shared_str level_version(const shared_str &server_options) const;
     static const char* get_map_download_url(const char* level_name, const char* level_version);
 
-    void create_direct_client();
+    IClient* AttachClient(SClientConnectData* cl_data) override;
     bool IsDedicated() const {return m_bDedicated;}
 
     virtual void Assign_ServerType(string512& res) override {}
     const shared_str& GetHostName() const { return m_host_name; }
-            void AddCheater(shared_str const & reason, ClientID const & cheaterID);
-            void MakeScreenshot(ClientID const & admin_id, ClientID const & cheater_id);
 
     virtual void GetServerInfo(CServerInfo* si) override;
             void SendPlayersInfo(ClientID const & to_client);
@@ -339,11 +230,3 @@ enum e_dbg_net_Draw_Flags
 };
 extern Flags32 dbg_net_Draw_Flags;
 #endif
-
-//this is a response tag that server puts in the first byte of response packet.
-enum MapSyncResponse
-{
-    SuccessSync = 0, // in this case, all is OK :)
-    InvalidChecksum = 1, // in this case, client has corrupted map geometry (checksum error)
-    YouHaveOtherMap = 2 // in this case, client has other map
-}; //enum

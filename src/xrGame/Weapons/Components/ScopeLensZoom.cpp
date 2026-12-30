@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "ScopeLensZoom.h"
 #include "../../Weapon.h"
-#include "../../SaveObjectHelpers.h"
+#include "../../../xrCore/Save/SaveObject.h"
 
 void TScopeLensZoom::BeginComponent(IComponentOwner* O)
 {

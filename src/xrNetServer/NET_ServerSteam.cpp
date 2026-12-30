@@ -12,13 +12,17 @@ IPureServerSteam::~IPureServerSteam()
     DestroyConnection();
 }
 
-bool IPureServerSteam::CreateConnection(GameDescriptionData& description, ServerConnectionOptions& options)
+bool IPureServerSteam::CreateConnection(GameDescriptionData& description, ConnectionOptions& options)
 {
     if (!inherited::CreateConnection(description, options))
         return false;
 
+    const bool coop = strstr(GetConnectOptions().c_str(), "/single") != nullptr;
+    if (coop && psNET_CoopMode != NET_COOP_STEAM_FRIENDS)
+        return true;
+
     if (!SteamManager.Initialize())
-        return true; // Direct IP remains available.
+        return true; // IP transport remains available.
 
     m_steam_interface = SteamManager.Sockets();
     ISteamNetworkingUtils* utils = SteamManager.Utils();
@@ -28,7 +32,7 @@ bool IPureServerSteam::CreateConnection(GameDescriptionData& description, Server
 
     m_steam_poll_group = m_steam_interface->CreatePollGroup();
     if (m_steam_poll_group != k_HSteamNetPollGroup_Invalid)
-        m_steam_socket = m_steam_interface->CreateListenSocketP2P(options.dwServerPort, 0, nullptr);
+        m_steam_socket = m_steam_interface->CreateListenSocketP2P(options.server_port, 0, nullptr);
 
     if (m_steam_socket == k_HSteamListenSocket_Invalid)
     {
@@ -37,11 +41,11 @@ bool IPureServerSteam::CreateConnection(GameDescriptionData& description, Server
         m_steam_poll_group = k_HSteamNetPollGroup_Invalid;
         m_steam_interface = nullptr;
         SteamManager.Shutdown();
-        Msg("! [Steam] P2P unavailable; direct IP remains available");
+        Msg("! [Steam] P2P unavailable; IP transport remains available");
         return true;
     }
 
-    SteamManager.SetHost(u16(options.dwServerPort));
+    SteamManager.SetHost(u16(options.server_port));
     return true;
 }
 

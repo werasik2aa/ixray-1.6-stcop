@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "ScopeBrightness.h"
 #include "../../Weapon.h"
-#include "../../SaveObjectHelpers.h"
+#include "../../../xrCore/Save/SaveObject.h"
 
 void TScopeBrightness::BeginComponent(IComponentOwner* O)
 {

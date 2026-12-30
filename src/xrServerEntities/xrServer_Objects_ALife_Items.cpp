@@ -393,6 +393,9 @@ void CSE_ALifeItem::FillProps(const char* pref, PropItemVec& values)
 
 bool CSE_ALifeItem::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     if (inherited1::Net_Relevant())
         return (true);
 
@@ -440,6 +443,9 @@ CSE_ALifeItemTorch::~CSE_ALifeItemTorch()
 
 bool CSE_ALifeItemTorch::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     if (m_attached) return true;
     return inherited::Net_Relevant();
 }
@@ -806,6 +812,9 @@ u16 CSE_ALifeItemWeapon::get_ammo_magsize()
 
 bool CSE_ALifeItemWeapon::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     if (wpn_flags==1)
         return true;
 
@@ -1891,6 +1900,9 @@ void CSE_ALifeItemCustomOutfit::FillProps(const char* pref, PropItemVec& items)
 
 bool CSE_ALifeItemCustomOutfit::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     return (true);
 }
 
@@ -1952,6 +1964,9 @@ void CSE_ALifeItemHelmet::FillProps(const char* pref, PropItemVec& items)
 
 bool CSE_ALifeItemHelmet::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     return (true);
 }
 
@@ -2025,5 +2040,8 @@ void CSE_ALifeItemMagazine::FillProps(const char* pref, PropItemVec& items)
 
 bool CSE_ALifeItemMagazine::Net_Relevant()
 {
+    if (!m_bOnline)
+        return !attached();
+
     return true;
 }

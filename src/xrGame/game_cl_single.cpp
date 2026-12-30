@@ -4,6 +4,10 @@
 #include "UIGameSP.h"
 #include "Actor.h"
 #include "clsid_game.h"
+#include "Level.h"
+#include "ai_space.h"
+#include "alife_simulator.h"
+#include "alife_time_manager.h"
 
 using namespace luabind;
 
@@ -19,6 +23,19 @@ xr_token difficulty_type_token [ ]={
 
 game_cl_Single::game_cl_Single()
 {
+}
+
+game_cl_Single::~game_cl_Single()
+{
+    delete_data(m_alife_simulator);
+}
+
+void game_cl_Single::Init()
+{
+    inherited::Init();
+    if (OnClient() && !Level().IsDemoPlay() && !Level().UseLocalTransport() && !ai().get_alife() &&
+        !xr_strcmp(g_pGamePersistent->m_game_params.m_alife, "alife"))
+        m_alife_simulator = new CALifeSimulator(nullptr, &Level().m_caServerOptions);
 }
 
 CUIGameCustom* game_cl_Single::createGameUI()
@@ -41,21 +58,19 @@ char* game_cl_Single::getTeamSection(int Team)
 
 void game_cl_Single::OnDifficultyChanged()
 {
-    Actor()->OnDifficultyChanged();
+    if (CActor* actor = Actor())
+        actor->OnDifficultyChanged();
 }
-
-#include "ai_space.h"
-#include "alife_simulator.h"
-#include "alife_time_manager.h"
 
 void game_cl_Single::SetGameTimeFactor(const float fTimeFactor)
 {
-    Level().Server->game->SetGameTimeFactor(fTimeFactor);
+    if (OnServer())
+        Level().Server->game->SetGameTimeFactor(fTimeFactor);
 }
 
 void game_cl_Single::SetEnvironmentGameTimeFactor(const float fTimeFactor)
 {
-    if (ai().get_alife() && ai().alife().initialized())
+    if (OnServer() && ai().get_alife() && ai().alife().initialized())
         Level().Server->game->SetGameTimeFactor(fTimeFactor);
     else
         inherited::SetEnvironmentGameTimeFactor(fTimeFactor);

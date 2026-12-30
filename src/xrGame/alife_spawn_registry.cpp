@@ -14,6 +14,7 @@
 #include "patrol_path_storage.h"
 #include "game_graph.h"
 #include "GamePersistent.h"
+#include "Level.h"
 #include "../xrCore/FS_internal.h"
 #include <filesystem>
 
@@ -75,7 +76,7 @@ void CALifeSpawnRegistry::load(IReader &file_stream, const char* game_name)
 
     string_path file_name;
 
-    if (g_pGamePersistent->GameType() == eGameIDSingle)
+    if (IsGameTypeSingle())
     {
         bool file_exists = !!FS.exist(file_name, "$game_spawn$", *m_spawn_name, ".spawn");
         R_ASSERT3(file_exists, "Can't find spawn file:", *m_spawn_name);
@@ -113,7 +114,7 @@ void CALifeSpawnRegistry::Serialize(ISaveObject& Object)
 
             string_path file_name;
 
-            if (g_pGamePersistent->GameType() == eGameIDSingle)
+            if (IsGameTypeSingle())
             {
                 bool file_exists = !!FS.exist(file_name, "$game_spawn$", *m_spawn_name, ".spawn");
                 R_ASSERT(file_exists, "Can't find spawn file:", *m_spawn_name);
@@ -140,7 +141,7 @@ void CALifeSpawnRegistry::load(LPCSTR spawn_name)
     string_path file_name;
 
     bool explicitPath = false;
-    if (g_pGamePersistent->GameType() == eGameIDSingle)
+    if (IsGameTypeSingle())
     {
         explicitPath = strchr(spawn_name, ':') != nullptr || strchr(spawn_name, '/') != nullptr || strchr(spawn_name, '\\') != nullptr;
         if (explicitPath)

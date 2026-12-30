@@ -645,6 +645,7 @@ SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeStationaryMgun,CSE_ALifeDynamicObjectVisual
 
                                     CSE_ALifeStationaryMgun(const char* caSection);
 virtual ~CSE_ALifeStationaryMgun() override;
+    bool Net_Relevant() override;
 
 SERVER_ENTITY_DECLARE_END
 

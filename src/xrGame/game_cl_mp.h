@@ -4,11 +4,7 @@
 #include "../../xrUI/ui_defs.h"
 #include "Spectator.h"
 #include "file_transfer.h"
-#include "screenshot_server.h"
 
-#ifdef XR_MP_BUILD
-#include "screenshot_manager.h"
-#endif //  XR_MP_BUILD
 
 class CUIWindow;
 class CUISpeechMenu;
@@ -146,7 +142,6 @@ protected:
     virtual void ChatSay(const char* phrase, bool bAll) override;
 
     virtual void OnChatMessage(NET_Packet* P) override;
-    virtual void OnWarnMessage(NET_Packet* P) override;
     virtual void OnRadminMessage(u16 type, NET_Packet* P) override;
 
     virtual void UpdateMapLocations() {}
@@ -254,28 +249,18 @@ public:
     virtual void OnConnected() override;
     virtual const char* GetGameScore(string32& score_dest) {return ""; }
 
-#ifdef XR_MP_BUILD
-    screenshot_manager ss_manager;
-#endif //  XR_MP_BUILD
 
                 void AddSoundMessage(const char* sound_name, u32 const sound_priority, u32 const soundID);
                 void PlaySndMessage(u32 ID);
                 typedef xr_delegate<void (u32 const)> player_info_reply_cb_t;
                 bool RequestPlayersInfo(player_info_reply_cb_t const pinfo_repl_cb);
 private:
-                u8* buffer_for_compress;
-                u32 buffer_for_compress_size;
-                CMemoryWriter upload_memory_writer;
-                void reinit_compress_buffer(u32 need_size);
-                void deinit_compress_buffer();
 
                 void start_receive_server_info(ClientID const & svclient_id);
 
                 player_info_reply_cb_t m_players_info_reply;
                 void ProcessPlayersInfoReply(NET_Packet & P);
 public:
-                void SendCollectedData(u8 const* buffer, u32 buffer_size, u32 uncompressed_size);
-                void PrepareToReceiveFile(ClientID const & from_client, shared_str const & client_session_id);
 
                 struct fr_callback_binder
                 {
@@ -287,7 +272,6 @@ public:
                     game_cl_mp* m_owner;
                     CMemoryWriter m_writer;
                     fr_callback_binder() : m_frnode(NULL), m_active(false) {}
-                    void receiving_file_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                     void receiving_serverinfo_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                 };
 private:
@@ -297,17 +281,11 @@ public:
                 bool is_buy_menu_ready() const { return m_ready_to_open_buy_menu; }
                 void set_buy_menu_not_ready() { m_ready_to_open_buy_menu = false; }
 
-                void decompress_and_save_screenshot(const char* file_name, u8* data, u32 data_size, u32 file_size);
 
                 void extract_server_info(u8* data_ptr, u32 data_size);
                 fr_callback_binder* get_receiver_cb_binder();
-                void draw_all_active_binder_states();
-                void draw_downloads(bool draw);
 
-                void sending_screenshot_callback(file_transfer::sending_status_t status, u32 bytes_sent, u32 data_size);
 //-------------------------------------------------------------------------------------------------
-                static void generate_file_name(string_path& file_name, const char* file_suffix, SYSTEMTIME const& date_time);
-                static const char* make_file_name(const char* session_id, string_path & dest);
 //-------------------------------------------------------------------------------------------------
 
     virtual game_cl_mp* cast_game_cl_mp() override { return this; }

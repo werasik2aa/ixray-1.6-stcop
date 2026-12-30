@@ -27,7 +27,7 @@ IPureClient::~IPureClient()
 
 // -----------------------------------------------------------------------------
 #pragma region connect / disconnect
-void IPureClient::ParseConnectionOptions(const char* options, ClientConnectionOptions& out)
+void IPureClient::ParseConnectionOptions(const char* options, ConnectionOptions& out)
 {
     const char* end = strchr(options, '/');
     const size_t length = end ? size_t(end - options) : xr_strlen(options);
@@ -64,27 +64,14 @@ void IPureClient::ParseConnectionOptions(const char* options, ClientConnectionOp
     }
 
     // SERVER PORT
-    out.sv_port = START_PORT_LAN_SV;
+    out.server_port = START_PORT_LAN_SV;
     if (strstr(options, "port="))
     {
         string64 portstr;
         xr_strcpy(portstr, strstr(options, "port=") + 5);
         if (strchr(portstr, '/')) *strchr(portstr, '/') = 0;
-        out.sv_port = atol(portstr);
-        clamp(out.sv_port, int(START_PORT), int(END_PORT));
-    }
-
-    // CLIENT PORT
-    out.bClPortWasSet = false;
-    out.cl_port = START_PORT_LAN_CL;
-    if (strstr(options, "portcl="))
-    {
-        string64 portstr;
-        xr_strcpy(portstr, strstr(options, "portcl=") + 7);
-        if (strchr(portstr, '/')) *strchr(portstr, '/') = 0;
-        out.cl_port = atol(portstr);
-        clamp(out.cl_port, int(START_PORT), int(END_PORT));
-        out.bClPortWasSet = true;
+        out.server_port = atol(portstr);
+        clamp(out.server_port, int(START_PORT), int(END_PORT));
     }
 }
 
@@ -96,7 +83,7 @@ bool IPureClient::Connect(const char* options)
 
     if (!UseDirectConnection())
     {
-        ClientConnectionOptions connectOpt;
+        ConnectionOptions connectOpt;
         ParseConnectionOptions(options, connectOpt);
 
         net_Connected = EnmConnectionWait;
@@ -300,7 +287,7 @@ void ClSteamNetConnectionStatusChangedCallback(SteamNetConnectionStatusChangedCa
 
 #pragma region connect / disconnect
 
-bool IPureClient::CreateConnection(ClientConnectionOptions & connectOpt)
+bool IPureClient::CreateConnection(ConnectionOptions & connectOpt)
 {
     m_bWasConnected = false;
     m_bGameDescriptionRecieved = false;
@@ -345,7 +332,7 @@ bool IPureClient::CreateConnection(ClientConnectionOptions & connectOpt)
     SteamNetworkingIPAddr serverAddr;
     serverAddr.Clear();
 
-    int sv_port = connectOpt.sv_port;
+    int sv_port = connectOpt.server_port;
     //if (stricmp(connectOpt.server_name, "localhost") == 0) // 127.0.0.1 ?!
     //{
     //	serverAddr.SetIPv6LocalHost((uint16)sv_port);

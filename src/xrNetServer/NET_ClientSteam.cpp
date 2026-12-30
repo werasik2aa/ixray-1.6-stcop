@@ -14,7 +14,7 @@ IPureClientSteam::~IPureClientSteam()
     DestroyConnection();
 }
 
-bool IPureClientSteam::CreateConnection(ClientConnectionOptions& options)
+bool IPureClientSteam::CreateConnection(ConnectionOptions& options)
 {
     if (strncmp(options.server_name, "steam:", 6) != 0)
         return inherited::CreateConnection(options);
@@ -39,12 +39,12 @@ bool IPureClientSteam::CreateConnection(ClientConnectionOptions& options)
     utils->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_SendBufferSize, 24 * 1024 * 1024);
     utils->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_TimeoutConnected, 5000);
     utils->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_TimeoutInitial, 15000);
-    m_hConnection = m_pInterface->ConnectP2P(identity, options.sv_port, 0, nullptr);
+    m_hConnection = m_pInterface->ConnectP2P(identity, options.server_port, 0, nullptr);
     if (m_hConnection == k_HSteamNetConnection_Invalid)
         return false;
 
     GClientCallback = this;
-    Msg("* [Steam] Connecting to SteamID %llu, port %d", id, options.sv_port);
+    Msg("* [Steam] Connecting to SteamID %llu, port %d", id, options.server_port);
     return true;
 }
 

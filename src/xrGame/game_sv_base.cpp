@@ -13,7 +13,6 @@
 #include "object_broker.h"
 #include "alife_simulator.h"
 #include "debug_renderer.h"
-#include "SaveObjectHelpers.h"
 
 #define			MAPROT_LIST_NAME		"maprot_list.ltx"
 string_path MAPROT_LIST = "";
@@ -583,13 +582,7 @@ CSE_Abstract* game_sv_GameState::spawn_end(CSE_Abstract* E, ClientID id)
 {
     NET_Packet P;
     u16 skip_header;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *E);
-    } else
-    {
-        E->Spawn_Write(P,true);
-    }
+    E->Spawn_Write(P,true);
     P.r_begin(skip_header);
     CSE_Abstract* N = m_server->Process_spawn(P,id);
     F_entity_Destroy(E);
@@ -760,33 +753,17 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             OnHit(id_src, id_dest, tNetPacket);
             m_server->SendBroadcast(BroadcastCID,tNetPacket,net_flags(true,true));
         }break;
-    case GAME_EVENT_CREATE_CLIENT:
-        {
-            IClient* CL = (IClient*)m_server->ID_to_client(sender);
-            VERIFY2(CL, "bad create client message GAME_EVENT_CREATE_CLIENT");
-            if (CL == nullptr) { break; }
-
-            CL->flags.bConnected = true;
-            m_server->AttachNewClient(CL);
-        }break;
-    case GAME_EVENT_PLAYER_AUTH:
-        {
-            IClient* CL = m_server->ID_to_client(sender);
-            m_server->OnBuildVersionRespond(CL, tNetPacket);
-        }break;
     case GAME_EVENT_CREATE_PLAYER_STATE:
         {
             xrClientData* CL = m_server->ID_to_client(sender);
-            R_ASSERT2(CL,
-                make_string<const char*>("M_CREATE_PLAYER_STATE: client 0x%08x not found",
-                    sender.value()
-                )
-            );
+            if (!CL || !CL->flags.bVerified || CL->net_Accepted)
+                break;
+            xr_delete(CL->ps);
             CL->ps = createPlayerState(&tNetPacket);
             CL->ps->m_online_time = Level().timeServer();
             CL->ps->DeathTime = Device.dwTimeGlobal;
 
-            if (m_server->GetOwnerLevel()->UseDirectConnection())
+            if (Level().UseDirectConnection())
                 break;
 
             if (Level().IsDemoPlay())
@@ -826,7 +803,6 @@ void game_sv_GameState::AddDelayedEvent(NET_Packet &tNetPacket, u16 type, u32 ti
     case GAME_EVENT_VOTE_START:
     case GAME_EVENT_VOTE_YES:
     case GAME_EVENT_VOTE_NO:
-    case GAME_EVENT_PLAYER_AUTH:
     case GAME_EVENT_CREATE_PLAYER_STATE:
         {
             m_event_queue->Create(tNetPacket,type,time,sender);

@@ -986,7 +986,7 @@ namespace ViewerWindowDetail
             }
             CLevel* serverLevel = server->GetLevel();
             CLevel* clientLevel = client->GetLevel();
-            const bool ownerBound = serverLevel->Server != nullptr && serverLevel->Server->GetOwnerLevel() == serverLevel &&
+            const bool ownerBound = serverLevel->Server != nullptr && clientLevel->GetRemoteLevel() == serverLevel &&
                 clientLevel->Server == nullptr && clientLevel->RemoteServerEndpoint() == serverLevel->Server;
             const xrClientData* hostOnServer = ownerBound ? static_cast<const xrClientData*>(serverLevel->Server->GetServerClient()) : nullptr;
             const xrClientData* clientOnServer = ownerBound ? serverLevel->Server->ID_to_client(clientLevel->GetClientID()) : nullptr;
@@ -1561,7 +1561,7 @@ namespace ViewerWindowDetail
             ui.Preset.SpawnActor = false;
             ui.Preset.StartAlife = false;
             ui.Preset.Role = EViewerRole::Standalone;
-            ui.Preset.RemoteServer = nullptr;
+            ui.Preset.RemoteLevel = nullptr;
         }
         ui.Preset.EditorKind = kind;
         ui.SyncToPreset();

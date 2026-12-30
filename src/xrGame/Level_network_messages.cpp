@@ -11,6 +11,7 @@
 #include "Artefact.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "ai_space.h"
+#include "alife_simulator.h"
 #include "saved_game_wrapper.h"
 #include "level_graph.h"
 #include "file_transfer.h"
@@ -84,6 +85,20 @@ void CLevel::ClientReceive()
         u16 m_type;
         ALife::_OBJECT_ID ID;
         P->r_begin(m_type);
+        if (m_type == M_COMPRESSED_PACKET)
+        {
+            if (!DecompressPacket(*P))
+            {
+                net_msg_Release();
+                continue;
+            }
+            P->r_begin(m_type);
+            if (m_type != M_SV_SPAWNS && m_type != M_UPDATE_OBJECTS && m_type != M_SV_UPDATE_OBJECTS)
+            {
+                net_msg_Release();
+                continue;
+            }
+        }
 
 #ifdef _DEBUG
         Msg("Process package %d", m_type);
@@ -92,12 +107,10 @@ void CLevel::ClientReceive()
         switch (m_type)
         {
         case M_SPAWN:
-        case M_SPAWN_LOCAL:
             {
                 if (!bReady) //!m_bGameConfigStarted ||
                 {
-                    Msg("! Unconventional M_SPAWN received : map_data[%s] | bReady[%s] | deny_m_spawn[%s]",
-                        (map_data.m_map_sync_received) ? "true" : "false",
+                    Msg("! Unconventional M_SPAWN received : bReady[%s] | deny_m_spawn[%s]",
                         (bReady) ? "true" : "false",
                         deny_m_spawn ? "true" : "false");
                     break;
@@ -130,7 +143,7 @@ void CLevel::ClientReceive()
 
                     u16 type;
                     spawn.r_begin(type);
-                    if (type != M_SPAWN && type != M_SPAWN_LOCAL)
+                    if (type != M_SPAWN)
                     {
                         Msg("! Invalid packet type in spawn batch: %u", type);
                         break;
@@ -180,20 +193,20 @@ void CLevel::ClientReceive()
                 u32 NumSteps = physics_world()->CalcNumSteps(dTime);
                 SetNumCrSteps(NumSteps);
             }break;
-        case M_COMPRESSED_UPDATE_OBJECTS:
-            {
-                u8 compression_type = P->r_u8();
-                ProcessCompressedUpdate(*P, compression_type);
-            }break;
+        case M_SV_UPDATE_OBJECTS:
+            if (OnClient() && IsGameTypeSingle() && ai().get_alife())
+                ai().alife().net_Import(*P);
+            break;
         case M_CL_UPDATE:
+        case M_CL_UPDATE_1OBJECT:
             {
                 if (OnClient())
                 {
                     break;
                 }
 
-                (*P) >> ID;
-                u32 Ping = P->r_u32();
+                ID = P->r_object_id();
+                u32 Ping = m_type == M_CL_UPDATE ? P->r_u32() : 0;
                 CObject* finded = Objects.net_Find(ID);
                 CGameObject* O = finded != nullptr ? finded->cast_game_object() : nullptr;
                 if (O == nullptr)
@@ -223,7 +236,8 @@ void CLevel::ClientReceive()
                 u32 NumSteps = physics_world()->CalcNumSteps(dTime);
                 SetNumCrSteps(NumSteps);
 
-                O->CrPr_SetActivationStep(u32(physics_world()->StepsNum()) - NumSteps);
+                const u64 currentStep = physics_world()->StepsNum();
+                O->CrPr_SetActivationStep(u32(currentStep >= NumSteps ? currentStep - NumSteps : 0));
                 AddActor_To_Actors4CrPr(O);
 
             }break;
@@ -246,14 +260,6 @@ void CLevel::ClientReceive()
                 }
             }break;
         //------------------------------------------------
-        case M_CL_INPUT:
-            {
-                ID = P->r_object_id();
-                CObject* O = Objects.net_Find(ID);
-                if (0 == O) break;
-                O->net_ImportInput(*P);
-            }break;
-        //---------------------------------------------------
         case M_SV_CONFIG_NEW_CLIENT:
             InitializeClientGame(*P);
             break;
@@ -268,23 +274,6 @@ void CLevel::ClientReceive()
                     SpawnDemoSpectator();
                 }
             }break;
-        case M_MIGRATE_DEACTIVATE: // TO:   Changing server, just deactivate
-            {
-                NODEFAULT;
-            }
-            break;
-        case M_MIGRATE_ACTIVATE: // TO:   Changing server, full state
-            {
-                NODEFAULT;
-            }
-            break;
-        case M_CHAT:
-            {
-                char buffer[256];
-                P->r_stringZ(buffer);
-                Msg("- %s",buffer);
-            }
-            break;
         case M_GAMEMESSAGE:
             {
                 if (!game) break;
@@ -317,14 +306,9 @@ void CLevel::ClientReceive()
             {
                 ClientSave();
             }break;
-        case M_AUTH_CHALLENGE:
-            {
-                ClientSendProfileData();
-                OnBuildVersionChallenge();
-            }break;
         case M_CLIENT_CONNECT_RESULT:
             {
-                OnConnectResult(P);
+                OnConnectResult(*P);
             }break;
         case M_CHAT_MESSAGE:
             {
@@ -337,23 +321,10 @@ void CLevel::ClientReceive()
             Game().OnVoiceMessage(P);
         }break;
 
-        case M_CLIENT_WARN:
-            {
-                if (!game) break;
-                Game().OnWarnMessage(P);
-            }break;
         case M_REMOTE_CONTROL_AUTH:
         case M_REMOTE_CONTROL_CMD:
             {
                 Game().OnRadminMessage(m_type, P);
-            }break;
-        case M_SV_MAP_NAME:
-            {
-                map_data.ReceiveServerMapSync(*P);
-            }break;
-        case M_SV_DIGEST:
-            {
-                SendClientDigestToServer();
             }break;
         case M_CHANGE_LEVEL_GAME:
             {
@@ -398,10 +369,6 @@ void CLevel::ClientReceive()
                     MakeReconnect();
                 }
             }break;
-        case M_CHANGE_SELF_NAME:
-            {
-                net_OnChangeSelfName(P);
-            }break;
         case M_BULLET_CHECK_RESPOND:
             {
                 if (!game) break;
@@ -414,9 +381,6 @@ void CLevel::ClientReceive()
                     if (!game) break;
                 game_events->insert(*P);
                 if (DebugEvents) ProcessGameEvents();
-            }break;
-        case M_STATISTIC_UPDATE_RESPOND: //deprecated, see  xrServer::OnMessage
-            {
             }break;
         case M_FILE_TRANSFER:
             {

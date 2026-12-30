@@ -29,8 +29,6 @@
 #include "MainMenu.h"
 #include "WeaponKnife.h"
 #include "RegistryFuncs.h"
-#include "screenshot_server.h"
-#include "../xrCore/compression/ppmd/ppmd_compressor.h"
 #include "../xrCore/compression/rtc/rt_compressor.h"
 #include "game_cl_mp_snd_messages.h"
 #include "../3rd-party/crypto/crypto.h"
@@ -48,7 +46,6 @@
 #define KILLEVENT_GRID_HEIGHT	64
 
 
-bool g_draw_downloads = false;
 
 game_cl_mp::game_cl_mp()
 {
@@ -76,8 +73,6 @@ game_cl_mp::game_cl_mp()
     //-------------------------------------
     LoadBonuses();
     //-------------------------------------
-    buffer_for_compress = nullptr;
-    buffer_for_compress_size = 0;
     //-----------------------------------------------------------
     //-----------------------------------------------------------
 /*	pBuySpawnMsgBox		= new CUIMessageBoxEx();
@@ -126,7 +121,6 @@ game_cl_mp::~game_cl_mp()
     delete_data(m_pSndMessages);
 
 
-    deinit_compress_buffer();
 
 //	xr_delete(m_pSpeechMenu);
     DestroyMessagesMenus();
@@ -359,32 +353,6 @@ void game_cl_mp::TranslateGameMessage(u32 msg, NET_Packet& P)
                 MainMenu()->OnSessionTerminate(mess);
             }
         }break;
-    case GAME_EVENT_MAKE_DATA:
-        {
-#ifdef XR_MP_BUILD
-            clientdata_event_t etype = static_cast<clientdata_event_t>(P.r_u8());
-            if (etype == e_screenshot_request)
-            {
-                screenshot_manager::complete_callback_t compl_cb =
-                    fastdelegate::MakeDelegate(this, &game_cl_mp::SendCollectedData);
-                ss_manager.make_screenshot(compl_cb);
-            }
-            else if (etype == e_screenshot_response)
-            {
-                ClientID tmp_client(P.r_u32());
-                shared_str client_name;
-                P.r_stringZ(client_name);
-                PrepareToReceiveFile(tmp_client, client_name);
-            }
-            else if (etype == e_screenshot_error_notif)
-            {
-                ClientID tmp_client(P.r_u32());
-                shared_str error_msg;
-                P.r_stringZ(error_msg);
-                Msg("! File transfer error: from client [%u]: %s", tmp_client.value(), error_msg.c_str());
-            }
-#endif //  XR_MP_BUILD
-        }break;
     case GAME_EVENT_RECEIVE_SERVER_LOGO:
         {
             ClientID tmp_client(P.r_u32());
@@ -417,34 +385,6 @@ void game_cl_mp::ChatSay(const char* phrase, bool bAll)
     P.w_stringZ(phrase);
     P.w_s16(team);
     u_EventSend(P);
-}
-
-void game_cl_mp::OnWarnMessage(NET_Packet* P)
-{
-    u8 msg_type = P->r_u8();
-    if (msg_type==1)
-    {
-        u16 _ping = P->r_u16();
-        u8 _cnt = P->r_u8();
-        u8 _total = P->r_u8();
-
-        if (CurrentGameUI())
-        {
-            string512 _buff;
-            xr_sprintf(_buff,"max_ping_warn_%d", _cnt);
-            SDrawStaticStruct* ss = CurrentGameUI()->AddCustomStatic(_buff, true);
-
-            xr_sprintf(_buff,"%d ms.", _ping);
-            ss->m_static->TextItemControl()->SetText(_buff);
-            CUIWindow* w = ss->m_static->FindChild("auto_static_0");
-            if (w)
-            {
-                xr_sprintf(_buff,"%d/%d", _cnt, _total);
-                CUIStatic* s = smart_cast<CUIStatic*>(w);
-                s->TextItemControl()->SetText(_buff);
-            }
-        }
-    }
 }
 
 void game_cl_mp::OnChatMessage(NET_Packet* P)
@@ -1360,116 +1300,6 @@ void game_cl_mp::OnConnected()
     inherited::OnConnected();
 }
 
-void game_cl_mp::sending_screenshot_callback(file_transfer::sending_status_t status, u32 bytes_sent, u32 data_size)
-{
-    switch (status)
-    {
-    case file_transfer::sending_data:
-        {
-#ifdef DEBUG
-            Msg("* screenshot: %d of %d bytes sent ...", bytes_sent, data_size);
-#endif
-        }break;
-    case file_transfer::sending_aborted_by_user:
-        {
-            Msg("* screenshot: sending aborted by user...");
-        }break;
-    case file_transfer::sending_rejected_by_peer:
-        {
-            Msg("* screenshot: sending rejected by peer ...");
-        }break;
-    case file_transfer::sending_complete:
-        {
-#ifdef DEBUG
-            Msg("* screenshot: sending complete successfully !");
-#endif
-        }break;
-    }
-}
-
-void game_cl_mp::reinit_compress_buffer(u32 need_size)
-{
-    if (buffer_for_compress && (need_size <= buffer_for_compress_size))
-        return;
-
-    Msg("* reiniting compression buffer.");
-    buffer_for_compress_size = need_size * 2;
-    void* new_buffer = xr_realloc(buffer_for_compress, buffer_for_compress_size);
-    buffer_for_compress = static_cast<u8*>(new_buffer);
-}
-
-void game_cl_mp::deinit_compress_buffer()
-{
-    xr_free(buffer_for_compress);
-}
-
-void game_cl_mp::SendCollectedData(u8 const* buffer, u32 buffer_size, u32 uncompressed_size)
-{
-    if (!buffer_size)
-    {
-        Msg("! ERROR: CL: no data to send...");
-        return;
-    }
-    file_transfer::sending_state_callback_t sending_cb =
-        fastdelegate::MakeDelegate(this, &game_cl_mp::sending_screenshot_callback);
-
-    //screenshot is compressing in screenshot manager ...
-    /*reinit_compress_buffer(buffer_size);
-
-    u32 compressed_image_size = ppmd_compress(
-        buffer_for_compress,
-        buffer_for_compress_size,
-        buffer,
-        buffer_size
-    );*/
-
-    upload_memory_writer.clear();
-    upload_memory_writer.w(buffer, buffer_size);
-
-    Level().m_file_transfer->start_transfer_file(
-        upload_memory_writer.pointer(),
-        upload_memory_writer.size(),
-        sending_cb,
-        uncompressed_size
-    );
-}
-
-
-void game_cl_mp::generate_file_name(
-        string_path& file_name,
-        const char* file_suffix,
-        SYSTEMTIME const& date_time)
-{
-    xr_sprintf(
-        file_name,
-        "%02d%02d%02d-%02d%02d%02d_%s",
-        date_time.wYear % 100,
-        date_time.wMonth,
-        date_time.wDay,
-        date_time.wHour,
-        date_time.wMinute,
-        date_time.wSecond,
-        file_suffix
-    );
-}
-
-
-const char* game_cl_mp::make_file_name(const char* session_id, string_path & dest)
-{
-    xr_strcpy(dest, sizeof(dest), session_id);
-    static const char* denied_symbols = "/\\?%%*:|\"<>.";
-    size_t tmp_length = xr_strlen(dest);
-    size_t start_pos = 0;
-    size_t char_pos;
-    while ((char_pos = strcspn(dest + start_pos, denied_symbols)) < (tmp_length - start_pos))
-    {
-        char_pos += start_pos;
-        dest[char_pos] = '_';
-        ++start_pos;
-    }
-    return dest;
-}
-
 void game_cl_mp::start_receive_server_info(ClientID const & svclient_id)
 {
     fr_callback_binder* tmp_binder = get_receiver_cb_binder();
@@ -1491,105 +1321,6 @@ void game_cl_mp::start_receive_server_info(ClientID const & svclient_id)
     );
 
     R_ASSERT2(tmp_binder->m_frnode, "failed to initialise server logo receiving");
-}
-
-void game_cl_mp::PrepareToReceiveFile(ClientID const & from_client, shared_str const & client_session_id)
-{
-    string_path screen_shot_fn;
-    string256 dest_file_name = {};
-    xr_strconcat(dest_file_name,
-        make_file_name(client_session_id.c_str(), screen_shot_fn)
-    );
-#ifdef XR_MP_BUILD
-    SYSTEMTIME date_time;
-    GetLocalTime(&date_time);
-    generate_file_name(screen_shot_fn, dest_file_name, date_time);
-#endif
-    fr_callback_binder* tmp_binder = get_receiver_cb_binder();
-    if (!tmp_binder)
-    {
-        Msg("! ERROR: CL: not enough receive channels (max is 32)");
-        return;
-    }
-
-    if (g_draw_downloads)
-    {
-        draw_downloads(true);
-    } else
-    {
-        draw_downloads(false);
-    }
-
-    tmp_binder->m_file_name = screen_shot_fn;
-    tmp_binder->m_owner = this;
-    tmp_binder->m_active = true;
-    tmp_binder->m_downloaded_size = 0; //initial value for rendering
-    tmp_binder->m_max_size = 1; //avoiding division by zero
-
-    file_transfer::receiving_state_callback_t receiving_cb =
-        fastdelegate::MakeDelegate(tmp_binder,
-            &game_cl_mp::fr_callback_binder::receiving_file_callback);
-
-    tmp_binder->m_frnode = Level().m_file_transfer->start_receive_file(
-        tmp_binder->m_writer,
-        from_client,
-        receiving_cb
-    );
-    if (!tmp_binder->m_frnode)
-    {
-        Msg("* screenshot: receiving failed ...");
-        tmp_binder->m_active = false;
-    }
-}
-
-void game_cl_mp::fr_callback_binder::receiving_file_callback(
-                                                            file_transfer::receiving_status_t status,
-                                                            u32 bytes_received,
-                                                            u32 data_size)
-{
-    if (g_draw_downloads)
-    {
-        m_owner->draw_downloads(true);
-    } else
-    {
-        m_owner->draw_downloads(false);
-    }
-    switch (status)
-    {
-    case file_transfer::receiving_data:
-        {
-            Msg("* file: %d of %d bytes received ...", bytes_received, data_size);
-            m_downloaded_size = bytes_received;
-            m_max_size = data_size;
-        }break;
-    case file_transfer::receiving_aborted_by_peer:
-        {
-            Msg("* file: receiving aborted by peer...");
-            m_active = false;
-        }break;
-    case file_transfer::receiving_aborted_by_user:
-        {
-            Msg("* file: receiving aborted by user...");
-            m_active = false;
-        }break;
-    case file_transfer::receiving_timeout:
-        {
-            Msg("* file: receiving timeout...");
-            m_active = false;
-        }break;
-    case file_transfer::receiving_complete:
-        {
-            Msg("* file: download complete successfully !");
-            m_owner->decompress_and_save_screenshot(
-                m_file_name.c_str(),
-                m_writer.pointer(),
-                m_writer.size(),
-                m_frnode->get_user_param()
-            );
-
-            m_active = false;
-        }break;
-    }
 }
 
 void game_cl_mp::fr_callback_binder::receiving_serverinfo_callback(
@@ -1637,41 +1368,6 @@ void game_cl_mp::fr_callback_binder::receiving_serverinfo_callback(
 }
 
 
-void game_cl_mp::decompress_and_save_screenshot(const char* file_name, u8* data, u32 data_size, u32 file_size)
-{
-    if (!file_size)
-    {
-        Msg("! ERROR: file size to save is 0...");
-        return;
-    }
-
-    reinit_compress_buffer(file_size);
-
-    u32 original_size = ppmd_decompress(
-        buffer_for_compress,
-        buffer_for_compress_size,
-        data,
-        data_size
-    );
-
-    if (original_size != file_size)
-    {
-        Msg("! WARNING: original and downloaded file size are different !");
-    }
-    string_path screen_shot_path;
-    FS.update_path(screen_shot_path, "$screenshots$", file_name);
-    xr_strcat(screen_shot_path, ".jpg");
-
-    IWriter* ftosave = FS.w_open(screen_shot_path);
-    if (!ftosave)
-    {
-        Msg("! ERROR: failed to create file [%s]", file_name);
-        return;
-    }
-    ftosave->w(buffer_for_compress, file_size);
-    FS.w_close(ftosave);
-}
-
 game_cl_mp::fr_callback_binder* game_cl_mp::get_receiver_cb_binder()
 {
     for (u32 i = 0; i < MAX_PLAYERS_COUNT; ++i)
@@ -1682,35 +1378,6 @@ game_cl_mp::fr_callback_binder* game_cl_mp::get_receiver_cb_binder()
         }
     }
     return nullptr;
-}
-
-void game_cl_mp::draw_all_active_binder_states()
-{
-    //drawing download states ..
-    CGameFont* F = UI().Font().pFontDI;
-    F->SetHeight(0.015f);
-    F->OutSetI(0.1f,0.2f);
-    F->SetColor(color_xrgb(0, 255, 0));
-
-    for (u32 i = 0; i < MAX_PLAYERS_COUNT; ++i)
-    {
-        if (m_client_receiver_cbs[i].m_active)
-        {
-            fr_callback_binder & tmp_br = m_client_receiver_cbs[i];
-            F->OutNext("%s : %02u %% ", tmp_br.m_file_name.c_str(),
-                int(
-                    (float(tmp_br.m_downloaded_size) / tmp_br.m_max_size) * 100
-                )
-            );
-        }
-    }
-}
-
-void game_cl_mp::draw_downloads(bool draw)
-{
-#ifdef XR_MP_BUILD
-    ss_manager.set_draw_downloads(draw);
-#endif //  XR_MP_BUILD
 }
 
 void game_cl_mp::extract_server_info(u8* data_ptr, u32 data_size)

@@ -4,80 +4,51 @@
 // SV	== server 2 client message
 
 enum {
-    M_UPDATE = 0, // DUAL: Update state
-    M_SPAWN, // DUAL: Spawning, full state
-    M_SPAWN_LOCAL,
-
+    M_UPDATE = 0,
+    M_SPAWN,
+    M_SV_SPAWNS,
     M_SV_CONFIG_NEW_CLIENT,
+
     M_SV_CONFIG_GAME,
     M_SV_CONFIG_FINISHED,
 
-    M_MIGRATE_DEACTIVATE, // TO:   Changing server, just deactivate
-    M_MIGRATE_ACTIVATE, // TO:   Changing server, full state
-
-    M_CHAT, // DUAL:
-
-    M_EVENT, // Game Event
-    M_CL_INPUT, // Client Input Data
-    //----------- for E3 -----------------------------
+    M_EVENT,
     M_CL_UPDATE,
+    M_CL_UPDATE_1OBJECT,
     M_UPDATE_OBJECTS,
-    //-------------------------------------------------
-    M_CLIENTREADY, // Client has finished to load level and are ready to play
 
-    M_CHANGE_LEVEL, // changing level
+    M_SV_UPDATE_OBJECTS,
+    M_CLIENTREADY,
+    M_CREATE_PLAYER_STATE,
+
+    M_CHANGE_LEVEL = 13, // Anomaly Together / Lua compatibility
     M_LOAD_GAME,
     M_RELOAD_GAME,
     M_SAVE_GAME,
     M_SAVE_PACKET,
-
     M_SWITCH_DISTANCE,
-    M_GAMEMESSAGE, // Game Message
-    M_EVENT_PACK, // Pack of M_EVENT
 
-    //-----------------------------------------------------
-    M_GAMESPY_CDKEY_VALIDATION_CHALLENGE,
-    M_GAMESPY_CDKEY_VALIDATION_CHALLENGE_RESPOND,
+    M_GAMEMESSAGE,
+    M_EVENT_PACK,
     M_CLIENT_CONNECT_RESULT,
-    M_CLIENT_REQUEST_CONNECTION_DATA,
 
     M_CHAT_MESSAGE,
-    M_CLIENT_WARN,
     M_CHANGE_LEVEL_GAME,
-    //-----------------------------------------------------
-    M_CL_PING_CHALLENGE,
-    M_CL_PING_CHALLENGE_RESPOND,
-    //-----------------------------------------------------
-    M_AUTH_CHALLENGE,
-    M_CL_AUTH,
     M_BULLET_CHECK_RESPOND,
-    //-----------------------------------------------------
     M_STATISTIC_UPDATE,
+
     M_STATISTIC_UPDATE_RESPOND,
-    //-----------------------------------------------------
     M_PLAYER_FIRE,
-    //-----------------------------------------------------
     M_MOVE_PLAYERS,
     M_MOVE_ARTEFACTS,
     M_MOVE_PLAYERS_RESPOND,
-    //-----------------------------------------------------
-    M_CHANGE_SELF_NAME,
     M_REMOTE_CONTROL_AUTH,
     M_REMOTE_CONTROL_CMD,
-    M_BATTLEYE,
-
-    M_SV_MAP_NAME, //request and responce
-    M_SV_DIGEST, //request and responce
 
     M_FILE_TRANSFER,
-    M_MAKE_SCREENSHOT,
-    M_RESERVED_SECURE_KEY_SYNC,
-    M_RESERVED_SECURE_MESSAGE,
-    M_CREATE_PLAYER_STATE,
-    M_COMPRESSED_UPDATE_OBJECTS,
     M_VOICE_MESSAGE,
     M_SCRIPT_EVENT,
-    M_SV_SPAWNS, // server spawn batch: u32 size + original spawn packet
+    M_COMPRESSED_PACKET,
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -182,6 +153,7 @@ enum {
     GE_STALKER_DIALOG,
     GE_STALKER_ANIMATION,
     GE_TRADER_FLAGS,
+    GE_OBJECT_DESTROY, // permanent ALife removal, server to client only
 
     GE_FORCEDWORD = u32(-1)
 };
@@ -274,7 +246,7 @@ enum
     M_SPAWN_VERSION = (1<<5), // control version
     M_SPAWN_UPDATE = (1<<6), // + update packet
     M_SPAWN_TIME = (1<<7), // + spawn time
-    M_SPAWN_DENIED = (1<<8), // don't spawn entity with this flag
+    M_SPAWN_OFFLINE = (1<<8), // register the SE without spawning a client object
 
     // default/develop collision fix + future SPAWN ID upgrade
     M_SPAWN_FLAG_A = 1<<9, // default flag
@@ -283,11 +255,3 @@ enum
 
     M_SPAWN_OBJECT_FORCEDWORD = u32(-1)
 };
-
-enum enum_connection_results
-{
-    ecr_data_verification_failed = 0x00,
-    ecr_password_verification_failed,
-    ecr_have_been_banned,
-    ecr_profile_error,
-};//enum enum_connection_results

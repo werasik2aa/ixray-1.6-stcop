@@ -13,8 +13,10 @@
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "patrol_path_params.h"
-#include "SaveObjectHelpers.h"
 #include "alife_object_registry.h"
+#include "alife_graph_registry.h"
+#include "alife_schedule_registry.h"
+#include "alife_story_registry.h"
 #include "alife_simulator.h"
 #include "GameObject.h"
 #include "RemoteSmartZone.h"
@@ -62,7 +64,7 @@ void SpawnVisuals::Request(CSE_Abstract* Entity)
 
 bool CLevel::IsSpawnReady(const NET_Event& Event)
 {
-    if (Event.ID != M_SPAWN && Event.ID != M_SPAWN_LOCAL)
+    if (Event.ID != M_SPAWN)
     {
         PendingSpawnID = ALife::INVALID_OBJECT_ID;
         return true;
@@ -88,21 +90,14 @@ bool CLevel::IsSpawnReady(const NET_Event& Event)
             return true;
         }
 
-        if (Event.ID == M_SPAWN_LOCAL)
+        if (!E->Spawn_Read(P))
         {
-            SaveObjectNetPacketHelper::ReadObject(P, *E, false);
-        }
-        else
-        {
-            if (!E->Spawn_Read(P))
-            {
-                F_entity_Destroy(E);
-                return true;
-            }
+            F_entity_Destroy(E);
+            return true;
         }
 
         PendingSpawnID = E->ID;
-        if (!g_dedicated_server)
+        if (!g_dedicated_server && !E->s_flags.is(M_SPAWN_OFFLINE))
         {
             SpawnVisuals::Collect(E, m_PendingSpawnVisuals);
         }
@@ -137,83 +132,121 @@ bool CLevel::IsSpawnReady(const NET_Event& Event)
     return true;
 }
 
-void CLevel::cl_Process_Spawn(NET_Packet& P)
+void CLevel::seobject_spawn(NET_Packet& P)
 {
-    // Begin analysis
+    PROF_EVENT("seobject_spawn");
+
     shared_str s_name;
     P.r_stringZ(s_name);
-    PROF_EVENT("cl_Process_Spawn")
-    // Create DC (xrSE)
     CSE_Abstract* E = F_entity_Create(*s_name);
-    R_ASSERT2(E, *s_name);
-
+    if (!E)
+    {
+        Msg("! Spawn: unknown entity section '%s'", *s_name);
+        return;
+    }
 
     if (!E->Spawn_Read(P))
     {
         F_entity_Destroy(E);
         return;
     }
+
     if (E->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
         E->UPDATE_Read(P);
+
+    if (GameID() == eGameIDFreeMP && !P.r_eof())
+        E->SyncRead(P);
+
     E->m_wVersion = SPAWN_VERSION;
 
-    if (!E->match_configuration())
+    if (!E->m_gameType.MatchType(u16(GameID())) || !E->match_configuration())
     {
         F_entity_Destroy(E);
         return;
     }
-//-------------------------------------------------
-//.	Msg ("M_SPAWN - %s[%d][%x] - %d %d", *s_name,  E->ID, E,E->ID_Parent, Device.dwFrame);
-//-------------------------------------------------
-    //force object to be local for server client
-    if (OnServer() || (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))) {
-        E->s_flags.set(M_SPAWN_OBJECT_LOCAL, TRUE);
+
+    if (E->ID == ALife::INVALID_OBJECT_ID)
+    {
+        Msg("! Spawn: invalid object ID for '%s'", *s_name);
+        F_entity_Destroy(E);
+        return;
     }
 
-    /*
-    game_spawn_queue.push_back(E);
-    if (DebugEvents)		ProcessGameSpawns();
-    /*/
-    g_sv_Spawn(E);
-
-    F_entity_Destroy(E);
-    //*/
-};
-
-void CLevel::local_Process_Spawn(NET_Packet& P)
-{
-    // Begin analysis
-    shared_str s_name;
-    P.r_stringZ(s_name);
-    PROF_EVENT("cl_Process_Spawn")
-    // Create DC (xrSE)
-    CSE_Abstract* E = F_entity_Create(*s_name);
-    R_ASSERT2(E, *s_name);
-
-    SaveObjectNetPacketHelper::ReadObjectFull(P, *E, true);
-
-    if (!E->match_configuration())
+    // An ALife object may already have been materialized before its spawn event.
+    if (Objects.net_Find(E->ID))
     {
         F_entity_Destroy(E);
         return;
     }
-    //-------------------------------------------------
-    //.	Msg ("M_SPAWN - %s[%d][%x] - %d %d", *s_name,  E->ID, E,E->ID_Parent, Device.dwFrame);
-    //-------------------------------------------------
-    //force object to be local for server client
-    if (OnServer() || (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))) {
+
+    if ((OnServer() && (!IsGameTypeSingle() || UseDirectConnection() || UseLocalTransport())) ||
+        (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER)))
         E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
+
+    const bool offline = E->s_flags.is(M_SPAWN_OFFLINE);
+    if (OnClient() && IsGameTypeSingle() && !UseLocalTransport() && ai().get_alife())
+    {
+        if (CSE_ALifeDynamicObject* dynamic = E->cast_alife_dynamic_object())
+        {
+            CALifeSimulator& alife = ai().alife();
+            CSE_ALifeDynamicObject* replica = alife.objects().object(E->ID, true);
+            if (replica)
+            {
+                // Preserve the registered SE across offline -> online transitions.
+                if (replica->s_name != E->s_name)
+                {
+                    Msg("! ALife spawn ID %u has a different existing section", E->ID);
+                    F_entity_Destroy(E);
+                    return;
+                }
+
+                const ALife::_OBJECT_ID oldParent = replica->ID_Parent;
+                alife.graph().remove(replica, replica->m_tGraphID);
+                alife.scheduled().remove(replica, true);
+                alife.story_objects().remove(replica->m_story_id, true);
+                alife.objects().remove(replica->ID, true);
+
+                R_ASSERT(replica->Spawn_Read(P));
+                if (replica->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
+                    replica->UPDATE_Read(P);
+                replica->m_wVersion = SPAWN_VERSION;
+                replica->m_bOnline = !offline;
+
+                if (oldParent != replica->ID_Parent)
+                {
+                    if (CSE_ALifeDynamicObject* parent = alife.objects().object(oldParent, true))
+                        std::erase(parent->children, replica->ID);
+                    if (CSE_ALifeDynamicObject* parent = alife.objects().object(replica->ID_Parent, true))
+                        if (std::ranges::find(parent->children, replica->ID) == parent->children.end())
+                            parent->children.push_back(replica->ID);
+                }
+
+                alife.objects().add(replica);
+                alife.story_objects().add(replica->m_story_id, replica);
+                alife.graph().update(replica);
+                alife.scheduled().add(replica);
+                if (CSE_ALifeOnlineOfflineGroup* group = replica->cast_online_offline_group())
+                    group->refresh_member_links();
+
+                F_entity_Destroy(E);
+                E = replica;
+            }
+            else
+            {
+                dynamic->m_bOnline = !offline;
+                alife.register_object(dynamic, true);
+            }
+
+            if (!offline)
+                g_sv_Spawn(E);
+            return; // ALife owns this SE now.
+        }
     }
 
-    /*
-    game_spawn_queue.push_back(E);
-    if (DebugEvents)		ProcessGameSpawns();
-    /*/
-    g_sv_Spawn(E);
-
+    if (!offline)
+        g_sv_Spawn(E);
     F_entity_Destroy(E);
-    //*/
-};
+}
 
 void CLevel::g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos)
 {
@@ -235,14 +268,7 @@ void CLevel::g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos)
 
     // Send
     NET_Packet P;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *E);
-    }
-    else
-    {
-        E->Spawn_Write(P,true);
-    }
+    E->Spawn_Write(P,true);
     Send(P,net_flags(true));
 
     // Destroy
@@ -264,9 +290,8 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
 //	Msg					("* CLIENT: Spawn: %s, ID=%d", *E->s_name, E->ID);
 #endif
 
-    // Optimization for single-player only	- minimize traffic between client and server
-    if (GameID() == eGameIDSingle) psNET_Flags.set(NETFLAG_MINIMIZEUPDATES,true);
-    else psNET_Flags.set(NETFLAG_MINIMIZEUPDATES,false);
+    if (!LevelDesc.Parallel)
+        psNET_Flags.set(NETFLAG_MINIMIZEUPDATES, IsGameTypeSingle() && UseDirectConnection());
 
     if (LevelDesc.RemoteTransport && Server == nullptr && E->s_name == "actor")
     {
@@ -292,6 +317,13 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
 
     // Client spawn
 //	T.Start		();
+    const shared_str serverSection = E->s_name;
+    if (IsGameTypeSingle() && !UseDirectConnection() && !UseLocalTransport() &&
+        (serverSection == "actor" || serverSection == "mp_actor") && pSettings->section_exist("mp_actor"))
+    {
+        E->s_name = E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER) ? "actor" : "mp_actor";
+    }
+
     CObject* O = Objects.Create(*E->s_name);
 
     bool bSpawned = false;
@@ -300,6 +332,7 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
         PROF_EVENT("g_sv_Spawn: net_Spawn");
         bSpawned = O->net_Spawn(E);
     }
+    E->s_name = serverSection;
 
     if (!bSpawned)
     {
@@ -448,14 +481,7 @@ CSE_Abstract *CLevel::spawn_item(const char* section, const Fvector &position, u
 
     if (!return_item) {
         NET_Packet P;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-        {
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *abstract);
-        }
-        else
-        {
-            abstract->Spawn_Write(P,true);
-        }
+        abstract->Spawn_Write(P,true);
         Send(P,net_flags(true));
         F_entity_Destroy(abstract);
         return nullptr;

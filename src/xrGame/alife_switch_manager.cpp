@@ -40,7 +40,7 @@ void CALifeSwitchManager::add_online(CSE_ALifeDynamicObject *object, bool update
     object->s_flags.bor(M_SPAWN_UPDATE);
     ClientID clientID;
     clientID.set(server().GetServerClient() ? server().GetServerClient()->ID.value() : 0);
-    const bool spawned = server().Process_spawn(tNetPacket, clientID, false, object, true) != nullptr;
+    const bool spawned = server().Process_spawn(tNetPacket, clientID, object) != nullptr;
     object->s_flags.set(M_SPAWN_UPDATE, false);
     if (!spawned)
     {

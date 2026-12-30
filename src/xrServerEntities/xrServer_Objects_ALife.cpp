@@ -688,23 +688,14 @@ bool CSE_ALifeObject::used_ai_locations() const
 }
 
 
-#ifndef XRGAME_EXPORTS
-static inline bool IsGameTypeSingle()
-{
-    return true;
-}
-#else
-extern bool IsGameTypeSingle();
-#endif
-
 bool CSE_ALifeObject::can_switch_online() const
 {
-    return IsGameTypeSingle() ? (match_configuration() && !!m_flags.is(flSwitchOnline)) : true;
+    return match_configuration() && m_flags.is(flSwitchOnline);
 }
 
 bool CSE_ALifeObject::can_switch_offline() const
 {
-    return IsGameTypeSingle() ? (!match_configuration() || !!m_flags.is(flSwitchOffline)) : false;
+    return !match_configuration() || m_flags.is(flSwitchOffline);
 }
 
 bool CSE_ALifeObject::can_save() const
@@ -1389,6 +1380,9 @@ const u32 CSE_ALifeObjectPhysic::m_update_delta_time = 0;
 //if true, then object sends update packet
 bool CSE_ALifeObjectPhysic::Net_Relevant()
 {
+    if (!m_bOnline)
+        return m_u8NumItems != 0;
+
     if (!freezed)
     {
 #ifdef XRGAME_EXPORTS
@@ -2072,7 +2066,7 @@ void CSE_ALifeHelicopter::STATE_Write(NET_Packet &tNetPacket)
 
 bool CSE_ALifeHelicopter::Net_Relevant()
 {
-    return !IsGameTypeSingle();
+    return m_bOnline;
 }
 
 void CSE_ALifeHelicopter::UPDATE_Read(NET_Packet& tNetPacket)
@@ -2310,7 +2304,7 @@ void CSE_ALifeCar::SyncWrite(NET_Packet& P)
 
 bool CSE_ALifeCar::Net_Relevant()
 {
-    return !IsGameTypeSingle();
+    return m_bOnline;
 }
 
 void CSE_ALifeCar::UPDATE_Read(NET_Packet &tNetPacket)
@@ -2740,6 +2734,11 @@ void CSE_ALifeStationaryMgun::UPDATE_Read(NET_Packet &tNetPacket)
     inherited::UPDATE_Read(tNetPacket);
     m_bWorking = !!tNetPacket.r_u8();
     load_data(m_destEnemyDir, tNetPacket);
+}
+
+bool CSE_ALifeStationaryMgun::Net_Relevant()
+{
+    return !m_bOnline;
 }
 
 void CSE_ALifeStationaryMgun::UPDATE_Write(NET_Packet &tNetPacket)

@@ -20,6 +20,17 @@ IC bool UseDirectPlay()
 #endif // USE_DIRECT_PLAY
 }
 
+struct ConnectionOptions
+{
+    string256 server_name = "";
+    string256 session_name = "";
+    string64 server_pass = "";
+    string64 user_name = "";
+    string64 user_pass = "";
+    int server_port = 0;
+    u32 max_players = 0;
+};
+
 XRNETSERVER_API extern ClientID BroadcastCID;
 
 XRNETSERVER_API extern Flags32 psNET_Flags;
@@ -30,6 +41,15 @@ XRNETSERVER_API extern int psNET_ServerUpdate;
 XRNETSERVER_API extern int psNET_ServerPending;
 
 XRNETSERVER_API extern bool psNET_direct_connect;
+
+enum
+{
+    NET_COOP_OFFLINE,
+    NET_COOP_STEAM_FRIENDS,
+    NET_COOP_DIRECT_IP
+};
+
+XRNETSERVER_API extern u32 psNET_CoopMode;
 
 enum
 {

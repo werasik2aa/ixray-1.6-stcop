@@ -3,7 +3,6 @@
 #include "ip_filter.h"
 #include "PlayersMonitor.h"
 #include "IClient.h"
-#include "ServerConnectionOptions.h"
 
 #ifdef XR_MP_BUILD
 #include <steam/steamnetworkingsockets.h>
@@ -124,12 +123,6 @@ public:
     virtual void OnStateChange(SteamNetConnectionStatusChangedCallback_t* info, ISteamNetworkingSockets* sockets);
 #endif
 public:
-    enum EConnect
-    {
-        ErrConnect,
-        ErrMax,
-        ErrNoError = ErrMax,
-    };
 
 private:
 #ifdef DEBUG
@@ -175,9 +168,9 @@ protected:
 
     void UpdateBannedList();
 
-    void ParseConnectionOptions(const char* options, ServerConnectionOptions& out);
+    void ParseConnectionOptions(const char* options, ConnectionOptions& out);
 
-    virtual bool CreateConnection(GameDescriptionData& game_descr, ServerConnectionOptions& opt);
+    virtual bool CreateConnection(GameDescriptionData& game_descr, ConnectionOptions& opt);
 #ifdef XR_MP_BUILD
     virtual void DestroyConnection();
 #else
@@ -201,7 +194,7 @@ protected:
     virtual void ProcessMessagesQueue();
 
 
-    virtual IClient* new_client(SClientConnectData* cl_data) { return nullptr; }
+    virtual IClient* AttachClient(SClientConnectData* cl_data) { return nullptr; }
 
 public:
     IC int GetPort() const { return psNET_Port; };
@@ -212,7 +205,7 @@ public:
 #else
     virtual void ReceivePackets() {}
 #endif
-    EConnect Connect(const char* options, GameDescriptionData & game_descr);
+    bool CreateServer(shared_str& session_name, GameDescriptionData& game_descr);
     void Disconnect();
     void SetDirectConnection(bool enabled) { DirectConnection = enabled; DirectConnectionConfigured = true; }
     bool UseDirectConnection() const { return DirectConnectionConfigured ? DirectConnection : psNET_direct_connect; }
@@ -273,11 +266,9 @@ public:
     virtual bool OnCL_QueryHost() { return true; }
     virtual u32 OnMessage(NET_Packet& P, ClientID sender) { return 0; } // Non-Zero means broadcasting with "flags" as returned
 
-    virtual IClient* client_Create() { return nullptr; } // create client info
-    virtual void client_Destroy(IClient* C) {} // destroy client info
+    virtual void DetachClient(IClient* CL) {}
 
 
-    virtual bool Check_ServerAccess(IClient* CL, string512& reason) { return true; }
     virtual void Assign_ServerType(string512& res) {}
     virtual void GetServerInfo(CServerInfo* si) {}
 

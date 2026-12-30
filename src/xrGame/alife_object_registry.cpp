@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "alife_object_registry.h"
+#include "alife_simulator.h"
 #include "ai_debug.h"
 #include "../xrEngine/EngineApp.h"
 #include "xrServer_Objects_ALife_Monsters.h"
@@ -28,7 +29,8 @@ CALifeObjectRegistry::~CALifeObjectRegistry()
     for (; I != E; ++I)
     {
         CSE_ALifeDynamicObject* object = (*I).second;
-        if (!worldTeardown)
+        const bool replica = object->m_alife_simulator && !object->m_alife_simulator->server_ptr();
+        if (!worldTeardown && !replica)
         {
             object->on_unregister();
             continue;

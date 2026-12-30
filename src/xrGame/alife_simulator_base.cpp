@@ -113,6 +113,9 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_online(const char* section, const 
 
 CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID parent_id, bool registration, const char* build, const SSpawnIdentity* identity, const ClientID* onlineClient)
 {
+    if (!m_server)
+        return nullptr;
+
     const CSE_ALifeDynamicObject* supplyParent = parent_id != ALife::INVALID_OBJECT_ID ? objects().object(parent_id, true) : nullptr;
     CSE_Abstract *abstract = F_entity_Create(section);
     R_ASSERT3(abstract,"Cannot find item with section",section);
@@ -175,8 +178,8 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fv
         dynamic_object->m_script_story_ID = identity->ScriptStoryId;
     }
 
-    const bool spawnOnlineWithParent = onlineClient == nullptr && registration && supplyParent != nullptr && supplyParent->m_bOnline && supplyParent->owner != nullptr &&
-        server().GetOwnerLevel() != nullptr && server().GetOwnerLevel()->GetLevelDesc().RemoteTransport;
+    const bool spawnOnlineWithParent = onlineClient == nullptr && registration && supplyParent && supplyParent->m_bOnline && supplyParent->owner &&
+        (Level().GetLevelDesc().RemoteTransport || (IsGameTypeSingle() && !Level().UseDirectConnection()));
     if (onlineClient != nullptr || spawnOnlineWithParent)
     {
         const ClientID owner = onlineClient != nullptr ? *onlineClient : supplyParent->owner->ID;
@@ -185,7 +188,7 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fv
         if (onlineClient != nullptr)
             dynamic_object->s_flags.set(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER, true);
         NET_Packet packet;
-        abstract = server().Process_spawn(packet, owner, false, abstract, true);
+        abstract = server().Process_spawn(packet, owner, abstract);
         if (abstract == nullptr)
             return nullptr;
         dynamic_object = abstract->cast_alife_dynamic_object();
@@ -195,6 +198,9 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fv
     {
         register_object(dynamic_object,true);
     }
+
+    if (registration)
+        replicate_offline(dynamic_object);
 
     dynamic_object->spawn_supplies();
     dynamic_object->on_spawn();
@@ -257,6 +263,7 @@ CSE_Abstract *CALifeSimulatorBase::create(CSE_ALifeGroupAbstract *tpALifeGroupAb
     k->set_name_replace(s_name_replace);
 
     register_object(k,true);
+    replicate_offline(k);
     k->spawn_supplies();
     k->on_spawn();
     return (k);
@@ -325,9 +332,14 @@ void CALifeSimulatorBase::create(CSE_ALifeDynamicObject *&i, CSE_ALifeDynamicObj
         }
     }
     else
+    {
+        replicate_offline(i);
         i->spawn_supplies();
+    }
 
     i->on_spawn();
+    if (group)
+        replicate_offline(i);
 }
 
 void CALifeSimulatorBase::create(CSE_ALifeObject* object)
@@ -366,6 +378,9 @@ void CALifeSimulatorBase::create(CSE_ALifeObject* object)
 
 void CALifeSimulatorBase::release(CSE_Abstract *abstract, bool alife_query)
 {
+    if (!m_server)
+        return;
+
 #ifdef DEBUG
     if (psAI_Flags.test(aiALife)) {
         Msg("[LSS] Releasing object [%s][%s][%d][%x]",abstract->name_replace(),*abstract->s_name,abstract->ID,smart_cast<void*>(abstract));

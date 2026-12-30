@@ -12,7 +12,7 @@ public:
     void ReceivePackets() override;
 
 protected:
-    bool CreateConnection(GameDescriptionData& description, ServerConnectionOptions& options) override;
+    bool CreateConnection(GameDescriptionData& description, ConnectionOptions& options) override;
     void DestroyConnection() override;
     HSteamNetPollGroup GetPollGroup(ISteamNetworkingSockets* sockets) override;
     void ProcessCallbacks() override;

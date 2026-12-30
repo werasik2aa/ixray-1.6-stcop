@@ -8,7 +8,6 @@ class game_sv_Single final : public game_sv_GameState
 {
 private:
     using inherited = game_sv_GameState;
-    xr_vector<ClientID> PendingRemotePlayers;
     bool SpawnResourceEnabled = true;
 
 public:
@@ -21,11 +20,11 @@ public:
 
     void OnCreate(ALife::_OBJECT_ID id_who) override;
     void OnPlayerConnect(ClientID id_who) override;
+    void OnPlayerConnectFinished(ClientID id_who) override;
     bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
 
     // Main
-    void Update() override;
     void SetGameTimeFactor(const float fTimeFactor) override;
 
     ALife::_TIME_ID GetEnvironmentGameTime() override;

@@ -20,5 +20,5 @@ void CSE_ActorMP::UPDATE_Read(NET_Packet& packet)
 
 bool CSE_ActorMP::Net_Relevant()
 {
-    return get_health() > 0.f;
+    return !m_bOnline || get_health() > 0.f;
 }

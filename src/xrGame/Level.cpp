@@ -26,6 +26,9 @@
 #include "game_cl_base.h"
 #include "entity_alive.h"
 #include "ai_space.h"
+#include "alife_simulator.h"
+#include "alife_object_registry.h"
+#include "xrServer_Objects_ALife_All.h"
 #include "ai_debug.h"
 //#include "PHdynamicdata.h"
 //#include "Physics.h"
@@ -123,7 +126,7 @@ CLevel::CLevel() :
 
     game_configured = false;
     m_bGameConfigStarted = false;
-    m_connect_server_err = xrServer::ErrNoError;
+    m_server_initialized = true;
 
     eChangeRP = g_pEventManager->Event.Handler_Attach("LEVEL:ChangeRP",this);
     eDemoPlay = g_pEventManager->Event.Handler_Attach("LEVEL:PlayDEMO",this);
@@ -216,9 +219,6 @@ CLevel::CLevel() :
     Msg("%s", HideConnectionSecrets(Core.Params).c_str());
     //---------------------------------------------------------
     m_file_transfer = nullptr;
-    m_trained_stream = nullptr;
-    m_lzo_working_memory = nullptr;
-    m_lzo_working_buffer = nullptr;
 
     m_game_graph = 0;
     m_chunk = 0;
@@ -343,7 +343,7 @@ CLevel::~CLevel()
     xr_delete(m_debug_renderer);
 #endif
 
-    if (RemoteServer == nullptr)
+    if (RemoteLevel == nullptr)
         ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
     FrameworkOnFrame.reset();
 
@@ -428,7 +428,6 @@ CLevel::~CLevel()
     {
         StopSaveDemo();
     }
-    deinit_compression();
 
     xr_delete(m_game_graph);
     if (m_chunk)
@@ -493,7 +492,27 @@ int CLevel::get_RPID(const char* /**name/**/)
 
 void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 {
-    //			Msg				("--- event[%d] for [%d]",type,dest);
+    CALifeSimulator* alife = OnClient() && IsGameTypeSingle() && !UseLocalTransport() ? ai().get_alife() : nullptr;
+    if (alife && alife->server_ptr())
+        alife = nullptr;
+
+    if (type == GE_OBJECT_DESTROY)
+    {
+        if (alife)
+        {
+            CSE_ALifeDynamicObject* object = alife->objects().object(dest, true);
+            if (object)
+            {
+                alife->unregister_object(object);
+                F_entity_Destroy(object);
+            }
+        }
+        return;
+    }
+
+    if (alife && type == GE_DESTROY)
+        alife->set_offline(dest);
+
     CObject* O = Objects.net_Find(dest);
     if (0==O) {
 #ifdef DEBUG
@@ -520,6 +539,8 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
         ALife::_OBJECT_ID id;
         id = P.r_object_id();
         P.r_seek(pos);
+        if (alife)
+            alife->set_offline(id);
 
         CObject* D = Objects.net_Find(id);
         CGameObject* GD = D ? D->cast_game_object() : nullptr;
@@ -549,17 +570,9 @@ void CLevel::ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 ty
     {
     case M_SPAWN:
         {
-            PROF_EVENT("M_SPAWN");
-            u16 dummy16;
-            P.r_begin(dummy16);
-            cl_Process_Spawn(P);
-        }break;
-    case M_SPAWN_LOCAL:
-        {
-            PROF_EVENT("M_SPAWN_LOCAL");
-            u16 dummy16;
-            P.r_begin(dummy16);
-            local_Process_Spawn(P);
+            u16 spawnType;
+            P.r_begin(spawnType);
+            seobject_spawn(P);
         }break;
     case M_EVENT:
         {
@@ -1079,7 +1092,7 @@ void CLevel::script_gc()
     try
     {
         // A degraded level may have no level script process at all.
-        if (RemoteServer == nullptr)
+        if (RemoteLevel == nullptr)
         {
             if (CScriptProcess* process = ai().script_engine().script_process(ScriptEngine::eScriptProcessorLevel))
                 process->update();
@@ -1292,10 +1305,6 @@ void CLevel::OnRender()
         if (Server)UI().Font().pFontStat->OutNext("Client Objects:      [%d]",Server->GetEntitiesNum());
         UI().Font().pFontStat->OutNext("Server Objects:      [%d]",Objects.o_count());
         UI().Font().pFontStat->OutNext("Interpolation Steps: [%d]", Level().GetInterpolationSteps());
-        if (Server)
-        {
-            UI().Font().pFontStat->OutNext("Server updates size: [%d]", Server->GetLastUpdatesSize());
-        }
         UI().Font().pFontStat->SetHeight(8.0f);
         //---------------------------------------------------------------------
     }
@@ -1713,9 +1722,8 @@ void CLevel::OnSessionTerminate(const char* reason)
     Msg("* Level client: server session ended (%s)", reason != nullptr ? reason : "unknown");
     if (Services.AI != nullptr)
         Services.AI->SetAlifeBorrowed(nullptr);
-    if (RemoteServer != nullptr)
-        RemoteServer->DisconnectLocalClient(RemoteClientID);
-    RemoteServer = nullptr;
+    if (RemoteLevel)
+        DestroyConnection();
     RemoteClientID.set(0);
     connected_to_server = false;
     net_start_result_total = false;

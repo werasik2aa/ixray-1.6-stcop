@@ -63,7 +63,6 @@
 #include "../xrUI/Widgets/UIActionRepeaters.h"
 
 #include "ElectronicsProblemsManager.h"
-#include "SaveObjectHelpers.h"
 #include "Cutscenes/CutsceneManager.h"
 #include "Cutscenes/CutsceneItem.h"
 
@@ -1601,14 +1600,7 @@ void spawn_anomaly(const char* str, int level_vertex_id, const Fvector& position
     AlifeZone->m_space_restrictor_type = RestrictionSpace::eRestrictorTypeNone;
 
     NET_Packet P;
-    if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-    {
-        SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *object);
-    }
-    else
-    {
     object->Spawn_Write(P, true);
-    }
     Level().Send(P, net_flags(true));
     F_entity_Destroy(object);
 }

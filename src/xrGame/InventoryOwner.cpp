@@ -23,7 +23,7 @@
 #include "map_manager.h"
 #include "UIGameSP.h"
 #include "ui/UITalkWnd.h"
-#include "SaveObjectHelpers.h"
+#include "../xrCore/Save/SaveObject.h"
 #include "../xrScripts/script_callback_ex.h"
 #include "ActorHelmet.h"
 #include "antigas_filter.h"
@@ -557,12 +557,7 @@ void CInventoryOwner::spawn_supplies()
         pda->m_original_owner = game_object->ID();
 
         NET_Packet P;
-        if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-        {
-            SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *abstract);
-        } else {
-            abstract->Spawn_Write(P, true);
-        }
+        abstract->Spawn_Write(P, true);
         Level().Send(P, net_flags(true));
         F_entity_Destroy(abstract);
     }

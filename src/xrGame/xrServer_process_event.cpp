@@ -10,7 +10,6 @@
 #include "ai_space.h"
 #include "object_broker.h"
 #include "file_transfer.h"
-#include "screenshot_server.h"
 #include "xrServer_info.h"
 #include "xrServer_Objects.h"
 #include "../xrCore/ConnectionSecrets.h"
@@ -19,7 +18,6 @@
 #pragma warning(disable:4995)
 #include <functional>
 
-#include "SaveObjectHelpers.h"
 #pragma warning(pop)
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -61,6 +59,9 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
     // read generic info
     P.r_u16(type);
     destination = P.r_object_id();
+
+    if (type == GE_OBJECT_DESTROY)
+        return; // Only the server may remove an ALife replica.
 
     CSE_Abstract* receiver = ID_to_entity(destination);
     if (receiver)

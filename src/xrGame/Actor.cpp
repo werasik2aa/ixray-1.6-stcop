@@ -3955,7 +3955,7 @@ void CActor::OnDifficultyChanged()
     conditions().LoadImmunities(tmp,pSettings);
     // hit probability
     xr_strconcat(tmp,"hit_probability_",diff_name);
-    m_hit_probability = pSettings->r_float(*cNameSect(),tmp);
+    m_hit_probability = pSettings->r_float("actor", tmp);
     // two hits death parameters
     xr_strconcat(tmp,"actor_thd_",diff_name);
     conditions().LoadTwoHitsDeathParams(tmp);

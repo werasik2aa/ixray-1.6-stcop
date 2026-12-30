@@ -463,34 +463,30 @@ void CEngineApp::Level_Set(u32 L)
 
 int CEngineApp::Level_ID(const char* name, const char* ver, bool bSet)
 {
-    int result = -1;
-
     bool arch_res = false;
-
     for (CLocatorAPI::archive& Arch : FS.m_archives)
     {
-        if (Arch.hSrcFile == 0)
+        if (Arch.hSrcFile || !Arch.header)
+            continue;
+
+        // Archives without level info (addons, runtime gamedata) are not level archives
+        if (!Arch.header->line_exist("header", "level_name") || !Arch.header->line_exist("header", "level_ver"))
+            continue;
+
+        const char* ln = Arch.header->r_string("header", "level_name");
+        const char* lv = Arch.header->r_string("header", "level_ver");
+
+        if (0 == _stricmp(ln, name) && 0 == _stricmp(lv, ver))
         {
-            // Archives without level info (addons, runtime gamedata) are not level archives
-            if (!Arch.header->line_exist("header", "level_name") || !Arch.header->line_exist("header", "level_ver"))
-            {
-                continue;
-            }
-
-            const char* ln = Arch.header->r_string("header", "level_name");
-            const char* lv = Arch.header->r_string("header", "level_ver");
-
-            if (0 == _stricmp(ln, name) && 0 == _stricmp(lv, ver))
-            {
-                FS.LoadArchive(Arch);
-                arch_res = true;
-            }
+            FS.LoadArchive(Arch);
+            arch_res = true;
         }
     }
 
     if (arch_res)
         Level_Scan();
 
+    int result = -1;
     string256 buffer;
     xr_strconcat(buffer, name, Platform::kPreferredSeparator);
     for (u32 I = 0; I < Levels.size(); ++I)
@@ -498,12 +494,11 @@ int CEngineApp::Level_ID(const char* name, const char* ver, bool bSet)
         if (0 == _stricmp(buffer, Levels[I].folder))
         {
             result = int(I);
+            if (bSet)
+                Level_Set(I);
             break;
         }
     }
-
-    if (bSet && result != -1)
-        Level_Set(result);
 
     if (arch_res)
         g_pGamePersistent->OnAssetsChanged();
@@ -520,9 +515,7 @@ CInifile* CEngineApp::GetArchiveHeader(const char* name, const char* ver)
 
         // Archives without level info (addons, runtime gamedata) are not level archives
         if (!Arch.header->line_exist("header", "level_name") || !Arch.header->line_exist("header", "level_ver"))
-        {
             continue;
-        }
 
         const char* ln = Arch.header->r_string("header", "level_name");
         const char* lv = Arch.header->r_string("header", "level_ver");

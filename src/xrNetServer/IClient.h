@@ -22,7 +22,7 @@ public:
     IClientStatistic stats;
 
     ClientID ID;
-    string128 m_guid;
+    u64 steam_id = 0;
     shared_str name;
     shared_str pass;
 

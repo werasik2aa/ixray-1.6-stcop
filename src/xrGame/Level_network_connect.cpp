@@ -29,21 +29,17 @@
 
 const int ConnectionTimeOut = 60000; //1 min
 
-bool CLevel::CreateConnection(ClientConnectionOptions& options)
+bool CLevel::CreateConnection(ConnectionOptions& options)
 {
-    if (!UseLocalTransport())
-    {
-        return NetworkClient::CreateConnection(options);
-    }
-
-    xrServer* server = RemoteServerEndpoint();
-    if (server == nullptr || !server->AcceptLocalClient(this, options, RemoteClientID))
+    if (UseLocalTransport())
         return false;
 
-    m_game_description = server->m_game_description;
-    SetClientID(RemoteClientID);
-    net_Connected = EnmConnectionCompleted;
-    return true;
+    if (Server)
+    {
+        xr_strcpy(options.server_name, "127.0.0.1");
+        options.server_port = Server->GetPort();
+    }
+    return NetworkClient::CreateConnection(options);
 }
 
 bool CLevel::Connect2Server(const char* options)
@@ -84,24 +80,15 @@ bool CLevel::Connect2Server(const char* options)
             if (LevelDesc.RemoteTransport)
                 Flush_Send_Buffer();
             Sleep(5);
-            UpdateRemoteServer();
+            if (Server) Server->Update();
 
             size_t CurTime = CPU::GetTickCount();
             if (CurTime > EndTime)
             {
-                NET_Packet P;
-                P.write_start();
-                P.r_pos = 0;
-
-                P.w_u8(0);
-                P.w_u8(0);
-                P.w_stringZ("Data verification failed. Cheater?");
-                ClientID clientId(0);
-                P.w_clientID(clientId);
-                P.w_u8(0);
-                P.w_stringZ(m_caServerOptions);
-
-                OnConnectResult(&P);
+                m_sConnectResult = "Connection timed out";
+                OnConnectRejected();
+                Disconnect();
+                return false;
             }
 
             if (net_isFails_Connect())
@@ -139,7 +126,7 @@ bool CLevel::Connect2Server(const char* options)
     const size_t syncDeadline = CPU::GetTickCount() + 5000;
     while (!net_IsSyncronised())
     {
-        UpdateRemoteServer();
+        if (Server) Server->Update();
         ReceivePackets();
         if (net_Disconnected || CPU::GetTickCount() >= syncDeadline)
         {
@@ -150,94 +137,78 @@ bool CLevel::Connect2Server(const char* options)
         Sleep(1);
     }
 
-    //---------------------------------------------------------------------------
-    //P.w_begin	(M_CLIENT_REQUEST_CONNECTION_DATA);
-    //Send		(P, net_flags(true, true, true, true));
-    //---------------------------------------------------------------------------
     return true;
 }
 
-void CLevel::OnBuildVersionChallenge()
+void CLevel::OnConnectResult(NET_Packet& P)
 {
-    NET_Packet P;
-    P.w_begin(M_CL_AUTH);
-#ifdef USE_DEBUG_AUTH
-    u64 auth = MP_DEBUG_AUTH;
-    Msg("* Sending auth value ...");
-#else
-    u64 auth = FS.auth_get();
-#endif //#ifdef DEBUG
-    P.w_u64(auth);
-    Send(P, net_flags(true, true, true, true));
-}
-
-void CLevel::OnConnectResult(NET_Packet* P)
-{
-    // multiple results can be sent during connection they should be "AND-ed"
     m_bConnectResultReceived = true;
-    u8 result = P->r_u8();
-    u8 res1 = P->r_u8();
-    string512 ResultStr;
-    P->r_stringZ_s(ResultStr);
-    ClientID tmp_client_id;
-    P->r_clientID(tmp_client_id);
+    m_bConnectResult = false;
+    m_sConnectResult = "Invalid connection result";
+
+    if (P.r_elapsed() < sizeof(u8))
+        return;
+
+    const bool accepted = P.r_u8() != 0;
+    const auto reason = P.B.data.begin() + P.r_tell();
+    const auto reasonEnd = std::find(reason, P.B.data.end(), 0);
+    if (reasonEnd == P.B.data.end() || reasonEnd - reason >= 512)
+        return;
+
+    P.r_stringZ(m_sConnectResult);
+    if (!accepted)
+        return;
+
+    if (P.r_elapsed() < sizeof(u32))
+        return;
+
+    ClientID clientId;
+    P.r_clientID(clientId);
+    const auto options = P.B.data.begin() + P.r_tell();
+    if (std::find(options, P.B.data.end(), 0) == P.B.data.end())
+        return;
+
+    shared_str server_options;
+    P.r_stringZ(server_options);
+
     if (LevelDesc.RemoteTransport)
+        RemoteClientID = clientId;
+    SetClientID(clientId);
+    m_bConnectResult = true;
+
+    if (OnClient() && !UseLocalTransport() && !IsDemoPlay())
     {
-        RemoteClientID = tmp_client_id;
-    }
-    SetClientID(tmp_client_id);
-    if (!result)
-    {
-        m_bConnectResult = false ;
-        switch (res1)
+        const char* options = server_options.c_str();
+        const char* suffix = options ? strchr(options, '/') : nullptr;
+        if (suffix && !xr_strcmp(suffix, "/single/alife/new"))
         {
-        case ecr_data_verification_failed: //Standart error
+            const size_t length = size_t(suffix - options);
+            string256 spawn_name;
+            if (!length || length >= sizeof(spawn_name))
             {
-                if (strstr(ResultStr, "Data verification failed. Cheater?"))
-                    MainMenu()->SetErrorDialog(CMainMenu::ErrDifferentVersion);
-            }break;
-        case ecr_password_verification_failed: //login+password
-            {
-                MainMenu()->SetErrorDialog(CMainMenu::ErrInvalidPassword);
-            }break;
-        case ecr_have_been_banned:
-            {
-                if (!xr_strlen(ResultStr))
-                {
-                    MainMenu()->OnSessionTerminate(
-                        g_pStringTable->translate("st_you_have_been_banned").c_str()
-                    );
-                } else
-                {
-                    MainMenu()->OnSessionTerminate(
-                        g_pStringTable->translate(ResultStr).c_str()
-                    );
-                }
-            }break;
-        case ecr_profile_error:
-            {
-                if (!xr_strlen(ResultStr))
-                {
-                    MainMenu()->OnSessionTerminate(
-                        g_pStringTable->translate("st_profile_error").c_str()
-                    );
-                } else
-                {
-                    MainMenu()->OnSessionTerminate(
-                        g_pStringTable->translate(ResultStr).c_str()
-                    );
-                }
+                m_bConnectResult = false;
+                m_sConnectResult = "Invalid spawn name";
+                return;
             }
+            strncpy_s(spawn_name, options, length);
+            string_path spawn_file;
+            if (strchr(spawn_name, ':') || strchr(spawn_name, '\\') ||
+                !xr_strcmp(spawn_name, ".") || !xr_strcmp(spawn_name, "..") ||
+                !FS.exist(spawn_file, "$game_spawn$", spawn_name, ".spawn"))
+            {
+                m_bConnectResult = false;
+                m_sConnectResult = "The server's spawn file is missing or invalid";
+                return;
+            }
+
+            g_pGamePersistent->m_game_params.parse_cmd_line(options);
+            xr_strcpy(g_pGamePersistent->m_game_params.m_game_or_spawn, spawn_name);
+            g_pGamePersistent->UpdateGameType();
         }
     }
-    m_sConnectResult = ResultStr;
-    if (IsDemoSave() && result)
-    {
-        P->r_u8(); //server client or not
-        shared_str server_options;
-        P->r_stringZ(server_options);
+
+    if (IsDemoSave())
         StartSaveDemo(server_options);
-    }
 }
 
 void CLevel::OnInvalidHost()
@@ -266,30 +237,4 @@ void CLevel::OnConnectRejected()
 
 //	if (MainMenu()->GetErrorDialogType() != CMainMenu::ErrNoError)
 //		MainMenu()->SetErrorDialog(CMainMenu::ErrServerReject);
-}
-
-void CLevel::net_OnChangeSelfName(NET_Packet* P)
-{
-    if (!P) return;
-    string64 NewName ;
-    P->r_stringZ(NewName) ;
-    if (!strstr(*m_caClientOptions, "/name="))
-    {
-        string1024 tmpstr;
-        xr_strcpy(tmpstr, *m_caClientOptions);
-        xr_strcat(tmpstr, "/name=");
-        xr_strcat(tmpstr, NewName);
-        m_caClientOptions = tmpstr;
-    }
-    else
-    {
-        string1024 tmpstr;
-        xr_strcpy(tmpstr, *m_caClientOptions);
-        *(strstr(tmpstr, "name=")+5) = 0;
-        xr_strcat(tmpstr, NewName);
-        const char* ptmp = strstr(strstr(*m_caClientOptions, "name="), "/");
-        if (ptmp)
-            xr_strcat(tmpstr, ptmp);
-        m_caClientOptions = tmpstr;
-    }
 }

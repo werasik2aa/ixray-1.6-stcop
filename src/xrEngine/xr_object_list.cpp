@@ -377,6 +377,8 @@ u32 CObjectList::net_Export(NET_Packet* _Packet, u32 start, u32 max_object_size)
                 Msg("* %s : %d", *(P->cNameSect()), size_);
             }
             Packet.w_chunk_close8(position);
+            if (Packet.w_tell() >= max_object_size)
+                break;
         }
     }
     if (g_Dump_Export_Obj) Msg("------------------- ");

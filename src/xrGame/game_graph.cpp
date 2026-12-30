@@ -5,6 +5,7 @@
 #include "alife_simulator_base.h"
 #include "alife_spawn_registry.h"
 #include "GamePersistent.h"
+#include "Level.h"
 
 static bool ReadWholeFile(const char* Path, xr_vector<u8>& Output)
 {
@@ -328,7 +329,7 @@ bool CGameGraph::AppendLevelVertices(
 
     string_path SpawnPath;
     {
-        if (g_pGamePersistent->GameType() == eGameIDSingle)
+        if (IsGameTypeSingle())
         {
             if (!ai().get_alife())
             {

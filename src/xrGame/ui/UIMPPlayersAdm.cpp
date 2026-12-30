@@ -14,7 +14,6 @@
 #include "../../xrEngine/XR_IOConsole.h"
 #include "../../xrEngine/string_table.h"
 
-extern int g_sv_adm_menu_ping_limit;
 xr_token g_ban_times[] = {
     { "ui_mp_am_10_minutes", 600},
     { "ui_mp_am_30_minutes", 1800},
@@ -42,18 +41,6 @@ CUIMpPlayersAdm::CUIMpPlayersAdm()
     m_pScreenAllBtn->SetAutoDelete(true);
     AttachChild(m_pScreenAllBtn);
 
-
-    m_pPingLimitBtn = new CUI3tButton();
-    m_pPingLimitBtn->SetAutoDelete(true);
-    AttachChild(m_pPingLimitBtn);
-
-    m_pPingLimitTrack = new CUITrackBar();
-    m_pPingLimitTrack->SetAutoDelete(true);
-    AttachChild(m_pPingLimitTrack);
-
-    m_pPingLimitText = new CUIStatic();
-    m_pPingLimitText->SetAutoDelete(true);
-    AttachChild(m_pPingLimitText);
 
     m_pScreenPlayerBtn = new CUI3tButton();
     m_pScreenPlayerBtn->SetAutoDelete(true);
@@ -91,9 +78,6 @@ void CUIMpPlayersAdm::Init(CUIXml& xml_doc)
     CUIXmlInit::InitListBox(xml_doc, "players_adm:players_list", 0, m_pPlayersList);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:refresh_button", 0, m_pRefreshBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:screen_all_button", 0, m_pScreenAllBtn);
-    CUIXmlInit::Init3tButton(xml_doc, "players_adm:max_ping_limit_button", 0, m_pPingLimitBtn);
-    CUIXmlInit::InitTrackBar(xml_doc, "players_adm:max_ping_limit_track", 0, m_pPingLimitTrack);
-    CUIXmlInit::InitStatic(xml_doc, "players_adm:max_ping_limit_text", 0, m_pPingLimitText);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:screen_player_button", 0, m_pScreenPlayerBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:kick_player_button", 0, m_pKickPlayerBtn);
     CUIXmlInit::Init3tButton(xml_doc, "players_adm:ban_player_button", 0, m_pBanPlayerBtn);
@@ -101,10 +85,6 @@ void CUIMpPlayersAdm::Init(CUIXml& xml_doc)
     //CUIXmlInit::InitTrackBar(xml_doc, "players_adm:ban_time_track", 0, m_pBanTimeTrack);
     //CUIXmlInit::InitTextWnd(xml_doc, "players_adm:ban_time_text", 0, m_pBanTimeText);
     RefreshPlayersList();
-    int min, max;
-    g_sv_adm_menu_ping_limit = iCeil(Console->GetInteger("sv_max_ping_limit", min, max)/10.0f);
-    m_pPingLimitTrack->SetCurrentOptValue();
-    SetMaxPingLimitText();
     m_pBanPlayerCombo->SetCurrentOptValue();
     m_pBanPlayerCombo->SetItemIDX(0);
 //	m_pBanTimeTrack->SetCurrentOptValue();
@@ -151,10 +131,6 @@ void CUIMpPlayersAdm::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
                 RefreshPlayersList();
             else if (pWnd==m_pScreenAllBtn)
                 Console->Execute("ra screenshot_all");
-            else if (pWnd==m_pPingLimitBtn)
-                SetMaxPingLimit();
-            else if (pWnd==m_pPingLimitTrack)
-                SetMaxPingLimitText();
             else if (pWnd==m_pScreenPlayerBtn)
                 GetSelPlayerScreenshot();
             else if (pWnd==m_pKickPlayerBtn)
@@ -168,20 +144,6 @@ void CUIMpPlayersAdm::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
     }
 }
 
-void CUIMpPlayersAdm::SetMaxPingLimit()
-{
-    int ping_limit = m_pPingLimitTrack->GetIValue();
-    string512 tmp_string;
-    xr_sprintf(tmp_string, "ra sv_max_ping_limit %d", ping_limit*10);
-    Console->Execute(tmp_string);
-}
-void CUIMpPlayersAdm::SetMaxPingLimitText()
-{
-    int ping_limit = m_pPingLimitTrack->GetIValue();
-    string512 tmp_string;
-    xr_sprintf(tmp_string, "%s %d", g_pStringTable->translate("ui_mp_am_ping_limit").c_str(), ping_limit*10);
-    m_pPingLimitText->SetText(tmp_string);
-}
 void CUIMpPlayersAdm::GetSelPlayerScreenshot()
 {
     CUIListBoxItem* itm = m_pPlayersList->GetSelectedItem();

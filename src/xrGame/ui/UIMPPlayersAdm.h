@@ -18,9 +18,6 @@ class CUIMpPlayersAdm final :
         CUIListBox* m_pPlayersList;
         CUI3tButton* m_pRefreshBtn;
         CUI3tButton* m_pScreenAllBtn;
-        CUI3tButton* m_pPingLimitBtn;
-        CUITrackBar* m_pPingLimitTrack;
-        CUIStatic* m_pPingLimitText;
         CUI3tButton* m_pScreenPlayerBtn;
         CUI3tButton* m_pKickPlayerBtn;
         CUI3tButton* m_pBanPlayerBtn;
@@ -34,8 +31,6 @@ public:
                 void RefreshPlayersList();
     virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData = NULL) override;
         void FillPlayersList(u32 const);
-                void SetMaxPingLimit();
-                void SetMaxPingLimitText();
                 void GetSelPlayerScreenshot();
                 void KickSelPlayer();
                 void BanSelPlayer();

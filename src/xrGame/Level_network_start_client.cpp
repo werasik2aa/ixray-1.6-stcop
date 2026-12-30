@@ -2,6 +2,8 @@
 //#include "PHdynamicdata.h"
 //#include "Physics.h"
 #include "Level.h"
+#include "../xrCore/stream_reader.h"
+#include "xrServer.h"
 #include "../xrEngine/x_ray.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrCore/BackgroundLoad.h"
@@ -27,75 +29,86 @@ bool CLevel::net_Start_client(const char* options)
     return false;
 }
 #include "../xrEngine/string_table.h"
-bool CLevel::net_start_client1()
+bool CLevel::net_start_client_connect()
 {
-    PROF_EVENT("CLevel::net_start_client1");
+    PROF_EVENT("CLevel::net_start_client_connect");
     if (!LevelDesc.Parallel)
         pApp->LoadBegin();
-    // name_of_server
-    string64 name_of_server = "";
-//	xr_strcpy						(name_of_server,*m_caClientOptions);
-    if (strchr(*m_caClientOptions, '/'))
-        strncpy_s(name_of_server,*m_caClientOptions, strchr(*m_caClientOptions, '/')-*m_caClientOptions);
-
-    if (strchr(name_of_server,'/')) *strchr(name_of_server,'/') = 0;
-
-    // Startup client
-    string256 temp;
-    xr_sprintf(temp,"%s %s",
-                                g_pStringTable->translate("st_client_connecting_to").c_str(), name_of_server);
-
-    g_pGamePersistent->SetLoadStageTitle(temp);
-
+    g_pGamePersistent->SetLoadStageTitle("st_client_connecting_to");
     g_pGamePersistent->LoadTitle();
+
+    connected_to_server = false;
+    m_bConnectResultReceived = false;
+    m_bConnectResult = true;
+    m_sConnectResult.clear();
+    m_connect_sync_started = false;
+    m_connect_deadline = CPU::GetTickCount() + 60000;
+
+    if (UseLocalTransport())
+    {
+        m_bConnectResult = false;
+        net_start_result_total = false;
+        return true;
+    }
+
+    if (Server && UseDirectConnection() && !Server->ID_to_client(ClientID(1)))
+    {
+        SClientConnectData client;
+        client.clientID.set(1);
+        xr_strcpy(client.name, "single_player");
+        client.process_id = Platform::GetCurrentProcessId();
+        Server->AttachClient(&client);
+    }
+
+    if (!Connect(*m_caClientOptions))
+    {
+        m_bConnectResult = false;
+        net_start_result_total = false;
+    }
+
     return true;
 }
 
-#include "xrServer.h"
-
-bool CLevel::net_start_client2()
+bool CLevel::net_start_client_wait_connection()
 {
-    PROF_EVENT("CLevel::net_start_client2");
-    if (Server != nullptr && IsGameTypeSingle())
+    PROF_EVENT("CLevel::net_start_client_wait_connection");
+    if (m_bConnectResult)
     {
-        Server->create_direct_client();
-        if (LevelDesc.RemoteTransport)
-        {
-            Server->AttachLocalHostClient(this);
-            RemoteClientID.set(1);
-            SetClientID(RemoteClientID);
-            m_bConnectResultReceived = true;
-        }
-        else
-        {
-            //offline account creation
-            m_bConnectResultReceived = false;
-            while (!m_bConnectResultReceived)
-            {
-                ClientReceive();
-                Server->Update();
-            }
-        }
-    }
+        ReceivePackets();
+        if (Server) Server->Update();
+        ClientReceive();
 
-    if (RemoteServer != nullptr)
-    {
-        ClientConnectionOptions options;
-        ParseConnectionOptions(m_caClientOptions.c_str(), options);
-        if (!CreateConnection(options))
+        const bool local = UseDirectConnection();
+        if (local)
+            net_Syncronised = true;
+        else if (HasSessionName() && m_bConnectResultReceived && net_isCompleted_Connect() &&
+            !m_connect_sync_started && m_bConnectResult)
         {
-            Msg("! net_start_client2: failed to attach the linked local client");
-            net_start_result_total = false;
-            m_bConnectResultReceived = true;
+            m_connect_sync_started = true;
+            m_connect_deadline = CPU::GetTickCount() + 5000;
+            if (!net_Syncronize())
+                m_bConnectResult = false;
+        }
+
+        if (m_bConnectResult && m_bConnectResultReceived &&
+            (local || (HasSessionName() && net_isCompleted_Connect() && net_IsSyncronised())))
+        {
+            connected_to_server = true;
             return true;
         }
-        m_bConnectResultReceived = true;
+
+        if (m_bConnectResult && !net_Disconnected && !net_isFails_Connect() &&
+            CPU::GetTickCount() < m_connect_deadline)
+            return false;
     }
 
-    connected_to_server = Connect2Server(*m_caClientOptions);
-
+    Msg("! Connection failed: %s", m_sConnectResult.c_str());
+    OnConnectRejected();
+    Disconnect();
+    net_start_result_total = false;
     return true;
 }
+
 void rescan_mp_archives()
 {
     FS_Path* mp_archs_path = FS.get_path("$game_arch_mp$");
@@ -104,9 +117,9 @@ void rescan_mp_archives()
     );
 }
 
-bool CLevel::net_start_client3()
+bool CLevel::net_start_client_load_level()
 {
-    PROF_EVENT("CLevel::net_start_client3");
+    PROF_EVENT("CLevel::net_start_client_load_level");
     if (connected_to_server)
     {
         const char* level_name = nullptr;
@@ -124,7 +137,10 @@ bool CLevel::net_start_client3()
             level_name = get_net_DescriptionData().map_name;
             level_ver = get_net_DescriptionData().map_version;
             download_url = get_net_DescriptionData().download_url;
-            rescan_mp_archives(); //because if we are using UseDirectConnection(), we not download map...
+            if (IsGameTypeSingle())
+                g_pGamePersistent->RequestLearnedModels(level_name);
+            else
+                rescan_mp_archives();
         }
         // Determine internal level-ID
         int level_id = pApp->Level_ID(level_name, level_ver, true);
@@ -142,7 +158,7 @@ bool CLevel::net_start_client3()
             return false;
         }
 #ifdef DEBUG
-        Msg("--- net_start_client3: level_id [%d], level_name[%s], level_version[%s]", level_id, level_name, level_ver);
+        Msg("--- net_start_client_load_level: level_id [%d], level_name[%s], level_version[%s]", level_id, level_name, level_ver);
 #endif // #ifdef DEBUG
         map_data.m_name = level_name;
         map_data.m_map_version = level_ver;
@@ -155,7 +171,7 @@ bool CLevel::net_start_client3()
         WaitLevelLoad();
         if (!Load(level_id))
         {
-            Msg("! net_start_client3: level load failed for '%s'", level_name);
+            Msg("! net_start_client_load_level: level load failed for '%s'", level_name);
             map_data.m_map_loaded = false;
             net_start_result_total = false;
             return true;
@@ -167,9 +183,9 @@ bool CLevel::net_start_client3()
     return true;
 }
 
-bool CLevel::net_start_client4()
+bool CLevel::net_start_client_create_physics()
 {
-    PROF_EVENT("CLevel::net_start_client4");
+    PROF_EVENT("CLevel::net_start_client_create_physics");
     if (connected_to_server)
     {
         // Begin spawn
@@ -211,21 +227,79 @@ bool CLevel::net_start_client4()
     return true;
 }
 
-void CLevel::ClientSendProfileData()
+static constexpr u32 r_buffer_size = 131072; //128 Kb
+void CLevel::CalculateLevelCrc32()
+{
+    void* read_buffer = _alloca(r_buffer_size);
+    Msg("* calculating checksum of level.geom");
+    CStreamReader* geom = FS.rs_open("$level$","level.geom");
+    R_ASSERT2(geom, "failed to open level.geom file");
+    u32 remaind = geom->elapsed();
+    map_data.m_level_geom_crc32 = 0;
+    while (remaind)
+    {
+        u32 to_read = remaind;
+        if (remaind > r_buffer_size)
+        {
+            to_read = r_buffer_size;
+        }
+        geom->r(read_buffer, to_read);
+        map_data.m_level_geom_crc32 ^= crc32(read_buffer, to_read);
+        remaind = geom->elapsed();
+    }
+    FS.r_close(geom);
+}
+
+bool CLevel::IsChecksumsEqual(u32 check_sum) const
+{
+    return check_sum == map_data.m_level_geom_crc32;
+}
+
+bool CLevel::synchronize_client()
+{
+    if (!player_state_sent)
+    {
+        player_state_sent = true;
+        m_connect_deadline = CPU::GetTickCount() + 60000;
+        SendPlayerState();
+        Flush_Send_Buffer();
+    }
+
+    ClientReceive();
+    if (Server) Server->Update();
+
+    if (game_configured)
+    {
+        deny_m_spawn = false;
+        return true;
+    }
+
+    if ((!UseDirectConnection() && net_Disconnected) || CPU::GetTickCount() >= m_connect_deadline)
+    {
+        connected_to_server = false;
+        net_start_result_total = false;
+        return true;
+    }
+
+    return false;
+}
+
+void CLevel::SendPlayerState()
 {
 #ifdef DEBUG
     Msg("* Sending profile data");
 #endif
     NET_Packet NP;
     NP.w_begin(M_CREATE_PLAYER_STATE);
+    NP.w_u32(map_data.m_level_geom_crc32);
     game_PlayerState tmp_player_state(nullptr);
     tmp_player_state.net_Export(NP, true);
     Send(NP,net_flags(true, true, true, true));
 }
 
-bool CLevel::net_start_client5()
+bool CLevel::net_start_client_send_player_data()
 {
-    PROF_EVENT("CLevel::net_start_client5");
+    PROF_EVENT("CLevel::net_start_client_send_player_data");
     if (!LevelDesc.Parallel)
     {
         BackgroundLoad::SetStage(EBackgroundLoadStage::FinishLoading);
@@ -247,16 +321,16 @@ bool CLevel::net_start_client5()
             Device.m_pRender->DeferredLoad(false);
             Device.m_pRender->ResourcesDeferredUpload();
         }
-        sended_request_connection_data = false;
+        player_state_sent = false;
         deny_m_spawn = true;
     }
 
     return true;
 }
 
-bool CLevel::net_start_client6()
+bool CLevel::net_start_client_finish()
 {
-    PROF_EVENT("CLevel::net_start_client6");
+    PROF_EVENT("CLevel::net_start_client_finish");
     if (!LevelDesc.Parallel)
     {
         PROF_EVENT("client6: FinishPrefetch");
@@ -264,12 +338,8 @@ bool CLevel::net_start_client6()
     }
     if (connected_to_server)
     {
-        // Sync
-        {
-            PROF_EVENT("client6: synchronize_map_data");
-            if (!synchronize_map_data())
-                return false;
-        }
+        if (!synchronize_client())
+            return false;
 
         if (!game_configured)
         {

@@ -32,7 +32,7 @@
 #include "ai_obstacle.h"
 #include "magic_box3.h"
 #include "animation_movement_controller.h"
-#include "SaveObjectHelpers.h"
+#include "../xrCore/Save/SaveObject.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrScripts/script_callback_ex.h"
 
@@ -653,15 +653,7 @@ void CGameObject::spawn_supplies()
                 }
 
                 NET_Packet P;
-                if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
-                {
-                    SaveObjectNetPacketHelper::PrepareLocalSpawnPacket(P, *A);
-                } else {
-                    // (was a shadowed inner NET_Packet: the send below used to
-                    // transmit the EMPTY outer one - empty-packet assert in
-                    // xrServer::OnMessage in Debug, garbage in release)
-                    A->Spawn_Write(P,true);
-                }
+                A->Spawn_Write(P,true);
                 Level().Send(P,net_flags(true));
                 F_entity_Destroy(A);
             }

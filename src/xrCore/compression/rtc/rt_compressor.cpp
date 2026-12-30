@@ -41,4 +41,24 @@ size_t rtc_decompress(void* dst, u32 dst_len, const void* src, u32 src_len) {
 	return	out_size;
 }
 
+u32 rtc_compress_safe(void* dst, u32 dst_len, const void* src, u32 src_len)
+{
+    if (!dst || !src || !src_len || dst_len < size_t(src_len) + src_len / 16 + 64 + 3)
+        return 0;
 
+    lzo_uint out_size = dst_len;
+    const int result = lzo1x_1_compress(
+        static_cast<const lzo_byte*>(src), src_len, static_cast<lzo_byte*>(dst), &out_size, rtc_wrkmem);
+    return result == LZO_E_OK && out_size <= dst_len ? u32(out_size) : 0;
+}
+
+u32 rtc_decompress_safe(void* dst, u32 dst_len, const void* src, u32 src_len)
+{
+    if (!dst || !src || !dst_len || !src_len)
+        return 0;
+
+    lzo_uint out_size = dst_len;
+    const int result = lzo1x_decompress_safe(
+        static_cast<const lzo_byte*>(src), src_len, static_cast<lzo_byte*>(dst), &out_size, rtc_wrkmem);
+    return result == LZO_E_OK && out_size <= dst_len ? u32(out_size) : 0;
+}

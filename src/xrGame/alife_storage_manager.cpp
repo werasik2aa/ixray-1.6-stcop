@@ -42,6 +42,9 @@ CALifeStorageManager::~CALifeStorageManager()
 
 void CALifeStorageManager::save(const char* save_name_no_check, bool update_name, bool non_async)
 {
+    if (!m_server)
+        return;
+
     const char* game_saves_path = FS.get_path("$game_saves$")->m_Path;
 
     string_path save_name;
@@ -148,6 +151,9 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
 
 bool CALifeStorageManager::load(IReader* stream, const char* file_name)
 {
+    if (!m_server)
+        return false;
+
     PROF_EVENT(__FUNCTION__);
     IReader& source = *stream;
     CSaveObjectLoad* Obj = nullptr;
@@ -293,6 +299,9 @@ public:
 
 bool CALifeStorageManager::load(const char* save_name_no_check)
 {
+    if (!m_server)
+        return false;
+
     PROF_EVENT(__FUNCTION__);
     const char* game_saves_path = FS.get_path("$game_saves$")->m_Path;
 
@@ -407,6 +416,9 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
 
 void CALifeStorageManager::save(NET_Packet& net_packet)
 {
+    if (!m_server)
+        return;
+
     prepare_objects_for_save();
 
     shared_str game_name;
@@ -416,7 +428,10 @@ void CALifeStorageManager::save(NET_Packet& net_packet)
 
 void CALifeStorageManager::prepare_objects_for_save()
 {
-    Level().ClientSend();
+    if (!m_server)
+        return;
+
+    Level().ClientSend(true);
     if (!EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
     {
         Level().ClientSave();

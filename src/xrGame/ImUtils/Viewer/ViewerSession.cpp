@@ -1015,13 +1015,13 @@ void CViewerSession::RequestHandler_LevelViewer(const SViewerRequest& request)
     switch (request.Type)
     {
     case EViewerRequest::StartSession:
-        if (request.Preset.Role == EViewerRole::Client && request.Preset.RemoteServer == nullptr)
+        if (request.Preset.Role == EViewerRole::Client && request.Preset.RemoteLevel == nullptr)
         {
             CViewerSession* server = ViewerSessionAt(0);
             if (server != nullptr && server->IsActive() && server->GetLevel()->Server != nullptr && server->GetLevel()->Server->game != nullptr)
             {
                 SViewerRequest linked = request;
-                linked.Preset.RemoteServer = server->GetLevel()->Server;
+                linked.Preset.RemoteLevel = server->GetLevel();
                 HandleStart(linked.Preset);
             }
             else if (request.IntValue < 600)
@@ -1305,13 +1305,13 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
     SessionHudFlags = psHUD_Flags;
     if (preset.Role == EViewerRole::Client)
     {
-        if (preset.RemoteServer == nullptr)
+        if (preset.RemoteLevel == nullptr)
         {
             Msg("! Level viewer: a client session requires an explicit server session.");
             return;
         }
-        CLevel* serverLevel = preset.RemoteServer->GetOwnerLevel();
-        if (serverLevel == nullptr || serverLevel->Services.ScriptEngine == nullptr ||
+        CLevel* serverLevel = preset.RemoteLevel;
+        if (serverLevel == nullptr || serverLevel->Server == nullptr || serverLevel->Services.ScriptEngine == nullptr ||
             serverLevel->Services.AI == nullptr || serverLevel->Services.AI->GetSharedScriptEngine() == nullptr)
         {
             Msg("! Level viewer: a client session requires the active server's shared script engine.");
@@ -1483,7 +1483,7 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
         return;
     }
     Msg("* Level viewer: level object created, setting descriptor...");
-    level->SetRemoteServer(preset.Role == EViewerRole::Client ? preset.RemoteServer : nullptr);
+    level->SetRemoteLevel(preset.Role == EViewerRole::Client ? preset.RemoteLevel : nullptr);
     level->SetLevelDesc(desc);
     level->ContextDispatcher.bind(this, &CViewerSession::RunInContext);
 
@@ -1513,9 +1513,9 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
     CALifeSimulator* sharedAlife = nullptr;
     if (preset.Role == EViewerRole::Client)
     {
-        CAI_Space* serverAi = preset.RemoteServer->GetOwnerLevel()->Services.AI;
+        CAI_Space* serverAi = preset.RemoteLevel->Services.AI;
         sharedScriptEngine = serverAi != nullptr ? serverAi->GetSharedScriptEngine() : nullptr;
-        if (game_sv_Single* single = preset.RemoteServer->game != nullptr ? preset.RemoteServer->game->cast_game_sv_single() : nullptr)
+        if (game_sv_Single* single = preset.RemoteLevel->Server->game != nullptr ? preset.RemoteLevel->Server->game->cast_game_sv_single() : nullptr)
             sharedAlife = single->GetAlifeSimulator();
     }
     SessionAiSpace = new CAI_Space();
@@ -1615,8 +1615,12 @@ void CViewerSession::HandleStop(bool cancelRequests)
     {
         for (CViewerSession& linked : ViewerSessionDetail::Manager->Sessions)
         {
-            if (&linked != this && linked.Preset.RemoteServer == SessionLevel->Server && linked.State() != EViewerSessionState::Idle)
-                linked.HandleStop();
+            if (&linked != this && linked.Preset.RemoteLevel == SessionLevel)
+            {
+                if (linked.State() != EViewerSessionState::Idle)
+                    linked.HandleStop();
+                linked.Preset.RemoteLevel = nullptr;
+            }
         }
     }
 

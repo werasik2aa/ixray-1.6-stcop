@@ -127,6 +127,19 @@ void CSE_ALifeOnlineOfflineGroup::register_member(ALife::_OBJECT_ID member_id)
 
 void CSE_ALifeOnlineOfflineGroup::unregister_member(ALife::_OBJECT_ID member_id)
 {
+    if (m_alife_simulator && !m_alife_simulator->server_ptr())
+    {
+        const auto it = m_members.find(member_id);
+        if (it == m_members.end())
+            return;
+        CSE_ALifeDynamicObject* object = alife().objects().object(member_id, true);
+        MEMBER* member = object ? object->cast_monster_abstract() : nullptr;
+        if (member && member->m_group_id == ID)
+            member->m_group_id = ALife::INVALID_OBJECT_ID;
+        m_members.erase(it);
+        return;
+    }
+
     CALifeGraphRegistry &graph = alife().graph();
 //	CALifeLevelRegistry			&level = graph.level();
 
@@ -144,16 +157,64 @@ void CSE_ALifeOnlineOfflineGroup::unregister_member(ALife::_OBJECT_ID member_id)
     }
 }
 
-CSE_ALifeOnlineOfflineGroup::MEMBER *CSE_ALifeOnlineOfflineGroup::member(ALife::_OBJECT_ID member_id, bool no_assert)
+void CSE_ALifeOnlineOfflineGroup::clear_member_links()
 {
-    MEMBERS::iterator I = m_members.find(member_id);
+    if (!m_alife_simulator || m_alife_simulator->server_ptr())
+        return;
+
+    for (const auto& entry : m_members)
+    {
+        CSE_ALifeDynamicObject* object = alife().objects().object(entry.first, true);
+        MEMBER* member = object ? object->cast_monster_abstract() : nullptr;
+        if (member && member->m_group_id == ID)
+            member->m_group_id = ALife::INVALID_OBJECT_ID;
+    }
+}
+
+void CSE_ALifeOnlineOfflineGroup::refresh_member_links()
+{
+    if (!m_alife_simulator || m_alife_simulator->server_ptr())
+        return;
+
+    for (auto& entry : m_members)
+    {
+        CSE_ALifeDynamicObject* object = alife().objects().object(entry.first, true);
+        MEMBER* member = object ? object->cast_monster_abstract() : nullptr;
+        entry.second = member;
+        if (!member)
+            continue;
+
+        member->m_group_id = ID;
+        if (member->m_bOnline || !ai().game_graph().valid_vertex_id(m_tGraphID))
+            continue;
+
+        if (member->m_tGraphID != m_tGraphID)
+        {
+            alife().graph().remove(member, member->m_tGraphID);
+            member->m_tGraphID = m_tGraphID;
+            alife().graph().update(member);
+        }
+        member->o_Position = o_Position;
+        member->m_tNodeID = m_tNodeID;
+        member->m_fDistance = m_fDistance;
+    }
+}
+
+CSE_ALifeOnlineOfflineGroup::MEMBER *CSE_ALifeOnlineOfflineGroup::member(ALife::_OBJECT_ID member_id, bool no_assert) const
+{
+    MEMBERS::const_iterator I = m_members.find(member_id);
     if (I == m_members.end()) {
         if (!no_assert)
             Msg("! There is no member with id %d in the OnlineOfflineGroup id %d",member_id,ID);
         VERIFY(no_assert);
         return (0);
     }
-    return ((*I).second);
+    if (m_alife_simulator && !m_alife_simulator->server_ptr())
+    {
+        CSE_ALifeDynamicObject* object = alife().objects().object(member_id, true);
+        return object ? object->cast_monster_abstract() : nullptr;
+    }
+    return I->second;
 }
 
 bool CSE_ALifeOnlineOfflineGroup::synchronize_location()

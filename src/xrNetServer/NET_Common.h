@@ -107,6 +107,7 @@ struct SClientConnectData
     string64 name;
     string64 pass;
     u32 process_id;
+    u64 steam_id = 0;
 
     SClientConnectData()
     {

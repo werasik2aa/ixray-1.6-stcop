@@ -21,7 +21,7 @@
 #include "ai_object_location.h"
 #include "Artefact.h"
 #include "object_broker.h"
-#include "SaveObjectHelpers.h"
+#include "../xrCore/Save/SaveObject.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "../xrPhysics/PhysicsShell.h"

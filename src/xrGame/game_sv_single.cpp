@@ -37,100 +37,134 @@ void game_sv_Single::Create(shared_str& options)
 void game_sv_Single::OnPlayerConnect(ClientID id_who)
 {
     inherited::OnPlayerConnect(id_who);
-    if (!server().GetOwnerLevel())
-        return;
 
     xrClientData* client = server().ID_to_client(id_who);
-    if (!client || !client->ps || !client->net_Accepted)
+    if (!client || !client->ps || client->owner)
         return;
 
-    const bool localHost = client->flags.bLocal || client == server().GetServerClient();
-    if (client->owner)
+    CALifeSimulator* simulator = GetAlifeSimulator();
+    CSE_ALifeCreatureActor* host = simulator ? simulator->graph().actor() : nullptr;
+    if (client == server().GetServerClient())
     {
-        client->ps->SetGameID(client->owner->ID);
-        if (!localHost)
-        {
-            server().Perform_game_export(client);
-            server().SendConfigFinished(id_who);
-        }
+        client->owner = host;
+        if (host)
+            client->ps->SetGameID(host->ID);
         return;
     }
 
-    if (localHost)
-    {
-        CSE_ALifeCreatureActor* actor = ai().get_alife() != nullptr ? ai().alife().graph().actor() : nullptr;
-        if (actor == nullptr)
-        {
-            if (PendingRemotePlayers.size() < 64 && std::ranges::find(PendingRemotePlayers, id_who) == PendingRemotePlayers.end())
-                PendingRemotePlayers.push_back(id_who);
-            return;
-        }
-        client->owner = actor;
-        if (client->ps != nullptr)
-            client->ps->SetGameID(actor->ID);
+    const CObject* hostObject = Level().CurrentEntity();
+    if (!host && (!hostObject || !ai().get_level_graph() || !ai().get_cross_table()))
         return;
-    }
 
-    const CSE_ALifeCreatureActor* referenceActor = ai().get_alife() != nullptr ? ai().alife().graph().actor() : nullptr;
-    const CObject* referenceObject = Level().CurrentEntity();
-    if (referenceActor == nullptr && referenceObject == nullptr)
-    {
-        if (PendingRemotePlayers.size() < 64 && std::ranges::find(PendingRemotePlayers, id_who) == PendingRemotePlayers.end())
-        {
-            PendingRemotePlayers.push_back(id_who);
-            Msg("* Remote single-player client %u is waiting for the server actor", id_who.value());
-        }
-        return;
-    }
+    Fvector position = host ? host->o_Position : hostObject->Position();
+    u32 levelVertex = host ? host->m_tNodeID : ai().level_graph().vertex_id(position);
+    GameGraph::_GRAPH_ID gameVertex = host ? host->m_tGraphID : ai().cross_table().vertex(levelVertex).game_vertex_id();
 
-    Fvector position = referenceActor != nullptr ? referenceActor->o_Position : referenceObject->Position();
-    u32 levelVertex = referenceActor != nullptr ? referenceActor->m_tNodeID : ai().level_graph().vertex_id(position);
-    GameGraph::_GRAPH_ID gameVertex = referenceActor != nullptr ? referenceActor->m_tGraphID : ai().cross_table().vertex(levelVertex).game_vertex_id();
     Fvector candidate = position;
     candidate.x += 2.f;
-    if (ai().level_graph().valid_vertex_position(candidate))
+    if (ai().get_level_graph() && ai().get_cross_table() && ai().level_graph().valid_vertex_position(candidate))
     {
         position = candidate;
         levelVertex = ai().level_graph().vertex_id(position);
-    }
-    if (ai().get_cross_table() != nullptr && ai().level_graph().valid_vertex_id(levelVertex))
         gameVertex = ai().cross_table().vertex(levelVertex).game_vertex_id();
+    }
 
-    CALifeSimulatorBase::SSpawnIdentity remoteIdentity;
-    string64 remoteScriptStoryId;
-    xr_sprintf(remoteScriptStoryId, "actor_remote_%u", id_who.value());
-    remoteIdentity.ScriptStoryId = remoteScriptStoryId;
-    CSE_Abstract* entity = ai().get_alife() != nullptr
-        ? GetAlifeSimulator()->spawn_item_online("actor", position, levelVertex, gameVertex, id_who, &remoteIdentity)
-        : spawn_begin("actor");
-    if (entity == nullptr)
+    CALifeSimulatorBase::SSpawnIdentity identity;
+    CSE_ALifeDynamicObject* savedActor = nullptr;
+    if (simulator && client->steam_id)
     {
-        Msg("! Remote single-player connection: actor spawn rejected for client %u", id_who.value());
+        string64 storyId;
+        xr_sprintf(storyId, "actor_remote_steam_%llu", static_cast<unsigned long long>(client->steam_id));
+        identity.ScriptStoryId = storyId;
+        for (const auto& [id, object] : simulator->objects().objects())
+        {
+            CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(object);
+            if (actor && actor != host && actor->m_script_story_ID == identity.ScriptStoryId)
+            {
+                if (!actor->g_Alive())
+                    return;
+                savedActor = actor;
+                break;
+            }
+        }
+    }
+
+    CSE_Abstract* entity = nullptr;
+    if (savedActor)
+    {
+        if (savedActor->owner || savedActor->m_bOnline)
+            return;
+
+        if (!ai().game_graph().valid_vertex_id(savedActor->m_tGraphID))
+            return;
+
+        if (ai().game_graph().vertex(savedActor->m_tGraphID)->level_id() != ai().game_graph().vertex(gameVertex)->level_id() ||
+            savedActor->o_Position.distance_to(position) > 30.f)
+        {
+            if (savedActor->m_tGraphID != gameVertex)
+                simulator->graph().change(savedActor, savedActor->m_tGraphID, gameVertex);
+            savedActor->o_Position = position;
+            savedActor->m_tNodeID = levelVertex;
+        }
+
+        savedActor->can_switch_online(true);
+        savedActor->m_bOnline = true;
+        savedActor->s_flags.set(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER | M_SPAWN_UPDATE, true);
+
+        NET_Packet P;
+        entity = server().Process_spawn(P, id_who, savedActor);
+        if (!entity)
+        {
+            savedActor->can_switch_online(false);
+            savedActor->m_bOnline = false;
+            return;
+        }
+        savedActor->add_online(true);
+    }
+    else
+    {
+        const char* section = pSettings->section_exist("mp_actor") ? "mp_actor" : "actor";
+        if (simulator)
+            entity = simulator->spawn_item_online(section, position, levelVertex, gameVertex, id_who, &identity);
+        else
+        {
+            entity = spawn_begin(section);
+            if (entity)
+            {
+                entity->o_Position = position;
+                if (CSE_ALifeDynamicObject* actor = entity->cast_alife_dynamic_object())
+                {
+                    actor->m_tNodeID = levelVertex;
+                    actor->m_tGraphID = gameVertex;
+                }
+                entity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER);
+                entity = spawn_end(entity, id_who);
+            }
+        }
+    }
+
+    if (!entity)
         return;
-    }
-    entity->o_Position = position;
-    if (CSE_ALifeDynamicObject* dynamic = entity->cast_alife_dynamic_object())
-    {
-        dynamic->m_tNodeID = levelVertex;
-        dynamic->m_tGraphID = gameVertex;
-        dynamic->m_script_story_ID = remoteScriptStoryId;
-    }
-    entity->set_name_replace(get_name_id(id_who));
-    if (ai().get_alife() == nullptr)
-    {
-        entity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER);
-        entity = spawn_end(entity, id_who);
-    }
-    if (entity == nullptr)
-    {
-        Msg("! Remote single-player connection: server rejected actor for client %u", id_who.value());
-        return;
-    }
-    client->net_PassUpdates = true;
+
+    if (CSE_ALifeDynamicObject* actor = entity->cast_alife_dynamic_object())
+        actor->can_switch_offline(false);
+
+    entity->set_name_replace(client->ps->getName());
+    client->owner = entity;
     client->ps->SetGameID(entity->ID);
-    server().Perform_game_export(client);
-    server().SendConfigFinished(id_who);
-    Msg("* Remote single-player client %u received actor %u (client %u, owner %u)", id_who.value(), entity->ID, client->ID.value(), client->owner != nullptr ? client->owner->ID : ALife::INVALID_OBJECT_ID);
+    client->net_PassUpdates = true;
+    signal_Syncronize();
+}
+
+void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
+{
+    xrClientData* client = server().ID_to_client(id_who);
+    if (!client || !client->ps || !client->owner || !client->net_Accepted)
+        return;
+
+    client->ps->SetGameID(client->owner->ID);
+    client->net_Ready = true;
+    signal_Syncronize();
 }
 
 void game_sv_Single::OnCreate(ALife::_OBJECT_ID id_who)
@@ -146,8 +180,6 @@ void game_sv_Single::OnCreate(ALife::_OBJECT_ID id_who)
     CSE_ALifeObject *alife_object = smart_cast<CSE_ALifeObject*>(e_who);
     if (!alife_object)
         return;
-
-    alife_object->m_bOnline = true;
 
     if (alife_object->ID_Parent != ALife::INVALID_OBJECT_ID) {
         CSE_ALifeDynamicObject *parent = ai().alife().objects().object(alife_object->ID_Parent,true);
@@ -242,18 +274,6 @@ void game_sv_Single::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_w
     }
 }
 
-
-void game_sv_Single::Update()
-{
-    if (!PendingRemotePlayers.empty())
-    {
-        xr_vector<ClientID> pending;
-        pending.swap(PendingRemotePlayers);
-        for (const ClientID id : pending)
-            OnPlayerConnect(id);
-    }
-    inherited::Update();
-}
 
 void game_sv_Single::SetGameTimeFactor(const float fTimeFactor)
 {

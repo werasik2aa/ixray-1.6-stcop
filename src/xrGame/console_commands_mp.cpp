@@ -39,11 +39,9 @@ extern int g_iWeaponRemove ;
 extern int g_iCorpseRemove ;
 extern bool g_bCollectStatisticData ;
 //extern	bool	g_bStatisticSaveAuto	;
-extern bool g_SV_Disable_Auth_Check ;
 
 extern int g_sv_mp_iDumpStatsPeriod;
 extern bool g_SV_Force_Artefact_Spawn;
-extern int g_Dump_Update_Write;
 extern u32 g_sv_base_dwRPointFreezeTime ;
 extern int g_sv_base_iVotingEnabled ;
 extern bool g_sv_mp_bSpectator_FreeFly ;
@@ -78,7 +76,6 @@ extern int g_sv_ah_iReinforcementTime ;
 extern bool g_sv_ah_bBearerCantSprint ;
 extern bool g_sv_ah_bShildedBases ;
 extern bool g_sv_ah_bAfReturnPlayersToBases ;
-extern u32 g_sv_dwMaxClientPing;
 extern int g_be_message_out;
 
 extern int g_sv_Skip_Winner_Waiting;
@@ -91,7 +88,13 @@ extern u32 g_sv_Client_Reconnect_Time;
 extern u32 g_sv_adm_menu_ban_time;
 extern xr_token g_ban_times[];
 
-extern int g_sv_adm_menu_ping_limit;
+static xr_token coop_modes[] = {
+    {"offline", NET_COOP_OFFLINE},
+    {"steam_friends", NET_COOP_STEAM_FRIENDS},
+    {"direct_ip", NET_COOP_DIRECT_IP},
+    {nullptr, 0}
+};
+
 extern u32 g_sv_cta_dwInvincibleTime;
 //extern	u32		g_sv_cta_dwAnomalySetLengthTime;
 extern u32 g_sv_cta_artefactReturningTime;
@@ -100,18 +103,15 @@ extern u32 g_sv_cta_activatedArtefactRet;
 extern u32 g_sv_cta_PlayerScoresDelayTime;
 extern u32 g_sv_cta_rankUpToArtsCountDiv;
 
-extern bool g_draw_downloads;
-extern bool g_sv_mp_save_proxy_screenshots;
 
 #ifdef DEBUG
 extern s32 lag_simmulator_min_ping;
 extern s32 lag_simmulator_max_ping;
 #endif
 
-extern bool g_sv_write_updates_bin;
-extern XRNETSERVER_API u32 g_sv_traffic_optimization_level;
 
 void XRNETSERVER_API DumpNetCompressorStats(bool brief);
+extern bool g_sv_packet_compression;
 bool XRNETSERVER_API g_net_compressor_enabled;
 bool XRNETSERVER_API g_net_compressor_gather_stats;
 
@@ -495,58 +495,6 @@ static char const * exclude_raid_from_args(const char* args, LPSTR dest, size_t 
     return dest;
 }
 
-class CCC_MakeScreenshot : public IConsole_Command {
-public:
-    CCC_MakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
-
-    virtual void Execute(const char* args_) override
-    {
-        if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
-        u32 len = xr_strlen(args_);
-        if ((len == 0) || (len >= 256)) //two digits and raid:%u
-            return;
-
-        ClientID client_id = 0;
-        if (!strncmp(args_, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
-        {
-            client_id = last_printed_player;
-        } else
-        {
-            u32 tmp_client_id;
-            if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
-            {
-                Msg("! ERROR: bad command parameters.");
-                Msg("Make screenshot. Format: \"make_screenshot <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
-                    LAST_PRINTED_PLAYER_STR
-                );
-                return;
-            }
-            client_id.set(tmp_client_id);
-        }
-        xrClientData* admin_client = exclude_command_initiator(args_);
-        if (!admin_client)
-        {
-            Msg("! ERROR: only radmin can make screenshots ...");
-            return;
-        }
-        Level().Server->MakeScreenshot(admin_client->ID, client_id);
-    }
-
-    virtual void Info(TInfo& I) override
-    {
-        xr_strcpy(I,
-            make_string<const char*>(
-                "Make screenshot. Format: \"make_screenshot <player session id | \'%s\'> <ban_time_in_sec>\". To receive list of players ids see sv_listplayers",
-                LAST_PRINTED_PLAYER_STR
-            )
-        );
-    }
-
-}; //class CCC_MakeScreenshot
-
-
-
-
 class CCC_SetDemoPlaySpeed : public IConsole_Command {
 public:
                     CCC_SetDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
@@ -781,59 +729,6 @@ public:
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Decreases demo play speed"); }
 };
-
-class CCC_ScreenshotAllPlayers : public IConsole_Command {
-public:
-    CCC_ScreenshotAllPlayers(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
-
-    virtual void Execute(const char* args_) override
-    {
-        if (!g_pGameLevel || !Level().Server) return;
-        struct ScreenshotMaker
-        {
-            xrClientData* admin_client;
-            void operator()(IClient* C)
-            {
-                Level().Server->MakeScreenshot(admin_client->ID, C->ID);
-            }
-        };
-        ScreenshotMaker tmp_functor;
-        tmp_functor.admin_client = exclude_command_initiator(args_);
-        if (!tmp_functor.admin_client)
-        {
-            Msg("! ERROR: only radmin can make screenshots (use \"ra login\")");
-            return;
-        }
-        Level().Server->ForEachClientDo(tmp_functor);
-    }
-
-    virtual void Info(TInfo& I) override
-    {
-        xr_strcpy(I,
-            "Make screenshot of each player in the game. Format: \"screenshot_all");
-    }
-
-}; //class CCC_ScreenshotAllPlayers
-
-
-
-#ifdef DEBUG
-
-class CCC_DbgMakeScreenshot : public IConsole_Command
-{
-public:
-    CCC_DbgMakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
-
-    virtual void Execute(const char* args) override
-    {
-        if (!g_pGameLevel || !Level().Server)
-            return;
-        ClientID server_id(Level().Server->GetServerClient()->ID);
-        Level().Server->MakeScreenshot(server_id, server_id);
-    }
-}; //CCC_DbgMakeScreenshot
-
-#endif //#ifdef DEBUG
 
 class CCC_BanPlayerByCDKEY : public IConsole_Command {
 public:
@@ -2183,6 +2078,7 @@ void register_mp_console_commands()
     CMD1(CCC_Net_SV_ClearStats, "net_sv_clearstats");
 
     // Network
+    CMD3(CCC_Token, "sv_coop_mode", &psNET_CoopMode, coop_modes);
 #ifdef DEBUG
     CMD4(CCC_Integer, "net_cl_update_rate", &psNET_ClientUpdate,20, 100);
     CMD4(CCC_Integer, "net_cl_pending_lim", &psNET_ClientPending,0, 10);
@@ -2208,8 +2104,6 @@ void register_mp_console_commands()
     CMD1(CCC_BanPlayerByCDKEY, "sv_banplayer");
     CMD1(CCC_BanPlayerByCDKEYDirectly, "sv_banplayer_by_digest");
     CMD1(CCC_BanPlayerByIP, "sv_banplayer_ip");
-    CMD1(CCC_MakeScreenshot, "make_screenshot");
-    CMD1(CCC_ScreenshotAllPlayers, "screenshot_all");
 
 
     CMD1(CCC_SetDemoPlaySpeed, "mpdemoplay_speed_set");
@@ -2224,10 +2118,7 @@ void register_mp_console_commands()
 
 
 #ifdef DEBUG
-    CMD1(CCC_DbgMakeScreenshot, "dbg_make_screenshot");
 #endif
-    CMD2(CCC_Boolean, "draw_downloads", &g_draw_downloads);
-    CMD2(CCC_Boolean, "sv_savescreenshots", &g_sv_mp_save_proxy_screenshots);
 
 
     CMD1(CCC_UnBanPlayerByIP, "sv_unbanplayer_ip");
@@ -2260,13 +2151,11 @@ void register_mp_console_commands()
     CMD1(CCC_SaveStatistic, "sv_statistic_save");
 //	CMD4(CCC_Integer,		"sv_statistic_save_auto", &g_bStatisticSaveAuto, 0, 1);
 #ifndef MASTER_GOLD
-    CMD2(CCC_Boolean, "sv_no_auth_check", &g_SV_Disable_Auth_Check);
 #endif // MASTER_GOLD
 
 
     CMD2(CCC_Boolean, "sv_artefact_spawn_force", &g_SV_Force_Artefact_Spawn);
 
-    CMD4(CCC_Integer, "net_dbg_dump_update_write", &g_Dump_Update_Write, 0, 1);
 
     CMD1(CCC_ReturnToBase, "sv_return_to_base");
     CMD1(CCC_GetServerAddress,"get_server_address");
@@ -2307,7 +2196,6 @@ void register_mp_console_commands()
     CMD2(CCC_SV_Boolean, "sv_pda_hunt" , &g_sv_dm_bPDAHunt);
     CMD4(CCC_SV_Integer, "sv_warm_up" , (int*)&g_sv_dm_dwWarmUp_MaxTime , 0, 3600); //sec
 
-    CMD4(CCC_Integer, "sv_max_ping_limit" , (int*)&g_sv_dwMaxClientPing , 1, 2000);
 
     CMD2(CCC_SV_Boolean, "sv_auto_team_balance" , &g_sv_tdm_bAutoTeamBalance);
     CMD2(CCC_SV_Boolean, "sv_auto_team_swap" , &g_sv_tdm_bAutoTeamSwap);
@@ -2337,13 +2225,13 @@ void register_mp_console_commands()
 //-----------------
     CMD3(CCC_Token, "sv_adm_menu_ban_time", &g_sv_adm_menu_ban_time, g_ban_times); //min
 //	CMD4(CCC_Integer,		"sv_adm_menu_ban_time",			(int*)&g_sv_adm_menu_ban_time, 1, 60); //min
-    CMD4(CCC_Integer, "sv_adm_menu_ping_limit", (int*)&g_sv_adm_menu_ping_limit, 1, 200); //min
 
     CMD4(CCC_Integer, "sv_invincible_time", (int*)&g_sv_cta_dwInvincibleTime, 0, 60); //sec
     CMD4(CCC_Integer, "sv_artefact_returning_time", (int*)&g_sv_cta_artefactReturningTime, 0, 5 * 60); //sec
     CMD4(CCC_Integer, "sv_activated_return", (int*)&g_sv_cta_activatedArtefactRet, 0, 1)
     CMD4(CCC_Integer, "sv_show_player_scores_time", (int*)&g_sv_cta_PlayerScoresDelayTime, 1, 20); //sec
     CMD4(CCC_Integer, "sv_cta_runkup_to_arts_div", (int*)&g_sv_cta_rankUpToArtsCountDiv, 0, 10);
+    CMD2(CCC_Boolean, "sv_packet_compression", &g_sv_packet_compression);
     CMD1(CCC_CompressorStatus,"net_compressor_status");
     CMD2(CCC_SV_Boolean, "net_compressor_enabled" , &g_net_compressor_enabled);
     CMD2(CCC_SV_Boolean, "net_compressor_gather_stats" , &g_net_compressor_gather_stats);
@@ -2355,8 +2243,6 @@ void register_mp_console_commands()
 #endif
 
     //GameSpy Presence and Messaging
-    CMD2(CCC_Boolean, "sv_write_update_bin", &g_sv_write_updates_bin);
-    CMD4(CCC_Integer, "sv_traffic_optimization_level", (int*)&g_sv_traffic_optimization_level, 0, 7);
 
     // Voice Chat
     CMD4(CCC_Float, "snd_volume_players", &psSoundVPlayers, 0, 1);

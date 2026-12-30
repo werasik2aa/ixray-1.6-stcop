@@ -218,9 +218,7 @@ void CLevel::DestroyConnection()
         return;
     }
 
-    if (RemoteServer != nullptr)
-        RemoteServer->DisconnectLocalClient(RemoteClientID);
-    RemoteServer = nullptr;
+    RemoteLevel = nullptr;
     RemoteClientID.set(0);
 }
 

@@ -47,10 +47,8 @@ int g_sv_mp_iDumpStats_last = 0;
 bool g_sv_mp_bCountParticipants = false;
 float g_sv_mp_fVoteQuota = VOTE_QUOTA;
 float g_sv_mp_fVoteTime = VOTE_LENGTH_TIME;
-bool g_sv_mp_save_proxy_screenshots = false;
 //-----------------------------------------------------------------
 u32 g_sv_adm_menu_ban_time = 600;
-int g_sv_adm_menu_ping_limit = 25;
 //-----------------------------------------------------------------
 
 extern xr_token round_end_result_str[];
@@ -529,7 +527,6 @@ void game_sv_mp::ReconnectPlayer(ClientID const & clientID)
 
 bool g_bConsoleCommandsCreated = false;
 extern float g_fTimeFactor;
-#define SAVE_SCREENSHOTS_KEY "-savescreenshots"
 void game_sv_mp::Create(shared_str &options)
 {
     SetVotingActive(false);
@@ -557,10 +554,6 @@ void game_sv_mp::Create(shared_str &options)
     //------------------------------------------------------------------
     Set_RankUp_Allowed(false);
     m_cdkey_ban_list.load();
-    if (strstr(Core.Params, SAVE_SCREENSHOTS_KEY))
-    {
-        g_sv_mp_save_proxy_screenshots = true;
-    }
 }
 
 u8 game_sv_mp::SpectatorModes_Pack()
@@ -1847,7 +1840,6 @@ void game_sv_mp::Player_AddMoney(game_PlayerState* ps, s32 MoneyAmount)
     //---------------------------------------
 }
 //---------------------------------------------------------------------
-extern u32 g_sv_dwMaxClientPing;
 void game_sv_mp::ReadOptions(shared_str &options)
 {
     inherited::ReadOptions(options);
@@ -1856,7 +1848,6 @@ void game_sv_mp::ReadOptions(shared_str &options)
     SpectatorModes = u8(get_option_i(*options,"spectrmds",s32(SpectatorModes)) & 0x00ff);
     SpectatorModes_UnPack(SpectatorModes);
 
-    g_sv_dwMaxClientPing = get_option_i(*options,"maxping",g_sv_dwMaxClientPing);
 
     string64 StartTime, TimeFactor;
     xr_strcpy(StartTime,get_option_s(*options,"estime","9:00"));
@@ -2135,8 +2126,9 @@ bool game_sv_mp::CheckStatisticsReady()
     if (!m_async_stats_request_time)
         return true;
 
+    constexpr u32 statistics_response_timeout = 2000;
     if (m_async_stats.all_ready() ||
-        (m_async_stats_request_time + g_sv_dwMaxClientPing) < Device.dwTimeGlobal)
+        Device.dwTimeGlobal - m_async_stats_request_time > statistics_response_timeout)
     {
         DumpRoundStatistics();
         FinishToDumpStatistics();

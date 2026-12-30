@@ -1,7 +1,6 @@
 #pragma once
 #include "NET_Shared.h"
 #include "NET_Common.h"
-#include "ClientConnectionOptions.h"
 #include "IClientStatistic.h"
 #include "INetQueue.h"
 #include <atomic>
@@ -84,11 +83,11 @@ protected:
 
     void SetClientID(ClientID const & local_client) { net_ClientID = local_client; }
 
-    void ParseConnectionOptions(const char* options, ClientConnectionOptions& out);
+    void ParseConnectionOptions(const char* options, ConnectionOptions& out);
 #ifdef XR_MP_BUILD
-    virtual bool CreateConnection(ClientConnectionOptions& opt);
+    virtual bool CreateConnection(ConnectionOptions& opt);
 #else
-    virtual bool CreateConnection(ClientConnectionOptions& opt) { return true; }
+    virtual bool CreateConnection(ConnectionOptions& opt) { return true; }
 #endif
 #ifdef XR_MP_BUILD
     virtual void DestroyConnection();
