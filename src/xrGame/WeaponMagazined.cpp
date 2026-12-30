@@ -3371,7 +3371,8 @@ void CWeaponMagazined::PlayAnimReload()
     VERIFY(GetState() == eReload);
 
     PlayHUDMotion(SetCurrentReloadAnimation(), EHudMixType::eMixAll, GetState());
-    if (ParentIsActor())
+    CActor* actor = smart_cast<CActor*>(H_Parent());
+    if (actor)
     {
         if (IsMisfire() && (HudAnimationExist("anm_reload_misfire") || HudAnimationExist("anm_reload_jammed")))
         {
@@ -3395,8 +3396,7 @@ void CWeaponMagazined::PlayAnimReload()
             }
         }
 
-        CActor* actor = Level().CurrentControlEntity()->cast_actor();
-        CCustomDevice* Dev = actor ? actor->GetDevice(true) : nullptr;
+        CCustomDevice* Dev = actor->GetDevice(true);
         if (Dev && (!Dev->IsHidden() || Dev->NeedActivation()) && HudAnimationExist("anm_reload_detector"))
         {
             bDisablePrepareAnimation = true;

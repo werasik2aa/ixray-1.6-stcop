@@ -259,7 +259,8 @@ shared_str CWeaponBM16::SetCurrentStateAnimation(const shared_str& first_name)
 
     string64 new_suffix = {};
 
-    if (ParentIsActor())
+    const CActor* actor = smart_cast<CActor*>(H_Parent());
+    if (actor)
     {
         xr_sprintf(new_suffix, "_%d", AmmoElapsed.MagazineElapsed);
 
@@ -280,12 +281,9 @@ shared_str CWeaponBM16::SetCurrentStateAnimation(const shared_str& first_name)
             AddSuffixName(anim, "_jammed", new_suffix);
         }
 
-        if (const CActor* pActor = Level().CurrentControlEntity()->cast_actor())
+        if (actor->IsSafemode())
         {
-            if (pActor->IsSafemode())
-            {
-                AddSuffixName(anim, "_safemode", new_suffix);
-            }
+            AddSuffixName(anim, "_safemode", new_suffix);
         }
 
         AddSuffixName(anim, new_suffix);
