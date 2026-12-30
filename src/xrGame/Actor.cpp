@@ -2304,8 +2304,11 @@ void CActor::UpdateCL()
         }
     }
 
-    Device.hudViewportData.ActorHealth = GetfHealth();
-    Device.hudViewportData.ActorOutfitCondition = GetOutfit() != nullptr ? GetOutfit()->GetCondition() : -1.0f;
+    if (IsFocused())
+    {
+        Device.hudViewportData.ActorHealth = GetfHealth();
+        Device.hudViewportData.ActorOutfitCondition = GetOutfit() != nullptr ? GetOutfit()->GetCondition() : -1.0f;
+    }
 
     const static bool isDelayedWeaponActions = EngineExternal()[EEngineExternalGame::EnableDelayedWeaponActions];
 
@@ -2394,6 +2397,7 @@ void CActor::UpdateCL()
             Device.hudViewportData.renderZoomRotateFactor = 0.0f;
             Device.hudViewportData.isRenderActive = false;
             Device.hudViewportData.ActorWeaponCondition = -1.0f;
+            Device.hudViewportData.ActorWeaponLoading = 1.0f;
             Device.hudViewportData.renderScopeBrightnessValue = 0.0f;
             Device.hudViewportData.renderScopeBrightnessJitterValue = 0.0f;
             Device.hudViewportData.ScopeAberration = 0.0f;

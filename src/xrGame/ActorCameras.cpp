@@ -407,8 +407,10 @@ void CActor::BeforeCamUpdate()
         return;
     }
 
-    g_fov = g_base_fov + m_SprintFovFactor * fSprintFactor;
-    m_CurrentFov = g_fov;
+    const float baseFov = g_base_fov + m_SprintFovFactor * fSprintFactor;
+    if (IsFocused())
+        g_fov = baseFov;
+    m_CurrentFov = baseFov;
 
     CWeapon* Weapon = inventory().ActiveItem() ? inventory().ActiveItem()->cast_weapon() : nullptr;
     if (!Weapon || eacFreeLook == cam_active || !psHUD_Flags.is(HUD_WEAPON | HUD_WEAPON_RT | HUD_WEAPON_RT2) || (Weapon->ZoomTexture() && Weapon->IsRotatingToZoom()))
@@ -424,7 +426,7 @@ void CActor::BeforeCamUpdate()
 
     const float ZoomFactor = Weapon->IsZoomed() ? Weapon->GetZoomFactor() : Weapon->GetRTZoomFactor();
     static const bool AltFovCalc = EngineExternal()[EEngineExternalGame::EnableAlternateZoomFovCalc];
-    m_CurrentFov = lerp(g_fov, AltFovCalc ? 2.0f * atan(tan(g_fov * 0.5f * PI / 180.0f) / ZoomFactor) * 180.f / PI : ZoomFactor * 0.75f + g_fov - g_base_fov,
+    m_CurrentFov = lerp(baseFov, AltFovCalc ? 2.0f * atan(tan(baseFov * 0.5f * PI / 180.0f) / ZoomFactor) * 180.f / PI : ZoomFactor * 0.75f + baseFov - g_base_fov,
         Aim * Aim * (3.0f - 2.0f * Aim) * (1.0f - Weapon->AimReloadFovOut)) + Weapon->AimReloadFovAdd;
 }
 

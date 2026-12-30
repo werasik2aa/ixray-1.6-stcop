@@ -1900,7 +1900,7 @@ void CWeapon::UpdateCL()
             m_fLastRechargeTime = fOneShotTime;
         }
 
-        if (ParentIsActor())
+        if (CActor* actor = smart_cast<CActor*>(H_Parent()); actor && actor->IsFocused() && m_pInventory && m_pInventory->ActiveItem() == this)
         {
             float reload_time = std::floor(m_fLastRechargeTime * 1000.0f);
             u32 now_time = Device.GetTimeDeltaSafe(m_iLastShotTime);
