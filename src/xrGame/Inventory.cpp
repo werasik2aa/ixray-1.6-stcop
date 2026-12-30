@@ -125,6 +125,11 @@ CInventory::CInventory()
 
 void CInventory::Clear()
 {
+	for (PIItem item : m_all)
+	{
+		if (CCustomDevice* device = item->cast_custom_device())
+			device->ClearCallback();
+	}
 	m_all.clear();
 	m_ruck.clear();
 	m_belt.clear();
@@ -952,7 +957,7 @@ PIItem CInventory::ItemFromSlot(u16 slot) const
 
 void CInventory::SendActionEvent(u16 cmd, u32 flags)
 {
-	CActor* pActor = m_pOwner->cast_actor();
+	CActor* pActor = m_pOwner ? m_pOwner->cast_actor() : nullptr;
 	if (!pActor)
 	{
 		return;

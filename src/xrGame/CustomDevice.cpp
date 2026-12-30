@@ -296,12 +296,13 @@ void CCustomDevice::SwitchState(u8 S)
 		switch (S)
 		{
 		case eHidden:
-			if (hide_callback)
-			{
-				hide_callback();
-			}
+		{
+			detector_fn_t callback = std::move(hide_callback);
 			ClearCallback();
+			if (callback)
+				callback();
 			break;
+		}
 		case eShowing:
 		case eIdle:
 			ClearCallback();
@@ -888,6 +889,7 @@ bool CCustomDevice::can_be_attached() const
 
 void CCustomDevice::OnH_B_Independent(bool just_before_destroy)
 {
+	ClearCallback();
 	if (IsCarMounted())
 	{
 		UnmountFromCar(true);
