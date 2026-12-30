@@ -43,7 +43,6 @@ namespace ALife
 	using _CLASS_ID = u64;		 // Class ID
 	using _OBJECT_ID = u32;		 // Object ID
 	using _HALF_OBJECT_ID = u16;
-	using _QUAD_OBJECT_ID = u8;
 	using _TIME_ID = u64;		 // Time  ID
 	using _EVENT_ID = u32;		 // Event ID
 	using _TASK_ID = u32;		 // Event ID
@@ -52,32 +51,9 @@ namespace ALife
 	using _STORY_ID = u32;		 // Story ID
 	using _SPAWN_STORY_ID = u32; // Spawn Story ID
 
-	static_assert(sizeof(_QUAD_OBJECT_ID)*2 == sizeof(_HALF_OBJECT_ID));
 	static_assert(sizeof(_HALF_OBJECT_ID)*2 == sizeof(_OBJECT_ID));
 
 	constexpr _OBJECT_ID INVALID_OBJECT_ID = ALife::_OBJECT_ID(-1);
-
-	struct SSumStackCell {
-		int						i1;
-		int						i2;
-		int						iCurrentSum;
-	};
-
-	enum ECombatResult {
-		eCombatResultRetreat1 = u32(0),
-		eCombatResultRetreat2,
-		eCombatResultRetreat12,
-		eCombatResult1Kill2,
-		eCombatResult2Kill1,
-		eCombatResultBothKilled,
-		eCombatDummy = u32(-1),
-	};
-
-	enum ECombatAction {
-		eCombatActionAttack = u32(0),
-		eCombatActionRetreat,
-		eCombatActionDummy = u32(-1),
-	};
 
 	enum EMeetActionType {
 		eMeetActionTypeAttack = u32(0),
@@ -143,14 +119,6 @@ namespace ALife
 		eWeaponPriorityTypePrimary,
 		eWeaponPriorityTypeGrenade,
 		eWeaponPriorityTypeDummy = u32(-1),
-	};
-
-	enum ECombatType {
-		eCombatTypeMonsterMonster = u32(0),
-		eCombatTypeMonsterAnomaly,
-		eCombatTypeAnomalyMonster,
-		eCombatTypeSmartTerrain,
-		eCombatTypeDummy = u32(-1),
 	};
 
 	//возможность подключения аддонов
