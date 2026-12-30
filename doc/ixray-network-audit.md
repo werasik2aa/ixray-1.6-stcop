@@ -115,6 +115,35 @@
 - GE_DIALOG_OPEN/SELECT/CLOSE + один надёжный адресный ответ по факту изменения состояния достаточно как исходная модель; не синхронизировать каждое обновление UI/кадр, не слать произвольные Lua-вызовы. Проверить и при необходимости сохранить server-init диалоги, disable_break, finalizer, текст динамических реплик, эксклюзивность разговора, корректное завершение/очистку при уничтожении/выходе.
 - Приёмка: два игрока у разных и одного NPC, правильные участники Lua callback, одна выдача квеста/награды, устаревший/повторный выбор, закрытие/открытие, гибель/отключение, совместимость исходного SP и текущего IX UI.
 
+## Уточнение по фактическому clean_sync_mt (c8129206)
+
+GitHub-ветка clean_sync_mt подтверждена на c81292063ffa61e7738aaa80eb46637fc612ab10; это текущий эталон вместо прежнего 4473278d8. Сравнили только необходимые исходники; ни HUD, ни изменения Anomaly не переносились. Ниже поправки к выводам первого сравнения.
+
+| Область | Что реально в MT | Решение для IX |
+|---|---|---|
+| Connect | xrServer_Connect.cpp:20–111 — пакетный parent-first export, offline ALife; :229–249 — игрок создаётся до world spawn | Первым делом механически разнести xrServer, затем использовать порядок MT только для подходящего режима. Сохранить IX cycle/missing-parent guard и AdvancedSerialization. |
+| Sparse IDs | Level_network.cpp:281–286 использует верхнюю границу highest ID + 1, alife_simulator_base2.cpp:136–153 — registry.lower_bound(start), не перебор всех номеров. Ошибка старой clean_sync с count=map.size() **уже исправлена** в MT | Адаптировать готовый подход; проверить sentinel, крайние ID, продвижение курсора и нагрузку. Не строить новый обход с нуля. |
+| Offline import | alife_simulator_base2.cpp:156–183 проверяет размер chunk и NUL строки до чтения ID/section, потом UPDATE_Read | Сохранить текущий IX UPDATE field order. Ограничить чтение конкретной записью перед вызовом UPDATE_Read (границы в MT проверяются на уровне рамки, но reader работает с общим пакетом). |
+| net update | Level_network.cpp:210–298 — owner actor и dragging; separate client, online broadcast, game time (1 с), ALife (10 с); :446+ — net_Update + UpdateSVCL; teardown deferred на main thread | В IX `M_CL_UPDATE` / holder и `M_UPDATE` / `M_UPDATE_OBJECTS` уже существуют; по возможности задействовать их. Не менять нумерацию действующих сообщений; новые сообщения согласовать. Не терять транспорт и multi-mode. Обязательно проверить многопоточный доступ к registry и teardown. |
+| net_Sync | script_game_object3.cpp:1142–1147 уже делегирует Level().SyncObjectState; тот сериализует локальное состояние, читает его локально и надёжно отправляет M_SAVE_PACKET_OBJECTS | Взять общую точку вызова, но не переносить локальный deserialize/net_Mirror ради изменения формата. Проверить, какой именно эффект требуется IX и какие существующие net_Save/net_Load механизмы уже решают его. |
+| Inventory | Inventory.cpp:596–609 проверяет CurrentControlEntity перед SendActionEvent; :611+ ограничивает локальную генерацию seeds | Проверка фактического владельца должна быть и в server event handler. Не использовать HUD из MT, никакого изменения формата GE_INV_ACTION. |
+| SwitchState | HudItem.cpp:150–169: MT имеет g_at_client_fast_mode, NextState и event-driven OnStateSwitch | **Не переносить fast_mode или HUD из MT.** В IX исправить собственную цепочку выдачи/приёма состояния и не дублировать OnStateSwitch. |
+| Single | game_sv_single.cpp:127,329–375,453 — создание/привязка игрока, конечная синхронизация info/task/map. OnPlayerConnectFinished также отправляет состояние HUD анимаций. | Перенести порядок, не методы HUD. Убедиться, что общий game_sv_base / MP режимы не зависят от SP-specific ALife. |
+| Quest | GameTask.cpp:149,335/353 и GametaskManager.cpp:378/391 — отдельные snapshot и delta | Учитывать objectives IX, авторитетные действия и восстановление UI. |
+| Car | В MT 19 Car*.cpp/.h против 41 файла IX в Vehicles/Car; Car.cpp:524–609 — net_Export/Import с health/fuel/rpm, gearbox и physics; ограничение до 24 элементов введено из-за 8-bit chunk. | Не копировать число 24 и не обрезать физику вслепую. Пройти уже существующие SyncRead/Write и отчёты; сохранить IX payload order, полезные UI/interaction/seat features и совместимые сохранения. |
+
+### Очерёдность коммитов, после согласования
+
+1. `xrServer_Connect.cpp` / `xrServer_Disconnect.cpp`: перенос текущих тел и общих зависимостей. CMakeLists.txt:5 glob recurse с CONFIGURE_DEPENDS, :96 server group — проверить case-sensitive имена и включение новых единиц трансляции. Затем при необходимости вынести process_event/spawn/update в отдельную механическую задачу.
+2. Подключение: identity, game_sv_base / game_sv_single / CActorMP, parent-first, ready и отключение; не удалять multiplayer режимы. Сначала handshake оставить, оптимизацию необходимых/лишних сообщений отдельно.
+3. Инвентарные OnEvent / SendActionEvent / pocket; владельцы/исполнители, состояние, существующий HUD. Затем отдельно SwitchState.
+4. Online update / ALife offline / точечный net_Sync, без изменения порядка существующих net_* полей. Проверить client/host/dedicated и гонки при disconnect.
+5. Квесты + info/map как согласованные snapshot/delta; отдельно диалоги, опираясь на штатный CPhraseDialogManager.
+6. Car пофайлово и только затем конкретная чистка сетевого владения/репликации; не откатывать работающий интерфейс целиком.
+7. Финальная ревизия handshake, ping/syncSamples, ownership, MPFutWerasik и остаточных повторов после закрепления рабочей схемы.
+
+Статический аудит готов для начала работ; полный пофайловый аудит Car и каждого пакета делается внутри соответствующего этапа до правки. Не считать перечень доказательством runtime-исправлений.
+
 ## Порядок / журнал
 
 | Задача | Статус |
