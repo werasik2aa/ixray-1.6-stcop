@@ -14,16 +14,16 @@ class CAI_Stalker;
 
 class CStalkerDangerBySoundPlanner : public CActionPlannerActionScript<CAI_Stalker> {
 private:
-	typedef CActionPlannerActionScript<CAI_Stalker> inherited;
+    typedef CActionPlannerActionScript<CAI_Stalker> inherited;
 
 protected:
-			void		add_evaluators					();
-			void		add_actions						();
+            void add_evaluators();
+            void add_actions();
 
 public:
-						CStalkerDangerBySoundPlanner	(CAI_Stalker *object = 0, const char* action_name = "");
-	virtual void		setup							(CAI_Stalker *object, CPropertyStorage *storage) override;
-	virtual void		initialize						() override;
-	virtual void		update							() override;
-	virtual void		finalize						() override;
+                        CStalkerDangerBySoundPlanner(CAI_Stalker *object = 0, const char* action_name = "");
+    virtual void setup(CAI_Stalker *object, CPropertyStorage *storage) override;
+    virtual void initialize() override;
+    virtual void update() override;
+    virtual void finalize() override;
 };

@@ -1,6 +1,6 @@
 //////////////////////////////////////////////////////////////////////////
-// character_reputation.cpp:	структура представления репутаций и 
-//								отношений между ними		
+// character_reputation.cpp:	структура представления репутаций и
+//								отношений между ними
 //////////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
@@ -12,63 +12,63 @@
 #define REPUTATION_TABLE		"reputation_relations"
 
 //////////////////////////////////////////////////////////////////////////
-REPUTATION_DATA::REPUTATION_DATA (int idx, shared_str idn, const char* threshold_str)
+REPUTATION_DATA::REPUTATION_DATA(int idx, shared_str idn, const char* threshold_str)
 {
-	index = idx;
-	id = idn;
-	threshold = (s32)atoi(threshold_str);
+    index = idx;
+    id = idn;
+    threshold = (s32)atoi(threshold_str);
 }
 //////////////////////////////////////////////////////////////////////////
 CHARACTER_REPUTATION::GOODWILL_TABLE CHARACTER_REPUTATION::m_relation_table;
 
 //////////////////////////////////////////////////////////////////////////
 
-int   CHARACTER_REPUTATION::ValueToIndex    (s32 val)
+int CHARACTER_REPUTATION::ValueToIndex(s32 val)
 {
-	T_VECTOR::iterator it = m_pItemDataVector->begin();
-	T_VECTOR::iterator it_e = m_pItemDataVector->end();
-	for(;it!=it_e;++it)
-	{
-		if(val < (*it).threshold)
-			return (int)std::distance(m_pItemDataVector->begin(), it);
-	}
-	return inherited::GetMaxIndex();
+    T_VECTOR::iterator it = m_pItemDataVector->begin();
+    T_VECTOR::iterator it_e = m_pItemDataVector->end();
+    for (;it!=it_e;++it)
+    {
+        if (val < (*it).threshold)
+            return (int)std::distance(m_pItemDataVector->begin(), it);
+    }
+    return inherited::GetMaxIndex();
 }
 
-void  CHARACTER_REPUTATION::set	(s32 new_val)
+void CHARACTER_REPUTATION::set(s32 new_val)
 {
-	m_current_value = new_val;
-	m_current_index = ValueToIndex(new_val);
+    m_current_value = new_val;
+    m_current_index = ValueToIndex(new_val);
 }
 
-shared_str					CHARACTER_REPUTATION::id			() const
+shared_str CHARACTER_REPUTATION::id() const
 {
-	return IndexToId(m_current_index);
+    return IndexToId(m_current_index);
 }
 
-void CHARACTER_REPUTATION::InitIdToIndex	()
+void CHARACTER_REPUTATION::InitIdToIndex()
 {
-	section_name	= GAME_RELATIONS_SECT;
-	line_name		= REPUTATION_LINE;
+    section_name = GAME_RELATIONS_SECT;
+    line_name = REPUTATION_LINE;
 
-	m_relation_table.set_table_params(REPUTATION_TABLE);
+    m_relation_table.set_table_params(REPUTATION_TABLE);
 }
 
 
-s32 CHARACTER_REPUTATION::relation		(int to)
+s32 CHARACTER_REPUTATION::relation(int to)
 {
-	return relation(m_current_index, to);
+    return relation(m_current_index, to);
 }
 
-s32  CHARACTER_REPUTATION::relation		(int from, int to)
+s32 CHARACTER_REPUTATION::relation(int from, int to)
 {
-	VERIFY(from >= 0 && from <(int)m_relation_table.table().size());
-	VERIFY(to >= 0 && to <(int)m_relation_table.table().size());
-	return m_relation_table.table()[from][to];
+    VERIFY(from >= 0 && from <(int)m_relation_table.table().size());
+    VERIFY(to >= 0 && to <(int)m_relation_table.table().size());
+    return m_relation_table.table()[from][to];
 }
 
-void CHARACTER_REPUTATION::DeleteIdToIndexData	()
+void CHARACTER_REPUTATION::DeleteIdToIndexData()
 {
-	m_relation_table.clear();
-	inherited::DeleteIdToIndexData();
+    m_relation_table.clear();
+    inherited::DeleteIdToIndexData();
 }

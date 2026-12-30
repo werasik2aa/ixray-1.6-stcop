@@ -3,24 +3,24 @@ class CActor;
 class CCameraBase;
 class CPickUpManager
 {
-	CActor* Owner;
+    CActor* Owner;
 
-	//расстояние подсветки предметов
-	float PickupInfoRadius;
+    //расстояние подсветки предметов
+    float PickupInfoRadius;
 
-	//режим подбирания предметов
-	bool PickupMode;
-	collide::rq_results RQR;
+    //режим подбирания предметов
+    bool PickupMode;
+    collide::rq_results RQR;
 public:
-	CPickUpManager(CActor* Owner);
-	
-	void RenderInfo();
-	bool CanPickItem(const Fvector& from, CObject* item);
+    CPickUpManager(CActor* Owner);
 
-	IC void SetPickupRadius(float Radius) { PickupInfoRadius = Radius; }
-	IC void SetPickupMode(bool State) { PickupMode = State; }
-	IC bool GetPickupMode() const { return PickupMode; }
+    void RenderInfo();
+    bool CanPickItem(const Fvector& from, CObject* item);
+
+    IC void SetPickupRadius(float Radius) { PickupInfoRadius = Radius; }
+    IC void SetPickupMode(bool State) { PickupMode = State; }
+    IC bool GetPickupMode() const { return PickupMode; }
 
 private:
-	void PickupInfoDraw(CObject* object);
+    void PickupInfoDraw(CObject* object);
 };

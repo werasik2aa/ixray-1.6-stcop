@@ -23,82 +23,82 @@
 #	include "ai_debug.h"
 #endif // MASTER_GOLD
 
-static const float check_time_delta	= 1.f;
+static const float check_time_delta = 1.f;
 
-bool stalker_movement_manager_obstacles::simulate_path_navigation	()
+bool stalker_movement_manager_obstacles::simulate_path_navigation()
 {
-	Fvector							current_position = object().Position();
-	Fvector							previous_position = current_position;
-	u32								current_travel_point = 0;
-	while (!detail().completed(current_position,!detail().state_patrol_path(),current_travel_point)) {
-		m_static_obstacles.on_before_query	();
-		m_static_obstacles.query			(current_position,previous_position);
-		
-		if (!m_static_obstacles.process_query(false)) {
-			m_last_fail_time		= Device.dwTimeGlobal;
-			m_failed_to_build_path	= true;
-			restore_current_state	();
-			return					(false);
-		}
+    Fvector current_position = object().Position();
+    Fvector previous_position = current_position;
+    u32 current_travel_point = 0;
+    while (!detail().completed(current_position,!detail().state_patrol_path(),current_travel_point)) {
+        m_static_obstacles.on_before_query();
+        m_static_obstacles.query(current_position,previous_position);
 
-		if (m_static_obstacles.need_path_to_rebuild())
-			return					(false);
+        if (!m_static_obstacles.process_query(false)) {
+            m_last_fail_time = Device.dwTimeGlobal;
+            m_failed_to_build_path = true;
+            restore_current_state();
+            return (false);
+        }
+
+        if (m_static_obstacles.need_path_to_rebuild())
+            return (false);
 
 //		float						dist_to_target;
 //		Fvector						dir_to_target;
 //		float						distance;
 //		current_position			= path_position(1.f,current_position,check_time_delta,current_travel_point,distance,dist_to_target,dir_to_target);
-		previous_position			= current_position;
-		current_position			= predict_position(check_time_delta,current_position,current_travel_point,1.f);
-	}
+        previous_position = current_position;
+        current_position = predict_position(check_time_delta,current_position,current_travel_point,1.f);
+    }
 
-	return							(true);
+    return (true);
 }
 
-void stalker_movement_manager_obstacles::save_current_state		()
+void stalker_movement_manager_obstacles::save_current_state()
 {
-	m_saved_state					= false;
+    m_saved_state = false;
 
-	if (level_path().path().empty())
-		return;
+    if (level_path().path().empty())
+        return;
 
-	if (level_path().path().back() != level_path_builder().dest_vertex_id())
-		return;
+    if (level_path().path().back() != level_path_builder().dest_vertex_id())
+        return;
 
-	if (detail().path().empty())
-		return;
+    if (detail().path().empty())
+        return;
 
-	if (detail().dest_vertex_id() != level_path_builder().dest_vertex_id())
-		return;
+    if (detail().dest_vertex_id() != level_path_builder().dest_vertex_id())
+        return;
 
-	m_saved_state					= true;
-	m_level_path.swap				(level_path_path());
-	m_detail_current_index			= detail().path().empty() ? u32(-1) : detail().curr_travel_point_index();
-	m_detail_path.swap				(detail().path());
+    m_saved_state = true;
+    m_level_path.swap(level_path_path());
+    m_detail_current_index = detail().path().empty() ? u32(-1) : detail().curr_travel_point_index();
+    m_detail_path.swap(detail().path());
 #ifdef DEBUG
-	m_detail_key_points.swap		(detail().key_points());
+    m_detail_key_points.swap(detail().key_points());
 #endif // DEBUG
-	m_detail_last_patrol_point		= detail().last_patrol_point();
-	m_saved_current_iteration.copy	(m_static_obstacles.current_iteration());
+    m_detail_last_patrol_point = detail().last_patrol_point();
+    m_saved_current_iteration.copy(m_static_obstacles.current_iteration());
 }
 
-void stalker_movement_manager_obstacles::restore_current_state		()
+void stalker_movement_manager_obstacles::restore_current_state()
 {
-	if (!m_saved_state)
-		return;
+    if (!m_saved_state)
+        return;
 
-	m_level_path.swap				(level_path_path());
-	m_detail_path.swap				(detail().path());
-	detail().m_current_travel_point	= m_detail_current_index;
+    m_level_path.swap(level_path_path());
+    m_detail_path.swap(detail().path());
+    detail().m_current_travel_point = m_detail_current_index;
 #ifdef DEBUG
-	m_detail_key_points.swap		(detail().key_points());
+    m_detail_key_points.swap(detail().key_points());
 #endif // DEBUG
-	detail().last_patrol_point		(m_detail_last_patrol_point);
-	m_saved_current_iteration.swap	(m_static_obstacles.current_iteration());
+    detail().last_patrol_point(m_detail_last_patrol_point);
+    m_saved_current_iteration.swap(m_static_obstacles.current_iteration());
 }
 
-IC	void stalker_movement_manager_obstacles::remove_query_objects			(const Fvector &position, const float &radius)
+IC void stalker_movement_manager_obstacles::remove_query_objects(const Fvector &position, const float &radius)
 {
-	m_static_obstacles.inactive_query().remove_objects	(position,radius);
-	m_static_obstacles.active_query().remove_objects	(position,radius);
+    m_static_obstacles.inactive_query().remove_objects(position,radius);
+    m_static_obstacles.active_query().remove_objects(position,radius);
 }

@@ -16,14 +16,14 @@
 
 class CStalkerActionDead : public CStalkerActionBase {
 protected:
-	typedef CStalkerActionBase inherited;
+    typedef CStalkerActionBase inherited;
 
 private:
-			bool		fire						() const;
+            bool fire() const;
 
 public:
-						CStalkerActionDead			(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
+                        CStalkerActionDead(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
 };
 

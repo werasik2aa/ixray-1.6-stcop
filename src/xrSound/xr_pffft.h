@@ -57,30 +57,30 @@
 // Every float buffer must come from AlignedMalloc. 'Work' holds N floats and is required.
 namespace XRay::Sound::PFFFT
 {
-	// Precomputed twiddle factors, read-only after creation: one setup can be shared between threads.
-	struct Setup;
+    // Precomputed twiddle factors, read-only after creation: one setup can be shared between threads.
+    struct Setup;
 
-	enum class Direction
-	{
-		Forward,
-		Backward
-	};
+    enum class Direction
+    {
+        Forward,
+        Backward
+    };
 
-	// Real transform of size N; nullptr when N is not a supported size.
-	Setup* CreateSetup(int N);
-	void DestroySetup(Setup* FftSetup);
+    // Real transform of size N; nullptr when N is not a supported size.
+    Setup* CreateSetup(int N);
+    void DestroySetup(Setup* FftSetup);
 
-	// The spectrum is in the internal order, ready for ZConvolveAccumulate and the backward
-	// transform. Not scaled: Backward(Forward(x)) = N * x. Input and Output may alias.
-	void Transform(const Setup* FftSetup, const float* Input, float* Output, float* Work, Direction Dir);
+    // The spectrum is in the internal order, ready for ZConvolveAccumulate and the backward
+    // transform. Not scaled: Backward(Forward(x)) = N * x. Input and Output may alias.
+    void Transform(const Setup* FftSetup, const float* Input, float* Output, float* Work, Direction Dir);
 
-	// Same, with the spectrum as interleaved complex numbers; bin 0 holds F(0) + i * F(N / 2).
-	void TransformOrdered(const Setup* FftSetup, const float* Input, float* Output, float* Work, Direction Dir);
+    // Same, with the spectrum as interleaved complex numbers; bin 0 holds F(0) + i * F(N / 2).
+    void TransformOrdered(const Setup* FftSetup, const float* Input, float* Output, float* Work, Direction Dir);
 
-	// AB += A * B * Scaling for spectra from Transform (internal order, not reordered).
-	void ZConvolveAccumulate(const Setup* FftSetup, const float* A, const float* B, float* AB, float Scaling);
+    // AB += A * B * Scaling for spectra from Transform (internal order, not reordered).
+    void ZConvolveAccumulate(const Setup* FftSetup, const float* A, const float* B, float* AB, float Scaling);
 
-	// 64-byte aligned buffers.
-	void* AlignedMalloc(size_t Size);
-	void AlignedFree(void* Ptr);
+    // 64-byte aligned buffers.
+    void* AlignedMalloc(size_t Size);
+    void AlignedFree(void* Ptr);
 } // namespace XRay::Sound::PFFFT

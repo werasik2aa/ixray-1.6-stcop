@@ -27,110 +27,110 @@ using namespace StalkerDecisionSpace;
 // CStalkerActionDead
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerActionDead::CStalkerActionDead	(CAI_Stalker *object, const char* action_name) :
-	inherited							(object,action_name)
+CStalkerActionDead::CStalkerActionDead(CAI_Stalker *object, const char* action_name) :
+    inherited(object,action_name)
 {
 }
 
-bool CStalkerActionDead::fire			() const
+bool CStalkerActionDead::fire() const
 {
-	if (object().inventory().TotalWeight() <= 0)
-		return							(false);
-	
-	PIItem active_item = object().inventory().ActiveItem();
+    if (object().inventory().TotalWeight() <= 0)
+        return (false);
 
-	CWeapon								*weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
-	if (!weapon)
-		return							(false);
+    PIItem active_item = object().inventory().ActiveItem();
 
-	if ((weapon->GetAmmoElapsed() + weapon->GetAmmoChamberElapsed()) == 0)
-		return (false);
+    CWeapon *weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
+    if (!weapon)
+        return (false);
 
-	if (!object().hammer_is_clutched())
-		return							(false);
+    if ((weapon->GetAmmoElapsed() + weapon->GetAmmoChamberElapsed()) == 0)
+        return (false);
 
-	if (!object().character_physics_support()->can_drop_active_weapon())
-		return							(true);
+    if (!object().hammer_is_clutched())
+        return (false);
 
-	if (Device.dwTimeGlobal - object().GetLevelDeathTime() > 500)
-		return							(false);
+    if (!object().character_physics_support()->can_drop_active_weapon())
+        return (true);
 
-	return								(true);
+    if (Device.dwTimeGlobal - object().GetLevelDeathTime() > 500)
+        return (false);
+
+    return (true);
 }
 
-void CStalkerActionDead::initialize		()
+void CStalkerActionDead::initialize()
 {
-	inherited::initialize				();
+    inherited::initialize();
 
-	if (object().getDestroy())
-		return;
+    if (object().getDestroy())
+        return;
 
-	if (!fire())
-		return;
+    if (!fire())
+        return;
 
-	object().inventory().Action			(kWPN_FIRE,CMD_START);
+    object().inventory().Action(kWPN_FIRE,CMD_START);
 
-	u16 active_slot						= object().inventory().GetActiveSlot();
-	if (active_slot == INV_SLOT_3) {
-		CInventoryItem*					item = object().inventory().ItemFromSlot(active_slot);
-		if (item)
-		{
-			CWeaponMagazined*			weapon = item->cast_weapon_magazined();
-			VERIFY						(weapon);
-			weapon->SetQueueSize		(weapon->GetAmmoElapsed() + weapon->GetAmmoChamberElapsed());
-		}
-	}
+    u16 active_slot = object().inventory().GetActiveSlot();
+    if (active_slot == INV_SLOT_3) {
+        CInventoryItem* item = object().inventory().ItemFromSlot(active_slot);
+        if (item)
+        {
+            CWeaponMagazined* weapon = item->cast_weapon_magazined();
+            VERIFY(weapon);
+            weapon->SetQueueSize(weapon->GetAmmoElapsed() + weapon->GetAmmoChamberElapsed());
+        }
+    }
 
-	u16 I = object().inventory().FirstSlot();
-	u16 E = object().inventory().LastSlot();
-	for ( ; I <= E; ++I) 
-	{
-		if (I==BOLT_SLOT)
-			continue;
+    u16 I = object().inventory().FirstSlot();
+    u16 E = object().inventory().LastSlot();
+    for (; I <= E; ++I)
+    {
+        if (I==BOLT_SLOT)
+            continue;
 
-		if (I == object().inventory().GetActiveSlot())
-			continue;
-		
-		PIItem item = object().inventory().ItemFromSlot(I);
-		if (item)
-			object().inventory().Ruck		(item);
-	}
+        if (I == object().inventory().GetActiveSlot())
+            continue;
+
+        PIItem item = object().inventory().ItemFromSlot(I);
+        if (item)
+            object().inventory().Ruck(item);
+    }
 }
 
-void CStalkerActionDead::execute		()
+void CStalkerActionDead::execute()
 {
-	inherited::execute					();
+    inherited::execute();
 
-	if (object().getDestroy())
-		return;
+    if (object().getDestroy())
+        return;
 
-	object().movement().enable_movement	(false);
+    object().movement().enable_movement(false);
 
-	if (fire())
-		return;
+    if (fire())
+        return;
 
-	if (!object().character_physics_support()->can_drop_active_weapon())
-		return;
+    if (!object().character_physics_support()->can_drop_active_weapon())
+        return;
 
-	u16 I = object().inventory().FirstSlot();
-	u16 E = object().inventory().LastSlot();
-	for ( ; I <= E; ++I) 
-	{
-		if (I==BOLT_SLOT)
-			continue;
+    u16 I = object().inventory().FirstSlot();
+    u16 E = object().inventory().LastSlot();
+    for (; I <= E; ++I)
+    {
+        if (I==BOLT_SLOT)
+            continue;
 
-		PIItem item = object().inventory().ItemFromSlot(I);
-		if(!item)
-			continue;
+        PIItem item = object().inventory().ItemFromSlot(I);
+        if (!item)
+            continue;
 
-		if (I == object().inventory().GetActiveSlot())
-		{
-			item->SetDropManual(true);
-			continue;
-		}
-		object().inventory().Ruck		(item);
-	}
+        if (I == object().inventory().GetActiveSlot())
+        {
+            item->SetDropManual(true);
+            continue;
+        }
+        object().inventory().Ruck(item);
+    }
 
 
-	set_property						(eWorldPropertyDead,true);
+    set_property(eWorldPropertyDead,true);
 }

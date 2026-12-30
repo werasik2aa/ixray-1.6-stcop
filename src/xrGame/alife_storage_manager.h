@@ -13,24 +13,24 @@
 class NET_Packet;
 
 class CALifeStorageManager : public virtual CALifeSimulatorBase {
-	friend class CALifeUpdatePredicate;
+    friend class CALifeUpdatePredicate;
 protected:
-	typedef CALifeSimulatorBase inherited;
+    typedef CALifeSimulatorBase inherited;
 
 protected:
-	string_path		m_save_name;
-	const char*			m_section;
+    string_path m_save_name;
+    const char* m_section;
 private:
-			void	prepare_objects_for_save();
-			void	load					(IReader* stream, const char* file_name);
+            void prepare_objects_for_save();
+            void load(IReader* stream, const char* file_name);
 
 public:
-	xr_vector<u8> marshal_save_data;
-	IC				CALifeStorageManager	(xrServer *server, const char* section);
-	virtual ~CALifeStorageManager	() override;
-			bool	load					(const char*	save_name = 0);
-			void	save					(const char*	save_name = 0, bool update_name = true, bool non_async = false);
-			void	save					(NET_Packet &net_packet);
+    xr_vector<u8> marshal_save_data;
+    IC CALifeStorageManager(xrServer *server, const char* section);
+    virtual ~CALifeStorageManager() override;
+            bool load(const char* save_name = 0);
+            void save(const char* save_name = 0, bool update_name = true, bool non_async = false);
+            void save(NET_Packet &net_packet);
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -42,9 +42,9 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CALifeStorageManager::CALifeStorageManager			(xrServer *server, const char* section) :
-	inherited	(server,section)
+IC CALifeStorageManager::CALifeStorageManager(xrServer *server, const char* section) :
+    inherited(server,section)
 {
-	m_section				= section;
-	xr_strcpy					(m_save_name,"");
+    m_section = section;
+    xr_strcpy(m_save_name,"");
 }

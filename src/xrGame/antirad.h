@@ -12,6 +12,6 @@ XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CAntirad final : public CEatableItemObject
 {
 public:
-	CAntirad() = default;
-	virtual ~CAntirad() override = default;
+    CAntirad() = default;
+    virtual ~CAntirad() override = default;
 };

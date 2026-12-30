@@ -12,31 +12,31 @@ struct SLuaKnifeParams;
 class CUIKnifeParams final : public CUIWindow
 {
 public:
-							CUIKnifeParams		();
-	virtual ~CUIKnifeParams		() override;
+                            CUIKnifeParams();
+    virtual ~CUIKnifeParams() override;
 
-	void 					InitFromXml			(CUIXml& xml_doc);
-	void					SetInfo				(CInventoryItem* slot_wpn, CInventoryItem& cur_wpn);
-	bool 					Check				(CInventoryItem& cur_wpn);
+    void InitFromXml(CUIXml& xml_doc);
+    void SetInfo(CInventoryItem* slot_wpn, CInventoryItem& cur_wpn);
+    bool Check(CInventoryItem& cur_wpn);
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
 protected:
-	bool m_bInitialized = false;
+    bool m_bInitialized = false;
 
-	CUIDoubleProgressBar	m_progressHandling;
-	CUIDoubleProgressBar	m_progressDamage;
+    CUIDoubleProgressBar m_progressHandling;
+    CUIDoubleProgressBar m_progressDamage;
 
-	CUIStatic				m_icon_dam;
-	CUIStatic				m_icon_han;
-	CUIStatic				m_icon_dist;
+    CUIStatic m_icon_dam;
+    CUIStatic m_icon_han;
+    CUIStatic m_icon_dist;
 
-	CUIStatic				m_textHandling;
-	CUIStatic				m_textDamage;
-	CUIStatic				m_textDist;
-	CUIStatic				m_textDist1Value;
-	CUIStatic				m_textDist2Value;
-	CUIStatic				m_meters_name;
-	CUIStatic				m_textDistDelimiter;
-	CUIStatic				m_Prop_line;
+    CUIStatic m_textHandling;
+    CUIStatic m_textDamage;
+    CUIStatic m_textDist;
+    CUIStatic m_textDist1Value;
+    CUIStatic m_textDist2Value;
+    CUIStatic m_meters_name;
+    CUIStatic m_textDistDelimiter;
+    CUIStatic m_Prop_line;
 };

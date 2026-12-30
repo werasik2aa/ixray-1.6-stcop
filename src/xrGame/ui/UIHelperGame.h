@@ -4,23 +4,23 @@
 //	Author		: Evgeniy Sokolov
 //	Description : UI Helper class
 ////////////////////////////////////////////////////////////////////////////
-#pragma once 
+#pragma once
 #include "../xrUI/UIXmlInit.h"
 #include "../xrUI/UIHelper.h"
 
 class UIHelperGame final :
-	public UIHelper
+    public UIHelper
 {
 public:
-	static	CUIDragDropListEx*			CreateDragDropListEx( CUIXml& xml, const char* ui_path, CUIWindow* parent );
-	static	CUIDragDropReferenceList*	CreateDragDropReferenceList( CUIXml& xml, const char* ui_path, CUIWindow* parent );
+    static CUIDragDropListEx* CreateDragDropListEx(CUIXml& xml, const char* ui_path, CUIWindow* parent);
+    static CUIDragDropReferenceList* CreateDragDropReferenceList(CUIXml& xml, const char* ui_path, CUIWindow* parent);
 
 }; // class UIHelper
 
 class CUIXmlInitGame final :
-	public CUIXmlInit
+    public CUIXmlInit
 {
 public:
 
-	static bool InitDragDropListEx(CUIXml& xml_doc, const char* path, int index, CUIDragDropListEx* pWnd);
+    static bool InitDragDropListEx(CUIXml& xml_doc, const char* path, int index, CUIDragDropListEx* pWnd);
 };

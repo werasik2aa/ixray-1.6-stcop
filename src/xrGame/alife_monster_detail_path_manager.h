@@ -17,81 +17,81 @@ class CALifeSmartTerrainTask;
 
 class CALifeMonsterDetailPathManager {
 public:
-	typedef CMovementManagerHolder		object_type;
-	typedef xr_vector<u32>				PATH;
+    typedef CMovementManagerHolder object_type;
+    typedef xr_vector<u32> PATH;
 
 private:
-	struct parameters {
-		GameGraph::_GRAPH_ID			m_game_vertex_id;
-		u32								m_level_vertex_id;
-		Fvector							m_position;
-	};
+    struct parameters {
+        GameGraph::_GRAPH_ID m_game_vertex_id;
+        u32 m_level_vertex_id;
+        Fvector m_position;
+    };
 
 private:
-	object_type							*m_object;
-	ALife::_TIME_ID						m_last_update_time;
-	parameters							m_destination;
-	float								m_walked_distance;
-	float								m_speed;
+    object_type *m_object;
+    ALife::_TIME_ID m_last_update_time;
+    parameters m_destination;
+    float m_walked_distance;
+    float m_speed;
 
 private:
-	PATH								m_path;						
-	// this is INVERTED path, i.e. 
-	// start vertex is the last one
-	// destination vertex is the first one.
-	// this is useful, since iterating back
-	// on this vector during path following
-	// we just repeatedly remove the last 
-	// vertex, and this operation is 
-	// efficiently implemented in std::vector
+    PATH m_path;
+    // this is INVERTED path, i.e.
+    // start vertex is the last one
+    // destination vertex is the first one.
+    // this is useful, since iterating back
+    // on this vector during path following
+    // we just repeatedly remove the last
+    // vertex, and this operation is
+    // efficiently implemented in std::vector
 
 private:
-			void		actualize						();
-			void		setup_current_speed				();
-			void		follow_path						(const ALife::_TIME_ID &time_delta);
-			void		update							(const ALife::_TIME_ID &time_delta);
+            void actualize();
+            void setup_current_speed();
+            void follow_path(const ALife::_TIME_ID &time_delta);
+            void update(const ALife::_TIME_ID &time_delta);
 
 public:
-						CALifeMonsterDetailPathManager	(object_type *object);
-	IC		object_type	&object							() const
-	{
-		VERIFY		(m_object);
-		return		(*m_object);
-	}
+                        CALifeMonsterDetailPathManager(object_type *object);
+    IC object_type &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
 
 public:
-			void		target							(const GameGraph::_GRAPH_ID &game_vertex_id, const u32 &level_vertex_id, const Fvector &position);
-			void		target							(const GameGraph::_GRAPH_ID &game_vertex_id);
-			void		target							(const CALifeSmartTerrainTask &task);
-			void		target							(const CALifeSmartTerrainTask *task);
+            void target(const GameGraph::_GRAPH_ID &game_vertex_id, const u32 &level_vertex_id, const Fvector &position);
+            void target(const GameGraph::_GRAPH_ID &game_vertex_id);
+            void target(const CALifeSmartTerrainTask &task);
+            void target(const CALifeSmartTerrainTask *task);
 
 public:
-			void		update							();
-			void		on_switch_online				();
-			void		on_switch_offline				();
-	IC		void		speed							(const float &speed)
-	{
-		VERIFY		(_valid(speed));
-		m_speed		= speed;
-	}
+            void update();
+            void on_switch_online();
+            void on_switch_offline();
+    IC void speed(const float &speed)
+    {
+        VERIFY(_valid(speed));
+        m_speed = speed;
+    }
 
 public:
-	IC		const float	&speed							() const
-	{
-		VERIFY		(_valid(m_speed));
-		return		(m_speed);
-	}
-			bool		completed						() const;
-			bool		actual							() const;
-			void		make_inactual					();
-			bool		failed							() const;
-	IC		const PATH	&path							() const { return		(m_path); }
-	IC		const float	&walked_distance				() const
-	{
-		VERIFY		(path().size() > 1);
-		return		(m_walked_distance);
-	}
-			Fvector		draw_level_position				() const;
+    IC const float &speed() const
+    {
+        VERIFY(_valid(m_speed));
+        return (m_speed);
+    }
+            bool completed() const;
+            bool actual() const;
+            void make_inactual();
+            bool failed() const;
+    IC const PATH &path() const { return (m_path); }
+    IC const float &walked_distance() const
+    {
+        VERIFY(path().size() > 1);
+        return (m_walked_distance);
+    }
+            Fvector draw_level_position() const;
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

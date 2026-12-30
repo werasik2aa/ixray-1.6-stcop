@@ -18,16 +18,16 @@ class CAI_Trader;
 
 class CStalkerActionSolveZonePuzzle : public CStalkerActionBase {
 protected:
-	typedef CStalkerActionBase inherited;
+    typedef CStalkerActionBase inherited;
 
 protected:
-	u32					m_stop_weapon_handling_time;
+    u32 m_stop_weapon_handling_time;
 
 public:
-						CStalkerActionSolveZonePuzzle	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerActionSolveZonePuzzle(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -36,11 +36,11 @@ public:
 
 class CStalkerActionSmartTerrain : public CStalkerActionBase {
 protected:
-	typedef CStalkerActionBase inherited;
+    typedef CStalkerActionBase inherited;
 
 public:
-						CStalkerActionSmartTerrain		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerActionSmartTerrain(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };

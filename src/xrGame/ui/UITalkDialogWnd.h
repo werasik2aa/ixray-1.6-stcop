@@ -17,146 +17,146 @@ class CUIGamepadLegend;
 class CUIQuestionItem;
 
 class CUITalkDialogWnd final :
-	public CUIWindow, 
-	public CUIWndCallback
+    public CUIWindow,
+    public CUIWndCallback
 {
 private:
-	typedef CUIWindow inherited;
-	CUIXml*			m_uiXml;
+    typedef CUIWindow inherited;
+    CUIXml* m_uiXml;
 public:
-				CUITalkDialogWnd		();
-	virtual ~CUITalkDialogWnd		() override;
-	
+                CUITalkDialogWnd();
+    virtual ~CUITalkDialogWnd() override;
 
-			void InitTalkDialogWnd		();
 
-	virtual void SendMessage			(CUIWindow* pWnd, s16 msg, void* pData = NULL) override;
+            void InitTalkDialogWnd();
 
-	virtual void Show();
-	virtual void Hide();
-	CUITalkWnd*	m_pParent;
-	u32			GetHeaderColor()		{ return m_iNameTextColor; }
-	CGameFont *	GetHeaderFont()			{ return m_pNameTextFont; }
-	u32			GetOurReplicsColor()	{ return m_uOurReplicsColor; }
+    virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData = NULL) override;
 
-	bool				mechanic_mode; // for inventory upgrades
+    virtual void Show();
+    virtual void Hide();
+    CUITalkWnd* m_pParent;
+    u32 GetHeaderColor() { return m_iNameTextColor; }
+    CGameFont * GetHeaderFont() { return m_pNameTextFont; }
+    u32 GetOurReplicsColor() { return m_uOurReplicsColor; }
 
-	bool				m_break_enabled = false;
-	bool				m_trade_enabled = false;
+    bool mechanic_mode; // for inventory upgrades
 
-	//номер выбранного вопроса
-	shared_str			m_ClickedQuestionID;
+    bool m_break_enabled = false;
+    bool m_trade_enabled = false;
 
-	//список вопросов, которые мы можем задавать персонажу
-	CUIStatic* UIDialogFrameTop;
-	CUIStatic* UIDialogFrameBottom;
+    //номер выбранного вопроса
+    shared_str m_ClickedQuestionID;
 
-	CUIStatic*			UIStaticTop;
-	CUIStatic*			UIStaticBottom;
-	CUIFrameLineWnd*	UIDialogFrame;
-	CUIFrameLineWnd*	UIOurPhrasesFrame;
+    //список вопросов, которые мы можем задавать персонажу
+    CUIStatic* UIDialogFrameTop;
+    CUIStatic* UIDialogFrameBottom;
 
-	Fvector2			m_btn_pos[3];
-	CUI3tButton			UIToTradeButton;
-	CUI3tButton*		UIToExitButton;
+    CUIStatic* UIStaticTop;
+    CUIStatic* UIStaticBottom;
+    CUIFrameLineWnd* UIDialogFrame;
+    CUIFrameLineWnd* UIOurPhrasesFrame;
 
-	CUIStatic* UIOurIcon;
-	CUIStatic* UIOthersIcon;
-	CUICharacterInfo	UICharacterInfoLeft;
-	CUICharacterInfo	UICharacterInfoRight;
-	CUIGamepadLegend*	m_gamepad_legend = nullptr;
+    Fvector2 m_btn_pos[3];
+    CUI3tButton UIToTradeButton;
+    CUI3tButton* UIToExitButton;
 
-	bool				swapCharacterNames = false;
+    CUIStatic* UIOurIcon;
+    CUIStatic* UIOthersIcon;
+    CUICharacterInfo UICharacterInfoLeft;
+    CUICharacterInfo UICharacterInfoRight;
+    CUIGamepadLegend* m_gamepad_legend = nullptr;
 
-	void				AddQuestion			(const char* str, const char* value, int number, SPhraseInfo &phInfo);
-	void				AddAnswer			(const char* SpeakerName, const char* str, bool bActor);
-	void				AddIconedAnswer		(const char* caption, const char* text, const char* texture_name, const char* templ_name);
-	void				AddIconedAnswer		(const char* text, const char* texture_name, Frect texture_rect, const char* templ_name);
-	void				ClearAll			();
-	void				ClearQuestions		();
+    bool swapCharacterNames = false;
 
-	void				SetOsoznanieMode	(bool b);
-	void				SetTradeMode		();
-	void				UpdateButtonsLayout	(bool b_disable_break, bool trade_enabled);
+    void AddQuestion(const char* str, const char* value, int number, SPhraseInfo &phInfo);
+    void AddAnswer(const char* SpeakerName, const char* str, bool bActor);
+    void AddIconedAnswer(const char* caption, const char* text, const char* texture_name, const char* templ_name);
+    void AddIconedAnswer(const char* text, const char* texture_name, Frect texture_rect, const char* templ_name);
+    void ClearAll();
+    void ClearQuestions();
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    void SetOsoznanieMode(bool b);
+    void SetTradeMode();
+    void UpdateButtonsLayout(bool b_disable_break, bool trade_enabled);
 
-	void				SetFirstQuestionSelected();
-	bool				OffsetQuestionSelection(bool next, bool bLoop);
-	void				ResetQuestionSelection();
-	void				UpdateQuestionSelection();
-	bool				HasQuestionWithID(shared_str questionID);
-	void				ScrollSelectionIntoView();
-	void				ScrollLogUp();
-	void				ScrollLogDown();
-	bool				TryClickFinalizerQuestion();
+    virtual CUIWindow* ui_cast_window() override { return this; }
+
+    void SetFirstQuestionSelected();
+    bool OffsetQuestionSelection(bool next, bool bLoop);
+    void ResetQuestionSelection();
+    void UpdateQuestionSelection();
+    bool HasQuestionWithID(shared_str questionID);
+    void ScrollSelectionIntoView();
+    void ScrollLogUp();
+    void ScrollLogDown();
+    bool TryClickFinalizerQuestion();
 
 protected:
-	CUIQuestionItem*	GetQuestionItemByID(shared_str questionID);
-	void				UpdateGamepadLegend();
+    CUIQuestionItem* GetQuestionItemByID(shared_str questionID);
+    void UpdateGamepadLegend();
 
 private:
-	CUIScrollView*			UIQuestionsList;
-	CUIScrollView*			UIAnswersList;
+    CUIScrollView* UIQuestionsList;
+    CUIScrollView* UIAnswersList;
 
-	// Ўрифт и цвет текста с именем персонажа
-	CGameFont			*m_pNameTextFont;
-	u32					m_iNameTextColor;
-	// ÷вет тeкста и шрифт наших реплик
-	u32					m_uOurReplicsColor;
+    // Ўрифт и цвет текста с именем персонажа
+    CGameFont *m_pNameTextFont;
+    u32 m_iNameTextColor;
+    // ÷вет тeкста и шрифт наших реплик
+    u32 m_uOurReplicsColor;
 
-	void 		OnTradeClicked			(CUIWindow* w, void*);
-	void 		OnUpgradeClicked		(CUIWindow* w, void*);
-	void 		OnQuestionClicked		(CUIWindow* w, void*);
-	void 		OnExitClicked			(CUIWindow* w, void*);
+    void OnTradeClicked(CUIWindow* w, void*);
+    void OnUpgradeClicked(CUIWindow* w, void*);
+    void OnQuestionClicked(CUIWindow* w, void*);
+    void OnExitClicked(CUIWindow* w, void*);
 };
 
 
 class CUIQuestionItem final :public CUIWindow, public CUIWndCallback
 {
-	typedef CUIWindow inherited;
-	float			m_min_height;
-	bool			m_is_finalizer = false;
+    typedef CUIWindow inherited;
+    float m_min_height;
+    bool m_is_finalizer = false;
 public:
-	CUIStatic* m_num_text = nullptr;
-	CUI3tButton*	m_text;
-	shared_str		m_s_value;
-	float			m_fOffset;
-	Fvector2		m_icon_size;
-	float			m_fOffsetAfterIcon;
-					CUIQuestionItem			(CUIXml* xml_doc, const char* path);
-	void			Init					(const char* val, const char* text, bool isFinalizer);
-	virtual void Update() override;
-	bool			IsFinalizer() const		{ return m_is_finalizer;  }
+    CUIStatic* m_num_text = nullptr;
+    CUI3tButton* m_text;
+    shared_str m_s_value;
+    float m_fOffset;
+    Fvector2 m_icon_size;
+    float m_fOffsetAfterIcon;
+                    CUIQuestionItem(CUIXml* xml_doc, const char* path);
+    void Init(const char* val, const char* text, bool isFinalizer);
+    virtual void Update() override;
+    bool IsFinalizer() const { return m_is_finalizer; }
 
-	virtual void	SendMessage				(CUIWindow* pWnd, s16 msg, void* pData = NULL) override;
-	void 	OnTextClicked			(CUIWindow* w, void*);
+    virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData = NULL) override;
+    void OnTextClicked(CUIWindow* w, void*);
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 };
 
 class CUIAnswerItem :public CUIWindow
 {
-	typedef CUIWindow inherited;
+    typedef CUIWindow inherited;
 
-	float			m_min_height;
-	float			m_bottom_footer;
-	CUIStatic*		m_text;
-	CUIStatic*		m_name;
+    float m_min_height;
+    float m_bottom_footer;
+    CUIStatic* m_text;
+    CUIStatic* m_name;
 public:
-					CUIAnswerItem			(CUIXml* xml_doc, const char* path);
-	void			Init					(const char* text, const char* name);
+                    CUIAnswerItem(CUIXml* xml_doc, const char* path);
+    void Init(const char* text, const char* name);
 };
 
 class CUIAnswerItemIconed final :public CUIAnswerItem
 {
-	typedef CUIAnswerItem inherited;
-	CUIStatic*		m_icon;
+    typedef CUIAnswerItem inherited;
+    CUIStatic* m_icon;
 
 public:
-					CUIAnswerItemIconed		(CUIXml* xml_doc, const char* path);
-	void			Init					(const char* text, const char* name, const char* texture_name);
-	virtual CUIWindow* ui_cast_window() override { return this; }
-    void			Init					(const char* text, const char* texture_name, Frect texture_rect);
+                    CUIAnswerItemIconed(CUIXml* xml_doc, const char* path);
+    void Init(const char* text, const char* name, const char* texture_name);
+    virtual CUIWindow* ui_cast_window() override { return this; }
+    void Init(const char* text, const char* texture_name, Frect texture_rect);
 
 };

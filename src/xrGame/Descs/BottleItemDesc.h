@@ -4,12 +4,12 @@
 XREFLECT(IniRead, Owner="CBottleItem")
 struct SBottleItemDesc final
 {
-	using Registry = TDescRegistry<SBottleItemDesc>;
+    using Registry = TDescRegistry<SBottleItemDesc>;
 
-	XPROPERTY(IniReadExist, Name="break_particles")
-	shared_str BreakParticles;
-	XPROPERTY(IniReadExist, Name="break_sound")
-	shared_str BreakSound;
+    XPROPERTY(IniReadExist, Name="break_particles")
+    shared_str BreakParticles;
+    XPROPERTY(IniReadExist, Name="break_sound")
+    shared_str BreakSound;
 
-	void Load(const shared_str& Section);
+    void Load(const shared_str& Section);
 };

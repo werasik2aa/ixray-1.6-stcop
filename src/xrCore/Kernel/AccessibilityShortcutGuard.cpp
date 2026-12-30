@@ -3,13 +3,13 @@
 
 AccessibilityShortcutGuard& AccessibilityShortcutGuard::Instance()
 {
-	static AccessibilityShortcutGuard Guard;
-	return Guard;
+    static AccessibilityShortcutGuard Guard;
+    return Guard;
 }
 
 AccessibilityShortcutGuard::AccessibilityShortcutGuard() = default;
 
 AccessibilityShortcutGuard::~AccessibilityShortcutGuard()
 {
-	Restore();
+    Restore();
 }

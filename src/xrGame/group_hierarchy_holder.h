@@ -15,79 +15,79 @@ class CAgentManager;
 class CSquadHierarchyHolder;
 
 namespace MemorySpace {
-	struct CVisibleObject;
-	struct CSoundObject;
-	struct CHitObject;
+    struct CVisibleObject;
+    struct CSoundObject;
+    struct CHitObject;
 }
 
 namespace GroupHierarchyHolder {
-	typedef xr_vector<MemorySpace::CVisibleObject>	VISIBLE_OBJECTS;
-	typedef xr_vector<MemorySpace::CSoundObject>	SOUND_OBJECTS;
-	typedef xr_vector<MemorySpace::CHitObject>		HIT_OBJECTS;
-	typedef xr_vector<CEntity*>						MEMBER_REGISTRY;
+    typedef xr_vector<MemorySpace::CVisibleObject> VISIBLE_OBJECTS;
+    typedef xr_vector<MemorySpace::CSoundObject> SOUND_OBJECTS;
+    typedef xr_vector<MemorySpace::CHitObject> HIT_OBJECTS;
+    typedef xr_vector<CEntity*> MEMBER_REGISTRY;
 }
 
 class CGroupHierarchyHolder {
 private:
-	typedef GroupHierarchyHolder::VISIBLE_OBJECTS	VISIBLE_OBJECTS;
-	typedef GroupHierarchyHolder::SOUND_OBJECTS		SOUND_OBJECTS;
-	typedef GroupHierarchyHolder::HIT_OBJECTS		HIT_OBJECTS;
-	typedef GroupHierarchyHolder::MEMBER_REGISTRY	MEMBER_REGISTRY;
+    typedef GroupHierarchyHolder::VISIBLE_OBJECTS VISIBLE_OBJECTS;
+    typedef GroupHierarchyHolder::SOUND_OBJECTS SOUND_OBJECTS;
+    typedef GroupHierarchyHolder::HIT_OBJECTS HIT_OBJECTS;
+    typedef GroupHierarchyHolder::MEMBER_REGISTRY MEMBER_REGISTRY;
 
 #ifdef SQUAD_HIERARCHY_HOLDER_USE_LEADER
 private:
-	CEntity							*m_leader;
+    CEntity *m_leader;
 #endif // SQUAD_HIERARCHY_HOLDER_USE_LEADER
 
 private:
-	CSquadHierarchyHolder			*m_squad;
-	MEMBER_REGISTRY					m_members;
-	VISIBLE_OBJECTS					*m_visible_objects;
-	SOUND_OBJECTS					*m_sound_objects;
-	HIT_OBJECTS						*m_hit_objects;
+    CSquadHierarchyHolder *m_squad;
+    MEMBER_REGISTRY m_members;
+    VISIBLE_OBJECTS *m_visible_objects;
+    SOUND_OBJECTS *m_sound_objects;
+    HIT_OBJECTS *m_hit_objects;
 
-	// TODO: for stalker only, should be removed
+    // TODO: for stalker only, should be removed
 private:
-	CAgentManager					*m_agent_manager;
+    CAgentManager *m_agent_manager;
 
-	// TODO: for rats only, should be removed
+    // TODO: for rats only, should be removed
 public:
-	u32								m_dwLastActionTime;
-	u32								m_dwLastAction;
-	u32								m_dwActiveCount;
-	u32								m_dwAliveCount;
-	u32								m_dwStandingCount;
+    u32 m_dwLastActionTime;
+    u32 m_dwLastAction;
+    u32 m_dwActiveCount;
+    u32 m_dwAliveCount;
+    u32 m_dwStandingCount;
 
 private:
-	IC		CAgentManager			*get_agent_manager			() const;
+    IC CAgentManager *get_agent_manager() const;
 private:
-	IC		VISIBLE_OBJECTS			&visible_objects			() const;
-	IC		SOUND_OBJECTS			&sound_objects				() const;
-	IC		HIT_OBJECTS				&hit_objects				() const;
+    IC VISIBLE_OBJECTS &visible_objects() const;
+    IC SOUND_OBJECTS &sound_objects() const;
+    IC HIT_OBJECTS &hit_objects() const;
 private:
-			void					register_in_group			(CEntity *member);
-			void					register_in_squad			(CEntity *member);
-			void					register_in_agent_manager	(CEntity *member);
-			void					register_in_group_senses	(CEntity *member);
+            void register_in_group(CEntity *member);
+            void register_in_squad(CEntity *member);
+            void register_in_agent_manager(CEntity *member);
+            void register_in_group_senses(CEntity *member);
 private:
-			void					unregister_in_group			(CEntity *member);
-			void					unregister_in_squad			(CEntity *member);
-			void					unregister_in_agent_manager	(CEntity *member);
-			void					unregister_in_group_senses	(CEntity *member);
+            void unregister_in_group(CEntity *member);
+            void unregister_in_squad(CEntity *member);
+            void unregister_in_agent_manager(CEntity *member);
+            void unregister_in_group_senses(CEntity *member);
 
 public:
-	IC								CGroupHierarchyHolder		(CSquadHierarchyHolder *squad);
-	virtual							~CGroupHierarchyHolder		();
-	IC		CAgentManager			&agent_manager				() const;
-	IC		const MEMBER_REGISTRY	&members					() const;
-			void					register_member				(CEntity *member);
-			void					unregister_member			(CEntity *member);
-	IC		CSquadHierarchyHolder	&squad						() const;
+    IC CGroupHierarchyHolder(CSquadHierarchyHolder *squad);
+    virtual ~CGroupHierarchyHolder();
+    IC CAgentManager &agent_manager() const;
+    IC const MEMBER_REGISTRY &members() const;
+            void register_member(CEntity *member);
+            void unregister_member(CEntity *member);
+    IC CSquadHierarchyHolder &squad() const;
 
 #ifdef SQUAD_HIERARCHY_HOLDER_USE_LEADER
 public:
-			void					update_leader				();
-	IC		CEntity					*leader						() const;
+            void update_leader();
+    IC CEntity *leader() const;
 #endif // SQUAD_HIERARCHY_HOLDER_USE_LEADER
 };
 
@@ -100,67 +100,67 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CGroupHierarchyHolder::CGroupHierarchyHolder			(CSquadHierarchyHolder *squad)
+IC CGroupHierarchyHolder::CGroupHierarchyHolder(CSquadHierarchyHolder *squad)
 {
-	VERIFY				(squad);
-	m_squad				= squad;
+    VERIFY(squad);
+    m_squad = squad;
 #ifdef SQUAD_HIERARCHY_HOLDER_USE_LEADER
-	m_leader			= 0;
+    m_leader = 0;
 #endif // SQUAD_HIERARCHY_HOLDER_USE_LEADER
-	m_visible_objects	= 0;
-	m_sound_objects		= 0;
-	m_hit_objects		= 0;
-	m_agent_manager		= 0;
-	m_dwLastActionTime	= 0;
-	m_dwLastAction		= 0;
-	m_dwActiveCount		= 0;
-	m_dwAliveCount		= 0;
-	m_dwStandingCount	= 0;
+    m_visible_objects = 0;
+    m_sound_objects = 0;
+    m_hit_objects = 0;
+    m_agent_manager = 0;
+    m_dwLastActionTime = 0;
+    m_dwLastAction = 0;
+    m_dwActiveCount = 0;
+    m_dwAliveCount = 0;
+    m_dwStandingCount = 0;
 }
 
-IC	CAgentManager &CGroupHierarchyHolder::agent_manager		() const
+IC CAgentManager &CGroupHierarchyHolder::agent_manager() const
 {
-	VERIFY				(m_agent_manager);
-	return				(*m_agent_manager);
+    VERIFY(m_agent_manager);
+    return (*m_agent_manager);
 }
 
-IC	CAgentManager *CGroupHierarchyHolder::get_agent_manager	() const
+IC CAgentManager *CGroupHierarchyHolder::get_agent_manager() const
 {
-	return				(m_agent_manager);
+    return (m_agent_manager);
 }
 
-IC	const GroupHierarchyHolder::MEMBER_REGISTRY &CGroupHierarchyHolder::members	() const
+IC const GroupHierarchyHolder::MEMBER_REGISTRY &CGroupHierarchyHolder::members() const
 {
-	return				(m_members);
+    return (m_members);
 }
 
-IC	CSquadHierarchyHolder &CGroupHierarchyHolder::squad		() const
+IC CSquadHierarchyHolder &CGroupHierarchyHolder::squad() const
 {
-	VERIFY				(m_squad);
-	return				(*m_squad);
+    VERIFY(m_squad);
+    return (*m_squad);
 }
 
 #ifdef SQUAD_HIERARCHY_HOLDER_USE_LEADER
-IC	CEntity	*CGroupHierarchyHolder::leader					() const
+IC CEntity *CGroupHierarchyHolder::leader() const
 {
-	return				(m_leader);
+    return (m_leader);
 }
 #endif // SQUAD_HIERARCHY_HOLDER_USE_LEADER
 
-IC	GroupHierarchyHolder::VISIBLE_OBJECTS &CGroupHierarchyHolder::visible_objects	() const
+IC GroupHierarchyHolder::VISIBLE_OBJECTS &CGroupHierarchyHolder::visible_objects() const
 {
-	VERIFY				(m_visible_objects);
-	return				(*m_visible_objects);
+    VERIFY(m_visible_objects);
+    return (*m_visible_objects);
 }
 
-IC	GroupHierarchyHolder::SOUND_OBJECTS &CGroupHierarchyHolder::sound_objects		() const
+IC GroupHierarchyHolder::SOUND_OBJECTS &CGroupHierarchyHolder::sound_objects() const
 {
-	VERIFY				(m_sound_objects);
-	return				(*m_sound_objects);
+    VERIFY(m_sound_objects);
+    return (*m_sound_objects);
 }
 
-IC	GroupHierarchyHolder::HIT_OBJECTS &CGroupHierarchyHolder::hit_objects			() const
+IC GroupHierarchyHolder::HIT_OBJECTS &CGroupHierarchyHolder::hit_objects() const
 {
-	VERIFY				(m_hit_objects);
-	return				(*m_hit_objects);
+    VERIFY(m_hit_objects);
+    return (*m_hit_objects);
 }

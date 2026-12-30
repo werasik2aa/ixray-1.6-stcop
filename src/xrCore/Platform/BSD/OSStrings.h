@@ -47,25 +47,25 @@ inline char* _strupr(char *string)
 
 inline int strcpy_s(char *dest, size_t num, const char *source)
 {
-    if(!dest)
+    if (!dest)
         return EINVAL;
 
-    if(0 == num)
+    if (0 == num)
     {
         dest[0] = '\0';
         return ERANGE;
     }
 
-    if(!source)
+    if (!source)
     {
         dest[0] = '\0';
         return EINVAL;
     }
 
     size_t i;
-    for(i = 0; i < num; i++)
+    for (i = 0; i < num; i++)
     {
-        if((dest[i] = source[i]) == '\0')
+        if ((dest[i] = source[i]) == '\0')
             return 0;
     }
     dest[0] = '\0';
@@ -77,7 +77,7 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
     if (!dest || (0 == dst_size))
         return EINVAL;
 
-    if(0 == num)
+    if (0 == num)
     {
         dest[0] = '\0';
         return 0;
@@ -90,15 +90,15 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
     }
 
     size_t i, end;
-    if(num < dst_size)
+    if (num < dst_size)
         end = num;
     else
         end = dst_size - 1;
 
-    for(i = 0; i < end && source[i]; i++)
+    for (i = 0; i < end && source[i]; i++)
         dest[i] = source[i];
 
-    if(!source[i] || end == num)
+    if (!source[i] || end == num)
     {
         dest[i] = '\0';
         return 0;
@@ -111,23 +111,23 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
 
 inline int strcat_s(char * dest, size_t num, const char * source)
 {
-    if(!dest)
+    if (!dest)
         return EINVAL;
 
-    if(!source)
+    if (!source)
     {
         dest[0] = '\0';
         return EINVAL;
     }
 
     size_t i, j;
-    for(i = 0; i < num; i++)
+    for (i = 0; i < num; i++)
     {
-        if(dest[i] == '\0')
+        if (dest[i] == '\0')
         {
-            for(j = 0; (j + i) < num; j++)
+            for (j = 0; (j + i) < num; j++)
             {
-                if((dest[j + i] = source[j]) == '\0')
+                if ((dest[j + i] = source[j]) == '\0')
                     return 0;
             }
         }
@@ -141,10 +141,10 @@ inline int vsnprintf_s(char* buffer, size_t size, size_t, const char* format, va
 {
     if (buffer == nullptr || size == 0)
         return -1;
-    
+
     std::vector<char> temp(size);
     int result = vsnprintf(temp.data(), size, format, list);
-    
+
     if (result >= 0 && (size_t)result < size)
     {
         memcpy(buffer, temp.data(), result + 1);
@@ -152,13 +152,13 @@ inline int vsnprintf_s(char* buffer, size_t size, size_t, const char* format, va
         memcpy(buffer, temp.data(), size - 1);
         buffer[size - 1] = '\0';
     }
-    
+
     return result;
 }
 
 IC bool IsCharAlphaNumeric(char ch)
 {
-    return iswctype (ch, wctype("upper") | wctype("lower") | wctype("digit"));
+    return iswctype(ch, wctype("upper") | wctype("lower") | wctype("digit"));
 }
 
 #include <stdint.h>

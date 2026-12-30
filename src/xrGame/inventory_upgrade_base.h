@@ -23,57 +23,57 @@ class Property;
 // can_install
 enum UpgradeStateResult
 {
-	result_ok,
-	result_e_unknown,
-	result_e_installed,
-	result_e_parents,
-	result_e_group,
-	result_e_precondition_money,
-	result_e_precondition_quest,
-	result_e_cant_do,
+    result_ok,
+    result_e_unknown,
+    result_e_installed,
+    result_e_parents,
+    result_e_group,
+    result_e_precondition_money,
+    result_e_precondition_quest,
+    result_e_cant_do,
 
-	result_count
+    result_count
 };
 
 class UpgradeBase
 {
 public:
-	UpgradeBase(const UpgradeBase& other) = delete;
-	UpgradeBase& operator=(const UpgradeBase& other) = delete;
-	UpgradeBase() = default;
-	virtual	~UpgradeBase() = default;
-	void construct(const shared_str& upgrade_id, Manager& manager_r);
-	
-	IC const shared_str& id() const { return m_id; }
-	IC const char* id_str() const { return m_id.c_str(); }
-	IC bool is_known() const { return m_known; }
+    UpgradeBase(const UpgradeBase& other) = delete;
+    UpgradeBase& operator=(const UpgradeBase& other) = delete;
+    UpgradeBase() = default;
+    virtual ~UpgradeBase() = default;
+    void construct(const shared_str& upgrade_id, Manager& manager_r);
+
+    IC const shared_str& id() const { return m_id; }
+    IC const char* id_str() const { return m_id.c_str(); }
+    IC bool is_known() const { return m_known; }
 
 #ifdef DEBUG
-	virtual void log_hierarchy(const char* nest);
+    virtual void log_hierarchy(const char* nest);
 #endif // DEBUG
 
-	virtual bool is_root();
-	bool make_known();
-	virtual bool contain_upgrade(const shared_str& upgrade_id);
-	virtual void fill_root_container(Root* root);
+    virtual bool is_root();
+    bool make_known();
+    virtual bool contain_upgrade(const shared_str& upgrade_id);
+    virtual void fill_root_container(Root* root);
 
-	virtual UpgradeStateResult can_install(CInventoryItem& item, bool loading);
+    virtual UpgradeStateResult can_install(CInventoryItem& item, bool loading);
 
-	virtual void highlight_up() {};
-	virtual void highlight_down() {};
+    virtual void highlight_up() {};
+    virtual void highlight_down() {};
 
 protected:
-	using Groups_type = xr_vector<Group*>;
+    using Groups_type = xr_vector<Group*>;
 
 private:
-	shared_str m_id;
+    shared_str m_id;
 
 protected:
-	bool m_known = false;
-	Groups_type m_depended_groups = {};
+    bool m_known = false;
+    Groups_type m_depended_groups = {};
 
 protected:
-	void add_dependent_groups(const char* groups_str, Manager& manager_r);
+    void add_dependent_groups(const char* groups_str, Manager& manager_r);
 
 }; // class UpgradeBase
 } // namespace inventory::upgrade

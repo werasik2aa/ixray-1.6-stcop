@@ -5,9 +5,9 @@ namespace Cinema
 {
 struct ActorPreset
 {
-	xr_string Name;
-	ActorData Setup;
-	bool IsOld = false;
+    xr_string Name;
+    ActorData Setup;
+    bool IsOld = false;
 };
 }
 
@@ -22,17 +22,17 @@ inline constexpr u32 PresetVersion = 6, MaxPresets = 512;
 
 struct Warnings
 {
-	xr_vector<xr_string> Lines;
-	u32 Dropped = 0;
-	void Add(const char* Format, ...);
+    xr_vector<xr_string> Lines;
+    u32 Dropped = 0;
+    void Add(const char* Format, ...);
 };
 
 struct LoadResult
 {
-	bool IsOk = false;
-	u32 SourceVersion = 0;
-	xr_string Error;
-	Warnings Notes;
+    bool IsOk = false;
+    u32 SourceVersion = 0;
+    xr_string Error;
+    Warnings Notes;
 };
 
 void SceneFolder(string_path& Out, const char* Alias, const shared_str& LevelName);

@@ -10,10 +10,10 @@
 
 class CScriptAbstractAction {
 public:
-	bool			m_bCompleted;
+    bool m_bCompleted;
 
 public:
-	IC				CScriptAbstractAction	() { m_bCompleted		= true; }
-	virtual			~CScriptAbstractAction	();
-	virtual	bool	completed				();
+    IC CScriptAbstractAction() { m_bCompleted = true; }
+    virtual ~CScriptAbstractAction();
+    virtual bool completed();
 };

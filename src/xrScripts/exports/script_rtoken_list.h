@@ -12,18 +12,18 @@
 
 class SCRIPTS_API CScriptRTokenList {
 public:
-	typedef xr_vector<shared_str> RTOKEN_LIST;
+    typedef xr_vector<shared_str> RTOKEN_LIST;
 protected:
-	RTOKEN_LIST			m_values;
+    RTOKEN_LIST m_values;
 
 public:
-	IC		void		add		(const char* value);
-	IC		void		remove	(u32 index);
-	IC		const char*		get		(u32 index);
-	IC		u32			size	();
-	IC		void		clear	();
-	IC		RTOKEN_LIST	&tokens	();
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    IC void add(const char* value);
+    IC void remove(u32 index);
+    IC const char* get(u32 index);
+    IC u32 size();
+    IC void clear();
+    IC RTOKEN_LIST &tokens();
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -35,36 +35,36 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	void	CScriptRTokenList::add		(const char* value)
+IC void CScriptRTokenList::add(const char* value)
 {
-	m_values.push_back(shared_str(value));
+    m_values.push_back(shared_str(value));
 }
 
-IC	void	CScriptRTokenList::remove	(u32 index)
+IC void CScriptRTokenList::remove(u32 index)
 {
-	if (index >= size())
-		return;
-	m_values.erase	(m_values.begin() + index);
+    if (index >= size())
+        return;
+    m_values.erase(m_values.begin() + index);
 }
 
-IC	const char*	CScriptRTokenList::get		(u32 index)
+IC const char* CScriptRTokenList::get(u32 index)
 {
-	if (index >= size())
-		return	(0);
-	return		(*m_values[index]);
+    if (index >= size())
+        return (0);
+    return (*m_values[index]);
 }
 
-IC	u32		CScriptRTokenList::size		()
+IC u32 CScriptRTokenList::size()
 {
-	return			(u32(m_values.size()));
+    return (u32(m_values.size()));
 }
 
-IC	void	CScriptRTokenList::clear	()
+IC void CScriptRTokenList::clear()
 {
-	m_values.clear	();
+    m_values.clear();
 }
 
-IC	CScriptRTokenList::RTOKEN_LIST	&CScriptRTokenList::tokens	()
+IC CScriptRTokenList::RTOKEN_LIST &CScriptRTokenList::tokens()
 {
-	return			(m_values);
+    return (m_values);
 }

@@ -7,78 +7,78 @@
 
 CZoneEffector::CZoneEffector()
 {
-	m_pActor	= nullptr;
-	m_factor	= 0.1f;
-	m_object_id	= ALife::INVALID_OBJECT_ID;
-	m_type		= EAuraPostEffectType::Chemical;
+    m_pActor = nullptr;
+    m_factor = 0.1f;
+    m_object_id = ALife::INVALID_OBJECT_ID;
+    m_type = EAuraPostEffectType::Chemical;
 }
 
 CZoneEffector::~CZoneEffector()
 {
-	Stop		();
+    Stop();
 }
 
 void CZoneEffector::Load(const char* section)
 {
-	VERIFY2(pSettings->line_exist(section, "pp_eff_name") || pSettings->line_exist(section, "ppe_file"), section);
-	m_pp_section			= section;
-	r_min_perc				= pSettings->r_float(section,"radius_min");
-	r_max_perc				= pSettings->r_float(section,"radius_max");
-	VERIFY					(r_min_perc <= r_max_perc);
+    VERIFY2(pSettings->line_exist(section, "pp_eff_name") || pSettings->line_exist(section, "ppe_file"), section);
+    m_pp_section = section;
+    r_min_perc = pSettings->r_float(section,"radius_min");
+    r_max_perc = pSettings->r_float(section,"radius_max");
+    VERIFY(r_min_perc <= r_max_perc);
 }
 
 void CZoneEffector::Activate()
 {
-	Level().AuraEffects().RegisterEffect(
-		m_type, m_factor, m_object_id, flt_max, m_pp_section);
+    Level().AuraEffects().RegisterEffect(
+        m_type, m_factor, m_object_id, flt_max, m_pp_section);
 }
 
 void CZoneEffector::Stop()
 {
-	if (m_object_id == ALife::INVALID_OBJECT_ID)
-		return;
+    if (m_object_id == ALife::INVALID_OBJECT_ID)
+        return;
 
-	Level().AuraEffects().UnregisterEffect(m_type, m_object_id, m_pp_section);
-	m_object_id	= ALife::INVALID_OBJECT_ID;
-	m_pActor	= nullptr;
+    Level().AuraEffects().UnregisterEffect(m_type, m_object_id, m_pp_section);
+    m_object_id = ALife::INVALID_OBJECT_ID;
+    m_pActor = nullptr;
 }
 
 void CZoneEffector::Update(ALife::_OBJECT_ID object_id, float dist, float r, ALife::EHitType hit_type, EAuraPostEffectType aura_type)
 {
-	if (m_object_id != ALife::INVALID_OBJECT_ID && (m_object_id != object_id || m_type != aura_type))
-		Stop();
+    if (m_object_id != ALife::INVALID_OBJECT_ID && (m_object_id != object_id || m_type != aura_type))
+        Stop();
 
-	float min_r = r * r_min_perc;
-	float max_r = r * r_max_perc;
+    float min_r = r * r_min_perc;
+    float max_r = r * r_max_perc;
 
-	CObject* obj = Level().CurrentEntity();
-	m_pActor = obj != nullptr ? obj->cast_actor() : nullptr;
+    CObject* obj = Level().CurrentEntity();
+    m_pActor = obj != nullptr ? obj->cast_actor() : nullptr;
 
-	if (m_pActor == nullptr || !m_pActor->g_Alive())
-	{
-		Stop();
-		return;
-	}
+    if (m_pActor == nullptr || !m_pActor->g_Alive())
+    {
+        Stop();
+        return;
+    }
 
-	float protection = 0.f;
-	CCustomOutfit* outfit = m_pActor->GetOutfit();
-	if (outfit)
-	{
-		protection = outfit->GetDefHitTypeProtection(hit_type);
-	}
+    float protection = 0.f;
+    CCustomOutfit* outfit = m_pActor->GetOutfit();
+    if (outfit)
+    {
+        protection = outfit->GetDefHitTypeProtection(hit_type);
+    }
 
-	m_factor = ((max_r - dist) / (max_r - min_r)) - protection;
-	clamp(m_factor, 0.01f, 1.0f);
+    m_factor = ((max_r - dist) / (max_r - min_r)) - protection;
+    clamp(m_factor, 0.01f, 1.0f);
 
-	m_object_id	= object_id;
-	m_type		= aura_type;
+    m_object_id = object_id;
+    m_type = aura_type;
 
-	if (dist < max_r)
-	{
-		Activate();
-	}
-	else
-	{
-		Stop();
-	}
+    if (dist < max_r)
+    {
+        Activate();
+    }
+    else
+    {
+        Stop();
+    }
 }

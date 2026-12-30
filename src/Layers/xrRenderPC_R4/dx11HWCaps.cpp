@@ -9,26 +9,26 @@ RENDER_API CHWCaps Caps;
 
 void CHWCaps::Update()
 {
-	// ***************** GEOMETRY
-	DWORD cnt = 256;
-	clamp<DWORD>(cnt, 0, 256);
-	geometry.dwRegisters = cnt;
+    // ***************** GEOMETRY
+    DWORD cnt = 256;
+    clamp<DWORD>(cnt, 0, 256);
+    geometry.dwRegisters = cnt;
 
-	// ***************** PIXEL processing
-	raster.dwStages = 15; //unused
+    // ***************** PIXEL processing
+    raster.dwStages = 15; //unused
 
-	bTableFog = false;	//bool	(caps.RasterCaps&D3DPRASTERCAPS_FOGTABLE);
+    bTableFog = false; //bool	(caps.RasterCaps&D3DPRASTERCAPS_FOGTABLE);
 
-	// Detect if stencil available
-	bStencil = true;
+    // Detect if stencil available
+    bStencil = true;
 
-	// Scissoring
-	bScissor = true;
+    // Scissoring
+    bScissor = true;
 
-	// DEV INFO
+    // DEV INFO
 
-	if (GRHI->DriverExt != nullptr)
-	{
-		iGPUNum = GRHI->DriverExt->GetGPUCount();
-	}
+    if (GRHI->DriverExt != nullptr)
+    {
+        iGPUNum = GRHI->DriverExt->GetGPUCount();
+    }
 }

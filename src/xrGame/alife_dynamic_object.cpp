@@ -27,198 +27,198 @@ void CSE_ALifeDynamicObject::on_spawn()
 
 void CSE_ALifeDynamicObject::on_register()
 {
-	CSE_ALifeObject* object = this;
-	while (object->ID_Parent != ALife::INVALID_OBJECT_ID)
-	{
-		object = ai().alife().objects().object(object->ID_Parent);
-		VERIFY(object);
-	}
+    CSE_ALifeObject* object = this;
+    while (object->ID_Parent != ALife::INVALID_OBJECT_ID)
+    {
+        object = ai().alife().objects().object(object->ID_Parent);
+        VERIFY(object);
+    }
 
-	if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
-	{
-		CScriptStoryIDManager::GetInstance().VerifiedRegisterObject(this);
-	}
+    if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+    {
+        CScriptStoryIDManager::GetInstance().VerifiedRegisterObject(this);
+    }
 
-	if (!alife().graph().level().object(object->ID, true))
-		clear_client_data();
+    if (!alife().graph().level().object(object->ID, true))
+        clear_client_data();
 }
 
-void CSE_ALifeDynamicObject::on_before_register		()
+void CSE_ALifeDynamicObject::on_before_register()
 {
 }
 
 void CSE_ALifeDynamicObject::on_unregister()
 {
-	static bool isCallback = pGameGlobals->line_exist("callbacks", "OnUnregister");
-	if (isCallback)
-	{
-		static const char* m_onCallbackName = pGameGlobals->r_string("callbacks", "OnUnregister");
-		luabind::functor<void> funct;
-		R_ASSERT2(ai().script_engine().functor(m_onCallbackName, funct), "failed to get OnUnregister functor");
-		funct(ID);
-	}
+    static bool isCallback = pGameGlobals->line_exist("callbacks", "OnUnregister");
+    if (isCallback)
+    {
+        static const char* m_onCallbackName = pGameGlobals->r_string("callbacks", "OnUnregister");
+        luabind::functor<void> funct;
+        R_ASSERT2(ai().script_engine().functor(m_onCallbackName, funct), "failed to get OnUnregister functor");
+        funct(ID);
+    }
 
 
-	Level().MapManager().OnObjectDestroyNotify(ID);
-	if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
-	{
-		CScriptStoryIDManager::GetInstance().Unregister(ID);
-	}
+    Level().MapManager().OnObjectDestroyNotify(ID);
+    if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+    {
+        CScriptStoryIDManager::GetInstance().Unregister(ID);
+    }
 }
 
-void CSE_ALifeDynamicObject::switch_online			()
+void CSE_ALifeDynamicObject::switch_online()
 {
-	R_ASSERT					(!m_bOnline);
-	m_bOnline					= true;
-	alife().add_online			(this);
+    R_ASSERT(!m_bOnline);
+    m_bOnline = true;
+    alife().add_online(this);
 }
 
-void CSE_ALifeDynamicObject::switch_offline			()
+void CSE_ALifeDynamicObject::switch_offline()
 {
-	R_ASSERT					(m_bOnline);
-	m_bOnline					= false;
-	alife().remove_online		(this);
+    R_ASSERT(m_bOnline);
+    m_bOnline = false;
+    alife().remove_online(this);
 
-	clear_client_data();
+    clear_client_data();
 }
 
 // thx hozar2002
 void CSE_ALifeDynamicObject::add_online(const bool& update_registries)
 {
-	NET_Packet packet;
-	ClientID client_id;
-	client_id.set(alife().server().GetServerClient() ? alife().server().GetServerClient()->ID.value() : 0);
+    NET_Packet packet;
+    ClientID client_id;
+    client_id.set(alife().server().GetServerClient() ? alife().server().GetServerClient()->ID.value() : 0);
 
-	for (ALife::_OBJECT_ID child_id : children)
-	{
-		CSE_ALifeDynamicObject* child = alife().objects().object(child_id, true);
-		if (!child || child->ID_Parent != ID || child->m_bOnline || !child->cast_inventory_item())
-			continue;
+    for (ALife::_OBJECT_ID child_id : children)
+    {
+        CSE_ALifeDynamicObject* child = alife().objects().object(child_id, true);
+        if (!child || child->ID_Parent != ID || child->m_bOnline || !child->cast_inventory_item())
+            continue;
 
-		child->o_Position = o_Position;
-		child->m_tNodeID = m_tNodeID;
-		child->s_flags.set(M_SPAWN_UPDATE, true);
-		const bool spawned = alife().server().Process_spawn(packet, client_id, false, child, true) != nullptr;
-		child->s_flags.set(M_SPAWN_UPDATE, false);
-		if (!spawned)
-			continue;
-		child->m_bOnline = true;
-		if (!child->children.empty())
-			child->add_online(update_registries);
-	}
-	if (!update_registries)
-		return;
+        child->o_Position = o_Position;
+        child->m_tNodeID = m_tNodeID;
+        child->s_flags.set(M_SPAWN_UPDATE, true);
+        const bool spawned = alife().server().Process_spawn(packet, client_id, false, child, true) != nullptr;
+        child->s_flags.set(M_SPAWN_UPDATE, false);
+        if (!spawned)
+            continue;
+        child->m_bOnline = true;
+        if (!child->children.empty())
+            child->add_online(update_registries);
+    }
+    if (!update_registries)
+        return;
 
-	alife().scheduled().remove(this);
-	alife().graph().remove(this, m_tGraphID, false);
+    alife().scheduled().remove(this);
+    alife().graph().remove(this, m_tGraphID, false);
 }
 
 // thx hozar2002
 void CSE_ALifeDynamicObject::add_offline(const bool& update_registries)
 {
-	if (!update_registries)
-		return;
+    if (!update_registries)
+        return;
 
-	alife().scheduled().add(this);
-	alife().graph().add(this, m_tGraphID, false);
+    alife().scheduled().add(this);
+    alife().graph().add(this, m_tGraphID, false);
 }
 
-bool CSE_ALifeDynamicObject::synchronize_location	()
+bool CSE_ALifeDynamicObject::synchronize_location()
 {
-	if (!ai().level_graph().valid_vertex_id(m_tNodeID))
-	{
-		Msg("! [%s] has invalid level vertex [%u] on synchronize_location", name_replace(), m_tNodeID);
-		if (!ai().level_graph().valid_vertex_position(o_Position))
-			return				(true);
+    if (!ai().level_graph().valid_vertex_id(m_tNodeID))
+    {
+        Msg("! [%s] has invalid level vertex [%u] on synchronize_location", name_replace(), m_tNodeID);
+        if (!ai().level_graph().valid_vertex_position(o_Position))
+            return (true);
 
-		u32 const vertex_id		= ai().level_graph().vertex_id(o_Position);
-		if (!ai().level_graph().valid_vertex_id(vertex_id))
-			return				(true);
+        u32 const vertex_id = ai().level_graph().vertex_id(o_Position);
+        if (!ai().level_graph().valid_vertex_id(vertex_id))
+            return (true);
 
-		m_tNodeID				= vertex_id;
-	}
+        m_tNodeID = vertex_id;
+    }
 
-	if (!ai().level_graph().valid_vertex_position(o_Position) || ai().level_graph().inside(ai().level_graph().vertex(m_tNodeID),o_Position))
-		return					(true);
+    if (!ai().level_graph().valid_vertex_position(o_Position) || ai().level_graph().inside(ai().level_graph().vertex(m_tNodeID),o_Position))
+        return (true);
 
-	u32 const new_vertex_id		= ai().level_graph().vertex(m_tNodeID,o_Position);
-	if (!m_bOnline && !ai().level_graph().inside(new_vertex_id, o_Position))
-		return					(true);
+    u32 const new_vertex_id = ai().level_graph().vertex(m_tNodeID,o_Position);
+    if (!m_bOnline && !ai().level_graph().inside(new_vertex_id, o_Position))
+        return (true);
 
-	m_tNodeID					= new_vertex_id;
-	GameGraph::_GRAPH_ID		tGraphID = ai().cross_table().vertex(m_tNodeID).game_vertex_id();
-	if (tGraphID != m_tGraphID) {
-		if (!m_bOnline) {
-			Fvector				position = o_Position;
-			u32					level_vertex_id = m_tNodeID;
-			alife().graph().change	(this,m_tGraphID,tGraphID);
-			if (ai().level_graph().inside(ai().level_graph().vertex(level_vertex_id),position)) {
-				level_vertex_id	= m_tNodeID;
-				o_Position		= position;
-			}
-		}
-		else {
-			VERIFY				(ai().game_graph().vertex(tGraphID)->level_id() == alife().graph().level().level_id());
-			m_tGraphID			= tGraphID;
-		}
-	}
+    m_tNodeID = new_vertex_id;
+    GameGraph::_GRAPH_ID tGraphID = ai().cross_table().vertex(m_tNodeID).game_vertex_id();
+    if (tGraphID != m_tGraphID) {
+        if (!m_bOnline) {
+            Fvector position = o_Position;
+            u32 level_vertex_id = m_tNodeID;
+            alife().graph().change(this,m_tGraphID,tGraphID);
+            if (ai().level_graph().inside(ai().level_graph().vertex(level_vertex_id),position)) {
+                level_vertex_id = m_tNodeID;
+                o_Position = position;
+            }
+        }
+        else {
+            VERIFY(ai().game_graph().vertex(tGraphID)->level_id() == alife().graph().level().level_id());
+            m_tGraphID = tGraphID;
+        }
+    }
 
-	m_fDistance					= ai().cross_table().vertex(m_tNodeID).distance();
+    m_fDistance = ai().cross_table().vertex(m_tNodeID).distance();
 
-	return						(true);
+    return (true);
 }
 
-void CSE_ALifeDynamicObject::try_switch_online		()
+void CSE_ALifeDynamicObject::try_switch_online()
 {
-	CSE_ALifeSchedulable						*schedulable = smart_cast<CSE_ALifeSchedulable*>(this);
-	// checking if the abstract monster has just died
-	if (schedulable) {
-		if (!schedulable->need_update(this)) {
-			if (alife().scheduled().object(ID,true))
-				alife().scheduled().remove	(this);
-		}
-		else
-			if (!alife().scheduled().object(ID,true))
-				alife().scheduled().add		(this);
-	}
+    CSE_ALifeSchedulable *schedulable = smart_cast<CSE_ALifeSchedulable*>(this);
+    // checking if the abstract monster has just died
+    if (schedulable) {
+        if (!schedulable->need_update(this)) {
+            if (alife().scheduled().object(ID,true))
+                alife().scheduled().remove(this);
+        }
+        else
+            if (!alife().scheduled().object(ID,true))
+                alife().scheduled().add(this);
+    }
 
-	if (!can_switch_online()) {
-		on_failed_switch_online();
-		return;
-	}
-	
-	if (!can_switch_offline()) {
-		alife().switch_online	(this);
-		return;
-	}
+    if (!can_switch_online()) {
+        on_failed_switch_online();
+        return;
+    }
 
-	if (alife().switch_centre().distance_to(o_Position) > alife().online_distance()) {
-		on_failed_switch_online();
-		return;
-	}
+    if (!can_switch_offline()) {
+        alife().switch_online(this);
+        return;
+    }
 
-	alife().switch_online		(this);
+    if (alife().switch_centre().distance_to(o_Position) > alife().online_distance()) {
+        on_failed_switch_online();
+        return;
+    }
+
+    alife().switch_online(this);
 }
 
-void CSE_ALifeDynamicObject::try_switch_offline		()
+void CSE_ALifeDynamicObject::try_switch_offline()
 {
-	if (!can_switch_offline())
-		return;
-	
-	if (!can_switch_online()) {
-		alife().switch_offline	(this);
-		return;
-	}
+    if (!can_switch_offline())
+        return;
 
-	if (alife().switch_centre().distance_to(o_Position) <= alife().offline_distance())
-		return;
+    if (!can_switch_online()) {
+        alife().switch_offline(this);
+        return;
+    }
 
-	alife().switch_offline		(this);
+    if (alife().switch_centre().distance_to(o_Position) <= alife().offline_distance())
+        return;
+
+    alife().switch_offline(this);
 }
 
-bool CSE_ALifeDynamicObject::redundant				() const
+bool CSE_ALifeDynamicObject::redundant() const
 {
-	return						(false);
+    return (false);
 }
 
 /// ---------------------------- CSE_ALifeInventoryBox ---------------------------------------------
@@ -226,35 +226,35 @@ bool CSE_ALifeDynamicObject::redundant				() const
 // thx hozar2002
 void CSE_ALifeInventoryBox::add_online(const bool& update_registries)
 {
-	CSE_ALifeDynamicObjectVisual::add_online(update_registries);
+    CSE_ALifeDynamicObjectVisual::add_online(update_registries);
 }
 // thx hozar2002
 void CSE_ALifeInventoryBox::add_offline(const bool& update_registries)
 {
-	CSE_ALifeDynamicObjectVisual::add_offline(update_registries);
+    CSE_ALifeDynamicObjectVisual::add_offline(update_registries);
 }
 
 void CSE_ALifeDynamicObject::clear_client_data()
 {
 #ifdef DEBUG
-	if (!client_data.empty())
-		Msg						("CSE_ALifeDynamicObject::switch_offline: client_data is cleared for [%d][%s]",ID,name_replace());
+    if (!client_data.empty())
+        Msg("CSE_ALifeDynamicObject::switch_offline: client_data is cleared for [%d][%s]",ID,name_replace());
 #endif // DEBUG
-	if (!keep_saved_data_anyway())
-		client_data.clear		();
+    if (!keep_saved_data_anyway())
+        client_data.clear();
 }
 
 void CSE_ALifeDynamicObject::on_failed_switch_online()
 {
-	clear_client_data();
+    clear_client_data();
 }
 void CSE_ALifeCar::add_online(const bool& update_registries)
 {
-	CSE_ALifeDynamicObjectVisual::add_online(update_registries);
+    CSE_ALifeDynamicObjectVisual::add_online(update_registries);
 }
 
 
 void CSE_ALifeCar::add_offline(const bool& update_registries)
 {
-	CSE_ALifeDynamicObjectVisual::add_offline(update_registries);
+    CSE_ALifeDynamicObjectVisual::add_offline(update_registries);
 }

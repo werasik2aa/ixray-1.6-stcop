@@ -9,25 +9,25 @@ class game_cl_mp;
 
 class UIGameMP : public CUIGameCustom
 {
-	typedef CUIGameCustom inherited;
+    typedef CUIGameCustom inherited;
 public:
-					UIGameMP			();
-	virtual ~UIGameMP			() override;
-	
-	void			ShowDemoPlayControl		();
-	
-	void			SetServerLogo			(u8 const * data_ptr, u32 data_size);
-	void			SetServerRules			(u8 const * data_ptr, u32 data_size);
-	bool			IsServerInfoShown		();
-	bool			ShowServerInfo			(); //shows only if it has some info ...
+                    UIGameMP();
+    virtual ~UIGameMP() override;
 
-	virtual bool 	IR_UIOnKeyboardPress	(int dik) override;
-	virtual bool 	IR_UIOnKeyboardRelease	(int dik) override;
-	virtual void	SetClGame				(game_cl_GameState* g) override;
+    void ShowDemoPlayControl();
+
+    void SetServerLogo(u8 const * data_ptr, u32 data_size);
+    void SetServerRules(u8 const * data_ptr, u32 data_size);
+    bool IsServerInfoShown();
+    bool ShowServerInfo(); //shows only if it has some info ...
+
+    virtual bool IR_UIOnKeyboardPress(int dik) override;
+    virtual bool IR_UIOnKeyboardRelease(int dik) override;
+    virtual void SetClGame(game_cl_GameState* g) override;
 protected:
-	CUIDemoPlayControl*			m_pDemoPlayControl;
-	CUIServerInfo*				m_pServerInfo;
-	game_cl_mp*					m_game;
+    CUIDemoPlayControl* m_pDemoPlayControl;
+    CUIServerInfo* m_pServerInfo;
+    game_cl_mp* m_game;
 }; //class UIGameMP
 
 #endif //#ifndef UIGAMEMP_H

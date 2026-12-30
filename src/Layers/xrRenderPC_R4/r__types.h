@@ -19,8 +19,8 @@
 #define		r2_T_envs0			"$user$env_s0"			// ---
 #define		r2_T_envs1			"$user$env_s1"			// ---
 
-#define		r2_T_sky0			"$user$sky0" 
-#define		r2_T_sky1			"$user$sky1" 
+#define		r2_T_sky0			"$user$sky0"
+#define		r2_T_sky1			"$user$sky1"
 
 #define		r2_RT_generic0		"$user$generic0"		// ---
 #define		r2_RT_generic1		"$user$generic1"		// ---
@@ -54,31 +54,31 @@
 #define		r2_RT_ssao_temp		"$user$ssao_temp"		//temporary rt for ssao calculation
 #define		r2_RT_half_depth	"$user$half_depth"		//temporary rt for hbao calculation
 
-	#define r2_RT_generic "$user$generic"
-	#define r2_RT_backbuffer_final "$user$backbuffer"
-	#define r2_RT_backbuffer_lut "$user$backbufferlut"
-	#define r2_RT_backbuffer_AA "$user$backbuffer_aa"
+    #define r2_RT_generic "$user$generic"
+    #define r2_RT_backbuffer_final "$user$backbuffer"
+    #define r2_RT_backbuffer_lut "$user$backbufferlut"
+    #define r2_RT_backbuffer_AA "$user$backbuffer_aa"
 
-	#define r2_RT_wboit "$user$wboit"
-	#define r2_RT_wboit_revealage "$user$wboit_revealage"
+    #define r2_RT_wboit "$user$wboit"
+    #define r2_RT_wboit_revealage "$user$wboit_revealage"
 
-	#define r2_RT_bloomA  "$user$bloomA"
-	#define r2_RT_bloomB  "$user$bloomB"
-	#define r2_RT_bloomC  "$user$bloomC"
-	#define r2_RT_bloomD  "$user$bloomD"
-	#define r2_RT_bloomE  "$user$bloomE"
-	#define r2_RT_bloomF  "$user$bloomF"
-	#define r2_RT_bloomG  "$user$bloomG"
-	#define r2_RT_bloomA2 "$user$bloomA2"
-	#define r2_RT_bloomB2 "$user$bloomB2"
-	#define r2_RT_bloomC2 "$user$bloomC2"
-	#define r2_RT_bloomD2 "$user$bloomD2"
-	#define r2_RT_bloomE2 "$user$bloomE2"
-	#define r2_RT_bloomF2 "$user$bloomF2"
+    #define r2_RT_bloomA  "$user$bloomA"
+    #define r2_RT_bloomB  "$user$bloomB"
+    #define r2_RT_bloomC  "$user$bloomC"
+    #define r2_RT_bloomD  "$user$bloomD"
+    #define r2_RT_bloomE  "$user$bloomE"
+    #define r2_RT_bloomF  "$user$bloomF"
+    #define r2_RT_bloomG  "$user$bloomG"
+    #define r2_RT_bloomA2 "$user$bloomA2"
+    #define r2_RT_bloomB2 "$user$bloomB2"
+    #define r2_RT_bloomC2 "$user$bloomC2"
+    #define r2_RT_bloomD2 "$user$bloomD2"
+    #define r2_RT_bloomE2 "$user$bloomE2"
+    #define r2_RT_bloomF2 "$user$bloomF2"
 
-	#define r2_RT_lumA "$user$lum_A"
-	#define r2_RT_lumB "$user$lum_B"
-	#define r2_RT_lumC "$user$lum_C"
+    #define r2_RT_lumA "$user$lum_A"
+    #define r2_RT_lumB "$user$lum_B"
+    #define r2_RT_lumC "$user$lum_C"
 
 #define r2_RT_luminance_cur	"$user$tonemap"
 
@@ -118,24 +118,24 @@
 
 #define		JITTER(a) r2_jitter #a
 
-const		float				SMAP_near_plane		= .1f	;
+const float SMAP_near_plane = .1f ;
 
-#define SMAP_adapt_min (RImplementation.o.smapsize / 64)    //GSC - 32. Now 2048 / 64 = 32, same for 2048 atlas size    
+#define SMAP_adapt_min (RImplementation.o.smapsize / 64)    //GSC - 32. Now 2048 / 64 = 32, same for 2048 atlas size
 #define SMAP_adapt_optimal (RImplementation.o.smapsize / 4)    //GSC - 768. Now 2048 / 4 = 512, seems legit fits 16 shadowmaps
 #define SMAP_adapt_max (RImplementation.o.smapsize / 2)    //GSC - 1536. Now 2048 / 2 = 1024, seems legit fits 4 shadowmaps
 
-const		u32					TEX_material_LdotN	= 128	;	// diffuse,		X, almost linear = small res
-const		u32					TEX_material_LdotH	= 256	;	// specular,	Y
+const u32 TEX_material_LdotN = 128 ; // diffuse,		X, almost linear = small res
+const u32 TEX_material_LdotH = 256 ; // specular,	Y
 #define		SE_R2_HUD			5	// hud generation
 
-const		u32					TEX_material_Count	= 4		;	// Number of materials,	Z
+const u32 TEX_material_Count = 4 ; // Number of materials,	Z
 
-const		u32					TEX_jitter = 64;
-const		u32					TEX_jitter_count = 3;	// for HBAO
+const u32 TEX_jitter = 64;
+const u32 TEX_jitter_count = 3; // for HBAO
 
-const		u32					BLOOM_size_X = 256;
-const		u32					BLOOM_size_Y = 256;
-const		u32					LUMINANCE_size = 16;
+const u32 BLOOM_size_X = 256;
+const u32 BLOOM_size_Y = 256;
+const u32 LUMINANCE_size = 16;
 
 // deffer
 #define		SE_R2_NORMAL_HQ		0	// high quality/detail
@@ -174,17 +174,17 @@ extern float ps_r2_gloss_factor;
 
 IC float u_diffuse2s(float x, float y, float z)
 {
-	float v = (x + y + z) * 0.33333f;
-	return ps_r2_gloss_factor * ((v < 1) ? powf(v, 0.666666f) : v);
+    float v = (x + y + z) * 0.33333f;
+    return ps_r2_gloss_factor * ((v < 1) ? powf(v, 0.666666f) : v);
 }
 
 IC float u_diffuse2s(Fvector3& c)
 {
-	return u_diffuse2s(c.x, c.y, c.z);
+    return u_diffuse2s(c.x, c.y, c.z);
 }
 
 IC float u_diffuse2s(Fcolor& c)
 {
-	return u_diffuse2s(c.r, c.g, c.b);
+    return u_diffuse2s(c.r, c.g, c.b);
 }
 

@@ -11,104 +11,104 @@ class CParticlesObject;
 class CUISequencer;
 class ui_core;
 
-class CGamePersistent: 
-	public IGame_Persistent, 
-	public IEventReceiver
+class CGamePersistent:
+    public IGame_Persistent,
+    public IEventReceiver
 {
-	using inherited = IGame_Persistent;
+    using inherited = IGame_Persistent;
 
-	CDofManager Dof;
+    CDofManager Dof;
 
-	CUISequencer*		m_intro;
-	EVENT				eQuickLoad;
+    CUISequencer* m_intro;
+    EVENT eQuickLoad;
 
-	xr_delegate<void()> m_intro_event;
+    xr_delegate<void()> m_intro_event;
 
-	void 		start_logo_intro		();
-	void 		update_logo_intro		();
+    void start_logo_intro();
+    void update_logo_intro();
 
-	void 		game_loaded				();
-	void 		update_game_loaded		();
+    void game_loaded();
+    void update_game_loaded();
 
-	void 		start_game_intro		();
-	void 		update_game_intro		();
+    void start_game_intro();
+    void update_game_intro();
 
 #ifdef DEBUG
-	u32					m_frame_counter;
-	u32					m_last_stats_frame;
+    u32 m_frame_counter;
+    u32 m_last_stats_frame;
 #endif
 
-	void				WeathersUpdate			();
+    void WeathersUpdate();
 
 public:
-	xr_vector<xr_shared_ptr<CParticlesObject>> ps_active;
-	xr_vector<xr_shared_ptr<CParticlesObject>> ps_active_deffer;
-	xr_vector<xr_shared_ptr<CParticlesObject>> ps_needtoplay;
+    xr_vector<xr_shared_ptr<CParticlesObject>> ps_active;
+    xr_vector<xr_shared_ptr<CParticlesObject>> ps_active_deffer;
+    xr_vector<xr_shared_ptr<CParticlesObject>> ps_needtoplay;
 
-	IReader*			pDemoFile;
-	u32					uTime2Change;
-	EVENT				eDemoStart;
+    IReader* pDemoFile;
+    u32 uTime2Change;
+    EVENT eDemoStart;
 
-						CGamePersistent			();
-	virtual ~CGamePersistent		() override;
+                        CGamePersistent();
+    virtual ~CGamePersistent() override;
 
-	virtual void PreStart(const char* op) override;
-	virtual void		Start					(const char* op) override;
-	virtual void		Disconnect				() override;
-	virtual bool		IsIntroActive			() const override { return m_intro != nullptr; }
+    virtual void PreStart(const char* op) override;
+    virtual void Start(const char* op) override;
+    virtual void Disconnect() override;
+    virtual bool IsIntroActive() const override { return m_intro != nullptr; }
 
-	virtual void		OnAppActivate			() override;
-	virtual void		OnAppDeactivate			() override;
+    virtual void OnAppActivate() override;
+    virtual void OnAppDeactivate() override;
 
-	virtual void		OnAppStart				() override;
-	virtual void		OnAppEnd				() override;
-	virtual void		OnGameStart				() override;
-	virtual void		OnGameEnd				() override;
+    virtual void OnAppStart() override;
+    virtual void OnAppEnd() override;
+    virtual void OnGameStart() override;
+    virtual void OnGameEnd() override;
 
-	virtual void	_BCL	OnFrame					() override;
-	void					OnFrameMT				() override;
-	void					OnLevelFlow				(CLevel& level);
-	void					OnWeatherFrame			() { WeathersUpdate(); }
-	virtual void			OnEvent					(EVENT E, u64 P1, u64 P2) override;
+    virtual void _BCL OnFrame() override;
+    void OnFrameMT() override;
+    void OnLevelFlow(CLevel& level);
+    void OnWeatherFrame() { WeathersUpdate(); }
+    virtual void OnEvent(EVENT E, u64 P1, u64 P2) override;
 
-	virtual void		UpdateGameType			() override;
+    virtual void UpdateGameType() override;
 
-	virtual void		destroy_particles		(bool all_particles) override;
-	virtual void		UpdatePlayDestroyParticles() override;
-	virtual	void		UpdateParticles			(const IGame_Level* owner = nullptr) override;
+    virtual void destroy_particles(bool all_particles) override;
+    virtual void UpdatePlayDestroyParticles() override;
+    virtual void UpdateParticles(const IGame_Level* owner = nullptr) override;
 
-	virtual void		RegisterModel			(IRenderVisual* V) override;
-	virtual float		MtlTransparent			(u32 mtl_idx) override;
-	virtual void		Statistics				(CGameFont* F) override;
+    virtual void RegisterModel(IRenderVisual* V) override;
+    virtual float MtlTransparent(u32 mtl_idx) override;
+    virtual void Statistics(CGameFont* F) override;
 
-	virtual bool		OnRenderPPUI_query		() override;
-	virtual void		OnRenderPPUI_main		() override;
-	virtual void		OnRenderPPUI_PP			() override;
-	virtual void		LoadTitle				(bool change_tip = false, shared_str map_name = "") override;
-	void				ShowLoadTip				(const shared_str& map_name, bool IsReseeded);
-	bool				IsLoadTipShown			= false;
-    void				SetLoadStageTitle		(const char* ls_title = nullptr) override;
+    virtual bool OnRenderPPUI_query() override;
+    virtual void OnRenderPPUI_main() override;
+    virtual void OnRenderPPUI_PP() override;
+    virtual void LoadTitle(bool change_tip = false, shared_str map_name = "") override;
+    void ShowLoadTip(const shared_str& map_name, bool IsReseeded);
+    bool IsLoadTipShown = false;
+    void SetLoadStageTitle(const char* ls_title = nullptr) override;
 
-	virtual bool		CanBePaused				() override;
+    virtual bool CanBePaused() override;
 
-			void		SetPickableEffectorDOF	(bool bSet);
-			void		SetEffectorDOF			(const Fvector& needed_dof);
-			void		RestoreEffectorDOF		();
-	CDofManager& DofManager() { return Dof; }
+            void SetPickableEffectorDOF(bool bSet);
+            void SetEffectorDOF(const Fvector& needed_dof);
+            void RestoreEffectorDOF();
+    CDofManager& DofManager() { return Dof; }
 
-	virtual void		GetCurrentDof			(Fvector3& dof) override;
-	void GetDofCameraSettings(SDofCameraSettings& Settings) const override { Dof.GetCameraSettings(Settings); }
-	virtual void		SetBaseDof				(const Fvector3& dof) override;
-	virtual float		GetDofKernel			(float Default) override { return Dof.GetKernel(Default); }
-	virtual bool		IsDofForced				() const override { return Dof.IsDofForced(); }
-	bool IsDofCameraForced() const override { return Dof.IsCameraForced(); }
-	virtual void		OnSectorChanged			(int sector) override;
-	virtual void		OnAssetsChanged			() override;
-	void				SetDiscordStatus() const;
-	virtual void		GetTextureParams		(shared_str tex, Frect& out_rect, shared_str& file_name) override;
-	virtual void		ChangeCursorPosition	(Fvector2 value) override;
+    virtual void GetCurrentDof(Fvector3& dof) override;
+    void GetDofCameraSettings(SDofCameraSettings& Settings) const override { Dof.GetCameraSettings(Settings); }
+    virtual void SetBaseDof(const Fvector3& dof) override;
+    virtual float GetDofKernel(float Default) override { return Dof.GetKernel(Default); }
+    virtual bool IsDofForced() const override { return Dof.IsDofForced(); }
+    bool IsDofCameraForced() const override { return Dof.IsCameraForced(); }
+    virtual void OnSectorChanged(int sector) override;
+    virtual void OnAssetsChanged() override;
+    void SetDiscordStatus() const;
+    virtual void GetTextureParams(shared_str tex, Frect& out_rect, shared_str& file_name) override;
+    virtual void ChangeCursorPosition(Fvector2 value) override;
 };
 
-IC CGamePersistent&		GamePersistent()		{ return *((CGamePersistent*) g_pGamePersistent);			}
+IC CGamePersistent& GamePersistent() { return *((CGamePersistent*) g_pGamePersistent); }
 
 #endif //GamePersistentH

@@ -11,22 +11,22 @@
 
 class CInfoDocument final : public CInventoryItemObject {
 private:
-    typedef	CInventoryItemObject inherited;
+    typedef CInventoryItemObject inherited;
 public:
-	CInfoDocument(void);
+    CInfoDocument(void);
     virtual ~CInfoDocument(void) override;
 
-    virtual bool net_Spawn			(CSE_Abstract* DC) override;
-    virtual void Load				(const char* section) override;
-    virtual void net_Destroy		() override;
-    virtual void shedule_Update		(u32 dt) override;
-    virtual void UpdateCL			() override;
-    virtual void renderable_Render	() override;
+    virtual bool net_Spawn(CSE_Abstract* DC) override;
+    virtual void Load(const char* section) override;
+    virtual void net_Destroy() override;
+    virtual void shedule_Update(u32 dt) override;
+    virtual void UpdateCL() override;
+    virtual void renderable_Render() override;
 
-    virtual void OnH_A_Chield		() override;
-    virtual void OnH_B_Independent	(bool just_before_destroy) override;
+    virtual void OnH_A_Chield() override;
+    virtual void OnH_B_Independent(bool just_before_destroy) override;
 
 protected:
-	//индекс информации, содержащейся в документе
-	shared_str m_Info;
+    //индекс информации, содержащейся в документе
+    shared_str m_Info;
 };

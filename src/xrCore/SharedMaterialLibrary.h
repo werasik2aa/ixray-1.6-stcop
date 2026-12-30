@@ -3,7 +3,7 @@
 struct XRCORE_API SSurfaceData
 {
     enum EFlags{
-        sf2Sided		= (1<<0),
+        sf2Sided = (1<<0),
     };
     shared_str m_Name;
     shared_str m_Texture;

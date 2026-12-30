@@ -16,33 +16,33 @@ namespace aimers
 
 class weapon final : public base
 {
-	using inherited = base;
+    using inherited = base;
 
-	enum
-	{
-		bone_id0 = u32(0),
-		bone_id1,
-		weapon_bone_id0,
-		weapon_bone_id1,
-		bones_count,
-	};
+    enum
+    {
+        bone_id0 = u32(0),
+        bone_id1,
+        weapon_bone_id0,
+        weapon_bone_id1,
+        bones_count,
+    };
 
-	Fmatrix m_result[2] = {};
-	Fmatrix m_local_bones[bones_count] = {};
-	u16 m_bones_ids[bones_count] = {};
-	const CWeapon& m_weapon;
+    Fmatrix m_result[2] = {};
+    Fmatrix m_local_bones[bones_count] = {};
+    u16 m_bones_ids[bones_count] = {};
+    const CWeapon& m_weapon;
 
-	void compute_bone(u32 const bone_id);
+    void compute_bone(u32 const bone_id);
 
 public:
-	weapon(CGameObject* object, const char* animation_id, bool animation_start, Fvector const& target, pose_cache& cache, const char* bone0,
-	const char* bone1, const char* weapon_bone0, const char* weapon_bone1, CWeapon const& weapon);
+    weapon(CGameObject* object, const char* animation_id, bool animation_start, Fvector const& target, pose_cache& cache, const char* bone0,
+    const char* bone1, const char* weapon_bone0, const char* weapon_bone1, CWeapon const& weapon);
 
-	inline Fmatrix const& get_bone(const u32& bone_id) const
-	{
-		VERIFY(bone_id < 2);
-		return (m_result[bone_id]);
-	}
+    inline Fmatrix const& get_bone(const u32& bone_id) const
+    {
+        VERIFY(bone_id < 2);
+        return (m_result[bone_id]);
+    }
 };
 
 }

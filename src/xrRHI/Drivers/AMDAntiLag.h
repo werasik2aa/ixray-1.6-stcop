@@ -8,14 +8,14 @@
 class CAMDAntiLag
 {
 public:
-	CAMDAntiLag();
-	~CAMDAntiLag();
+    CAMDAntiLag();
+    ~CAMDAntiLag();
 
-	void Update();
+    void Update();
 
 private:
-	bool IsSupported = false;
+    bool IsSupported = false;
 #ifdef IXR_WINDOWS
-	AMD::AntiLag2DX11::Context Context;
+    AMD::AntiLag2DX11::Context Context;
 #endif
 };

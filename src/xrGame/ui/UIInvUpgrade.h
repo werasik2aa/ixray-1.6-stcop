@@ -14,8 +14,8 @@ class CUIXml;
 
 namespace inventory::upgrade
 {
-	class Upgrade;
-	class Property;
+    class Upgrade;
+    class Property;
 }
 
 class CUIStatic;
@@ -26,110 +26,110 @@ class CUIUpgradePoint;
 class UIUpgrade final : public CUIWindow
 {
 private:
-	using Upgrade_type = inventory::upgrade::Upgrade;
-	using Property_type = inventory::upgrade::Property;
-	using inherited = CUIWindow;
+    using Upgrade_type = inventory::upgrade::Upgrade;
+    using Property_type = inventory::upgrade::Property;
+    using inherited = CUIWindow;
 
 public:
-	enum ButtonState
-	{ 
-		BUTTON_FREE = 0,
-		BUTTON_PRESSED,
-		BUTTON_DPRESSED,
-		BUTTON_FOCUSED
-	};
+    enum ButtonState
+    {
+        BUTTON_FREE = 0,
+        BUTTON_PRESSED,
+        BUTTON_DPRESSED,
+        BUTTON_FOCUSED
+    };
 
 public:
-	enum ViewState
-	{
-		STATE_ENABLED = 0,
-		STATE_FOCUSED,
-		STATE_TOUCHED, 
-		STATE_SELECTED,
-		STATE_UNKNOWN,
-		
-		STATE_DISABLED_PARENT,
-		STATE_DISABLED_GROUP,
-		STATE_DISABLED_PREC_MONEY,
-		STATE_DISABLED_PREC_QUEST,
-		STATE_DISABLED_FOCUSED,
+    enum ViewState
+    {
+        STATE_ENABLED = 0,
+        STATE_FOCUSED,
+        STATE_TOUCHED,
+        STATE_SELECTED,
+        STATE_UNKNOWN,
 
-		STATE_COUNT
-	};
+        STATE_DISABLED_PARENT,
+        STATE_DISABLED_GROUP,
+        STATE_DISABLED_PREC_MONEY,
+        STATE_DISABLED_PREC_QUEST,
+        STATE_DISABLED_FOCUSED,
 
-	enum Layer
-	{
-		LAYER_ITEM = 0,
-		LAYER_COLOR,
-		LAYER_BORDER,
-		LAYER_INK,
-		LAYER_POINT,
-		LAYER_COUNT
-	};
+        STATE_COUNT
+    };
+
+    enum Layer
+    {
+        LAYER_ITEM = 0,
+        LAYER_COLOR,
+        LAYER_BORDER,
+        LAYER_INK,
+        LAYER_POINT,
+        LAYER_COUNT
+    };
 
 public:
-	Fvector2 offset;
+    Fvector2 offset;
 
 private:
-	CUIInventoryUpgradeWnd*	m_parent_wnd = nullptr;
+    CUIInventoryUpgradeWnd* m_parent_wnd = nullptr;
 
-	CUIStatic* m_item = nullptr;
-	CUIStatic* m_color = nullptr;
-	shared_str m_upgrade_id = nullptr;
+    CUIStatic* m_item = nullptr;
+    CUIStatic* m_color = nullptr;
+    shared_str m_upgrade_id = nullptr;
 
 protected:
-	Ivector2 m_scheme_index;
+    Ivector2 m_scheme_index;
 
-	ButtonState m_button_state;
+    ButtonState m_button_state;
 
-	ViewState m_state;
-	ViewState m_prev_state;
+    ViewState m_state;
+    ViewState m_prev_state;
 
-	bool m_state_lock = false;
+    bool m_state_lock = false;
 
 public:
-	UIUpgrade(CUIInventoryUpgradeWnd* parent_wnd, bool cellBorder);
-	virtual ~UIUpgrade() override;
+    UIUpgrade(CUIInventoryUpgradeWnd* parent_wnd, bool cellBorder);
+    virtual ~UIUpgrade() override;
 
-	void init_upgrade(const char* upgrade_id, CInventoryItem& item);
+    void init_upgrade(const char* upgrade_id, CInventoryItem& item);
 
-	void load_from_xml(CUIXml& ui_xml, int i_column, int i_cell, Frect const* t_cell_border, Frect const& t_cell_item);
-	void set_texture(Layer layer, const char* texture);
+    void load_from_xml(CUIXml& ui_xml, int i_column, int i_cell, Frect const* t_cell_border, Frect const& t_cell_item);
+    void set_texture(Layer layer, const char* texture);
 
-	virtual void Draw() override;
-	virtual void Update() override;
-	virtual void Reset() override;
-	bool CanBeApplied() const { return m_state == STATE_ENABLED || m_state == STATE_FOCUSED || m_state == STATE_TOUCHED; }
+    virtual void Draw() override;
+    virtual void Update() override;
+    virtual void Reset() override;
+    bool CanBeApplied() const { return m_state == STATE_ENABLED || m_state == STATE_FOCUSED || m_state == STATE_TOUCHED; }
 
-	void update_upgrade_state();
-	bool OverrideFreeButtonState(const UIUpgrade::Upgrade_type* my_upgrade, const UIUpgrade::Upgrade_type* active_upgrade, ViewState& new_state);
-	void update_mask();
-	void update_item(CInventoryItem* inv_item);
+    void update_upgrade_state();
+    bool OverrideFreeButtonState(const UIUpgrade::Upgrade_type* my_upgrade, const UIUpgrade::Upgrade_type* active_upgrade, ViewState& new_state);
+    void update_mask();
+    void update_item(CInventoryItem* inv_item);
 
-	virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
-	virtual void OnFocusReceive() override;
-	virtual void OnFocusLost() override;
-	void OnClick();
-	virtual bool OnDbClick() override;
-	void OnRClick();
-	void SetSelected(bool status);
+    virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
+    virtual void OnFocusReceive() override;
+    virtual void OnFocusLost() override;
+    void OnClick();
+    virtual bool OnDbClick() override;
+    void OnRClick();
+    void SetSelected(bool status);
 
-	void on_over_window();
-				 
-	void highlight_relation(bool enable);
+    void on_over_window();
 
-	IC ButtonState get_button_state() const { return m_button_state; }
-	void set_button_state(ButtonState state) { m_button_state = state; }
-	IC Ivector2 const& get_scheme_index() const { return m_scheme_index; }
+    void highlight_relation(bool enable);
 
-	Upgrade_type* get_upgrade();
-	CUIInventoryUpgradeWnd* get_upgrade_window() { return m_parent_wnd; }
-	void attach_point(CUIUpgradePoint* point);
+    IC ButtonState get_button_state() const { return m_button_state; }
+    void set_button_state(ButtonState state) { m_button_state = state; }
+    IC Ivector2 const& get_scheme_index() const { return m_scheme_index; }
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    Upgrade_type* get_upgrade();
+    CUIInventoryUpgradeWnd* get_upgrade_window() { return m_parent_wnd; }
+    void attach_point(CUIUpgradePoint* point);
 
-public:			
-	CUIUpgradePoint* m_point = nullptr;
+    virtual CUIWindow* ui_cast_window() override { return this; }
+
+public:
+    CUIUpgradePoint* m_point = nullptr;
     CUIStatic* m_border = nullptr;
     CUIStatic* m_ink = nullptr;
 };
@@ -137,18 +137,18 @@ public:
 class CUIUpgradePoint final : public CUIStatic
 {
 private:
-	typedef CUIStatic inherited;
-	UIUpgrade* m_parent_upgrade = nullptr;
+    typedef CUIStatic inherited;
+    UIUpgrade* m_parent_upgrade = nullptr;
 
 public:
-	CUIUpgradePoint(UIUpgrade* upgr);
-	virtual ~CUIUpgradePoint() override = default;
+    CUIUpgradePoint(UIUpgrade* upgr);
+    virtual ~CUIUpgradePoint() override = default;
 
-	void load_from_xml(CUIXml& ui_xml, int i_cell);
-	virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
-	virtual void OnFocusReceive() override;
-	virtual void OnFocusLost() override;
+    void load_from_xml(CUIXml& ui_xml, int i_cell);
+    virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
+    virtual void OnFocusReceive() override;
+    virtual void OnFocusLost() override;
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
-	virtual CUIStatic* ui_cast_static() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIStatic* ui_cast_static() override { return this; }
 };

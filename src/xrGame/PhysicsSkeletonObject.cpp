@@ -19,102 +19,102 @@ CPhysicsSkeletonObject::~CPhysicsSkeletonObject()
 
 bool CPhysicsSkeletonObject::net_Spawn(CSE_Abstract* DC)
 {
-	CSE_Abstract *e	= (CSE_Abstract*)(DC);
+    CSE_Abstract *e = (CSE_Abstract*)(DC);
 
-	inherited::net_Spawn	(DC);
-	xr_delete(collidable.model);
-	collidable.model = new CCF_Skeleton(this);
-	CPHSkeleton::Spawn(e);
-	setVisible(true);
-	setEnabled(true);
+    inherited::net_Spawn(DC);
+    xr_delete(collidable.model);
+    collidable.model = new CCF_Skeleton(this);
+    CPHSkeleton::Spawn(e);
+    setVisible(true);
+    setEnabled(true);
 
-	if (PPhysicsShell() && !PPhysicsShell()->isBreakable())
-		SheduleUnregister();
+    if (PPhysicsShell() && !PPhysicsShell()->isBreakable())
+        SheduleUnregister();
 
-	return true;
+    return true;
 }
 
-void	CPhysicsSkeletonObject::SpawnInitPhysics	(CSE_Abstract	*D)
+void CPhysicsSkeletonObject::SpawnInitPhysics(CSE_Abstract *D)
 {
-	CreatePhysicsShell(D);
-	IKinematics* K = PKinematics(Visual());
-	if(K)	
-	{	
-		K->CalculateBones_Invalidate();
-		K->CalculateBones	(true);
-	}
+    CreatePhysicsShell(D);
+    IKinematics* K = PKinematics(Visual());
+    if (K)
+    {
+        K->CalculateBones_Invalidate();
+        K->CalculateBones(true);
+    }
 }
 
 void CPhysicsSkeletonObject::net_Destroy()
 {
 
-	inherited::net_Destroy		();
-	CPHSkeleton::RespawnInit	();
+    inherited::net_Destroy();
+    CPHSkeleton::RespawnInit();
 
 }
 
 void CPhysicsSkeletonObject::Load(const char* section)
 {
-	inherited::Load(section);
-	CPHSkeleton::Load(section);
+    inherited::Load(section);
+    CPHSkeleton::Load(section);
 }
 
 void CPhysicsSkeletonObject::CreatePhysicsShell(CSE_Abstract* e)
 {
-	CSE_PHSkeleton	*po=smart_cast<CSE_PHSkeleton*>(e);
-	if(m_pPhysicsShell) return;
-	if (!Visual() || !po) return;
+    CSE_PHSkeleton *po=smart_cast<CSE_PHSkeleton*>(e);
+    if (m_pPhysicsShell) return;
+    if (!Visual() || !po) return;
 
-	// Destroyed vehicle placeholders (veh_empty) may have no collision shapes.
-	// They still have to be spawned, just without a physics shell.
-	string1024 reason;
-	if (!can_create_phys_shell(reason, *this))
-	{
-		Msg("! [destroyed] object [%s] spawned without physics shell: %s", cName().c_str(), reason);
-		return;
-	}
+    // Destroyed vehicle placeholders (veh_empty) may have no collision shapes.
+    // They still have to be spawned, just without a physics shell.
+    string1024 reason;
+    if (!can_create_phys_shell(reason, *this))
+    {
+        Msg("! [destroyed] object [%s] spawned without physics shell: %s", cName().c_str(), reason);
+        return;
+    }
 
-	m_pPhysicsShell=P_build_Shell(this,!po->_flags.test(CSE_PHSkeleton::flActive));
+    m_pPhysicsShell=P_build_Shell(this,!po->_flags.test(CSE_PHSkeleton::flActive));
 
 }
 
 
 void CPhysicsSkeletonObject::shedule_Update(u32 dt)
 {
-	inherited::shedule_Update(dt);
+    inherited::shedule_Update(dt);
 
-	CPHSkeleton::Update(dt);
+    CPHSkeleton::Update(dt);
 }
 
 void CPhysicsSkeletonObject::net_Save(NET_Packet &P)
 {
-	inherited::net_Save(P);
-	CPHSkeleton::SaveNetState	   (P);
+    inherited::net_Save(P);
+    CPHSkeleton::SaveNetState(P);
 }
 
 
 
 bool CPhysicsSkeletonObject::net_SaveRelevant()
 {
-	return true;//!m_flags.test(CSE_ALifeObjectPhysic::flSpawnCopy);
+    return true;//!m_flags.test(CSE_ALifeObjectPhysic::flSpawnCopy);
 }
 
 
 bool CPhysicsSkeletonObject::UsedAI_Locations()
 {
-	return					(false);
+    return (false);
 }
 
 void CPhysicsSkeletonObject::UpdateCL()
 {
-	inherited::UpdateCL		();
-	PHObjectPositionUpdate	();
+    inherited::UpdateCL();
+    PHObjectPositionUpdate();
 }
 
-void CPhysicsSkeletonObject::	PHObjectPositionUpdate()
+void CPhysicsSkeletonObject:: PHObjectPositionUpdate()
 {
-	if(m_pPhysicsShell)
-	{
-			m_pPhysicsShell->InterpolateGlobalTransform(&XFORM());
-	}
+    if (m_pPhysicsShell)
+    {
+            m_pPhysicsShell->InterpolateGlobalTransform(&XFORM());
+    }
 }

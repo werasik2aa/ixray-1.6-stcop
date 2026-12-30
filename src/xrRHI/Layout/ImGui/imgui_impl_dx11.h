@@ -21,14 +21,14 @@
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 
-bool     ImGui_ImplDX11_Init(ID3D11Device* device, ID3D11DeviceContext* device_context);
-void     ImGui_ImplDX11_Shutdown();
-void     ImGui_ImplDX11_NewFrame();
-void     ImGui_ImplDX11_RenderDrawData(ImDrawData* draw_data);
+bool ImGui_ImplDX11_Init(ID3D11Device* device, ID3D11DeviceContext* device_context);
+void ImGui_ImplDX11_Shutdown();
+void ImGui_ImplDX11_NewFrame();
+void ImGui_ImplDX11_RenderDrawData(ImDrawData* draw_data);
 
 // Use if you want to reset your rendering device without losing Dear ImGui state.
-void     ImGui_ImplDX11_InvalidateDeviceObjects();
-bool     ImGui_ImplDX11_CreateDeviceObjects();
+void ImGui_ImplDX11_InvalidateDeviceObjects();
+bool ImGui_ImplDX11_CreateDeviceObjects();
 
 
 // DirectX11 data
@@ -48,8 +48,8 @@ struct ImGui_ImplDX11_Data
     ID3D11RasterizerState* pRasterizerState;
     ID3D11BlendState* pBlendState;
     ID3D11DepthStencilState* pDepthStencilState;
-    int                         VertexBufferSize;
-    int                         IndexBufferSize;
+    int VertexBufferSize;
+    int IndexBufferSize;
 
     ImGui_ImplDX11_Data() { memset((void*)this, 0, sizeof(*this)); VertexBufferSize = 5000; IndexBufferSize = 10000; }
 };

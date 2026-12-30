@@ -18,136 +18,136 @@ using namespace inventory::upgrade;
 
 void Root::construct(const shared_str& root_id, Manager& manager_r)
 {
-	inherited::construct(root_id, manager_r);
-	m_known = true;
+    inherited::construct(root_id, manager_r);
+    m_known = true;
 
-	if (!pSettings->line_exist(root_id, "upgrades"))
-	{
-		return;
-	}
+    if (!pSettings->line_exist(root_id, "upgrades"))
+    {
+        return;
+    }
 
-	const char* upgrade_groups_str = pSettings->r_string(root_id, "upgrades");
-	if (!upgrade_groups_str || !xr_strlen(upgrade_groups_str))
-	{
-		return;
-	}
+    const char* upgrade_groups_str = pSettings->r_string(root_id, "upgrades");
+    if (!upgrade_groups_str || !xr_strlen(upgrade_groups_str))
+    {
+        return;
+    }
 
-	add_dependent_groups(upgrade_groups_str, manager_r);
+    add_dependent_groups(upgrade_groups_str, manager_r);
 
-	const char* upgrade_scheme_str = pSettings->r_string(root_id, "upgrade_scheme");
-	VERIFY2(upgrade_scheme_str, make_string<const char*>("In inventory item <%s> `upgrade_scheme` is empty!", root_id.c_str()));
-	m_upgrade_scheme._set(upgrade_scheme_str);
+    const char* upgrade_scheme_str = pSettings->r_string(root_id, "upgrade_scheme");
+    VERIFY2(upgrade_scheme_str, make_string<const char*>("In inventory item <%s> `upgrade_scheme` is empty!", root_id.c_str()));
+    m_upgrade_scheme._set(upgrade_scheme_str);
 
-	inherited::fill_root_container(this);
+    inherited::fill_root_container(this);
 }
 
 void Root::add_upgrade(Upgrade* upgr)
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		if (upgr == contained_upgrade)
-		{
-			return;
-		}
-	}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        if (upgr == contained_upgrade)
+        {
+            return;
+        }
+    }
 
-	Ivector2 scheme_index = upgr->get_scheme_index();
-	VERIFY2(verify_scheme_index(scheme_index), make_string<const char*>("in upgrade <%s> for item <%s> scheme index [%d, %d] is duplicated !", upgr->id_str(), id_str(), scheme_index.x, scheme_index.y));
-	m_contained_upgrades.push_back(upgr);
+    Ivector2 scheme_index = upgr->get_scheme_index();
+    VERIFY2(verify_scheme_index(scheme_index), make_string<const char*>("in upgrade <%s> for item <%s> scheme index [%d, %d] is duplicated !", upgr->id_str(), id_str(), scheme_index.x, scheme_index.y));
+    m_contained_upgrades.push_back(upgr);
 }
 
 #ifdef DEBUG
 
 void Root::log_hierarchy(const char* nest)
 {
-	string512 nest2 = {};
-	xr_strcpy(nest2, sizeof(nest2), nest);
+    string512 nest2 = {};
+    xr_strcpy(nest2, sizeof(nest2), nest);
 
-	Msg("%s[r] %s", nest2, id_str());
+    Msg("%s[r] %s", nest2, id_str());
 
-	inherited::log_hierarchy(nest2);
+    inherited::log_hierarchy(nest2);
 }
 
 void Root::test_all_upgrades(CInventoryItem& item)
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		bool res = item.verify_upgrade(contained_upgrade->section());
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        bool res = item.verify_upgrade(contained_upgrade->section());
 
-		if (g_upgrades_log == 1)
-		{
-			Msg("# Checking upgrade <%s> (id = %d) is successful: %s ", contained_upgrade->section(), item.object_id(), res ? "OK" : "FAILED");
-		}
-	}
+        if (g_upgrades_log == 1)
+        {
+            Msg("# Checking upgrade <%s> (id = %d) is successful: %s ", contained_upgrade->section(), item.object_id(), res ? "OK" : "FAILED");
+        }
+    }
 }
 
 #endif // DEBUG
 
 bool Root::contain_upgrade(const shared_str& upgrade_id)
 {
-	if (inherited::contain_upgrade(upgrade_id))
-	{
-		return true;
-	}
+    if (inherited::contain_upgrade(upgrade_id))
+    {
+        return true;
+    }
 
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		if (contained_upgrade->contain_upgrade(upgrade_id))
-		{
-			return true;
-		}
-	}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        if (contained_upgrade->contain_upgrade(upgrade_id))
+        {
+            return true;
+        }
+    }
 
-	return false;
+    return false;
 }
 
 bool Root::verify_scheme_index(const Ivector2& scheme_index)
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		if (contained_upgrade->check_scheme_index(scheme_index))
-		{
-			return false;
-		}
-	}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        if (contained_upgrade->check_scheme_index(scheme_index))
+        {
+            return false;
+        }
+    }
 
-	return true;
+    return true;
 }
 
 Upgrade* Root::get_upgrade_by_index(Ivector2 const& index)
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		if (contained_upgrade->check_scheme_index(index))
-		{
-			return contained_upgrade;
-		}
-	}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        if (contained_upgrade->check_scheme_index(index))
+        {
+            return contained_upgrade;
+        }
+    }
 
-	return nullptr;
+    return nullptr;
 }
 
 void Root::highlight_hierarchy(shared_str const& upgrade_id, bool legacy_upgrade_mode)
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		if (contained_upgrade->id()._get() == upgrade_id._get())
-		{
-			if (legacy_upgrade_mode)
-			{
-				contained_upgrade->highlight_up();
-			}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        if (contained_upgrade->id()._get() == upgrade_id._get())
+        {
+            if (legacy_upgrade_mode)
+            {
+                contained_upgrade->highlight_up();
+            }
 
-			contained_upgrade->highlight_down();
-			return;
-		}
-	}
+            contained_upgrade->highlight_down();
+            return;
+        }
+    }
 }
 
 void Root::reset_highlight()
 {
-	for (const auto& contained_upgrade : m_contained_upgrades)
-	{
-		contained_upgrade->set_highlight(false);
-	}
+    for (const auto& contained_upgrade : m_contained_upgrades)
+    {
+        contained_upgrade->set_highlight(false);
+    }
 }

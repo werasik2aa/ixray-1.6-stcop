@@ -17,71 +17,71 @@ class CAI_Stalker;
 
 class CEnemyManager : public CObjectManager<const CEntityAlive> {
 public:
-	typedef CObjectManager<const CEntityAlive>	inherited;
-	typedef OBJECTS								ENEMIES;
-	typedef CScriptCallbackEx<bool>				USEFULE_CALLBACK;
+    typedef CObjectManager<const CEntityAlive> inherited;
+    typedef OBJECTS ENEMIES;
+    typedef CScriptCallbackEx<bool> USEFULE_CALLBACK;
 
 private:
-	CCreature				*m_object;
-	CAI_Stalker					*m_stalker;
-	float						m_ignore_monster_threshold;
-	float						m_max_ignore_distance;
-	mutable bool				m_ready_to_save;
-	u32							m_last_enemy_time;
-	const CEntityAlive			*m_last_enemy;
-	USEFULE_CALLBACK			m_useful_callback;
-	bool						m_enable_enemy_change;
-	CEntityAlive const			*m_smart_cover_enemy;
+    CCreature *m_object;
+    CAI_Stalker *m_stalker;
+    float m_ignore_monster_threshold;
+    float m_max_ignore_distance;
+    mutable bool m_ready_to_save;
+    u32 m_last_enemy_time;
+    const CEntityAlive *m_last_enemy;
+    USEFULE_CALLBACK m_useful_callback;
+    bool m_enable_enemy_change;
+    CEntityAlive const *m_smart_cover_enemy;
 
 private:
-	u32							m_last_enemy_change;
+    u32 m_last_enemy_change;
 
 private:
-	IC		bool				enemy_inertia		(const CEntityAlive *previous_enemy) const;
-			bool				need_update			(const bool &only_wounded) const;
-			void				process_wounded		(bool &only_wounded);
-			bool				change_from_wounded	(const CEntityAlive *current, const CEntityAlive *previous) const;
-			void				remove_wounded		();
-			void				try_change_enemy	();
+    IC bool enemy_inertia(const CEntityAlive *previous_enemy) const;
+            bool need_update(const bool &only_wounded) const;
+            void process_wounded(bool &only_wounded);
+            bool change_from_wounded(const CEntityAlive *current, const CEntityAlive *previous) const;
+            void remove_wounded();
+            void try_change_enemy();
 
 protected:
-			void				on_enemy_change		(const CEntityAlive *previous_enemy);
-			bool				expedient			(const CEntityAlive *object) const;
+            void on_enemy_change(const CEntityAlive *previous_enemy);
+            bool expedient(const CEntityAlive *object) const;
 
 public:
-								CEnemyManager		(CCreature *object);
-	virtual void				reload				(const char* section) override;
-	virtual bool				useful				(const CEntityAlive *object) const;
-			bool				UsefulForRememberedTarget(const CEntityAlive* Target) const;
-			bool				IsUsefulTarget(const CEntityAlive* Target, bool RequireValidVertex) const;
-	virtual bool				is_useful			(const CEntityAlive *object) const override;
-	virtual	float				evaluate			(const CEntityAlive *object) const;
-	virtual float				do_evaluate			(const CEntityAlive *object) const override;
-	virtual void				update				() override;
-	virtual void				set_ready_to_save	();
-	IC		u32					last_enemy_time		() const;
-	IC		const CEntityAlive	*last_enemy			() const;
-	IC		USEFULE_CALLBACK	&useful_callback	();
-			void				remove_links		(CObject *object);
+                                CEnemyManager(CCreature *object);
+    virtual void reload(const char* section) override;
+    virtual bool useful(const CEntityAlive *object) const;
+            bool UsefulForRememberedTarget(const CEntityAlive* Target) const;
+            bool IsUsefulTarget(const CEntityAlive* Target, bool RequireValidVertex) const;
+    virtual bool is_useful(const CEntityAlive *object) const override;
+    virtual float evaluate(const CEntityAlive *object) const;
+    virtual float do_evaluate(const CEntityAlive *object) const override;
+    virtual void update() override;
+    virtual void set_ready_to_save();
+    IC u32 last_enemy_time() const;
+    IC const CEntityAlive *last_enemy() const;
+    IC USEFULE_CALLBACK &useful_callback();
+            void remove_links(CObject *object);
 
 public:
-			void				ignore_monster_threshold			(const float &ignore_monster_threshold);
-			void				restore_ignore_monster_threshold	();
-			float				ignore_monster_threshold			() const;
-			void				max_ignore_monster_distance			(const float &max_ignore_monster_distance);
-			void				restore_max_ignore_monster_distance	();
-			float				max_ignore_monster_distance			() const;
+            void ignore_monster_threshold(const float &ignore_monster_threshold);
+            void restore_ignore_monster_threshold();
+            float ignore_monster_threshold() const;
+            void max_ignore_monster_distance(const float &max_ignore_monster_distance);
+            void restore_max_ignore_monster_distance();
+            float max_ignore_monster_distance() const;
 
 public:
-			void				wounded				(const CEntityAlive *wounded_enemy);
-	IC		const CEntityAlive	*wounded			() const;
-	IC		CEntityAlive const	*selected			() const;
-	IC		void				set_enemy			(CEntityAlive const	*enemy);
-	IC		void				invalidate_enemy	();
+            void wounded(const CEntityAlive *wounded_enemy);
+    IC const CEntityAlive *wounded() const;
+    IC CEntityAlive const *selected() const;
+    IC void set_enemy(CEntityAlive const *enemy);
+    IC void invalidate_enemy();
 
 public:
-	IC		void				enable_enemy_change	(const bool &value);
-	IC		bool				enable_enemy_change	() const;
+    IC void enable_enemy_change(const bool &value);
+    IC bool enable_enemy_change() const;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -93,49 +93,49 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	u32	CEnemyManager::last_enemy_time								() const
+IC u32 CEnemyManager::last_enemy_time() const
 {
-	return						(m_last_enemy_time);
+    return (m_last_enemy_time);
 }
 
-IC	const CEntityAlive *CEnemyManager::last_enemy					() const
+IC const CEntityAlive *CEnemyManager::last_enemy() const
 {
-	return						(m_last_enemy);
+    return (m_last_enemy);
 }
 
-IC	CEnemyManager::USEFULE_CALLBACK &CEnemyManager::useful_callback	()
+IC CEnemyManager::USEFULE_CALLBACK &CEnemyManager::useful_callback()
 {
-	return						(m_useful_callback);
+    return (m_useful_callback);
 }
 
-IC	void CEnemyManager::enable_enemy_change							(const bool &value)
+IC void CEnemyManager::enable_enemy_change(const bool &value)
 {
-	m_enable_enemy_change		= value;
+    m_enable_enemy_change = value;
 }
 
-IC	bool CEnemyManager::enable_enemy_change							() const
+IC bool CEnemyManager::enable_enemy_change() const
 {
-	return						(m_enable_enemy_change);
+    return (m_enable_enemy_change);
 }
 
-IC	CEntityAlive const *CEnemyManager::selected						() const
+IC CEntityAlive const *CEnemyManager::selected() const
 {
-	if (m_smart_cover_enemy && m_smart_cover_enemy->g_Alive())
-		return					(m_smart_cover_enemy);
+    if (m_smart_cover_enemy && m_smart_cover_enemy->g_Alive())
+        return (m_smart_cover_enemy);
 
-	return						(inherited::selected());
+    return (inherited::selected());
 }
 
-IC	void CEnemyManager::set_enemy									(CEntityAlive const	*enemy)
+IC void CEnemyManager::set_enemy(CEntityAlive const *enemy)
 {
-	VERIFY2						(enemy, "Bad enemy!");
-	VERIFY2						(enemy->g_Alive(), "Enemy is already dead!");
+    VERIFY2(enemy, "Bad enemy!");
+    VERIFY2(enemy->g_Alive(), "Enemy is already dead!");
 
-	m_smart_cover_enemy			= enemy;
+    m_smart_cover_enemy = enemy;
 }
 
-IC	void CEnemyManager::invalidate_enemy()
+IC void CEnemyManager::invalidate_enemy()
 {
-	m_smart_cover_enemy			= 0;
-	m_object->callback(GameObject::eOnBestEnemySelected)(nullptr);
+    m_smart_cover_enemy = 0;
+    m_object->callback(GameObject::eOnBestEnemySelected)(nullptr);
 }

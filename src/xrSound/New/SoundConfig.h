@@ -32,9 +32,9 @@
 
 struct SoundConfigSection
 {
-	CInifile::Items Items;
-	shared_str File;
-	bool IsDeleted = false;
+    CInifile::Items Items;
+    shared_str File;
+    bool IsDeleted = false;
 };
 
 using SoundConfig = xr_hash_map<shared_str, SoundConfigSection>;

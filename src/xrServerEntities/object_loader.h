@@ -9,295 +9,295 @@
 
 template <class M, typename P>
 struct CLoader {
-	
-	template <typename T>
-	struct CHelper1 {
-		template <bool a>
-		IC	static void load_data(T &data, M &stream, const P &p)
-		{
-			if constexpr (a)
-			{
-				T* data1 = const_cast<T*>(&data);
-				data1->load	(stream);
-			}
-			else
-			{
-				static_assert(!std::is_polymorphic<T>::value, "Cannot load polymorphic classes as binary data");
-				stream.r(&data,sizeof(T));
-			}
-		}
-	};
 
-	template <typename T>
-	struct CHelper {
+    template <typename T>
+    struct CHelper1 {
+        template <bool a>
+        IC static void load_data(T &data, M &stream, const P &p)
+        {
+            if constexpr(a)
+            {
+                T* data1 = const_cast<T*>(&data);
+                data1->load(stream);
+            }
+            else
+            {
+                static_assert(!std::is_polymorphic<T>::value, "Cannot load polymorphic classes as binary data");
+                stream.r(&data,sizeof(T));
+            }
+        }
+    };
 
-		template <bool pointer>
-		IC	static void load_data(T &data, M &stream, const P &p)
-		{
-			if constexpr (pointer)
-			{
-				CLoader<M,P>::load_data	(*(data = new std::remove_pointer<T>::type()),stream,p);
-			}
-			else
-			{
-				CHelper1<T>::template load_data<object_type_traits::is_base_and_derived_or_same_from_template<IPureLoadableObject, T>::value>(data,stream,p);
-			}
-		}
-	};
+    template <typename T>
+    struct CHelper {
 
-	struct CHelper3 {
-		template <typename T>
-		struct has_value_compare {
-		template <typename _P> 
-			static object_type_traits::detail::yes	
-			select(object_type_traits::detail::other<typename _P::value_compare>*);
+        template <bool pointer>
+        IC static void load_data(T &data, M &stream, const P &p)
+        {
+            if constexpr(pointer)
+            {
+                CLoader<M,P>::load_data(*(data = new std::remove_pointer<T>::type()),stream,p);
+            }
+            else
+            {
+                CHelper1<T>::template load_data<object_type_traits::is_base_and_derived_or_same_from_template<IPureLoadableObject, T>::value>(data,stream,p);
+            }
+        }
+    };
 
-		template <typename _P> 
-		static object_type_traits::detail::no	select(...);
-			enum { value = sizeof(object_type_traits::detail::yes) == sizeof(select<T>(0)) };
-		};
+    struct CHelper3 {
+        template <typename T>
+        struct has_value_compare {
+        template <typename _P>
+            static object_type_traits::detail::yes
+            select(object_type_traits::detail::other<typename _P::value_compare>*);
 
-		template <typename T>
-		struct is_tree_structure
-		{
-			enum
-			{ 
-				value = has_value_compare<T>::value
-			};
-		};
+        template <typename _P>
+        static object_type_traits::detail::no select(...);
+            enum { value = sizeof(object_type_traits::detail::yes) == sizeof(select<T>(0)) };
+        };
 
-		template <typename T1, typename T2>
-		IC	static void add(T1 &data, T2 &value)
-		{
-			if constexpr (std::is_same_v<T1, xr_vector<typename T1::value_type>>)
-			{
-				data.emplace_back(value);
-			}
-			else if constexpr (
-				std::is_same_v<T1, xr_set<typename T1::value_type>>
-				|| std::is_same_v<T1, xr_hash_set<typename T1::value_type>>){
-				data.insert(value);
-			}
-			else if constexpr (std::is_same_v<T1, xr_map<typename T1::key_type, typename T1::mapped_type>>
-				|| std::is_same_v<T1, xr_hash_map<typename T1::key_type, typename T1::mapped_type>>
-				)
-			{
-				data.insert(value);
-			}
-			else
-			{
-				T1::This_is_not_valid_member_of_type_made_only_to_trigger_error_instead_of_problematic_static_assert();
-				T2::This_is_not_valid_member_of_type_made_only_to_trigger_error_instead_of_problematic_static_assert();
-			}
-		}
+        template <typename T>
+        struct is_tree_structure
+        {
+            enum
+            {
+                value = has_value_compare<T>::value
+            };
+        };
 
-		template <typename T>
-		IC	static void load_data(T &data, M &stream, const P &p)
-		{
-			if (p.can_clear())
-				data.clear();
-			u32								count = stream.r_u32();
-			for (u32 i=0; i<count; ++i) {
-				typename T::value_type				temp;
-				CLoader<M,P>::load_data		(temp,stream,p);
-				if (p(data,temp))
-					add						(data,temp);
-			}
-		}
-	};
+        template <typename T1, typename T2>
+        IC static void add(T1 &data, T2 &value)
+        {
+            if constexpr(std::is_same_v<T1, xr_vector<typename T1::value_type>>)
+            {
+                data.emplace_back(value);
+            }
+            else if constexpr(
+                std::is_same_v<T1, xr_set<typename T1::value_type>>
+                || std::is_same_v<T1, xr_hash_set<typename T1::value_type>>){
+                data.insert(value);
+            }
+            else if constexpr(std::is_same_v<T1, xr_map<typename T1::key_type, typename T1::mapped_type>>
+                || std::is_same_v<T1, xr_hash_map<typename T1::key_type, typename T1::mapped_type>>
+                )
+            {
+                data.insert(value);
+            }
+            else
+            {
+                T1::This_is_not_valid_member_of_type_made_only_to_trigger_error_instead_of_problematic_static_assert();
+                T2::This_is_not_valid_member_of_type_made_only_to_trigger_error_instead_of_problematic_static_assert();
+            }
+        }
 
-	template <typename T>
-	struct CHelper4 {
-		template <bool a>
-		IC	static void load_data(T &data, M &stream, const P &p)
-		{
-			if constexpr (a)
-			{
-				CHelper3::load_data			(data,stream,p);
-			}
-			else
-			{
-				CHelper<T>::template load_data<std::is_pointer<T>::value>	(data,stream,p);
-			}
-		}
-	};
+        template <typename T>
+        IC static void load_data(T &data, M &stream, const P &p)
+        {
+            if (p.can_clear())
+                data.clear();
+            u32 count = stream.r_u32();
+            for (u32 i=0; i<count; ++i) {
+                typename T::value_type temp;
+                CLoader<M,P>::load_data(temp,stream,p);
+                if (p(data,temp))
+                    add(data,temp);
+            }
+        }
+    };
 
-	IC	static void load_data(const char* &data, M &stream, const P &p)
-	{
-		NODEFAULT;
-	}
+    template <typename T>
+    struct CHelper4 {
+        template <bool a>
+        IC static void load_data(T &data, M &stream, const P &p)
+        {
+            if constexpr(a)
+            {
+                CHelper3::load_data(data,stream,p);
+            }
+            else
+            {
+                CHelper<T>::template load_data<std::is_pointer<T>::value> (data,stream,p);
+            }
+        }
+    };
 
-	IC	static void load_data(LPSTR &data, M &stream, const P &p)
-	{
-		shared_str						S;
-		stream.r_stringZ				(S);
-		data							= xr_strdup(*S);
-	}
+    IC static void load_data(const char* &data, M &stream, const P &p)
+    {
+        NODEFAULT;
+    }
 
-	IC	static void load_data(shared_str &data, M &stream, const P &p)
-	{
-		stream.r_stringZ				(data);
-	}
+    IC static void load_data(LPSTR &data, M &stream, const P &p)
+    {
+        shared_str S;
+        stream.r_stringZ(S);
+        data = xr_strdup(*S);
+    }
 
-	IC	static void load_data(xr_string &data, M &stream, const P &p)
-	{
-		shared_str						S;
-		stream.r_stringZ				(S);
-		data							= *S;
-	}
+    IC static void load_data(shared_str &data, M &stream, const P &p)
+    {
+        stream.r_stringZ(data);
+    }
 
-	template <typename T1, typename T2>
-	IC	static void load_data(std::pair<T1,T2> &data, M &stream, const P &p)
-	{
-		if (p(data,const_cast<std::remove_const<T1>::type&>(data.first),true)) {
-			const bool					value = std::is_same<T1,const char*>::value;
-			VERIFY						(!value);
-			load_data					(const_cast<std::remove_const<T1>::type&>(data.first),stream,p);
-		}
-		if (p(data,data.second,false))
-			load_data					(data.second,stream,p);
-		p.after_load					(data,stream);
-	}
+    IC static void load_data(xr_string &data, M &stream, const P &p)
+    {
+        shared_str S;
+        stream.r_stringZ(S);
+        data = *S;
+    }
 
-	IC	static void load_data(xr_vector<bool> &data, M &stream, const P &p)
-	{
-		if (p.can_clear())
-			data.clear();
-		size_t prev_count = data.size();
-		data.resize						(prev_count + stream.r_u32());
-		xr_vector<bool>::iterator		I = data.begin() + prev_count;
-		xr_vector<bool>::iterator		E = data.end();
-		u32								mask = 0;
-		for (int j=32; I != E; ++I, ++j) {
-			if (j >= 32) {
-				mask					= stream.r_u32();
-				j						= 0;
-			}
-			*I							= !!(mask & (u32(1) << j));
-		}
-	};
+    template <typename T1, typename T2>
+    IC static void load_data(std::pair<T1,T2> &data, M &stream, const P &p)
+    {
+        if (p(data,const_cast<std::remove_const<T1>::type&>(data.first),true)) {
+            const bool value = std::is_same<T1,const char*>::value;
+            VERIFY(!value);
+            load_data(const_cast<std::remove_const<T1>::type&>(data.first),stream,p);
+        }
+        if (p(data,data.second,false))
+            load_data(data.second,stream,p);
+        p.after_load(data,stream);
+    }
 
-	template <typename T, int size>
-	IC	static void load_data(FixedVector<T,size> &data, M &stream, const P &p)
-	{
-		if (p.can_clear())
-			data.clear();
-		u32								count = stream.r_u32();
-		for (u32 i=0; i<count; ++i) {
-			typename FixedVector<T,size>::value_type	temp;
-			CLoader<M,P>::load_data		(temp,stream,p);
-			if (p(data,temp))
-				data.push_back			(temp);
-		}
-	}
+    IC static void load_data(xr_vector<bool> &data, M &stream, const P &p)
+    {
+        if (p.can_clear())
+            data.clear();
+        size_t prev_count = data.size();
+        data.resize(prev_count + stream.r_u32());
+        xr_vector<bool>::iterator I = data.begin() + prev_count;
+        xr_vector<bool>::iterator E = data.end();
+        u32 mask = 0;
+        for (int j=32; I != E; ++I, ++j) {
+            if (j >= 32) {
+                mask = stream.r_u32();
+                j = 0;
+            }
+            *I = !!(mask & (u32(1) << j));
+        }
+    };
 
-	template <typename T1, typename T2>
-	IC	static void load_data(std::queue<T1,T2> &data, M &stream, const P &p)
-	{
-		if (p.can_clear()) {
-			while (!data.empty())
-				data.pop();
-		}
-		std::queue<T1,T2>				temp;
-		u32								count = stream.r_u32();
-		for (u32 i=0; i<count; ++i) {
-			typename std::queue<T1,T2>::value_type	t;
-			CLoader<M,P>::load_data		(t,stream,p);
-			if (p(temp,t))
-				temp.push				(t);
-		}
-		for ( ; !temp.empty(); temp.pop())
-			data.push					(temp.front());
-	}
+    template <typename T, int size>
+    IC static void load_data(FixedVector<T,size> &data, M &stream, const P &p)
+    {
+        if (p.can_clear())
+            data.clear();
+        u32 count = stream.r_u32();
+        for (u32 i=0; i<count; ++i) {
+            typename FixedVector<T,size>::value_type temp;
+            CLoader<M,P>::load_data(temp,stream,p);
+            if (p(data,temp))
+                data.push_back(temp);
+        }
+    }
 
-	template <template <typename _1, typename _2> class T1, typename T2, typename T3>
-	IC	static void load_data(T1<T2,T3> &data, M &stream, const P &p, bool)
-	{
-		if (p.can_clear()) {
-			while (!data.empty())
-				data.pop();
-		}
-		T1<T2,T3>						temp;
-		u32								count = stream.r_u32();
-		for (u32 i=0; i<count; ++i) {
-			typename T1<T2,T3>::value_type		t;
-			CLoader<M,P>::load_data		(t,stream,p);
-			if (p(temp,t))
-				temp.push				(t);
-		}
-		for ( ; !temp.empty(); temp.pop())
-			data.push					(temp.top());
-	}
+    template <typename T1, typename T2>
+    IC static void load_data(std::queue<T1,T2> &data, M &stream, const P &p)
+    {
+        if (p.can_clear()) {
+            while (!data.empty())
+                data.pop();
+        }
+        std::queue<T1,T2> temp;
+        u32 count = stream.r_u32();
+        for (u32 i=0; i<count; ++i) {
+            typename std::queue<T1,T2>::value_type t;
+            CLoader<M,P>::load_data(t,stream,p);
+            if (p(temp,t))
+                temp.push(t);
+        }
+        for (; !temp.empty(); temp.pop())
+            data.push(temp.front());
+    }
 
-	template <template <typename _1, typename _2, typename _3> class T1, typename T2, typename T3, typename T4>
-	IC	static void load_data(T1<T2,T3,T4> &data, M &stream, const P &p, bool)
-	{
-		if (p.can_clear()) {
-			while (!data.empty())
-				data.pop();
-		}
-		T1<T2,T3,T4>					temp;
-		u32								count = stream.r_u32();
-		for (u32 i=0; i<count; ++i) {
-			typename T1<T2,T3,T4>::value_type	t;
-			CLoader<M,P>::load_data		(t,stream,p);
-			if (p(temp,t))
-				temp.push				(t);
-		}
-		for ( ; !temp.empty(); temp.pop())
-			data.push					(temp.top());
-	}
+    template <template <typename _1, typename _2> class T1, typename T2, typename T3>
+    IC static void load_data(T1<T2,T3> &data, M &stream, const P &p, bool)
+    {
+        if (p.can_clear()) {
+            while (!data.empty())
+                data.pop();
+        }
+        T1<T2,T3> temp;
+        u32 count = stream.r_u32();
+        for (u32 i=0; i<count; ++i) {
+            typename T1<T2,T3>::value_type t;
+            CLoader<M,P>::load_data(t,stream,p);
+            if (p(temp,t))
+                temp.push(t);
+        }
+        for (; !temp.empty(); temp.pop())
+            data.push(temp.top());
+    }
 
-	template <typename T1, typename T2>
-	IC	static void load_data(xr_stack<T1,T2> &data, M &stream, const P &p)
-	{
-		load_data						(data,stream,p,true);
-	}
+    template <template <typename _1, typename _2, typename _3> class T1, typename T2, typename T3, typename T4>
+    IC static void load_data(T1<T2,T3,T4> &data, M &stream, const P &p, bool)
+    {
+        if (p.can_clear()) {
+            while (!data.empty())
+                data.pop();
+        }
+        T1<T2,T3,T4> temp;
+        u32 count = stream.r_u32();
+        for (u32 i=0; i<count; ++i) {
+            typename T1<T2,T3,T4>::value_type t;
+            CLoader<M,P>::load_data(t,stream,p);
+            if (p(temp,t))
+                temp.push(t);
+        }
+        for (; !temp.empty(); temp.pop())
+            data.push(temp.top());
+    }
 
-	template <typename T1, typename T2, typename T3>
-	IC	static void load_data(std::priority_queue<T1,T2,T3> &data, M &stream, const P &p)
-	{
-		load_data						(data,stream,p,true);
-	}
+    template <typename T1, typename T2>
+    IC static void load_data(xr_stack<T1,T2> &data, M &stream, const P &p)
+    {
+        load_data(data,stream,p,true);
+    }
 
-	template <typename T>
-	IC	static void load_data(T &data, M &stream, const P &p)
-	{
-		CHelper4<T>::template load_data<object_type_traits::is_stl_container<T>::value>(data,stream,p);
-	}
+    template <typename T1, typename T2, typename T3>
+    IC static void load_data(std::priority_queue<T1,T2,T3> &data, M &stream, const P &p)
+    {
+        load_data(data,stream,p,true);
+    }
+
+    template <typename T>
+    IC static void load_data(T &data, M &stream, const P &p)
+    {
+        CHelper4<T>::template load_data<object_type_traits::is_stl_container<T>::value>(data,stream,p);
+    }
 };
 
 namespace object_loader {
-	namespace detail {
-		struct CEmptyPredicate {
-			template <typename T1, typename T2>
-			IC	void after_load	(T1 &data, T2 &stream) const {}
-			template <typename T1, typename T2>
-			IC	bool operator()	(T1 &data, const T2 &value) const {return(true);}
-			template <typename T1, typename T2>
-			IC	bool operator()	(T1 &data, const T2 &value, bool) const {return(true);}
-			IC	bool can_clear() const {return(true);}
-			IC	bool can_add() const {return(true);}
-		};
-	};
+    namespace detail {
+        struct CEmptyPredicate {
+            template <typename T1, typename T2>
+            IC void after_load(T1 &data, T2 &stream) const {}
+            template <typename T1, typename T2>
+            IC bool operator() (T1 &data, const T2 &value) const {return(true);}
+            template <typename T1, typename T2>
+            IC bool operator() (T1 &data, const T2 &value, bool) const {return(true);}
+            IC bool can_clear() const {return(true);}
+            IC bool can_add() const {return(true);}
+        };
+    };
 };
 
 template <typename T, typename M, typename P>
-IC	void load_data(const T &data, M &stream, const P &p)
+IC void load_data(const T &data, M &stream, const P &p)
 {
-	T						*temp = const_cast<T*>(&data);
-	CLoader<M,P>::load_data	(*temp,stream,p);
+    T *temp = const_cast<T*>(&data);
+    CLoader<M,P>::load_data(*temp,stream,p);
 }
 
 template<typename T>
 concept IsLoader =
 requires(T a, void* ptr, u32 count)
 {
-	{a.r(ptr, count) } -> std::same_as<void>;
+    {a.r(ptr, count) } -> std::same_as<void>;
 };
 
 template <typename T, IsLoader M>
-IC	void load_data(const T &data, M &stream)
+IC void load_data(const T &data, M &stream)
 {
-	load_data(data,stream,object_loader::detail::CEmptyPredicate());
+    load_data(data,stream,object_loader::detail::CEmptyPredicate());
 }

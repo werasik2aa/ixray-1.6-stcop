@@ -33,19 +33,19 @@ public:
     bool BeginCachedTakeoff(CGameObject& Object);
     Fbox FlightBounds() const;
     bool InsideFlightBounds(const Fvector& Point) const;
-	bool BeginAmbientCruise(CGameObject& Object, const Fvector& Direction, float Distance);
-	bool NeedsNextCruise(const Fvector& Position, float Progress) const;
-	bool HasNextCruise() const { return !NextCruise.Path.empty(); }
-	Fvector CruiseEndpoint() const { return m_path.empty() ? m_destination : m_path.back(); }
-	bool PrepareNextCruise(CGameObject& Object, const Fvector& Destination);
-	void SetCruiseContinuity(bool Enabled, float LegDistance = 40.f)
-	{
-		CruiseContinuity = Enabled;
-		if (_valid(LegDistance) && LegDistance > 0.f)
-		{
-			CruiseLegDistance = std::min(LegDistance, m_max_distance * .8f);
-		}
-	}
+    bool BeginAmbientCruise(CGameObject& Object, const Fvector& Direction, float Distance);
+    bool NeedsNextCruise(const Fvector& Position, float Progress) const;
+    bool HasNextCruise() const { return !NextCruise.Path.empty(); }
+    Fvector CruiseEndpoint() const { return m_path.empty() ? m_destination : m_path.back(); }
+    bool PrepareNextCruise(CGameObject& Object, const Fvector& Destination);
+    void SetCruiseContinuity(bool Enabled, float LegDistance = 40.f)
+    {
+        CruiseContinuity = Enabled;
+        if (_valid(LegDistance) && LegDistance > 0.f)
+        {
+            CruiseLegDistance = std::min(LegDistance, m_max_distance * .8f);
+        }
+    }
     void stop();
     bool restore_landed(CGameObject& object);
     bool walk(CGameObject& object, const Fvector& target, float dt, float speed);
@@ -185,23 +185,23 @@ private:
     float m_separation_interval = .1f;
     Fvector m_separation_force = {0,0,0};
     // Only species opting in use the coarse, globally budgeted locomotion path.
-	struct SPreparedCruise
-	{
-		xr_vector<Fvector> Path;
-		Fvector Origin = {0,0,0}, Destination = {0,0,0};
-		void Clear() { Path.clear(); }
-	};
-	SPreparedCruise NextCruise;
-	bool ActivateNextCruise(CGameObject& Object);
-	bool ResumeCachedCruise(CGameObject& Object);
-	bool CruiseContinuity = false, CruiseSegmentValid = false;
-	bool AmbientLeg = false;
-	float CruiseLegDistance = 40.f;
-	Fvector CruiseSegmentStart = {0,0,0};
+    struct SPreparedCruise
+    {
+        xr_vector<Fvector> Path;
+        Fvector Origin = {0,0,0}, Destination = {0,0,0};
+        void Clear() { Path.clear(); }
+    };
+    SPreparedCruise NextCruise;
+    bool ActivateNextCruise(CGameObject& Object);
+    bool ResumeCachedCruise(CGameObject& Object);
+    bool CruiseContinuity = false, CruiseSegmentValid = false;
+    bool AmbientLeg = false;
+    float CruiseLegDistance = 40.f;
+    Fvector CruiseSegmentStart = {0,0,0};
     bool BudgetedFlight = false;
     float BoundaryMargin = 40.f;
     float MovementCheckInterval = .25f, MovementCheckTimer = 0.f;
-	bool AirValidationWaiting = false, LandingProbeWaiting = false;
+    bool AirValidationWaiting = false, LandingProbeWaiting = false;
     u32 AirChecksPerFrame = 8, RouteStartsPerFrame = 4, LandingProbesPerFrame = 8;
     u32 LandingProbeCount = 32, SearchExpansionsPerFrame = 64;
     bool PendingCommand = false, PendingLanding = false, PendingGround = false, PendingPreserve = false;

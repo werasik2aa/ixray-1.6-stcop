@@ -7,30 +7,30 @@
 #define VLOAD_NOVERTICES		(1<<0)
 
 // The class itself
-class					CKinematicsAnimated;
-class					CKinematics;
-class					IParticleCustom;
+class CKinematicsAnimated;
+class CKinematics;
+class IParticleCustom;
 
-struct IRender_Mesh	
+struct IRender_Mesh
 {
-	// format
-	ref_geom					rm_geom;
+    // format
+    ref_geom rm_geom;
 
-	// verts
-	IRHIBuffer* p_rm_Vertices;
-	u32							vBase;
-	u32							vCount;
+    // verts
+    IRHIBuffer* p_rm_Vertices;
+    u32 vBase;
+    u32 vCount;
 
-	// indices
-	IRHIBuffer* p_rm_Indices;
-	u32							iBase;
-	u32							iCount;
-	u32							dwPrimitives;
+    // indices
+    IRHIBuffer* p_rm_Indices;
+    u32 iBase;
+    u32 iCount;
+    u32 dwPrimitives;
 
-	IRender_Mesh				()				{ p_rm_Vertices=nullptr; p_rm_Indices=nullptr;						}
-	virtual ~IRender_Mesh		();
+    IRender_Mesh() { p_rm_Vertices=nullptr; p_rm_Indices=nullptr; }
+    virtual ~IRender_Mesh();
 private:
-	IRender_Mesh				(const IRender_Mesh& other);
-	void	operator=			( const IRender_Mesh& other);
+    IRender_Mesh(const IRender_Mesh& other);
+    void operator= (const IRender_Mesh& other);
 };
 

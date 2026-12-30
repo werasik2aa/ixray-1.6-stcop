@@ -27,38 +27,38 @@
 
 #define STAND_FX_ALL STAND_FX_FRONT, STAND_FX_BACK, STAND_FX_LEFT, STAND_FX_RIGHT
 
-CSnork::CSnork() 
+CSnork::CSnork()
 {
-	StateMan		= new CStateManagerSnork	(this);
-	com_man().add_ability(ControlCom::eControlJump);
-	com_man().add_ability(ControlCom::eControlThreaten);
+    StateMan = new CStateManagerSnork(this);
+    com_man().add_ability(ControlCom::eControlJump);
+    com_man().add_ability(ControlCom::eControlThreaten);
 }
 
 CSnork::~CSnork()
 {
-	xr_delete		(StateMan);
+    xr_delete(StateMan);
 }
 
 void CSnork::Load(const char* section)
 {
-	inherited::Load			(section);
+    inherited::Load(section);
 
-	anim().accel_load	(section);
+    anim().accel_load(section);
 
-	anim().AddReplacedAnim(&m_bDamaged, eAnimStandIdle,	eAnimStandDamaged);
-	anim().AddReplacedAnim(&m_bDamaged, eAnimRun,		eAnimRunDamaged);
-	anim().AddReplacedAnim(&m_bDamaged, eAnimWalkFwd,	eAnimWalkDamaged);
-	anim().AddReplacedAnim(&m_bRunTurnLeft,		eAnimRun,		eAnimRunTurnLeft);
-	anim().AddReplacedAnim(&m_bRunTurnRight,	eAnimRun,		eAnimRunTurnRight);
+    anim().AddReplacedAnim(&m_bDamaged, eAnimStandIdle, eAnimStandDamaged);
+    anim().AddReplacedAnim(&m_bDamaged, eAnimRun, eAnimRunDamaged);
+    anim().AddReplacedAnim(&m_bDamaged, eAnimWalkFwd, eAnimWalkDamaged);
+    anim().AddReplacedAnim(&m_bRunTurnLeft, eAnimRun, eAnimRunTurnLeft);
+    anim().AddReplacedAnim(&m_bRunTurnRight, eAnimRun, eAnimRunTurnRight);
 
-	SVelocityParam &velocity_none		= move().get_velocity(MonsterMovement::eVelocityParameterIdle);	
-	SVelocityParam &velocity_turn		= move().get_velocity(MonsterMovement::eVelocityParameterStand);
-	SVelocityParam &velocity_walk		= move().get_velocity(MonsterMovement::eVelocityParameterWalkNormal);
-	SVelocityParam &velocity_run		= move().get_velocity(MonsterMovement::eVelocityParameterRunNormal);
-	SVelocityParam &velocity_walk_dmg	= move().get_velocity(MonsterMovement::eVelocityParameterWalkDamaged);
-	SVelocityParam &velocity_run_dmg	= move().get_velocity(MonsterMovement::eVelocityParameterRunDamaged);
-	SVelocityParam &velocity_steal		= move().get_velocity(MonsterMovement::eVelocityParameterSteal);
-	//SVelocityParam &velocity_drag		= move().get_velocity(MonsterMovement::eVelocityParameterDrag);
+    SVelocityParam &velocity_none = move().get_velocity(MonsterMovement::eVelocityParameterIdle);
+    SVelocityParam &velocity_turn = move().get_velocity(MonsterMovement::eVelocityParameterStand);
+    SVelocityParam &velocity_walk = move().get_velocity(MonsterMovement::eVelocityParameterWalkNormal);
+    SVelocityParam &velocity_run = move().get_velocity(MonsterMovement::eVelocityParameterRunNormal);
+    SVelocityParam &velocity_walk_dmg = move().get_velocity(MonsterMovement::eVelocityParameterWalkDamaged);
+    SVelocityParam &velocity_run_dmg = move().get_velocity(MonsterMovement::eVelocityParameterRunDamaged);
+    SVelocityParam &velocity_steal = move().get_velocity(MonsterMovement::eVelocityParameterSteal);
+    //SVelocityParam &velocity_drag		= move().get_velocity(MonsterMovement::eVelocityParameterDrag);
 
     anim().AddAnim(eAnimStandIdle, "stand_idle_", -1, &velocity_none, PS_STAND, STAND_FX_ALL);
     anim().AddAnim(eAnimStandDamaged, "stand_idle_damaged_", -1, &velocity_none, PS_STAND, STAND_FX_ALL);
@@ -75,71 +75,71 @@ void CSnork::Load(const char* section)
     anim().AddAnim(eAnimEat, "stand_eat_", -1, &velocity_none, PS_STAND, STAND_FX_ALL);
     anim().AddAnim(eAnimCheckCorpse, "stand_check_corpse_", -1, &velocity_none, PS_STAND, STAND_FX_ALL);
 
-	anim().AddAnim(eAnimRunTurnLeft, { "stand_run_look_left_", true }, -1, &velocity_run, PS_STAND, STAND_FX_ALL);
-	anim().AddAnim(eAnimRunTurnRight, { "stand_run_look_right_", true }, -1, &velocity_run, PS_STAND, STAND_FX_ALL);
+    anim().AddAnim(eAnimRunTurnLeft, { "stand_run_look_left_", true }, -1, &velocity_run, PS_STAND, STAND_FX_ALL);
+    anim().AddAnim(eAnimRunTurnRight, { "stand_run_look_right_", true }, -1, &velocity_run, PS_STAND, STAND_FX_ALL);
 
-	anim().LinkAction(ACT_STAND_IDLE,	eAnimStandIdle);
-	anim().LinkAction(ACT_SIT_IDLE,		eAnimStandIdle);
-	anim().LinkAction(ACT_LIE_IDLE,		eAnimStandIdle);
-	anim().LinkAction(ACT_WALK_FWD,		eAnimWalkFwd);
-	anim().LinkAction(ACT_WALK_BKWD,	eAnimWalkFwd);
-	anim().LinkAction(ACT_RUN,			eAnimRun);
-	anim().LinkAction(ACT_EAT,			eAnimEat);
-	anim().LinkAction(ACT_SLEEP,		eAnimStandIdle);
-	anim().LinkAction(ACT_REST,			eAnimStandIdle);
-	anim().LinkAction(ACT_DRAG,			eAnimStandIdle);
-	anim().LinkAction(ACT_ATTACK,		eAnimAttack);
-	anim().LinkAction(ACT_STEAL,		eAnimSteal);
-	anim().LinkAction(ACT_LOOK_AROUND,	eAnimLookAround);
+    anim().LinkAction(ACT_STAND_IDLE, eAnimStandIdle);
+    anim().LinkAction(ACT_SIT_IDLE, eAnimStandIdle);
+    anim().LinkAction(ACT_LIE_IDLE, eAnimStandIdle);
+    anim().LinkAction(ACT_WALK_FWD, eAnimWalkFwd);
+    anim().LinkAction(ACT_WALK_BKWD, eAnimWalkFwd);
+    anim().LinkAction(ACT_RUN, eAnimRun);
+    anim().LinkAction(ACT_EAT, eAnimEat);
+    anim().LinkAction(ACT_SLEEP, eAnimStandIdle);
+    anim().LinkAction(ACT_REST, eAnimStandIdle);
+    anim().LinkAction(ACT_DRAG, eAnimStandIdle);
+    anim().LinkAction(ACT_ATTACK, eAnimAttack);
+    anim().LinkAction(ACT_STEAL, eAnimSteal);
+    anim().LinkAction(ACT_LOOK_AROUND, eAnimLookAround);
 
-#ifdef DEBUG	
-	anim().accel_chain_test		();
+#ifdef DEBUG
+    anim().accel_chain_test();
 #endif
 
-	PostLoad					(section);
+    PostLoad(section);
 }
 
 void CSnork::reinit()
 {
-	inherited::reinit	();
-	
-	move().load_velocity(*cNameSect(), "Velocity_JumpGround",MonsterMovement::eSnorkVelocityParameterJumpGround);
-	com_man().load_jump_data("stand_attack_2_0",0, "stand_attack_2_1", "stand_somersault_0", u32(-1), MonsterMovement::eSnorkVelocityParameterJumpGround,0);
+    inherited::reinit();
 
-	start_threaten = false;
-	com_man().set_threaten_data	("stand_threaten_0", 0.63f);
+    move().load_velocity(*cNameSect(), "Velocity_JumpGround",MonsterMovement::eSnorkVelocityParameterJumpGround);
+    com_man().load_jump_data("stand_attack_2_0",0, "stand_attack_2_1", "stand_somersault_0", u32(-1), MonsterMovement::eSnorkVelocityParameterJumpGround,0);
 
-	// TODO: remove this
-	m_target_node = 0;
+    start_threaten = false;
+    com_man().set_threaten_data("stand_threaten_0", 0.63f);
+
+    // TODO: remove this
+    m_target_node = 0;
 }
 
 void CSnork::UpdateCL()
 {
-	inherited::UpdateCL	();
+    inherited::UpdateCL();
 
-	//////////////////////////////////////////////////////////////////////////
-	//CObject *obj = Level().CurrentEntity();
-	//if (!obj) return;
-	
-	//find_geometry	();
-	//////////////////////////////////////////////////////////////////////////
-	
+    //////////////////////////////////////////////////////////////////////////
+    //CObject *obj = Level().CurrentEntity();
+    //if (!obj) return;
+
+    //find_geometry	();
+    //////////////////////////////////////////////////////////////////////////
+
 #ifdef _DEBUG
-	// test 
-	CObject *obj = Level().CurrentEntity();
-	if (!obj) return;
-	const CCoverPoint *point = CoverMan->find_cover(obj->Position(), 10.f, 30.f);
-	
-	DBG().level_info(this).clear();
-	if (point) {
-		DBG().level_info(this).add_item	(point->position(),COLOR_RED);
-		
-		Fvector pos;
-		pos.set(Position());
-		pos.y+=5.f;
+    // test
+    CObject *obj = Level().CurrentEntity();
+    if (!obj) return;
+    const CCoverPoint *point = CoverMan->find_cover(obj->Position(), 10.f, 30.f);
 
-		DBG().level_info(this).add_item	(Position(),pos,COLOR_GREEN);
-	}
+    DBG().level_info(this).clear();
+    if (point) {
+        DBG().level_info(this).add_item(point->position(),COLOR_RED);
+
+        Fvector pos;
+        pos.set(Position());
+        pos.y+=5.f;
+
+        DBG().level_info(this).add_item(Position(),pos,COLOR_GREEN);
+    }
 #endif
 
 }
@@ -148,107 +148,107 @@ void CSnork::UpdateCL()
 
 float CSnork::trace(const Fvector &dir)
 {
-	float ret_val = flt_max;
+    float ret_val = flt_max;
 
-	collide::rq_result	l_rq;
+    collide::rq_result l_rq;
 
-	Fvector		trace_from;
-	Center		(trace_from);
+    Fvector trace_from;
+    Center(trace_from);
 
-	float		trace_dist = Radius() + TRACE_RANGE;
+    float trace_dist = Radius() + TRACE_RANGE;
 
-	if (Level().ObjectSpace.RayPick(trace_from, dir, trace_dist, collide::rqtStatic, l_rq, this)) {
-		if ((l_rq.range < trace_dist))
-			ret_val = l_rq.range;
-	}
-	
-	return		ret_val;
+    if (Level().ObjectSpace.RayPick(trace_from, dir, trace_dist, collide::rqtStatic, l_rq, this)) {
+        if ((l_rq.range < trace_dist))
+            ret_val = l_rq.range;
+    }
+
+    return ret_val;
 }
 
 #define JUMP_DISTANCE 10.f
 bool CSnork::find_geometry(Fvector &dir)
 {
-	// 1. trace direction
-	dir		= Direction();
-	float	range;
-	
-	if (trace_geometry(dir, range)) {
-		if (range < JUMP_DISTANCE) {
-			return true;	
-		}
-	}
+    // 1. trace direction
+    dir = Direction();
+    float range;
 
-	return false;
+    if (trace_geometry(dir, range)) {
+        if (range < JUMP_DISTANCE) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 bool CSnork::trace_geometry(const Fvector &d, float &range)
 {
-	Fvector				dir;
-	float				h, p;
+    Fvector dir;
+    float h, p;
 
-	Fvector				Pl,Pc,Pr;
-	Fvector				center;
-	Center				(center);
+    Fvector Pl,Pc,Pr;
+    Fvector center;
+    Center(center);
 
-	range				= trace (d);
-	if (range > TRACE_RANGE) return false;
-	
-	float angle			= asin(1.f / range);
+    range = trace(d);
+    if (range > TRACE_RANGE) return false;
 
-	// trace center ray
-	dir					= d;
+    float angle = asin(1.f / range);
 
-	dir.getHP			(h,p);
-	p					+= angle;
-	dir.setHP			(h,p);
-	dir.normalize_safe	();
+    // trace center ray
+    dir = d;
 
-	range				= trace (dir);
-	if (range > TRACE_RANGE) return false;
+    dir.getHP(h,p);
+    p += angle;
+    dir.setHP(h,p);
+    dir.normalize_safe();
 
-	Pc.mad				(center, dir, range);
+    range = trace(dir);
+    if (range > TRACE_RANGE) return false;
 
-	// trace left ray
-	Fvector				temp_p;
-	temp_p.mad			(Pc, XFORM().i, Radius() / 2);
-	dir.sub				(temp_p, center);
-	dir.normalize_safe	();
+    Pc.mad(center, dir, range);
 
-	range				= trace (dir);
-	if (range > TRACE_RANGE) return false;
+    // trace left ray
+    Fvector temp_p;
+    temp_p.mad(Pc, XFORM().i, Radius() / 2);
+    dir.sub(temp_p, center);
+    dir.normalize_safe();
 
-	Pl.mad				(center, dir, range);
+    range = trace(dir);
+    if (range > TRACE_RANGE) return false;
 
-	// trace right ray
-	Fvector inv			= XFORM().i; 
-	inv.invert			();
-	temp_p.mad			(Pc, inv, Radius() / 2);
-	dir.sub				(temp_p, center);
-	dir.normalize_safe	();
+    Pl.mad(center, dir, range);
 
-	range				= trace (dir);
-	if (range > TRACE_RANGE) return false;
+    // trace right ray
+    Fvector inv = XFORM().i;
+    inv.invert();
+    temp_p.mad(Pc, inv, Radius() / 2);
+    dir.sub(temp_p, center);
+    dir.normalize_safe();
 
-	Pr.mad				(center, dir, range);
+    range = trace(dir);
+    if (range > TRACE_RANGE) return false;
 
-	float				h1,p1,h2,p2;
+    Pr.mad(center, dir, range);
 
-	Fvector().sub(Pl, Pc).getHP(h1,p1);
-	Fvector().sub(Pc, Pr).getHP(h2,p2);
+    float h1,p1,h2,p2;
 
-	return (fsimilar(h1,h2,0.1f) && fsimilar(p1,p2,0.1f));
+    Fvector().sub(Pl, Pc).getHP(h1,p1);
+    Fvector().sub(Pc, Pr).getHP(h2,p2);
+
+    return (fsimilar(h1,h2,0.1f) && fsimilar(p1,p2,0.1f));
 }
 
 void CSnork::CheckSpecParams(u32 spec_params)
 {
-	if ((spec_params & ASP_CHECK_CORPSE) == ASP_CHECK_CORPSE) {
-		com_man().seq_run(anim().get_motion_id(eAnimCheckCorpse));	
-	}
+    if ((spec_params & ASP_CHECK_CORPSE) == ASP_CHECK_CORPSE) {
+        com_man().seq_run(anim().get_motion_id(eAnimCheckCorpse));
+    }
 
-	if ((spec_params & ASP_STAND_SCARED) == ASP_STAND_SCARED) {
-		anim().SetCurAnim(eAnimLookAround);
-		return;
-	}
+    if ((spec_params & ASP_STAND_SCARED) == ASP_STAND_SCARED) {
+        anim().SetCurAnim(eAnimLookAround);
+        return;
+    }
 }
 
 #include "../../../Actor.h"
@@ -257,90 +257,90 @@ void CSnork::CheckSpecParams(u32 spec_params)
 
 void CSnork::HitEntityInJump(const CEntity *pEntity)
 {
-	SAAParam &params	= anim().AA_GetParams("stand_attack_2_1");
-	HitEntity			(pEntity, params.hit_power, params.impulse, params.impulse_dir);
+    SAAParam &params = anim().AA_GetParams("stand_attack_2_1");
+    HitEntity(pEntity, params.hit_power, params.impulse, params.impulse_dir);
 
-	if (pEntity == Actor() && !GodMode() && m_bCanDropActorWeapon)
-	{
-		const float stamina = Actor()->conditions().GetPower();
+    if (pEntity == Actor() && !GodMode() && m_bCanDropActorWeapon)
+    {
+        const float stamina = Actor()->conditions().GetPower();
 
-		bool need_kick_animator = false;
+        bool need_kick_animator = false;
 
-		PIItem active_item = Actor()->inventory().ActiveItem();
-		CCustomDevice* device = Actor()->GetDevice();
+        PIItem active_item = Actor()->inventory().ActiveItem();
+        CCustomDevice* device = Actor()->GetDevice();
 
-		if (stamina > params.hit_power)
-		{
-			Actor()->conditions().SetPower(stamina - params.hit_power);
-		}
-		else if (active_item != nullptr || device != nullptr)
-		{
-			if (::Random.randF(0.0f, 1.0f) < params.hit_power - stamina)
-			{
-				if (active_item != nullptr)
-				{
-					u16 slot = active_item->BaseSlot();
-					if (!Actor()->inventory().SlotIsPersistent(slot) && !Actor()->inventory().Action(kDROP, CMD_STOP))
-					{
-						Actor()->g_PerformDrop();
-						need_kick_animator = true;
-					}
-				}
+        if (stamina > params.hit_power)
+        {
+            Actor()->conditions().SetPower(stamina - params.hit_power);
+        }
+        else if (active_item != nullptr || device != nullptr)
+        {
+            if (::Random.randF(0.0f, 1.0f) < params.hit_power - stamina)
+            {
+                if (active_item != nullptr)
+                {
+                    u16 slot = active_item->BaseSlot();
+                    if (!Actor()->inventory().SlotIsPersistent(slot) && !Actor()->inventory().Action(kDROP, CMD_STOP))
+                    {
+                        Actor()->g_PerformDrop();
+                        need_kick_animator = true;
+                    }
+                }
 
-				if (device != nullptr)
-				{
-					device->SetDropManual(true);
-					need_kick_animator = true;
-				}
-			}
-		}
-		else
-		{
-			need_kick_animator = true;
-		}
+                if (device != nullptr)
+                {
+                    device->SetDropManual(true);
+                    need_kick_animator = true;
+                }
+            }
+        }
+        else
+        {
+            need_kick_animator = true;
+        }
 
-		if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
-		{
-			Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
-			const shared_str& front_kick_animator = Actor()->m_sFrontKickAnimator;
-			if (front_kick_animator.size() > 0)
-			{
-				Actor()->HudAnimator()->ItemAnimator()->StartAnimator(front_kick_animator);
-			}
-		}
-	}
+        if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
+        {
+            Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
+            const shared_str& front_kick_animator = Actor()->m_sFrontKickAnimator;
+            if (front_kick_animator.size() > 0)
+            {
+                Actor()->HudAnimator()->ItemAnimator()->StartAnimator(front_kick_animator);
+            }
+        }
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////
 void CSnork::jump(const Fvector &position, float factor)
 {
-	com_man().script_jump	(position, factor);
-	sound().play			(MonsterSound::eMonsterSoundAggressive);
+    com_man().script_jump(position, factor);
+    sound().play(MonsterSound::eMonsterSoundAggressive);
 }
 
 bool CSnork::check_start_conditions(ControlCom::EControlType type)
 {
-	if (!inherited::check_start_conditions(type))	return false;
+    if (!inherited::check_start_conditions(type)) return false;
 
-	if (type == ControlCom::eControlThreaten) 
-	{
-		return false;
+    if (type == ControlCom::eControlThreaten)
+    {
+        return false;
 // 		if (!start_threaten) return false;
 // 		start_threaten = false;
 // 		if (Random.randI(100) < 50) return false;
-			
-	}
-	
-	return true;
+
+    }
+
+    return true;
 }
 
 void CSnork::on_activate_control(ControlCom::EControlType type)
 {
-	if (type == ControlCom::eControlThreaten) 
-	{
-		sound().play(MonsterSound::eMonsterSoundThreaten);
-		//m_sound_start_threaten.play_at_pos(this, get_head_position(this));
-	}
+    if (type == ControlCom::eControlThreaten)
+    {
+        sound().play(MonsterSound::eMonsterSoundThreaten);
+        //m_sound_start_threaten.play_at_pos(this, get_head_position(this));
+    }
 }
 //////////////////////////////////////////////////////////////////////////
 
@@ -348,17 +348,17 @@ void CSnork::on_activate_control(ControlCom::EControlType type)
 #ifdef _DEBUG
 void CSnork::debug_on_key(int key)
 {
-	CObject* current_entity = Level().CurrentEntity();
-	CActor* actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
-	if (actor == nullptr)
-	{
-		return;
-	}
+    CObject* current_entity = Level().CurrentEntity();
+    CActor* actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
+    if (actor == nullptr)
+    {
+        return;
+    }
 
-	switch (key){
-	case SDL_SCANCODE_1:
-		m_target_node = actor->ai_location().level_vertex_id();
-	}
+    switch (key){
+    case SDL_SCANCODE_1:
+        m_target_node = actor->ai_location().level_vertex_id();
+    }
 }
 #endif
 

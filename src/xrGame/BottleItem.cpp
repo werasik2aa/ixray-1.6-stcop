@@ -12,73 +12,73 @@
 
 static constexpr float BREAK_POWER = 5.0f;
 
-CBottleItem::~CBottleItem() 
+CBottleItem::~CBottleItem()
 {
-	sndBreaking.destroy();
+    sndBreaking.destroy();
 }
 
 void CBottleItem::Load(const char* section)
 {
-	inherited::Load(section);
-	CurrentBottleDesc = &SBottleItemDesc::Registry::Get(section);
+    inherited::Load(section);
+    CurrentBottleDesc = &SBottleItemDesc::Registry::Get(section);
 }
 
-void CBottleItem::OnEvent(NET_Packet& P, u16 type) 
+void CBottleItem::OnEvent(NET_Packet& P, u16 type)
 {
-	inherited::OnEvent(P,type);
+    inherited::OnEvent(P,type);
 
-	switch (type) 
-	{
-		case GE_GRENADE_EXPLODE:
-		{
-			BreakToPieces();
-			break;
-		}
-	}
+    switch (type)
+    {
+        case GE_GRENADE_EXPLODE:
+        {
+            BreakToPieces();
+            break;
+        }
+    }
 }
 
 void CBottleItem::BreakToPieces()
 {
-	const SBottleItemDesc& Desc = BottleDesc();
+    const SBottleItemDesc& Desc = BottleDesc();
 
-	//играем звук
-	if (Desc.BreakSound.size())
-	{
-		if (!sndBreaking.handle())
-		{
-			sndBreaking.create(Desc.BreakSound.c_str(), st_Effect, sg_SourceType);
-		}
+    //играем звук
+    if (Desc.BreakSound.size())
+    {
+        if (!sndBreaking.handle())
+        {
+            sndBreaking.create(Desc.BreakSound.c_str(), st_Effect, sg_SourceType);
+        }
 
-		sndBreaking.play_at_pos(0, Position(), false);
-	}
+        sndBreaking.play_at_pos(0, Position(), false);
+    }
 
-	//отыграть партиклы разбивания
-	if(*Desc.BreakParticles)
-	{
-		//показываем эффекты
-		CParticlesObject* pStaticPG = Particles::Details::Create(*Desc.BreakParticles,true).get(); 
-		pStaticPG->play_at_pos(Position());
-	}
+    //отыграть партиклы разбивания
+    if (*Desc.BreakParticles)
+    {
+        //показываем эффекты
+        CParticlesObject* pStaticPG = Particles::Details::Create(*Desc.BreakParticles,true).get();
+        pStaticPG->play_at_pos(Position());
+    }
 
-	//ликвидировать сам объект 
-	if (Local())
-	{
-		DestroyObject();
-	}
+    //ликвидировать сам объект
+    if (Local())
+    {
+        DestroyObject();
+    }
 }
 
 void CBottleItem::Hit(SHit* pHDS)
 {
-	inherited::Hit(pHDS);
-	
-	if(pHDS->damage()>BREAK_POWER)
-	{
-		//Generate Expode event
-		if (Local()) 
-		{
-			NET_Packet P;
-			u_EventGen(P,GE_GRENADE_EXPLODE,ID());	
-			u_EventSend(P);
-		};
-	}
+    inherited::Hit(pHDS);
+
+    if (pHDS->damage()>BREAK_POWER)
+    {
+        //Generate Expode event
+        if (Local())
+        {
+            NET_Packet P;
+            u_EventGen(P,GE_GRENADE_EXPLODE,ID());
+            u_EventSend(P);
+        };
+    }
 }

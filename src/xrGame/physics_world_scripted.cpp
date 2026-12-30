@@ -7,7 +7,7 @@
 
 #include "PHCommander.h"
 
-void	cphysics_world_scripted::	AddCall			(	CPHCondition*c, CPHAction*a )	
+void cphysics_world_scripted:: AddCall(CPHCondition*c, CPHAction*a)
 {
-	Level().ph_commander_physics_worldstep().add_call(c,a);
+    Level().ph_commander_physics_worldstep().add_call(c,a);
 }

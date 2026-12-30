@@ -58,7 +58,7 @@
 // 43 - CSE_ALifeObjectHangingLamp		appended glow_texture and glow_radius
 // 44 - xrSE_ALifeObjectHangingLamp		appended with property 'fixed bones'
 // 45 - xrSE_ALifeObjectHangingLamp		appended with property 'health'
-// 46 - xrSE_ALifeObjectSearchLight		appended with property 'guid_bone', 
+// 46 - xrSE_ALifeObjectSearchLight		appended with property 'guid_bone',
 //										appended with property 'rotation_bone'
 // 47 - CSE_ALifeItemWeapon				appended with ammo type index
 // 48 - CSE_ALifeObjectSearchlight		appended with property 'cone_bone'
@@ -81,10 +81,10 @@
 // 65 - CSE_ALifeObjectPhysic			startup_anim moved to CSE_AlifePHSkeletonObject
 // 66 - CSE_ALifeObjectPhysic			CSE_ALifeCar - heritage changed
 // 67 - CSE_ALifeAnomalyZone				new class appended, heritage changed
-// 68 - CSE_ALifeHumanStalker,				
+// 68 - CSE_ALifeHumanStalker,
 //		CSE_ALifeMonsterBase			new class appended, heritage changed
 // 69 -	object broker changed from this version
-//		CSE_ALifeObjectHangingLamp,				
+//		CSE_ALifeObjectHangingLamp,
 //		CSE_ALifeHelicopter				heritage changed
 // 70 -	CSE_Abstract					appended with m_script_version, script version support
 // 71 -	CSE_Abstract					appended with m_client_data, ability to save/load client data
@@ -195,82 +195,82 @@ extern u16 g_SpawnWriteVersion;
 
 namespace SpawnWrite
 {
-	struct Target
-	{
-		u16 Version;
-		const char* Name;
-	};
+    struct Target
+    {
+        u16 Version;
+        const char* Name;
+    };
 
-	// Spawn formats the tools can build, current first.
-	inline constexpr Target Targets[] = {
-		{SPAWN_VERSION, "IXRay (u32 object IDs)"},
-		{SPAWN_VERSION_LAST_U16_ID, "u16 object IDs (older engines)"},
-	};
+    // Spawn formats the tools can build, current first.
+    inline constexpr Target Targets[] = {
+        {SPAWN_VERSION, "IXRay (u32 object IDs)"},
+        {SPAWN_VERSION_LAST_U16_ID, "u16 object IDs (older engines)"},
+    };
 
-	inline constexpr u32 TargetCount = sizeof(Targets) / sizeof(Targets[0]);
+    inline constexpr u32 TargetCount = sizeof(Targets) / sizeof(Targets[0]);
 
-	inline u16 TargetVersion(u32 Index)
-	{
-		return Index < TargetCount ? Targets[Index].Version : SPAWN_VERSION;
-	}
+    inline u16 TargetVersion(u32 Index)
+    {
+        return Index < TargetCount ? Targets[Index].Version : SPAWN_VERSION;
+    }
 }
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_Shape,ISE_Shape,CShapeData)
 public:
-	void							cform_read		(NET_Packet& P);
-	void							cform_write		(NET_Packet& P);
-	void							cform_serialize	(ISaveObject& Object);
-									CSE_Shape		();
-	virtual							~CSE_Shape		();
-	virtual ISE_Shape*  	shape			() = 0;
-virtual void 			assign_shapes	(CShapeData::shape_def* shapes, u32 cnt) override;
+    void cform_read(NET_Packet& P);
+    void cform_write(NET_Packet& P);
+    void cform_serialize(ISaveObject& Object);
+                                    CSE_Shape();
+    virtual ~CSE_Shape();
+    virtual ISE_Shape* shape() = 0;
+virtual void assign_shapes(CShapeData::shape_def* shapes, u32 cnt) override;
 };
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_Spectator,CSE_Abstract)
-									CSE_Spectator	(const char* caSection);
-virtual ~CSE_Spectator	() override;
-	virtual u8						g_team			();
+                                    CSE_Spectator(const char* caSection);
+virtual ~CSE_Spectator() override;
+    virtual u8 g_team();
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_Temporary,CSE_Abstract)
-	u32								m_tNodeID;
-									CSE_Temporary	(const char* caSection);
-virtual ~CSE_Temporary	() override;
+    u32 m_tNodeID;
+                                    CSE_Temporary(const char* caSection);
+virtual ~CSE_Temporary() override;
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_PHSkeleton, IPureStateUpdateObject)
-								CSE_PHSkeleton(const char* caSection);
+                                CSE_PHSkeleton(const char* caSection);
 virtual ~CSE_PHSkeleton() override;
 
 enum{
-	flActive					= (1<<0),
-	flSpawnCopy					= (1<<1),
-	flSavedData					= (1<<2),
-	flNotSave					= (1<<3)
+    flActive = (1<<0),
+    flSpawnCopy = (1<<1),
+    flSavedData = (1<<2),
+    flNotSave = (1<<3)
 };
-	Flags8							_flags;
-	SPHBonesData					saved_bones;
-	ALife::_OBJECT_ID				source_id;//for break only
-	virtual	void					load					(NET_Packet &tNetPacket);
-	virtual bool					need_save				() const{return(!_flags.test(flNotSave));}
-	virtual	void					set_sorce_id			(ALife::_OBJECT_ID si){source_id=si;}
-	virtual ALife::_OBJECT_ID		get_source_id			(){return source_id;}
-	virtual CSE_Abstract			*cast_abstract			() {return nullptr;}
+    Flags8 _flags;
+    SPHBonesData saved_bones;
+    ALife::_OBJECT_ID source_id;//for break only
+    virtual void load(NET_Packet &tNetPacket);
+    virtual bool need_save() const{return(!_flags.test(flNotSave));}
+    virtual void set_sorce_id(ALife::_OBJECT_ID si){source_id=si;}
+    virtual ALife::_OBJECT_ID get_source_id(){return source_id;}
+    virtual CSE_Abstract *cast_abstract() {return nullptr;}
 protected:
-	virtual void					data_load				(NET_Packet &tNetPacket);
-	virtual void					data_save				(NET_Packet &tNetPacket);
-	virtual void					data_serialize			(ISaveObject& Object);
+    virtual void data_load(NET_Packet &tNetPacket);
+    virtual void data_save(NET_Packet &tNetPacket);
+    virtual void data_serialize(ISaveObject& Object);
 public:
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_AbstractVisual,CSE_Abstract,CSE_Visual)
 
-	CSE_AbstractVisual										(const char* caSection);
-virtual ~CSE_AbstractVisual								() override;
-virtual CSE_Visual* 	visual					() override;
-	const char*							getStartupAnimation		();
+    CSE_AbstractVisual(const char* caSection);
+virtual ~CSE_AbstractVisual() override;
+virtual CSE_Visual* visual() override;
+    const char* getStartupAnimation();
 SERVER_ENTITY_DECLARE_END
 
 #ifndef AI_COMPILER
-extern CSE_Abstract	*F_entity_Create	(const char* caSection);
+extern CSE_Abstract *F_entity_Create(const char* caSection);
 #endif

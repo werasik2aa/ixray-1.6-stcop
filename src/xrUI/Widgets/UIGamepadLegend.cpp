@@ -5,51 +5,51 @@
 
 void CUIGamepadLegend::Draw()
 {
-	if (!pInput->GetControllerMode())
-		return;
+    if (!pInput->GetControllerMode())
+        return;
 
-	xrCriticalSectionGuard guard(csUi);
+    xrCriticalSectionGuard guard(csUi);
 
-	float totalWidth = 0.0f;
-	for (CUIWindow* W : m_ChildWndList)
-	{
-		if (!W || !W->IsShown())
-		{
-			continue;
-		}
-		totalWidth += W->GetWndSize().x;
-		totalWidth += Spacing;
-	}
+    float totalWidth = 0.0f;
+    for (CUIWindow* W : m_ChildWndList)
+    {
+        if (!W || !W->IsShown())
+        {
+            continue;
+        }
+        totalWidth += W->GetWndSize().x;
+        totalWidth += Spacing;
+    }
 
-	float x = (GetWidth() / 2.0f) - (totalWidth / 2.0f);
-	for (CUIWindow* W : m_ChildWndList)
-	{
-		if (!W || !W->IsShown() || W->GetCustomDraw())
-		{
-			continue;
-		}
+    float x = (GetWidth() / 2.0f) - (totalWidth / 2.0f);
+    for (CUIWindow* W : m_ChildWndList)
+    {
+        if (!W || !W->IsShown() || W->GetCustomDraw())
+        {
+            continue;
+        }
 
-		W->SetWndPos(Fvector2().set(x, 0.f));
-		x += W->GetWndSize().x;
-		x += Spacing;
+        W->SetWndPos(Fvector2().set(x, 0.f));
+        x += W->GetWndSize().x;
+        x += Spacing;
 
-		if (W->ui_cast_static())
-		{
-			W->ui_cast_static()->AdjustWidthToText();
-		}
-		W->Draw();
-	}
+        if (W->ui_cast_static())
+        {
+            W->ui_cast_static()->AdjustWidthToText();
+        }
+        W->Draw();
+    }
 }
 
-void CUIGamepadLegend::ReloadLegend() 
+void CUIGamepadLegend::ReloadLegend()
 {
-	for (CUIWindow* W : m_ChildWndList)
-	{
-		if (!W || !W->ui_cast_static())
-		{
-			continue;
-		}
+    for (CUIWindow* W : m_ChildWndList)
+    {
+        if (!W || !W->ui_cast_static())
+        {
+            continue;
+        }
 
-		W->ui_cast_static()->ReloadText();
-	}
+        W->ui_cast_static()->ReloadText();
+    }
 }

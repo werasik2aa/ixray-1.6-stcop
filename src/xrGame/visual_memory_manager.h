@@ -17,131 +17,131 @@ class vision_client;
 
 class CVisualMemoryManager {
 #ifdef DEBUG_DRAW
-	friend class CAI_Stalker;
+    friend class CAI_Stalker;
 #endif
 public:
-	typedef MemorySpace::CVisibleObject			CVisibleObject;
-	typedef MemorySpace::CNotYetVisibleObject	CNotYetVisibleObject;
-	typedef xr_vector<CVisibleObject>			VISIBLES;
-	typedef xr_vector<CObject*>					RAW_VISIBLES;
-	typedef xr_vector<CNotYetVisibleObject>		NOT_YET_VISIBLES;
+    typedef MemorySpace::CVisibleObject CVisibleObject;
+    typedef MemorySpace::CNotYetVisibleObject CNotYetVisibleObject;
+    typedef xr_vector<CVisibleObject> VISIBLES;
+    typedef xr_vector<CObject*> RAW_VISIBLES;
+    typedef xr_vector<CNotYetVisibleObject> NOT_YET_VISIBLES;
 
 private:
-	struct CDelayedVisibleObject {
-		ALife::_OBJECT_ID	m_object_id;
-		CVisibleObject		m_visible_object;
-	};
+    struct CDelayedVisibleObject {
+        ALife::_OBJECT_ID m_object_id;
+        CVisibleObject m_visible_object;
+    };
 
 private:
-	typedef xr_vector<CDelayedVisibleObject>	DELAYED_VISIBLE_OBJECTS;
+    typedef xr_vector<CDelayedVisibleObject> DELAYED_VISIBLE_OBJECTS;
 
 private:
-	CCreature		*m_object;
-	CAI_Stalker			*m_stalker;
-	vision_client		*m_client;
+    CCreature *m_object;
+    CAI_Stalker *m_stalker;
+    vision_client *m_client;
 
 private:
-	RAW_VISIBLES		m_visible_objects;
-	VISIBLES			*m_objects;
-	NOT_YET_VISIBLES	m_not_yet_visible_objects;
+    RAW_VISIBLES m_visible_objects;
+    VISIBLES *m_objects;
+    NOT_YET_VISIBLES m_not_yet_visible_objects;
 
 private:
-	DELAYED_VISIBLE_OBJECTS	m_delayed_objects;
+    DELAYED_VISIBLE_OBJECTS m_delayed_objects;
 
 private:
-	CVisionParameters	m_free;
-	CVisionParameters	m_danger;
+    CVisionParameters m_free;
+    CVisionParameters m_danger;
 
 private:
-	u32					m_max_object_count;
-	bool				m_enabled;
-	u32					m_last_update_time;
-	const char* m_onGetVisibleValue = {};
-	bool m_isGetVisibleValue = {};
+    u32 m_max_object_count;
+    bool m_enabled;
+    u32 m_last_update_time;
+    const char* m_onGetVisibleValue = {};
+    bool m_isGetVisibleValue = {};
 
 public:
-			void	add_visible_object		(const CObject *object, float time_delta, bool fictitious = false);
+            void add_visible_object(const CObject *object, float time_delta, bool fictitious = false);
 
 protected:
-	IC		void	fill_object				(CVisibleObject &visible_object, const CGameObject *game_object);
-			bool	should_ignore_object	(CObject const* object) const;
-			void	add_visible_object		(const CVisibleObject visible_object);
-			float	object_visible_distance	(const CGameObject *game_object, float &object_distance) const;
-			float	object_luminocity		(const CGameObject *game_object) const;
-			float	get_visible_value		(const CGameObject *game_object,float distance, float object_distance, float time_delta, float object_velocity, float luminocity) const;
-			float	get_object_velocity		(const CGameObject *game_object, const CNotYetVisibleObject &not_yet_visible_object) const;
-			u32		get_prev_time			(const CGameObject *game_object) const;
+    IC void fill_object(CVisibleObject &visible_object, const CGameObject *game_object);
+            bool should_ignore_object(CObject const* object) const;
+            void add_visible_object(const CVisibleObject visible_object);
+            float object_visible_distance(const CGameObject *game_object, float &object_distance) const;
+            float object_luminocity(const CGameObject *game_object) const;
+            float get_visible_value(const CGameObject *game_object,float distance, float object_distance, float time_delta, float object_velocity, float luminocity) const;
+            float get_object_velocity(const CGameObject *game_object, const CNotYetVisibleObject &not_yet_visible_object) const;
+            u32 get_prev_time(const CGameObject *game_object) const;
 
 public:
-			u32		visible_object_time_last_seen			(const CObject *object) const;
+            u32 visible_object_time_last_seen(const CObject *object) const;
 
 
-			void	add_not_yet_visible_object				(const CNotYetVisibleObject &not_yet_visible_object);
-			CNotYetVisibleObject *not_yet_visible_object	(const CGameObject *game_object);
+            void add_not_yet_visible_object(const CNotYetVisibleObject &not_yet_visible_object);
+            CNotYetVisibleObject *not_yet_visible_object(const CGameObject *game_object);
 
 private:
-			void	initialize				();
+            void initialize();
 
 public:
-					CVisualMemoryManager	(CCreature *object);
-					CVisualMemoryManager	(CAI_Stalker *stalker);
-					CVisualMemoryManager	(vision_client *client);
-	virtual			~CVisualMemoryManager	();
-	virtual	void	reinit					();
-	virtual	void	reload					(const char* section);
-	virtual	void	update					(float time_delta);
-	virtual	float	feel_vision_mtl_transp	(const collide::rq_result& result);	
-			void	remove_links			(CObject *object);
-			void	remove					(const MemorySpace::CVisibleObject *visible_object);
+                    CVisualMemoryManager(CCreature *object);
+                    CVisualMemoryManager(CAI_Stalker *stalker);
+                    CVisualMemoryManager(vision_client *client);
+    virtual ~CVisualMemoryManager();
+    virtual void reinit();
+    virtual void reload(const char* section);
+    virtual void update(float time_delta);
+    virtual float feel_vision_mtl_transp(const collide::rq_result& result);
+            void remove_links(CObject *object);
+            void remove(const MemorySpace::CVisibleObject *visible_object);
 
 public:
-			bool	visible					(const CGameObject *game_object, float time_delta);
-			bool	visible					(u32 level_vertex_id, float yaw, float eye_fov) const;
+            bool visible(const CGameObject *game_object, float time_delta);
+            bool visible(u32 level_vertex_id, float yaw, float eye_fov) const;
 
 public:
-	IC		void	set_squad_objects		(xr_vector<CVisibleObject> *squad_objects);
-			CVisibleObject *visible_object	(const CGameObject *game_object);
-			
-public:
-			// this function returns true if and only if 
-			// specified object is visible now
-			bool	visible_right_now		(const CGameObject *game_object) const;
-			// if current_params.m_still_visible_time == 0
-			// this function returns true if and only if 
-			// specified object is visible now
-			// if current_params.m_still_visible_time > 0
-			// this function returns true if and only if 
-			// specified object is visible now or 
-			// some time ago <= current_params.m_still_visible_time
-			bool	visible_now				(const CGameObject *game_object) const;
+    IC void set_squad_objects(xr_vector<CVisibleObject> *squad_objects);
+            CVisibleObject *visible_object(const CGameObject *game_object);
 
 public:
-			void	enable					(const CObject *object, bool enable);
+            // this function returns true if and only if
+            // specified object is visible now
+            bool visible_right_now(const CGameObject *game_object) const;
+            // if current_params.m_still_visible_time == 0
+            // this function returns true if and only if
+            // specified object is visible now
+            // if current_params.m_still_visible_time > 0
+            // this function returns true if and only if
+            // specified object is visible now or
+            // some time ago <= current_params.m_still_visible_time
+            bool visible_now(const CGameObject *game_object) const;
 
 public:
-	IC		float	visibility_threshold	() const;
-	IC		float	transparency_threshold	() const;
+            void enable(const CObject *object, bool enable);
 
 public:
-	IC		bool	enabled					() const;
-	IC		void	enable					(bool value);
+    IC float visibility_threshold() const;
+    IC float transparency_threshold() const;
 
 public:
-	IC		const VISIBLES			&objects					() const;
-	IC		const VISIBLES* objectsPtr() const;
-	IC		const RAW_VISIBLES		&raw_objects				() const;
-	IC		const NOT_YET_VISIBLES	&not_yet_visible_objects	() const;
-			const CVisionParameters &current_state				() const;
-			u64			mask						() const;
+    IC bool enabled() const;
+    IC void enable(bool value);
 
 public:
-			void					save						(NET_Packet &packet) const;
-			void					load						(IReader &packet);
-			virtual void Serialize(ISaveObject& Object);
-			void					on_requested_spawn			(CObject *object);
+    IC const VISIBLES &objects() const;
+    IC const VISIBLES* objectsPtr() const;
+    IC const RAW_VISIBLES &raw_objects() const;
+    IC const NOT_YET_VISIBLES &not_yet_visible_objects() const;
+            const CVisionParameters &current_state() const;
+            u64 mask() const;
+
+public:
+            void save(NET_Packet &packet) const;
+            void load(IReader &packet);
+            virtual void Serialize(ISaveObject& Object);
+            void on_requested_spawn(CObject *object);
 
 private:
-			void					clear_delayed_objects		();
+            void clear_delayed_objects();
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -153,49 +153,49 @@ private:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	const CVisualMemoryManager::VISIBLES &CVisualMemoryManager::objects() const
+IC const CVisualMemoryManager::VISIBLES &CVisualMemoryManager::objects() const
 {
-	return							(*m_objects);
+    return (*m_objects);
 }
 
-IC	const CVisualMemoryManager::VISIBLES* CVisualMemoryManager::objectsPtr() const
+IC const CVisualMemoryManager::VISIBLES* CVisualMemoryManager::objectsPtr() const
 {
-	return m_objects;
+    return m_objects;
 }
 
-IC	const CVisualMemoryManager::RAW_VISIBLES &CVisualMemoryManager::raw_objects() const
+IC const CVisualMemoryManager::RAW_VISIBLES &CVisualMemoryManager::raw_objects() const
 {
-	return							(m_visible_objects);
+    return (m_visible_objects);
 }
 
-IC	const CVisualMemoryManager::NOT_YET_VISIBLES &CVisualMemoryManager::not_yet_visible_objects() const
+IC const CVisualMemoryManager::NOT_YET_VISIBLES &CVisualMemoryManager::not_yet_visible_objects() const
 {
-	return							(m_not_yet_visible_objects);
+    return (m_not_yet_visible_objects);
 }
 
-IC	void CVisualMemoryManager::set_squad_objects(VISIBLES *squad_objects)
+IC void CVisualMemoryManager::set_squad_objects(VISIBLES *squad_objects)
 {
-	m_objects						= squad_objects;
-	if (!m_objects)
-		m_not_yet_visible_objects.clear	();
+    m_objects = squad_objects;
+    if (!m_objects)
+        m_not_yet_visible_objects.clear();
 }
 
-IC	float CVisualMemoryManager::visibility_threshold	() const
+IC float CVisualMemoryManager::visibility_threshold() const
 {
-	return							(current_state().m_visibility_threshold);
+    return (current_state().m_visibility_threshold);
 }
 
-IC	float CVisualMemoryManager::transparency_threshold	() const
+IC float CVisualMemoryManager::transparency_threshold() const
 {
-	return							(current_state().m_transparency_threshold);
+    return (current_state().m_transparency_threshold);
 }
 
-IC	bool CVisualMemoryManager::enabled					() const
+IC bool CVisualMemoryManager::enabled() const
 {
-	return							(m_enabled);
+    return (m_enabled);
 }
 
-IC	void CVisualMemoryManager::enable					(bool value)
+IC void CVisualMemoryManager::enable(bool value)
 {
-	m_enabled						= value;
+    m_enabled = value;
 }

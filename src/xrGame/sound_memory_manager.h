@@ -16,7 +16,7 @@
 #endif
 
 namespace MemorySpace {
-	struct CSoundObject;
+    struct CSoundObject;
 };
 
 class CCreature;
@@ -25,94 +25,94 @@ class CActor;
 
 class CSoundMemoryManager {
 public:
-	typedef MemorySpace::CSoundObject					CSoundObject;
-	typedef xr_vector<CSoundObject>						SOUNDS;
-	typedef xr_map<ESoundTypes,u32>						PRIORITIES;
+    typedef MemorySpace::CSoundObject CSoundObject;
+    typedef xr_vector<CSoundObject> SOUNDS;
+    typedef xr_map<ESoundTypes,u32> PRIORITIES;
 
 private:
-	struct CDelayedSoundObject {
-		ALife::_OBJECT_ID	m_object_id;
-		CSoundObject		m_sound_object;
-	};
+    struct CDelayedSoundObject {
+        ALife::_OBJECT_ID m_object_id;
+        CSoundObject m_sound_object;
+    };
 
 private:
-	typedef xr_vector<CDelayedSoundObject>				DELAYED_SOUND_OBJECTS;
+    typedef xr_vector<CDelayedSoundObject> DELAYED_SOUND_OBJECTS;
 
 private:
-	CCreature				*m_object;
-	CAI_Stalker					*m_stalker;
-	CSound_UserDataVisitor		*m_visitor;
-	DELAYED_SOUND_OBJECTS		m_delayed_objects;
+    CCreature *m_object;
+    CAI_Stalker *m_stalker;
+    CSound_UserDataVisitor *m_visitor;
+    DELAYED_SOUND_OBJECTS m_delayed_objects;
 
 private:
-	SOUNDS						*m_sounds;
-	PRIORITIES					m_priorities;
-	u32							m_max_sound_count;
-	
-private:
-	u32							m_last_sound_time;
-	u32							m_sound_decrease_quant;
-	float						m_decrease_factor;
-	float						m_min_sound_threshold;
-	float						m_sound_threshold;
-	float						m_self_sound_factor;
+    SOUNDS *m_sounds;
+    PRIORITIES m_priorities;
+    u32 m_max_sound_count;
 
 private:
-	float						m_weapon_factor;
-	float						m_item_factor;
-	float						m_npc_factor;
-	float						m_anomaly_factor;
-	float						m_world_factor;
+    u32 m_last_sound_time;
+    u32 m_sound_decrease_quant;
+    float m_decrease_factor;
+    float m_min_sound_threshold;
+    float m_sound_threshold;
+    float m_self_sound_factor;
+
+private:
+    float m_weapon_factor;
+    float m_item_factor;
+    float m_npc_factor;
+    float m_anomaly_factor;
+    float m_world_factor;
 
 private:
 #ifdef USE_SELECTED_SOUND
-	CSoundObject				*m_selected_sound;
+    CSoundObject *m_selected_sound;
 #endif
 
 private:
-	IC		void				update_sound_threshold	();
-	IC		u32					priority				(const CSoundObject &sound) const;
-			void				add						(const CSoundObject &sound_object, bool check_for_existance = false);
-			void				add						(const CObject *object, int sound_type, const Fvector &position, float sound_power);
+    IC void update_sound_threshold();
+    IC u32 priority(const CSoundObject &sound) const;
+            void add(const CSoundObject &sound_object, bool check_for_existance = false);
+            void add(const CObject *object, int sound_type, const Fvector &position, float sound_power);
 
 protected:
-	IC		void				priority				(const ESoundTypes &sound_type, u32 priority);
+    IC void priority(const ESoundTypes &sound_type, u32 priority);
 
 public:
-	IC							CSoundMemoryManager		(CCreature *object, CAI_Stalker *stalker, CSound_UserDataVisitor *visitor);
-	virtual						~CSoundMemoryManager	();
-	virtual	void				Load					(const char* section);
-	virtual	void				reinit					();
-	virtual	void				reload					(const char* section);
-	virtual void				feel_sound_new			(CObject* who, int eType, CSound_UserDataPtr user_data, const Fvector &Position, float power);
-	void NoticeActorLight(CActor& Player);
-	virtual	void				update					();
-			void				remove_links			(CObject *object);
-			void				remove					(const MemorySpace::CSoundObject *sound_object);
+    IC CSoundMemoryManager(CCreature *object, CAI_Stalker *stalker, CSound_UserDataVisitor *visitor);
+    virtual ~CSoundMemoryManager();
+    virtual void Load(const char* section);
+    virtual void reinit();
+    virtual void reload(const char* section);
+    virtual void feel_sound_new(CObject* who, int eType, CSound_UserDataPtr user_data, const Fvector &Position, float power);
+    void NoticeActorLight(CActor& Player);
+    virtual void update();
+            void remove_links(CObject *object);
+            void remove(const MemorySpace::CSoundObject *sound_object);
 
 public:
-			void				enable					(const CObject *object, bool enable);
+            void enable(const CObject *object, bool enable);
 
 public:
-	IC		const SOUNDS		&objects				() const;
+    IC const SOUNDS &objects() const;
 #ifdef USE_SELECTED_SOUND
-	IC		const CSoundObject	*sound					() const;
+    IC const CSoundObject *sound() const;
 #endif
-	IC		void				set_squad_objects		(SOUNDS *squad_objects);
+    IC void set_squad_objects(SOUNDS *squad_objects);
 
 public:
-	IC		void				set_threshold			(float threshold);
-	IC		void				restore_threshold		();
+    IC void set_threshold(float threshold);
+    IC void restore_threshold();
 
 public:
-			void				save					(NET_Packet &packet) const;
-	void				load					(IReader &packet);
-	virtual void Serialize(ISaveObject& Object);
-	virtual void SerializeSingle(ISaveObject& Object, CSoundObject& Value);
-			void				on_requested_spawn		(CObject *object);
+            void save(NET_Packet &packet) const;
+    void load(IReader &packet);
+    virtual void Serialize(ISaveObject& Object);
+    virtual void SerializeSingle(ISaveObject& Object, CSoundObject& Value);
+            void on_requested_spawn(CObject *object);
 
 private:
-			void				clear_delayed_objects	();
+            void clear_delayed_objects();
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -124,52 +124,52 @@ private:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CSoundMemoryManager::CSoundMemoryManager						(CCreature *object, CAI_Stalker *stalker, CSound_UserDataVisitor *visitor)
+IC CSoundMemoryManager::CSoundMemoryManager(CCreature *object, CAI_Stalker *stalker, CSound_UserDataVisitor *visitor)
 {
-	VERIFY						(object);
-	m_object					= object;
-	VERIFY						(visitor);
-	m_visitor					= visitor;
-	m_stalker					= stalker;
-	m_max_sound_count			= 0;
+    VERIFY(object);
+    m_object = object;
+    VERIFY(visitor);
+    m_visitor = visitor;
+    m_stalker = stalker;
+    m_max_sound_count = 0;
 #ifdef USE_SELECTED_SOUND
-	m_selected_sound			= 0;
+    m_selected_sound = 0;
 #endif
 }
 
-IC	const CSoundMemoryManager::SOUNDS &CSoundMemoryManager::objects	() const
+IC const CSoundMemoryManager::SOUNDS &CSoundMemoryManager::objects() const
 {
-	VERIFY						(m_sounds);
-	return						(*m_sounds);
+    VERIFY(m_sounds);
+    return (*m_sounds);
 }
 
-IC	void CSoundMemoryManager::priority								(const ESoundTypes &sound_type, u32 priority)
+IC void CSoundMemoryManager::priority(const ESoundTypes &sound_type, u32 priority)
 {
-	PRIORITIES::const_iterator	I = m_priorities.find(sound_type);
-	VERIFY						(m_priorities.end() == I);
-	m_priorities.insert			(std::make_pair(sound_type,priority));
+    PRIORITIES::const_iterator I = m_priorities.find(sound_type);
+    VERIFY(m_priorities.end() == I);
+    m_priorities.insert(std::make_pair(sound_type,priority));
 }
 
 #ifdef USE_SELECTED_SOUND
-IC	const MemorySpace::CSoundObject *CSoundMemoryManager::sound		() const
+IC const MemorySpace::CSoundObject *CSoundMemoryManager::sound() const
 {
-	return						(m_selected_sound);
+    return (m_selected_sound);
 }
 #endif
 
-IC	void CSoundMemoryManager::set_squad_objects						(SOUNDS *squad_objects)
+IC void CSoundMemoryManager::set_squad_objects(SOUNDS *squad_objects)
 {
-	m_sounds					= squad_objects;
+    m_sounds = squad_objects;
 }
 
-IC	void CSoundMemoryManager::set_threshold							(float threshold)
+IC void CSoundMemoryManager::set_threshold(float threshold)
 {
-	m_sound_threshold			= threshold;
-	VERIFY						(_valid(m_sound_threshold));
+    m_sound_threshold = threshold;
+    VERIFY(_valid(m_sound_threshold));
 }
 
-IC	void CSoundMemoryManager::restore_threshold						()
+IC void CSoundMemoryManager::restore_threshold()
 {
-	m_sound_threshold			= m_min_sound_threshold;
-	VERIFY						(_valid(m_sound_threshold));
+    m_sound_threshold = m_min_sound_threshold;
+    VERIFY(_valid(m_sound_threshold));
 }

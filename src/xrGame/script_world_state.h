@@ -13,5 +13,5 @@
 
 class CScriptWorldStateWrapper {
 public:
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

@@ -4,18 +4,18 @@
 
 void CRenderTarget::phase_bloom_upsample()
 {
-	GPU_EVENT(phase_bloom_upsample);
+    GPU_EVENT(phase_bloom_upsample);
 
-	ref_rt* targets[] = { &rt_Bloom_F2, &rt_Bloom_E2, &rt_Bloom_D2, &rt_Bloom_C2, &rt_Bloom_B2, &rt_Bloom_A2 };
+    ref_rt* targets[] = { &rt_Bloom_F2, &rt_Bloom_E2, &rt_Bloom_D2, &rt_Bloom_C2, &rt_Bloom_B2, &rt_Bloom_A2 };
 
-	for (u32 i = 0; i < std::size(targets); ++i)
-	{
-		DrawSQ(s_bloom_upsample, *targets[i], i, [&]
-		{
-			RImplementation.rmNormal();
-			GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
-			RCache.set_Stencil(false);
-			RCache.set_c("upsample_params", float(dwWidth), float(dwHeight), 1.0f / float(dwWidth), 1.0f / float(dwHeight));
-		});
-	}
+    for (u32 i = 0; i < std::size(targets); ++i)
+    {
+        DrawSQ(s_bloom_upsample, *targets[i], i, [&]
+        {
+            RImplementation.rmNormal();
+            GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
+            RCache.set_Stencil(false);
+            RCache.set_c("upsample_params", float(dwWidth), float(dwHeight), 1.0f / float(dwWidth), 1.0f / float(dwHeight));
+        });
+    }
 }

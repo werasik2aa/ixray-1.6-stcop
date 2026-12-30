@@ -12,9 +12,9 @@
 #include "../xrScripts/script_export_space.h"
 
 XREFLECT(LuaExport, Name="ce_smart_zone", Constructible)
-class CSmartZone : 
-	public CSpaceRestrictor
+class CSmartZone :
+    public CSpaceRestrictor
 {
 public:
-	virtual bool	register_schedule	() const override {return true;}
+    virtual bool register_schedule() const override {return true;}
 };

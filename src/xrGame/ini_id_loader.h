@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////
 // ini_id_loader.h
-// темплейтовый класс, который загружает из ini файла 
+// темплейтовый класс, который загружает из ini файла
 // строку с текстовыми id, потом присваивает каждому текстовому
 // id уникальный index
 ///////////////////////////////////////////////////////////////
@@ -13,7 +13,7 @@
 
 //ITEM_DATA		-	структура с полями id и index типа T_ID и T_INDEX,
 //					обязательно имеет конструктор с параметрами (T_INDEX index, T_ID id, const char* r1, ..., const char* rN)
-//					N = ITEM_REC_NUM - число доп. параметров в ITEM_DATA 
+//					N = ITEM_REC_NUM - число доп. параметров в ITEM_DATA
 
 //T_INIT		-	класс где определена статическая InitIdToIndex
 //					функция инициализации section_name и line_name
@@ -25,61 +25,61 @@ TEMPLATE_SPECIALIZATION
 class CIni_IdToIndex
 {
 public:
-	typedef T_INDEX index_type;
-	typedef T_ID	id_type;
+    typedef T_INDEX index_type;
+    typedef T_ID id_type;
 
 protected:
-	typedef xr_vector<ITEM_DATA>	T_VECTOR;
-	static	T_VECTOR*				m_pItemDataVector;
-	
-	template <bool isNum>
-	static void LoadItemData(u32 count, const char* cfgRecord)
-	{
-		for (u32 k = 0; k < count; k++)
-		{
-			string64 buf;
-			const char* id_str = _GetItem(cfgRecord, k, buf);
+    typedef xr_vector<ITEM_DATA> T_VECTOR;
+    static T_VECTOR* m_pItemDataVector;
 
-			if constexpr (!isNum) {
-				ITEM_DATA item_data(T_INDEX(m_pItemDataVector->size()), T_ID(id_str));
-				m_pItemDataVector->push_back(item_data);
-			} else {
-				string64 buf1;
-				const char* rec1 = _GetItem(cfgRecord, k + 1, buf1);
-				ITEM_DATA item_data(T_INDEX(m_pItemDataVector->size()), T_ID(id_str), rec1);
-				m_pItemDataVector->push_back(item_data);
-				k++; // Skip next iteration so as the value only for rect1
-			}
-		}
-	}
+    template <bool isNum>
+    static void LoadItemData(u32 count, const char* cfgRecord)
+    {
+        for (u32 k = 0; k < count; k++)
+        {
+            string64 buf;
+            const char* id_str = _GetItem(cfgRecord, k, buf);
 
-	//имя секции и линии откуда будут загружаться id
-	static const char* section_name;
-	static const char* line_name;
+            if constexpr(!isNum) {
+                ITEM_DATA item_data(T_INDEX(m_pItemDataVector->size()), T_ID(id_str));
+                m_pItemDataVector->push_back(item_data);
+            } else {
+                string64 buf1;
+                const char* rec1 = _GetItem(cfgRecord, k + 1, buf1);
+                ITEM_DATA item_data(T_INDEX(m_pItemDataVector->size()), T_ID(id_str), rec1);
+                m_pItemDataVector->push_back(item_data);
+                k++; // Skip next iteration so as the value only for rect1
+            }
+        }
+    }
+
+    //имя секции и линии откуда будут загружаться id
+    static const char* section_name;
+    static const char* line_name;
 
 public:
-											CIni_IdToIndex				();
-	virtual									~CIni_IdToIndex				();
+                                            CIni_IdToIndex();
+    virtual ~CIni_IdToIndex();
 
-	static	void							InitInternal				();
-	static const ITEM_DATA*					GetById						(const T_ID& str_id, bool no_assert = false);
-	static const ITEM_DATA*					GetByIndex					(T_INDEX index, bool no_assert = false);
+    static void InitInternal();
+    static const ITEM_DATA* GetById(const T_ID& str_id, bool no_assert = false);
+    static const ITEM_DATA* GetByIndex(T_INDEX index, bool no_assert = false);
 
-	static const T_INDEX					IdToIndex					(const T_ID& str_id, T_INDEX default_index = T_INDEX(-1), bool no_assert = false)
-	{
-		const ITEM_DATA* item = GetById(str_id, no_assert);
-		return item?item->index:default_index;
-	}
-	static const T_ID						IndexToId					(T_INDEX index, T_ID default_id = NULL, bool no_assert = false)
-	{
-		const ITEM_DATA* item = GetByIndex(index, no_assert);
-		return item?item->id:default_id;
-	}
+    static const T_INDEX IdToIndex(const T_ID& str_id, T_INDEX default_index = T_INDEX(-1), bool no_assert = false)
+    {
+        const ITEM_DATA* item = GetById(str_id, no_assert);
+        return item?item->index:default_index;
+    }
+    static const T_ID IndexToId(T_INDEX index, T_ID default_id = NULL, bool no_assert = false)
+    {
+        const ITEM_DATA* item = GetByIndex(index, no_assert);
+        return item?item->id:default_id;
+    }
 
-	static const T_INDEX					GetMaxIndex() { return u32(m_pItemDataVector->size()) - 1; }
+    static const T_INDEX GetMaxIndex() { return u32(m_pItemDataVector->size()) - 1; }
 
-	//удаление статичекого массива
-	static void								DeleteIdToIndexData			();
+    //удаление статичекого массива
+    static void DeleteIdToIndexData();
 };
 
 
@@ -103,61 +103,61 @@ CSINI_IdToIndex::~CIni_IdToIndex()
 
 
 TEMPLATE_SPECIALIZATION
-const ITEM_DATA* CSINI_IdToIndex::GetById (const T_ID& str_id, bool no_assert)
+const ITEM_DATA* CSINI_IdToIndex::GetById(const T_ID& str_id, bool no_assert)
 {
-	auto it = m_pItemDataVector->begin();
-	for(; m_pItemDataVector->end() != it; it++)
-	{
-		if(!xr_strcmp((*it).id, str_id))
-			break;
-	}
+    auto it = m_pItemDataVector->begin();
+    for (; m_pItemDataVector->end() != it; it++)
+    {
+        if (!xr_strcmp((*it).id, str_id))
+            break;
+    }
 
-	if(m_pItemDataVector->end() == it)
-	{
-		g_pScriptEngine->print_stack();
-		R_ASSERT3(no_assert, "item not found, id", *str_id);
-		return NULL;
-	}
+    if (m_pItemDataVector->end() == it)
+    {
+        g_pScriptEngine->print_stack();
+        R_ASSERT3(no_assert, "item not found, id", *str_id);
+        return NULL;
+    }
 
-	return &(*it);
+    return &(*it);
 }
 
 TEMPLATE_SPECIALIZATION
 const ITEM_DATA* CSINI_IdToIndex::GetByIndex(T_INDEX index, bool no_assert)
 {
-	if((size_t)index>=m_pItemDataVector->size())
-	{
-		if(!no_assert)
-			Debug.fatal(DEBUG_INFO,"item by index not found in section %s, line %s", section_name, line_name);
+    if ((size_t)index>=m_pItemDataVector->size())
+    {
+        if (!no_assert)
+            Debug.fatal(DEBUG_INFO,"item by index not found in section %s, line %s", section_name, line_name);
 
-		g_pScriptEngine->print_stack();
-		return NULL;
-	}
-	return &(m_pItemDataVector->at(index));
+        g_pScriptEngine->print_stack();
+        return NULL;
+    }
+    return &(m_pItemDataVector->at(index));
 }
 
 TEMPLATE_SPECIALIZATION
-void CSINI_IdToIndex::DeleteIdToIndexData	()
+void CSINI_IdToIndex::DeleteIdToIndexData()
 {
-	xr_delete(m_pItemDataVector);
+    xr_delete(m_pItemDataVector);
 }
 
 TEMPLATE_SPECIALIZATION
-void CSINI_IdToIndex::InitInternal ()
+void CSINI_IdToIndex::InitInternal()
 {
-	VERIFY(!m_pItemDataVector);
-	T_INIT::InitIdToIndex();
-	{
-		m_pItemDataVector = new T_VECTOR;
+    VERIFY(!m_pItemDataVector);
+    T_INIT::InitIdToIndex();
+    {
+        m_pItemDataVector = new T_VECTOR;
 
-		VERIFY(section_name);
-		VERIFY(line_name);
+        VERIFY(section_name);
+        VERIFY(line_name);
 
-		const char*	cfgRecord	= pSettings->r_string(section_name, line_name); VERIFY(cfgRecord);
-		u32		count		= _GetItemCount(cfgRecord);
-		LoadItemData<ITEM_REC_NUM>(count, cfgRecord);
+        const char* cfgRecord = pSettings->r_string(section_name, line_name); VERIFY(cfgRecord);
+        u32 count = _GetItemCount(cfgRecord);
+        LoadItemData<ITEM_REC_NUM>(count, cfgRecord);
 
-	}
+    }
 }
 
 #undef TEMPLATE_SPECIALIZATION

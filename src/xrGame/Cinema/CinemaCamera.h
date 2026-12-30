@@ -6,91 +6,91 @@ namespace Cinema
 {
 struct CameraState
 {
-	bool IsActive = true;
-	bool IsAttached = true;
-	Fvector Position = Fvector().set(0.0f, 0.0f, 0.0f);
-	Fmatrix Orientation = Fidentity;
-	float FovA = 0.0f, FovB = 0.0f, Weight = 1.0f;
+    bool IsActive = true;
+    bool IsAttached = true;
+    Fvector Position = Fvector().set(0.0f, 0.0f, 0.0f);
+    Fmatrix Orientation = Fidentity;
+    float FovA = 0.0f, FovB = 0.0f, Weight = 1.0f;
 };
 
 class CameraEffector final : public CEffectorCam
 {
 public:
-	explicit CameraEffector(xr_shared_ptr<CameraState> Shared);
-	~CameraEffector() override;
-	bool AbsolutePositioning() override;
-	bool ProcessCam(SCamEffectorInfo& Info) override;
+    explicit CameraEffector(xr_shared_ptr<CameraState> Shared);
+    ~CameraEffector() override;
+    bool AbsolutePositioning() override;
+    bool ProcessCam(SCamEffectorInfo& Info) override;
 
 private:
-	xr_shared_ptr<CameraState> State;
+    xr_shared_ptr<CameraState> State;
 };
 
 class Spline
 {
 public:
-	void Build(const CameraBlock& Block);
-	void Evaluate(float Time, Fvector& Position, Fmatrix& Orientation) const;
-	bool Empty() const { return Points.empty(); }
-	bool Handles(u32 Key, Fvector& In, Fvector& Out) const;
+    void Build(const CameraBlock& Block);
+    void Evaluate(float Time, Fvector& Position, Fmatrix& Orientation) const;
+    bool Empty() const { return Points.empty(); }
+    bool Handles(u32 Key, Fvector& In, Fvector& Out) const;
 
 private:
-	struct Point
-	{
-		float Time = 0.0f;
-		Interp Mode = Interp::Linear;
-		u32 Key = 0;
-		double Value[7] = {};
-		double Ahead[7] = {};
-		double Back[7] = {};
-	};
-	xr_vector<Point> Points;
+    struct Point
+    {
+        float Time = 0.0f;
+        Interp Mode = Interp::Linear;
+        u32 Key = 0;
+        double Value[7] = {};
+        double Ahead[7] = {};
+        double Back[7] = {};
+    };
+    xr_vector<Point> Points;
 };
 
 struct CameraPose
 {
-	Fvector Position = Fvector().set(0.0f, 0.0f, 0.0f);
-	Fmatrix Orientation = Fidentity;
-	float Fov = 0.0f;
-	Fvector4 Dof = {};
-	Fvector4 Lens = {};
-	Fvector4 Shape = {};
-	Fvector4 Timing = {};
-	bool HasDof = false;
-	bool IsPhysical = false;
+    Fvector Position = Fvector().set(0.0f, 0.0f, 0.0f);
+    Fmatrix Orientation = Fidentity;
+    float Fov = 0.0f;
+    Fvector4 Dof = {};
+    Fvector4 Lens = {};
+    Fvector4 Shape = {};
+    Fvector4 Timing = {};
+    bool HasDof = false;
+    bool IsPhysical = false;
 };
 
 struct CameraSample
 {
-	bool IsActive = false;
-	s32 Block = -1;
-	CameraPose A;
-	CameraPose B;
-	float Weight = 1.0f;
-	Fvector Shift = Fvector().set(0.0f, 0.0f, 0.0f);
-	Fmatrix Turn = Fidentity;
+    bool IsActive = false;
+    s32 Block = -1;
+    CameraPose A;
+    CameraPose B;
+    float Weight = 1.0f;
+    Fvector Shift = Fvector().set(0.0f, 0.0f, 0.0f);
+    Fmatrix Turn = Fidentity;
 };
 
 inline constexpr u8 MissingParent = 1, MissingParentBone = 2, MissingTarget = 4, MissingTargetBone = 8, MissingFocus = 16, MissingFocusBone = 32;
 
 struct LinkFrames
 {
-	Fmatrix Parent = Fidentity;
-	Fvector Look = Fvector().set(0.0f, 0.0f, 0.0f);
-	bool HasParent = false;
-	bool HasLook = false;
-	bool IsYawOnly = false;
-	u8 Problems = 0;
-	float Weight = 1.0f;
-	float LookWeight = 1.0f;
+    Fmatrix Parent = Fidentity;
+    Fvector Look = Fvector().set(0.0f, 0.0f, 0.0f);
+    bool HasParent = false;
+    bool HasLook = false;
+    bool IsYawOnly = false;
+    u8 Problems = 0;
+    float Weight = 1.0f;
+    float LookWeight = 1.0f;
 };
 
 struct BlockCache
 {
-	xr_vector<PoseKey> Keys;
-	Curves::AreaTable TimeScaleArea;
-	LinkFrames Frames;
-	Fvector FocusPoint = Fvector().set(0.0f, 0.0f, 0.0f);
-	bool HasFocus = false;
+    xr_vector<PoseKey> Keys;
+    Curves::AreaTable TimeScaleArea;
+    LinkFrames Frames;
+    Fvector FocusPoint = Fvector().set(0.0f, 0.0f, 0.0f);
+    bool HasFocus = false;
 };
 }
 
@@ -107,8 +107,8 @@ inline constexpr float ShakeAnchor = 1e-3f;
 
 struct ClipSpan
 {
-	float Start = 0.0f;
-	float Length = 0.0f;
+    float Start = 0.0f;
+    float Length = 0.0f;
 };
 
 float BlockStart(const CameraData& Data, u32 Block);

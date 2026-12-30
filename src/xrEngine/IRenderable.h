@@ -6,29 +6,29 @@
 //////////////////////////////////////////////////////////////////////////
 // definition ("Renderable")
 class ENGINE_API IRenderable:
-	public ISpatialOwner
+    public ISpatialOwner
 {
 public:
-	struct 
-	{
-		Fmatrix							xform						;
-		IRenderVisual*					visual						;
-		IRender_ObjectSpecific*			pROS						;
-		bool							pROS_Allowed				;
-		bool							pROS_IgnoreFoliage			;
-	}	renderable;
+    struct
+    {
+        Fmatrix xform ;
+        IRenderVisual* visual ;
+        IRender_ObjectSpecific* pROS ;
+        bool pROS_Allowed ;
+        bool pROS_IgnoreFoliage ;
+    } renderable;
 
 public:
-										IRenderable					();
-	virtual ~IRenderable				() override;
-	IRender_ObjectSpecific*				renderable_ROS				()	;
+                                        IRenderable();
+    virtual ~IRenderable() override;
+    IRender_ObjectSpecific* renderable_ROS() ;
 
-	virtual	void						renderable_Render			()	= 0;
-	virtual	bool						renderable_ShadowGenerate	()	{ return false; };
-	virtual	bool						renderable_ShadowReceive	()	{ return false; };
+    virtual void renderable_Render() = 0;
+    virtual bool renderable_ShadowGenerate() { return false; };
+    virtual bool renderable_ShadowReceive() { return false; };
 
 
-	virtual IRenderable* dcast_Renderable() override { return this; }
+    virtual IRenderable* dcast_Renderable() override { return this; }
 };
 
 #endif // IRENDERABLE_H_INCLUDED

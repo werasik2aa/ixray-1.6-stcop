@@ -15,7 +15,7 @@
 #endif
 
 namespace MemorySpace {
-	struct CHitObject;
+    struct CHitObject;
 };
 
 class CEntityAlive;
@@ -24,68 +24,68 @@ class CAI_Stalker;
 
 class CHitMemoryManager {
 public:
-	typedef MemorySpace::CHitObject					CHitObject;
-	typedef xr_vector<CHitObject>					HITS;
+    typedef MemorySpace::CHitObject CHitObject;
+    typedef xr_vector<CHitObject> HITS;
 
 private:
-	struct CDelayedHitObject {
-		ALife::_OBJECT_ID		m_object_id;
-		CHitObject				m_hit_object;
-	};
+    struct CDelayedHitObject {
+        ALife::_OBJECT_ID m_object_id;
+        CHitObject m_hit_object;
+    };
 
 private:
-	typedef xr_vector<CDelayedHitObject>			DELAYED_HIT_OBJECTS;
+    typedef xr_vector<CDelayedHitObject> DELAYED_HIT_OBJECTS;
 
 private:
-	CCreature				*m_object;
-	CAI_Stalker					*m_stalker;
-	HITS						*m_hits;
-	DELAYED_HIT_OBJECTS			m_delayed_objects;
-	u32							m_max_hit_count;
+    CCreature *m_object;
+    CAI_Stalker *m_stalker;
+    HITS *m_hits;
+    DELAYED_HIT_OBJECTS m_delayed_objects;
+    u32 m_max_hit_count;
 #ifdef USE_SELECTED_HIT
-	CHitObject					*m_selected_hit;
+    CHitObject *m_selected_hit;
 #endif
-	ALife::_OBJECT_ID			m_last_hit_object_id;
-	u32							m_last_hit_time;
+    ALife::_OBJECT_ID m_last_hit_object_id;
+    u32 m_last_hit_time;
 
 public:
-	IC							CHitMemoryManager	(CCreature *object, CAI_Stalker *stalker);
-	virtual						~CHitMemoryManager	();
-	virtual	void				Load				(const char* section);
-	virtual	void				reinit				();
-	virtual	void				reload				(const char* section);
-	virtual void				update				();
-			void				remove_links		(CObject *object);
-			void				remove				(const MemorySpace::CHitObject *hit_object);
+    IC CHitMemoryManager(CCreature *object, CAI_Stalker *stalker);
+    virtual ~CHitMemoryManager();
+    virtual void Load(const char* section);
+    virtual void reinit();
+    virtual void reload(const char* section);
+    virtual void update();
+            void remove_links(CObject *object);
+            void remove(const MemorySpace::CHitObject *hit_object);
 
 public:
-			void				add					(const CEntityAlive	*who);
-			void				add					(float amount, const Fvector &local_direction, const CObject *who, s16 element);
-			void				add					(const CHitObject &hit_object);
+            void add(const CEntityAlive *who);
+            void add(float amount, const Fvector &local_direction, const CObject *who, s16 element);
+            void add(const CHitObject &hit_object);
 
 public:
-	IC		const HITS			&objects			() const;
+    IC const HITS &objects() const;
 #ifdef USE_SELECTED_HIT
-	IC		const CHitObject	*hit				() const;
+    IC const CHitObject *hit() const;
 #endif
-			const CHitObject	*hit				(const CEntityAlive *object) const;
-	IC		void				set_squad_objects	(HITS *squad_objects);
-	IC		const ALife::_OBJECT_ID	&last_hit_object_id	() const;
-	IC		u32 const &			last_hit_time			() const;
+            const CHitObject *hit(const CEntityAlive *object) const;
+    IC void set_squad_objects(HITS *squad_objects);
+    IC const ALife::_OBJECT_ID &last_hit_object_id() const;
+    IC u32 const & last_hit_time() const;
 
 public:
-			void				enable				(const CObject *object, bool enable);
-			CCreature		&object				() const;
+            void enable(const CObject *object, bool enable);
+            CCreature &object() const;
 
 public:
-			void				save				(NET_Packet &packet) const;
-	void				load				(IReader &packet);
-	virtual void Serialize(ISaveObject& Object);
-	virtual void SerializeSingle(ISaveObject& Object, CHitObject& Value);
-			void				on_requested_spawn	(CObject *object);
+            void save(NET_Packet &packet) const;
+    void load(IReader &packet);
+    virtual void Serialize(ISaveObject& Object);
+    virtual void SerializeSingle(ISaveObject& Object, CHitObject& Value);
+            void on_requested_spawn(CObject *object);
 
 private:
-			void				clear_delayed_objects	();
+            void clear_delayed_objects();
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -97,46 +97,46 @@ private:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CHitMemoryManager::CHitMemoryManager							(CCreature *object, CAI_Stalker *stalker)
+IC CHitMemoryManager::CHitMemoryManager(CCreature *object, CAI_Stalker *stalker)
 {
-	VERIFY			(object);
-	m_object		= object;
-	m_stalker		= stalker;
+    VERIFY(object);
+    m_object = object;
+    m_stalker = stalker;
 #ifdef USE_SELECTED_HIT
-	m_selected_hit	= 0;
+    m_selected_hit = 0;
 #endif
 }
 
-IC	const CHitMemoryManager::HITS &CHitMemoryManager::objects		() const
+IC const CHitMemoryManager::HITS &CHitMemoryManager::objects() const
 {
-	VERIFY			(m_hits);
-	return			(*m_hits);
+    VERIFY(m_hits);
+    return (*m_hits);
 }
 
 #ifdef USE_SELECTED_HIT
-IC	const CHitMemoryManager::CHitObject *CHitMemoryManager::hit		() const
+IC const CHitMemoryManager::CHitObject *CHitMemoryManager::hit() const
 {
-	return			(m_selected_hit);
+    return (m_selected_hit);
 }
 #endif
 
-IC	void CHitMemoryManager::set_squad_objects						(xr_vector<CHitObject> *squad_objects)
+IC void CHitMemoryManager::set_squad_objects(xr_vector<CHitObject> *squad_objects)
 {
-	m_hits			= squad_objects;
+    m_hits = squad_objects;
 }
 
-IC	CCreature &CHitMemoryManager::object						() const
+IC CCreature &CHitMemoryManager::object() const
 {
-	VERIFY			(m_object);
-	return			(*m_object);
+    VERIFY(m_object);
+    return (*m_object);
 }
 
-IC const ALife::_OBJECT_ID &CHitMemoryManager::last_hit_object_id	() const
+IC const ALife::_OBJECT_ID &CHitMemoryManager::last_hit_object_id() const
 {
-	return			(m_last_hit_object_id);
+    return (m_last_hit_object_id);
 }
 
-IC	u32 const& CHitMemoryManager::last_hit_time						() const
+IC u32 const& CHitMemoryManager::last_hit_time() const
 {
-	return			(m_last_hit_time);
+    return (m_last_hit_time);
 }

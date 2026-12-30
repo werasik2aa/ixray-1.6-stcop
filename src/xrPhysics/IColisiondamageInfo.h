@@ -7,19 +7,19 @@ class ICollisionHitCallback;
 class ICollisionDamageInfo
 {
 public:
-		virtual const SRagdollImpact& GetRagdollImpact() const = 0;
-		virtual float					ContactVelocity				()				const						=0;
-		virtual void					HitDir						(Fvector &dir)	const						=0;
-		virtual const	Fvector&		HitPos						()				const						=0;
-		virtual ALife::_OBJECT_ID						DamageInitiatorID			()				const						=0;
-		virtual CObject					*DamageInitiator			()				const						=0;
-		virtual ALife::EHitType			HitType						()				const						=0;
-		virtual ICollisionHitCallback	*HitCallback				()				const						=0;
-		virtual void					Reinit						()											=0;
-		virtual void					SetInitiated				()											=0;
-		virtual bool					IsInitiated					()				const						=0;
-		virtual bool					GetAndResetInitiated		()											=0;
+        virtual const SRagdollImpact& GetRagdollImpact() const = 0;
+        virtual float ContactVelocity() const =0;
+        virtual void HitDir(Fvector &dir) const =0;
+        virtual const Fvector& HitPos() const =0;
+        virtual ALife::_OBJECT_ID DamageInitiatorID() const =0;
+        virtual CObject *DamageInitiator() const =0;
+        virtual ALife::EHitType HitType() const =0;
+        virtual ICollisionHitCallback *HitCallback() const =0;
+        virtual void Reinit() =0;
+        virtual void SetInitiated() =0;
+        virtual bool IsInitiated() const =0;
+        virtual bool GetAndResetInitiated() =0;
 protected:
-		virtual							~ICollisionDamageInfo		() = default;
+        virtual ~ICollisionDamageInfo() = default;
 };
 #endif

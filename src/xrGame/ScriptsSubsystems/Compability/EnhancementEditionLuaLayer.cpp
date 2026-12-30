@@ -13,78 +13,78 @@
 
 void ExportEELayer(lua_State* L)
 {
-	// Other trash module
-	luabind::module(L)
-	[
-		luabind::def("unlock_trophy",    +[]() {}),
-		luabind::def("get_platform_id",  +[]() { return 7; }),
-		luabind::def("detectKeyboard",   +[]() { return true; }),
-		luabind::def("detectController", +[]() { return GGamepadService->GamePadDevice != nullptr; }),
+    // Other trash module
+    luabind::module(L)
+    [
+        luabind::def("unlock_trophy", +[]() {}),
+        luabind::def("get_platform_id", +[]() { return 7; }),
+        luabind::def("detectKeyboard", +[]() { return true; }),
+        luabind::def("detectController", +[]() { return GGamepadService->GamePadDevice != nullptr; }),
 
-		// консольная хуйня, скип
-		luabind::def("savedata_delete",  +[]() {}), 
-		luabind::def("set_current_user", +[]() {}),
-		luabind::def("is_full_savedata", +[]() { return false; })
-	];
+        // консольная хуйня, скип
+        luabind::def("savedata_delete", +[]() {}),
+        luabind::def("set_current_user", +[]() {}),
+        luabind::def("is_full_savedata", +[]() { return false; })
+    ];
 
-	// Enum для платформ
-	luabind::module(L, "platform_ids")
-	[
-		luabind::def("zerofunc", +[](){})
-	];
-	luabind::object platform_ids = luabind::get_globals(L)["platform_ids"];
-	platform_ids["PLATFORM_ORBIS"] = 0;
-	platform_ids["PLATFORM_PROSPERO"] = 1;
-	platform_ids["PLATFORM_DURANGO"] = 2;
-	platform_ids["PLATFORM_GDK"] = 3;
-	platform_ids["PLATFORM_GDK_1440"] = 4;
-	platform_ids["PLATFORM_GDK_4K"] = 5;
-	platform_ids["PLATFORM_NX64"] = 6;
-	platform_ids["PLATFORM_WIN64"] = 7;
+    // Enum для платформ
+    luabind::module(L, "platform_ids")
+    [
+        luabind::def("zerofunc", +[](){})
+    ];
+    luabind::object platform_ids = luabind::get_globals(L)["platform_ids"];
+    platform_ids["PLATFORM_ORBIS"] = 0;
+    platform_ids["PLATFORM_PROSPERO"] = 1;
+    platform_ids["PLATFORM_DURANGO"] = 2;
+    platform_ids["PLATFORM_GDK"] = 3;
+    platform_ids["PLATFORM_GDK_1440"] = 4;
+    platform_ids["PLATFORM_GDK_4K"] = 5;
+    platform_ids["PLATFORM_NX64"] = 6;
+    platform_ids["PLATFORM_WIN64"] = 7;
 
-	// GameGraph module
-	// TODO: В идеале вынести это в отдельный класс CGameGraph
-	luabind::module(L)
-	[
-		luabind::def("gg_vertex_level_id", +[](u32 VertexID) 
-		{
-			return ai().game_graph().valid_vertex_id(VertexID) ? ai().game_graph().vertex(VertexID)->level_id() : GameGraph::_LEVEL_ID(-1);
-		}),
+    // GameGraph module
+    // TODO: В идеале вынести это в отдельный класс CGameGraph
+    luabind::module(L)
+    [
+        luabind::def("gg_vertex_level_id", +[](u32 VertexID)
+        {
+            return ai().game_graph().valid_vertex_id(VertexID) ? ai().game_graph().vertex(VertexID)->level_id() : GameGraph::_LEVEL_ID(-1);
+        }),
 
-		luabind::def("gg_level_vertex_id", +[](u32 VertexID) 
-		{
-			return ai().game_graph().valid_vertex_id(VertexID) ? ai().game_graph().vertex(VertexID)->level_vertex_id() : u32(-1);
-		}),
-			
-		luabind::def("gg_levels_count", +[]() 
-		{
-			return ai().game_graph().header().levels().size();
-		}),
-			
-		luabind::def("gg_level_id", +[](size_t index)
-		{
-			const auto& Levels = ai().game_graph().header().levels();
-			return index < Levels.size() ? Levels.get_key_at(index) : GameGraph::_LEVEL_ID(-1);
-		}),
+        luabind::def("gg_level_vertex_id", +[](u32 VertexID)
+        {
+            return ai().game_graph().valid_vertex_id(VertexID) ? ai().game_graph().vertex(VertexID)->level_vertex_id() : u32(-1);
+        }),
 
-		luabind::def("gg_accessible", +[](u32 VertexID, bool Value)
-		{
-			if (ai().game_graph().valid_vertex_id(VertexID))
-				ai().game_graph().accessible(VertexID, Value);
-		}),
+        luabind::def("gg_levels_count", +[]()
+        {
+            return ai().game_graph().header().levels().size();
+        }),
 
-		luabind::def("gg_distance", +[](u32 LeftVertexID, u32 RightVertexID)
-		{
-			if (!ai().game_graph().valid_vertex_id(LeftVertexID) || !ai().game_graph().valid_vertex_id(RightVertexID))
-				return std::numeric_limits<float>::max();
-			auto RightPoint = ai().game_graph().vertex(RightVertexID)->game_point();
-			return ai().game_graph().vertex(LeftVertexID)->game_point().distance_to(RightPoint);
-		})
-	];
+        luabind::def("gg_level_id", +[](size_t index)
+        {
+            const auto& Levels = ai().game_graph().header().levels();
+            return index < Levels.size() ? Levels.get_key_at(index) : GameGraph::_LEVEL_ID(-1);
+        }),
 
-	// FX: xr_sound_impl через костыль
-	const char* xr_sound_code =
-	R"(
+        luabind::def("gg_accessible", +[](u32 VertexID, bool Value)
+        {
+            if (ai().game_graph().valid_vertex_id(VertexID))
+                ai().game_graph().accessible(VertexID, Value);
+        }),
+
+        luabind::def("gg_distance", +[](u32 LeftVertexID, u32 RightVertexID)
+        {
+            if (!ai().game_graph().valid_vertex_id(LeftVertexID) || !ai().game_graph().valid_vertex_id(RightVertexID))
+                return std::numeric_limits<float>::max();
+            auto RightPoint = ai().game_graph().vertex(RightVertexID)->game_point();
+            return ai().game_graph().vertex(LeftVertexID)->game_point().distance_to(RightPoint);
+        })
+    ];
+
+    // FX: xr_sound_impl через костыль
+    const char* xr_sound_code =
+    R"(
 		xr_sound_impl =
 		{
 			play_all_sound_looped_impl = function(obj)
@@ -117,19 +117,19 @@ void ExportEELayer(lua_State* L)
 		}
 	)";
 
-	if (luaL_loadbuffer(L, xr_sound_code, strlen(xr_sound_code), "xr_sound_impl") == 0)
-	{
-		if (lua_pcall(L, 0, 0, 0) != 0)
-		{
-			const char* error = lua_tostring(L, -1);
-			Msg("![xr_sound_impl load error]: %s", error);
-			lua_pop(L, 1);
-		}
-	}
-	else
-	{
-		const char* error = lua_tostring(L, -1);
-		Msg("![xr_sound_impl loadbuffer error]: %s", error);
-		lua_pop(L, 1);
-	}
+    if (luaL_loadbuffer(L, xr_sound_code, strlen(xr_sound_code), "xr_sound_impl") == 0)
+    {
+        if (lua_pcall(L, 0, 0, 0) != 0)
+        {
+            const char* error = lua_tostring(L, -1);
+            Msg("![xr_sound_impl load error]: %s", error);
+            lua_pop(L, 1);
+        }
+    }
+    else
+    {
+        const char* error = lua_tostring(L, -1);
+        Msg("![xr_sound_impl loadbuffer error]: %s", error);
+        lua_pop(L, 1);
+    }
 }

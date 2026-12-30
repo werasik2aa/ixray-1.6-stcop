@@ -22,68 +22,68 @@ extern void execute_console_command_deferred(CConsole* c, const char* string_to_
 
 extern const char* alife_section;
 
-CAutosaveManager::CAutosaveManager			()
+CAutosaveManager::CAutosaveManager()
 {
-	save_str.printf("save %s - %s", Core.UserName, g_pStringTable->translate("autosave").c_str());
+    save_str.printf("save %s - %s", Core.UserName, g_pStringTable->translate("autosave").c_str());
 
-	u32							hours,minutes,seconds;
-	const char*						section = alife_section;
+    u32 hours,minutes,seconds;
+    const char* section = alife_section;
 
-	m_last_autosave_time		= Device.dwTimeGlobal;
+    m_last_autosave_time = Device.dwTimeGlobal;
 
-	sscanf						(pSettings->r_string(section,"delay_autosave_interval"),"%u:%u:%u",&hours,&minutes,&seconds);
-	m_delay_autosave_interval	= (u32)generate_time(1,1,1,hours,minutes,seconds);
+    sscanf(pSettings->r_string(section,"delay_autosave_interval"),"%u:%u:%u",&hours,&minutes,&seconds);
+    m_delay_autosave_interval = (u32)generate_time(1,1,1,hours,minutes,seconds);
 
-	m_not_ready_count			= 0;
+    m_not_ready_count = 0;
 
-	shedule.t_min				= 5000;
-	shedule.t_max				= 5000;
-	shedule_register			();
+    shedule.t_min = 5000;
+    shedule.t_max = 5000;
+    shedule_register();
 }
 
-CAutosaveManager::~CAutosaveManager			()
+CAutosaveManager::~CAutosaveManager()
 {
-	shedule_unregister			();
+    shedule_unregister();
 }
 
-float CAutosaveManager::shedule_Scale		()
+float CAutosaveManager::shedule_Scale()
 {
-	return						(.5f);
+    return (.5f);
 }
 
 bool g_autosaves_enabled = true;
 int g_autosaves_interval = 65;
 
-void CAutosaveManager::shedule_Update		(u32 dt)
+void CAutosaveManager::shedule_Update(u32 dt)
 {
-	PROF_EVENT("CAutosaveManager::shedule_Update");
-	inherited::shedule_Update	(dt);
+    PROF_EVENT("CAutosaveManager::shedule_Update");
+    inherited::shedule_Update(dt);
 
-	if (!g_autosaves_enabled)
-	{
-		return;
-	}
+    if (!g_autosaves_enabled)
+    {
+        return;
+    }
 
-	if (!ai().get_alife())
-	{
-		return;
-	}
+    if (!ai().get_alife())
+    {
+        return;
+    }
 
-	if (last_autosave_time() + (g_autosaves_interval * 60 * 1000) >= Device.dwTimeGlobal)
-	{
-		return;
-	}
+    if (last_autosave_time() + (g_autosaves_interval * 60 * 1000) >= Device.dwTimeGlobal)
+    {
+        return;
+    }
 
-	if (Device.dwPrecacheFrame || !g_actor || !ready_for_autosave() || !Actor()->g_Alive()) {
-		delay_autosave			();
-		return;
-	}
-		
-	update_autosave_time		();
-	execute_console_command_deferred(Console, save_str.c_str());
+    if (Device.dwPrecacheFrame || !g_actor || !ready_for_autosave() || !Actor()->g_Alive()) {
+        delay_autosave();
+        return;
+    }
+
+    update_autosave_time();
+    execute_console_command_deferred(Console, save_str.c_str());
 }
 
-void CAutosaveManager::on_game_loaded	()
+void CAutosaveManager::on_game_loaded()
 {
-	m_last_autosave_time		= Device.dwTimeGlobal;
+    m_last_autosave_time = Device.dwTimeGlobal;
 }

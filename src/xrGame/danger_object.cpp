@@ -9,6 +9,6 @@
 #include "StdAfx.h"
 #include "danger_object.h"
 
-CDangerObject::~CDangerObject	()
+CDangerObject::~CDangerObject()
 {
 }

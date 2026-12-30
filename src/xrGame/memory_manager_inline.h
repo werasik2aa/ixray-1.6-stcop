@@ -12,85 +12,85 @@
 #include "visual_memory_manager.h"
 
 template <typename T, typename _predicate>
-IC	void CMemoryManager::fill_enemies	(const xr_vector<T>* objects, const _predicate &predicate) const
+IC void CMemoryManager::fill_enemies(const xr_vector<T>* objects, const _predicate &predicate) const
 {
-	if (objects == nullptr)
-		return;
-	
-	for (auto& member : *objects)
-	{
-		if (!member.m_enabled)
-			continue;
+    if (objects == nullptr)
+        return;
 
-		if (!member.m_object)
-			continue;
+    for (auto& member : *objects)
+    {
+        if (!member.m_enabled)
+            continue;
 
-		CEntityAlive* _enemy = NULL;
-		if constexpr (std::is_same_v<T, CVisibleObject> || std::is_same_v<T, CSoundObject>)
-			_enemy = const_cast<CGameObject*>(member.m_object)->cast_entity_alive();
-		else
-			_enemy = const_cast<CEntityAlive*>(member.m_object);
+        if (!member.m_object)
+            continue;
 
-		if (_enemy && enemy().useful(_enemy))
-			predicate		(_enemy);
-	}
+        CEntityAlive* _enemy = NULL;
+        if constexpr(std::is_same_v<T, CVisibleObject> || std::is_same_v<T, CSoundObject>)
+            _enemy = const_cast<CGameObject*>(member.m_object)->cast_entity_alive();
+        else
+            _enemy = const_cast<CEntityAlive*>(member.m_object);
+
+        if (_enemy && enemy().useful(_enemy))
+            predicate(_enemy);
+    }
 }
 
 template <typename _predicate>
 IC void CMemoryManager::fill_enemies(const _predicate& predicate) const
 {
-	if (!m_visual || !m_enemy)
-	{
-		return;
-	}
+    if (!m_visual || !m_enemy)
+    {
+        return;
+    }
 
-	fill_enemies(m_visual->objectsPtr(), predicate);
+    fill_enemies(m_visual->objectsPtr(), predicate);
 }
 
-IC	CVisualMemoryManager	&CMemoryManager::visual		() const
+IC CVisualMemoryManager &CMemoryManager::visual() const
 {
-	VERIFY					(m_visual);
-	return					(*m_visual);
+    VERIFY(m_visual);
+    return (*m_visual);
 }
 
-IC	CSoundMemoryManager		&CMemoryManager::sound		() const
+IC CSoundMemoryManager &CMemoryManager::sound() const
 {
-	VERIFY					(m_sound);
-	return					(*m_sound);
+    VERIFY(m_sound);
+    return (*m_sound);
 }
 
-IC	CHitMemoryManager		&CMemoryManager::hit		() const
+IC CHitMemoryManager &CMemoryManager::hit() const
 {
-	VERIFY					(m_hit);
-	return					(*m_hit);
+    VERIFY(m_hit);
+    return (*m_hit);
 }
 
-IC	CEnemyManager			&CMemoryManager::enemy		() const
+IC CEnemyManager &CMemoryManager::enemy() const
 {
-	VERIFY					(m_enemy);
-	return					(*m_enemy);
+    VERIFY(m_enemy);
+    return (*m_enemy);
 }
 
-IC	CItemManager			&CMemoryManager::item		() const
+IC CItemManager &CMemoryManager::item() const
 {
-	VERIFY					(m_item);
-	return					(*m_item);
+    VERIFY(m_item);
+    return (*m_item);
 }
 
-IC	CDangerManager			&CMemoryManager::danger		() const
+IC CDangerManager &CMemoryManager::danger() const
 {
-	VERIFY					(m_danger);
-	return					(*m_danger);
+    VERIFY(m_danger);
+    return (*m_danger);
 }
 
-IC	CCreature &CMemoryManager::object				() const
+IC CCreature &CMemoryManager::object() const
 {
-	VERIFY					(m_object);
-	return					(*m_object);
+    VERIFY(m_object);
+    return (*m_object);
 }
 
-IC	CAI_Stalker	&CMemoryManager::stalker				() const
+IC CAI_Stalker &CMemoryManager::stalker() const
 {
-	VERIFY					(m_stalker);
-	return					(*m_stalker);
+    VERIFY(m_stalker);
+    return (*m_stalker);
 }

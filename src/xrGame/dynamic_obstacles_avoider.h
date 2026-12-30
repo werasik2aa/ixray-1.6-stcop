@@ -12,12 +12,12 @@
 
 class dynamic_obstacles_avoider : public static_obstacles_avoider {
 private:
-	typedef static_obstacles_avoider		inherited;
+    typedef static_obstacles_avoider inherited;
 
 protected:
-	virtual void		query				() override;
-	virtual bool		process_query		(const bool &change_path_state) override;
+    virtual void query() override;
+    virtual bool process_query(const bool &change_path_state) override;
 
 public:
-			bool		movement_enabled	() const;
+            bool movement_enabled() const;
 };

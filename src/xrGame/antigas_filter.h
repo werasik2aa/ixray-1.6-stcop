@@ -5,17 +5,17 @@ XREFLECT(LuaExport, Bases="CGameObject")
 class AntigasFilter final : public CInventoryItemObject
 {
 private:
-	bool bIsAllowed;
-	void SetAllowed(bool flag);
+    bool bIsAllowed;
+    void SetAllowed(bool flag);
 public:
-	HitImmunity::HitTypeSVec m_FilterProtection = {};
-	HitImmunity::HitTypeSVec m_FilterDamage = {};
+    HitImmunity::HitTypeSVec m_FilterProtection = {};
+    HitImmunity::HitTypeSVec m_FilterDamage = {};
 
-	XPROPERTY(LuaConstructor)
-	AntigasFilter();
-	virtual ~AntigasFilter() override;
+    XPROPERTY(LuaConstructor)
+    AntigasFilter();
+    virtual ~AntigasFilter() override;
 
-	virtual void Load(const char* section) override;
+    virtual void Load(const char* section) override;
 
-	bool IsAllowed();
+    bool IsAllowed();
 };

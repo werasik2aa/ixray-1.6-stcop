@@ -23,11 +23,11 @@ CGamepadService::~CGamepadService()
         SDL_RemoveTimer(RumbleTimerID);
         RumbleTimerID = 0;
     }
-    
+
     ClearTriggerEffect(true);
     ClearTriggerEffect(false);
     SetLED(0, 0, 255);
-	SetMicrophoneLED(false);
+    SetMicrophoneLED(false);
 
     DestroyHID();
 
@@ -83,10 +83,10 @@ void CGamepadService::FindHIDDevice()
                 CurrentDevice->vendor_id,
                 CurrentDevice->product_id
             );
-			isWireless = CurrentDevice->interface_number == -1;
+            isWireless = CurrentDevice->interface_number == -1;
             if (Type == EGamepadType::DualSense)
             {
-				SetMicrophoneLED(true); // inside CGamepadService it is enabled, but we need to send packet
+                SetMicrophoneLED(true); // inside CGamepadService it is enabled, but we need to send packet
             }
             SDL_hid_free_enumeration(Devices);
             return;
@@ -155,9 +155,9 @@ void CGamepadService::UpdateLEDByHP(float Health)
 void CGamepadService::SetLED(u8 Red, u8 Green, u8 Blue)
 {
     // Сохраняем текущие значения
-	CurrentLEDRed.store(Red);
-	CurrentLEDGreen.store(Green);
-	CurrentLEDBlue.store(Blue);
+    CurrentLEDRed.store(Red);
+    CurrentLEDGreen.store(Green);
+    CurrentLEDBlue.store(Blue);
 
     if (Type == EGamepadType::DualShock4)
     {
@@ -197,15 +197,15 @@ void CGamepadService::StopRumble()
     {
         CurrentLFRumble.store(0);
         CurrentHFRumble.store(0);
-        
+
         u8 Report[32] = {};
         Report[0] = 0x05;
         Report[1] = 0xFF;
         Report[4] = 0;
         Report[5] = 0;
-		Report[6] = CurrentLEDRed.load();
-		Report[7] = CurrentLEDGreen.load();
-		Report[8] = CurrentLEDBlue.load();
+        Report[6] = CurrentLEDRed.load();
+        Report[7] = CurrentLEDGreen.load();
+        Report[8] = CurrentLEDBlue.load();
 
         SDL_hid_write(HidDevice, Report, sizeof(Report));
     }
@@ -213,7 +213,7 @@ void CGamepadService::StopRumble()
     {
         SDL_RumbleGamepad(GamePadDevice, 0, 0, 0);
     }
-    
+
     RumbleTimerID = 0;
 }
 
@@ -228,8 +228,8 @@ void CGamepadService::SetTriggerResistance(bool RightTrigger, u8 StartPosition, 
     Force = std::min(Force, (u8)8);
 
     xr_vector<u8> array = {};
-	array.resize(GetPacketSize());
-	u8* Report = BeginOutputPacket(array);
+    array.resize(GetPacketSize());
+    u8* Report = BeginOutputPacket(array);
 
     // Enable trigger effect
     Report[1] = 0x04;
@@ -251,8 +251,8 @@ void CGamepadService::ClearTriggerEffect(bool RightTrigger)
     }
 
     xr_vector<u8> array = {};
-	array.resize(GetPacketSize());
-	u8* Report = BeginOutputPacket(array);
+    array.resize(GetPacketSize());
+    u8* Report = BeginOutputPacket(array);
 
     Report[1] = 0x04;
 
@@ -291,8 +291,8 @@ bool CGamepadService::Rumble(u16 LFRumble, u16 HFRumble, u16 DurationMS)
         Report[5] = (u8)(HFRumble / 257);
 
         Report[6] = CurrentLEDRed.load();
-		Report[7] = CurrentLEDGreen.load();
-		Report[8] = CurrentLEDBlue.load();
+        Report[7] = CurrentLEDGreen.load();
+        Report[8] = CurrentLEDBlue.load();
 
         int Result = SDL_hid_write(HidDevice, Report, sizeof(Report));
 
@@ -393,8 +393,8 @@ void CGamepadService::ShotTriggerEffect(bool RightTrigger, float Time)
     }
 
     xr_vector<u8> array;
-	array.resize(GetPacketSize());
-	u8* Report = BeginOutputPacket(array);
+    array.resize(GetPacketSize());
+    u8* Report = BeginOutputPacket(array);
 
     // Enable trigger effect
     Report[1] = 0x04;
@@ -428,8 +428,8 @@ void CGamepadService::MachineTriggerEffect(bool RightTrigger, u8 StartZone, bool
     }
 
     xr_vector<u8> array;
-	array.resize(GetPacketSize());
-	u8* Report = BeginOutputPacket(array);
+    array.resize(GetPacketSize());
+    u8* Report = BeginOutputPacket(array);
 
     // Enable trigger effect
     Report[1] = 0x04;
@@ -437,11 +437,11 @@ void CGamepadService::MachineTriggerEffect(bool RightTrigger, u8 StartZone, bool
     u8* Trigger = RightTrigger ? &Report[11] : &Report[22];
 
     Trigger[0] = 0x27; // Machine
-	Trigger[1] = StartZone;
-	Trigger[2] = Behavior ? 0x02 : !RightTrigger;
-	Trigger[3] = Force << 4 | (Amplitude & 0x0F);
-	Trigger[4] = Period;
-	Trigger[5] = Frequency;
+    Trigger[1] = StartZone;
+    Trigger[2] = Behavior ? 0x02 : !RightTrigger;
+    Trigger[3] = Force << 4 | (Amplitude & 0x0F);
+    Trigger[4] = Period;
+    Trigger[5] = Frequency;
 
     EndOutputPacket(array);
 
@@ -501,42 +501,42 @@ void CGamepadService::Update()
 
 Uint32 CGamepadService::RumbleTimerCallback(void*, SDL_TimerID, Uint32)
 {
-	if (GGamepadService != nullptr)
-	{
-		GGamepadService->StopRumble();
-	}
-	return 0;
+    if (GGamepadService != nullptr)
+    {
+        GGamepadService->StopRumble();
+    }
+    return 0;
 }
 
 u8 CGamepadService::GetPacketSize()
 {
-	u8 size = 32;
+    u8 size = 32;
 
-	if (Type == EGamepadType::DualSense)
-	{
-		size = IsGamepadWireless() ? 78 : 48;
-	}
-	return size;
+    if (Type == EGamepadType::DualSense)
+    {
+        size = IsGamepadWireless() ? 78 : 48;
+    }
+    return size;
 }
 
 bool CGamepadService::IsGamepadWireless()
 {
-	return isWireless;
+    return isWireless;
 }
 
 u8* CGamepadService::BeginOutputPacket(xr_vector<u8>& array)
 {
-	if (IsGamepadWireless())
+    if (IsGamepadWireless())
     {
-		array[0] = 0x31;
-		array[1] = 0x00; // Tag and sequence
-		array[2] = 0x10; // Magic value
-		return &array[2];
-	}
+        array[0] = 0x31;
+        array[1] = 0x00; // Tag and sequence
+        array[2] = 0x10; // Magic value
+        return &array[2];
+    }
     else
     {
-		array[0] = 0x02;
-		return &array[0];
+        array[0] = 0x02;
+        return &array[0];
     }
 }
 
@@ -544,35 +544,35 @@ void CGamepadService::EndOutputPacket(xr_vector<u8>& array)
 {
     if (isWireless)
     {
-		Uint8 ubHdr = 0xA2; // hidp header is part of the CRC calculation
-		Uint32 unCRC;
-		unCRC = SDL_crc32(0, &ubHdr, 1);
-		unCRC = SDL_crc32(unCRC, array.data(), (size_t)(GetPacketSize() - sizeof(unCRC)));
-		memcpy(&array[GetPacketSize() - sizeof(unCRC)], &unCRC, sizeof(unCRC));
-	}
+        Uint8 ubHdr = 0xA2; // hidp header is part of the CRC calculation
+        Uint32 unCRC;
+        unCRC = SDL_crc32(0, &ubHdr, 1);
+        unCRC = SDL_crc32(unCRC, array.data(), (size_t)(GetPacketSize() - sizeof(unCRC)));
+        memcpy(&array[GetPacketSize() - sizeof(unCRC)], &unCRC, sizeof(unCRC));
+    }
     if (SDL_hid_write(HidDevice, array.data(), GetPacketSize()) == -1)
     {
-		Msg(make_string<const char*>("! SDL Error while writing HID packet: %s", SDL_GetError()));
+        Msg(make_string<const char*>("! SDL Error while writing HID packet: %s", SDL_GetError()));
     }
 }
 
 void CGamepadService::SetMicrophoneLED(bool Value)
 {
     MicrophoneLEDEnabled = Value;
-	if (Type != EGamepadType::DualSense || HidDevice == nullptr)
-	{
-		return;
-	}
+    if (Type != EGamepadType::DualSense || HidDevice == nullptr)
+    {
+        return;
+    }
 
-	xr_vector<u8> array;
-	array.resize(GetPacketSize());
-	u8* Report = BeginOutputPacket(array);
+    xr_vector<u8> array;
+    array.resize(GetPacketSize());
+    u8* Report = BeginOutputPacket(array);
 
-	Report[1] = 0xFF;
-	Report[2] = 0x01; // Change LED
-	Report[9] = Value;
+    Report[1] = 0xFF;
+    Report[2] = 0x01; // Change LED
+    Report[9] = Value;
     // Toggle microphone itself?
     //Report[10] = Value ? 0x10 : 0x00;
 
-	EndOutputPacket(array);
+    EndOutputPacket(array);
 }

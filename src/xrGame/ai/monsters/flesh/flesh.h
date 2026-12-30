@@ -5,29 +5,29 @@
 
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CAI_Flesh final : public CBaseMonster,
-				  public CControlledEntity<CAI_Flesh> {
+                  public CControlledEntity<CAI_Flesh> {
 
-	typedef		CBaseMonster					inherited;
-	typedef		CControlledEntity<CAI_Flesh>	CControlled;
+    typedef CBaseMonster inherited;
+    typedef CControlledEntity<CAI_Flesh> CControlled;
 
 public:
-	const char*		RamPushType		() const override { return "flesh"; }
-							CAI_Flesh		();
-	virtual ~CAI_Flesh		() override;
+    const char* RamPushType() const override { return "flesh"; }
+                            CAI_Flesh();
+    virtual ~CAI_Flesh() override;
 
-	virtual void	Load					(const char* section) override;
-	virtual bool	net_Spawn				(CSE_Abstract* DC) override;
+    virtual void Load(const char* section) override;
+    virtual bool net_Spawn(CSE_Abstract* DC) override;
 
-	virtual void	CheckSpecParams			(u32 spec_params) override;
+    virtual void CheckSpecParams(u32 spec_params) override;
 
-	virtual bool	ability_can_drag		() override {return true;}
+    virtual bool ability_can_drag() override {return true;}
 
-	virtual char*	get_monster_class_name () override { return (char*)"flesh"; }
+    virtual char* get_monster_class_name() override { return (char*)"flesh"; }
 
 
 private:
-	bool	ConeSphereIntersection	(Fvector ConeVertex, float ConeAngle, Fvector ConeDir, 
-									Fvector SphereCenter, float SphereRadius);
-	
+    bool ConeSphereIntersection(Fvector ConeVertex, float ConeAngle, Fvector ConeDir,
+                                    Fvector SphereCenter, float SphereRadius);
+
 
 };

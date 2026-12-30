@@ -5,33 +5,33 @@ using namespace XRay;
 
 namespace
 {
-	void WriteTriangles(IWriter& Writer, const CDB::TRI* Tris, size_t Count)
-	{
-		for (size_t Index = 0; Index < Count; ++Index)
-		{
-			const auto& Tri = Tris[Index];
-			CDB::TRI_Vanilla Packed{{Tri.verts[0], Tri.verts[1], Tri.verts[2]}, Tri.dummy};
-			Writer.w(&Packed, sizeof(Packed));
-		}
-	}
+    void WriteTriangles(IWriter& Writer, const CDB::TRI* Tris, size_t Count)
+    {
+        for (size_t Index = 0; Index < Count; ++Index)
+        {
+            const auto& Tri = Tris[Index];
+            CDB::TRI_Vanilla Packed{{Tri.verts[0], Tri.verts[1], Tri.verts[2]}, Tri.dummy};
+            Writer.w(&Packed, sizeof(Packed));
+        }
+    }
 
-	bool ReadTriangles(IReader& Reader, xr_vector<CDB::TRI>& Tris, size_t Count)
-	{
-		if (Count > Reader.elapsed() / sizeof(CDB::TRI_Vanilla))
-		{
-			return false;
-		}
-		Tris.resize(Count);
-		for (auto& Tri : Tris)
-		{
-			CDB::TRI_Vanilla Packed;
-			Reader.r(&Packed, sizeof(Packed));
-			std::copy(std::begin(Packed.verts), std::end(Packed.verts), Tri.verts);
-			Tri.dummy = Packed.dummy;
-			Tri.StreamedSectorID = 0;
-		}
-		return true;
-	}
+    bool ReadTriangles(IReader& Reader, xr_vector<CDB::TRI>& Tris, size_t Count)
+    {
+        if (Count > Reader.elapsed() / sizeof(CDB::TRI_Vanilla))
+        {
+            return false;
+        }
+        Tris.resize(Count);
+        for (auto& Tri : Tris)
+        {
+            CDB::TRI_Vanilla Packed;
+            Reader.r(&Packed, sizeof(Packed));
+            std::copy(std::begin(Packed.verts), std::end(Packed.verts), Tri.verts);
+            Tri.dummy = Packed.dummy;
+            Tri.StreamedSectorID = 0;
+        }
+        return true;
+    }
 }
 
 CForm::ChunkHeader& CForm::IFormat::GetHeader()
@@ -62,7 +62,7 @@ bool CForm::CFormatVanilla::Write(xr_string_view FileName)
 {
     xr_stack_string_path Path = FileName.data();
     Path.append(".cform");
-    
+
     auto Writer = FS.wg_open(Path.c_str());
     if (!I_ASSERT(Writer))
     {
@@ -72,7 +72,7 @@ bool CForm::CFormatVanilla::Write(xr_string_view FileName)
     Writer->w(&Header, sizeof(Header));
     Writer->w(VertsPtr, Header.vertcount*sizeof(Fvector));
     WriteTriangles(*Writer, TrisPtr, Header.facecount);
-    
+
     return true;
 }
 
@@ -92,23 +92,23 @@ bool CForm::CFormatVanilla::Read(xr_string_view FileName)
         return false;
     }
     FileHash = crc32(FileReader->pointer(), FileReader->length());
-    
+
     FileReader->r(&Header, sizeof(Header));
     if (!I_ASSERT(Header.version == CFormVersions::Vanilla || Header.version == CFormVersions::VanillaChunkedData))
     {
         return false;
     }
-	if (Header.vertcount > FileReader->elapsed() / sizeof(Fvector))
-	{
-		return false;
-	}
-	VertsPtr = (Fvector*)FileReader->pointer();
-	FileReader->advance(Header.vertcount*sizeof(Fvector));
-	if (!ReadTriangles(*FileReader, ReadTris, Header.facecount))
-	{
-		return false;
-	}
-	TrisPtr = ReadTris.data();
+    if (Header.vertcount > FileReader->elapsed() / sizeof(Fvector))
+    {
+        return false;
+    }
+    VertsPtr = (Fvector*)FileReader->pointer();
+    FileReader->advance(Header.vertcount*sizeof(Fvector));
+    if (!ReadTriangles(*FileReader, ReadTris, Header.facecount))
+    {
+        return false;
+    }
+    TrisPtr = ReadTris.data();
 
     return true;
 }
@@ -122,8 +122,8 @@ void CForm::CFormatVanilla::AddStaticGeom(xr_span<Fvector> Verts, xr_span<CDB::T
     {
         Header.aabb.modify(elem);
     }
-	VertsPtr = Verts.data();
-	TrisPtr = Tris.data();
+    VertsPtr = Verts.data();
+    TrisPtr = Tris.data();
 }
 
 void CForm::CFormatVanilla::GetStaticGeom(xr_vector<Fvector>& OutVertices, xr_vector<CDB::TRI>& OutTris) const
@@ -138,17 +138,17 @@ void CForm::CFormatVanilla::GetStaticGeom(xr_vector<Fvector>& OutVertices, xr_ve
 
 void CForm::CFormatVanilla::ReadData(CDB::MODEL& Model, CDB::build_callback* bc, void* bcp) const
 {
-	Model.verts.resize(Header.vertcount);
-	std::memcpy(Model.verts.data(), VertsPtr, sizeof(Fvector) * Header.vertcount);
-	Model.tris.resize(Header.facecount);
-	std::memcpy(Model.tris.data(), TrisPtr, sizeof(CDB::TRI) * Header.facecount);
-	
-	if (bc)
-	{
-		bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
-	}
+    Model.verts.resize(Header.vertcount);
+    std::memcpy(Model.verts.data(), VertsPtr, sizeof(Fvector) * Header.vertcount);
+    Model.tris.resize(Header.facecount);
+    std::memcpy(Model.tris.data(), TrisPtr, sizeof(CDB::TRI) * Header.facecount);
 
-	Model.build_simple();
+    if (bc)
+    {
+        bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
+    }
+
+    Model.build_simple();
 }
 
 CForm::CFormatVanillaChunked::CFormatVanillaChunked(u32 ChunkNumber)
@@ -204,7 +204,7 @@ bool CForm::CFormatVanillaChunked::Read(xr_string_view FileName)
     }
 
     FileHash = crc32(Reader->pointer(), Reader->length());
-    
+
     Reader->r(&Header, sizeof(Header));
     if (!I_ASSERT(Header.version == CFormVersions::VanillaChunked))
     {
@@ -226,7 +226,7 @@ bool CForm::CFormatVanillaChunked::Read(xr_string_view FileName)
     }
 
     return true;
-    
+
 }
 
 void CForm::CFormatVanillaChunked::AddStaticGeom(xr_span<Fvector> Verts, xr_span<CDB::TRI> Tris)
@@ -267,7 +267,7 @@ void CForm::CFormatVanillaChunked::GetStaticGeom(xr_vector<Fvector>& OutVertices
     OutTris.clear();
     OutVertices.reserve(Header.vertcount);
     OutTris.reserve(Header.facecount);
-    
+
     for (auto& elem : Data)
     {
         const xr_span<Fvector> Vertices{elem.VertsPtr, elem.GetHeader().vertcount};
@@ -279,19 +279,19 @@ void CForm::CFormatVanillaChunked::GetStaticGeom(xr_vector<Fvector>& OutVertices
 
 void CForm::CFormatVanillaChunked::ReadData(CDB::MODEL& Model, CDB::build_callback* bc, void* bcp) const
 {
-	GetStaticGeom(Model.verts, Model.tris);
-	
-	if (bc)
-	{
-		bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
-	}
-	
-	Model.build_simple();
+    GetStaticGeom(Model.verts, Model.tris);
+
+    if (bc)
+    {
+        bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
+    }
+
+    Model.build_simple();
 }
 
 CForm::CFormatInstanced::CFormatInstanced()
 {
-	Header.version = CFormVersions::Instanced;
+    Header.version = CFormVersions::Instanced;
 }
 
 CForm::CFormatInstanced::~CFormatInstanced()
@@ -300,175 +300,175 @@ CForm::CFormatInstanced::~CFormatInstanced()
 
 bool CForm::CFormatInstanced::Write(xr_string_view FileName)
 {
-	xr_stack_string_path Path = FileName.data();
-	Path.append(".cform");
-    
-	auto Writer = FS.wg_open(Path.c_str());
-	if (!I_ASSERT(Writer))
-	{
-		return false;
-	}
+    xr_stack_string_path Path = FileName.data();
+    Path.append(".cform");
 
-	Writer->w(&Header, sizeof(Header));
-	Writer->w(VertsPtr, Header.vertcount*sizeof(Fvector));
-	WriteTriangles(*Writer, TrisPtr, Header.facecount);
-	
-	Writer->w_u64(instances.size());
-	for (auto& elem : instances)
-	{
-		Writer->w_stringZ(elem.first);
-		
-		auto Model = Models[elem.first];
-		Writer->w_u64(Model.VertsCount);
-		Writer->w(Model.VertsPtr, Model.VertsCount*sizeof(Fvector));
-		Writer->w_u64(Model.TrisCount);
-		WriteTriangles(*Writer, Model.TrisPtr, Model.TrisCount);
-		
-		Writer->w_u64(elem.second.size());
-		Writer->w(elem.second.data(), elem.second.size()*sizeof(decltype(elem.second)::value_type));
-	}
-    
-	return true;
+    auto Writer = FS.wg_open(Path.c_str());
+    if (!I_ASSERT(Writer))
+    {
+        return false;
+    }
+
+    Writer->w(&Header, sizeof(Header));
+    Writer->w(VertsPtr, Header.vertcount*sizeof(Fvector));
+    WriteTriangles(*Writer, TrisPtr, Header.facecount);
+
+    Writer->w_u64(instances.size());
+    for (auto& elem : instances)
+    {
+        Writer->w_stringZ(elem.first);
+
+        auto Model = Models[elem.first];
+        Writer->w_u64(Model.VertsCount);
+        Writer->w(Model.VertsPtr, Model.VertsCount*sizeof(Fvector));
+        Writer->w_u64(Model.TrisCount);
+        WriteTriangles(*Writer, Model.TrisPtr, Model.TrisCount);
+
+        Writer->w_u64(elem.second.size());
+        Writer->w(elem.second.data(), elem.second.size()*sizeof(decltype(elem.second)::value_type));
+    }
+
+    return true;
 }
 
 bool CForm::CFormatInstanced::Read(xr_string_view FileName)
 {
-	xr_stack_string_path Path = FileName.data();
-	Path.append(".cform");
+    xr_stack_string_path Path = FileName.data();
+    Path.append(".cform");
 
-	FileReader = FS.rg_open(Path.c_str());
-	if (!I_ASSERT_M(FileReader, "Unable to open file [%s]", Path.c_str()))
-	{
-		return false;
-	}
+    FileReader = FS.rg_open(Path.c_str());
+    if (!I_ASSERT_M(FileReader, "Unable to open file [%s]", Path.c_str()))
+    {
+        return false;
+    }
 
-	if (FileReader->length() < sizeof(Header))
-	{
-		return false;
-	}
-	FileHash = crc32(FileReader->pointer(), FileReader->length());
-    
-	FileReader->r(&Header, sizeof(Header));
-	if (!I_ASSERT(Header.version == CFormVersions::Instanced || Header.version == CFormVersions::InstancedChunkedData))
-	{
-		return false;
-	}
-	if (Header.vertcount > FileReader->elapsed() / sizeof(Fvector))
-	{
-		return false;
-	}
-	VertsPtr = (Fvector*)FileReader->pointer();
-	FileReader->advance(Header.vertcount*sizeof(Fvector));
-	if (!ReadTriangles(*FileReader, ReadTris, Header.facecount))
-	{
-		return false;
-	}
-	TrisPtr = ReadTris.data();
-	
-	size_t InstancesCount = FileReader->r_u64();
-	for (size_t i = 0; i < InstancesCount; ++i)
-	{
-		shared_str ObjectName;
-		FileReader->r_stringZ(ObjectName);
-		
-		auto& Model = Models[ObjectName];
-		Model.VertsCount = FileReader->r_u64();
-		Model.VertsPtr = (Fvector*)FileReader->pointer();
-		FileReader->advance(Model.VertsCount*sizeof(Fvector));
-		Model.TrisCount = FileReader->r_u64();
-		auto& PrototypeTris = ReadModelTris[ObjectName];
-		if (!ReadTriangles(*FileReader, PrototypeTris, Model.TrisCount))
-		{
-			return false;
-		}
-		Model.TrisPtr = PrototypeTris.data();
-		
-		auto& Slot = instances[ObjectName];
-		size_t xformCount = FileReader->r_u64();
-		Slot.resize(xformCount);
-		std::memcpy(Slot.data(), FileReader->pointer(), xformCount * sizeof(decltype(instances)::mapped_type::value_type));
-		FileReader->advance(xformCount * sizeof(decltype(instances)::mapped_type::value_type));
-	}
+    if (FileReader->length() < sizeof(Header))
+    {
+        return false;
+    }
+    FileHash = crc32(FileReader->pointer(), FileReader->length());
 
-	return true;
+    FileReader->r(&Header, sizeof(Header));
+    if (!I_ASSERT(Header.version == CFormVersions::Instanced || Header.version == CFormVersions::InstancedChunkedData))
+    {
+        return false;
+    }
+    if (Header.vertcount > FileReader->elapsed() / sizeof(Fvector))
+    {
+        return false;
+    }
+    VertsPtr = (Fvector*)FileReader->pointer();
+    FileReader->advance(Header.vertcount*sizeof(Fvector));
+    if (!ReadTriangles(*FileReader, ReadTris, Header.facecount))
+    {
+        return false;
+    }
+    TrisPtr = ReadTris.data();
+
+    size_t InstancesCount = FileReader->r_u64();
+    for (size_t i = 0; i < InstancesCount; ++i)
+    {
+        shared_str ObjectName;
+        FileReader->r_stringZ(ObjectName);
+
+        auto& Model = Models[ObjectName];
+        Model.VertsCount = FileReader->r_u64();
+        Model.VertsPtr = (Fvector*)FileReader->pointer();
+        FileReader->advance(Model.VertsCount*sizeof(Fvector));
+        Model.TrisCount = FileReader->r_u64();
+        auto& PrototypeTris = ReadModelTris[ObjectName];
+        if (!ReadTriangles(*FileReader, PrototypeTris, Model.TrisCount))
+        {
+            return false;
+        }
+        Model.TrisPtr = PrototypeTris.data();
+
+        auto& Slot = instances[ObjectName];
+        size_t xformCount = FileReader->r_u64();
+        Slot.resize(xformCount);
+        std::memcpy(Slot.data(), FileReader->pointer(), xformCount * sizeof(decltype(instances)::mapped_type::value_type));
+        FileReader->advance(xformCount * sizeof(decltype(instances)::mapped_type::value_type));
+    }
+
+    return true;
 }
 
 void CForm::CFormatInstanced::AddStaticGeom(xr_span<Fvector> Verts, xr_span<CDB::TRI> Tris)
 {
-	Header.vertcount = Verts.size();
-	Header.facecount = Tris.size();
-	Header.aabb.invalidate();
-	for (auto& elem : Verts)
-	{
-		Header.aabb.modify(elem);
-	}
-	VertsPtr = Verts.data();
-	TrisPtr = Tris.data();
+    Header.vertcount = Verts.size();
+    Header.facecount = Tris.size();
+    Header.aabb.invalidate();
+    for (auto& elem : Verts)
+    {
+        Header.aabb.modify(elem);
+    }
+    VertsPtr = Verts.data();
+    TrisPtr = Tris.data();
 }
 
 void CForm::CFormatInstanced::AddInstanceRef(shared_str Path, const Fmatrix& xform, const Fbox& AABB, const CDB::MODEL& Collsion, u16 Sector, u32 StreamingSector)
 {
-	instances.try_emplace(Path).first->second.emplace_back(xform, AABB, Sector);
-	auto& Data = Models.try_emplace(Path).first->second;
-	Data.VertsPtr = Collsion.get_verts().data();
-	Data.TrisPtr = Collsion.get_tris().data();
-	Data.VertsCount = Collsion.get_verts().size();
-	Data.TrisCount = Collsion.get_tris().size();
+    instances.try_emplace(Path).first->second.emplace_back(xform, AABB, Sector);
+    auto& Data = Models.try_emplace(Path).first->second;
+    Data.VertsPtr = Collsion.get_verts().data();
+    Data.TrisPtr = Collsion.get_tris().data();
+    Data.VertsCount = Collsion.get_verts().size();
+    Data.TrisCount = Collsion.get_tris().size();
 }
 
 void CForm::CFormatInstanced::GetStaticGeom(xr_vector<Fvector>& OutVertices, xr_vector<CDB::TRI>& OutTris) const
 {
-	VERIFY(false);
+    VERIFY(false);
 }
 
 void CForm::CFormatInstanced::ReadData(CDB::MODEL& Model, CDB::build_callback* bc, void* bcp) const
 {
-	xr_task_group LoadTaskGroup;
-	for (auto& elem : instances)
-	{
-		LoadTaskGroup.run([&, Entry = &elem]()
-		{
-			PROF_EVENT("CForm::CFormatInstanced::ReadData::Task")
-			size_t Index;
-			CDB::MODEL* Prototype;
-			{
-				xrCriticalSectionGuard g(Model.ModelsCS);
-				Index = Model.models.size();
-				Prototype = Model.models.emplace_back(new CDB::MODEL);
-			}
-			auto& PrototypeData = Models.at(Entry->first);
-			Prototype->get_verts().resize(PrototypeData.VertsCount);
-			std::memcpy(Prototype->get_verts().data(), PrototypeData.VertsPtr, PrototypeData.VertsCount * sizeof(Fvector));
-			Prototype->get_tris().resize(PrototypeData.TrisCount);
-			std::memcpy(Prototype->get_tris().data(), PrototypeData.TrisPtr, PrototypeData.TrisCount * sizeof(CDB::TRI));
-			if (bc)
-			{
-				bc(Prototype->get_verts().data(), Prototype->get_verts().size(), Prototype->get_tris().data(), Prototype->get_tris().size(), bcp);
-			}
-			Prototype->build_simple();
-			for(auto& trans : Entry->second)
-			{
-				Fmatrix Inv = trans.xform;
-				Inv.invert();
-				xrCriticalSectionGuard g(Model.InstancesCS);
-				Model.instances.emplace_back(trans.xform, Inv, trans.AABB, Index, trans.Sector);
-			}
-			PROF_STOP_THREAD()
-		});
-	}
-	LoadTaskGroup.wait();
-	
-	Model.verts.resize(Header.vertcount);
-	std::memcpy(Model.verts.data(), VertsPtr, sizeof(Fvector) * Header.vertcount);
-	Model.tris.resize(Header.facecount);
-	std::memcpy(Model.tris.data(), TrisPtr, sizeof(CDB::TRI) * Header.facecount);
-	
-	if (bc)
-	{
-		bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
-	}
+    xr_task_group LoadTaskGroup;
+    for (auto& elem : instances)
+    {
+        LoadTaskGroup.run([&, Entry = &elem]()
+        {
+            PROF_EVENT("CForm::CFormatInstanced::ReadData::Task")
+            size_t Index;
+            CDB::MODEL* Prototype;
+            {
+                xrCriticalSectionGuard g(Model.ModelsCS);
+                Index = Model.models.size();
+                Prototype = Model.models.emplace_back(new CDB::MODEL);
+            }
+            auto& PrototypeData = Models.at(Entry->first);
+            Prototype->get_verts().resize(PrototypeData.VertsCount);
+            std::memcpy(Prototype->get_verts().data(), PrototypeData.VertsPtr, PrototypeData.VertsCount * sizeof(Fvector));
+            Prototype->get_tris().resize(PrototypeData.TrisCount);
+            std::memcpy(Prototype->get_tris().data(), PrototypeData.TrisPtr, PrototypeData.TrisCount * sizeof(CDB::TRI));
+            if (bc)
+            {
+                bc(Prototype->get_verts().data(), Prototype->get_verts().size(), Prototype->get_tris().data(), Prototype->get_tris().size(), bcp);
+            }
+            Prototype->build_simple();
+            for (auto& trans : Entry->second)
+            {
+                Fmatrix Inv = trans.xform;
+                Inv.invert();
+                xrCriticalSectionGuard g(Model.InstancesCS);
+                Model.instances.emplace_back(trans.xform, Inv, trans.AABB, Index, trans.Sector);
+            }
+            PROF_STOP_THREAD()
+        });
+    }
+    LoadTaskGroup.wait();
 
-	Model.build_simple();
+    Model.verts.resize(Header.vertcount);
+    std::memcpy(Model.verts.data(), VertsPtr, sizeof(Fvector) * Header.vertcount);
+    Model.tris.resize(Header.facecount);
+    std::memcpy(Model.tris.data(), TrisPtr, sizeof(CDB::TRI) * Header.facecount);
+
+    if (bc)
+    {
+        bc(Model.verts.data(), Header.vertcount, Model.tris.data(), Header.facecount, bcp);
+    }
+
+    Model.build_simple();
 }
 
 XRCORE_API xr_unique_ptr<CForm::IFormat> CForm::Read(const char* Initial, xr_string_view Filename)
@@ -535,21 +535,21 @@ XRCORE_API xr_unique_ptr<CForm::IFormat> CForm::Read(const char* Initial, xr_str
             return xr_unique_ptr<CForm::IFormat>(Parsed);
         }
     case CFormVersions::Instanced:
-    	{
-    		auto Parsed = new CFormatInstanced();
-    		if (!I_ASSERT_M(Parsed->Read(Path.c_str()), "Unable to read [%s]", Path.c_str()))
-    		{
-    			xr_delete(Parsed);
-    			return nullptr;
-    		}
-    		return xr_unique_ptr<CForm::IFormat>(Parsed);
-    	}
+        {
+            auto Parsed = new CFormatInstanced();
+            if (!I_ASSERT_M(Parsed->Read(Path.c_str()), "Unable to read [%s]", Path.c_str()))
+            {
+                xr_delete(Parsed);
+                return nullptr;
+            }
+            return xr_unique_ptr<CForm::IFormat>(Parsed);
+        }
     default:
         {
             I_ASSERT_M(false, "Invalid .cform type in [%s]", Path.c_str());
         }
     }
-    
+
     return nullptr;
 }
 

@@ -21,144 +21,144 @@
 #include "memory_manager.h"
 #include "enemy_manager.h"
 
-CItemManager::CItemManager			(CCreature *object)
+CItemManager::CItemManager(CCreature *object)
 {
-	VERIFY					(object);
-	m_object				= object;
+    VERIFY(object);
+    m_object = object;
 
-	m_stalker				= m_object->cast_stalker();
+    m_stalker = m_object->cast_stalker();
 }
 
-bool CItemManager::is_useful		(const CGameObject *object) const
+bool CItemManager::is_useful(const CGameObject *object) const
 {
-	return					(m_object->useful(this,object));
+    return (m_object->useful(this,object));
 }
 
-bool CItemManager::useful			(const CGameObject *object) const
+bool CItemManager::useful(const CGameObject *object) const
 {
-	if (!object)
-		return false;
+    if (!object)
+        return false;
 
-	if (object->getDestroy())
-		return false;
+    if (object->getDestroy())
+        return false;
 
-	if (!object->getEnabled())
-		return false;
+    if (!object->getEnabled())
+        return false;
 
-	if (!inherited::is_useful(object))
-		return false;
+    if (!inherited::is_useful(object))
+        return false;
 
-	if (m_object->getDestroy())
-		return false;
+    if (m_object->getDestroy())
+        return false;
 
-	// we do not want to keep in memory attached objects
-	if (m_object->H_Parent())
-		return false;
+    // we do not want to keep in memory attached objects
+    if (m_object->H_Parent())
+        return false;
 
-	CGameObject* gameObject = const_cast<CGameObject*>(object);
-	if (!gameObject->UsedAI_Locations())
-		return false;
+    CGameObject* gameObject = const_cast<CGameObject*>(object);
+    if (!gameObject->UsedAI_Locations())
+        return false;
 
-	const CInventoryItem* inventory_item = gameObject->cast_inventory_item();
-	if (!inventory_item || !inventory_item->useful_for_NPC())
-		return (false);
+    const CInventoryItem* inventory_item = gameObject->cast_inventory_item();
+    if (!inventory_item || !inventory_item->useful_for_NPC())
+        return (false);
 
-	if (m_stalker && !m_stalker->can_take(inventory_item))
-		return (false);
+    if (m_stalker && !m_stalker->can_take(inventory_item))
+        return (false);
 
-	if (!m_stalker || !m_stalker->memory().enemy().selected())
-	{
-		if (!m_object->movement().restrictions().accessible(object->Position()))
-			return false;
+    if (!m_stalker || !m_stalker->memory().enemy().selected())
+    {
+        if (!m_object->movement().restrictions().accessible(object->Position()))
+            return false;
 
-		if (!m_object->movement().restrictions().accessible(object->ai_location().level_vertex_id()))
-			return false;
-	}
+        if (!m_object->movement().restrictions().accessible(object->ai_location().level_vertex_id()))
+            return false;
+    }
 
-	if ( !ai().get_level_graph() )
-		return				(false);
+    if (!ai().get_level_graph())
+        return (false);
 
-	if ( !ai().level_graph().valid_vertex_id(object->ai_location().level_vertex_id()) )
-		return				(false);
+    if (!ai().level_graph().valid_vertex_id(object->ai_location().level_vertex_id()))
+        return (false);
 
-	if ( !ai().level_graph().inside( object->ai_location().level_vertex_id(), inventory_item->object().Position()) )
-		return				(false);
+    if (!ai().level_graph().inside(object->ai_location().level_vertex_id(), inventory_item->object().Position()))
+        return (false);
 
-	return					(true);
+    return (true);
 }
 
-float CItemManager::do_evaluate		(const CGameObject *object) const
+float CItemManager::do_evaluate(const CGameObject *object) const
 {
-	VERIFY3					(
-		m_object->movement().restrictions().accessible(
-			object->ai_location().level_vertex_id()
-		),
-		*m_object->cName(),
-		*object->cName()
-	);
-	return					(m_object->evaluate(this,object));
+    VERIFY3(
+        m_object->movement().restrictions().accessible(
+            object->ai_location().level_vertex_id()
+        ),
+        *m_object->cName(),
+        *object->cName()
+    );
+    return (m_object->evaluate(this,object));
 }
 
-float CItemManager::evaluate		(const CGameObject *object) const
+float CItemManager::evaluate(const CGameObject *object) const
 {
-	CGameObject* GO = const_cast<CGameObject*>(object);
-	const CInventoryItem	*inventory_item = GO ? GO->cast_inventory_item() : NULL;
-	VERIFY					(inventory_item);
-	VERIFY					(inventory_item->useful_for_NPC());
-	return					(1000000.f - (float)inventory_item->Cost());
+    CGameObject* GO = const_cast<CGameObject*>(object);
+    const CInventoryItem *inventory_item = GO ? GO->cast_inventory_item() : NULL;
+    VERIFY(inventory_item);
+    VERIFY(inventory_item->useful_for_NPC());
+    return (1000000.f - (float)inventory_item->Cost());
 }
 
 void CItemManager::update()
 {
-	PROF_EVENT("Memory Manager/items::update")
+    PROF_EVENT("Memory Manager/items::update")
 
 #ifdef DEBUG
-	OBJECTS::const_iterator	I = m_objects.begin();
-	OBJECTS::const_iterator	E = m_objects.end();
-	for ( ; I != E; ++I)
-		VERIFY3				(
-			m_object->movement().restrictions().accessible(
-				(*I)->ai_location().level_vertex_id()
-			),
-			*m_object->cName(),
-			*(*I)->cName()
-		);
+    OBJECTS::const_iterator I = m_objects.begin();
+    OBJECTS::const_iterator E = m_objects.end();
+    for (; I != E; ++I)
+        VERIFY3(
+            m_object->movement().restrictions().accessible(
+                (*I)->ai_location().level_vertex_id()
+            ),
+            *m_object->cName(),
+            *(*I)->cName()
+        );
 #endif // DEBUG
 
-	inherited::update		();
+    inherited::update();
 
-	VERIFY3					(
-		!selected() ||
-		m_object->movement().restrictions().accessible(selected()->ai_location().level_vertex_id()),
-		*m_object->cName(),
-		selected() ? *selected()->cName() : "<no selected item>"
-	);
+    VERIFY3(
+        !selected() ||
+        m_object->movement().restrictions().accessible(selected()->ai_location().level_vertex_id()),
+        *m_object->cName(),
+        selected() ? *selected()->cName() : "<no selected item>"
+    );
 }
 
-void CItemManager::remove_links		(CObject *object)
+void CItemManager::remove_links(CObject *object)
 {
-	// since we use no members in CGameObject during search,
-	// we just use the pinter itself, we can just statically cast object
-	OBJECTS::iterator		I = std::find(m_objects.begin(),m_objects.end(), object->cast_game_object());
-	if (I != m_objects.end())
-		m_objects.erase		(I);
+    // since we use no members in CGameObject during search,
+    // we just use the pinter itself, we can just statically cast object
+    OBJECTS::iterator I = std::find(m_objects.begin(),m_objects.end(), object->cast_game_object());
+    if (I != m_objects.end())
+        m_objects.erase(I);
 
-	if (m_selected && (m_selected->ID() == object->ID()))
-		m_selected			= 0;
+    if (m_selected && (m_selected->ID() == object->ID()))
+        m_selected = 0;
 }
 
-void CItemManager::on_restrictions_change	()
+void CItemManager::on_restrictions_change()
 {
-	if (!m_selected)
-		return;
+    if (!m_selected)
+        return;
 
-	if (!m_object->movement().restrictions().accessible(m_selected->ai_location().level_vertex_id())) {
-		m_selected			= 0;
-		return;
-	}
+    if (!m_object->movement().restrictions().accessible(m_selected->ai_location().level_vertex_id())) {
+        m_selected = 0;
+        return;
+    }
 
-	if (m_object->movement().restrictions().accessible(m_selected->Position()))
-		return;
+    if (m_object->movement().restrictions().accessible(m_selected->Position()))
+        return;
 
-	m_selected				= 0;
+    m_selected = 0;
 }

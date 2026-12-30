@@ -22,11 +22,11 @@ void CDS0_WallMarkArray::clear()
 
 bool CDS0_WallMarkArray::empty()
 {
-	return false;
+    return false;
 }
 
 wm_shader CDS0_WallMarkArray::GenerateWallmark()
 {
-	static wm_shader s_wallmark;
-	return s_wallmark;
+    static wm_shader s_wallmark;
+    return s_wallmark;
 }

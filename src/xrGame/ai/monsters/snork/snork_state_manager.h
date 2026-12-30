@@ -3,15 +3,15 @@
 
 class CSnork;
 
-class CStateManagerSnork : public CMonsterStateManager<CSnork> 
+class CStateManagerSnork : public CMonsterStateManager<CSnork>
 {
 private:
-	typedef				CMonsterStateManager<CSnork>	inherited;
+    typedef CMonsterStateManager<CSnork> inherited;
 
 public:
-						CStateManagerSnork		(CSnork *obj);
-	virtual ~CStateManagerSnork		() override;
+                        CStateManagerSnork(CSnork *obj);
+    virtual ~CStateManagerSnork() override;
 
-	virtual void		execute					() override;
-	virtual void		remove_links			(CObject* object_) override { inherited::remove_links(object_);}
+    virtual void execute() override;
+    virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 };

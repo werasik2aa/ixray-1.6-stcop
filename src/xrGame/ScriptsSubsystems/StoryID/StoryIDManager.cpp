@@ -74,7 +74,7 @@ void CScriptStoryIDManager::script_register(lua_State* L)
     {
         module(L, "story_objects_engine")[
             class_<CScriptStoryIDManager>("CScriptStoryIDManager")
-                .def("register",	&ScriptStoryIDManager::Register)
+                .def("register", &ScriptStoryIDManager::Register)
                 .def("unregister_by_id", (void(CScriptStoryIDManager::*)(ALife::_OBJECT_ID))&CScriptStoryIDManager::Unregister)
                 .def("unregister_by_story_id", (void(CScriptStoryIDManager::*)(const char*))&CScriptStoryIDManager::Unregister)
                 .def("get", &ScriptStoryIDManager::get)
@@ -111,7 +111,7 @@ void CScriptStoryIDManager::Register(ALife::_OBJECT_ID obj_id, shared_str script
     }
     if (ByIDIt != m_containers_by_id.end()){
         VERIFY(ByScriptStoryIDIt != m_containers_by_script_story_id.end());
-        if(ByScriptStoryIDIt->first != script_story_id){
+        if (ByScriptStoryIDIt->first != script_story_id){
             I_ASSERT_M(false,
                 "Object [%d][%s] is already in story_objects_registry with story_id [%s]",
                 ByIDIt->first,

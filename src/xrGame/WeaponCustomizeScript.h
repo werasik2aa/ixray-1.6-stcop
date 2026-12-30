@@ -11,5 +11,5 @@ bool TryOpen(CInventoryItem* Item);
 
 struct weapon_customize_registrator
 {
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

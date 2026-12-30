@@ -8,772 +8,772 @@
 
 bool CWeapon::install_upgrade_impl(const char* section, bool test)
 {
-	//inherited::install_upgrade( section );
-	bool result = CInventoryItemObject::install_upgrade_impl(section, test);
+    //inherited::install_upgrade( section );
+    bool result = CInventoryItemObject::install_upgrade_impl(section, test);
 
-	result |= install_upgrade_ammo_class(section, test);
-	result |= install_upgrade_disp(section, test);
-	result |= install_upgrade_hit(section, test);
-	result |= install_upgrade_addon(section, test);
-	result |= install_upgrade_hud_sect(section, test);
-	result |= install_upgrade_hud_sect_silencer(section, test);
-	result |= install_upgrade_hud_sect_scope(section, test);
-	result |= install_upgrade_hud_sect_gl(section, test);
-	result |= install_upgrade_bones(section, test);
-	result |= install_upgrade_ammo_bones(section, test);
-	result |= install_upgrade_torch_laser(section, test);
-	result |= install_upgrade_scope_zoom(section, test);
-	result |= install_upgrade_fast_knife(section, test);
+    result |= install_upgrade_ammo_class(section, test);
+    result |= install_upgrade_disp(section, test);
+    result |= install_upgrade_hit(section, test);
+    result |= install_upgrade_addon(section, test);
+    result |= install_upgrade_hud_sect(section, test);
+    result |= install_upgrade_hud_sect_silencer(section, test);
+    result |= install_upgrade_hud_sect_scope(section, test);
+    result |= install_upgrade_hud_sect_gl(section, test);
+    result |= install_upgrade_bones(section, test);
+    result |= install_upgrade_ammo_bones(section, test);
+    result |= install_upgrade_torch_laser(section, test);
+    result |= install_upgrade_scope_zoom(section, test);
+    result |= install_upgrade_fast_knife(section, test);
 
-	result |= process_if_exists_set(section, "use_gauss_scheme", m_bGaussScheme, test);
+    result |= process_if_exists_set(section, "use_gauss_scheme", m_bGaussScheme, test);
 
-	s32 val = m_iAutoAimTime;
-	bool result2 = process_if_exists_set(section, "autoaim_time", val, test);
-	if (result2 && !test)
-	{
-		m_iAutoAimTime = val;
-	}
-	result |= result2;
+    s32 val = m_iAutoAimTime;
+    bool result2 = process_if_exists_set(section, "autoaim_time", val, test);
+    if (result2 && !test)
+    {
+        m_iAutoAimTime = val;
+    }
+    result |= result2;
 
-	result |= process_if_exists_set(section, "autoaim_only_alive", m_bAutoAimOnlyAlive, test);
-	result |= process_if_exists_set(section, "autoaim_ignore_dead", m_bAutoAimIgnoreDead, test);
-	result |= process_if_exists_set(section, "autoaim_shot_after_key_released", m_bAutoAimShotAfterKeyReleased, test);
-	result |= process_if_exists_set(section, "autoaim_auto_shot", m_bAutoAimAutoShot, test);
+    result |= process_if_exists_set(section, "autoaim_only_alive", m_bAutoAimOnlyAlive, test);
+    result |= process_if_exists_set(section, "autoaim_ignore_dead", m_bAutoAimIgnoreDead, test);
+    result |= process_if_exists_set(section, "autoaim_shot_after_key_released", m_bAutoAimShotAfterKeyReleased, test);
+    result |= process_if_exists_set(section, "autoaim_auto_shot", m_bAutoAimAutoShot, test);
 
-	result |= process_if_exists(section, "recharge_time", m_fRechargeTime, test);
+    result |= process_if_exists(section, "recharge_time", m_fRechargeTime, test);
 
-	result |= process_if_exists_set(section, "use_revolver_scheme", m_bUseRevolverScheme, test);
-	result |= process_if_exists_set(section, "use_mosin_scheme", m_bUseMosinScheme, test);
+    result |= process_if_exists_set(section, "use_revolver_scheme", m_bUseRevolverScheme, test);
+    result |= process_if_exists_set(section, "use_mosin_scheme", m_bUseMosinScheme, test);
 
-	result |= process_if_exists_set(section, "misfire_after_problems_level", m_fMisfireAfterProblemsLevel, test);
+    result |= process_if_exists_set(section, "misfire_after_problems_level", m_fMisfireAfterProblemsLevel, test);
 
-	result |= InstallScopeEffectsUpgrade(section, test);
+    result |= InstallScopeEffectsUpgrade(section, test);
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_ammo_class(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = process_if_exists(section, "ammo_mag_size", iMagazineSize, test);
+    bool result = process_if_exists(section, "ammo_mag_size", iMagazineSize, test);
 
-	//	ammo_class = ammo_5.45x39_fmj, ammo_5.45x39_ap  // name of the ltx-section of used ammo
-	bool result2 = process_if_exists_set(section, "ammo_class", str, test);
-	if (result2 && !test)
-	{
-		m_ammoTypes.clear();
-		string128 ammoItem;
-		int count = _GetItemCount(str);
-		for (int i = 0; i < count; ++i)
-		{
-			_GetItem(str, i, ammoItem);
-			m_ammoTypes.push_back(ammoItem);
-		}
-		AmmoType.MagazineType = 0;
-	}
-	result |= result2;
+    //	ammo_class = ammo_5.45x39_fmj, ammo_5.45x39_ap  // name of the ltx-section of used ammo
+    bool result2 = process_if_exists_set(section, "ammo_class", str, test);
+    if (result2 && !test)
+    {
+        m_ammoTypes.clear();
+        string128 ammoItem;
+        int count = _GetItemCount(str);
+        for (int i = 0; i < count; ++i)
+        {
+            _GetItem(str, i, ammoItem);
+            m_ammoTypes.push_back(ammoItem);
+        }
+        AmmoType.MagazineType = 0;
+    }
+    result |= result2;
 
-	for (u8 i = 0; i < m_ammoTypes.size(); ++i)
-	{
-		shared_str key;
-		key.printf("ammo_mag_size_for_type_%d", i);
+    for (u8 i = 0; i < m_ammoTypes.size(); ++i)
+    {
+        shared_str key;
+        key.printf("ammo_mag_size_for_type_%d", i);
 
-		if (!pSettings->line_exist(section, *key))
-		{
-			continue;
-		}
+        if (!pSettings->line_exist(section, *key))
+        {
+            continue;
+        }
 
-		u32 value = pSettings->r_u32(section, *key);
-		bool found = false;
+        u32 value = pSettings->r_u32(section, *key);
+        bool found = false;
 
-		for (auto& capacity : m_mags_capacity)
-		{
-			if (capacity.first == i)
-			{
-				capacity.second = value;
-				found = true;
-				break;
-			}
-		}
+        for (auto& capacity : m_mags_capacity)
+        {
+            if (capacity.first == i)
+            {
+                capacity.second = value;
+                found = true;
+                break;
+            }
+        }
 
-		if (!found)
-		{
-			m_mags_capacity.emplace_back(i, value);
-		}
-	}
+        if (!found)
+        {
+            m_mags_capacity.emplace_back(i, value);
+        }
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_disp(const char* section, bool test)
 {
-	struct FloatUpgrade
-	{
-		const char* Key;
-		float& Value;
-		bool InDegrees = false;
-	};
+    struct FloatUpgrade
+    {
+        const char* Key;
+        float& Value;
+        bool InDegrees = false;
+    };
 
-	bool result = process_if_exists(section, "fire_dispersion_condition_factor", fireDispersionConditionFactor, test);
-	result |= process_if_exists(section, "fire_distance", fireDistance, test);
+    bool result = process_if_exists(section, "fire_dispersion_condition_factor", fireDispersionConditionFactor, test);
+    result |= process_if_exists(section, "fire_distance", fireDistance, test);
 
-	// Apply each kind of float setting at one call site to limit optimizer expansion.
-	const auto ApplyFloatUpgrades = [&](xr_span<const FloatUpgrade> Upgrades)
-	{
-		for (const auto& Upgrade : Upgrades)
-		{
-			if (Upgrade.InDegrees)
-			{
-				result |= process_if_exists_deg2rad(section, Upgrade.Key, Upgrade.Value, test);
-			}
-			else
-			{
-				result |= process_if_exists(section, Upgrade.Key, Upgrade.Value, test);
-			}
-		}
-	};
+    // Apply each kind of float setting at one call site to limit optimizer expansion.
+    const auto ApplyFloatUpgrades = [&](xr_span<const FloatUpgrade> Upgrades)
+    {
+        for (const auto& Upgrade : Upgrades)
+        {
+            if (Upgrade.InDegrees)
+            {
+                result |= process_if_exists_deg2rad(section, Upgrade.Key, Upgrade.Value, test);
+            }
+            else
+            {
+                result |= process_if_exists(section, Upgrade.Key, Upgrade.Value, test);
+            }
+        }
+    };
 
-	u8 rm = (cam_recoil.ReturnMode) ? 1 : 0;
-	result |= process_if_exists_set(section, "cam_return", rm, test);
-	cam_recoil.ReturnMode = (rm == 1);
+    u8 rm = (cam_recoil.ReturnMode) ? 1 : 0;
+    result |= process_if_exists_set(section, "cam_return", rm, test);
+    cam_recoil.ReturnMode = (rm == 1);
 
-	const FloatUpgrade RecoilUpgrades[] =
-	{
-		{ "fire_dispersion_base", fireDispersionBase, true },
-		{ "cam_relax_speed", cam_recoil.RelaxSpeed, true },
-		{ "cam_relax_speed_ai", cam_recoil.RelaxSpeed_AI, true },
-		{ "cam_dispersion", cam_recoil.Dispersion, true },
-		{ "cam_dispersion_inc", cam_recoil.DispersionInc, true },
-		{ "cam_dispersion_frac", cam_recoil.DispersionFrac },
-		{ "cam_max_angle", cam_recoil.MaxAngleVert, true },
-		{ "cam_max_angle_horz", cam_recoil.MaxAngleHorz, true },
-		{ "cam_step_angle_horz", cam_recoil.StepAngleHorz, true },
-	};
-	ApplyFloatUpgrades(RecoilUpgrades);
+    const FloatUpgrade RecoilUpgrades[] =
+    {
+        { "fire_dispersion_base", fireDispersionBase, true },
+        { "cam_relax_speed", cam_recoil.RelaxSpeed, true },
+        { "cam_relax_speed_ai", cam_recoil.RelaxSpeed_AI, true },
+        { "cam_dispersion", cam_recoil.Dispersion, true },
+        { "cam_dispersion_inc", cam_recoil.DispersionInc, true },
+        { "cam_dispersion_frac", cam_recoil.DispersionFrac },
+        { "cam_max_angle", cam_recoil.MaxAngleVert, true },
+        { "cam_max_angle_horz", cam_recoil.MaxAngleHorz, true },
+        { "cam_step_angle_horz", cam_recoil.StepAngleHorz, true },
+    };
+    ApplyFloatUpgrades(RecoilUpgrades);
 
-	VERIFY(!fis_zero(cam_recoil.RelaxSpeed));
-	VERIFY(!fis_zero(cam_recoil.RelaxSpeed_AI));
-	VERIFY(!fis_zero(cam_recoil.MaxAngleVert));
-	VERIFY(!fis_zero(cam_recoil.MaxAngleHorz));
+    VERIFY(!fis_zero(cam_recoil.RelaxSpeed));
+    VERIFY(!fis_zero(cam_recoil.RelaxSpeed_AI));
+    VERIFY(!fis_zero(cam_recoil.MaxAngleVert));
+    VERIFY(!fis_zero(cam_recoil.MaxAngleHorz));
 
-	const FloatUpgrade ZoomRecoilUpgrades[] =
-	{
-		{ "zoom_cam_relax_speed", zoom_cam_recoil.RelaxSpeed, true },
-		{ "zoom_cam_relax_speed_ai", zoom_cam_recoil.RelaxSpeed_AI, true },
-		{ "zoom_cam_dispersion", zoom_cam_recoil.Dispersion, true },
-		{ "zoom_cam_dispersion_inc", zoom_cam_recoil.DispersionInc, true },
-		{ "zoom_cam_dispersion_frac", zoom_cam_recoil.DispersionFrac },
-		{ "zoom_cam_max_angle", zoom_cam_recoil.MaxAngleVert, true },
-		{ "zoom_cam_max_angle_horz", zoom_cam_recoil.MaxAngleHorz, true },
-		{ "zoom_cam_step_angle_horz", zoom_cam_recoil.StepAngleHorz, true },
-	};
-	ApplyFloatUpgrades(ZoomRecoilUpgrades);
+    const FloatUpgrade ZoomRecoilUpgrades[] =
+    {
+        { "zoom_cam_relax_speed", zoom_cam_recoil.RelaxSpeed, true },
+        { "zoom_cam_relax_speed_ai", zoom_cam_recoil.RelaxSpeed_AI, true },
+        { "zoom_cam_dispersion", zoom_cam_recoil.Dispersion, true },
+        { "zoom_cam_dispersion_inc", zoom_cam_recoil.DispersionInc, true },
+        { "zoom_cam_dispersion_frac", zoom_cam_recoil.DispersionFrac },
+        { "zoom_cam_max_angle", zoom_cam_recoil.MaxAngleVert, true },
+        { "zoom_cam_max_angle_horz", zoom_cam_recoil.MaxAngleHorz, true },
+        { "zoom_cam_step_angle_horz", zoom_cam_recoil.StepAngleHorz, true },
+    };
+    ApplyFloatUpgrades(ZoomRecoilUpgrades);
 
-	VERIFY(!fis_zero(zoom_cam_recoil.RelaxSpeed));
-	VERIFY(!fis_zero(zoom_cam_recoil.RelaxSpeed_AI));
-	VERIFY(!fis_zero(zoom_cam_recoil.MaxAngleVert));
-	VERIFY(!fis_zero(zoom_cam_recoil.MaxAngleHorz));
+    VERIFY(!fis_zero(zoom_cam_recoil.RelaxSpeed));
+    VERIFY(!fis_zero(zoom_cam_recoil.RelaxSpeed_AI));
+    VERIFY(!fis_zero(zoom_cam_recoil.MaxAngleVert));
+    VERIFY(!fis_zero(zoom_cam_recoil.MaxAngleHorz));
 
-	const FloatUpgrade DispersionUpgrades[] =
-	{
-		{ "pattern_factor", cam_recoil.Pattern.Factor },
-		{ "pattern_factor_agility", cam_recoil.Pattern.FactorAgility },
-		{ "pattern_factor_agility_vel", cam_recoil.Pattern.FactorAgilityVel },
-		{ "pattern_factor_agility_accel", cam_recoil.Pattern.FactorAgilityAccel },
-		{ "pattern_factor_agility_crouch", cam_recoil.Pattern.FactorAgilityCrouch },
-		{ "pattern_factor_agility_crouch_no_acc", cam_recoil.Pattern.FactorAgilityCrouchNoAcc },
-		{ "pattern_stiffness", cam_recoil.Pattern.Stiffness },
-		{ "pattern_damping", cam_recoil.Pattern.Damping },
-		{ "pattern_impulse", cam_recoil.Pattern.Impulse },
-		{ "pattern_return_speed", cam_recoil.Pattern.ReturnSpeed },
-		{ "zoom_pattern_factor", zoom_cam_recoil.Pattern.Factor },
-		{ "zoom_pattern_factor_agility", zoom_cam_recoil.Pattern.FactorAgility },
-		{ "zoom_pattern_factor_agility_vel", zoom_cam_recoil.Pattern.FactorAgilityVel },
-		{ "zoom_pattern_factor_agility_accel", zoom_cam_recoil.Pattern.FactorAgilityAccel },
-		{ "zoom_pattern_factor_agility_crouch", zoom_cam_recoil.Pattern.FactorAgilityCrouch },
-		{ "zoom_pattern_factor_agility_crouch_no_acc", zoom_cam_recoil.Pattern.FactorAgilityCrouchNoAcc },
-		{ "zoom_pattern_stiffness", zoom_cam_recoil.Pattern.Stiffness },
-		{ "zoom_pattern_damping", zoom_cam_recoil.Pattern.Damping },
-		{ "zoom_pattern_impulse", zoom_cam_recoil.Pattern.Impulse },
-		{ "zoom_pattern_return_speed", zoom_cam_recoil.Pattern.ReturnSpeed },
-		{ "PDM_disp_base", m_pdm.m_fPDM_disp_base },
-		{ "PDM_disp_vel_factor", m_pdm.m_fPDM_disp_vel_factor },
-		{ "PDM_disp_accel_factor", m_pdm.m_fPDM_disp_accel_factor },
-		{ "PDM_disp_crouch", m_pdm.m_fPDM_disp_crouch },
-		{ "PDM_disp_crouch_no_acc", m_pdm.m_fPDM_disp_crouch_no_acc },
-		{ "misfire_probability", misfireProbability },
-		{ "misfire_condition_k", misfireConditionK },
-		{ "condition_shot_dec", conditionDecreasePerShot },
-		{ "condition_queue_shot_dec", conditionDecreasePerQueueShot },
-		{ "misfire_start_condition", misfireStartCondition },
-		{ "misfire_end_condition", misfireEndCondition },
-		{ "misfire_start_prob", misfireStartProbability },
-		{ "misfire_end_prob", misfireEndProbability },
-	};
-	ApplyFloatUpgrades(DispersionUpgrades);
+    const FloatUpgrade DispersionUpgrades[] =
+    {
+        { "pattern_factor", cam_recoil.Pattern.Factor },
+        { "pattern_factor_agility", cam_recoil.Pattern.FactorAgility },
+        { "pattern_factor_agility_vel", cam_recoil.Pattern.FactorAgilityVel },
+        { "pattern_factor_agility_accel", cam_recoil.Pattern.FactorAgilityAccel },
+        { "pattern_factor_agility_crouch", cam_recoil.Pattern.FactorAgilityCrouch },
+        { "pattern_factor_agility_crouch_no_acc", cam_recoil.Pattern.FactorAgilityCrouchNoAcc },
+        { "pattern_stiffness", cam_recoil.Pattern.Stiffness },
+        { "pattern_damping", cam_recoil.Pattern.Damping },
+        { "pattern_impulse", cam_recoil.Pattern.Impulse },
+        { "pattern_return_speed", cam_recoil.Pattern.ReturnSpeed },
+        { "zoom_pattern_factor", zoom_cam_recoil.Pattern.Factor },
+        { "zoom_pattern_factor_agility", zoom_cam_recoil.Pattern.FactorAgility },
+        { "zoom_pattern_factor_agility_vel", zoom_cam_recoil.Pattern.FactorAgilityVel },
+        { "zoom_pattern_factor_agility_accel", zoom_cam_recoil.Pattern.FactorAgilityAccel },
+        { "zoom_pattern_factor_agility_crouch", zoom_cam_recoil.Pattern.FactorAgilityCrouch },
+        { "zoom_pattern_factor_agility_crouch_no_acc", zoom_cam_recoil.Pattern.FactorAgilityCrouchNoAcc },
+        { "zoom_pattern_stiffness", zoom_cam_recoil.Pattern.Stiffness },
+        { "zoom_pattern_damping", zoom_cam_recoil.Pattern.Damping },
+        { "zoom_pattern_impulse", zoom_cam_recoil.Pattern.Impulse },
+        { "zoom_pattern_return_speed", zoom_cam_recoil.Pattern.ReturnSpeed },
+        { "PDM_disp_base", m_pdm.m_fPDM_disp_base },
+        { "PDM_disp_vel_factor", m_pdm.m_fPDM_disp_vel_factor },
+        { "PDM_disp_accel_factor", m_pdm.m_fPDM_disp_accel_factor },
+        { "PDM_disp_crouch", m_pdm.m_fPDM_disp_crouch },
+        { "PDM_disp_crouch_no_acc", m_pdm.m_fPDM_disp_crouch_no_acc },
+        { "misfire_probability", misfireProbability },
+        { "misfire_condition_k", misfireConditionK },
+        { "condition_shot_dec", conditionDecreasePerShot },
+        { "condition_queue_shot_dec", conditionDecreasePerQueueShot },
+        { "misfire_start_condition", misfireStartCondition },
+        { "misfire_end_condition", misfireEndCondition },
+        { "misfire_start_prob", misfireStartProbability },
+        { "misfire_end_prob", misfireEndProbability },
+    };
+    ApplyFloatUpgrades(DispersionUpgrades);
 
-	result |= process_if_exists_set(section, "zoom_enabled", m_zoom_params.m_bZoomEnabled, test);
+    result |= process_if_exists_set(section, "zoom_enabled", m_zoom_params.m_bZoomEnabled, test);
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_hit(const char* section, bool test)
 {
-	bool result = false;
+    bool result = false;
 
-	shared_str	s_sHitPower;
-	bool result2 = process_if_exists_set(section, "hit_power", s_sHitPower, test);
-	if (result2 && !test)
-	{
-		string32 buffer;
-		fvHitPower[egdMaster] = (float)atof(_GetItem(*s_sHitPower, 0, buffer));
-		fvHitPower[egdNovice] = fvHitPower[egdStalker] = fvHitPower[egdVeteran] = fvHitPower[egdMaster];
+    shared_str s_sHitPower;
+    bool result2 = process_if_exists_set(section, "hit_power", s_sHitPower, test);
+    if (result2 && !test)
+    {
+        string32 buffer;
+        fvHitPower[egdMaster] = (float)atof(_GetItem(*s_sHitPower, 0, buffer));
+        fvHitPower[egdNovice] = fvHitPower[egdStalker] = fvHitPower[egdVeteran] = fvHitPower[egdMaster];
 
-		int num_game_diff_param = _GetItemCount(*s_sHitPower);
-		if (num_game_diff_param > 1) { fvHitPower[egdVeteran] = (float)atof(_GetItem(*s_sHitPower, 1, buffer)); }
-		if (num_game_diff_param > 2) { fvHitPower[egdStalker] = (float)atof(_GetItem(*s_sHitPower, 2, buffer)); }
-		if (num_game_diff_param > 3) { fvHitPower[egdNovice] = (float)atof(_GetItem(*s_sHitPower, 3, buffer)); }
-	}
-	result |= result2;
+        int num_game_diff_param = _GetItemCount(*s_sHitPower);
+        if (num_game_diff_param > 1) { fvHitPower[egdVeteran] = (float)atof(_GetItem(*s_sHitPower, 1, buffer)); }
+        if (num_game_diff_param > 2) { fvHitPower[egdStalker] = (float)atof(_GetItem(*s_sHitPower, 2, buffer)); }
+        if (num_game_diff_param > 3) { fvHitPower[egdNovice] = (float)atof(_GetItem(*s_sHitPower, 3, buffer)); }
+    }
+    result |= result2;
 
-	shared_str	s_sHitPowerCritical;
-	result2 = process_if_exists_set(section, "hit_power_critical", s_sHitPowerCritical, test);
-	if (result2 && !test)
-	{
-		string32 buffer;
-		fvHitPowerCritical[egdMaster] = (float)atof(_GetItem(*s_sHitPowerCritical, 0, buffer));
-		fvHitPowerCritical[egdNovice] = fvHitPowerCritical[egdStalker] = fvHitPowerCritical[egdVeteran] = fvHitPowerCritical[egdMaster];
+    shared_str s_sHitPowerCritical;
+    result2 = process_if_exists_set(section, "hit_power_critical", s_sHitPowerCritical, test);
+    if (result2 && !test)
+    {
+        string32 buffer;
+        fvHitPowerCritical[egdMaster] = (float)atof(_GetItem(*s_sHitPowerCritical, 0, buffer));
+        fvHitPowerCritical[egdNovice] = fvHitPowerCritical[egdStalker] = fvHitPowerCritical[egdVeteran] = fvHitPowerCritical[egdMaster];
 
-		int num_game_diff_param = _GetItemCount(*s_sHitPowerCritical);
-		if (num_game_diff_param > 1) { fvHitPowerCritical[egdVeteran] = (float)atof(_GetItem(*s_sHitPowerCritical, 1, buffer)); }
-		if (num_game_diff_param > 2) { fvHitPowerCritical[egdStalker] = (float)atof(_GetItem(*s_sHitPowerCritical, 2, buffer)); }
-		if (num_game_diff_param > 3) { fvHitPowerCritical[egdNovice] = (float)atof(_GetItem(*s_sHitPowerCritical, 3, buffer)); }
-	}
-	result |= result2;
+        int num_game_diff_param = _GetItemCount(*s_sHitPowerCritical);
+        if (num_game_diff_param > 1) { fvHitPowerCritical[egdVeteran] = (float)atof(_GetItem(*s_sHitPowerCritical, 1, buffer)); }
+        if (num_game_diff_param > 2) { fvHitPowerCritical[egdStalker] = (float)atof(_GetItem(*s_sHitPowerCritical, 2, buffer)); }
+        if (num_game_diff_param > 3) { fvHitPowerCritical[egdNovice] = (float)atof(_GetItem(*s_sHitPowerCritical, 3, buffer)); }
+    }
+    result |= result2;
 
-	result |= process_if_exists(section, "hit_impulse", fHitImpulse, test);
-	result |= process_if_exists(section, "bullet_speed", m_fStartBulletSpeed, test);
+    result |= process_if_exists(section, "hit_impulse", fHitImpulse, test);
+    result |= process_if_exists(section, "bullet_speed", m_fStartBulletSpeed, test);
 
-	/*
-	silencer_hit_power           = 0.55, 0.55, 0.55, 0.55
-	silencer_hit_impulse         = 120
-	silencer_fire_distance       = 600
-	silencer_bullet_speed        = 310
-	*/
+    /*
+    silencer_hit_power           = 0.55, 0.55, 0.55, 0.55
+    silencer_hit_impulse         = 120
+    silencer_fire_distance       = 600
+    silencer_bullet_speed        = 310
+    */
 
-	result |= process_if_exists_set(section, "use_aim_bullet", m_bUseAimBullet, test);
-	if (m_bUseAimBullet) // first super bullet
-	{
-		result |= process_if_exists(section, "time_to_aim", m_fTimeToAim, test);
-	}
+    result |= process_if_exists_set(section, "use_aim_bullet", m_bUseAimBullet, test);
+    if (m_bUseAimBullet) // first super bullet
+    {
+        result |= process_if_exists(section, "time_to_aim", m_fTimeToAim, test);
+    }
 
-	//	const char* weapon_section = cNameSect().c_str(); 
-	float rpm = 60.0f / fOneShotTime;//pSettings->r_float( weapon_section, "rpm" ); // fOneShotTime * 60.0f;
-	result2 = process_if_exists(section, "rpm", rpm, test);
-	if (result2 && !test)
-	{
-		VERIFY(rpm > 0.0f);
-		fOneShotTime = 60.0f / rpm;
-		fOneShotTimeSaved = rpm;
-	}
-	result |= result2;
+    //	const char* weapon_section = cNameSect().c_str();
+    float rpm = 60.0f / fOneShotTime;//pSettings->r_float( weapon_section, "rpm" ); // fOneShotTime * 60.0f;
+    result2 = process_if_exists(section, "rpm", rpm, test);
+    if (result2 && !test)
+    {
+        VERIFY(rpm > 0.0f);
+        fOneShotTime = 60.0f / rpm;
+        fOneShotTimeSaved = rpm;
+    }
+    result |= result2;
 
-	return result;
+    return result;
 }
 
 
 bool CWeapon::install_upgrade_addon(const char* section, bool test)
 {
-	bool result = false;
-	//const char* weapon_section = cNameSect().c_str(); 
+    bool result = false;
+    //const char* weapon_section = cNameSect().c_str();
 
-	// 0 - no addon // 1 - permanent // 2 - attachable
-	int temp_int = (int)m_eScopeStatus;
-	bool result2 = process_if_exists_set(section, "scope_status", temp_int, test);
-	if (result2 && !test)
-	{
-		m_eScopeStatus = (ALife::EWeaponAddonStatus)temp_int;
-		if (IsScopeAttachable() || IsScopePermanent())
-		{
-			result |= process_if_exists(section, "holder_range_modifier", m_addon_holder_range_modifier, test);
-			result |= process_if_exists(section, "holder_fov_modifier", m_addon_holder_fov_modifier, test);
-			bUseAltScope = pSettings->line_exist(section, "scopes");
+    // 0 - no addon // 1 - permanent // 2 - attachable
+    int temp_int = (int)m_eScopeStatus;
+    bool result2 = process_if_exists_set(section, "scope_status", temp_int, test);
+    if (result2 && !test)
+    {
+        m_eScopeStatus = (ALife::EWeaponAddonStatus)temp_int;
+        if (IsScopeAttachable() || IsScopePermanent())
+        {
+            result |= process_if_exists(section, "holder_range_modifier", m_addon_holder_range_modifier, test);
+            result |= process_if_exists(section, "holder_fov_modifier", m_addon_holder_fov_modifier, test);
+            bUseAltScope = pSettings->line_exist(section, "scopes");
 
-			if (bUseAltScope)
-			{
-				const char* str = pSettings->r_string(section, "scopes");
-				for (int i = 0, count = _GetItemCount(str); i < count; ++i)
-				{
-					string128 scope_section;
-					_GetItem(str, i, scope_section);
+            if (bUseAltScope)
+            {
+                const char* str = pSettings->r_string(section, "scopes");
+                for (int i = 0, count = _GetItemCount(str); i < count; ++i)
+                {
+                    string128 scope_section;
+                    _GetItem(str, i, scope_section);
 
-					if (!xr_strcmp(scope_section, "none"))
-					{
-						bUseAltScope = 0;
-					}
-					else
-					{
-						m_scopes.push_back(scope_section);
-					}
-				}
-			}
-			else
-			{
-				if (IsScopeAttachable())
-				{
-					if (pSettings->line_exist(section, "scopes_sect"))
-					{
-						const char* str = pSettings->r_string(section, "scopes_sect");
-						for (int i = 0, count = _GetItemCount(str); i < count; ++i)
-						{
-							string128						scope_section;
-							_GetItem(str, i, scope_section);
-							m_scopes.push_back(scope_section);
-						}
-					}
-					else
-					{
-						m_scopes.push_back(section);
-					}
-				}
-				else
-				{
-					m_scopes.push_back(section);
-					if (IsScopePermanent())
-						InitAddons();
-				}
-			}
-		}
-	}
+                    if (!xr_strcmp(scope_section, "none"))
+                    {
+                        bUseAltScope = 0;
+                    }
+                    else
+                    {
+                        m_scopes.push_back(scope_section);
+                    }
+                }
+            }
+            else
+            {
+                if (IsScopeAttachable())
+                {
+                    if (pSettings->line_exist(section, "scopes_sect"))
+                    {
+                        const char* str = pSettings->r_string(section, "scopes_sect");
+                        for (int i = 0, count = _GetItemCount(str); i < count; ++i)
+                        {
+                            string128 scope_section;
+                            _GetItem(str, i, scope_section);
+                            m_scopes.push_back(scope_section);
+                        }
+                    }
+                    else
+                    {
+                        m_scopes.push_back(section);
+                    }
+                }
+                else
+                {
+                    m_scopes.push_back(section);
+                    if (IsScopePermanent())
+                        InitAddons();
+                }
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	temp_int = (int)m_eSilencerStatus;
-	result2 = process_if_exists_set(section, "silencer_status", temp_int, test);
-	if (result2 && !test)
-	{
-		m_eSilencerStatus = (ALife::EWeaponAddonStatus)temp_int;
-		if (IsSilencerAttachable() || IsSilencerPermanent())
-		{
-			m_sSilencerName = pSettings->r_string(section, "silencer_name");
+    temp_int = (int)m_eSilencerStatus;
+    result2 = process_if_exists_set(section, "silencer_status", temp_int, test);
+    if (result2 && !test)
+    {
+        m_eSilencerStatus = (ALife::EWeaponAddonStatus)temp_int;
+        if (IsSilencerAttachable() || IsSilencerPermanent())
+        {
+            m_sSilencerName = pSettings->r_string(section, "silencer_name");
 
-			m_iSilencerX = pSettings->r_s32(section, "silencer_x") * ScaleIcon;
-			m_iSilencerY = pSettings->r_s32(section, "silencer_y") * ScaleIcon;
+            m_iSilencerX = pSettings->r_s32(section, "silencer_x") * ScaleIcon;
+            m_iSilencerY = pSettings->r_s32(section, "silencer_y") * ScaleIcon;
 
-			if (IsSilencerPermanent())
-				InitAddons();
-		}
-	}
-	result |= result2;
+            if (IsSilencerPermanent())
+                InitAddons();
+        }
+    }
+    result |= result2;
 
-	temp_int = (int)m_eGrenadeLauncherStatus;
-	result2 = process_if_exists_set(section, "grenade_launcher_status", temp_int, test);
-	if (result2 && !test)
-	{
-		m_eGrenadeLauncherStatus = (ALife::EWeaponAddonStatus)temp_int;
-		if (IsGrenadeLauncherAttachable() || IsGrenadeLauncherPermanent())
-		{
-			m_sGrenadeLauncherName = pSettings->r_string(section, "grenade_launcher_name");
+    temp_int = (int)m_eGrenadeLauncherStatus;
+    result2 = process_if_exists_set(section, "grenade_launcher_status", temp_int, test);
+    if (result2 && !test)
+    {
+        m_eGrenadeLauncherStatus = (ALife::EWeaponAddonStatus)temp_int;
+        if (IsGrenadeLauncherAttachable() || IsGrenadeLauncherPermanent())
+        {
+            m_sGrenadeLauncherName = pSettings->r_string(section, "grenade_launcher_name");
 
-			m_iGrenadeLauncherX = pSettings->r_s32(section, "grenade_launcher_x") * ScaleIcon;
-			m_iGrenadeLauncherY = pSettings->r_s32(section, "grenade_launcher_y") * ScaleIcon;
+            m_iGrenadeLauncherX = pSettings->r_s32(section, "grenade_launcher_x") * ScaleIcon;
+            m_iGrenadeLauncherY = pSettings->r_s32(section, "grenade_launcher_y") * ScaleIcon;
 
-			if (IsGrenadeLauncherPermanent())
-				InitAddons();
-		}
-	}
+            if (IsGrenadeLauncherPermanent())
+                InitAddons();
+        }
+    }
 
-	result |= result2;
-	return result;
+    result |= result2;
+    return result;
 }
 
 bool CWeapon::InstallScopeEffectsUpgrade(const char* Section, bool IsTest)
 {
-	const bool HasDetector = process_if_exists_set(Section, "scope_alive_detector", m_zoom_params.m_sUseBinocularVision, IsTest);
-	const bool HasNightVision = process_if_exists_set(Section, "scope_nightvision", m_zoom_params.m_sUseZoomPostprocess, IsTest);
-	const bool HasDynamicZoom = process_if_exists_set(Section, "scope_dynamic_zoom", m_zoom_params.m_bUseDynamicZoom, IsTest);
-	const bool HasAberration = process_if_exists_set(Section, "scope_abberation", ScopeAberration, IsTest);
-	if (!IsTest)
-	{
-		if (HasDetector)
-		{
-			RefreshScopeDetector();
-		}
-		if (HasNightVision)
-		{
-			RefreshScopeNightVision();
-		}
-	}
-	return HasDetector || HasNightVision || HasDynamicZoom || HasAberration;
+    const bool HasDetector = process_if_exists_set(Section, "scope_alive_detector", m_zoom_params.m_sUseBinocularVision, IsTest);
+    const bool HasNightVision = process_if_exists_set(Section, "scope_nightvision", m_zoom_params.m_sUseZoomPostprocess, IsTest);
+    const bool HasDynamicZoom = process_if_exists_set(Section, "scope_dynamic_zoom", m_zoom_params.m_bUseDynamicZoom, IsTest);
+    const bool HasAberration = process_if_exists_set(Section, "scope_abberation", ScopeAberration, IsTest);
+    if (!IsTest)
+    {
+        if (HasDetector)
+        {
+            RefreshScopeDetector();
+        }
+        if (HasNightVision)
+        {
+            RefreshScopeNightVision();
+        }
+    }
+    return HasDetector || HasNightVision || HasDynamicZoom || HasAberration;
 }
 
 bool CWeapon::install_upgrade_hud_sect(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = process_if_exists_set(section, "hud", str, test);
+    bool result = process_if_exists_set(section, "hud", str, test);
 
-	if (result && !test)
-	{
-		SetHudSection(str);
-		hud_sect_cache = hud_sect;
-		InitAddons();
-	}
+    if (result && !test)
+    {
+        SetHudSection(str);
+        hud_sect_cache = hud_sect;
+        InitAddons();
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_hud_sect_silencer(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = process_if_exists_set(section, "hud_silencer", str, test);
+    bool result = process_if_exists_set(section, "hud_silencer", str, test);
 
-	if (result && !test)
-	{
-		hud_silencer = pSettings->r_string(section, "hud_silencer");
-		m_bUseSilHud = pSettings->r_bool(section, "hud_when_silencer_is_attached");
-		InitAddons();
-	}
+    if (result && !test)
+    {
+        hud_silencer = pSettings->r_string(section, "hud_silencer");
+        m_bUseSilHud = pSettings->r_bool(section, "hud_when_silencer_is_attached");
+        InitAddons();
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_hud_sect_scope(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = process_if_exists_set(section, "hud_scope", str, test);
+    bool result = process_if_exists_set(section, "hud_scope", str, test);
 
-	if (result && !test)
-	{
-		hud_scope = pSettings->r_string(section, "hud_scope");
-		m_bUseScopeHud = pSettings->r_bool(section, "hud_when_scope_is_attached");
-		InitAddons();
-	}
+    if (result && !test)
+    {
+        hud_scope = pSettings->r_string(section, "hud_scope");
+        m_bUseScopeHud = pSettings->r_bool(section, "hud_when_scope_is_attached");
+        InitAddons();
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_hud_sect_gl(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = process_if_exists_set(section, "hud_gl", str, test);
+    bool result = process_if_exists_set(section, "hud_gl", str, test);
 
-	if (result && !test)
-	{
-		hud_gl = pSettings->r_string(section, "hud_gl");
-		m_bUseGLHud = pSettings->r_bool(section, "hud_when_gl_is_attached");
-		InitAddons();
-	}
+    if (result && !test)
+    {
+        hud_gl = pSettings->r_string(section, "hud_gl");
+        m_bUseGLHud = pSettings->r_bool(section, "hud_when_gl_is_attached");
+        InitAddons();
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_bones(const char* section, bool test)
 {
-	const char* str;
+    const char* str;
 
-	bool result = false;
+    bool result = false;
 
-	bool result2 = process_if_exists_set(section, "hide_bones_override", str, test);
+    bool result2 = process_if_exists_set(section, "hide_bones_override", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "hide_bones_override");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bHideBonesOverride.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "hide_bones_override");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bHideBonesOverride.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "hide_bones_override_when_silencer_attached", str, test);
+    result2 = process_if_exists_set(section, "hide_bones_override_when_silencer_attached", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "hide_bones_override_when_silencer_attached");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bHideBonesSilAttached.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "hide_bones_override_when_silencer_attached");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bHideBonesSilAttached.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "hide_bones_override_when_gl_attached", str, test);
+    result2 = process_if_exists_set(section, "hide_bones_override_when_gl_attached", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "hide_bones_override_when_gl_attached");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bHideBonesGLAttached.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "hide_bones_override_when_gl_attached");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bHideBonesGLAttached.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "hide_bones_override_when_scope_attached", str, test);
+    result2 = process_if_exists_set(section, "hide_bones_override_when_scope_attached", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "hide_bones_override_when_scope_attached");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bHideBonesScopeAttached.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "hide_bones_override_when_scope_attached");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bHideBonesScopeAttached.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "hide_bones", str, test);
+    result2 = process_if_exists_set(section, "hide_bones", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "hide_bones");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bHideBonesUpgrade.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "hide_bones");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bHideBonesUpgrade.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "show_bones", str, test);
+    result2 = process_if_exists_set(section, "show_bones", str, test);
 
-	if (result2 && !test)
-	{
-		const char* S = pSettings->r_string(section, "show_bones");
-		if (S && S[0])
-		{
-			string128 Item = "";
-			int count = _GetItemCount(S);
-			for (int it = 0; it < count; ++it)
-			{
-				_GetItem(S, it, Item);
-				m_bShowBonesUpgToShow.push_back(Item);
-			}
-		}
-	}
+    if (result2 && !test)
+    {
+        const char* S = pSettings->r_string(section, "show_bones");
+        if (S && S[0])
+        {
+            string128 Item = "";
+            int count = _GetItemCount(S);
+            for (int it = 0; it < count; ++it)
+            {
+                _GetItem(S, it, Item);
+                m_bShowBonesUpgToShow.push_back(Item);
+            }
+        }
+    }
 
-	result |= result2;
+    result |= result2;
 
-	UpdateAddonsVisibility();
-	UpdateHUDAddonsVisibility();
-	ProcessScope();
+    UpdateAddonsVisibility();
+    UpdateHUDAddonsVisibility();
+    ProcessScope();
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_ammo_bones(const char* section, bool test)
 {
-	bool result = false;
+    bool result = false;
 
-	auto ReachInAllSections = [&](const char* param_name)
-	{
-		const char* reached_sect = section;
-		const shared_str hud_section = HudSection();
-		if (pSettings->line_exist(hud_section, param_name))
-		{
-			reached_sect = hud_section.c_str();
-		}
-		return reached_sect;
-	};
+    auto ReachInAllSections = [&](const char* param_name)
+    {
+        const char* reached_sect = section;
+        const shared_str hud_section = HudSection();
+        if (pSettings->line_exist(hud_section, param_name))
+        {
+            reached_sect = hud_section.c_str();
+        }
+        return reached_sect;
+    };
 
-	if (pSettings->line_exist(ReachInAllSections("ammo_params_section"), "ammo_params_section") && pSettings->section_exist(pSettings->r_string(ReachInAllSections("ammo_params_section"), "ammo_params_section")))
-	{
-		if (TAmmoBones* AmmoBones = GetComponent<TAmmoBones>())
-		{
-			AmmoBones->Load(this, ReachInAllSections("ammo_params_section"));
-		}
-		else
-		{
-			CreateComponent<TAmmoBones>().Load(this, ReachInAllSections("ammo_params_section"));
-		}
+    if (pSettings->line_exist(ReachInAllSections("ammo_params_section"), "ammo_params_section") && pSettings->section_exist(pSettings->r_string(ReachInAllSections("ammo_params_section"), "ammo_params_section")))
+    {
+        if (TAmmoBones* AmmoBones = GetComponent<TAmmoBones>())
+        {
+            AmmoBones->Load(this, ReachInAllSections("ammo_params_section"));
+        }
+        else
+        {
+            CreateComponent<TAmmoBones>().Load(this, ReachInAllSections("ammo_params_section"));
+        }
 
-		result = true;
-	}
-	else for (int i = 0; i < m_ammoTypes.size(); i++)
-	{
-		shared_str params_section;
-		params_section.printf("ammo_params_section_%d", i);
-		if (pSettings->line_exist(ReachInAllSections(*params_section), *params_section))
-		{
-			if (TAmmoBones* AmmoBones = GetComponent<TAmmoBones>())
-			{
-				AmmoBones->Load(this, ReachInAllSections(*params_section));
-			}
-			else
-			{
-				CreateComponent<TAmmoBones>().Load(this, ReachInAllSections(*params_section));
-			}
+        result = true;
+    }
+    else for (int i = 0; i < m_ammoTypes.size(); i++)
+    {
+        shared_str params_section;
+        params_section.printf("ammo_params_section_%d", i);
+        if (pSettings->line_exist(ReachInAllSections(*params_section), *params_section))
+        {
+            if (TAmmoBones* AmmoBones = GetComponent<TAmmoBones>())
+            {
+                AmmoBones->Load(this, ReachInAllSections(*params_section));
+            }
+            else
+            {
+                CreateComponent<TAmmoBones>().Load(this, ReachInAllSections(*params_section));
+            }
 
-			result = true;
-			break;
-		}
-	}
+            result = true;
+            break;
+        }
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_torch_laser(const char* section, bool test)
 {
-	bool result = false;
+    bool result = false;
 
-	bool value = false;
-	bool result2 = process_if_exists_set(section, "torch_installed", value, test);
-	if (result2 && !test && value)
-	{
-		THudLightTorch& LightTorch = CreateComponent<THudLightTorch>();
-		LightTorch.NewTorchlight(section);
-	}
-	result |= result2;
+    bool value = false;
+    bool result2 = process_if_exists_set(section, "torch_installed", value, test);
+    if (result2 && !test && value)
+    {
+        THudLightTorch& LightTorch = CreateComponent<THudLightTorch>();
+        LightTorch.NewTorchlight(section);
+    }
+    result |= result2;
 
-	result2 = process_if_exists_set(section, "laser_installed", value, test);
-	if (result2 && !test && value)
-	{
-		THudLightLaser& LightLaser = CreateComponent<THudLightLaser>();
-		LightLaser.NewTorchlight(section);
-	}
+    result2 = process_if_exists_set(section, "laser_installed", value, test);
+    if (result2 && !test && value)
+    {
+        THudLightLaser& LightLaser = CreateComponent<THudLightLaser>();
+        LightLaser.NewTorchlight(section);
+    }
 
-	result |= result2;
+    result |= result2;
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_scope_zoom(const char* section, bool test)
 {
-	bool result = false;
+    bool result = false;
 
-	if (TScopeLensZoom* Lens = GetComponent<TScopeLensZoom>())
-	{
-		const bool levels = process_if_exists_set(section, "lens_factor_levels_count", Lens->lens_factor_levels_count, test);
-		if (levels && !test && Lens->lens_factor_levels_count != 0.0f)
-		{
-			Lens->delta = 1.0f / Lens->lens_factor_levels_count;
-		}
+    if (TScopeLensZoom* Lens = GetComponent<TScopeLensZoom>())
+    {
+        const bool levels = process_if_exists_set(section, "lens_factor_levels_count", Lens->lens_factor_levels_count, test);
+        if (levels && !test && Lens->lens_factor_levels_count != 0.0f)
+        {
+            Lens->delta = 1.0f / Lens->lens_factor_levels_count;
+        }
 
-		result |= levels;
-		result |= process_if_exists_set(section, "min_lens_factor", Lens->factor_min, test);
-		result |= process_if_exists_set(section, "max_lens_factor", Lens->factor_max, test);
-		result |= process_if_exists_set(section, "lens_speed", Lens->speed, test);
-		result |= process_if_exists_set(section, "lens_gyro_sound_period", Lens->gyro_period, test);
-		result |= process_if_exists_set(section, "force_zoom_sound", Lens->force_zoom_sound, test);
+        result |= levels;
+        result |= process_if_exists_set(section, "min_lens_factor", Lens->factor_min, test);
+        result |= process_if_exists_set(section, "max_lens_factor", Lens->factor_max, test);
+        result |= process_if_exists_set(section, "lens_speed", Lens->speed, test);
+        result |= process_if_exists_set(section, "lens_gyro_sound_period", Lens->gyro_period, test);
+        result |= process_if_exists_set(section, "force_zoom_sound", Lens->force_zoom_sound, test);
 
-		if (!test)
-		{
-			Lens->Clamp();
-		}
-	}
+        if (!test)
+        {
+            Lens->Clamp();
+        }
+    }
 
-	if (TScopeBrightness* Brightness = GetComponent<TScopeBrightness>())
-	{
-		const TScopeBrightness last = *Brightness;
+    if (TScopeBrightness* Brightness = GetComponent<TScopeBrightness>())
+    {
+        const TScopeBrightness last = *Brightness;
 
-		float value = 0.0f;
-		if (process_if_exists_set(section, "max_night_brightness", value, test))
-		{
-			result = true;
-			Brightness->max_value = test ? Brightness->max_value : value / 3.0f;
-		}
-		if (process_if_exists_set(section, "min_night_brightness", value, test))
-		{
-			result = true;
-			Brightness->min_value = test ? Brightness->min_value : value / 3.0f;
-		}
+        float value = 0.0f;
+        if (process_if_exists_set(section, "max_night_brightness", value, test))
+        {
+            result = true;
+            Brightness->max_value = test ? Brightness->max_value : value / 3.0f;
+        }
+        if (process_if_exists_set(section, "min_night_brightness", value, test))
+        {
+            result = true;
+            Brightness->min_value = test ? Brightness->min_value : value / 3.0f;
+        }
 
-		result |= process_if_exists_set(section, "steps_brightness", Brightness->steps, test);
-		result |= process_if_exists_set(section, "jitter_brightness", Brightness->jitter, test);
-		result |= process_if_exists_set(section, "scope_nightvision_min_factor", Brightness->min_factor, test);
-		result |= process_if_exists_set(section, "default_brightness_step", Brightness->cur_step, test);
+        result |= process_if_exists_set(section, "steps_brightness", Brightness->steps, test);
+        result |= process_if_exists_set(section, "jitter_brightness", Brightness->jitter, test);
+        result |= process_if_exists_set(section, "scope_nightvision_min_factor", Brightness->min_factor, test);
+        result |= process_if_exists_set(section, "default_brightness_step", Brightness->cur_step, test);
 
-		if (!test && !LightingModeIsDynamic() && Brightness->max_value > 1.0f)
-		{
-			Brightness->max_value = 1.0f;
-		}
+        if (!test && !LightingModeIsDynamic() && Brightness->max_value > 1.0f)
+        {
+            Brightness->max_value = 1.0f;
+        }
 
-		if (!test && (abs(Brightness->max_value - last.max_value) > EPS || fabs(Brightness->min_value - last.min_value) > EPS || Brightness->steps != last.steps))
-		{
-			if (Brightness->saved_step >= 0)
-			{
-				Brightness->cur_step = Brightness->saved_step;
-				Brightness->saved_step = -1;
-			}
-			else if (last.steps == 0 && Brightness->steps > 0)
-			{
-				Brightness->cur_step = pSettings->read_if_exists<u32>(section, "default_brightness_step", Brightness->steps);
-			}
+        if (!test && (abs(Brightness->max_value - last.max_value) > EPS || fabs(Brightness->min_value - last.min_value) > EPS || Brightness->steps != last.steps))
+        {
+            if (Brightness->saved_step >= 0)
+            {
+                Brightness->cur_step = Brightness->saved_step;
+                Brightness->saved_step = -1;
+            }
+            else if (last.steps == 0 && Brightness->steps > 0)
+            {
+                Brightness->cur_step = pSettings->read_if_exists<u32>(section, "default_brightness_step", Brightness->steps);
+            }
 
-			Brightness->SetStep(Brightness->cur_step);
-		}
-	}
+            Brightness->SetStep(Brightness->cur_step);
+        }
+    }
 
-	return result;
+    return result;
 }
 
 bool CWeapon::install_upgrade_fast_knife(const char* section, bool test)
 {
-	bool result = false;
-	bool result2 = false;
+    bool result = false;
+    bool result2 = false;
 
-	u32 int_value = 0;
+    u32 int_value = 0;
 
-	result |= process_if_exists_set(section, "kick_material", m_fast_kick_params.material, test);
-	result |= process_if_exists_set(section, "kick_ap", m_fast_kick_params.ap, test);
-	result |= process_if_exists_set(section, "kick_wallmark_size", m_fast_kick_params.wallmark_size, test);
-	result |= process_if_exists_set(section, "kick_hit_count", m_fast_kick_params.cnt, test);
-	result |= process_if_exists_set(section, "kick_hit_power", m_fast_kick_params.hp, test);
-	result |= process_if_exists_set(section, "kick_hit_impulse", m_fast_kick_params.imp, test);
+    result |= process_if_exists_set(section, "kick_material", m_fast_kick_params.material, test);
+    result |= process_if_exists_set(section, "kick_ap", m_fast_kick_params.ap, test);
+    result |= process_if_exists_set(section, "kick_wallmark_size", m_fast_kick_params.wallmark_size, test);
+    result |= process_if_exists_set(section, "kick_hit_count", m_fast_kick_params.cnt, test);
+    result |= process_if_exists_set(section, "kick_hit_power", m_fast_kick_params.hp, test);
+    result |= process_if_exists_set(section, "kick_hit_impulse", m_fast_kick_params.imp, test);
 
-	result2 = process_if_exists_set(section, "kick_hit_type", int_value, test);
-	if (result2 && !test)
-	{
-		m_fast_kick_params.htype = (ALife::EHitType)int_value;
-	}
-	result |= result2;
+    result2 = process_if_exists_set(section, "kick_hit_type", int_value, test);
+    if (result2 && !test)
+    {
+        m_fast_kick_params.htype = (ALife::EHitType)int_value;
+    }
+    result |= result2;
 
-	result |= process_if_exists_set(section, "kick_distance", m_fast_kick_params.hdist, test);
-	result |= process_if_exists_set(section, "kick_disp_hor", m_fast_kick_params.disp_hor, test);
-	result |= process_if_exists_set(section, "kick_disp_ver", m_fast_kick_params.disp_ver, test);
-	result |= process_if_exists_set(section, "disable_kick_anim", m_fast_kick_params.bBlockQK, test);
-	result |= process_if_exists_set(section, "disable_kick_anim_when_sil_attached", m_fast_kick_params.bBlockQKSil, test);
-	result |= process_if_exists_set(section, "disable_kick_anim_when_scope_attached", m_fast_kick_params.bBlockQKScp, test);
-	result |= process_if_exists_set(section, "disable_kick_anim_when_gl_attached", m_fast_kick_params.bBlockQKGL, test);
-	result |= process_if_exists_set(section, "disable_kick_anim_when_gl_enabled", m_fast_kick_params.bBlockQKGLM, test);
+    result |= process_if_exists_set(section, "kick_distance", m_fast_kick_params.hdist, test);
+    result |= process_if_exists_set(section, "kick_disp_hor", m_fast_kick_params.disp_hor, test);
+    result |= process_if_exists_set(section, "kick_disp_ver", m_fast_kick_params.disp_ver, test);
+    result |= process_if_exists_set(section, "disable_kick_anim", m_fast_kick_params.bBlockQK, test);
+    result |= process_if_exists_set(section, "disable_kick_anim_when_sil_attached", m_fast_kick_params.bBlockQKSil, test);
+    result |= process_if_exists_set(section, "disable_kick_anim_when_scope_attached", m_fast_kick_params.bBlockQKScp, test);
+    result |= process_if_exists_set(section, "disable_kick_anim_when_gl_attached", m_fast_kick_params.bBlockQKGL, test);
+    result |= process_if_exists_set(section, "disable_kick_anim_when_gl_enabled", m_fast_kick_params.bBlockQKGLM, test);
 
-	return result;
+    return result;
 }

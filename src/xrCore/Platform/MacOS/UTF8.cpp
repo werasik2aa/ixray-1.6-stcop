@@ -37,104 +37,104 @@ static unsigned short UCS2_to_CP1251(unsigned short u)
 
 XRCORE_API const char* Platform::ANSI_TO_TCHAR(const char* C)
 {
-	return C;
+    return C;
 }
 
 XRCORE_API const char* Platform::ANSI_TO_TCHAR_U8(const char* C)
 {
-	return C;
+    return C;
 }
 
 XRCORE_API xr_string Platform::ANSI_TO_UTF8(const xr_string& ansi)
 {
-	xr_string utf8;
-	utf8.reserve(ansi.size() * 2);
-	for (char ch : ansi)
-	{
-		unsigned char c = (unsigned char)ch;
-		if (c < 0x80)
-		{
-			utf8 += (char)c;
-			continue;
-		}
-		unsigned short u = CP1251_to_UCS2[c - 0x80];
-		utf8 += (char)(0xC0 | (u >> 6));
-		utf8 += (char)(0x80 | (u & 0x3F));
-	}
-	return utf8;
+    xr_string utf8;
+    utf8.reserve(ansi.size() * 2);
+    for (char ch : ansi)
+    {
+        unsigned char c = (unsigned char)ch;
+        if (c < 0x80)
+        {
+            utf8 += (char)c;
+            continue;
+        }
+        unsigned short u = CP1251_to_UCS2[c - 0x80];
+        utf8 += (char)(0xC0 | (u >> 6));
+        utf8 += (char)(0x80 | (u & 0x3F));
+    }
+    return utf8;
 }
 
 XRCORE_API size_t Platform::CP1251_PATH_TO_UTF8(const char* In, char* Out, size_t OutSize)
 {
-	// Same conversion as ANSI_TO_UTF8 but with C types: usable from OSFile.h,
-	// which sits in the include chain before xrstring.h.
-	size_t o = 0;
-	for (const unsigned char* p = (const unsigned char*)In; *p && o + 4 < OutSize; ++p)
-	{
-		unsigned char c = *p;
-		if (c < 0x80)
-		{
-			Out[o++] = (char)c;
-			continue;
-		}
-		unsigned short u = CP1251_to_UCS2[c - 0x80];
-		if (u < 0x80)
-		{
-			Out[o++] = (char)u;
-		}
-		else if (u < 0x800)
-		{
-			Out[o++] = (char)(0xC0 | (u >> 6));
-			Out[o++] = (char)(0x80 | (u & 0x3F));
-		}
-		else
-		{
-			Out[o++] = (char)(0xE0 | (u >> 12));
-			Out[o++] = (char)(0x80 | ((u >> 6) & 0x3F));
-			Out[o++] = (char)(0x80 | (u & 0x3F));
-		}
-	}
-	Out[o] = 0;
-	return o;
+    // Same conversion as ANSI_TO_UTF8 but with C types: usable from OSFile.h,
+    // which sits in the include chain before xrstring.h.
+    size_t o = 0;
+    for (const unsigned char* p = (const unsigned char*)In; *p && o + 4 < OutSize; ++p)
+    {
+        unsigned char c = *p;
+        if (c < 0x80)
+        {
+            Out[o++] = (char)c;
+            continue;
+        }
+        unsigned short u = CP1251_to_UCS2[c - 0x80];
+        if (u < 0x80)
+        {
+            Out[o++] = (char)u;
+        }
+        else if (u < 0x800)
+        {
+            Out[o++] = (char)(0xC0 | (u >> 6));
+            Out[o++] = (char)(0x80 | (u & 0x3F));
+        }
+        else
+        {
+            Out[o++] = (char)(0xE0 | (u >> 12));
+            Out[o++] = (char)(0x80 | ((u >> 6) & 0x3F));
+            Out[o++] = (char)(0x80 | (u & 0x3F));
+        }
+    }
+    Out[o] = 0;
+    return o;
 }
 
 namespace Platform
 {
-	XRCORE_API xr_string TCHAR_TO_ANSI_U8(const char* C)
-	{
-		return C;
-	}
+    XRCORE_API xr_string TCHAR_TO_ANSI_U8(const char* C)
+    {
+        return C;
+    }
 
-	XRCORE_API xr_string UTF8_to_CP1251(xr_string const& utf8)
-	{
-		xr_string ansi;
-		ansi.reserve(utf8.size());
-		for (size_t i = 0; i < utf8.size();)
-		{
-			unsigned char c = (unsigned char)utf8[i];
-			if (c < 0x80)
-			{
-				ansi += (char)c;
-				i += 1;
-				continue;
-			}
-			if ((c & 0xE0) == 0xC0 && i + 1 < utf8.size())
-			{
-				unsigned short u = (unsigned short)(((c & 0x1F) << 6) | (utf8[i + 1] & 0x3F));
-				ansi += (char)UCS2_to_CP1251(u);
-				i += 2;
-				continue;
-			}
-			if ((c & 0xF0) == 0xE0 && i + 2 < utf8.size())
-			{
-				unsigned short u = (unsigned short)(((c & 0x0F) << 12) | ((utf8[i + 1] & 0x3F) << 6) | (utf8[i + 2] & 0x3F));
-				ansi += (char)UCS2_to_CP1251(u);
-				i += 3;
-				continue;
-			}
-			ansi += '?';
-			i += 1;
-		}
-		return ansi;
-	}
+    XRCORE_API xr_string UTF8_to_CP1251(xr_string const& utf8)
+    {
+        xr_string ansi;
+        ansi.reserve(utf8.size());
+        for (size_t i = 0; i < utf8.size();)
+        {
+            unsigned char c = (unsigned char)utf8[i];
+            if (c < 0x80)
+            {
+                ansi += (char)c;
+                i += 1;
+                continue;
+            }
+            if ((c & 0xE0) == 0xC0 && i + 1 < utf8.size())
+            {
+                unsigned short u = (unsigned short)(((c & 0x1F) << 6) | (utf8[i + 1] & 0x3F));
+                ansi += (char)UCS2_to_CP1251(u);
+                i += 2;
+                continue;
+            }
+            if ((c & 0xF0) == 0xE0 && i + 2 < utf8.size())
+            {
+                unsigned short u = (unsigned short)(((c & 0x0F) << 12) | ((utf8[i + 1] & 0x3F) << 6) | (utf8[i + 2] & 0x3F));
+                ansi += (char)UCS2_to_CP1251(u);
+                i += 3;
+                continue;
+            }
+            ansi += '?';
+            i += 1;
+        }
+        return ansi;
+    }
 }

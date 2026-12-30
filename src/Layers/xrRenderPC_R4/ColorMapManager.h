@@ -9,30 +9,30 @@
 class ColorMapManager
 {
 public:
-	ColorMapManager(const char* First = "$user$cmap0", const char* Second = "$user$cmap1");
+    ColorMapManager(const char* First = "$user$cmap0", const char* Second = "$user$cmap1");
 
-	void	SetTextures(const shared_str &tex0, const shared_str &tex1);
-
-private:
-
-	void	UpdateTexture(const shared_str &strTexName, int iTex);
+    void SetTextures(const shared_str &tex0, const shared_str &tex1);
 
 private:
 
-	struct str_pred {
-		IC bool operator()(const shared_str &x, const shared_str &y) const
-		{	return x<y;	}
-	};
-
-	using map_Tex = xr_map<shared_str, ref_texture, str_pred>;
-	using map_TexIt = map_Tex::iterator;
+    void UpdateTexture(const shared_str &strTexName, int iTex);
 
 private:
 
-	ref_texture		m_CMap[2];
-	shared_str		m_strCMap[2];
+    struct str_pred {
+        IC bool operator()(const shared_str &x, const shared_str &y) const
+        { return x<y; }
+    };
 
-	map_Tex			m_TexCache;
+    using map_Tex = xr_map<shared_str, ref_texture, str_pred>;
+    using map_TexIt = map_Tex::iterator;
+
+private:
+
+    ref_texture m_CMap[2];
+    shared_str m_strCMap[2];
+
+    map_Tex m_TexCache;
 };
 
 #endif	//	ColorMapManager_included

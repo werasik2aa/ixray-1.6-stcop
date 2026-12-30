@@ -38,47 +38,47 @@
 class CConvolutionReverb
 {
 public:
-	CConvolutionReverb() = default;
-	~CConvolutionReverb();
+    CConvolutionReverb() = default;
+    ~CConvolutionReverb();
 
-	CConvolutionReverb(const CConvolutionReverb&) = delete;
-	CConvolutionReverb& operator=(const CConvolutionReverb&) = delete;
+    CConvolutionReverb(const CConvolutionReverb&) = delete;
+    CConvolutionReverb& operator=(const CConvolutionReverb&) = delete;
 
-	bool Initialize(const char* IrPath);
-	bool InitializeIndoor();
-	void Free();
+    bool Initialize(const char* IrPath);
+    bool InitializeIndoor();
+    void Free();
 
-	bool IsValid() const { return Valid; }
-	u32 GetTailFrames() const { return TailBlocksLeft * BLOCK; }
+    bool IsValid() const { return Valid; }
+    u32 GetTailFrames() const { return TailBlocksLeft * BLOCK; }
 
-	// Accumulates the wet signal of SND_BLOCKSIZE planar frames into Output. Must be called
-	// every block: with HasInput == false it only renders the remaining tail and then idles.
-	void Process(float** Input, float** Output, bool HasInput);
+    // Accumulates the wet signal of SND_BLOCKSIZE planar frames into Output. Must be called
+    // every block: with HasInput == false it only renders the remaining tail and then idles.
+    void Process(float** Input, float** Output, bool HasInput);
 
-	void Reset();
+    void Reset();
 
 private:
-	bool Build(xr_vector<xr_vector<float>>& IR);
+    bool Build(xr_vector<xr_vector<float>>& IR);
 
-	static constexpr u32 BLOCK = SND_BLOCKSIZE;
-	static constexpr u32 FFT_SIZE = SND_BLOCKSIZE * 2;
+    static constexpr u32 BLOCK = SND_BLOCKSIZE;
+    static constexpr u32 FFT_SIZE = SND_BLOCKSIZE * 2;
 
-	bool Valid = false;
-	u32 IrFrames = 0;
-	u32 NumPartitions = 0;
-	u32 FdlHead = 0;
-	u32 TailBlocksLeft = 0;
+    bool Valid = false;
+    u32 IrFrames = 0;
+    u32 NumPartitions = 0;
+    u32 FdlHead = 0;
+    u32 TailBlocksLeft = 0;
 
-	XRay::Sound::PFFFT::Setup* Setup = nullptr;
+    XRay::Sound::PFFFT::Setup* Setup = nullptr;
 
-	// [Channel][Partition][FFT_SIZE], pffft internal (unordered) spectrum layout.
-	float* IrSpectra = nullptr;
-	float* Fdl = nullptr;
+    // [Channel][Partition][FFT_SIZE], pffft internal (unordered) spectrum layout.
+    float* IrSpectra = nullptr;
+    float* Fdl = nullptr;
 
-	// [Channel][FFT_SIZE]: previous + current input block (overlap-save window).
-	float* InputWindow = nullptr;
+    // [Channel][FFT_SIZE]: previous + current input block (overlap-save window).
+    float* InputWindow = nullptr;
 
-	float* Spectrum = nullptr;
-	float* TimeOut = nullptr;
-	float* Work = nullptr;
+    float* Spectrum = nullptr;
+    float* TimeOut = nullptr;
+    float* Work = nullptr;
 };

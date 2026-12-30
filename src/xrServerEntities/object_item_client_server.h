@@ -18,28 +18,28 @@
 template <typename _client_type, typename _server_type>
 class CObjectItemClientServer : public CObjectItemAbstract {
 protected:
-	typedef CObjectItemAbstract	inherited;
-	typedef _client_type		CLIENT_TYPE;
-	typedef _server_type		SERVER_TYPE;
+    typedef CObjectItemAbstract inherited;
+    typedef _client_type CLIENT_TYPE;
+    typedef _server_type SERVER_TYPE;
 
 public:
-	IC											CObjectItemClientServer		(const CLASS_ID &clsid, const char* script_clsid);
+    IC CObjectItemClientServer(const CLASS_ID &clsid, const char* script_clsid);
 #ifndef NO_XR_GAME
-	virtual ObjectFactory::CLIENT_BASE_CLASS	*client_object				() const override;
-	virtual const std::type_info*				client_type					() const override { return &typeid(CLIENT_TYPE); }
+    virtual ObjectFactory::CLIENT_BASE_CLASS *client_object() const override;
+    virtual const std::type_info* client_type() const override { return &typeid(CLIENT_TYPE); }
 #endif
-	virtual ObjectFactory::SERVER_BASE_CLASS	*server_object				(const char* section) const override;
+    virtual ObjectFactory::SERVER_BASE_CLASS *server_object(const char* section) const override;
 };
 
 #ifndef NO_XR_GAME
-	template <typename _client_type_single, typename _client_type_mp, typename _server_type_single, typename _server_type_mp>
-	class CObjectItemClientServerSingleMp : public CObjectItemAbstract {
-	typedef CObjectItemAbstract	inherited;
-	public:
-		IC											CObjectItemClientServerSingleMp	(const CLASS_ID &clsid, const char* script_clsid);
-	virtual ObjectFactory::CLIENT_BASE_CLASS	*client_object					() const override;
-	virtual ObjectFactory::SERVER_BASE_CLASS	*server_object					(const char* section) const override;
-	};
+    template <typename _client_type_single, typename _client_type_mp, typename _server_type_single, typename _server_type_mp>
+    class CObjectItemClientServerSingleMp : public CObjectItemAbstract {
+    typedef CObjectItemAbstract inherited;
+    public:
+        IC CObjectItemClientServerSingleMp(const CLASS_ID &clsid, const char* script_clsid);
+    virtual ObjectFactory::CLIENT_BASE_CLASS *client_object() const override;
+    virtual ObjectFactory::SERVER_BASE_CLASS *server_object(const char* section) const override;
+    };
 #endif // NO_XR_GAME
 
 #include "object_item_client_server_inline.h"

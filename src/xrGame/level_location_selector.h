@@ -12,34 +12,34 @@
 #include "level_graph.h"
 
 template <
-	typename _VertexEvaluator,
-	typename _vertex_id_type
+    typename _VertexEvaluator,
+    typename _vertex_id_type
 >
-class 
-	CBaseLocationSelector<
-		ILevelGraph,
-		_VertexEvaluator,
-		_vertex_id_type
-	> :
-	public CAbstractLocationSelector <
-		ILevelGraph,
-		_VertexEvaluator,
-		_vertex_id_type
-	>
+class
+    CBaseLocationSelector<
+        ILevelGraph,
+        _VertexEvaluator,
+        _vertex_id_type
+    > :
+    public CAbstractLocationSelector <
+        ILevelGraph,
+        _VertexEvaluator,
+        _vertex_id_type
+    >
 {
-	typedef ILevelGraph _Graph;
-	typedef CAbstractLocationSelector <
-		_Graph,
-		_VertexEvaluator,
-		_vertex_id_type
-	> inherited;
+    typedef ILevelGraph _Graph;
+    typedef CAbstractLocationSelector <
+        _Graph,
+        _VertexEvaluator,
+        _vertex_id_type
+    > inherited;
 
 public:
-	IC							CBaseLocationSelector		(CRestrictedObject *object);
+    IC CBaseLocationSelector(CRestrictedObject *object);
 
 protected:
-	IC virtual void			before_search				(_vertex_id_type &vertex_id) override;
-	IC virtual void			after_search				() override;
+    IC virtual void before_search(_vertex_id_type &vertex_id) override;
+    IC virtual void after_search() override;
 };
 
 #include "level_location_selector_inline.h"

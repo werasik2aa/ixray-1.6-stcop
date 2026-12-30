@@ -13,73 +13,73 @@ class CUIXml;
 
 namespace tinyxml2
 {
-	class XMLNode;
+    class XMLNode;
 }
 
 class UITeamState final : public CUIWindow
 {
 private:
-	typedef CUIWindow inherited;
-	
-	typedef std::pair<CUIScrollView*, UITeamHeader*>	TScrollPanel;
-	typedef xr_vector<TScrollPanel>						TScrollPanels;
+    typedef CUIWindow inherited;
 
-	struct TPlayerItem
-	{
-		UIPlayerItem*				m_player_wnd;
-		TScrollPanels::size_type	m_panel_number;
-		TPlayerItem(UIPlayerItem* player_wnd, TScrollPanels::size_type panel_number)
-		{
-			m_player_wnd	= player_wnd;
-			m_panel_number	= panel_number;
-		}
-	};
+    typedef std::pair<CUIScrollView*, UITeamHeader*> TScrollPanel;
+    typedef xr_vector<TScrollPanel> TScrollPanels;
 
-	typedef associative_vector<ClientID, TPlayerItem> MapClientIdToUIPlayer;
+    struct TPlayerItem
+    {
+        UIPlayerItem* m_player_wnd;
+        TScrollPanels::size_type m_panel_number;
+        TPlayerItem(UIPlayerItem* player_wnd, TScrollPanels::size_type panel_number)
+        {
+            m_player_wnd = player_wnd;
+            m_panel_number = panel_number;
+        }
+    };
 
-	
-	
-	ETeam					myTeam;
-	MapClientIdToUIPlayer	myPlayers;
-	
-	tinyxml2::XMLNode*				teamXmlNode;
-	CUIXml*					mainUiXml;
-	
-		
-	TScrollPanels			m_scroll_panels;
-	
-	xr_vector<ClientID>		toDeletePlayers;
+    typedef associative_vector<ClientID, TPlayerItem> MapClientIdToUIPlayer;
 
-	s32						m_artefact_count;
-	
-	UITeamPanels*	m_teamPanels;
-	
-	UITeamState();
-	bool  SortingLessFunction(CUIWindow* left, CUIWindow* right);
-	int				InitScrollPanels();
-	
-	int		m_last_panel;
 
-	inline	TScrollPanels::size_type	GetNeedScrollPanelIndex();
-			void						ReStoreAllPlayers();
-			void						CleanupInternal();
+
+    ETeam myTeam;
+    MapClientIdToUIPlayer myPlayers;
+
+    tinyxml2::XMLNode* teamXmlNode;
+    CUIXml* mainUiXml;
+
+
+    TScrollPanels m_scroll_panels;
+
+    xr_vector<ClientID> toDeletePlayers;
+
+    s32 m_artefact_count;
+
+    UITeamPanels* m_teamPanels;
+
+    UITeamState();
+    bool SortingLessFunction(CUIWindow* left, CUIWindow* right);
+    int InitScrollPanels();
+
+    int m_last_panel;
+
+    inline TScrollPanels::size_type GetNeedScrollPanelIndex();
+            void ReStoreAllPlayers();
+            void CleanupInternal();
 public:
-	UITeamState(ETeam teamId, UITeamPanels *teamPanels);
-	virtual ~UITeamState() override;
-	void Init(CUIXml& uiXml, const char* teamNodeName, int index);
+    UITeamState(ETeam teamId, UITeamPanels *teamPanels);
+    virtual ~UITeamState() override;
+    void Init(CUIXml& uiXml, const char* teamNodeName, int index);
 
-		
-	void		AddPlayer(ClientID const & clientId);
-	void		RemovePlayer(ClientID const & clientId);
-	bool		UpdatePlayer(ClientID const & clientId);
 
-	void		SetArtefactsCount(s32 greenTeamArtC, s32 blueTeamArtC);
+    void AddPlayer(ClientID const & clientId);
+    void RemovePlayer(ClientID const & clientId);
+    bool UpdatePlayer(ClientID const & clientId);
 
-	s32			GetFieldValue(shared_str const & field_name) const;
-	s32			GetSummaryFrags() const;
+    void SetArtefactsCount(s32 greenTeamArtC, s32 blueTeamArtC);
 
-	virtual void Update() override;
-	virtual void Draw() override;
+    s32 GetFieldValue(shared_str const & field_name) const;
+    s32 GetSummaryFrags() const;
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual void Update() override;
+    virtual void Draw() override;
+
+    virtual CUIWindow* ui_cast_window() override { return this; }
 };

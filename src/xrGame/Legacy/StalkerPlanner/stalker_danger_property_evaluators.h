@@ -15,9 +15,9 @@
 
 class CAI_Stalker;
 
-typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluator>		CStalkerPropertyEvaluator;
-typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluatorConst>	CStalkerPropertyEvaluatorConst;
-typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluatorMember>	CStalkerPropertyEvaluatorMember;
+typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluator> CStalkerPropertyEvaluator;
+typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluatorConst> CStalkerPropertyEvaluatorConst;
+typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluatorMember> CStalkerPropertyEvaluatorMember;
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangers
@@ -25,11 +25,11 @@ typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluatorMember>	CStalkerProperty
 
 class CStalkerPropertyEvaluatorDangers : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangers	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate							() override;
+                        CStalkerPropertyEvaluatorDangers(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,11 +38,11 @@ public:
 
 class CStalkerPropertyEvaluatorDangerUnknown : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangerUnknown	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate								() override;
+                        CStalkerPropertyEvaluatorDangerUnknown(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -51,11 +51,11 @@ public:
 
 class CStalkerPropertyEvaluatorDangerInDirection : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangerInDirection	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate									() override;
+                        CStalkerPropertyEvaluatorDangerInDirection(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,11 +64,11 @@ public:
 
 class CStalkerPropertyEvaluatorDangerWithGrenade : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangerWithGrenade	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate									() override;
+                        CStalkerPropertyEvaluatorDangerWithGrenade(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,11 +77,11 @@ public:
 
 class CStalkerPropertyEvaluatorDangerBySound : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangerBySound	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate								() override;
+                        CStalkerPropertyEvaluatorDangerBySound(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -91,11 +91,11 @@ public:
 class CStalkerPropertyEvaluatorDangerByBurning : public CStalkerPropertyEvaluator
 {
 protected:
-	using inherited = CStalkerPropertyEvaluator;
-	
+    using inherited = CStalkerPropertyEvaluator;
+
 public:
-	CStalkerPropertyEvaluatorDangerByBurning(CAI_Stalker *object = nullptr, const char* evaluator_name = "");
-	virtual bool evaluate() override;
+    CStalkerPropertyEvaluatorDangerByBurning(CAI_Stalker *object = nullptr, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -104,14 +104,14 @@ public:
 
 class CStalkerPropertyEvaluatorDangerUnknownCoverActual : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 private:
-	Fvector				m_cover_selection_position;
+    Fvector m_cover_selection_position;
 
 public:
-						CStalkerPropertyEvaluatorDangerUnknownCoverActual	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate											() override;
+                        CStalkerPropertyEvaluatorDangerUnknownCoverActual(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -120,11 +120,11 @@ public:
 
 class CStalkerPropertyEvaluatorDangerGrenadeExploded : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorDangerGrenadeExploded	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate										() override;
+                        CStalkerPropertyEvaluatorDangerGrenadeExploded(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -133,11 +133,11 @@ public:
 
 class CStalkerPropertyEvaluatorGrenadeToExplode : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorGrenadeToExplode	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate									() override;
+                        CStalkerPropertyEvaluatorGrenadeToExplode(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -146,9 +146,9 @@ public:
 
 class CStalkerPropertyEvaluatorEnemyWounded : public CStalkerPropertyEvaluator {
 protected:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						CStalkerPropertyEvaluatorEnemyWounded	(CAI_Stalker *object = 0, const char* evaluator_name = "");
-	virtual bool	evaluate								() override;
+                        CStalkerPropertyEvaluatorEnemyWounded(CAI_Stalker *object = 0, const char* evaluator_name = "");
+    virtual bool evaluate() override;
 };

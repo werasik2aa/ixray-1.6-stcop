@@ -13,7 +13,7 @@
 
 namespace inventory::upgrade
 {
-	class Upgrade;
+    class Upgrade;
 }
 
 class CUIStatic;
@@ -24,32 +24,32 @@ class CInventoryItem;
 class UIInvUpgradeInfo final : public CUIWindow
 {
 private:
-	using inherited = CUIWindow;
-	using Upgrade_type = inventory::upgrade::Upgrade;
+    using inherited = CUIWindow;
+    using Upgrade_type = inventory::upgrade::Upgrade;
 
 public:
-	UIInvUpgradeInfo();
-	virtual ~UIInvUpgradeInfo() override = default;
+    UIInvUpgradeInfo();
+    virtual ~UIInvUpgradeInfo() override = default;
 
-	void init_from_xml(const char* xml_name);
-	bool init_upgrade(Upgrade_type* upgr, CInventoryItem* inv_item);
-	bool is_upgrade() { return (m_upgrade != NULL); }
-	IC Upgrade_type const* get_upgrade() const { return m_upgrade; }
+    void init_from_xml(const char* xml_name);
+    bool init_upgrade(Upgrade_type* upgr, CInventoryItem* inv_item);
+    bool is_upgrade() { return (m_upgrade != NULL); }
+    IC Upgrade_type const* get_upgrade() const { return m_upgrade; }
 
-	virtual void Draw() override;
+    virtual void Draw() override;
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
 protected:
-	Upgrade_type* m_upgrade = nullptr;
-	CUIFrameWindow* m_background = nullptr;
+    Upgrade_type* m_upgrade = nullptr;
+    CUIFrameWindow* m_background = nullptr;
 
-	UIInvUpgPropertiesWnd* m_properties_wnd = nullptr;
+    UIInvUpgPropertiesWnd* m_properties_wnd = nullptr;
 
-	CUIStatic* m_name = nullptr;
-	CUIStatic* m_cost = nullptr;
-	CUIStatic* m_desc = nullptr;
-	CUIStatic* m_prereq = nullptr;
-	bool m_legacy_mode = false;
+    CUIStatic* m_name = nullptr;
+    CUIStatic* m_cost = nullptr;
+    CUIStatic* m_desc = nullptr;
+    CUIStatic* m_prereq = nullptr;
+    bool m_legacy_mode = false;
 
 }; // class UIInvUpgradeInfo

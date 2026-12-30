@@ -8,22 +8,22 @@
 #include "../xrPhysics/PhysicsShell.h"
 
 
-CElectricBall::CElectricBall(void) 
+CElectricBall::CElectricBall(void)
 {
 }
 
-CElectricBall::~CElectricBall(void) 
+CElectricBall::~CElectricBall(void)
 {
 }
 
-void CElectricBall::Load(const char* section) 
+void CElectricBall::Load(const char* section)
 {
-	inherited::Load(section);
+    inherited::Load(section);
 }
 
-void CElectricBall::UpdateCLChild	()
+void CElectricBall::UpdateCLChild()
 {
-	inherited::UpdateCLChild();
+    inherited::UpdateCLChild();
 
-	if(H_Parent()) XFORM().set(H_Parent()->XFORM());
+    if (H_Parent()) XFORM().set(H_Parent()->XFORM());
 };

@@ -5,15 +5,15 @@
 class UI_API CUIScrollBarProfiles final
 {
 public:
-	static CUIScrollBarProfiles& Get();
+    static CUIScrollBarProfiles& Get();
 
-	CUIXml* Find(const char* Profile);
-	void Invalidate();
+    CUIXml* Find(const char* Profile);
+    void Invalidate();
 
 private:
-	CUIXml* Document();
+    CUIXml* Document();
 
-	xr_unique_ptr<CUIXml> Xml;
-	shared_str ResolvedName;
-	xrCriticalSection Lock;
+    xr_unique_ptr<CUIXml> Xml;
+    shared_str ResolvedName;
+    xrCriticalSection Lock;
 };

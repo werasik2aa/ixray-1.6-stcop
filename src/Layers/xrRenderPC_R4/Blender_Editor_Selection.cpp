@@ -9,33 +9,33 @@
 
 CBlender_Editor_Selection::CBlender_Editor_Selection()
 {
-	description.CLS		= B_EDITOR_SEL;
-	xr_strcpy				(oT_Factor,"$null");
+    description.CLS = B_EDITOR_SEL;
+    xr_strcpy(oT_Factor,"$null");
 }
 
 CBlender_Editor_Selection::~CBlender_Editor_Selection()
 {
-	
+
 }
 
-void	CBlender_Editor_Selection::Save	( IWriter& fs	)
+void CBlender_Editor_Selection::Save(IWriter& fs)
 {
-	IBlender::Save	(fs);
-	xrPWRITE_PROP	(fs,"TFactor",	xrPID_CONSTANT, oT_Factor);
+    IBlender::Save(fs);
+    xrPWRITE_PROP(fs,"TFactor", xrPID_CONSTANT, oT_Factor);
 }
 
-void	CBlender_Editor_Selection::Load	( IReader& fs, u16 version	)
+void CBlender_Editor_Selection::Load(IReader& fs, u16 version)
 {
-	IBlender::Load	(fs,version);
-	xrPREAD_PROP	(fs,xrPID_CONSTANT,	oT_Factor);
+    IBlender::Load(fs,version);
+    xrPREAD_PROP(fs,xrPID_CONSTANT, oT_Factor);
 }
 
-void	CBlender_Editor_Selection::Compile	(CBlender_Compile& C)
+void CBlender_Editor_Selection::Compile(CBlender_Compile& C)
 {
-	IBlender::Compile		(C);	
-	{
-		C.r_Pass("editor", "simple_color", false, true, false, true, D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-		C.r_CullMode(D3DCULL_NONE);
-		C.r_End();
-	}
+    IBlender::Compile(C);
+    {
+        C.r_Pass("editor", "simple_color", false, true, false, true, D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
+        C.r_CullMode(D3DCULL_NONE);
+        C.r_End();
+    }
 }

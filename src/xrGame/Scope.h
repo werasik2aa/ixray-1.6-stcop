@@ -9,26 +9,26 @@
 #include "../xrScripts/script_export_space.h"
 
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
-class CScope final : 
-	public CInventoryItemObject 
+class CScope final :
+    public CInventoryItemObject
 {
 private:
-	typedef CInventoryItemObject inherited;
+    typedef CInventoryItemObject inherited;
 public:
-			CScope ();
-	virtual ~CScope() override;
+            CScope();
+    virtual ~CScope() override;
 
-	virtual void Load(const char* section) override;
-	virtual bool net_Spawn(CSE_Abstract* DC) override;
-	virtual void save(NET_Packet& output_packet) override;
-	virtual void load(IReader& input_packet) override;
-	virtual void Serialize(ISaveObject& Object) override;
+    virtual void Load(const char* section) override;
+    virtual bool net_Spawn(CSE_Abstract* DC) override;
+    virtual void save(NET_Packet& output_packet) override;
+    virtual void load(IReader& input_packet) override;
+    virtual void Serialize(ISaveObject& Object) override;
 
-	virtual CScope* cast_addon_scope() override {return this;}
+    virtual CScope* cast_addon_scope() override {return this;}
 
-	void SetMark(int Index);
+    void SetMark(int Index);
 
-	xr_vector<shared_str> MarkTextures;
-	int MarkIndex = 0;
-	
+    xr_vector<shared_str> MarkTextures;
+    int MarkIndex = 0;
+
 };

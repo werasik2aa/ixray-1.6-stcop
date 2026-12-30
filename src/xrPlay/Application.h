@@ -7,29 +7,29 @@
 class CApplication
 {
 public:
-	CApplication(ENTRY_ARGS);
-	~CApplication() = default;
+    CApplication(ENTRY_ARGS);
+    ~CApplication() = default;
 
-	int Run();
+    int Run();
 
-	void InitEngine();
+    void InitEngine();
 
 private:
-	int BeginPlay();
-	void EndPlay();
+    int BeginPlay();
+    void EndPlay();
 
-	void InitDebugTools();
-	void EnumerateDisplayModes();
-	bool ReadStartupVideoMode();
-	void MigrateToGameWindow();
-	void LoadCustomSettings();
-	void ConfigureRenderer();
+    void InitDebugTools();
+    void EnumerateDisplayModes();
+    bool ReadStartupVideoMode();
+    void MigrateToGameWindow();
+    void LoadCustomSettings();
+    void ConfigureRenderer();
 
 #if defined(IXR_WINDOWS)
-	Platform::CMutexHandle CheckSingleInstance();
+    Platform::CMutexHandle CheckSingleInstance();
 #endif
 
 private:
-	xr_string CommandLine;
-	CSteamOverlay SteamWorks;
+    xr_string CommandLine;
+    CSteamOverlay SteamWorks;
 };

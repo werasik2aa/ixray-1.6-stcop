@@ -4,23 +4,23 @@
 
 #include "../xrEngine/GamepadService.h"
 
-void CWeaponSVD::switch2_Fire	()
+void CWeaponSVD::switch2_Fire()
 {
-	m_bFireSingleShot			= true;
-	bWorking					= false;
-	SetPending					(true);
-	m_iShotNum					= 0;
-	m_bStopedAfterQueueFired	= false;
+    m_bFireSingleShot = true;
+    bWorking = false;
+    SetPending(true);
+    m_iShotNum = 0;
+    m_bStopedAfterQueueFired = false;
 
 }
 
-void CWeaponSVD::OnAnimationEnd(u8 state) 
+void CWeaponSVD::OnAnimationEnd(u8 state)
 {
-	switch(state) 
-	{
-	case eFire:	{
-		SetPending			(false);
-		}break;	// End of reload animation
-	}
-	inherited::OnAnimationEnd(state);
+    switch (state)
+    {
+    case eFire: {
+        SetPending(false);
+        }break; // End of reload animation
+    }
+    inherited::OnAnimationEnd(state);
 }

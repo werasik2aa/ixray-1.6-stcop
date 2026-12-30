@@ -13,7 +13,7 @@
 
 class CAI_Stalker;
 
-typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluator>		CStalkerPropertyEvaluator;
+typedef CWrapperAbstract2<CAI_Stalker,CPropertyEvaluator> CStalkerPropertyEvaluator;
 
 namespace smart_cover {
 
@@ -28,11 +28,11 @@ namespace evaluators {
 
 class in_cover_evaluator : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						in_cover_evaluator							(CAI_Stalker *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        in_cover_evaluator(CAI_Stalker *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -41,11 +41,11 @@ public:
 
 class cover_actual_evaluator : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						cover_actual_evaluator						(CAI_Stalker *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        cover_actual_evaluator(CAI_Stalker *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -54,28 +54,28 @@ public:
 
 class cover_entered_evaluator : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						cover_entered_evaluator						(CAI_Stalker *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        cover_entered_evaluator(CAI_Stalker *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
 // loophole_actual_evaluator
 //////////////////////////////////////////////////////////////////////////
 
-class	loophole_actual_evaluator : public CStalkerPropertyEvaluator {
+class loophole_actual_evaluator : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 private:
-			u32			m_loophole_value;
-			animation_planner *m_planner;
+            u32 m_loophole_value;
+            animation_planner *m_planner;
 
 public:
-						loophole_actual_evaluator					(CAI_Stalker *object, const char* evaluator_name, animation_planner *planner, u32 const &loophole_value);
-	virtual bool	evaluate									() override;
+                        loophole_actual_evaluator(CAI_Stalker *object, const char* evaluator_name, animation_planner *planner, u32 const &loophole_value);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -84,13 +84,13 @@ public:
 
 class loophole_hit_long_ago_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 private:
-			u32			m_time_to_wait;
+            u32 m_time_to_wait;
 public:
-						loophole_hit_long_ago_evaluator				(animation_planner *object, const char* evaluator_name, u32 const &time_to_wait);
-	virtual bool	evaluate									() override;
+                        loophole_hit_long_ago_evaluator(animation_planner *object, const char* evaluator_name, u32 const &time_to_wait);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -99,14 +99,14 @@ public:
 
 class loophole_planner_const_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 private:
-			bool		m_value;
+            bool m_value;
 
 public:
-						loophole_planner_const_evaluator			(animation_planner *object, const char* evaluator_name, bool const &value);
-	virtual bool	evaluate									() override;
+                        loophole_planner_const_evaluator(animation_planner *object, const char* evaluator_name, bool const &value);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -115,14 +115,14 @@ public:
 
 class is_action_available_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 private:
-			shared_str	m_action_id;
+            shared_str m_action_id;
 
 public:
-						is_action_available_evaluator				(animation_planner *object, const char* evaluator_name, const char* action_id);
-	virtual bool	evaluate									() override;
+                        is_action_available_evaluator(animation_planner *object, const char* evaluator_name, const char* action_id);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -131,11 +131,11 @@ public:
 
 class loophole_exitable_evaluator : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						loophole_exitable_evaluator					(CAI_Stalker *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        loophole_exitable_evaluator(CAI_Stalker *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -144,11 +144,11 @@ public:
 
 class can_exit_loophole_with_animation : public CStalkerPropertyEvaluator {
 private:
-	typedef CStalkerPropertyEvaluator inherited;
+    typedef CStalkerPropertyEvaluator inherited;
 
 public:
-						can_exit_loophole_with_animation			(CAI_Stalker *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        can_exit_loophole_with_animation(CAI_Stalker *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -157,11 +157,11 @@ public:
 
 class default_behaviour_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 public:
-						default_behaviour_evaluator					(animation_planner *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        default_behaviour_evaluator(animation_planner *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -170,11 +170,11 @@ public:
 
 class can_fire_at_enemy_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 public:
-						can_fire_at_enemy_evaluator					(animation_planner *object, const char* evaluator_name);
-	virtual bool	evaluate									() override;
+                        can_fire_at_enemy_evaluator(animation_planner *object, const char* evaluator_name);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -183,14 +183,14 @@ public:
 
 class idle_time_interval_passed_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 private:
-	u32					m_time_interval;
+    u32 m_time_interval;
 
 public:
-						idle_time_interval_passed_evaluator			(animation_planner *object, const char* evaluator_name, u32 const &time_interval);
-	virtual bool	evaluate									() override;
+                        idle_time_interval_passed_evaluator(animation_planner *object, const char* evaluator_name, u32 const &time_interval);
+    virtual bool evaluate() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -199,14 +199,14 @@ public:
 
 class lookout_time_interval_passed_evaluator : public CPropertyEvaluator<animation_planner> {
 private:
-	typedef CPropertyEvaluator<animation_planner> inherited;
+    typedef CPropertyEvaluator<animation_planner> inherited;
 
 private:
-	u32					m_time_interval;
+    u32 m_time_interval;
 
 public:
-						lookout_time_interval_passed_evaluator		(animation_planner *object, const char* evaluator_name, u32 const &time_interval);
-	virtual bool	evaluate									() override;
+                        lookout_time_interval_passed_evaluator(animation_planner *object, const char* evaluator_name, u32 const &time_interval);
+    virtual bool evaluate() override;
 };
 
 } // namespace evaluators

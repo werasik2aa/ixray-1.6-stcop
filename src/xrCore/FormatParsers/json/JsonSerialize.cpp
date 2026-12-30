@@ -5,22 +5,22 @@
 
 CJsonSerializer::CJsonSerializer(shared_str FileName)
 {
-	FS.update_path(jfn, "$app_data_root$", *FileName);
+    FS.update_path(jfn, "$app_data_root$", *FileName);
 
-	if (std::filesystem::exists(jfn))
-	{
-		std::ifstream f(jfn);
-		f >> JSONData;
-	}
+    if (std::filesystem::exists(jfn))
+    {
+        std::ifstream f(jfn);
+        f >> JSONData;
+    }
 }
 
 CJsonSerializer::~CJsonSerializer()
 {
-	Save();
+    Save();
 }
 
 void CJsonSerializer::Save() const
 {
-	std::ofstream o(jfn);
-	o << JSONData;
+    std::ofstream o(jfn);
+    o << JSONData;
 }

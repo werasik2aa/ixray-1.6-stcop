@@ -2,26 +2,26 @@
 
 struct CShapeData
 {
-	enum{
-    	cfSphere=0,
+    enum{
+        cfSphere=0,
         cfBox
     };
-	union shape_data
-	{
-		Fsphere sphere = {};
-		Fmatrix box;
-	};
+    union shape_data
+    {
+        Fsphere sphere = {};
+        Fmatrix box;
+    };
 
-	struct shape_def
-	{
-		u8 type;
-		shape_data	data = {};
-	};
+    struct shape_def
+    {
+        u8 type;
+        shape_data data = {};
+    };
 
-	using ShapeVec = xr_vector<shape_def>;
-	using ShapeIt = ShapeVec::iterator;
+    using ShapeVec = xr_vector<shape_def>;
+    using ShapeIt = ShapeVec::iterator;
 
-	ShapeVec shapes;
+    ShapeVec shapes;
 };
 
 ISaveObject& operator<<(ISaveObject& Object, CShapeData::shape_def& Value);

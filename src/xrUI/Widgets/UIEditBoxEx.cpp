@@ -5,22 +5,22 @@
 
 CUIEditBoxEx::CUIEditBoxEx()
 {
-	m_pFrameWindow = new CUIFrameWindow();
-	AttachChild(m_pFrameWindow);
+    m_pFrameWindow = new CUIFrameWindow();
+    AttachChild(m_pFrameWindow);
 
-	TextItemControl()->SetTextComplexMode( true );
+    TextItemControl()->SetTextComplexMode(true);
 }
 
 CUIEditBoxEx::~CUIEditBoxEx()
 {
-	xr_delete(m_pFrameWindow);
-}	
+    xr_delete(m_pFrameWindow);
+}
 
 void CUIEditBoxEx::InitCustomEdit(Fvector2 pos, Fvector2 size)
 {
-	m_pFrameWindow->SetWndSize		(size);
-	m_pFrameWindow->SetWndPos		(Fvector2().set(0,0));
-	CUICustomEdit::InitCustomEdit	(pos, size);
+    m_pFrameWindow->SetWndSize(size);
+    m_pFrameWindow->SetWndPos(Fvector2().set(0,0));
+    CUICustomEdit::InitCustomEdit(pos, size);
 }
 
 bool CUIEditBoxEx::InitTextureEx(const char* texture, const char* shader, bool fatal /*= true*/)

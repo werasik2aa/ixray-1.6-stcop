@@ -67,7 +67,7 @@ public:
     void EnableAlwaysShowScroll(bool flag) { m_bAlwaysShowScroll_enable = flag; }
 
     bool NextItem(bool selectOnly = false, bool loop = false);
-	bool PrevItem(bool selectOnly = false, bool loop = false);
+    bool PrevItem(bool selectOnly = false, bool loop = false);
 
     int GetItemsCount() { return m_ItemList.size(); }
 

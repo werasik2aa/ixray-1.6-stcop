@@ -16,7 +16,7 @@ void CDS0_UIShader::create(LPCSTR sh, LPCSTR tex)
 
 bool CDS0_UIShader::inited()
 {
-	return false;
+    return false;
 }
 
 void CDS0_UIShader::destroy()
@@ -61,7 +61,7 @@ void CDS0_UIRender::PushPoint(float x, float y, float z, u32 C, float u, float v
 
 void** CDS0_UIRender::StartPrimitive(u32 iMaxVerts, ePrimitiveType primType, ePointType pointType)
 {
-	return nullptr;
+    return nullptr;
 }
 
 void CDS0_UIRender::FlushPrimitive()
@@ -74,8 +74,8 @@ void CDS0_UIRender::Flush()
 
 LPCSTR CDS0_UIRender::UpdateShaderName(LPCSTR tex_name, LPCSTR sh_name)
 {
-	string_path buff;
-	return FS.exist(buff, "$game_textures$", tex_name, ".ogm") ? "hud\\movie" : sh_name;
+    string_path buff;
+    return FS.exist(buff, "$game_textures$", tex_name, ".ogm") ? "hud\\movie" : sh_name;
 }
 
 void CDS0_UIRender::CacheSetXformWorld(const Fmatrix& M)

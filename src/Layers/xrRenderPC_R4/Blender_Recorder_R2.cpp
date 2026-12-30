@@ -162,10 +162,10 @@ void CBlender_Compile::r_dx10Texture(const char* ResourceName, const char* textu
 {
     VERIFY(ResourceName);
     if (!texture) return;
-	if (xr_strcmp(ResourceName, "s_scope_velocity") == 0)
-	{
-		SH->flags.WritesLensMask = true;
-	}
+    if (xr_strcmp(ResourceName, "s_scope_velocity") == 0)
+    {
+        SH->flags.WritesLensMask = true;
+    }
     string256 TexName;
     xr_strcpy(TexName, texture);
     fix_texture_name(TexName);
@@ -269,10 +269,10 @@ void CBlender_Compile::r_End(bool clear)
     dest.constants = DEV->_CreateConstantTable(ctable);
     dest.state = DEV->_CreateState(RS.GetContainer());
     dest.T = DEV->_CreateTextureList(passTextures);
-	
+
     dest.C = nullptr;
     ref_matrix_list temp(nullptr);
-	
+
     dest.M = DEV->_CreateMatrixList(passMatrices);
 
     SH->passes.push_back(DEV->_CreatePass(dest));

@@ -26,35 +26,35 @@ class wait_after_exit;
 class animation_selector final
 {
 private:
-	CPropertyStorage		*m_storage;
-	CAI_Stalker				*m_object;
-	animation_planner		*m_planner;
-	IKinematicsAnimated		*m_skeleton_animated;
-	shared_str				m_animation;
-	float					m_previous_time;
-	bool					m_first_time;
-	bool					m_callback_called;
+    CPropertyStorage *m_storage;
+    CAI_Stalker *m_object;
+    animation_planner *m_planner;
+    IKinematicsAnimated *m_skeleton_animated;
+    shared_str m_animation;
+    float m_previous_time;
+    bool m_first_time;
+    bool m_callback_called;
 
 private:
-	action_base				*current_operator	() const;
+    action_base *current_operator() const;
 
 public:
-	animation_selector(const animation_selector& other) = delete;
-	animation_selector& operator=(const animation_selector& other) = delete;
+    animation_selector(const animation_selector& other) = delete;
+    animation_selector& operator=(const animation_selector& other) = delete;
 
-							animation_selector	(CAI_Stalker *object);
-							~animation_selector	();
-		void				initialize			();
-		void				execute				();
-		void				finalize			();
-		MotionID 	select_animation	(bool &animation_movement_controller);
-		void	 	on_animation_end	();
-		void	 	modify_animation	(CBlend* blend);
-		void				save				(NET_Packet &packet);
-		void				load				(IReader &packet);
-		void				setup				(CAI_Stalker *object, CPropertyStorage *storage);
-	IC	CPropertyStorage	*property_storage	();
-	IC	animation_planner	&planner			();
+                            animation_selector(CAI_Stalker *object);
+                            ~animation_selector();
+        void initialize();
+        void execute();
+        void finalize();
+        MotionID select_animation(bool &animation_movement_controller);
+        void on_animation_end();
+        void modify_animation(CBlend* blend);
+        void save(NET_Packet &packet);
+        void load(IReader &packet);
+        void setup(CAI_Stalker *object, CPropertyStorage *storage);
+    IC CPropertyStorage *property_storage();
+    IC animation_planner &planner();
 };
 
 } // namespace smart_cover
@@ -71,14 +71,14 @@ public:
 
 namespace smart_cover {
 
-IC	CPropertyStorage *animation_selector::property_storage	()
+IC CPropertyStorage *animation_selector::property_storage()
 {
-	return				(m_storage);
+    return (m_storage);
 }
 
-IC	animation_planner &animation_selector::planner			()
+IC animation_planner &animation_selector::planner()
 {
-	return				(*m_planner);
+    return (*m_planner);
 }
 
 } // namespace smart_cover

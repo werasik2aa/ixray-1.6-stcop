@@ -15,21 +15,21 @@ class CSeniorityHierarchyHolder;
 
 class CTeamHierarchyHolder {
 private:
-	enum {max_squad_count = 256};
+    enum {max_squad_count = 256};
 
 private:
-	typedef FixedVector<CSquadHierarchyHolder*,max_squad_count> SQUAD_REGISTRY;
+    typedef FixedVector<CSquadHierarchyHolder*,max_squad_count> SQUAD_REGISTRY;
 
 private:
-	CSeniorityHierarchyHolder			*m_seniority_manager;
-	mutable SQUAD_REGISTRY				m_squads;
+    CSeniorityHierarchyHolder *m_seniority_manager;
+    mutable SQUAD_REGISTRY m_squads;
 
 public:
-	IC									CTeamHierarchyHolder	(CSeniorityHierarchyHolder *m_seniority_manager);
-	virtual								~CTeamHierarchyHolder	();
-			CSquadHierarchyHolder		&squad					(u32 squad_id) const;
-	IC		CSeniorityHierarchyHolder	&team					() const;
-	IC		const SQUAD_REGISTRY		&squads					() const;
+    IC CTeamHierarchyHolder(CSeniorityHierarchyHolder *m_seniority_manager);
+    virtual ~CTeamHierarchyHolder();
+            CSquadHierarchyHolder &squad(u32 squad_id) const;
+    IC CSeniorityHierarchyHolder &team() const;
+    IC const SQUAD_REGISTRY &squads() const;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -41,20 +41,20 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CTeamHierarchyHolder::CTeamHierarchyHolder									(CSeniorityHierarchyHolder *seniority_manager)
+IC CTeamHierarchyHolder::CTeamHierarchyHolder(CSeniorityHierarchyHolder *seniority_manager)
 {
-	VERIFY								(seniority_manager);
-	m_seniority_manager					= seniority_manager;
-	SeniorityHierarchy::assign_svector	(m_squads,max_squad_count,0);
+    VERIFY(seniority_manager);
+    m_seniority_manager = seniority_manager;
+    SeniorityHierarchy::assign_svector(m_squads,max_squad_count,0);
 }
 
-IC	CSeniorityHierarchyHolder &CTeamHierarchyHolder::team						() const
+IC CSeniorityHierarchyHolder &CTeamHierarchyHolder::team() const
 {
-	VERIFY								(m_seniority_manager);
-	return								(*m_seniority_manager);
+    VERIFY(m_seniority_manager);
+    return (*m_seniority_manager);
 }
 
-IC	const CTeamHierarchyHolder::SQUAD_REGISTRY &CTeamHierarchyHolder::squads	() const
+IC const CTeamHierarchyHolder::SQUAD_REGISTRY &CTeamHierarchyHolder::squads() const
 {
-	return								(m_squads);
+    return (m_squads);
 }

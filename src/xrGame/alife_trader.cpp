@@ -13,21 +13,21 @@
 
 void CSE_ALifeTrader::spawn_supplies()
 {
-	inherited1::spawn_supplies	();
-	inherited2::spawn_supplies	();
+    inherited1::spawn_supplies();
+    inherited2::spawn_supplies();
 }
 
-u32	CSE_ALifeTrader::dwfGetItemCost(CSE_ALifeInventoryItem *tpALifeInventoryItem)
+u32 CSE_ALifeTrader::dwfGetItemCost(CSE_ALifeInventoryItem *tpALifeInventoryItem)
 {
-	return (tpALifeInventoryItem->m_dwCost);
+    return (tpALifeInventoryItem->m_dwCost);
 }
 
 void CSE_ALifeTrader::add_online(const bool& update_registries)
 {
-	CSE_ALifeTraderAbstract::add_online(update_registries);
+    CSE_ALifeTraderAbstract::add_online(update_registries);
 }
 
 void CSE_ALifeTrader::add_offline(const bool& update_registries)
 {
-	CSE_ALifeTraderAbstract::add_offline(update_registries);
+    CSE_ALifeTraderAbstract::add_offline(update_registries);
 }

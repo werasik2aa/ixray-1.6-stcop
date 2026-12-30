@@ -6,68 +6,68 @@
 ///////////////////////////////////////////////////////////////////////
 void SShaderCompileState::MarkCompiled()
 {
-	IsCompiled.store(true, std::memory_order_release);
-	IsCompiled.notify_all();
+    IsCompiled.store(true, std::memory_order_release);
+    IsCompiled.notify_all();
 }
 
 void SShaderCompileState::WaitCompiled()
 {
-	if (IsCompiled.load(std::memory_order_acquire))
-	{
-		return;
-	}
+    if (IsCompiled.load(std::memory_order_acquire))
+    {
+        return;
+    }
 
-	PROF_EVENT("SShaderCompileState::WaitCompiled");
-	IsCompiled.wait(false, std::memory_order_acquire);
+    PROF_EVENT("SShaderCompileState::WaitCompiled");
+    IsCompiled.wait(false, std::memory_order_acquire);
 }
 
 ///////////////////////////////////////////////////////////////////////
 //	SVS
 SVS::SVS() : vs(nullptr)
-	, vs_code(nullptr)
+    , vs_code(nullptr)
 {
 }
 
 SVS::~SVS()
 {
-	_RELEASE(vs_code);
-	DEV->_DeleteVS(this);
-	_RELEASE(vs);
+    _RELEASE(vs_code);
+    DEV->_DeleteVS(this);
+    _RELEASE(vs);
 }
 
 ///////////////////////////////////////////////////////////////////////
 //	SPS
-SPS::~SPS								()			{	_RELEASE(ps);		DEV->_DeletePS			(this);	}
+SPS::~SPS() { _RELEASE(ps); DEV->_DeletePS(this); }
 
 ///////////////////////////////////////////////////////////////////////
 //	SGS
-SGS::~SGS								()			{	_RELEASE(gs);		DEV->_DeleteGS			(this);	}
-SHS::~SHS								()			{	_RELEASE(sh);		DEV->_DeleteHS			(this);	}
-SDS::~SDS								()			{	_RELEASE(sh);		DEV->_DeleteDS			(this);	}
-SCS::~SCS								()			{	_RELEASE(sh);		DEV->_DeleteCS			(this);	}
+SGS::~SGS() { _RELEASE(gs); DEV->_DeleteGS(this); }
+SHS::~SHS() { _RELEASE(sh); DEV->_DeleteHS(this); }
+SDS::~SDS() { _RELEASE(sh); DEV->_DeleteDS(this); }
+SCS::~SCS() { _RELEASE(sh); DEV->_DeleteCS(this); }
 
 ///////////////////////////////////////////////////////////////////////
 //	SInputSignature
-SInputSignature::SInputSignature(ID3DBlob* pBlob)	{ VERIFY(pBlob); signature=pBlob; signature->AddRef();};
+SInputSignature::SInputSignature(ID3DBlob* pBlob) { VERIFY(pBlob); signature=pBlob; signature->AddRef();};
 SInputSignature::~SInputSignature()
 {
-	DEV->_DeleteInputSignature(this);
-	_RELEASE(signature);
+    DEV->_DeleteInputSignature(this);
+    _RELEASE(signature);
 }
 
 ///////////////////////////////////////////////////////////////////////
 //	SState
-SState::~SState							()			{	_RELEASE(state);	DEV->_DeleteState		(this);	}
+SState::~SState() { _RELEASE(state); DEV->_DeleteState(this); }
 
 //	SDeclaration
 SDeclaration::~SDeclaration()
-{	
-	DEV->_DeleteDecl(this);	
-	xr_map<ID3DBlob*, ID3DInputLayout*>::iterator iLayout;
-	iLayout = vs_to_layout.begin();
-	for( ; iLayout != vs_to_layout.end(); ++iLayout)
-	{
-		//	Release vertex layout
-		_RELEASE(iLayout->second);
-	}
+{
+    DEV->_DeleteDecl(this);
+    xr_map<ID3DBlob*, ID3DInputLayout*>::iterator iLayout;
+    iLayout = vs_to_layout.begin();
+    for (; iLayout != vs_to_layout.end(); ++iLayout)
+    {
+        //	Release vertex layout
+        _RELEASE(iLayout->second);
+    }
 }

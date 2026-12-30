@@ -13,16 +13,16 @@
 template <typename _object_type>
 class CPropertyEvaluatorMember : public CPropertyEvaluator<_object_type> {
 protected:
-	typedef CPropertyEvaluator<_object_type>	inherited;
+    typedef CPropertyEvaluator<_object_type> inherited;
 protected:
-	u32 m_condition_id;
-	bool m_value;
-	bool m_equality;
+    u32 m_condition_id;
+    bool m_value;
+    bool m_equality;
 
 public:
-						CPropertyEvaluatorMember(CPropertyStorage *storage, u32 condition_id, bool value, bool equality = true, const char* evaluator_name = "");
-	virtual void		setup					(_object_type *object, CPropertyStorage *storage) override;
-	virtual bool	evaluate				() override;
+                        CPropertyEvaluatorMember(CPropertyStorage *storage, u32 condition_id, bool value, bool equality = true, const char* evaluator_name = "");
+    virtual void setup(_object_type *object, CPropertyStorage *storage) override;
+    virtual bool evaluate() override;
 };
 
 

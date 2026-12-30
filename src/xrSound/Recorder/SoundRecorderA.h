@@ -8,34 +8,34 @@ class CVoicePacketsPacker;
 class CSoundRecorderA : public ISoundRecorder
 {
 public:
-	CSoundRecorderA(int sampleRate, int samplesPerBuffer);
-	~CSoundRecorderA();
+    CSoundRecorderA(int sampleRate, int samplesPerBuffer);
+    ~CSoundRecorderA();
 
-	bool Init(CVoicePacketsPacker* packetsPacker);
-	void Destroy();
+    bool Init(CVoicePacketsPacker* packetsPacker);
+    void Destroy();
 
-	virtual bool IsStarted() { return m_started; }
+    virtual bool IsStarted() { return m_started; }
 
-	virtual void Start();
-	virtual void Stop();
+    virtual void Start();
+    virtual void Stop();
 
-	void Update();
-
-private:
-	void ChangeGain(float* buffer, size_t length);
+    void Update();
 
 private:
-	u32 m_sampleRate;
-	int m_samplesPerBuffer;
+    void ChangeGain(float* buffer, size_t length);
 
-	u32 m_bytesPerSample;
+private:
+    u32 m_sampleRate;
+    int m_samplesPerBuffer;
 
-	bool m_started = false;
+    u32 m_bytesPerSample;
 
-	CSpeexPreprocess* m_speexPreprocess = nullptr;
-	CVoicePacketsPacker* m_packetsPacker = nullptr;
-	SDL_AudioStream* m_captureStream = 0;
-	SDL_AudioSpec m_captureSpec = {};
-	float* m_buffer = nullptr;
-	xr_vector<u8> m_accumBuffer;
+    bool m_started = false;
+
+    CSpeexPreprocess* m_speexPreprocess = nullptr;
+    CVoicePacketsPacker* m_packetsPacker = nullptr;
+    SDL_AudioStream* m_captureStream = 0;
+    SDL_AudioSpec m_captureSpec = {};
+    float* m_buffer = nullptr;
+    xr_vector<u8> m_accumBuffer;
 };

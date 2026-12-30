@@ -13,18 +13,18 @@
 class UI_API CUISubLine
 {
 public:
-	CUISubLine();
-	CUISubLine(const CUISubLine& other);
-	~CUISubLine();
+    CUISubLine();
+    CUISubLine(const CUISubLine& other);
+    ~CUISubLine();
 
 CUISubLine& operator=(const CUISubLine& other);
-	
-const CUISubLine*	Cut2Pos(int i);
-	void			Draw(CGameFont* pFont, float x, float y, u32 colorOverride = 0)	const;
-	void			DrawWS(CGameFont* pFont, float x, float y, u32 colorOverride = 0)	const;
 
-	xr_string	m_text;
-	u32			m_color;
-	CUISubLine* m_pTempLine;
-	bool		m_last_in_line;
+const CUISubLine* Cut2Pos(int i);
+    void Draw(CGameFont* pFont, float x, float y, u32 colorOverride = 0) const;
+    void DrawWS(CGameFont* pFont, float x, float y, u32 colorOverride = 0) const;
+
+    xr_string m_text;
+    u32 m_color;
+    CUISubLine* m_pTempLine;
+    bool m_last_in_line;
 };

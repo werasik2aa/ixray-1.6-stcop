@@ -17,29 +17,29 @@
 template <typename _unknown_type, bool _client_type>
 class CObjectItemSingle : public CObjectItemAbstract {
 protected:
-	typedef CObjectItemAbstract	inherited;
-	typedef _unknown_type		SERVER_TYPE;
+    typedef CObjectItemAbstract inherited;
+    typedef _unknown_type SERVER_TYPE;
 
 public:
-	IC											CObjectItemSingle	(const CLASS_ID &clsid, const char* script_clsid);
+    IC CObjectItemSingle(const CLASS_ID &clsid, const char* script_clsid);
 #ifndef NO_XR_GAME
-	virtual ObjectFactory::CLIENT_BASE_CLASS	*client_object		() const override;
+    virtual ObjectFactory::CLIENT_BASE_CLASS *client_object() const override;
 #endif
-	virtual ObjectFactory::SERVER_BASE_CLASS	*server_object		(const char* section) const override;
+    virtual ObjectFactory::SERVER_BASE_CLASS *server_object(const char* section) const override;
 };
 
 #ifndef NO_XR_GAME
 template <typename _unknown_type>
 class CObjectItemSingle<_unknown_type,true> : public CObjectItemAbstract {
 protected:
-	typedef CObjectItemAbstract	inherited;
-	typedef _unknown_type		CLIENT_TYPE;
+    typedef CObjectItemAbstract inherited;
+    typedef _unknown_type CLIENT_TYPE;
 
 public:
-	IC											CObjectItemSingle	(const CLASS_ID &clsid, const char* script_clsid);
-	virtual ObjectFactory::CLIENT_BASE_CLASS	*client_object		() const override;
-	virtual const std::type_info*				client_type			() const override { return &typeid(CLIENT_TYPE); }
-	virtual ObjectFactory::SERVER_BASE_CLASS	*server_object		(const char* section) const override;
+    IC CObjectItemSingle(const CLASS_ID &clsid, const char* script_clsid);
+    virtual ObjectFactory::CLIENT_BASE_CLASS *client_object() const override;
+    virtual const std::type_info* client_type() const override { return &typeid(CLIENT_TYPE); }
+    virtual ObjectFactory::SERVER_BASE_CLASS *server_object(const char* section) const override;
 };
 #endif
 

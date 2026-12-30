@@ -16,24 +16,24 @@
 class CObjectItemAbstract
 {
 protected:
-	CLASS_ID									m_clsid;
-	shared_str									m_script_clsid;
+    CLASS_ID m_clsid;
+    shared_str m_script_clsid;
 
 public:
-	IC											CObjectItemAbstract	(const CLASS_ID &clsid, const char* script_clsid);
-	virtual ~CObjectItemAbstract() = default;
+    IC CObjectItemAbstract(const CLASS_ID &clsid, const char* script_clsid);
+    virtual ~CObjectItemAbstract() = default;
 
-	IC		const CLASS_ID						&clsid				() const;
-	IC		shared_str							script_clsid		() const;
+    IC const CLASS_ID &clsid() const;
+    IC shared_str script_clsid() const;
 #ifndef NO_XR_GAME
-	virtual ObjectFactory::CLIENT_BASE_CLASS	*client_object		() const = 0;
+    virtual ObjectFactory::CLIENT_BASE_CLASS *client_object() const = 0;
 
-	// The ltx schemas the client class reads its section with, for the editor
-	using IniSchemaCollector = void (*)(xr_vector<const char*>& Out);
-	IniSchemaCollector							ini_schemas			= nullptr;
-	virtual const std::type_info*				client_type			() const { return nullptr; }
+    // The ltx schemas the client class reads its section with, for the editor
+    using IniSchemaCollector = void (*)(xr_vector<const char*>& Out);
+    IniSchemaCollector ini_schemas = nullptr;
+    virtual const std::type_info* client_type() const { return nullptr; }
 #endif
-	virtual ObjectFactory::SERVER_BASE_CLASS	*server_object		(const char* section) const = 0;
+    virtual ObjectFactory::SERVER_BASE_CLASS *server_object(const char* section) const = 0;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -48,20 +48,20 @@ public:
 #define object_item_abstract_inlineH
 
 
-IC	CObjectItemAbstract::CObjectItemAbstract	(const CLASS_ID &clsid, const char* script_clsid) :
-	m_clsid				(clsid),
-	m_script_clsid		(script_clsid)
+IC CObjectItemAbstract::CObjectItemAbstract(const CLASS_ID &clsid, const char* script_clsid) :
+    m_clsid(clsid),
+    m_script_clsid(script_clsid)
 {
 }
 
-IC	const CLASS_ID &CObjectItemAbstract::clsid	() const
+IC const CLASS_ID &CObjectItemAbstract::clsid() const
 {
-	return				(m_clsid);
+    return (m_clsid);
 }
 
-IC	shared_str	CObjectItemAbstract::script_clsid	() const
+IC shared_str CObjectItemAbstract::script_clsid() const
 {
-	return				(m_script_clsid);
+    return (m_script_clsid);
 }
 
 #endif

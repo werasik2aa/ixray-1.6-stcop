@@ -15,20 +15,20 @@ namespace smart_cover {
 class storage final
 {
 public:
-	typedef xr_vector<smart_cover::description*>		Descriptions;
-	typedef cover::DescriptionPtr						DescriptionPtr;
+    typedef xr_vector<smart_cover::description*> Descriptions;
+    typedef cover::DescriptionPtr DescriptionPtr;
 
 private:
-	Descriptions	m_descriptions;
+    Descriptions m_descriptions;
 
 public:
-			storage() : m_descriptions() {}
-							~storage		();
-							storage(const storage& other) = delete;
-							storage& operator=(const storage& other) = delete;
+            storage() : m_descriptions() {}
+                            ~storage();
+                            storage(const storage& other) = delete;
+                            storage& operator=(const storage& other) = delete;
 
-			DescriptionPtr	description		(shared_str const &table_id);
-			void			collect_garbage	();
+            DescriptionPtr description(shared_str const &table_id);
+            void collect_garbage();
 };
 
 } //namespace smart_cover

@@ -15,45 +15,45 @@ class CSE_ALifeHumanAbstract;
 
 class CALifeHumanBrain : public CALifeMonsterBrain {
 private:
-	typedef CALifeMonsterBrain			inherited;
+    typedef CALifeMonsterBrain inherited;
 
 public:
-	typedef CSE_ALifeHumanAbstract		object_type;
-	typedef CALifeHumanObjectHandler	object_handler_type;
+    typedef CSE_ALifeHumanAbstract object_type;
+    typedef CALifeHumanObjectHandler object_handler_type;
 
 private:
-	object_type							*m_object;
-	object_handler_type					*m_object_handler;
+    object_type *m_object;
+    object_handler_type *m_object_handler;
 
 // old not yet obsolete stuff
 public:
-	FixedVector<char,5>						m_cpEquipmentPreferences;
-	FixedVector<char,4>						m_cpMainWeaponPreferences;
+    FixedVector<char,5> m_cpEquipmentPreferences;
+    FixedVector<char,4> m_cpMainWeaponPreferences;
 
 // old, to be obsolete
 public:
-	u32									m_dwTotalMoney;
+    u32 m_dwTotalMoney;
 
 public:
-										CALifeHumanBrain	(object_type *object);
-	virtual ~CALifeHumanBrain	() override;
+                                        CALifeHumanBrain(object_type *object);
+    virtual ~CALifeHumanBrain() override;
 
 public:
-			void						on_state_write		(NET_Packet &packet);
-			void						on_state_read		(NET_Packet &packet);
-			void						on_state_serialize(ISaveObject& Object);
+            void on_state_write(NET_Packet &packet);
+            void on_state_read(NET_Packet &packet);
+            void on_state_serialize(ISaveObject& Object);
 
 public:
-	IC		object_type					&object				() const
-	{
-		VERIFY		(m_object);
-		return		(*m_object);
-	}
-	IC		object_handler_type			&objects			() const
-	{
-		VERIFY		(m_object_handler);
-		return		(*m_object_handler);
-	}
+    IC object_type &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
+    IC object_handler_type &objects() const
+    {
+        VERIFY(m_object_handler);
+        return (*m_object_handler);
+    }
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

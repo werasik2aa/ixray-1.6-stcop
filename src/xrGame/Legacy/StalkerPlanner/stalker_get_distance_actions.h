@@ -16,13 +16,13 @@
 
 class CStalkerActionRunToCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionRunToCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionRunToCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -31,11 +31,11 @@ public:
 
 class CStalkerActionWaitInCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionWaitInCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionWaitInCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };

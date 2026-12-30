@@ -14,26 +14,26 @@
 
 class CSavedGameWrapper {
 public:
-	typedef ALife::_TIME_ID						_TIME_ID;
-	typedef GameGraph::_LEVEL_ID				_LEVEL_ID;
+    typedef ALife::_TIME_ID _TIME_ID;
+    typedef GameGraph::_LEVEL_ID _LEVEL_ID;
 
 private:
-	_TIME_ID	m_game_time;
-	_LEVEL_ID	m_level_id;
-	shared_str	m_level_name;
-	float		m_actor_health;
+    _TIME_ID m_game_time;
+    _LEVEL_ID m_level_id;
+    shared_str m_level_name;
+    float m_actor_health;
 
 public:
-							CSavedGameWrapper	(const char* saved_game_name);
-	static	const char*			saved_game_full_name(const char* saved_game_name, string_path& result, const char* extension);
-	static	bool			saved_game_exist	(const char* saved_game_name);
-	static	bool			valid_saved_game	(IReader &stream);
-	static	bool			valid_saved_game	(const char* saved_game_name);
-	inline	const _TIME_ID	&game_time			() const;
-	inline	const _LEVEL_ID	&level_id			() const;
-	inline	const char*			level_name			() const;
-	inline	const float		&actor_health		() const;
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+                            CSavedGameWrapper(const char* saved_game_name);
+    static const char* saved_game_full_name(const char* saved_game_name, string_path& result, const char* extension);
+    static bool saved_game_exist(const char* saved_game_name);
+    static bool valid_saved_game(IReader &stream);
+    static bool valid_saved_game(const char* saved_game_name);
+    inline const _TIME_ID &game_time() const;
+    inline const _LEVEL_ID &level_id() const;
+    inline const char* level_name() const;
+    inline const float &actor_health() const;
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 ////////////////////////////////////////////////////////////////////////////
 //	Module 		: saved_game_wrapper.h
@@ -44,22 +44,22 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-inline const CSavedGameWrapper::_TIME_ID &CSavedGameWrapper::game_time	() const
+inline const CSavedGameWrapper::_TIME_ID &CSavedGameWrapper::game_time() const
 {
-	return	(m_game_time);
+    return (m_game_time);
 }
 
-inline const CSavedGameWrapper::_LEVEL_ID &CSavedGameWrapper::level_id	() const
+inline const CSavedGameWrapper::_LEVEL_ID &CSavedGameWrapper::level_id() const
 {
-	return	(m_level_id);
+    return (m_level_id);
 }
 
-inline const char* CSavedGameWrapper::level_name								() const
+inline const char* CSavedGameWrapper::level_name() const
 {
-	return	(m_level_name.c_str());
+    return (m_level_name.c_str());
 }
 
-inline const float &CSavedGameWrapper::actor_health						() const
+inline const float &CSavedGameWrapper::actor_health() const
 {
-	return	(m_actor_health);
+    return (m_actor_health);
 }

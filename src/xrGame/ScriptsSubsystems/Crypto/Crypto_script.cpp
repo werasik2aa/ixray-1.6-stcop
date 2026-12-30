@@ -129,7 +129,7 @@ const char* CFFxCrypto::SHA256(const char* input)
             uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
             uint32_t temp2 = S0 + maj;
 
-            hh = g;  g = f; f = e; e = d + temp1; d = c; c = b; b = a; a = temp1 + temp2;
+            hh = g; g = f; f = e; e = d + temp1; d = c; c = b; b = a; a = temp1 + temp2;
         }
 
         h[0] += a; h[1] += b; h[2] += c; h[3] += d;
@@ -174,7 +174,7 @@ const char* CFFxCrypto::SHA256(const char* input)
         uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
         uint32_t temp2 = S0 + maj;
 
-        hh = g;  g = f; f = e;  e = d + temp1; d = c; c = b; b = a; a = temp1 + temp2;
+        hh = g; g = f; f = e; e = d + temp1; d = c; c = b; b = a; a = temp1 + temp2;
     }
 
     h[0] += a; h[1] += b; h[2] += c; h[3] += d;
@@ -228,12 +228,12 @@ const char* CFFxCrypto::SHA1(const char* input)
 
             for (int j = 0; j < 16; j++)
             {
-                w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) |  (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
+                w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) | (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
             }
 
             for (int j = 16; j < 80; j++)
             {
-                w[j] = ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) << 1) |  ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) >> 31);
+                w[j] = ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) << 1) | ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) >> 31);
             }
 
             uint32_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4];
@@ -290,12 +290,12 @@ const char* CFFxCrypto::SHA1(const char* input)
         uint32_t w[80];
         for (int j = 0; j < 16; j++)
         {
-            w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) |  (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
+            w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) | (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
         }
 
         for (int j = 16; j < 80; j++)
         {
-            w[j] = ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) << 1) |  ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) >> 31);
+            w[j] = ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) << 1) | ((w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]) >> 31);
         }
 
         uint32_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4];
@@ -352,7 +352,7 @@ const char* CFFxCrypto::SHA1(const char* input)
     uint32_t w[80];
     for (int j = 0; j < 16; j++)
     {
-        w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) |  (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
+        w[j] = (buffer[j * 4] << 24) | (buffer[j * 4 + 1] << 16) | (buffer[j * 4 + 2] << 8) | buffer[j * 4 + 3];
     }
 
     for (int j = 16; j < 80; j++)

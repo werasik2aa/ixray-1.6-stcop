@@ -32,103 +32,103 @@ using namespace StalkerDecisionSpace;
 // CStalkerPropertyEvaluatorDangers
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangers::CStalkerPropertyEvaluatorDangers	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangers::CStalkerPropertyEvaluatorDangers(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangers::evaluate	()
+bool CStalkerPropertyEvaluatorDangers::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
-	return				(true);
+    if (!m_object->memory().danger().selected())
+        return (false);
+    return (true);
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerUnknown
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerUnknown::CStalkerPropertyEvaluatorDangerUnknown	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerUnknown::CStalkerPropertyEvaluatorDangerUnknown(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerUnknown::evaluate	()
+bool CStalkerPropertyEvaluatorDangerUnknown::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	switch (m_object->memory().danger().selected()->type()) {
-		case CDangerObject::eDangerTypeBulletRicochet :
-		case CDangerObject::eDangerTypeEntityDeath :
-		case CDangerObject::eDangerTypeFreshEntityCorpse :
-			return		(true);
-		default :
-			return		(false);
-	};
+    switch (m_object->memory().danger().selected()->type()) {
+        case CDangerObject::eDangerTypeBulletRicochet :
+        case CDangerObject::eDangerTypeEntityDeath :
+        case CDangerObject::eDangerTypeFreshEntityCorpse :
+            return (true);
+        default :
+            return (false);
+    };
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerInDirection
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerInDirection::CStalkerPropertyEvaluatorDangerInDirection	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerInDirection::CStalkerPropertyEvaluatorDangerInDirection(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerInDirection::evaluate	()
+bool CStalkerPropertyEvaluatorDangerInDirection::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	switch (m_object->memory().danger().selected()->type()) {
-		case CDangerObject::eDangerTypeAttackSound :
-		case CDangerObject::eDangerTypeEntityAttacked :
-		case CDangerObject::eDangerTypeAttacked :
-		// fakes, temporarily
+    switch (m_object->memory().danger().selected()->type()) {
+        case CDangerObject::eDangerTypeAttackSound :
+        case CDangerObject::eDangerTypeEntityAttacked :
+        case CDangerObject::eDangerTypeAttacked :
+        // fakes, temporarily
 //		case CDangerObject::eDangerTypeBulletRicochet :
 //		case CDangerObject::eDangerTypeEntityDeath :
 //		case CDangerObject::eDangerTypeFreshEntityCorpse :
-		case CDangerObject::eDangerTypeEnemySound :
-			return		(true);
-		default :
-			return		(false);
-	};
+        case CDangerObject::eDangerTypeEnemySound :
+            return (true);
+        default :
+            return (false);
+    };
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerWithGrenade
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerWithGrenade::CStalkerPropertyEvaluatorDangerWithGrenade	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerWithGrenade::CStalkerPropertyEvaluatorDangerWithGrenade(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerWithGrenade::evaluate	()
+bool CStalkerPropertyEvaluatorDangerWithGrenade::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	return				(CDangerObject::eDangerTypeGrenade == m_object->memory().danger().selected()->type());
+    return (CDangerObject::eDangerTypeGrenade == m_object->memory().danger().selected()->type());
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerBySound
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerBySound::CStalkerPropertyEvaluatorDangerBySound	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerBySound::CStalkerPropertyEvaluatorDangerBySound(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerBySound::evaluate	()
+bool CStalkerPropertyEvaluatorDangerBySound::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	return				(false);
+    return (false);
 //	return				(CDangerObject::eDangerTypeEnemySound == m_object->memory().danger().selected()->type());
 }
 
@@ -137,145 +137,145 @@ bool CStalkerPropertyEvaluatorDangerBySound::evaluate	()
 //////////////////////////////////////////////////////////////////////////
 
 CStalkerPropertyEvaluatorDangerByBurning::CStalkerPropertyEvaluatorDangerByBurning(CAI_Stalker *object, const char* evaluator_name) :
-	inherited(object ? object->lua_game_object() : nullptr,evaluator_name)
+    inherited(object ? object->lua_game_object() : nullptr,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerByBurning::evaluate	()
+bool CStalkerPropertyEvaluatorDangerByBurning::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-	{
-		return false;
-	}
+    if (!m_object->memory().danger().selected())
+    {
+        return false;
+    }
 
-	return CDangerObject::eDangerTypeBurning == m_object->memory().danger().selected()->type();
+    return CDangerObject::eDangerTypeBurning == m_object->memory().danger().selected()->type();
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerUnknownCoverActual
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerUnknownCoverActual::CStalkerPropertyEvaluatorDangerUnknownCoverActual	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerUnknownCoverActual::CStalkerPropertyEvaluatorDangerUnknownCoverActual(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerUnknownCoverActual::evaluate	()
+bool CStalkerPropertyEvaluatorDangerUnknownCoverActual::evaluate()
 {
-	if (!object().memory().danger().selected())
-		return							(false);
+    if (!object().memory().danger().selected())
+        return (false);
 
-	if (!object().agent_manager().member().member(&object()).cover())
-		m_cover_selection_position		= object().Position();
+    if (!object().agent_manager().member().member(&object()).cover())
+        m_cover_selection_position = object().Position();
 
-	if (!property(StalkerDecisionSpace::eWorldPropertyCoverReached) && object().movement().path_completed())
-		m_cover_selection_position		= object().Position();
+    if (!property(StalkerDecisionSpace::eWorldPropertyCoverReached) && object().movement().path_completed())
+        m_cover_selection_position = object().Position();
 
-	if (object().m_ce_best->selected() && !object().agent_manager().member().member(&object()).cover())
-		object().m_ce_best->invalidate	();
+    if (object().m_ce_best->selected() && !object().agent_manager().member().member(&object()).cover())
+        object().m_ce_best->invalidate();
 
-	bool								result = false, first_time = true;
-	const CCoverPoint					*point, *last_cover = object().agent_manager().member().member(m_object).cover();
-	Fvector								position = object().memory().danger().selected()->position();
-	for (;;) {
-		object().m_ce_best->setup		(position,10.f,170.f,10.f);
-		point							= ai().cover_manager().best_cover(m_cover_selection_position,10.f,*object().m_ce_best,CStalkerMovementRestrictor(m_object,true,false));
-		if (!point) {
-			object().m_ce_best->setup	(position,10.f,170.f,10.f);
-			point						= ai().cover_manager().best_cover(m_cover_selection_position,30.f,*object().m_ce_best,CStalkerMovementRestrictor(m_object,true,false));
-		}
+    bool result = false, first_time = true;
+    const CCoverPoint *point, *last_cover = object().agent_manager().member().member(m_object).cover();
+    Fvector position = object().memory().danger().selected()->position();
+    for (;;) {
+        object().m_ce_best->setup(position,10.f,170.f,10.f);
+        point = ai().cover_manager().best_cover(m_cover_selection_position,10.f,*object().m_ce_best,CStalkerMovementRestrictor(m_object,true,false));
+        if (!point) {
+            object().m_ce_best->setup(position,10.f,170.f,10.f);
+            point = ai().cover_manager().best_cover(m_cover_selection_position,30.f,*object().m_ce_best,CStalkerMovementRestrictor(m_object,true,false));
+        }
 
-		if (!first_time)
-			break;
+        if (!first_time)
+            break;
 
-		if (point == last_cover) {
-			result						= true;
-			break;
-		}
+        if (point == last_cover) {
+            result = true;
+            break;
+        }
 
-		if (last_cover && point &&(point->position().distance_to_sqr(last_cover->position()) <= 1.f)) {
-			point						= last_cover;
-			result						= true;
-			break;
-		}
+        if (last_cover && point &&(point->position().distance_to_sqr(last_cover->position()) <= 1.f)) {
+            point = last_cover;
+            result = true;
+            break;
+        }
 
-		if (m_cover_selection_position.similar(object().Position()))
-			break;
+        if (m_cover_selection_position.similar(object().Position()))
+            break;
 
-		m_cover_selection_position		= object().Position();
-		result							= false;
-		first_time						= false;
-	}
+        m_cover_selection_position = object().Position();
+        result = false;
+        first_time = false;
+    }
 
-	object().agent_manager().location().make_suitable(m_object,point);
+    object().agent_manager().location().make_suitable(m_object,point);
 
-	if (!result)
-		m_storage->set_property			(eWorldPropertyCoverReached,false);
-	
-	return								(result);
+    if (!result)
+        m_storage->set_property(eWorldPropertyCoverReached,false);
+
+    return (result);
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorDangerGrenadeExploded
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorDangerGrenadeExploded::CStalkerPropertyEvaluatorDangerGrenadeExploded	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorDangerGrenadeExploded::CStalkerPropertyEvaluatorDangerGrenadeExploded(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorDangerGrenadeExploded::evaluate	()
+bool CStalkerPropertyEvaluatorDangerGrenadeExploded::evaluate()
 {
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	if (CDangerObject::eDangerTypeGrenade != m_object->memory().danger().selected()->type())
-		return			(false);
+    if (CDangerObject::eDangerTypeGrenade != m_object->memory().danger().selected()->type())
+        return (false);
 
-	return				(!m_object->memory().danger().selected()->dependent_object());
+    return (!m_object->memory().danger().selected()->dependent_object());
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorGrenadeToExplode
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorGrenadeToExplode::CStalkerPropertyEvaluatorGrenadeToExplode	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited			(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorGrenadeToExplode::CStalkerPropertyEvaluatorGrenadeToExplode(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorGrenadeToExplode::evaluate	()
+bool CStalkerPropertyEvaluatorGrenadeToExplode::evaluate()
 {
-	if (object().animation().global_selector())
-		return			(false);
+    if (object().animation().global_selector())
+        return (false);
 
-	if (!m_object->memory().danger().selected())
-		return			(false);
+    if (!m_object->memory().danger().selected())
+        return (false);
 
-	if (CDangerObject::eDangerTypeGrenade != m_object->memory().danger().selected()->type())
-		return			(false);
+    if (CDangerObject::eDangerTypeGrenade != m_object->memory().danger().selected()->type())
+        return (false);
 
-	return				(!!m_object->memory().danger().selected()->dependent_object());
+    return (!!m_object->memory().danger().selected()->dependent_object());
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CStalkerPropertyEvaluatorEnemyWounded
 //////////////////////////////////////////////////////////////////////////
 
-CStalkerPropertyEvaluatorEnemyWounded::CStalkerPropertyEvaluatorEnemyWounded	(CAI_Stalker *object, const char* evaluator_name) :
-	inherited		(object ? object->lua_game_object() : 0,evaluator_name)
+CStalkerPropertyEvaluatorEnemyWounded::CStalkerPropertyEvaluatorEnemyWounded(CAI_Stalker *object, const char* evaluator_name) :
+    inherited(object ? object->lua_game_object() : 0,evaluator_name)
 {
 }
 
-bool CStalkerPropertyEvaluatorEnemyWounded::evaluate	()
+bool CStalkerPropertyEvaluatorEnemyWounded::evaluate()
 {
-	const CEntityAlive			*enemy = object().memory().enemy().selected();
-	if (!enemy)
-		return					(false);
+    const CEntityAlive *enemy = object().memory().enemy().selected();
+    if (!enemy)
+        return (false);
 
-	const CAI_Stalker			*stalker = smart_cast<const CAI_Stalker *>(enemy);
-	if (!stalker)
-		return					(false);
+    const CAI_Stalker *stalker = smart_cast<const CAI_Stalker *>(enemy);
+    if (!stalker)
+        return (false);
 
-	return						(stalker->wounded(&object().movement().restrictions()));
+    return (stalker->wounded(&object().movement().restrictions()));
 }

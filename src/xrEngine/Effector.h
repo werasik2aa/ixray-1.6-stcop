@@ -7,28 +7,28 @@
 class ENGINE_API CEffectorCam :public SBaseEffector
 {
 protected:
-	ECamEffectorType	eType;
-	
-	friend class		CCameraManager;
-	bool				bHudAffect;
-	
-public:
-	float				fLifeTime;
+    ECamEffectorType eType;
+
+    friend class CCameraManager;
+    bool bHudAffect;
 
 public:
-						CEffectorCam	(ECamEffectorType type, float tm)	{eType=type; fLifeTime=tm; bHudAffect=true;};
-						CEffectorCam	()									{eType=(ECamEffectorType)0; fLifeTime=0.0f; bHudAffect=true;};
-	virtual ~CEffectorCam	() override {};
-			void		SetType			(ECamEffectorType type)				{eType=type;}
-			void		SetHudAffect	(bool val)							{bHudAffect=val;}
-			bool		GetHudAffect	()									{return bHudAffect;}
+    float fLifeTime;
 
-	IC ECamEffectorType	GetType			()									{return eType;}
-	virtual	bool		Valid			()									{return fLifeTime>0.0f;}
+public:
+                        CEffectorCam(ECamEffectorType type, float tm) {eType=type; fLifeTime=tm; bHudAffect=true;};
+                        CEffectorCam() {eType=(ECamEffectorType)0; fLifeTime=0.0f; bHudAffect=true;};
+    virtual ~CEffectorCam() override {};
+            void SetType(ECamEffectorType type) {eType=type;}
+            void SetHudAffect(bool val) {bHudAffect=val;}
+            bool GetHudAffect() {return bHudAffect;}
 
-	virtual bool		ProcessCam		(SCamEffectorInfo& info)			{fLifeTime-=Device.fTimeDelta; return Valid();};;
-		
-	virtual	void		ProcessIfInvalid(SCamEffectorInfo& info)			{};
-	virtual bool		AllowProcessingIfInvalid()							{return false;}
-	virtual bool		AbsolutePositioning()								{return false;}		
+    IC ECamEffectorType GetType() {return eType;}
+    virtual bool Valid() {return fLifeTime>0.0f;}
+
+    virtual bool ProcessCam(SCamEffectorInfo& info) {fLifeTime-=Device.fTimeDelta; return Valid();};;
+
+    virtual void ProcessIfInvalid(SCamEffectorInfo& info) {};
+    virtual bool AllowProcessingIfInvalid() {return false;}
+    virtual bool AbsolutePositioning() {return false;}
 };

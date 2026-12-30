@@ -38,11 +38,11 @@ inline void strupr(char* s)
 
 inline char* strtok_s(char* str, const char* delim, char** context) {
     if (str == NULL && (*context) == NULL) {
-        return NULL;  // Нечего парсить
+        return NULL; // Нечего парсить
     }
 
     if (str != NULL) {
-        *context = str;  // Начинаем новую строку
+        *context = str; // Начинаем новую строку
     }
 
     // Пропускаем ведущие разделители
@@ -53,7 +53,7 @@ inline char* strtok_s(char* str, const char* delim, char** context) {
 
     if (*token_start == '\0') {
         *context = NULL;
-        return NULL;  // Больше токенов нет
+        return NULL; // Больше токенов нет
     }
 
     // Ищем конец токена
@@ -63,10 +63,10 @@ inline char* strtok_s(char* str, const char* delim, char** context) {
     }
 
     if (*token_end != '\0') {
-        *token_end = '\0';          // Заменяем разделитель на ноль
-        *context = token_end + 1;   // Сохраняем позицию после токена
+        *token_end = '\0'; // Заменяем разделитель на ноль
+        *context = token_end + 1; // Сохраняем позицию после токена
     } else {
-        *context = NULL;            // Дошли до конца строки
+        *context = NULL; // Дошли до конца строки
     }
 
     return token_start;
@@ -97,25 +97,25 @@ inline char* _strupr(char *string)
 
 inline int strcpy_s(char *dest, size_t num, const char *source)
 {
-    if(!dest)
+    if (!dest)
         return EINVAL;
 
-    if(0 == num)
+    if (0 == num)
     {
         dest[0] = '\0';
         return ERANGE;
     }
 
-    if(!source)
+    if (!source)
     {
         dest[0] = '\0';
         return EINVAL;
     }
 
     size_t i;
-    for(i = 0; i < num; i++)
+    for (i = 0; i < num; i++)
     {
-        if((dest[i] = source[i]) == '\0')
+        if ((dest[i] = source[i]) == '\0')
             return 0;
     }
     dest[0] = '\0';
@@ -127,7 +127,7 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
     if (!dest || (0 == dst_size))
         return EINVAL;
 
-    if(0 == num)
+    if (0 == num)
     {
         dest[0] = '\0';
         return 0;
@@ -140,12 +140,12 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
     }
 
     size_t i, end;
-    if(num < dst_size)
+    if (num < dst_size)
         end = num;
     else
         end = dst_size - 1;
 
-    for(i = 0; i < end && source[i]; i++)
+    for (i = 0; i < end && source[i]; i++)
         dest[i] = source[i];
 
     if (end == num || !source[i])
@@ -167,23 +167,23 @@ inline int strncpy_s(char (&dest)[Size], const char* source, size_t num)
 
 inline int strcat_s(char * dest, size_t num, const char * source)
 {
-    if(!dest)
+    if (!dest)
         return EINVAL;
 
-    if(!source)
+    if (!source)
     {
         dest[0] = '\0';
         return EINVAL;
     }
 
     size_t i, j;
-    for(i = 0; i < num; i++)
+    for (i = 0; i < num; i++)
     {
-        if(dest[i] == '\0')
+        if (dest[i] == '\0')
         {
-            for(j = 0; (j + i) < num; j++)
+            for (j = 0; (j + i) < num; j++)
             {
-                if((dest[j + i] = source[j]) == '\0')
+                if ((dest[j + i] = source[j]) == '\0')
                     return 0;
             }
         }
@@ -197,20 +197,20 @@ inline int vsnprintf_s(char* buffer, size_t size, size_t, const char* format, va
 {
     if (buffer == nullptr || size == 0)
         return -1;
-    
+
     std::vector<char> temp(size);
     int result = vsnprintf(temp.data(), size, format, list);
-    
+
     if (result >= 0 && (size_t)result < size)
     {
         memcpy(buffer, temp.data(), result + 1);
-    } 
+    }
     else if (result >= 0 && size > 0)
     {
         memcpy(buffer, temp.data(), size - 1);
         buffer[size - 1] = '\0';
     }
-    
+
     return result;
 }
 

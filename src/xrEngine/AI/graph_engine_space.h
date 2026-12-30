@@ -18,25 +18,25 @@ struct SGameVertex;
 
 namespace GraphEngineSpace
 {
-	struct CSolverConditionValue
-	{
-		u32	m_condition;
-		bool m_value;
+    struct CSolverConditionValue
+    {
+        u32 m_condition;
+        bool m_value;
 
-		IC CSolverConditionValue(const u32& condition, bool value)
-		{
-			m_condition = condition;
-			m_value = value;
-		}
+        IC CSolverConditionValue(const u32& condition, bool value)
+        {
+            m_condition = condition;
+            m_value = value;
+        }
 
-		IC bool operator==(const u32& condition) const
-		{
-			return (condition == m_condition);
-		}
-	};
+        IC bool operator==(const u32& condition) const
+        {
+            return (condition == m_condition);
+        }
+    };
 
-	using CSolverConditionStorage = xr_vector<CSolverConditionValue>;
-	using CWorldOperator = COperatorAbstract;
-	using CSolverBaseParameters = SBaseParameters<u16, CWorldState, u32>;
-	using CBaseParameters = SBaseParameters<float, u32, u32>;
+    using CSolverConditionStorage = xr_vector<CSolverConditionValue>;
+    using CWorldOperator = COperatorAbstract;
+    using CSolverBaseParameters = SBaseParameters<u16, CWorldState, u32>;
+    using CBaseParameters = SBaseParameters<float, u32, u32>;
 };

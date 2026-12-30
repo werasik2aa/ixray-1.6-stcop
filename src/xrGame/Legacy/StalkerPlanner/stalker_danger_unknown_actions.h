@@ -16,16 +16,16 @@
 
 class CStalkerActionDangerUnknownTakeCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	bool				m_direction_sight;
+    bool m_direction_sight;
 
 public:
-						CStalkerActionDangerUnknownTakeCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize								() override;
-	virtual void		execute									() override;
-	virtual void		finalize								() override;
+                        CStalkerActionDangerUnknownTakeCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -34,13 +34,13 @@ public:
 
 class CStalkerActionDangerUnknownLookAround : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerUnknownLookAround	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize								() override;
-	virtual void		execute									() override;
-	virtual void		finalize								() override;
+                        CStalkerActionDangerUnknownLookAround(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -49,11 +49,11 @@ public:
 
 class CStalkerActionDangerUnknownSearch : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerUnknownSearch	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							() override;
-	virtual void		execute								() override;
-	virtual void		finalize							() override;
+                        CStalkerActionDangerUnknownSearch(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };

@@ -13,31 +13,31 @@
 #include "game_base.h"
 
 class game_cl_CaptureTheArtefact;
-class	CtaGameArtefact final :
-		public	CArtefact
+class CtaGameArtefact final :
+        public CArtefact
 {
 public:
-						CtaGameArtefact				();
-	virtual ~CtaGameArtefact			() override;
+                        CtaGameArtefact();
+    virtual ~CtaGameArtefact() override;
 
-	virtual		bool	Action						(s32 cmd, u32 flags);
-	virtual void	OnStateSwitch				(u8 S) override;
-	virtual void	OnAnimationEnd				(u8 state) override;
-	virtual void	UpdateCLChild				() override;
-	virtual bool	CanTake						() const override;
-	//virtual		void	net_Export					(NET_Packet& P);
-	virtual void				PH_A_CrPr			() override;
-	//virtual void				Interpolate			();
+    virtual bool Action(s32 cmd, u32 flags);
+    virtual void OnStateSwitch(u8 S) override;
+    virtual void OnAnimationEnd(u8 state) override;
+    virtual void UpdateCLChild() override;
+    virtual bool CanTake() const override;
+    //virtual		void	net_Export					(NET_Packet& P);
+    virtual void PH_A_CrPr() override;
+    //virtual void				Interpolate			();
 protected:
-	virtual void	CreateArtefactActivation	() override;
-	virtual		void	InitializeArtefactRPoint	();
-	//virtual		bool	net_Relevant				();
+    virtual void CreateArtefactActivation() override;
+    virtual void InitializeArtefactRPoint();
+    //virtual		bool	net_Relevant				();
 private:
-				bool	IsMyTeamArtefact			();
-	typedef CArtefact inherited;
-	game_cl_CaptureTheArtefact*			m_game;
-	Fvector3 const *					m_artefact_rpoint;
-	ETeam								m_my_team;
+                bool IsMyTeamArtefact();
+    typedef CArtefact inherited;
+    game_cl_CaptureTheArtefact* m_game;
+    Fvector3 const * m_artefact_rpoint;
+    ETeam m_my_team;
 }; //class CtaGameArtefact
 
 #endif //CTA_GAME_ARTEFACT

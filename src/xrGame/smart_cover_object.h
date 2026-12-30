@@ -13,57 +13,57 @@
 class CCoverManager;
 
 namespace smart_cover {
-	class cover;
+    class cover;
 
 XREFLECT(LuaExport, Bases="CGameObject", Name="smart_cover_object", Constructible)
-class object : 
-	public CGameObject
+class object :
+    public CGameObject
 {
 private:
-	typedef CGameObject	inherited;
+    typedef CGameObject inherited;
 
 private:
-	mutable cover const	*m_cover = nullptr;
-	mutable CCoverManager* CoverManager = nullptr;
-	float				m_enter_min_enemy_distance;
-	float				m_exit_min_enemy_distance;
+    mutable cover const *m_cover = nullptr;
+    mutable CCoverManager* CoverManager = nullptr;
+    float m_enter_min_enemy_distance;
+    float m_exit_min_enemy_distance;
 
 public:
-	object() = default;
-	~object() override;
-	object(const object & other) = delete;
-	object& operator=(const object & other) = delete;
+    object() = default;
+    ~object() override;
+    object(const object & other) = delete;
+    object& operator=(const object & other) = delete;
 
-	virtual void		Load							(const char* section) override;
-			void		OnCoverCreated					(CCoverManager* manager, cover const* cover) const;
-			void		OnCoverDestroyed				(CCoverManager* manager) const;
-			bool		HasCover						() const { return m_cover != nullptr; }
-	virtual bool		feel_touch_on_contact			(CObject *) override { return false; }
-	virtual bool		use								(CGameObject* who_use) override { return false; }
-	virtual bool		net_Spawn						(CSE_Abstract* DC) override;
-	virtual void		UpdateCL						() override;
-	virtual void		shedule_Update					(u32 dt) override;
-	virtual bool		IsVisibleForZones				() override { return false; }
-	virtual bool		UsedAI_Locations				() override { return true; }
-	virtual bool		can_validate_position_on_spawn	() override { return false; }
-	virtual bool		use_parent_ai_locations			() const override { return false; }
-	virtual bool		is_ai_obstacle					() const override { return false; }
-	virtual bool		register_schedule				() const override { return false; }
-	virtual void		Center							(Fvector &result) const override;
-	virtual float		Radius							() const override;
+    virtual void Load(const char* section) override;
+            void OnCoverCreated(CCoverManager* manager, cover const* cover) const;
+            void OnCoverDestroyed(CCoverManager* manager) const;
+            bool HasCover() const { return m_cover != nullptr; }
+    virtual bool feel_touch_on_contact(CObject *) override { return false; }
+    virtual bool use(CGameObject* who_use) override { return false; }
+    virtual bool net_Spawn(CSE_Abstract* DC) override;
+    virtual void UpdateCL() override;
+    virtual void shedule_Update(u32 dt) override;
+    virtual bool IsVisibleForZones() override { return false; }
+    virtual bool UsedAI_Locations() override { return true; }
+    virtual bool can_validate_position_on_spawn() override { return false; }
+    virtual bool use_parent_ai_locations() const override { return false; }
+    virtual bool is_ai_obstacle() const override { return false; }
+    virtual bool register_schedule() const override { return false; }
+    virtual void Center(Fvector &result) const override;
+    virtual float Radius() const override;
 #ifdef DEBUG
-	virtual void		OnRender						() override;
+    virtual void OnRender() override;
 #endif // DEBUG
-			bool		inside							(Fvector const &position) const;
+            bool inside(Fvector const &position) const;
 
-	IC		float const&enter_min_enemy_distance		() const;
-	IC		float const&exit_min_enemy_distance			() const;
-	IC		cover const&cover							() const;
+    IC float const&enter_min_enemy_distance() const;
+    IC float const&exit_min_enemy_distance() const;
+    IC cover const&cover() const;
 };
 
 } // namespace smart_cover
 
-typedef smart_cover::object	smart_cover__object;
+typedef smart_cover::object smart_cover__object;
 
 ////////////////////////////////////////////////////////////////////////////
 //	Module 		: smart_cover_object.h
@@ -76,20 +76,20 @@ typedef smart_cover::object	smart_cover__object;
 #ifndef SMART_COVER_OBJECT_INLINE_H_INCLUDED
 #define SMART_COVER_OBJECT_INLINE_H_INCLUDED
 
-IC	float const	&smart_cover::object::enter_min_enemy_distance	() const
+IC float const &smart_cover::object::enter_min_enemy_distance() const
 {
-	return	(m_enter_min_enemy_distance);
+    return (m_enter_min_enemy_distance);
 }
 
-IC	float const	&smart_cover::object::exit_min_enemy_distance	() const
+IC float const &smart_cover::object::exit_min_enemy_distance() const
 {
-	return	(m_exit_min_enemy_distance);
+    return (m_exit_min_enemy_distance);
 }
 
-IC	smart_cover::cover const& smart_cover::object::cover		() const
+IC smart_cover::cover const& smart_cover::object::cover() const
 {
-	VERIFY	(m_cover);
-	return	(*m_cover);
+    VERIFY(m_cover);
+    return (*m_cover);
 }
 
 #endif // SMART_COVER_OBJECT_INLINE_H_INCLUDED

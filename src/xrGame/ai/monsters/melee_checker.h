@@ -6,55 +6,55 @@ class CEntityAlive;
 
 class CMeleeChecker {
 private:
-	collide::rq_results	r_res;
+    collide::rq_results r_res;
 
 private:
-	CBaseMonster	*m_object;
+    CBaseMonster *m_object;
 
-	// ltx parameters
-	float			m_min_attack_distance;
-	float			m_max_attack_distance;
-	float			m_as_min_dist;			
-	float			m_as_step;				
+    // ltx parameters
+    float m_min_attack_distance;
+    float m_max_attack_distance;
+    float m_as_min_dist;
+    float m_as_step;
 
-	bool			m_hit_stack[HIT_STACK_SIZE];
+    bool m_hit_stack[HIT_STACK_SIZE];
 
-	float			m_current_min_distance;	
-	
+    float m_current_min_distance;
+
 public:
-			void	init_external			(CBaseMonster *obj) {m_object = obj;}
-	IC		void	load					(const char* section)
-	{
-		m_as_min_dist			= pSettings->r_float(section,"as_min_dist");
-		m_as_step				= pSettings->r_float(section,"as_step");
+            void init_external(CBaseMonster *obj) {m_object = obj;}
+    IC void load(const char* section)
+    {
+        m_as_min_dist = pSettings->r_float(section,"as_min_dist");
+        m_as_step = pSettings->r_float(section,"as_step");
 
-		m_min_attack_distance	= pSettings->r_float(section,"MinAttackDist");
-		m_max_attack_distance	= pSettings->r_float(section,"MaxAttackDist");
-	}
-			
-	// инициализировано состо€ние атаки
-	IC		void	init_attack				()
-	{
-		// инициализировать стек
-		for (u32 i=0; i < HIT_STACK_SIZE; i++) m_hit_stack[i] = true;
+        m_min_attack_distance = pSettings->r_float(section,"MinAttackDist");
+        m_max_attack_distance = pSettings->r_float(section,"MaxAttackDist");
+    }
 
-		m_current_min_distance	= m_min_attack_distance;
-	}
-			void	on_hit_attempt			(bool hit_success);
+    // инициализировано состо€ние атаки
+    IC void init_attack()
+    {
+        // инициализировать стек
+        for (u32 i=0; i < HIT_STACK_SIZE; i++) m_hit_stack[i] = true;
 
-			// ѕолучить рассто€ние от fire_bone до врага
-			// ¬ыполнить RayQuery от fire_bone в enemy.center
-			float	distance_to_enemy		(const CEntityAlive *enemy);
+        m_current_min_distance = m_min_attack_distance;
+    }
+            void on_hit_attempt(bool hit_success);
 
-	IC		float	get_min_distance		() { return m_current_min_distance; }
-	IC		float	get_max_distance		() { return (m_max_attack_distance - (m_min_attack_distance - m_current_min_distance)); }
+            // ѕолучить рассто€ние от fire_bone до врага
+            // ¬ыполнить RayQuery от fire_bone в enemy.center
+            float distance_to_enemy(const CEntityAlive *enemy);
 
-			bool	can_start_melee			(const CEntityAlive *enemy);
-			bool	should_stop_melee		(const CEntityAlive *enemy);
+    IC float get_min_distance() { return m_current_min_distance; }
+    IC float get_max_distance() { return (m_max_attack_distance - (m_min_attack_distance - m_current_min_distance)); }
+
+            bool can_start_melee(const CEntityAlive *enemy);
+            bool should_stop_melee(const CEntityAlive *enemy);
 
 #ifdef DEBUG
-	IC		float	dbg_as_min_dist			(){return m_as_min_dist;}
-	IC		float	dbg_as_step				(){return m_as_step;}
+    IC float dbg_as_min_dist(){return m_as_min_dist;}
+    IC float dbg_as_step(){return m_as_step;}
 #endif
 
 };

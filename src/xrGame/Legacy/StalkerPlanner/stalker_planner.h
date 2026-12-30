@@ -15,34 +15,34 @@
 class CAI_Stalker;
 
 class CStalkerPlanner :
-	public CActionPlannerScript<CAI_Stalker>
+    public CActionPlannerScript<CAI_Stalker>
 {
 protected:
-	typedef CActionPlannerScript<CAI_Stalker>			inherited;
-	typedef CActionScriptBase<CAI_Stalker>				CAction;
-	typedef CActionPlannerActionScript<CAI_Stalker>		CActionPlannerAction;
+    typedef CActionPlannerScript<CAI_Stalker> inherited;
+    typedef CActionScriptBase<CAI_Stalker> CAction;
+    typedef CActionPlannerActionScript<CAI_Stalker> CActionPlannerAction;
 
 private:
-	bool					m_affect_cover;
+    bool m_affect_cover;
 
 protected:
-			void			add_evaluators		();
-			void			add_actions			();
+            void add_evaluators();
+            void add_actions();
 #ifdef LOG_ACTION
 public:
-	virtual const char*			action2string		(const u32 &action_id) override;
-	virtual const char*			property2string		(const u32 &property_id) override;
+    virtual const char* action2string(const u32 &action_id) override;
+    virtual const char* property2string(const u32 &property_id) override;
 #endif
 
 public:
-							CStalkerPlanner		();
-	virtual ~CStalkerPlanner	() override;
-	virtual void			setup				(CAI_Stalker *object) override;
-	virtual	void			update				(u32 time_delta);
-	IC		void			affect_cover		(bool value) { m_affect_cover	= value; }
-	IC		bool			affect_cover		() const { return			(m_affect_cover); }
+                            CStalkerPlanner();
+    virtual ~CStalkerPlanner() override;
+    virtual void setup(CAI_Stalker *object) override;
+    virtual void update(u32 time_delta);
+    IC void affect_cover(bool value) { m_affect_cover = value; }
+    IC bool affect_cover() const { return (m_affect_cover); }
 
 #ifdef LOG_ACTION
-	virtual const char*			object_name			() const override;
+    virtual const char* object_name() const override;
 #endif
 };

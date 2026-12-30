@@ -5,77 +5,77 @@ CRHIRenderViewManager GRHIRenderViewManager;
 
 void CRHIRenderViewManager::Clear()
 {
-	static IRHIRenderTargetView* NullRTV[RHI_MAX_RENDER_TARGETS] = { nullptr };
-	static IRHIUnorderedAccessView* NullUAV[RHI_MAX_RENDER_TARGETS] = { nullptr };
+    static IRHIRenderTargetView* NullRTV[RHI_MAX_RENDER_TARGETS] = { nullptr };
+    static IRHIUnorderedAccessView* NullUAV[RHI_MAX_RENDER_TARGETS] = { nullptr };
 
-	GRHI->DevicePtr->SetDSV(nullptr);
-	GRHI->DevicePtr->SetRenderTargets(RHI_MAX_RENDER_TARGETS, NullRTV, NullUAV);
+    GRHI->DevicePtr->SetDSV(nullptr);
+    GRHI->DevicePtr->SetRenderTargets(RHI_MAX_RENDER_TARGETS, NullRTV, NullUAV);
 }
 
 void CRHIRenderViewManager::SetUnorderedAccessViews(IRHIUnorderedAccessView* pRenderTargetView, u32 ID, bool bForce)
 {
-	if (RenderUnorderedAccessView[ID] != pRenderTargetView)
-	{
-		if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
-		{
-			Clear();
-		}
+    if (RenderUnorderedAccessView[ID] != pRenderTargetView)
+    {
+        if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
+        {
+            Clear();
+        }
 
-		RenderUnorderedAccessView[ID] = pRenderTargetView;
-		ChangedRTorZB = true;
-	}
+        RenderUnorderedAccessView[ID] = pRenderTargetView;
+        ChangedRTorZB = true;
+    }
 
-	if (bForce)
-	{
-		ApplyRenderTargetChange();
-	}
+    if (bForce)
+    {
+        ApplyRenderTargetChange();
+    }
 }
 
 void CRHIRenderViewManager::SetRenderTargetView(IRHIRenderTargetView* pRenderTargetView, u32 ID, bool bForce)
 {
-	if (RenderTargetViews[ID] != pRenderTargetView)
-	{
-		if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
-		{
-			Clear();
-		}
+    if (RenderTargetViews[ID] != pRenderTargetView)
+    {
+        if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
+        {
+            Clear();
+        }
 
-		RenderTargetViews[ID] = pRenderTargetView;
-		ChangedRTorZB = true;
-	}
+        RenderTargetViews[ID] = pRenderTargetView;
+        ChangedRTorZB = true;
+    }
 
-	if (bForce)
-	{
-		ApplyRenderTargetChange();
-	}
+    if (bForce)
+    {
+        ApplyRenderTargetChange();
+    }
 }
 
 void CRHIRenderViewManager::SetDepthStencilView(IRHIDepthStencilView* pDepthStencilView, bool bForce)
 {
-	if (DepthStencilView != pDepthStencilView)
-	{
-		if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
-		{
-			Clear();
-		}
+    if (DepthStencilView != pDepthStencilView)
+    {
+        if (!ChangedRTorZB && GRHI->APILevel == ERHI_API_LAYER::D3D11)
+        {
+            Clear();
+        }
 
-		DepthStencilView = pDepthStencilView;
-		ChangedRTorZB = true;
-	}
+        DepthStencilView = pDepthStencilView;
+        ChangedRTorZB = true;
+    }
 
-	if (bForce)
-	{
-		ApplyRenderTargetChange();
-	}
+    if (bForce)
+    {
+        ApplyRenderTargetChange();
+    }
 }
 
 void CRHIRenderViewManager::ApplyRenderTargetChange()
 {
-	if (!ChangedRTorZB)
-		return;
+    if (!ChangedRTorZB)
+        return;
 
-	GRHI->DevicePtr->SetDSV(DepthStencilView);
-	GRHI->DevicePtr->SetRenderTargets(RHI_MAX_RENDER_TARGETS, RenderTargetViews, RenderUnorderedAccessView);
+    GRHI->DevicePtr->SetDSV(DepthStencilView);
+    GRHI->DevicePtr->SetRenderTargets(RHI_MAX_RENDER_TARGETS, RenderTargetViews, RenderUnorderedAccessView);
 
-	ChangedRTorZB = false;
+    ChangedRTorZB = false;
 }

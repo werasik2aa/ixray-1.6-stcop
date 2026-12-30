@@ -27,232 +27,232 @@ using smart_cover::detail::parse_int;
 
 namespace smart_cover
 {
-	static const char* s_enter_loophole_id = "<__ENTER__>";
-	static const char* s_exit_loophole_id  = "<__EXIT__>";
+    static const char* s_enter_loophole_id = "<__ENTER__>";
+    static const char* s_exit_loophole_id = "<__EXIT__>";
 
-	shared_str	transform_vertex(shared_str const &vertex_id, bool const &in)
-	{
-		if (*vertex_id.c_str())
-			return				(vertex_id);
+    shared_str transform_vertex(shared_str const &vertex_id, bool const &in)
+    {
+        if (*vertex_id.c_str())
+            return (vertex_id);
 
-		if (in)
-			return				(s_enter_loophole_id);
+        if (in)
+            return (s_enter_loophole_id);
 
-		return					(s_exit_loophole_id);
-	}
-	
-	shared_str	parse_vertex	(luabind::object const &table, const char* identifier, bool const &in)
-	{
-		return					(
-			transform_vertex(
-				parse_string(
-					table,
-					identifier
-				),
-				in
-			)
-		);
-	}
+        return (s_exit_loophole_id);
+    }
+
+    shared_str parse_vertex(luabind::object const &table, const char* identifier, bool const &in)
+    {
+        return (
+            transform_vertex(
+                parse_string(
+                    table,
+                    identifier
+                ),
+                in
+            )
+        );
+    }
 }
 
 class enterable_predicate {
 public:
-	IC	bool	operator()	(loophole * const &loophole) const
-	{
-		VERIFY					(loophole);
-		return					(loophole->enterable());
-	}
+    IC bool operator() (loophole * const &loophole) const
+    {
+        VERIFY(loophole);
+        return (loophole->enterable());
+    }
 };
 
 class exitable_predicate {
 public:
-	IC	bool	operator()	(loophole * const &loophole) const
-	{
-		VERIFY					(loophole);
-		return					(loophole->exitable());
-	}
+    IC bool operator() (loophole * const &loophole) const
+    {
+        VERIFY(loophole);
+        return (loophole->exitable());
+    }
 };
 
 class usable_predicate {
 public:
-	IC	bool	operator()	(loophole * const &loophole) const
-	{
-		VERIFY					(loophole);
-		return					(loophole->usable());
-	}
+    IC bool operator() (loophole * const &loophole) const
+    {
+        VERIFY(loophole);
+        return (loophole->usable());
+    }
 };
 
-description::description	(shared_str const &table_id)
+description::description(shared_str const &table_id)
 {
-	load_loopholes				(table_id);
-	load_transitions			(table_id);
-	process_loopholes			();
+    load_loopholes(table_id);
+    load_transitions(table_id);
+    process_loopholes();
 }
 
-void description::load_loopholes	(shared_str const &table_id)
+void description::load_loopholes(shared_str const &table_id)
 {
-	string256					temp;
-	xr_strcpy					(temp, "smart_covers.descriptions.");
-	xr_strcat					(temp, *table_id);
-	xr_strcat					(temp, ".loopholes");
-	m_table_id					= table_id;
+    string256 temp;
+    xr_strcpy(temp, "smart_covers.descriptions.");
+    xr_strcat(temp, *table_id);
+    xr_strcat(temp, ".loopholes");
+    m_table_id = table_id;
 
-	luabind::object				loopholes;
-	bool						result = 
-		ai().script_engine().function_object(
-			temp,
-			loopholes,
-			LUA_TTABLE
-		);
-	if (!result || loopholes.type() != LUA_TTABLE)
-	{
-		Msg("! smart_cover [%s]: missing or invalid loopholes table; cover disabled", table_id.c_str());
-		return;
-	}
+    luabind::object loopholes;
+    bool result =
+        ai().script_engine().function_object(
+            temp,
+            loopholes,
+            LUA_TTABLE
+        );
+    if (!result || loopholes.type() != LUA_TTABLE)
+    {
+        Msg("! smart_cover [%s]: missing or invalid loopholes table; cover disabled", table_id.c_str());
+        return;
+    }
 
-	luabind::object::iterator	I = loopholes.begin();
-	luabind::object::iterator	E = loopholes.end();
-	for (; I != E; ++I) {
-		luabind::object	table = *I;
-		if (table.type() != LUA_TTABLE) {
-			continue;
-		}
+    luabind::object::iterator I = loopholes.begin();
+    luabind::object::iterator E = loopholes.end();
+    for (; I != E; ++I) {
+        luabind::object table = *I;
+        if (table.type() != LUA_TTABLE) {
+            continue;
+        }
 
-		smart_cover::loophole* loophole = new smart_cover::loophole(table);
+        smart_cover::loophole* loophole = new smart_cover::loophole(table);
 
-		VERIFY(
-			std::find_if(
-				m_loopholes.begin(),
-				m_loopholes.end(),
-				[loophole](smart_cover::loophole* const& InLoophole) -> bool
-				{
-					VERIFY(loophole != nullptr);
-					return loophole->id()._get() == InLoophole->id()._get();
-				}
-			) ==
-			m_loopholes.end()
-		);
-		m_loopholes.push_back(loophole);
-	}
+        VERIFY(
+            std::find_if(
+                m_loopholes.begin(),
+                m_loopholes.end(),
+                [loophole](smart_cover::loophole* const& InLoophole) -> bool
+                {
+                    VERIFY(loophole != nullptr);
+                    return loophole->id()._get() == InLoophole->id()._get();
+                }
+            ) ==
+            m_loopholes.end()
+        );
+        m_loopholes.push_back(loophole);
+    }
 
-	if (m_loopholes.empty())
-	{
-		Msg("! smart_cover [%s]: no loopholes; cover disabled", m_table_id.c_str());
-		return;
-	}
-	if (std::find_if(m_loopholes.begin(), m_loopholes.end(), usable_predicate()) == m_loopholes.end())
-		Msg("! smart_cover [%s]: no usable loopholes", m_table_id.c_str());
+    if (m_loopholes.empty())
+    {
+        Msg("! smart_cover [%s]: no loopholes; cover disabled", m_table_id.c_str());
+        return;
+    }
+    if (std::find_if(m_loopholes.begin(), m_loopholes.end(), usable_predicate()) == m_loopholes.end())
+        Msg("! smart_cover [%s]: no usable loopholes", m_table_id.c_str());
 }
 
 void description::process_loopholes()
 {
-	if (m_loopholes.empty() || m_transitions.empty())
-		return;
+    if (m_loopholes.empty() || m_transitions.empty())
+        return;
 
-	Loopholes::iterator I = m_loopholes.begin();
-	Loopholes::iterator E = m_loopholes.end();
-	for (; I != E; ++I)
-	{
-		::loophole* current = *I;
-		current->enterable(m_transitions.edge(transform_vertex("", true), current->id()) != 0);
-		current->exitable(m_transitions.edge(current->id(), transform_vertex("", false)) != 0);
-	}
+    Loopholes::iterator I = m_loopholes.begin();
+    Loopholes::iterator E = m_loopholes.end();
+    for (; I != E; ++I)
+    {
+        ::loophole* current = *I;
+        current->enterable(m_transitions.edge(transform_vertex("", true), current->id()) != 0);
+        current->exitable(m_transitions.edge(current->id(), transform_vertex("", false)) != 0);
+    }
 
-	if (std::find_if(m_loopholes.begin(), m_loopholes.end(), enterable_predicate()) == m_loopholes.end())
-		Msg("! smart_cover [%s]: no enterable loopholes", m_table_id.c_str());
-	if (std::find_if(m_loopholes.begin(), m_loopholes.end(), exitable_predicate()) == m_loopholes.end())
-		Msg("! smart_cover [%s]: no exitable loopholes", m_table_id.c_str());
+    if (std::find_if(m_loopholes.begin(), m_loopholes.end(), enterable_predicate()) == m_loopholes.end())
+        Msg("! smart_cover [%s]: no enterable loopholes", m_table_id.c_str());
+    if (std::find_if(m_loopholes.begin(), m_loopholes.end(), exitable_predicate()) == m_loopholes.end())
+        Msg("! smart_cover [%s]: no exitable loopholes", m_table_id.c_str());
 }
 
-void description::load_transitions	(shared_str const &table_id)
+void description::load_transitions(shared_str const &table_id)
 {
-	string256					temp;
-	xr_strcpy					(temp, "smart_covers.descriptions.");
-	xr_strcat					(temp, *table_id);
-	xr_strcat					(temp, ".transitions");
+    string256 temp;
+    xr_strcpy(temp, "smart_covers.descriptions.");
+    xr_strcat(temp, *table_id);
+    xr_strcat(temp, ".transitions");
 
-	luabind::object				transitions;
-	bool						result = 
-		ai().script_engine().function_object(
-			temp,
-			transitions,
-			LUA_TTABLE
-		);
-	if (!result || transitions.type() != LUA_TTABLE)
-	{
-		Msg("! smart_cover [%s]: missing or invalid transitions table; cover disabled", table_id.c_str());
-		return;
-	}
+    luabind::object transitions;
+    bool result =
+        ai().script_engine().function_object(
+            temp,
+            transitions,
+            LUA_TTABLE
+        );
+    if (!result || transitions.type() != LUA_TTABLE)
+    {
+        Msg("! smart_cover [%s]: missing or invalid transitions table; cover disabled", table_id.c_str());
+        return;
+    }
 
-	for (const luabind::object& LuatTable : transitions)
-	{
-		if (LuatTable.type() != LUA_TTABLE)
-		{
-			continue;
-		}
+    for (const luabind::object& LuatTable : transitions)
+    {
+        if (LuatTable.type() != LUA_TTABLE)
+        {
+            continue;
+        }
 
-		shared_str				vertex_0_id = smart_cover::parse_vertex(LuatTable, "vertex0", true);
-		shared_str				vertex_1_id = smart_cover::parse_vertex(LuatTable, "vertex1", false);
-		float					weight = smart_cover::detail::parse_float(LuatTable, "weight");
+        shared_str vertex_0_id = smart_cover::parse_vertex(LuatTable, "vertex0", true);
+        shared_str vertex_1_id = smart_cover::parse_vertex(LuatTable, "vertex1", false);
+        float weight = smart_cover::detail::parse_float(LuatTable, "weight");
 
-		if (!m_transitions.vertex(vertex_0_id))
-			m_transitions.add_vertex(xr_empty(), vertex_0_id);
+        if (!m_transitions.vertex(vertex_0_id))
+            m_transitions.add_vertex(xr_empty(), vertex_0_id);
 
-		if (!m_transitions.vertex(vertex_1_id))
-			m_transitions.add_vertex(xr_empty(), vertex_1_id);
+        if (!m_transitions.vertex(vertex_1_id))
+            m_transitions.add_vertex(xr_empty(), vertex_1_id);
 
-		m_transitions.add_edge(vertex_0_id, vertex_1_id, weight);
-		TransitionGraph::CEdge* edge = m_transitions.edge(vertex_0_id, vertex_1_id);
-		load_actions(LuatTable, edge->data());
-	}
+        m_transitions.add_edge(vertex_0_id, vertex_1_id, weight);
+        TransitionGraph::CEdge* edge = m_transitions.edge(vertex_0_id, vertex_1_id);
+        load_actions(LuatTable, edge->data());
+    }
 }
 
-void description::load_actions	(luabind::object const &table, description::ActionsList& result)
+void description::load_actions(luabind::object const &table, description::ActionsList& result)
 {
-	luabind::object				actions;
-	parse_table					(table, "actions", actions);
-	if (actions.type() != LUA_TTABLE)
-		return;
+    luabind::object actions;
+    parse_table(table, "actions", actions);
+    if (actions.type() != LUA_TTABLE)
+        return;
 
-	luabind::object::iterator	I = actions.begin();
-	luabind::object::iterator	E = actions.end();
-	for (; I != E; ++I) {
-		luabind::object			tmp = *I;
-		transitions::action* action = new transitions::action(tmp);
-		result.push_back(action);
-	}
+    luabind::object::iterator I = actions.begin();
+    luabind::object::iterator E = actions.end();
+    for (; I != E; ++I) {
+        luabind::object tmp = *I;
+        transitions::action* action = new transitions::action(tmp);
+        result.push_back(action);
+    }
 }
 
-description::~description		()
+description::~description()
 {
-	delete_data(m_loopholes);
-	delete_abstract_data(m_transitions);
+    delete_data(m_loopholes);
+    delete_abstract_data(m_transitions);
 }
 
 loophole const *description::loophole(shared_str const &loophole_id) const
 {
-	class id_predicate {
-		shared_str				m_id;
+    class id_predicate {
+        shared_str m_id;
 
-	public:
-		IC	id_predicate		(shared_str const &id) :
-			m_id				(id)
-		{
-		}
+    public:
+        IC id_predicate(shared_str const &id) :
+            m_id(id)
+        {
+        }
 
-		IC	bool	operator()	(smart_cover::loophole const *loophole) const
-		{
-			return				(m_id._get() == loophole->id()._get());
-		}
-	};
+        IC bool operator() (smart_cover::loophole const *loophole) const
+        {
+            return (m_id._get() == loophole->id()._get());
+        }
+    };
 
-	Loopholes::const_iterator	found = std::find_if(
-									m_loopholes.begin(),
-									m_loopholes.end(),
-									id_predicate(loophole_id)
-								);
-	if (found != m_loopholes.end())
-		return					(*found);
+    Loopholes::const_iterator found = std::find_if(
+                                    m_loopholes.begin(),
+                                    m_loopholes.end(),
+                                    id_predicate(loophole_id)
+                                );
+    if (found != m_loopholes.end())
+        return (*found);
 
-	return						(0);
+    return (0);
 }

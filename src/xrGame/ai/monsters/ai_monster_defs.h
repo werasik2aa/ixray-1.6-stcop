@@ -12,8 +12,8 @@ constexpr auto COLOR_BLUE = color_xrgb(0, 0, 255);
 class CBlend;
 
 // специальные параметры анимаций (animation spec params)
-#define ASP_MOVE_BKWD			(1 << 0) 
-#define ASP_DRAG_CORPSE			(1 << 1) 
+#define ASP_MOVE_BKWD			(1 << 0)
+#define ASP_DRAG_CORPSE			(1 << 1)
 #define ASP_CHECK_CORPSE		(1 << 2)
 #define ASP_ATTACK_RAT			(1 << 3)
 #define ASP_ATTACK_RAT_JUMP		(1 << 4)
@@ -69,231 +69,231 @@ class CBlend;
 
 // StepSounds
 struct SStepSound {
-	float	vol;
-	float	freq;
+    float vol;
+    float freq;
 };
 
 struct SAttackEffector {
-	SPPInfo	ppi;
-	float	time;
-	float	time_attack;
-	float	time_release;
+    SPPInfo ppi;
+    float time;
+    float time_attack;
+    float time_release;
 
-	// camera effects
-	float	ce_time;
-	float	ce_amplitude;
-	float	ce_period_number;
-	float	ce_power;
+    // camera effects
+    float ce_time;
+    float ce_amplitude;
+    float ce_period_number;
+    float ce_power;
 };
 
 struct SVelocityParam {
-	struct {
-		float linear;
-		float angular_path;
-		float angular_real;
-	} velocity;
-	float	min_factor;
-	float	max_factor;
+    struct {
+        float linear;
+        float angular_path;
+        float angular_real;
+    } velocity;
+    float min_factor;
+    float max_factor;
 
-	SVelocityParam() {
-		velocity.linear			= 0.f;
-		velocity.angular_real	= 0.f;
-		velocity.angular_path	= 0.f;
-		min_factor				= 1.0f;
-		max_factor				= 1.0f;
-	}
+    SVelocityParam() {
+        velocity.linear = 0.f;
+        velocity.angular_real = 0.f;
+        velocity.angular_path = 0.f;
+        min_factor = 1.0f;
+        max_factor = 1.0f;
+    }
 
-	bool	Load (const char* section, const char* line) 
-	{
-		if (!pSettings->line_exist(section, line))
-			return false;
+    bool Load(const char* section, const char* line)
+    {
+        if (!pSettings->line_exist(section, line))
+            return false;
 
-		string32 buffer;
-		velocity.linear			= float(atof(_GetItem(pSettings->r_string(section,line),0,buffer)));
-		velocity.angular_real	= float(atof(_GetItem(pSettings->r_string(section,line),1,buffer)));
-		velocity.angular_path	= float(atof(_GetItem(pSettings->r_string(section,line),2,buffer)));
-		min_factor				= float(atof(_GetItem(pSettings->r_string(section,line),3,buffer)));
-		max_factor				= float(atof(_GetItem(pSettings->r_string(section,line),4,buffer)));
-		return true;
-	}
+        string32 buffer;
+        velocity.linear = float(atof(_GetItem(pSettings->r_string(section,line),0,buffer)));
+        velocity.angular_real = float(atof(_GetItem(pSettings->r_string(section,line),1,buffer)));
+        velocity.angular_path = float(atof(_GetItem(pSettings->r_string(section,line),2,buffer)));
+        min_factor = float(atof(_GetItem(pSettings->r_string(section,line),3,buffer)));
+        max_factor = float(atof(_GetItem(pSettings->r_string(section,line),4,buffer)));
+        return true;
+    }
 };
 
 
 // Activities
 enum EMotionAnim {
-	eAnimStandIdle			= u32(0),
-	eAnimCapturePrepare,
-	eAnimStandTurnLeft,
-	eAnimStandTurnRight,
+    eAnimStandIdle = u32(0),
+    eAnimCapturePrepare,
+    eAnimStandTurnLeft,
+    eAnimStandTurnRight,
 
-	eAnimSitIdle,
-	eAnimLieIdle,
+    eAnimSitIdle,
+    eAnimLieIdle,
 
-	eAnimSitToSleep,
-	eAnimLieToSleep,
-	eAnimStandSitDown,
-	eAnimStandLieDown,
-	eAnimLieStandUp,
-	eAnimSitStandUp,
-	eAnimStandLieDownEat,
-	eAnimSitLieDown,
-	eAnimLieSitUp,
-	eAnimSleepStandUp,
+    eAnimSitToSleep,
+    eAnimLieToSleep,
+    eAnimStandSitDown,
+    eAnimStandLieDown,
+    eAnimLieStandUp,
+    eAnimSitStandUp,
+    eAnimStandLieDownEat,
+    eAnimSitLieDown,
+    eAnimLieSitUp,
+    eAnimSleepStandUp,
 
-	eAnimWalkFwd,
-	eAnimWalkBkwd,
-	eAnimWalkTurnLeft,
-	eAnimWalkTurnRight,
+    eAnimWalkFwd,
+    eAnimWalkBkwd,
+    eAnimWalkTurnLeft,
+    eAnimWalkTurnRight,
 
-	eAnimRun,
-	eAnimRunTurnLeft,
-	eAnimRunTurnRight,
-	eAnimFastTurn,
+    eAnimRun,
+    eAnimRunTurnLeft,
+    eAnimRunTurnRight,
+    eAnimFastTurn,
 
-	eAnimAttack,
-	eAnimAttackFromBack,
-	eAnimAttackRun,
+    eAnimAttack,
+    eAnimAttackFromBack,
+    eAnimAttackRun,
 
-	eAnimEat,
-	eAnimSleep,
-	eAnimSleepStanding,
-	eAnimDie,
+    eAnimEat,
+    eAnimSleep,
+    eAnimSleepStanding,
+    eAnimDie,
 
-	eAnimDragCorpse,
-	eAnimCheckCorpse,
-	eAnimScared,
-	eAnimAttackJump,
+    eAnimDragCorpse,
+    eAnimCheckCorpse,
+    eAnimScared,
+    eAnimAttackJump,
 
-	eAnimLookAround,
+    eAnimLookAround,
 
-	eAnimPrepareAttack,
-	eAnimJump,
-	eAnimSteal,
+    eAnimPrepareAttack,
+    eAnimJump,
+    eAnimSteal,
 
-	eAnimJumpStart,
-	eAnimJumpGlide,		
-	eAnimJumpFinish,
+    eAnimJumpStart,
+    eAnimJumpGlide,
+    eAnimJumpFinish,
 
-	eAnimJumpLeft,
-	eAnimJumpRight,
+    eAnimJumpLeft,
+    eAnimJumpRight,
 
-	eAnimStandDamaged,
-	eAnimWalkDamaged,
-	eAnimRunDamaged,
+    eAnimStandDamaged,
+    eAnimWalkDamaged,
+    eAnimRunDamaged,
 
-	eAnimSniff,
-	eAnimHowling,
-	eAnimThreaten,
+    eAnimSniff,
+    eAnimHowling,
+    eAnimThreaten,
 
-	eAnimMiscAction_00,
-	eAnimMiscAction_01,
+    eAnimMiscAction_00,
+    eAnimMiscAction_01,
 
-	eAnimUpperStandIdle,
-	eAnimUpperStandTurnLeft,
-	eAnimUpperStandTurnRight,
+    eAnimUpperStandIdle,
+    eAnimUpperStandTurnLeft,
+    eAnimUpperStandTurnRight,
 
-	eAnimStandToUpperStand,
-	eAnimUppperStandToStand,
+    eAnimStandToUpperStand,
+    eAnimUppperStandToStand,
 
-	eAnimUpperWalkFwd,
-	eAnimUpperThreaten,
-	eAnimUpperAttack,
-	
-	eAnimAttackPsi,
+    eAnimUpperWalkFwd,
+    eAnimUpperThreaten,
+    eAnimUpperAttack,
 
-	eAnimTeleRaise,
-	eAnimTeleFire,
-	eAnimGraviPrepare,
-	eAnimGraviFire,
-	eAnimShieldStart,
-	eAnimShieldContinue,
+    eAnimAttackPsi,
 
-	eAnimTelekinesis,
+    eAnimTeleRaise,
+    eAnimTeleFire,
+    eAnimGraviPrepare,
+    eAnimGraviFire,
+    eAnimShieldStart,
+    eAnimShieldContinue,
 
-	//mob home animations
-	/*eAnimHomeIdleDigGround,
-	eAnimHomeIdleHowl,
-	eAnimHomeIdleShake,
-	eAnimHomeIdleSmellingUp,
-	eAnimHomeIdleSmellingDown,
-	eAnimHomeIdleSmellingLookAround,
-	eAnimHomeIdleGrowl,*/
-	eAnimHomeWalkGrowl,
-	eAnimHomeWalkSmelling,
-	
-	
-	//end mob home animations
+    eAnimTelekinesis,
 
-	eAnimAttackOnRunLeft,
-	eAnimAttackOnRunRight,
+    //mob home animations
+    /*eAnimHomeIdleDigGround,
+    eAnimHomeIdleHowl,
+    eAnimHomeIdleShake,
+    eAnimHomeIdleSmellingUp,
+    eAnimHomeIdleSmellingDown,
+    eAnimHomeIdleSmellingLookAround,
+    eAnimHomeIdleGrowl,*/
+    eAnimHomeWalkGrowl,
+    eAnimHomeWalkSmelling,
 
-	eAnimAntiAimAbility,
-	eAnimFastStandTurnLeft,
-	eAnimFastStandTurnRight,
 
-	eAnimCount,
-	eAnimUndefined			= u32(-1)
+    //end mob home animations
+
+    eAnimAttackOnRunLeft,
+    eAnimAttackOnRunRight,
+
+    eAnimAntiAimAbility,
+    eAnimFastStandTurnLeft,
+    eAnimFastStandTurnRight,
+
+    eAnimCount,
+    eAnimUndefined = u32(-1)
 };
 
 // Generic actions
 enum EAction {
-	ACT_STAND_IDLE	= u32(0),
-	ACT_SIT_IDLE,
-	ACT_LIE_IDLE,
-	ACT_WALK_FWD,
-	ACT_WALK_BKWD,
-	ACT_RUN,
-	ACT_CAPTURE_PREPARE,
-	ACT_EAT,
-	ACT_SLEEP,
-	ACT_REST,
-	ACT_DRAG,
-	ACT_ATTACK,
-	ACT_STEAL,
-	ACT_LOOK_AROUND,
-	ACT_HOME_WALK_GROWL,
-	ACT_HOME_WALK_SMELLING,
-	ACT_NONE		= u32(-1)
+    ACT_STAND_IDLE = u32(0),
+    ACT_SIT_IDLE,
+    ACT_LIE_IDLE,
+    ACT_WALK_FWD,
+    ACT_WALK_BKWD,
+    ACT_RUN,
+    ACT_CAPTURE_PREPARE,
+    ACT_EAT,
+    ACT_SLEEP,
+    ACT_REST,
+    ACT_DRAG,
+    ACT_ATTACK,
+    ACT_STEAL,
+    ACT_LOOK_AROUND,
+    ACT_HOME_WALK_GROWL,
+    ACT_HOME_WALK_SMELLING,
+    ACT_NONE = u32(-1)
 };
 
 enum EPState {
-	PS_STAND,
-	PS_SIT, 
-	PS_LIE,
-	PS_STAND_UPPER
+    PS_STAND,
+    PS_SIT,
+    PS_LIE,
+    PS_STAND_UPPER
 };
 
-enum EHitSide 
+enum EHitSide
 {
-	eSideFront = u32(0),
-	eSideBack,
-	eSideLeft,
-	eSideRight,
-	eSideCount
+    eSideFront = u32(0),
+    eSideBack,
+    eSideLeft,
+    eSideRight,
+    eSideCount
 };
 
-typedef		shared_str			anim_string;
+typedef shared_str anim_string;
 #define		DEFAULT_ANIM		eAnimStandIdle
 
 // элемент анимации
 struct SAnimItem {
 
-	anim_string		target_name;	// "stand_idle_"
-	bool			target_may_not_exist;
-	int				spec_id;		// (-1) - any,  (0 - ...) - идентификатор 3
-	u8				count;			// количество анимаций : "idle_0", "idle_1", "idle_2" 
-	
-	SVelocityParam	velocity;
+    anim_string target_name; // "stand_idle_"
+    bool target_may_not_exist;
+    int spec_id; // (-1) - any,  (0 - ...) - идентификатор 3
+    u8 count; // количество анимаций : "idle_0", "idle_1", "idle_2"
 
-	EPState			pos_state;
+    SVelocityParam velocity;
 
-	struct {
-		anim_string front;
-		anim_string	back;
-		anim_string	left;
-		anim_string	right;
-		std::bitset<eSideCount> may_not_exist;
-	} fxs;
+    EPState pos_state;
+
+    struct {
+        anim_string front;
+        anim_string back;
+        anim_string left;
+        anim_string right;
+        std::bitset<eSideCount> may_not_exist;
+    } fxs;
 };
 
 #define SKIP_IF_AGGRESSIVE	true
@@ -301,109 +301,109 @@ struct SAnimItem {
 // �������� ��������
 struct STransition {
 
-	struct {
-		bool		state_used;
-		EMotionAnim anim;
-		EPState		state;
-	} from, target;
+    struct {
+        bool state_used;
+        EMotionAnim anim;
+        EPState state;
+    } from, target;
 
-	EMotionAnim		anim_transition;
-	bool			chain;
-	bool			skip_if_aggressive;
+    EMotionAnim anim_transition;
+    bool chain;
+    bool skip_if_aggressive;
 };
 
 // элемент движения
 struct SMotionItem {
-	EMotionAnim		anim;
-	bool			is_turn_params;
+    EMotionAnim anim;
+    bool is_turn_params;
 
-	struct{
-		EMotionAnim	anim_left;			// speed, r_speed got from turn_left member
-		EMotionAnim	anim_right;
-		float		min_angle;
-	} turn;
+    struct{
+        EMotionAnim anim_left; // speed, r_speed got from turn_left member
+        EMotionAnim anim_right;
+        float min_angle;
+    } turn;
 };
 
 // подмена анимаций (если *flag == true, то необходимо заменить анимацию)
 struct SReplacedAnim {
-	EMotionAnim cur_anim;
-	EMotionAnim new_anim;
-	bool		*flag;
+    EMotionAnim cur_anim;
+    EMotionAnim new_anim;
+    bool *flag;
 };
 
 // Определение времени аттаки по анимации
 typedef struct {
-	EMotionAnim	anim;				// параметры конкретной анимации 
-	u32			anim_i3;
+    EMotionAnim anim; // параметры конкретной анимации
+    u32 anim_i3;
 
-	TTime		time_from;			// диапазон времени когда можно наносить hit (от)
-	TTime		time_to;		    // диапазон времени когда можно наносить hit (до)
+    TTime time_from; // диапазон времени когда можно наносить hit (от)
+    TTime time_to; // диапазон времени когда можно наносить hit (до)
 
-	Fvector		trace_from;			// направление трассировки (относительно центра)
-	Fvector		trace_to;
+    Fvector trace_from; // направление трассировки (относительно центра)
+    Fvector trace_to;
 
-	u32			flags;				// специальные флаги
+    u32 flags; // специальные флаги
 
-	float		damage;				// урон при данной атаке
-	Fvector		hit_dir;			// угол направления приложения силы к объекту
+    float damage; // урон при данной атаке
+    Fvector hit_dir; // угол направления приложения силы к объекту
 
-	//-----------------------------------------
-	// temp 
-	float	yaw_from;
-	float	yaw_to;
-	float	pitch_from;
-	float	pitch_to;
-	float	dist;
+    //-----------------------------------------
+    // temp
+    float yaw_from;
+    float yaw_to;
+    float pitch_from;
+    float pitch_to;
+    float dist;
 
 } SAttackAnimation;
 
 
 struct SAAParam {
-	MotionID	motion;
-	float		time;
-	float		hit_power;		// damage
-	float		impulse;
-	Fvector		impulse_dir;
+    MotionID motion;
+    float time;
+    float hit_power; // damage
+    float impulse;
+    Fvector impulse_dir;
 
-	// field of hit
-	struct {
-		float	from_yaw;
-		float	to_yaw;
-		float	from_pitch;
-		float	to_pitch;
-	} foh;
-	
-	float		dist;
+    // field of hit
+    struct {
+        float from_yaw;
+        float to_yaw;
+        float from_pitch;
+        float to_pitch;
+    } foh;
+
+    float dist;
 };
 
 using AA_VECTOR = xr_vector<SAAParam>;
 using AA_VECTOR_IT = AA_VECTOR::iterator;
 
 struct SCurrentAnimationInfo {
-	shared_str		name;
+    shared_str name;
 
-	u8			index;
+    u8 index;
 
-	TTime		time_started;
+    TTime time_started;
 
-	struct {
-		IC void		_set_current	(float v)			{ current=v; VERIFY2(std::abs(v)<1000,"_set_current(). monster speed is too big"); }
-		IC void		_set_target		(float v)			{ target=v;	VERIFY2(std::abs(v)<1000,"_set_target(). monster speed is too big");}
-		IC float	_get_current	()					{ return current; }
-		IC float	_get_target		()					{ return target; }
-	private:
-		float		current;
-		float		target;
-	} speed;
+    struct {
+        IC void _set_current(float v) { current=v; VERIFY2(std::abs(v)<1000,"_set_current(). monster speed is too big"); }
+        IC void _set_target(float v) { target=v; VERIFY2(std::abs(v)<1000,"_set_target(). monster speed is too big");}
+        IC float _get_current() { return current; }
+        IC float _get_target() { return target; }
+    private:
+        float current;
+        float target;
+    } speed;
 
-	float			speed_change_vel;
-	CBlend			*blend;
+    float speed_change_vel;
+    CBlend *blend;
 
-	void		set_motion (EMotionAnim	new_motion);
-	EMotionAnim	get_motion () const { return motion; }
+    void set_motion(EMotionAnim new_motion);
+    EMotionAnim get_motion() const { return motion; }
 
 private:
-	EMotionAnim	motion;
+    EMotionAnim motion;
 };
 
 
@@ -411,8 +411,8 @@ private:
 //////////////////////////////////////////////////////////////////////////
 
 struct t_fx_index {
-	s8 front;	
-	s8 back;	
+    s8 front;
+    s8 back;
 };
 
 using ANIM_ITEM_VECTOR = xr_vector<SAnimItem*>;
@@ -421,8 +421,8 @@ using ANIM_ITEM_VECTOR_IT = ANIM_ITEM_VECTOR::iterator;
 using TRANSITION_ANIM_VECTOR = xr_vector<STransition>;
 using TRANSITION_ANIM_VECTOR_IT = TRANSITION_ANIM_VECTOR::iterator;
 
-using MOTION_ITEM_MAP = xr_map<EAction, SMotionItem>;			
-using MOTION_ITEM_MAP_IT  = MOTION_ITEM_MAP::iterator;
+using MOTION_ITEM_MAP = xr_map<EAction, SMotionItem>;
+using MOTION_ITEM_MAP_IT = MOTION_ITEM_MAP::iterator;
 
 using SEQ_VECTOR = xr_vector<EMotionAnim>;
 using SEQ_VECTOR_IT = SEQ_VECTOR::iterator;
@@ -433,8 +433,8 @@ using ATTACK_ANIM_IT = ATTACK_ANIM::iterator;
 using REPLACED_ANIM = xr_vector<SReplacedAnim>;
 using REPLACED_ANIM_IT = REPLACED_ANIM::iterator;
 
-using FX_MAP_U16 = xr_map<u16, t_fx_index>;					
-using FX_MAP_U16_IT = FX_MAP_U16::iterator;	
+using FX_MAP_U16 = xr_map<u16, t_fx_index>;
+using FX_MAP_U16_IT = FX_MAP_U16::iterator;
 
 using FX_MAP_STRING = xr_map<shared_str, t_fx_index>;
 using FX_MAP_STRING_IT = FX_MAP_STRING::iterator;
@@ -443,26 +443,26 @@ using VELOCITY_CHAIN_VEC = xr_vector<SEQ_VECTOR>;
 using VELOCITY_CHAIN_VEC_IT = VELOCITY_CHAIN_VEC::iterator;
 
 struct SVelocity {
-	float	current;
-	float	target;
-	
-	void	set		(float c, float t) {current = c; target = t;}
-}; 
+    float current;
+    float target;
+
+    void set(float c, float t) {current = c; target = t;}
+};
 
 struct SMotionVel {
-	float linear;
-	float angular;
-	void	set		(float l, float a) {linear = l; angular = a;}
+    float linear;
+    float angular;
+    void set(float l, float a) {linear = l; angular = a;}
 };
 
 enum EAccelType {
-	eAT_Calm,
-	eAT_Aggressive
+    eAT_Calm,
+    eAT_Aggressive
 };
 
 enum EAccelValue {
-	eAV_Accel,
-	eAV_Braking
+    eAV_Accel,
+    eAV_Braking
 };
 
 
@@ -471,7 +471,7 @@ enum EAccelValue {
 
 ///////////////////////////////////////////////////////////////////////////////
 // State Management
-#define DO_ONCE_BEGIN(flag)	if (!flag) {flag = true;  
+#define DO_ONCE_BEGIN(flag)	if (!flag) {flag = true;
 #define DO_ONCE_END()		}
 
 #define TIME_OUT(a,b) a+b<m_dwCurrentTime
@@ -490,25 +490,25 @@ enum EAccelValue {
 
 
 struct SMonsterEnemy {
-	Fvector position;
-	u32		vertex;
-	TTime	time;
-	float	danger;
-	u32 RetentionTime = 0;
-	u32 ForgetTime = 0;
-	u32 ReachedPointTime = 0;
-	u32 UnreachableSearchUntil = 0;
-	u32 ApproachUntil = 0, ApproachProgressTime = 0;
-	u32 OwnObservationTime = 0, OriginTime = 0;
-	bool OwnVisiblePreviously = false;
-	bool InspectionCommitted = false;
-	bool NavigationFallback = false;
-	Fvector Trail[5]{};
-	u32 TrailTimes[5]{};
-	const char* Evidence = "OBSERVATION";
-	u32 TrailCount = 0;
-	Fvector TrailHeading = {0.f, 0.f, 0.f};
-	bool HasTrailHeading = false;
+    Fvector position;
+    u32 vertex;
+    TTime time;
+    float danger;
+    u32 RetentionTime = 0;
+    u32 ForgetTime = 0;
+    u32 ReachedPointTime = 0;
+    u32 UnreachableSearchUntil = 0;
+    u32 ApproachUntil = 0, ApproachProgressTime = 0;
+    u32 OwnObservationTime = 0, OriginTime = 0;
+    bool OwnVisiblePreviously = false;
+    bool InspectionCommitted = false;
+    bool NavigationFallback = false;
+    Fvector Trail[5]{};
+    u32 TrailTimes[5]{};
+    const char* Evidence = "OBSERVATION";
+    u32 TrailCount = 0;
+    Fvector TrailHeading = {0.f, 0.f, 0.f};
+    bool HasTrailHeading = false;
 };
 
 class CEntityAlive;
@@ -517,34 +517,34 @@ using ENEMIES_MAP = xr_map<const CEntityAlive *,SMonsterEnemy>;
 using ENEMIES_MAP_IT = ENEMIES_MAP::iterator;
 
 struct SMonsterCorpse {
-	Fvector position;
-	u32		vertex;
-	TTime	time;
+    Fvector position;
+    u32 vertex;
+    TTime time;
 };
 
 using CORPSE_MAP = xr_map<const CEntityAlive*, SMonsterCorpse>;
 using CORPSE_MAP_IT = CORPSE_MAP::iterator;
 
 struct SMonsterHit {
-	CObject		*object;
-	TTime		time;
-	EHitSide	side;
-	Fvector		position;
+    CObject *object;
+    TTime time;
+    EHitSide side;
+    Fvector position;
 
-	bool	operator==(const CObject *obj) {
-		return (object == obj);
-	}
+    bool operator==(const CObject *obj) {
+        return (object == obj);
+    }
 };
 
 using MONSTER_HIT_VECTOR = xr_vector<SMonsterHit>;
 using MONSTER_HIT_VECTOR_IT = MONSTER_HIT_VECTOR::iterator;
 
 enum EDangerType {
-	eWeak,
-	eNormal,
-	eStrong,
-	eVeryStrong,
-	eNone
+    eWeak,
+    eNormal,
+    eStrong,
+    eVeryStrong,
+    eNone
 };
 
 using ANIM_TO_MOTION_MAP = xr_map<MotionID, shared_str>;

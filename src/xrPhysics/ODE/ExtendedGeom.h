@@ -18,279 +18,279 @@ class IPhysicsShellHolder;
 
 class CObjectContactCallback
 {
-	CObjectContactCallback* next;
-	ObjectContactCallbackFun* callback;
+    CObjectContactCallback* next;
+    ObjectContactCallbackFun* callback;
 public:
-	CObjectContactCallback(ObjectContactCallbackFun* c)
-		:callback(c)
-	{
-		next = nullptr; VERIFY(c);
-	}
+    CObjectContactCallback(ObjectContactCallbackFun* c)
+        :callback(c)
+    {
+        next = nullptr; VERIFY(c);
+    }
 
-	~CObjectContactCallback()
-	{
-		xr_delete(next);
-	}
+    ~CObjectContactCallback()
+    {
+        xr_delete(next);
+    }
 
-	void Add(ObjectContactCallbackFun* c)
-	{
-		VERIFY(c);
+    void Add(ObjectContactCallbackFun* c)
+    {
+        VERIFY(c);
 
-		for (CObjectContactCallback* i = this; i; i = i->next)
-		{
-			if (i->callback == c)
-				return;
-		}
+        for (CObjectContactCallback* i = this; i; i = i->next)
+        {
+            if (i->callback == c)
+                return;
+        }
 
-		if (next)
-		{
-			next->Add(c);
-		}
-		else
-		{
-			next = new CObjectContactCallback(c);
-		}
-	}
+        if (next)
+        {
+            next->Add(c);
+        }
+        else
+        {
+            next = new CObjectContactCallback(c);
+        }
+    }
 
-	bool HasCallback(ObjectContactCallbackFun* c)
-	{
-		for (CObjectContactCallback* i = this; i; i = i->next)
-		{
-			VERIFY(i->callback);
-			if (c == i->callback) return true;
-		}
-		return false;
-	}
+    bool HasCallback(ObjectContactCallbackFun* c)
+    {
+        for (CObjectContactCallback* i = this; i; i = i->next)
+        {
+            VERIFY(i->callback);
+            if (c == i->callback) return true;
+        }
+        return false;
+    }
 
-	static void RemoveCallback(CObjectContactCallback*& callbacks, ObjectContactCallbackFun* c)
-	{
-		if (!callbacks)
-			return;
+    static void RemoveCallback(CObjectContactCallback*& callbacks, ObjectContactCallbackFun* c)
+    {
+        if (!callbacks)
+            return;
 
-		VERIFY(c);
-		VERIFY(callbacks->callback);
+        VERIFY(c);
+        VERIFY(callbacks->callback);
 
-		if (c == callbacks->callback)
-		{
-			CObjectContactCallback* del = callbacks;
-			callbacks = callbacks->next;
-			del->next = nullptr;
-			xr_delete(del);
-			VERIFY(!callbacks || !callbacks->HasCallback(c));
-		}
-		else
-		{
-			for (CObjectContactCallback* i = callbacks->next, *p = callbacks; i;)
-			{
+        if (c == callbacks->callback)
+        {
+            CObjectContactCallback* del = callbacks;
+            callbacks = callbacks->next;
+            del->next = nullptr;
+            xr_delete(del);
+            VERIFY(!callbacks || !callbacks->HasCallback(c));
+        }
+        else
+        {
+            for (CObjectContactCallback* i = callbacks->next, *p = callbacks; i;)
+            {
 
-				VERIFY(p->callback);
-				VERIFY(i->callback);
-				VERIFY(i);
-				VERIFY(p);
-				if (c == i->callback)
-				{
-					CObjectContactCallback* del = i;
-					p->next = i->next; del->next = nullptr; 
-					xr_delete(del);
-					VERIFY(!callbacks->HasCallback(c));
-					break;
-				}
-				i = i->next;
-				p = p->next;
-				VERIFY(p->next == i);
-			}
-		}
-	}
+                VERIFY(p->callback);
+                VERIFY(i->callback);
+                VERIFY(i);
+                VERIFY(p);
+                if (c == i->callback)
+                {
+                    CObjectContactCallback* del = i;
+                    p->next = i->next; del->next = nullptr;
+                    xr_delete(del);
+                    VERIFY(!callbacks->HasCallback(c));
+                    break;
+                }
+                i = i->next;
+                p = p->next;
+                VERIFY(p->next == i);
+            }
+        }
+    }
 
-	void Call(bool& do_colide, bool bo1, CPHContact& c, SGameMtl* material_1, SGameMtl* material_2)
-	{
-		for (auto* i = this; i;)
-		{
-			VERIFY(i->callback);
-			auto* next = i->next;
-			i->callback(do_colide, bo1, c, material_1, material_2);
-			i = next;
-		}
-	}
+    void Call(bool& do_colide, bool bo1, CPHContact& c, SGameMtl* material_1, SGameMtl* material_2)
+    {
+        for (auto* i = this; i;)
+        {
+            VERIFY(i->callback);
+            auto* next = i->next;
+            i->callback(do_colide, bo1, c, material_1, material_2);
+            i = next;
+        }
+    }
 };
 
 class CGameObject;
 struct dxGeomUserData
 {
-	dVector3					last_pos										;
-	TriabgleCDBData neg_tri, b_neg_tri;
-	//CDB::TRI					*neg_tri,*b_neg_tri								;
-	CPHObject					*ph_object										;
-	IPhysicsShellHolder			*ph_ref_object									;
-	u16							material										;
-	u16							tri_material									;
-	u16							element_position								;
-	u16							bone_id											;
-	ContactCallbackFun			*callback										;
-	void						*callback_data									;
-	CObjectContactCallback		*object_callbacks								;
-	xr_vector<TriabgleCDBData> cashed_tries;
-	u64 CollisionStreamingRevision = 0;
-	u64 RecoveryStep = 0;
-	float RecoveryDistance = 0.f;
-	float RecoveryStall = 0.f;
+    dVector3 last_pos ;
+    TriabgleCDBData neg_tri, b_neg_tri;
+    //CDB::TRI					*neg_tri,*b_neg_tri								;
+    CPHObject *ph_object ;
+    IPhysicsShellHolder *ph_ref_object ;
+    u16 material ;
+    u16 tri_material ;
+    u16 element_position ;
+    u16 bone_id ;
+    ContactCallbackFun *callback ;
+    void *callback_data ;
+    CObjectContactCallback *object_callbacks ;
+    xr_vector<TriabgleCDBData> cashed_tries;
+    u64 CollisionStreamingRevision = 0;
+    u64 RecoveryStep = 0;
+    float RecoveryDistance = 0.f;
+    float RecoveryStall = 0.f;
 
-	void ResetPenetration()
-	{
-		pushing_neg = false;
-		pushing_b_neg = false;
-		last_pos[0] = -dInfinity;
-		RecoveryStep = 0;
-		RecoveryStall = 0.f;
-		RecoveryDistance = 0.f;
-	}
-	Fvector						last_aabb_size									;
-	Fvector						last_aabb_pos									;
-	bool						pushing_neg, pushing_b_neg, b_static_colide;
+    void ResetPenetration()
+    {
+        pushing_neg = false;
+        pushing_b_neg = false;
+        last_pos[0] = -dInfinity;
+        RecoveryStep = 0;
+        RecoveryStall = 0.f;
+        RecoveryDistance = 0.f;
+    }
+    Fvector last_aabb_size ;
+    Fvector last_aabb_pos ;
+    bool pushing_neg, pushing_b_neg, b_static_colide;
 };
 
 IC dxGeomUserData* dGeomGetUserData(dxGeom* geom)
 {
-	return (dxGeomUserData*) dGeomGetData(geom);
+    return (dxGeomUserData*) dGeomGetData(geom);
 }
 
 
 IC dGeomID retrieveGeom(dGeomID geom)
 {
-	if (dGeomGetClass(geom) == dGeomTransformClass)
-		return dGeomTransformGetGeom(geom);
-	else
-		return geom;
+    if (dGeomGetClass(geom) == dGeomTransformClass)
+        return dGeomTransformGetGeom(geom);
+    else
+        return geom;
 }
 
 void PHCallContactCallback(ContactCallbackFun* Callback, const TriabgleCDBData& T, const dContactGeom* c);
 XRPHYSICS_API dxGeomUserData* PHRetrieveGeomUserData(dGeomID geom);
 IC dxGeomUserData* retrieveGeomUserData(dGeomID geom)
 {
-	return dGeomGetUserData(retrieveGeom(geom));
+    return dGeomGetUserData(retrieveGeom(geom));
 }
 
-XRPHYSICS_API void	get_user_data( dxGeomUserData* &gd1, dxGeomUserData* &gd2, bool bo1, const dContactGeom &geom );
+XRPHYSICS_API void get_user_data(dxGeomUserData* &gd1, dxGeomUserData* &gd2, bool bo1, const dContactGeom &geom);
 
 IC IPhysicsShellHolder* retrieveRefObject(dGeomID geom)
 {
-	dxGeomUserData* ud=dGeomGetUserData(retrieveGeom(geom));
-	if(ud)return ud->ph_ref_object;
-	else return nullptr;
+    dxGeomUserData* ud=dGeomGetUserData(retrieveGeom(geom));
+    if (ud)return ud->ph_ref_object;
+    else return nullptr;
 }
 
 IC void dGeomCreateUserData(dxGeom* geom)
 {
-	if (!geom) return;
-	dGeomSetData(geom, new dxGeomUserData());
-	(dGeomGetUserData(geom))->pushing_neg = false;
-	(dGeomGetUserData(geom))->pushing_b_neg = false;
-	(dGeomGetUserData(geom))->b_static_colide = true;
+    if (!geom) return;
+    dGeomSetData(geom, new dxGeomUserData());
+    (dGeomGetUserData(geom))->pushing_neg = false;
+    (dGeomGetUserData(geom))->pushing_b_neg = false;
+    (dGeomGetUserData(geom))->b_static_colide = true;
 
-	(dGeomGetUserData(geom))->last_pos[0] = -dInfinity;
-	(dGeomGetUserData(geom))->last_pos[1] = -dInfinity;
-	(dGeomGetUserData(geom))->last_pos[2] = -dInfinity;
+    (dGeomGetUserData(geom))->last_pos[0] = -dInfinity;
+    (dGeomGetUserData(geom))->last_pos[1] = -dInfinity;
+    (dGeomGetUserData(geom))->last_pos[2] = -dInfinity;
 
 
-	(dGeomGetUserData(geom))->ph_object = nullptr;
-	(dGeomGetUserData(geom))->material = 0;
-	(dGeomGetUserData(geom))->tri_material = 0;
-	(dGeomGetUserData(geom))->callback = nullptr;
-	(dGeomGetUserData(geom))->object_callbacks = nullptr;
-	(dGeomGetUserData(geom))->ph_ref_object = nullptr;
-	(dGeomGetUserData(geom))->element_position = u16(-1);
-	(dGeomGetUserData(geom))->bone_id = u16(-1);
-	(dGeomGetUserData(geom))->callback_data = nullptr;
+    (dGeomGetUserData(geom))->ph_object = nullptr;
+    (dGeomGetUserData(geom))->material = 0;
+    (dGeomGetUserData(geom))->tri_material = 0;
+    (dGeomGetUserData(geom))->callback = nullptr;
+    (dGeomGetUserData(geom))->object_callbacks = nullptr;
+    (dGeomGetUserData(geom))->ph_ref_object = nullptr;
+    (dGeomGetUserData(geom))->element_position = u16(-1);
+    (dGeomGetUserData(geom))->bone_id = u16(-1);
+    (dGeomGetUserData(geom))->callback_data = nullptr;
 
-	(dGeomGetUserData(geom))->last_aabb_size.set(0, 0, 0);
+    (dGeomGetUserData(geom))->last_aabb_size.set(0, 0, 0);
 }
 
 IC void dGeomDestroyUserData(dxGeom* geom)
 {
-	if(!geom)			return							;
-	dxGeomUserData*	P	= dGeomGetUserData(geom)		;
-	if(P)
-	{
+    if (!geom) return ;
+    dxGeomUserData* P = dGeomGetUserData(geom) ;
+    if (P)
+    {
 #ifdef DEBUG
-		debug_output().dbg_total_saved_tries()-=(u32)P->cashed_tries.size()		;
+        debug_output().dbg_total_saved_tries()-=(u32)P->cashed_tries.size() ;
 #endif
-		P->cashed_tries		.clear()						;
-		xr_delete			(P->object_callbacks)			;
-	}
-	xr_delete			(P)								;
-	dGeomSetData		(geom,nullptr)						;
+        P->cashed_tries .clear() ;
+        xr_delete(P->object_callbacks) ;
+    }
+    xr_delete(P) ;
+    dGeomSetData(geom,nullptr) ;
 }
 
 IC void dGeomUserDataSetCallbackData(dxGeom* geom,void *cd)
 {
-	(dGeomGetUserData(geom))->callback_data=cd;
+    (dGeomGetUserData(geom))->callback_data=cd;
 }
 IC void dGeomUserDataSetPhObject(dxGeom* geom,CPHObject* phObject)
 {
-	(dGeomGetUserData(geom))->ph_object=phObject;
+    (dGeomGetUserData(geom))->ph_object=phObject;
 }
 
 IC void dGeomUserDataSetPhysicsRefObject(dxGeom* geom,IPhysicsShellHolder* phRefObject)
 {
-	(dGeomGetUserData(geom))->ph_ref_object=phRefObject;
+    (dGeomGetUserData(geom))->ph_ref_object=phRefObject;
 }
 
 IC void dGeomUserDataSetContactCallback(dxGeom* geom,ContactCallbackFun* callback)
 {
-	(dGeomGetUserData(geom))->callback=callback;
+    (dGeomGetUserData(geom))->callback=callback;
 }
 
-IC void dGeomUserDataSetObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun	*obj_callback)
+IC void dGeomUserDataSetObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun *obj_callback)
 {
-	xr_delete((dGeomGetUserData(geom))->object_callbacks);
-	if(obj_callback)(dGeomGetUserData(geom))->object_callbacks=new CObjectContactCallback(obj_callback);
+    xr_delete((dGeomGetUserData(geom))->object_callbacks);
+    if (obj_callback)(dGeomGetUserData(geom))->object_callbacks=new CObjectContactCallback(obj_callback);
 }
 
-IC void dGeomUserDataAddObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun	*obj_callback)
+IC void dGeomUserDataAddObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun *obj_callback)
 {
-	if((dGeomGetUserData(geom))->object_callbacks)
-	{
-		(dGeomGetUserData(geom))->object_callbacks->Add(obj_callback);
-	}
-	else dGeomUserDataSetObjectContactCallback(geom,obj_callback);
+    if ((dGeomGetUserData(geom))->object_callbacks)
+    {
+        (dGeomGetUserData(geom))->object_callbacks->Add(obj_callback);
+    }
+    else dGeomUserDataSetObjectContactCallback(geom,obj_callback);
 }
 
-IC void dGeomUserDataRemoveObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun	*obj_callback)
+IC void dGeomUserDataRemoveObjectContactCallback(dxGeom* geom,ObjectContactCallbackFun *obj_callback)
 {
-	CObjectContactCallback::RemoveCallback((dGeomGetUserData(geom))->object_callbacks,(obj_callback));
+    CObjectContactCallback::RemoveCallback((dGeomGetUserData(geom))->object_callbacks,(obj_callback));
 }
 
 IC void dGeomUserDataSetElementPosition(dxGeom* geom,u16 e_pos)
 {
-	(dGeomGetUserData(geom))->element_position=e_pos;
+    (dGeomGetUserData(geom))->element_position=e_pos;
 }
 IC void dGeomUserDataSetBoneId(dxGeom* geom,u16 bone_id)
 {
-	(dGeomGetUserData(geom))->bone_id=bone_id;
+    (dGeomGetUserData(geom))->bone_id=bone_id;
 }
 IC void dGeomUserDataResetLastPos(dxGeom* geom)
 {
-	(dGeomGetUserData(geom))->last_pos[0]=-dInfinity;
-	(dGeomGetUserData(geom))->last_pos[1]=-dInfinity;
-	(dGeomGetUserData(geom))->last_pos[2]=-dInfinity;
-	(dGeomGetUserData(geom))->pushing_neg=false;
-	(dGeomGetUserData(geom))->pushing_b_neg=false;
-	(dGeomGetUserData(geom))->b_static_colide=true;
+    (dGeomGetUserData(geom))->last_pos[0]=-dInfinity;
+    (dGeomGetUserData(geom))->last_pos[1]=-dInfinity;
+    (dGeomGetUserData(geom))->last_pos[2]=-dInfinity;
+    (dGeomGetUserData(geom))->pushing_neg=false;
+    (dGeomGetUserData(geom))->pushing_b_neg=false;
+    (dGeomGetUserData(geom))->b_static_colide=true;
 
-	(dGeomGetUserData(geom))->last_aabb_size.set(0,0,0);
+    (dGeomGetUserData(geom))->last_aabb_size.set(0,0,0);
 
 }
 IC void dGeomUserDataClearCashedTries(dxGeom* geom)
 {
-	dxGeomUserData*	P	= dGeomGetUserData(geom);
+    dxGeomUserData* P = dGeomGetUserData(geom);
 
 #ifdef DEBUG
-	debug_output().dbg_total_saved_tries()-= (u32)P->cashed_tries.size();
+    debug_output().dbg_total_saved_tries()-= (u32)P->cashed_tries.size();
 #endif
-	P->cashed_tries.clear();
-	P->last_aabb_size.set(0.f,0.f,0.f);
+    P->cashed_tries.clear();
+    P->last_aabb_size.set(0.f,0.f,0.f);
 }
 
 #ifdef DEBUG
-XRPHYSICS_API	bool	IsCyliderContact(const dContact& c);
+XRPHYSICS_API bool IsCyliderContact(const dContact& c);
 #endif

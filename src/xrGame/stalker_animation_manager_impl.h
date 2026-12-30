@@ -10,32 +10,32 @@
 
 #include "CharacterPhysicsSupport.h"
 
-IC	CStalkerAnimationManager::EBodyState CStalkerAnimationManager::body_state	() const
+IC CStalkerAnimationManager::EBodyState CStalkerAnimationManager::body_state() const
 {
-	return					(object().movement().body_state());
+    return (object().movement().body_state());
 }
 
-IC	void CStalkerAnimationManager::fill_object_info								()
+IC void CStalkerAnimationManager::fill_object_info()
 {
-	CInventoryItem			*item = object().inventory().ActiveItem();
-	if (!item) return;
-	m_weapon				= item->cast_weapon();
-	m_missile				= item->cast_missile();
+    CInventoryItem *item = object().inventory().ActiveItem();
+    if (!item) return;
+    m_weapon = item->cast_weapon();
+    m_missile = item->cast_missile();
 }
 
-IC	bool CStalkerAnimationManager::strapped										() const
+IC bool CStalkerAnimationManager::strapped() const
 {
-	VERIFY					(m_weapon);
-	return					(object().CObjectHandler::weapon_strapped(m_weapon));
+    VERIFY(m_weapon);
+    return (object().CObjectHandler::weapon_strapped(m_weapon));
 }
 
-IC	u32 CStalkerAnimationManager::object_slot									() const
+IC u32 CStalkerAnimationManager::object_slot() const
 {
-	if (m_weapon)
-		return				(m_weapon->animation_slot());
+    if (m_weapon)
+        return (m_weapon->animation_slot());
 
-	if (m_missile)
-		return				(m_missile->animation_slot());
+    if (m_missile)
+        return (m_missile->animation_slot());
 
-    return					(0);
+    return (0);
 }

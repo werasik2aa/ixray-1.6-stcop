@@ -5,19 +5,19 @@
 
 #pragma pack(push,1)
 struct tgaImgSpecHeader{
-	u16		tgaXOrigin;
-	u16		tgaYOrigin;
-	u16		tgaXSize;
-	u16		tgaYSize;
-	BYTE	tgaDepth;
-	BYTE	tgaImgDesc;
+    u16 tgaXOrigin;
+    u16 tgaYOrigin;
+    u16 tgaXSize;
+    u16 tgaYSize;
+    BYTE tgaDepth;
+    BYTE tgaImgDesc;
 };
 struct tgaHeader{
-	BYTE	tgaIDL;
-	BYTE	tgaMapType;
-	BYTE	tgaImgType;
-	BYTE	tgaClrMapSpec[5];
-	tgaImgSpecHeader tgaImgSpec;
+    BYTE tgaIDL;
+    BYTE tgaMapType;
+    BYTE tgaImgType;
+    BYTE tgaClrMapSpec[5];
+    tgaImgSpecHeader tgaImgSpec;
 };
 #pragma pack(pop)
 
@@ -28,19 +28,19 @@ struct tgaHeader{
 class TGAdesc
 {
 public:
-	int format;
-	int scanlenght;
-	int width,height;
-	void *data;
+    int format;
+    int scanlenght;
+    int width,height;
+    void *data;
 public:
-	TGAdesc()	{ data = nullptr; };
-	~TGAdesc()	{};
+    TGAdesc() { data = nullptr; };
+    ~TGAdesc() {};
 
-	void maketga( IWriter &fs );
+    void maketga(IWriter &fs);
 //	void maketga( int hf );
 };
 
-void	tga_save	(const char* name, u32 w, u32 h, void* data, bool alpha );
+void tga_save(const char* name, u32 w, u32 h, void* data, bool alpha);
 
 #endif /*_INCDEF_TARGASAVER_H_*/
 

@@ -5,15 +5,15 @@
 
 int CHelicopter::GetMovementState()
 {
-	return m_movement.type;
+    return m_movement.type;
 }
 
 int CHelicopter::GetHuntState()
 {
-	return m_enemy.type;
+    return m_enemy.type;
 }
 
 int CHelicopter::GetBodyState()
 {
-	return	m_body.type;
+    return m_body.type;
 }

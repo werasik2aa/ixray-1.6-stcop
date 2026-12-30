@@ -19,17 +19,17 @@ class CCoverPoint;
 
 class CStalkerActionReachEnemyLocation : public CStalkerActionCombatBase {
 private:
-	CPropertyStorage	*m_combat_storage;
-	u32					m_last_hit_time;
+    CPropertyStorage *m_combat_storage;
+    u32 m_last_hit_time;
 
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-					CStalkerActionReachEnemyLocation(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
-	virtual void	initialize						() override;
-	virtual void	execute							() override;
-	virtual void	finalize						() override;
+                    CStalkerActionReachEnemyLocation(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,17 +38,17 @@ public:
 
 class CStalkerActionReachAmbushLocation : public CStalkerActionCombatBase {
 private:
-	CPropertyStorage	*m_combat_storage;
-	u32					m_last_hit_time;
+    CPropertyStorage *m_combat_storage;
+    u32 m_last_hit_time;
 
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-					CStalkerActionReachAmbushLocation	(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
-	virtual void	initialize						() override;
-	virtual void	execute							() override;
-	virtual void	finalize						() override;
+                    CStalkerActionReachAmbushLocation(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -57,17 +57,17 @@ public:
 
 class CStalkerActionHoldAmbushLocation : public CStalkerActionCombatBase {
 private:
-	CPropertyStorage	*m_combat_storage;
-	u32					m_last_hit_time;
+    CPropertyStorage *m_combat_storage;
+    u32 m_last_hit_time;
 
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-					CStalkerActionHoldAmbushLocation(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
-	virtual void	initialize						() override;
-	virtual void	execute							() override;
-	virtual void	finalize						() override;
+                    CStalkerActionHoldAmbushLocation(CAI_Stalker *object, CPropertyStorage *combat_storage, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 #endif // STALKER_SEARCH_ACTIONS_H_INCLUDED

@@ -10,7 +10,7 @@ void CDS0_UISequenceVideoItem::Copy(IUISequenceVideoItem & _in)
 
 bool CDS0_UISequenceVideoItem::HasTexture()
 {
-	return false;
+    return false;
 }
 void CDS0_UISequenceVideoItem::CaptureTexture()
 {
@@ -22,7 +22,7 @@ void CDS0_UISequenceVideoItem::ResetTexture()
 
 bool CDS0_UISequenceVideoItem::video_IsPlaying()
 {
-	return false;
+    return false;
 }
 
 void CDS0_UISequenceVideoItem::video_Sync(u32 _time)

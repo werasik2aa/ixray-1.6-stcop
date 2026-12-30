@@ -3,193 +3,193 @@
 
 void CUIStackPanel::Draw()
 {
-	xrCriticalSectionGuard guard(csUi);
-	const bool Ordered = HasCustomChildDrawOrder();
+    xrCriticalSectionGuard guard(csUi);
+    const bool Ordered = HasCustomChildDrawOrder();
 
-	switch (SPAlignment)
-	{
-	case eLeft:
-		{
-			float x = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+    switch (SPAlignment)
+    {
+    case eLeft:
+        {
+            float x = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(x, 0.f));
-				x += W->GetWndSize().x;
-				x += Spacing;
+                W->SetWndPos(Fvector2().set(x, 0.f));
+                x += W->GetWndSize().x;
+                x += Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	case eRight:
-		{
-			float totalWidth = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W)
-				{
-					continue;
-				}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    case eRight:
+        {
+            float totalWidth = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W)
+                {
+                    continue;
+                }
 
-				totalWidth += W->GetWndSize().x;
-			}
+                totalWidth += W->GetWndSize().x;
+            }
 
-			float x = totalWidth;
-			SetWidth(totalWidth);
+            float x = totalWidth;
+            SetWidth(totalWidth);
 
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(x, 0.f));
-				x -= W->GetWndSize().x;
-				x -= Spacing;
+                W->SetWndPos(Fvector2().set(x, 0.f));
+                x -= W->GetWndSize().x;
+                x -= Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	case eTop:
-		{
-			float y = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    case eTop:
+        {
+            float y = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(0.f, y));
-				y += W->GetWndSize().y;
-				y += Spacing;
+                W->SetWndPos(Fvector2().set(0.f, y));
+                y += W->GetWndSize().y;
+                y += Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	case eBottom:
-		{
-			float totalHeight = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W)
-				{
-					continue;
-				}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    case eBottom:
+        {
+            float totalHeight = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W)
+                {
+                    continue;
+                }
 
-				totalHeight += W->GetWndSize().y;
-			}
+                totalHeight += W->GetWndSize().y;
+            }
 
-			float y = totalHeight;
-			SetHeight(totalHeight);
+            float y = totalHeight;
+            SetHeight(totalHeight);
 
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(0.f, y));
-				y -= W->GetWndSize().y;
-				y -= Spacing;
+                W->SetWndPos(Fvector2().set(0.f, y));
+                y -= W->GetWndSize().y;
+                y -= Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	case eCenterHorz:
-		{
-			float totalWidth = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown())
-				{
-					continue;
-				}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    case eCenterHorz:
+        {
+            float totalWidth = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown())
+                {
+                    continue;
+                }
 
-				totalWidth += W->GetWndSize().x;
-				totalWidth += Spacing;
-			}
+                totalWidth += W->GetWndSize().x;
+                totalWidth += Spacing;
+            }
 
-			float x = (GetWidth() / 2.0f) - (totalWidth / 2.0f);
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+            float x = (GetWidth() / 2.0f) - (totalWidth / 2.0f);
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(x, 0.f));
-				x += W->GetWndSize().x;
-				x += Spacing;
+                W->SetWndPos(Fvector2().set(x, 0.f));
+                x += W->GetWndSize().x;
+                x += Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	case eCenterVert:
-		{
-			float totalHeight = 0.0f;
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown())
-				{
-					continue;
-				}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    case eCenterVert:
+        {
+            float totalHeight = 0.0f;
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown())
+                {
+                    continue;
+                }
 
-				totalHeight += W->GetWndSize().y;
-				totalHeight += Spacing;
-			}
+                totalHeight += W->GetWndSize().y;
+                totalHeight += Spacing;
+            }
 
-			float y = (GetHeight() / 2.0f) - (totalHeight / 2.0f);
-			for (CUIWindow* W : m_ChildWndList)
-			{
-				if (!W || !W->IsShown() || W->GetCustomDraw())
-				{
-					continue;
-				}
+            float y = (GetHeight() / 2.0f) - (totalHeight / 2.0f);
+            for (CUIWindow* W : m_ChildWndList)
+            {
+                if (!W || !W->IsShown() || W->GetCustomDraw())
+                {
+                    continue;
+                }
 
-				W->SetWndPos(Fvector2().set(0.f, y));
-				y += W->GetWndSize().y;
-				y += Spacing;
+                W->SetWndPos(Fvector2().set(0.f, y));
+                y += W->GetWndSize().y;
+                y += Spacing;
 
-				if (!Ordered)
-				{
-					W->Draw();
-				}
-			}
-		}
-		break;
-	default:
-		R_ASSERT2(false, "not implemented :(");
-		break;
-	}
-	if (Ordered)
-	{
-		CUIWindow::Draw();
-	}
+                if (!Ordered)
+                {
+                    W->Draw();
+                }
+            }
+        }
+        break;
+    default:
+        R_ASSERT2(false, "not implemented :(");
+        break;
+    }
+    if (Ordered)
+    {
+        CUIWindow::Draw();
+    }
 }

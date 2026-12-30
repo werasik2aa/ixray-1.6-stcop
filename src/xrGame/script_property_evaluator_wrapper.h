@@ -11,18 +11,18 @@
 class CScriptGameObject;
 using CScriptPropertyEvaluator = CPropertyEvaluator<CScriptGameObject> ;
 
-class CScriptPropertyEvaluatorWrapper : 
-	public CScriptPropertyEvaluator,
-	public luabind::wrap_base
+class CScriptPropertyEvaluatorWrapper :
+    public CScriptPropertyEvaluator,
+    public luabind::wrap_base
 {
 public:
-	IC CScriptPropertyEvaluatorWrapper(CScriptGameObject* object = 0, const char* evaluator_name = "") :
-		CScriptPropertyEvaluator(object, evaluator_name) 
-	{
-	};
+    IC CScriptPropertyEvaluatorWrapper(CScriptGameObject* object = 0, const char* evaluator_name = "") :
+        CScriptPropertyEvaluator(object, evaluator_name)
+    {
+    };
 
-	virtual void setup(CScriptGameObject *object, CPropertyStorage *storage) override;
-	static	void setup_static(CScriptPropertyEvaluator *evaluator, CScriptGameObject *object, CPropertyStorage *storage);
-	virtual bool evaluate() override;
-	static	bool evaluate_static(CScriptPropertyEvaluator *evaluator);
+    virtual void setup(CScriptGameObject *object, CPropertyStorage *storage) override;
+    static void setup_static(CScriptPropertyEvaluator *evaluator, CScriptGameObject *object, CPropertyStorage *storage);
+    virtual bool evaluate() override;
+    static bool evaluate_static(CScriptPropertyEvaluator *evaluator);
 };

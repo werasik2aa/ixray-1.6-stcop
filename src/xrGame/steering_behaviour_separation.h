@@ -19,13 +19,13 @@ namespace steering_behaviour {
 class separation final : public base
 {
 public:
-	separation(const separation& other) = delete;
-	separation& operator=(const separation& other) = delete;
-						separation	(CAI_Rat const *object);
-	virtual	Fvector		direction	();
+    separation(const separation& other) = delete;
+    separation& operator=(const separation& other) = delete;
+                        separation(CAI_Rat const *object);
+    virtual Fvector direction();
 
 private:
-	typedef base		inherited;
+    typedef base inherited;
 };
 
 } // namespace steering_behaviour

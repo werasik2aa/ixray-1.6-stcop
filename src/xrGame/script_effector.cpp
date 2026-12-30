@@ -11,33 +11,33 @@
 #include "Actor.h"
 #include "ActorEffector.h"
 
-CScriptEffector::~CScriptEffector	()
+CScriptEffector::~CScriptEffector()
 {
-	Msg								("CScriptEffector::~CScriptEffector() called");
+    Msg("CScriptEffector::~CScriptEffector() called");
 }
 
-bool CScriptEffector::Process		(SPPInfo	&pp)
+bool CScriptEffector::Process(SPPInfo &pp)
 {
-	return							(!!process(&pp));
+    return (!!process(&pp));
 }
 
-bool CScriptEffector::process		(SPPInfo *pp)
+bool CScriptEffector::process(SPPInfo *pp)
 {
-	return							(!!inherited::Process(*pp));
+    return (!!inherited::Process(*pp));
 }
 
-void CScriptEffector::Add			()
+void CScriptEffector::Add()
 {
-	if (g_actor)
-	{
-		Actor()->Cameras().AddPPEffector(this);
-	}
+    if (g_actor)
+    {
+        Actor()->Cameras().AddPPEffector(this);
+    }
 }
 
-void CScriptEffector::Remove		()
+void CScriptEffector::Remove()
 {
-	if (g_actor)
-	{
-		Actor()->Cameras().RemovePPEffector(m_tEffectorType);
-	}
+    if (g_actor)
+    {
+        Actor()->Cameras().RemovePPEffector(m_tEffectorType);
+    }
 }

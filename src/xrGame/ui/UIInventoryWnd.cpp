@@ -41,273 +41,273 @@ using namespace InventoryUtilities;
 
 CUIInventoryWnd::CUIInventoryWnd()
 {
-	m_iCurrentActiveSlot				= NO_ACTIVE_SLOT;
-	UIRank								= nullptr;
-	m_pInvOwner							= nullptr;
-	Init								();
-	SetCurrentItem						(nullptr);
+    m_iCurrentActiveSlot = NO_ACTIVE_SLOT;
+    UIRank = nullptr;
+    m_pInvOwner = nullptr;
+    Init();
+    SetCurrentItem(nullptr);
 
-	Show								(false);	
-	m_currMenuMode						= mmInventory;
+    Show(false);
+    m_currMenuMode = mmInventory;
 }
 
 void CUIInventoryWnd::Init()
 {
-	CUIXml								uiXml;
-	uiXml.Load(CONFIG_PATH, UI_PATH, INVENTORY_XML);
+    CUIXml uiXml;
+    uiXml.Load(CONFIG_PATH, UI_PATH, INVENTORY_XML);
 
-	inherited::InitBase					(uiXml);
+    inherited::InitBase(uiXml);
 
-	CUIXmlInit							xml_init;
+    CUIXmlInit xml_init;
 
-	xml_init.InitWindow					(uiXml, "main", 0, this);
+    xml_init.InitWindow(uiXml, "main", 0, this);
 
-	AttachChild							(&UIBeltSlots);
-	xml_init.InitStatic					(uiXml, "belt_slots", 0, &UIBeltSlots);
+    AttachChild(&UIBeltSlots);
+    xml_init.InitStatic(uiXml, "belt_slots", 0, &UIBeltSlots);
 
-	AttachChild							(&UIBack);
-	xml_init.InitStatic					(uiXml, "back", 0, &UIBack);
+    AttachChild(&UIBack);
+    xml_init.InitStatic(uiXml, "back", 0, &UIBack);
 
-	AttachChild							(&UIStaticBottom);
-	xml_init.InitStatic					(uiXml, "bottom_static", 0, &UIStaticBottom);
+    AttachChild(&UIStaticBottom);
+    xml_init.InitStatic(uiXml, "bottom_static", 0, &UIStaticBottom);
 
-	AttachChild							(&UIBagWnd);
-	xml_init.InitStatic					(uiXml, "bag_static", 0, &UIBagWnd);
-	
-	AttachChild							(&UIMoneyWnd);
-	xml_init.InitStatic					(uiXml, "money_static", 0, &UIMoneyWnd);
+    AttachChild(&UIBagWnd);
+    xml_init.InitStatic(uiXml, "bag_static", 0, &UIBagWnd);
 
-	AttachChild							(&UIDescrWnd);
-	xml_init.InitStatic					(uiXml, "descr_static", 0, &UIDescrWnd);
+    AttachChild(&UIMoneyWnd);
+    xml_init.InitStatic(uiXml, "money_static", 0, &UIMoneyWnd);
 
-	m_ItemInfo							= new CUIItemInfo();
-	UIDescrWnd.AttachChild				(m_ItemInfo);
-	m_ItemInfo->InitItemInfo			(Fvector2().set(0, 0), Fvector2().set(UIDescrWnd.GetWidth(), UIDescrWnd.GetHeight()), INVENTORY_ITEM_XML);
+    AttachChild(&UIDescrWnd);
+    xml_init.InitStatic(uiXml, "descr_static", 0, &UIDescrWnd);
 
-	AttachChild							(&UIPersonalWnd);
-	xml_init.InitFrameWindow			(uiXml, "character_frame_window", 0, &UIPersonalWnd);
+    m_ItemInfo = new CUIItemInfo();
+    UIDescrWnd.AttachChild(m_ItemInfo);
+    m_ItemInfo->InitItemInfo(Fvector2().set(0, 0), Fvector2().set(UIDescrWnd.GetWidth(), UIDescrWnd.GetHeight()), INVENTORY_ITEM_XML);
 
-	AttachChild							(&UIProgressBack);
-	xml_init.InitStatic					(uiXml, "progress_background", 0, &UIProgressBack);
+    AttachChild(&UIPersonalWnd);
+    xml_init.InitFrameWindow(uiXml, "character_frame_window", 0, &UIPersonalWnd);
 
-	if (!IsGameTypeSingle())
-	{
-		AttachChild						(&UIProgressBack_rank);
-		xml_init.InitStatic				(uiXml, "progress_back_rank", 0, &UIProgressBack_rank);
+    AttachChild(&UIProgressBack);
+    xml_init.InitStatic(uiXml, "progress_background", 0, &UIProgressBack);
 
-		UIProgressBack_rank.AttachChild	(&UIProgressBarRank);
-		xml_init.InitProgressBar		(uiXml, "progress_bar_rank", 0, &UIProgressBarRank);
-		UIProgressBarRank.SetProgressPos(100);
-	}
+    if (!IsGameTypeSingle())
+    {
+        AttachChild(&UIProgressBack_rank);
+        xml_init.InitStatic(uiXml, "progress_back_rank", 0, &UIProgressBack_rank);
 
-	UIProgressBack.AttachChild (&UIProgressBarHealth);
-	xml_init.InitProgressBar (uiXml, "progress_bar_health", 0, &UIProgressBarHealth);
-	
-	UIProgressBack.AttachChild	(&UIProgressBarPsyHealth);
-	xml_init.InitProgressBar (uiXml, "progress_bar_psy", 0, &UIProgressBarPsyHealth);
+        UIProgressBack_rank.AttachChild(&UIProgressBarRank);
+        xml_init.InitProgressBar(uiXml, "progress_bar_rank", 0, &UIProgressBarRank);
+        UIProgressBarRank.SetProgressPos(100);
+    }
 
-	UIProgressBack.AttachChild	(&UIProgressBarRadiation);
-	xml_init.InitProgressBar (uiXml, "progress_bar_radiation", 0, &UIProgressBarRadiation);
+    UIProgressBack.AttachChild(&UIProgressBarHealth);
+    xml_init.InitProgressBar(uiXml, "progress_bar_health", 0, &UIProgressBarHealth);
 
-	UIPersonalWnd.AttachChild			(&UIStaticPersonal);
-	xml_init.InitStatic					(uiXml, "static_personal",0, &UIStaticPersonal);
+    UIProgressBack.AttachChild(&UIProgressBarPsyHealth);
+    xml_init.InitProgressBar(uiXml, "progress_bar_psy", 0, &UIProgressBarPsyHealth);
 
-	AttachChild							(&UIOutfitInfo);
-	UIOutfitInfo.InitFromXml			(uiXml);
+    UIProgressBack.AttachChild(&UIProgressBarRadiation);
+    xml_init.InitProgressBar(uiXml, "progress_bar_radiation", 0, &UIProgressBarRadiation);
 
-	if (!IsGameTypeSingle())
-	{
-		UIRankFrame = new CUIStatic (); 
-		UIRankFrame->SetAutoDelete(true);
-		UIRank = new CUIStatic (); 
-		UIRank->SetAutoDelete(true);
+    UIPersonalWnd.AttachChild(&UIStaticPersonal);
+    xml_init.InitStatic(uiXml, "static_personal",0, &UIStaticPersonal);
 
-		CUIXmlInit::InitStatic(uiXml, "rank", 0, UIRankFrame);
-		CUIXmlInit::InitStatic(uiXml, "rank:pic", 0, UIRank);
-		AttachChild(UIRankFrame);
-		UIRankFrame->AttachChild(UIRank);
-	}
+    AttachChild(&UIOutfitInfo);
+    UIOutfitInfo.InitFromXml(uiXml);
 
-	m_pUIBagList						= new CUIDragDropListEx(); UIBagWnd.AttachChild(m_pUIBagList); m_pUIBagList->SetAutoDelete(true);
-	CUIXmlInitGame::InitDragDropListEx	(uiXml, "dragdrop_bag", 0, m_pUIBagList);
-	BindDragDropListEvents				(m_pUIBagList);
+    if (!IsGameTypeSingle())
+    {
+        UIRankFrame = new CUIStatic();
+        UIRankFrame->SetAutoDelete(true);
+        UIRank = new CUIStatic();
+        UIRank->SetAutoDelete(true);
 
-	m_pUIBeltList						= new CUIDragDropListEx(); AttachChild(m_pUIBeltList); m_pUIBeltList->SetAutoDelete(true);
-	CUIXmlInitGame::InitDragDropListEx	(uiXml, "dragdrop_belt", 0, m_pUIBeltList);
-	BindDragDropListEvents				(m_pUIBeltList);
+        CUIXmlInit::InitStatic(uiXml, "rank", 0, UIRankFrame);
+        CUIXmlInit::InitStatic(uiXml, "rank:pic", 0, UIRank);
+        AttachChild(UIRankFrame);
+        UIRankFrame->AttachChild(UIRank);
+    }
 
-	inherited::InitSlots				(uiXml);
-	
-	int cols = m_pUIBeltList->CellsCapacity().x;
-	int rows = m_pUIBeltList->CellsCapacity().y;
+    m_pUIBagList = new CUIDragDropListEx(); UIBagWnd.AttachChild(m_pUIBagList); m_pUIBagList->SetAutoDelete(true);
+    CUIXmlInitGame::InitDragDropListEx(uiXml, "dragdrop_bag", 0, m_pUIBagList);
+    BindDragDropListEvents(m_pUIBagList);
 
-	m_ArtefactSlotsCount = cols * rows;
+    m_pUIBeltList = new CUIDragDropListEx(); AttachChild(m_pUIBeltList); m_pUIBeltList->SetAutoDelete(true);
+    CUIXmlInitGame::InitDragDropListEx(uiXml, "dragdrop_belt", 0, m_pUIBeltList);
+    BindDragDropListEvents(m_pUIBeltList);
 
-	m_ArtefactSlotsHighlight.resize(m_ArtefactSlotsCount, nullptr);
-	m_belt_list_over.resize(m_ArtefactSlotsCount, nullptr);
+    inherited::InitSlots(uiXml);
 
-	inherited::InitGamepadSelectors		();
+    int cols = m_pUIBeltList->CellsCapacity().x;
+    int rows = m_pUIBeltList->CellsCapacity().y;
 
-	//pop-up menu
-	m_UIPropertiesBox					= new CUIPropertiesBox();
-	AttachChild							(m_UIPropertiesBox);
-	m_UIPropertiesBox->InitPropertiesBox(Fvector2().set(0,0),Fvector2().set(300,300));
-	m_UIPropertiesBox->Hide				();
+    m_ArtefactSlotsCount = cols * rows;
 
-	AttachChild							(&UIStaticTime);
-	xml_init.InitStatic					(uiXml, "time_static", 0, &UIStaticTime);
+    m_ArtefactSlotsHighlight.resize(m_ArtefactSlotsCount, nullptr);
+    m_belt_list_over.resize(m_ArtefactSlotsCount, nullptr);
 
-	UIStaticTime.AttachChild			(&UIStaticTimeString);
-	xml_init.InitStatic					(uiXml, "time_static_str", 0, &UIStaticTimeString);
+    inherited::InitGamepadSelectors();
 
-	UIExitButton						= new CUI3tButton();UIExitButton->SetAutoDelete(true);
-	AttachChild							(UIExitButton);
-	xml_init.Init3tButton				(uiXml, "exit_button", 0, UIExitButton);
-	
-	CUIXml uiDropAmountXml;
-	if (uiDropAmountXml.Load(CONFIG_PATH, UI_PATH, "custom_drop_amount.xml"))
-	{
-		m_pItemDropAmountWnd = new CUIItemDropAmountWnd();
-		m_pItemDropAmountWnd->SetAutoDelete(true);
-		m_pItemDropAmountWnd->InitDropAmount(uiDropAmountXml);
-	}
+    //pop-up menu
+    m_UIPropertiesBox = new CUIPropertiesBox();
+    AttachChild(m_UIPropertiesBox);
+    m_UIPropertiesBox->InitPropertiesBox(Fvector2().set(0,0),Fvector2().set(300,300));
+    m_UIPropertiesBox->Hide();
 
-	m_gamepad_legend					= UIHelper::CreateGamepadLegend(uiXml, "gamepad_legend", this, false);
+    AttachChild(&UIStaticTime);
+    xml_init.InitStatic(uiXml, "time_static", 0, &UIStaticTime);
 
-	clear_highlight_lists();
-		
-	const char* pSelectorTextureName = "ui_inv_item_selector_sec";
-	m_pUIBagList->InitSelector(pSelectorTextureName);
-	m_pUIBeltList->InitSelector(pSelectorTextureName);
+    UIStaticTime.AttachChild(&UIStaticTimeString);
+    xml_init.InitStatic(uiXml, "time_static_str", 0, &UIStaticTimeString);
 
-	// Controller mode
-	xr_map<xr_string, CUIWindow*> wndPointers;
-	wndPointers["BeltList"]				= m_pUIBeltList;
-	wndPointers["PistolList"]			= GetSidearmDragDropList();
-	wndPointers["AutomaticList"]		= GetPrimaryDragDropList();
-	wndPointers["OutfitList"]			= m_pInvList[OUTFIT_SLOT];
-	wndPointers["BagList"]				= m_pUIBagList;
+    UIExitButton = new CUI3tButton();UIExitButton->SetAutoDelete(true);
+    AttachChild(UIExitButton);
+    xml_init.Init3tButton(uiXml, "exit_button", 0, UIExitButton);
 
-	ReadWndSelectorsInfo(uiXml, "ui_c_navi_inventory", m_ui_navigation_lists[mmInventory], wndPointers);
+    CUIXml uiDropAmountXml;
+    if (uiDropAmountXml.Load(CONFIG_PATH, UI_PATH, "custom_drop_amount.xml"))
+    {
+        m_pItemDropAmountWnd = new CUIItemDropAmountWnd();
+        m_pItemDropAmountWnd->SetAutoDelete(true);
+        m_pItemDropAmountWnd->InitDropAmount(uiDropAmountXml);
+    }
+
+    m_gamepad_legend = UIHelper::CreateGamepadLegend(uiXml, "gamepad_legend", this, false);
+
+    clear_highlight_lists();
+
+    const char* pSelectorTextureName = "ui_inv_item_selector_sec";
+    m_pUIBagList->InitSelector(pSelectorTextureName);
+    m_pUIBeltList->InitSelector(pSelectorTextureName);
+
+    // Controller mode
+    xr_map<xr_string, CUIWindow*> wndPointers;
+    wndPointers["BeltList"] = m_pUIBeltList;
+    wndPointers["PistolList"] = GetSidearmDragDropList();
+    wndPointers["AutomaticList"] = GetPrimaryDragDropList();
+    wndPointers["OutfitList"] = m_pInvList[OUTFIT_SLOT];
+    wndPointers["BagList"] = m_pUIBagList;
+
+    ReadWndSelectorsInfo(uiXml, "ui_c_navi_inventory", m_ui_navigation_lists[mmInventory], wndPointers);
 }
 
 void CUIInventoryWnd::Update()
 {
-	CObject* current_entity = Level().CurrentEntity();
-	CEntityAlive *pEntityAlive			= current_entity != nullptr ? GetInventoryOwner()->cast_entity_alive() : nullptr;
+    CObject* current_entity = Level().CurrentEntity();
+    CEntityAlive *pEntityAlive = current_entity != nullptr ? GetInventoryOwner()->cast_entity_alive() : nullptr;
 
-	if (pEntityAlive) 
-	{
-		float v = pEntityAlive->conditions().GetHealth()*100.0f;
-		UIProgressBarHealth.SetProgressPos		(v);
+    if (pEntityAlive)
+    {
+        float v = pEntityAlive->conditions().GetHealth()*100.0f;
+        UIProgressBarHealth.SetProgressPos(v);
 
-		v = pEntityAlive->conditions().GetPsyHealth()*100.0f;
-		UIProgressBarPsyHealth.SetProgressPos	(v);
+        v = pEntityAlive->conditions().GetPsyHealth()*100.0f;
+        UIProgressBarPsyHealth.SetProgressPos(v);
 
-		v = pEntityAlive->conditions().GetRadiation()*100.0f;
-		UIProgressBarRadiation.SetProgressPos	(v);
+        v = pEntityAlive->conditions().GetRadiation()*100.0f;
+        UIProgressBarRadiation.SetProgressPos(v);
 
-		CInventoryOwner* pOurInvOwner	= pEntityAlive != nullptr ? pEntityAlive->cast_inventory_owner() : nullptr;
-		u32 _money						= pOurInvOwner->get_money();
+        CInventoryOwner* pOurInvOwner = pEntityAlive != nullptr ? pEntityAlive->cast_inventory_owner() : nullptr;
+        u32 _money = pOurInvOwner->get_money();
 
-		if (!IsGameTypeSingle())
-		{
-			game_PlayerState* ps = Game().GetPlayerByGameID(pEntityAlive->ID());
-			if (ps)
-			{
-				_money							= ps->money_for_round;
-			}
-		}
-		// update money
-		string64						sMoney;
-		xr_sprintf						(sMoney,"%u RU", _money);
-		UIMoneyWnd.SetText				(sMoney);
+        if (!IsGameTypeSingle())
+        {
+            game_PlayerState* ps = Game().GetPlayerByGameID(pEntityAlive->ID());
+            if (ps)
+            {
+                _money = ps->money_for_round;
+            }
+        }
+        // update money
+        string64 sMoney;
+        xr_sprintf(sMoney,"%u RU", _money);
+        UIMoneyWnd.SetText(sMoney);
 
-		// update outfit parameters
-		PIItem inv_item = pOurInvOwner->inventory().m_slots[OUTFIT_SLOT].m_pIItem;
-		CCustomOutfit* outfit = inv_item != nullptr ? inv_item->cast_outfit() : nullptr;
-		UIOutfitInfo.UpdateInfo			(outfit);		
-	}
+        // update outfit parameters
+        PIItem inv_item = pOurInvOwner->inventory().m_slots[OUTFIT_SLOT].m_pIItem;
+        CCustomOutfit* outfit = inv_item != nullptr ? inv_item->cast_outfit() : nullptr;
+        UIOutfitInfo.UpdateInfo(outfit);
+    }
 
-	UIStaticTimeString.SetText(*InventoryUtilities::GetGameTimeAsString(InventoryUtilities::etpTimeToMinutes));
+    UIStaticTimeString.SetText(*InventoryUtilities::GetGameTimeAsString(InventoryUtilities::etpTimeToMinutes));
 
-	inherited::Update					();
+    inherited::Update();
 }
 
-void CUIInventoryWnd::Show(bool status) 
-{ 
-	inherited::Show			(status);
-	if (status)
-	{
-		InitInventory();
+void CUIInventoryWnd::Show(bool status)
+{
+    inherited::Show(status);
+    if (status)
+    {
+        InitInventory();
 
-		if (!IsGameTypeSingle())
-		{
-			CObject* current_entity = Level().CurrentEntity();
-			CActor* pActor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
-			if (!pActor) return;
+        if (!IsGameTypeSingle())
+        {
+            CObject* current_entity = Level().CurrentEntity();
+            CActor* pActor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
+            if (!pActor) return;
 
-			pActor->SetWeaponHideState(INV_STATE_INV_WND, true);
+            pActor->SetWeaponHideState(INV_STATE_INV_WND, true);
 
-			//rank icon		
-			int team = Game().local_player->team;
-			int rank = Game().local_player->rank;
-			string256 _path;
-			if (GameID() != eGameIDDeathmatch) 
-			{
-				if (1 == team)
-					xr_sprintf(_path, "ui_hud_status_green_0%d", rank + 1);
-				else
-					xr_sprintf(_path, "ui_hud_status_blue_0%d", rank + 1);
-			}
-			else
-			{
-				xr_sprintf(_path, "ui_hud_status_green_0%d", rank + 1);
-			}
-			UIRank->InitTexture(_path);
-		}
+            //rank icon
+            int team = Game().local_player->team;
+            int rank = Game().local_player->rank;
+            string256 _path;
+            if (GameID() != eGameIDDeathmatch)
+            {
+                if (1 == team)
+                    xr_sprintf(_path, "ui_hud_status_green_0%d", rank + 1);
+                else
+                    xr_sprintf(_path, "ui_hud_status_blue_0%d", rank + 1);
+            }
+            else
+            {
+                xr_sprintf(_path, "ui_hud_status_green_0%d", rank + 1);
+            }
+            UIRank->InitTexture(_path);
+        }
 
-		SendInfoToActor("ui_inventory");
+        SendInfoToActor("ui_inventory");
 
-		Update();
-		PlaySnd(eSndOpen);
-	}
-	else
-	{
-		PlaySnd(eSndClose);
+        Update();
+        PlaySnd(eSndOpen);
+    }
+    else
+    {
+        PlaySnd(eSndClose);
 
-		SendInfoToActor("ui_inventory_hide");
-		ClearAllLists();
+        SendInfoToActor("ui_inventory_hide");
+        ClearAllLists();
 
-		//достать вещь в активный слот
-		CObject* current_entity = Level().CurrentEntity();
-		CActor* pActor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
-		if (pActor && m_iCurrentActiveSlot != NO_ACTIVE_SLOT &&
-			pActor->inventory().m_slots[m_iCurrentActiveSlot].m_pIItem)
-		{
-			pActor->inventory().Activate(m_iCurrentActiveSlot);
-			m_iCurrentActiveSlot = NO_ACTIVE_SLOT;
-		}
+        //достать вещь в активный слот
+        CObject* current_entity = Level().CurrentEntity();
+        CActor* pActor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
+        if (pActor && m_iCurrentActiveSlot != NO_ACTIVE_SLOT &&
+            pActor->inventory().m_slots[m_iCurrentActiveSlot].m_pIItem)
+        {
+            pActor->inventory().Activate(m_iCurrentActiveSlot);
+            m_iCurrentActiveSlot = NO_ACTIVE_SLOT;
+        }
 
-		if (!IsGameTypeSingle())
-		{
-			if (!pActor)			
-				return;
+        if (!IsGameTypeSingle())
+        {
+            if (!pActor)
+                return;
 
-			pActor->SetWeaponHideState(INV_STATE_INV_WND, false);
-		}
-	}
+            pActor->SetWeaponHideState(INV_STATE_INV_WND, false);
+        }
+    }
 }
 
 void CUIInventoryWnd::UpdateActor()
-{	
-	if (CActor* actor = GetInventoryOwner()->cast_actor())
-	{
-		if (CWeapon* wp = actor->inventory().ActiveItem() ? actor->inventory().ActiveItem()->cast_weapon() : nullptr)
-		{
-			wp->ForceUpdateAmmo();
-		}
-	}
+{
+    if (CActor* actor = GetInventoryOwner()->cast_actor())
+    {
+        if (CWeapon* wp = actor->inventory().ActiveItem() ? actor->inventory().ActiveItem()->cast_weapon() : nullptr)
+        {
+            wp->ForceUpdateAmmo();
+        }
+    }
 
-	InventoryUtilities::UpdateWeight(UIBagWnd, true);
+    InventoryUtilities::UpdateWeight(UIBagWnd, true);
 }

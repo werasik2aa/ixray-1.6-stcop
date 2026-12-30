@@ -13,25 +13,25 @@
 #pragma warning(push)
 #pragma warning(disable:4005)
 
-class CALifeSimulator : 
-	public CALifeUpdateManager,
-	public CALifeCombatManager
+class CALifeSimulator :
+    public CALifeUpdateManager,
+    public CALifeCombatManager
 {
 protected:
-	virtual void	setup_simulator		(CSE_ALifeObject *object) override;
-	virtual void	reload				(const char* section) override;
+    virtual void setup_simulator(CSE_ALifeObject *object) override;
+    virtual void reload(const char* section) override;
 
 public:
-					CALifeSimulator		(xrServer *server, shared_str* command_line);
-	virtual ~CALifeSimulator	() override;
-	virtual void	destroy				() override;
-	IReader const* get_config			( shared_str config ) const;
-	mutable u32 MissingObjectDiagnosticCount = 0;
+                    CALifeSimulator(xrServer *server, shared_str* command_line);
+    virtual ~CALifeSimulator() override;
+    virtual void destroy() override;
+    IReader const* get_config(shared_str config) const;
+    mutable u32 MissingObjectDiagnosticCount = 0;
 
 private:
-	typedef xr_list< std::pair<shared_str,IReader*> >	configs_type;
-	mutable configs_type	m_configs_lru;
+    typedef xr_list< std::pair<shared_str,IReader*> > configs_type;
+    mutable configs_type m_configs_lru;
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 #pragma warning(pop)

@@ -4,7 +4,7 @@
 
 struct CImGuiManager::GameViewRect
 {
-	ImVec2 Pos;
-	ImVec2 Size;
+    ImVec2 Pos;
+    ImVec2 Size;
 };
 

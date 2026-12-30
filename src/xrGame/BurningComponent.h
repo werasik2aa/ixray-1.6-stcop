@@ -4,25 +4,25 @@ XREFLECT(Component)
 class TBurningComponent
 {
 public:
-	
-	void Load(str_c SectionName);
-	void AddBurning(float TickDamage, float DamageDecreasing, CEntityAlive* NewInitiator);
-	void Update(u32 dt, CEntityAlive* Owner);
-	IC bool IsBurning() const { return CurrentTickDamage > EPS && CurrentDamageDecreasing > EPS; }
-	IC CEntityAlive* GetInitiator() const { return LastInitiator; }
-	
+
+    void Load(str_c SectionName);
+    void AddBurning(float TickDamage, float DamageDecreasing, CEntityAlive* NewInitiator);
+    void Update(u32 dt, CEntityAlive* Owner);
+    IC bool IsBurning() const { return CurrentTickDamage > EPS && CurrentDamageDecreasing > EPS; }
+    IC CEntityAlive* GetInitiator() const { return LastInitiator; }
+
 private:
-	xr_vector<ref_sound> m_burning_sounds_variants;
-	CEntityAlive* LastInitiator = nullptr;
-	shared_str m_burning_fx = "damage_fx\\burn_creatures00";
-	XPROPERTY(Debug, Name="Current Tick Damage")
-	float CurrentTickDamage = 0.0f;
-	XPROPERTY(Debug, Name="Current Damage Decreasing")
-	float CurrentDamageDecreasing = FLT_MAX;
-	s32 TimeUntilUpdate = 0.0f;
+    xr_vector<ref_sound> m_burning_sounds_variants;
+    CEntityAlive* LastInitiator = nullptr;
+    shared_str m_burning_fx = "damage_fx\\burn_creatures00";
+    XPROPERTY(Debug, Name="Current Tick Damage")
+    float CurrentTickDamage = 0.0f;
+    XPROPERTY(Debug, Name="Current Damage Decreasing")
+    float CurrentDamageDecreasing = FLT_MAX;
+    s32 TimeUntilUpdate = 0.0f;
 
-	//CGameObject* GetComponentOwner() const;
-	//mutable CGameObject* ComponentOwner = nullptr;
+    //CGameObject* GetComponentOwner() const;
+    //mutable CGameObject* ComponentOwner = nullptr;
 
-	XCOMPONENT_BODY(TBurningComponent)
+    XCOMPONENT_BODY(TBurningComponent)
 };

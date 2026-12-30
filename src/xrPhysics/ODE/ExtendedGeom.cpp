@@ -1,20 +1,20 @@
 #include "StdAfx.h"
 #include "ExtendedGeom.h"
 #include "dcylinder/dCylinder.h"
-bool	IsCyliderContact(const dContact& c)
+bool IsCyliderContact(const dContact& c)
 {
-		int geomClass = -1;
-		if(dGeomGetBody(c.geom.g1))
-		{
-			geomClass =dGeomGetClass(retrieveGeom(c.geom.g1));
-		}
-		else
-		{
-			geomClass=dGeomGetClass(retrieveGeom(c.geom.g2));
-		}
+        int geomClass = -1;
+        if (dGeomGetBody(c.geom.g1))
+        {
+            geomClass =dGeomGetClass(retrieveGeom(c.geom.g1));
+        }
+        else
+        {
+            geomClass=dGeomGetClass(retrieveGeom(c.geom.g2));
+        }
 
-		//is_cyl= (geomClass==dCylinderClassUser);
-		return (geomClass==dCylinderClassUser);
+        //is_cyl= (geomClass==dCylinderClassUser);
+        return (geomClass==dCylinderClassUser);
 }
 
 //dxGeomUserData* PHGeomGetUserData( dxGeom* geom )
@@ -24,22 +24,22 @@ bool	IsCyliderContact(const dContact& c)
 
 dxGeomUserData* PHRetrieveGeomUserData(dGeomID geom)
 {
-	return retrieveGeomUserData( geom );
+    return retrieveGeomUserData(geom);
 }
 
- void	get_user_data( dxGeomUserData* &gd1, dxGeomUserData* &gd2, bool bo1, const dContactGeom &geom )
+ void get_user_data(dxGeomUserData* &gd1, dxGeomUserData* &gd2, bool bo1, const dContactGeom &geom)
 {
 
-	if( bo1 )
-	{
-		gd1 =retrieveGeomUserData( geom.g1 );
-		gd2 =retrieveGeomUserData( geom.g2 );
-	}
-	else
-	{
-		gd2 =retrieveGeomUserData( geom.g1 );
-		gd1 =retrieveGeomUserData( geom.g2 );
-	}
+    if (bo1)
+    {
+        gd1 =retrieveGeomUserData(geom.g1);
+        gd2 =retrieveGeomUserData(geom.g2);
+    }
+    else
+    {
+        gd2 =retrieveGeomUserData(geom.g1);
+        gd1 =retrieveGeomUserData(geom.g2);
+    }
 }
 
 //  bool dGeomUserDataHasCallback(dxGeom* geom,ObjectContactCallbackFun	*obj_callback)

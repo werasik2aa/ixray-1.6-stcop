@@ -2,14 +2,14 @@
 
 enum class ENavigationHudMode : u8
 {
-	Minimap,
-	CompassBar,
+    Minimap,
+    CompassBar,
 };
 
 enum class ENavigationHudState : u8
 {
-	Minimap,
-	Compass,
-	Transitioning,
-	FailedInit,
+    Minimap,
+    Compass,
+    Transitioning,
+    FailedInit,
 };

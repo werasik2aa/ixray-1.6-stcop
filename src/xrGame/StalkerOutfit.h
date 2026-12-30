@@ -12,6 +12,6 @@ XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CStalkerOutfit final : public CCustomOutfit
 {
 public:
-	CStalkerOutfit() = default;
-	virtual ~CStalkerOutfit() override = default;
+    CStalkerOutfit() = default;
+    virtual ~CStalkerOutfit() override = default;
 };

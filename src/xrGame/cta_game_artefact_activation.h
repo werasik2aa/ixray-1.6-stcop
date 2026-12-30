@@ -10,24 +10,24 @@
 
 #include "artefact_activation.h"
 
-class	CtaArtefactActivation :
-		public SArtefactActivation
+class CtaArtefactActivation :
+        public SArtefactActivation
 {
 public:
-							CtaArtefactActivation	(CArtefact* af, ALife::_OBJECT_ID owner_id);
-	virtual ~CtaArtefactActivation	() override;
+                            CtaArtefactActivation(CArtefact* af, ALife::_OBJECT_ID owner_id);
+    virtual ~CtaArtefactActivation() override;
 
-	virtual void		UpdateActivation		() override;
-	virtual void		Load					() override;
-	virtual void		Start					() override;
-	virtual void		Stop					() override;
-	virtual void		ChangeEffects			() override;
-	virtual void		UpdateEffects			() override;
-	virtual void		SpawnAnomaly			() override;
-	virtual void		PhDataUpdate			(float step) override;
+    virtual void UpdateActivation() override;
+    virtual void Load() override;
+    virtual void Start() override;
+    virtual void Stop() override;
+    virtual void ChangeEffects() override;
+    virtual void UpdateEffects() override;
+    virtual void SpawnAnomaly() override;
+    virtual void PhDataUpdate(float step) override;
 private:
-	typedef		SArtefactActivation		inherited;
+    typedef SArtefactActivation inherited;
 }; // class CtaArtefactActivation
-		
+
 
 #endif // CTA_GAME_ARTEFACT_ACTIVATION

@@ -32,9 +32,9 @@ void PowerCell::load(IReader& input_packet)
 
 void PowerCell::Serialize(ISaveObject& SaveObject)
 {
-	BEGIN_CHUNK(SaveObject, "PowerCell::Serialize")
-	{
-		CInventoryItemObject::Serialize(SaveObject);
-		SaveObject << m_power_cell_data;
-	}
+    BEGIN_CHUNK(SaveObject, "PowerCell::Serialize")
+    {
+        CInventoryItemObject::Serialize(SaveObject);
+        SaveObject << m_power_cell_data;
+    }
 }

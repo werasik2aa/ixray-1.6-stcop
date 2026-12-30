@@ -12,10 +12,10 @@
 
 class CScriptEffectorWrapper : public CScriptEffector, public luabind::wrap_base {
 public:
-	IC				CScriptEffectorWrapper	(int iType, float fTime);
-	virtual ~CScriptEffectorWrapper	() override;
-	virtual bool	process					(SPPInfo *pp) override;
-	static	bool	process_static			(CScriptEffector *tpLuaEffector, SPPInfo *pp);
+    IC CScriptEffectorWrapper(int iType, float fTime);
+    virtual ~CScriptEffectorWrapper() override;
+    virtual bool process(SPPInfo *pp) override;
+    static bool process_static(CScriptEffector *tpLuaEffector, SPPInfo *pp);
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -27,7 +27,7 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CScriptEffectorWrapper::CScriptEffectorWrapper	(int iType, float fTime) :
-	CScriptEffector	(iType, fTime)
+IC CScriptEffectorWrapper::CScriptEffectorWrapper(int iType, float fTime) :
+    CScriptEffector(iType, fTime)
 {
 }

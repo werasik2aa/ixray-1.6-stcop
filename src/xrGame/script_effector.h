@@ -14,16 +14,16 @@
 
 class CScriptEffector : public CEffectorPP {
 public:
-	typedef CEffectorPP inherited;
-	EEffectorPPType		m_tEffectorType;
+    typedef CEffectorPP inherited;
+    EEffectorPPType m_tEffectorType;
 
-	IC					CScriptEffector		(int iType, float time);
-	virtual ~CScriptEffector	() override;
-	virtual bool		Process				(SPPInfo &pp) override;
-	virtual	bool		process				(SPPInfo *pp);
-	virtual	void		Add					();
-	virtual	void		Remove				();
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    IC CScriptEffector(int iType, float time);
+    virtual ~CScriptEffector() override;
+    virtual bool Process(SPPInfo &pp) override;
+    virtual bool process(SPPInfo *pp);
+    virtual void Add();
+    virtual void Remove();
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -35,8 +35,8 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CScriptEffector::CScriptEffector	(int iType, float time) :
-	CEffectorPP			(EEffectorPPType(iType),time,false)
+IC CScriptEffector::CScriptEffector(int iType, float time) :
+    CEffectorPP(EEffectorPPType(iType),time,false)
 {
-	m_tEffectorType		= EEffectorPPType(iType);
+    m_tEffectorType = EEffectorPPType(iType);
 }

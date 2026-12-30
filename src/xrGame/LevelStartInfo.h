@@ -3,5 +3,5 @@
 
 namespace LevelStartInfo
 {
-	bool Find(const IGame_Persistent::params& Params, shared_str& LevelName);
+    bool Find(const IGame_Persistent::params& Params, shared_str& LevelName);
 }

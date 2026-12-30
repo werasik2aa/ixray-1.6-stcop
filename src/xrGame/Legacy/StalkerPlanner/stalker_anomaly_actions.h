@@ -16,17 +16,17 @@
 
 class CStalkerActionGetOutOfAnomaly : public CStalkerActionBase {
 private:
-	xr_vector<ALife::_OBJECT_ID>	m_temp0;
-	xr_vector<ALife::_OBJECT_ID>	m_temp1;
+    xr_vector<ALife::_OBJECT_ID> m_temp0;
+    xr_vector<ALife::_OBJECT_ID> m_temp1;
 
 protected:
-	typedef CStalkerActionBase inherited;
+    typedef CStalkerActionBase inherited;
 
 public:
-						CStalkerActionGetOutOfAnomaly	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerActionGetOutOfAnomaly(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -35,12 +35,12 @@ public:
 
 class CStalkerActionDetectAnomaly : public CStalkerActionBase {
 protected:
-	typedef CStalkerActionBase inherited;
+    typedef CStalkerActionBase inherited;
 
 public:
-						CStalkerActionDetectAnomaly	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionDetectAnomaly(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 

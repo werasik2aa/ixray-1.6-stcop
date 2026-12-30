@@ -36,7 +36,7 @@ using errno_t = int;
 using __int64 = int64_t;
 using __time64_t = __int64;
 using __time32_t = long;
-using _fsize_t =  unsigned long;
+using _fsize_t = unsigned long;
 
 inline bool _sopen_s(int* handle, const char* FileName, ...)
 {
@@ -45,7 +45,7 @@ inline bool _sopen_s(int* handle, const char* FileName, ...)
     return NewHandle == -1;
 }
 
-inline errno_t fopen_s(FILE **f, const char *name, const char *mode) 
+inline errno_t fopen_s(FILE **f, const char *name, const char *mode)
 {
     errno_t ret = 0;
     //assert(f);
@@ -80,43 +80,43 @@ inline void _splitpath(const char* path, // Path Input
                        char* ext // Extension : Output
 )
 {
-    if(!path)
+    if (!path)
         return;
 
     const char *p, *end;
 
-    if(drive)
+    if (drive)
         strcpy(drive, "");
 
     end = NULL;
-    for(p = path; *p; p++)
-        if(*p == '/' || *p == '\\')
+    for (p = path; *p; p++)
+        if (*p == '/' || *p == '\\')
             end = p + 1;
 
-    if(end)
+    if (end)
     {
-        if(dir)
+        if (dir)
         {
             memcpy(dir, path, end - path);
             dir[end - path] = 0;
         }
         path = end;
     }
-    else if(dir)
+    else if (dir)
         dir[0] = 0;
 
     end = strchr(path, '.');
 
-    if(!end)
+    if (!end)
         end = p;
 
-    if(fname)
+    if (fname)
     {
         memcpy(fname, path, end - path);
         fname[end - path] = 0;
     }
 
-    if(ext)
+    if (ext)
         strcpy(ext, end);
 }
 
@@ -156,41 +156,41 @@ namespace Platform
         return std::filesystem::path(std::string(result, count)).parent_path();
     }
 
-    IC std::string GetModuleName() 
+    IC std::string GetModuleName()
     {
         char result[PATH_MAX];
         ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
-        if (count == -1) 
+        if (count == -1)
         {
             return {};
         }
         return std::string(result, count);
     }
-	
-    IC std::string GetModuleNameForAddress(uintptr_t address) 
+
+    IC std::string GetModuleNameForAddress(uintptr_t address)
     {
         Dl_info dl_info;
-        if (dladdr((void*)address, &dl_info) && dl_info.dli_fname) 
+        if (dladdr((void*)address, &dl_info) && dl_info.dli_fname)
         {
             return std::string(dl_info.dli_fname);
         }
         return {};
     }
-	
-    IC std::string GetUsrName() 
+
+    IC std::string GetUsrName()
     {
         char UserName[LOGIN_NAME_MAX];
-        if (getlogin_r(UserName, sizeof(UserName)) == 0) 
+        if (getlogin_r(UserName, sizeof(UserName)) == 0)
         {
             return std::string(UserName);
         }
         return {};
     }
 
-    IC std::string GetCompName() 
+    IC std::string GetCompName()
     {
         char CompName[HOST_NAME_MAX];
-        if (gethostname(CompName, sizeof(CompName)) == 0) 
+        if (gethostname(CompName, sizeof(CompName)) == 0)
         {
             return std::string(CompName);
         }

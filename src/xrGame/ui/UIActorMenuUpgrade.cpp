@@ -22,40 +22,40 @@
 
 void CUIActorMenu::InitUpgradeMode()
 {
-	m_PartnerCharacterInfo->Show( true );
-	m_PartnerMoney->Show( false );
-	m_pUpgradeWnd->Show( true );
-	if (m_pQuickSlot)
-		m_pQuickSlot->Show(true);
-	
-	InitInventoryContents( m_pInventoryBagList );
-	if (m_pPartnerInvOwner)
-		m_pPartnerInvOwner->StartTrading();
+    m_PartnerCharacterInfo->Show(true);
+    m_PartnerMoney->Show(false);
+    m_pUpgradeWnd->Show(true);
+    if (m_pQuickSlot)
+        m_pQuickSlot->Show(true);
 
-	SetAreaSelectionTo(m_pInventoryBagList);
+    InitInventoryContents(m_pInventoryBagList);
+    if (m_pPartnerInvOwner)
+        m_pPartnerInvOwner->StartTrading();
+
+    SetAreaSelectionTo(m_pInventoryBagList);
 }
 
 void CUIActorMenu::DeInitUpgradeMode()
 {
-	m_PartnerCharacterInfo->Show(false);
-	m_pUpgradeWnd->Show(false);
-	m_pUpgradeWnd->DeInitInventory();
+    m_PartnerCharacterInfo->Show(false);
+    m_pUpgradeWnd->Show(false);
+    m_pUpgradeWnd->DeInitInventory();
 
-	if ( m_upgrade_selected )
-	{
-		m_upgrade_selected->Mark( false );
-		m_upgrade_selected = nullptr;
-	}
-	if ( m_pPartnerInvOwner )
-	{
-		m_pPartnerInvOwner->StopTrading();
-	}
+    if (m_upgrade_selected)
+    {
+        m_upgrade_selected->Mark(false);
+        m_upgrade_selected = nullptr;
+    }
+    if (m_pPartnerInvOwner)
+    {
+        m_pPartnerInvOwner->StopTrading();
+    }
 
-	if(!CurrentGameUI())
-		return;
-  
-	if(CurrentGameUI()->TalkMenu && CurrentGameUI()->TalkMenu->IsActiveTalkUi())
-	{
-		CurrentGameUI()->TalkMenu->NeedUpdateQuestions();
-	}
+    if (!CurrentGameUI())
+        return;
+
+    if (CurrentGameUI()->TalkMenu && CurrentGameUI()->TalkMenu->IsActiveTalkUi())
+    {
+        CurrentGameUI()->TalkMenu->NeedUpdateQuestions();
+    }
 }

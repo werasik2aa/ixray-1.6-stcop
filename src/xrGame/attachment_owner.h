@@ -14,31 +14,31 @@ class CInventoryItem;
 
 class CAttachmentOwner {
 protected:
-	xr_vector<shared_str>			m_attach_item_sections;
-	xr_vector<CAttachableItem*>		m_attached_objects;
+    xr_vector<shared_str> m_attach_item_sections;
+    xr_vector<CAttachableItem*> m_attached_objects;
 
 public:
-	virtual CGameObject* cast_game_object() { return nullptr; }
-	virtual CAttachmentOwner*	cast_attachment_owner	() {return this;}
+    virtual CGameObject* cast_game_object() { return nullptr; }
+    virtual CAttachmentOwner* cast_attachment_owner() {return this;}
 public:
-	IC						CAttachmentOwner	()
-	{
+    IC CAttachmentOwner()
+    {
 
-	}
-	virtual					~CAttachmentOwner	();
-	virtual	void			reinit				();
-	virtual	void			reload				(const char* section);
-	virtual void			net_Destroy			();
-	virtual void			renderable_Render	();
-	virtual	void			attach				(CInventoryItem *inventory_item);
-	virtual	void			detach				(CInventoryItem *inventory_item);
-	virtual	bool			can_attach			(const CInventoryItem *inventory_item) const;
-			bool			attached			(const CInventoryItem *inventory_item) const;
-			bool			attached			(shared_str sect_name)  const;
-			virtual void	reattach_items		();
-	IC		const xr_vector<CAttachableItem*> &attached_objects	()		const { return			(m_attached_objects); }
+    }
+    virtual ~CAttachmentOwner();
+    virtual void reinit();
+    virtual void reload(const char* section);
+    virtual void net_Destroy();
+    virtual void renderable_Render();
+    virtual void attach(CInventoryItem *inventory_item);
+    virtual void detach(CInventoryItem *inventory_item);
+    virtual bool can_attach(const CInventoryItem *inventory_item) const;
+            bool attached(const CInventoryItem *inventory_item) const;
+            bool attached(shared_str sect_name) const;
+            virtual void reattach_items();
+    IC const xr_vector<CAttachableItem*> &attached_objects() const { return (m_attached_objects); }
 
-	CAttachableItem*		attachedItem		(CLASS_ID clsid)		const;
-	CAttachableItem*		attachedItem		(ALife::_OBJECT_ID id)				const;
-	CAttachableItem*		attachedItem		(shared_str& section)	const;
+    CAttachableItem* attachedItem(CLASS_ID clsid) const;
+    CAttachableItem* attachedItem(ALife::_OBJECT_ID id) const;
+    CAttachableItem* attachedItem(shared_str& section) const;
 };

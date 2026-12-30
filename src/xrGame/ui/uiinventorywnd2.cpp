@@ -19,46 +19,46 @@
 
 void CUIInventoryWnd::SetCurrentItem(CUICellItem* itm)
 {
-	m_pCurrentCellItem				= itm;
-	m_ItemInfo->InitItem			(CurrentItem(), nullptr, CurrentIItem() ? CurrentIItem()->Cost() : u32(-1));
-	TryHidePropertiesBox();
+    m_pCurrentCellItem = itm;
+    m_ItemInfo->InitItem(CurrentItem(), nullptr, CurrentIItem() ? CurrentIItem()->Cost() : u32(-1));
+    TryHidePropertiesBox();
 }
 
 void CUIInventoryWnd::SendMessage(CUIWindow *pWnd, s16 msg, void *pData)
 {
-	if (pWnd == m_UIPropertiesBox && msg == PROPERTY_CLICKED)
-	{
-		ProcessPropertiesBoxClicked(this, nullptr);
-	}
-	else if (UIExitButton == pWnd && BUTTON_CLICKED == msg)
-	{
-		HideDialog();
-	}
+    if (pWnd == m_UIPropertiesBox && msg == PROPERTY_CLICKED)
+    {
+        ProcessPropertiesBoxClicked(this, nullptr);
+    }
+    else if (UIExitButton == pWnd && BUTTON_CLICKED == msg)
+    {
+        HideDialog();
+    }
 
-	inherited::SendMessage(pWnd, msg, pData);
+    inherited::SendMessage(pWnd, msg, pData);
 }
 
 void CUIInventoryWnd::InitInventory()
 {
-	CObject* current_entity = Level().CurrentEntity();
-	CInventoryOwner* pInvOwner = current_entity != nullptr ? current_entity->cast_inventory_owner() : nullptr;
-	if (!pInvOwner)
-	{
-		return;
-	}
+    CObject* current_entity = Level().CurrentEntity();
+    CInventoryOwner* pInvOwner = current_entity != nullptr ? current_entity->cast_inventory_owner() : nullptr;
+    if (!pInvOwner)
+    {
+        return;
+    }
 
-	m_pInvOwner					= pInvOwner;
+    m_pInvOwner = pInvOwner;
 
-	InitInventoryContents		(GetActorList());
+    InitInventoryContents(GetActorList());
 
-	InventoryUtilities::UpdateWeight					(UIBagWnd, true);
-	if (m_pInvList[OUTFIT_SLOT])
-	{
-		if (CUIOutfitDragDropList* outfitSlot = m_pInvList[OUTFIT_SLOT]->ui_cast_outfit_dragdrop_list())
-		{
-			outfitSlot->SetOutfit(outfitSlot->ItemsCount() != 0 ? outfitSlot->GetItemIdx(0) : nullptr);
-		}
-	}
+    InventoryUtilities::UpdateWeight(UIBagWnd, true);
+    if (m_pInvList[OUTFIT_SLOT])
+    {
+        if (CUIOutfitDragDropList* outfitSlot = m_pInvList[OUTFIT_SLOT]->ui_cast_outfit_dragdrop_list())
+        {
+            outfitSlot->SetOutfit(outfitSlot->ItemsCount() != 0 ? outfitSlot->GetItemIdx(0) : nullptr);
+        }
+    }
 
-	SetAreaSelectionTo				(m_pUIBagList);
-}  
+    SetAreaSelectionTo(m_pUIBagList);
+}

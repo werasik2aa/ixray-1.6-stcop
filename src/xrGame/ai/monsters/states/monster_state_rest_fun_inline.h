@@ -5,7 +5,7 @@
 //#include "../../../PHElement.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _Object\
+    typename _Object\
 >
 
 #define CStateMonsterRestFunAbstract CStateMonsterRestFun<_Object>
@@ -22,69 +22,69 @@ CStateMonsterRestFunAbstract::CStateMonsterRestFun(_Object *obj) : inherited(obj
 TEMPLATE_SPECIALIZATION
 void CStateMonsterRestFunAbstract::initialize()
 {
-	inherited::initialize	();
+    inherited::initialize();
 
-	time_last_hit			= 0;
+    time_last_hit = 0;
 }
 
 
 TEMPLATE_SPECIALIZATION
 void CStateMonsterRestFunAbstract::execute()
 {
-	Fvector point;
-	float	dist;
-	
-	Fvector dir;
-	dir.sub			(this->object->CorpseMan.get_corpse_position(), this->object->Position());
-	dist			= dir.magnitude();
-	dir.normalize	();
-	point.mad		(this->object->CorpseMan.get_corpse_position(), dir, 2.0f);
+    Fvector point;
+    float dist;
 
-	this->object->set_action									(ACT_RUN);
-	this->object->path().set_target_point			(point);
-	this->object->path().set_rebuild_time			(100 + u32(50.f * dist));
-	this->object->path().set_use_covers			(false);
-	this->object->path().set_distance_to_end		(0.5f);
-	this->object->anim().accel_activate					(eAT_Calm);
-	this->object->anim().accel_set_braking					(false);
-	
-	this->object->set_state_sound								(MonsterSound::eMonsterSoundIdle);
-	
-	if ((dist < this->object->db().m_fDistToCorpse + 0.5f) && (this->time_last_hit + MIN_DELAY < Device.dwTimeGlobal)) {
-		CEntityAlive		*corpse = const_cast<CEntityAlive *>		(this->object->CorpseMan.get_corpse());
-		CPhysicsShellHolder	*target = corpse != nullptr ? corpse->cast_physics_shell_holder() : nullptr;
+    Fvector dir;
+    dir.sub(this->object->CorpseMan.get_corpse_position(), this->object->Position());
+    dist = dir.magnitude();
+    dir.normalize();
+    point.mad(this->object->CorpseMan.get_corpse_position(), dir, 2.0f);
 
-		if  (target && target->m_pPhysicsShell) {
-			Fvector			dir_;
-			dir_.add			(Fvector().sub(target->Position(), this->object->Position()), this->object->Direction());
-			
-			float			h,p;
-			dir_.getHP		(h,p);
-			dir_.setHP		(h, p + 5 * PI / 180);
-			dir_.normalize	();
-			
-			// выполнить бросок
-			for (u32 i=0; i<target->m_pPhysicsShell->get_ElementsNumber();i++) {
-				target->m_pPhysicsShell->get_ElementByStoreOrder((u16)i)->applyImpulse(dir_, IMPULSE_TO_CORPSE * target->m_pPhysicsShell->getMass() / target->m_pPhysicsShell->Elements().size());
-			}
+    this->object->set_action(ACT_RUN);
+    this->object->path().set_target_point(point);
+    this->object->path().set_rebuild_time(100 + u32(50.f * dist));
+    this->object->path().set_use_covers(false);
+    this->object->path().set_distance_to_end(0.5f);
+    this->object->anim().accel_activate(eAT_Calm);
+    this->object->anim().accel_set_braking(false);
 
-			time_last_hit	= Device.dwTimeGlobal;
-		}
-	}
+    this->object->set_state_sound(MonsterSound::eMonsterSoundIdle);
+
+    if ((dist < this->object->db().m_fDistToCorpse + 0.5f) && (this->time_last_hit + MIN_DELAY < Device.dwTimeGlobal)) {
+        CEntityAlive *corpse = const_cast<CEntityAlive *> (this->object->CorpseMan.get_corpse());
+        CPhysicsShellHolder *target = corpse != nullptr ? corpse->cast_physics_shell_holder() : nullptr;
+
+        if (target && target->m_pPhysicsShell) {
+            Fvector dir_;
+            dir_.add(Fvector().sub(target->Position(), this->object->Position()), this->object->Direction());
+
+            float h,p;
+            dir_.getHP(h,p);
+            dir_.setHP(h, p + 5 * PI / 180);
+            dir_.normalize();
+
+            // выполнить бросок
+            for (u32 i=0; i<target->m_pPhysicsShell->get_ElementsNumber();i++) {
+                target->m_pPhysicsShell->get_ElementByStoreOrder((u16)i)->applyImpulse(dir_, IMPULSE_TO_CORPSE * target->m_pPhysicsShell->getMass() / target->m_pPhysicsShell->Elements().size());
+            }
+
+            time_last_hit = Device.dwTimeGlobal;
+        }
+    }
 }
 
 TEMPLATE_SPECIALIZATION
 bool CStateMonsterRestFunAbstract::check_start_conditions()
 {
-	return ((this->object->CorpseMan.get_corpse() != 0) && this->object->Home->at_home(this->object->CorpseMan.get_corpse()->Position()));
+    return ((this->object->CorpseMan.get_corpse() != 0) && this->object->Home->at_home(this->object->CorpseMan.get_corpse()->Position()));
 }
 
 TEMPLATE_SPECIALIZATION
 bool CStateMonsterRestFunAbstract::check_completion()
 {
-	if (!this->object->CorpseMan.get_corpse()) return true;
-	if (this->time_state_started + TIME_IN_STATE < Device.dwTimeGlobal) return true;
-	return false;
+    if (!this->object->CorpseMan.get_corpse()) return true;
+    if (this->time_state_started + TIME_IN_STATE < Device.dwTimeGlobal) return true;
+    return false;
 }
 
 #undef TIME_IN_STATE

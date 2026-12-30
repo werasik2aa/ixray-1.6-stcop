@@ -31,7 +31,7 @@ void CUICompassClipWindow::Draw()
 }
 
 CUICompassBar::CUICompassBar()
-    :       _background(nullptr),
+    : _background(nullptr),
       _layerBg(nullptr),
       _strip(nullptr),
       _stripLoop(nullptr),

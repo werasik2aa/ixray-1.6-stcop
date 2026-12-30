@@ -13,43 +13,43 @@ class CUIProgressBar;
 // POWER_BANK_SLOT
 
 struct AwaitAlifeObject {
-	ALife::_OBJECT_ID id = ALife::INVALID_OBJECT_ID;
-	float target_condition = 0.0f;
-	PowerCellData pc_data;
-	bool used = false;
+    ALife::_OBJECT_ID id = ALife::INVALID_OBJECT_ID;
+    float target_condition = 0.0f;
+    PowerCellData pc_data;
+    bool used = false;
 };
 
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class PowerBank final :
-	public CInventoryItemObject,
-	public pureFrame
+    public CInventoryItemObject,
+    public pureFrame
 {
 private:
-	xr_vector<xr_string> m_allowed_power_cells_sections;
-	xr_vector<AwaitAlifeObject> m_await_objects_apply_params;
+    xr_vector<xr_string> m_allowed_power_cells_sections;
+    xr_vector<AwaitAlifeObject> m_await_objects_apply_params;
 
 public:
-	u32 m_max_count_power_cells = 0;
-	xr_vector<PowerCellData> m_power_cells;
-	
-	PowerBank();
-	virtual ~PowerBank() override;
+    u32 m_max_count_power_cells = 0;
+    xr_vector<PowerCellData> m_power_cells;
 
-	virtual void Load(const char* section) override;
-	virtual void save(NET_Packet& output_packet) override;
-	virtual void load(IReader& input_packet) override;
-	virtual void Serialize(ISaveObject& SaveObject) override;
-	virtual void UpdateCL() override;
-	virtual void OnFrame() override;
+    PowerBank();
+    virtual ~PowerBank() override;
 
-	bool InsertPowerCell(PowerCell* powerCell);
-	void DecreasePower(float value);
-	float GetPower();
-	float GetCalculatedCondition();
-	bool IsEquiped();
-	CInventoryItem* GetEquipedPowerBank();
-	bool IsPowerCellInWhiteList(shared_str power_cell_section);
-	bool OnPropertiesBoxForUsing(CUIPropertiesBox* m_UIPropertiesBox);
-	bool OnProcessPropertiesBoxClicked(CUIPropertiesBox* m_UIPropertiesBox);
-	void EjectPowerCells();
+    virtual void Load(const char* section) override;
+    virtual void save(NET_Packet& output_packet) override;
+    virtual void load(IReader& input_packet) override;
+    virtual void Serialize(ISaveObject& SaveObject) override;
+    virtual void UpdateCL() override;
+    virtual void OnFrame() override;
+
+    bool InsertPowerCell(PowerCell* powerCell);
+    void DecreasePower(float value);
+    float GetPower();
+    float GetCalculatedCondition();
+    bool IsEquiped();
+    CInventoryItem* GetEquipedPowerBank();
+    bool IsPowerCellInWhiteList(shared_str power_cell_section);
+    bool OnPropertiesBoxForUsing(CUIPropertiesBox* m_UIPropertiesBox);
+    bool OnProcessPropertiesBoxClicked(CUIPropertiesBox* m_UIPropertiesBox);
+    void EjectPowerCells();
 };

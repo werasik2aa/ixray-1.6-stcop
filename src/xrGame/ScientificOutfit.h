@@ -10,6 +10,6 @@
 class CScientificOutfit final : public CCustomOutfit
 {
 public:
-	CScientificOutfit() = default;
-	virtual ~CScientificOutfit() override = default;
+    CScientificOutfit() = default;
+    virtual ~CScientificOutfit() override = default;
 };

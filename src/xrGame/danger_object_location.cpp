@@ -12,45 +12,45 @@
 
 static bool IsObjectValid(const CGameObject* object, ALife::_OBJECT_ID object_id)
 {
-	if (object == nullptr)
-	{
-		return false;
-	}
+    if (object == nullptr)
+    {
+        return false;
+    }
 
-	return g_pGameLevel->Objects.net_Find(object_id) == object;
+    return g_pGameLevel->Objects.net_Find(object_id) == object;
 }
 
 const Fvector& CDangerObjectLocation::position() const
 {
-	if (IsObjectValid(m_object, m_object_id))
-	{
-		m_cached_position = m_object->Position();
-	}
+    if (IsObjectValid(m_object, m_object_id))
+    {
+        m_cached_position = m_object->Position();
+    }
 
-	return (m_cached_position);
+    return (m_cached_position);
 }
 
 bool CDangerObjectLocation::useful() const
 {
-	if (IsObjectValid(m_object, m_object_id))
-	{
-		return true;
-	}
+    if (IsObjectValid(m_object, m_object_id))
+    {
+        return true;
+    }
 
-	return (CDangerLocation::useful());
+    return (CDangerLocation::useful());
 }
 
 bool CDangerObjectLocation::operator==(const CObject* object) const
 {
-	if (object == nullptr)
-	{
-		return false;
-	}
+    if (object == nullptr)
+    {
+        return false;
+    }
 
-	if (m_object == object)
-	{
-		return true;
-	}
+    if (m_object == object)
+    {
+        return true;
+    }
 
-	return (m_object_id == object->ID());
+    return (m_object_id == object->ID());
 }

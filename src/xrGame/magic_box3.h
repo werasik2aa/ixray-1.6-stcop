@@ -2,97 +2,97 @@
 
 class MagicBox3 {
 public:
-					MagicBox3		();
-					MagicBox3		(const Fmatrix &m, const Fvector &half_size);
+                    MagicBox3();
+                    MagicBox3(const Fmatrix &m, const Fvector &half_size);
 
-	Fvector&		Center			();
-	const Fvector&	Center			() const;
+    Fvector& Center();
+    const Fvector& Center() const;
 
-	Fvector&		Axis			(int i);
-	const Fvector&	Axis			(int i) const;
-	Fvector*		Axes			();
-	const Fvector*	Axes			() const;
+    Fvector& Axis(int i);
+    const Fvector& Axis(int i) const;
+    Fvector* Axes();
+    const Fvector* Axes() const;
 
-	float&			Extent			(int i);
-	const float&	Extent			(int i) const;
-	float*			Extents			();
-	const float*	Extents			() const;
+    float& Extent(int i);
+    const float& Extent(int i) const;
+    float* Extents();
+    const float* Extents() const;
 
-	void			ComputeVertices	(Fvector *akVertex) const;
+    void ComputeVertices(Fvector *akVertex) const;
 
-	bool			intersects		(const MagicBox3 &box) const;
+    bool intersects(const MagicBox3 &box) const;
 
 protected:
-	Fvector m_kCenter;
-	Fvector m_akAxis[3];
-	float	m_afExtent[3];
+    Fvector m_kCenter;
+    Fvector m_akAxis[3];
+    float m_afExtent[3];
 };
 
 //----------------------------------------------------------------------------
-IC MagicBox3::MagicBox3 () = default;
+IC MagicBox3::MagicBox3() = default;
 
-IC MagicBox3::MagicBox3 (const Fmatrix &m, const Fvector &half_size)
+IC MagicBox3::MagicBox3(const Fmatrix &m, const Fvector &half_size)
 {
-	m_kCenter		= m.c;
-	m_akAxis[0]		= m.i;
-	m_akAxis[1]		= m.j;
-	m_akAxis[2]		= m.k;
-	m_afExtent[0]	= half_size.x;
-	m_afExtent[1]	= half_size.y;
-	m_afExtent[2]	= half_size.z;
+    m_kCenter = m.c;
+    m_akAxis[0] = m.i;
+    m_akAxis[1] = m.j;
+    m_akAxis[2] = m.k;
+    m_afExtent[0] = half_size.x;
+    m_afExtent[1] = half_size.y;
+    m_afExtent[2] = half_size.z;
 }
 
 //----------------------------------------------------------------------------
-IC Fvector& MagicBox3::Center ()
+IC Fvector& MagicBox3::Center()
 {
     return m_kCenter;
 }
 //----------------------------------------------------------------------------
-IC const Fvector& MagicBox3::Center () const
+IC const Fvector& MagicBox3::Center() const
 {
     return m_kCenter;
 }
 //----------------------------------------------------------------------------
-IC Fvector& MagicBox3::Axis (int i)
+IC Fvector& MagicBox3::Axis(int i)
 {
-    VERIFY( 0 <= i && i < 3 );
+    VERIFY(0 <= i && i < 3);
     return m_akAxis[i];
 }
 //----------------------------------------------------------------------------
-IC const Fvector& MagicBox3::Axis (int i) const
+IC const Fvector& MagicBox3::Axis(int i) const
 {
-    VERIFY( 0 <= i && i < 3 );
+    VERIFY(0 <= i && i < 3);
     return m_akAxis[i];
 }
 //----------------------------------------------------------------------------
-IC Fvector* MagicBox3::Axes ()
+IC Fvector* MagicBox3::Axes()
 {
     return m_akAxis;
 }
 //----------------------------------------------------------------------------
-IC const Fvector* MagicBox3::Axes () const
+IC const Fvector* MagicBox3::Axes() const
 {
     return m_akAxis;
 }
 //----------------------------------------------------------------------------
-IC float& MagicBox3::Extent (int i)
+IC float& MagicBox3::Extent(int i)
 {
-    VERIFY( 0 <= i && i < 3 );
+    VERIFY(0 <= i && i < 3);
     return m_afExtent[i];
 }
 //----------------------------------------------------------------------------
-IC const float& MagicBox3::Extent (int i) const
+IC const float& MagicBox3::Extent(int i) const
 {
-    VERIFY( 0 <= i && i < 3 );
+    VERIFY(0 <= i && i < 3);
     return m_afExtent[i];
 }
 //----------------------------------------------------------------------------
-IC float* MagicBox3::Extents ()
+IC float* MagicBox3::Extents()
 {
     return m_afExtent;
 }
 //----------------------------------------------------------------------------
-IC const float* MagicBox3::Extents () const
+IC const float* MagicBox3::Extents() const
 {
     return m_afExtent;
 }

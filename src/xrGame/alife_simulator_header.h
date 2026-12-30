@@ -13,17 +13,17 @@
 
 class CALifeSimulatorHeader final {
 protected:
-	u32								m_version;
+    u32 m_version;
 
 public:
-	IC CALifeSimulatorHeader(const char* section);
-	~CALifeSimulatorHeader();
-	void save(IWriter &tMemoryStream);
-	void load(IReader &tFileStream);
-	void Serialize(ISaveObject& Object);
-	
-	IC		u32						version					() const;
-			bool					valid					(IReader &file_stream) const;
+    IC CALifeSimulatorHeader(const char* section);
+    ~CALifeSimulatorHeader();
+    void save(IWriter &tMemoryStream);
+    void load(IReader &tFileStream);
+    void Serialize(ISaveObject& Object);
+
+    IC u32 version() const;
+            bool valid(IReader &file_stream) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -35,12 +35,12 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CALifeSimulatorHeader::CALifeSimulatorHeader(const char*	section) :
-	m_version	(ALIFE_VERSION)
+IC CALifeSimulatorHeader::CALifeSimulatorHeader(const char* section) :
+    m_version(ALIFE_VERSION)
 {
 }
 
-IC	u32 CALifeSimulatorHeader::version			() const
+IC u32 CALifeSimulatorHeader::version() const
 {
-	return		(m_version);
+    return (m_version);
 }

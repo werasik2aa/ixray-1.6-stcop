@@ -7,12 +7,12 @@
 #include "../../xrEngine/xr_level_controller.h"
 #include "UIXmlInit.h"
 #include "UIHint.h"
-#include "../../xrEngine/xr_input.h"	
+#include "../../xrEngine/xr_input.h"
 
 CUICheckButton::CUICheckButton()
-{	
-	TextItemControl()->SetTextAlignment(CGameFont::alLeft);
-	m_pDependControl = nullptr;
+{
+    TextItemControl()->SetTextAlignment(CGameFont::alLeft);
+    m_pDependControl = nullptr;
 }
 
 CUICheckButton::~CUICheckButton()
@@ -21,97 +21,97 @@ CUICheckButton::~CUICheckButton()
 
 void CUICheckButton::SetDependControl(CUIWindow* pWnd)
 {
-	m_pDependControl = pWnd;
+    m_pDependControl = pWnd;
 }
 
 void CUICheckButton::Update()
 {
-	CUI3tButton::Update();
-	if (m_pDependControl)
-		m_pDependControl->Enable(GetCheck());
+    CUI3tButton::Update();
+    if (m_pDependControl)
+        m_pDependControl->Enable(GetCheck());
 }
 
 
 void CUICheckButton::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
-	SetCheck						(GetOptBoolValue());
+    CUIOptionsItem::SetCurrentOptValue();
+    SetCheck(GetOptBoolValue());
 }
 
 void CUICheckButton::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue	();
-	SaveOptBoolValue				(GetCheck());
+    CUIOptionsItem::SaveOptValue();
+    SaveOptBoolValue(GetCheck());
 }
 
 void CUICheckButton::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
-	m_opt_backup_value = GetCheck();
+    CUIOptionsItem::SaveBackUpOptValue();
+    m_opt_backup_value = GetCheck();
 }
 
 bool CUICheckButton::IsChangedOptValue() const
 {
-	return m_opt_backup_value != GetCheck();
+    return m_opt_backup_value != GetCheck();
 }
 
 void CUICheckButton::UndoOptValue()
 {
-	SetCheck		(m_opt_backup_value);
-	CUIOptionsItem::UndoOptValue();
+    SetCheck(m_opt_backup_value);
+    CUIOptionsItem::UndoOptValue();
 }
 
 
 void CUICheckButton::InitCheckButton(Fvector2 pos, Fvector2 size, const char* texture_name)
 {
-	InitButton				(pos, size);
-	InitTexture2			(texture_name);
-	TextItemControl()->m_wndPos.set	(pos);
-	TextItemControl()->m_wndSize.set	(Fvector2().set(size.x,m_background->Get(S_Enabled)->GetStaticItem()->GetSize().y));
+    InitButton(pos, size);
+    InitTexture2(texture_name);
+    TextItemControl()->m_wndPos.set(pos);
+    TextItemControl()->m_wndSize.set(Fvector2().set(size.x,m_background->Get(S_Enabled)->GetStaticItem()->GetSize().y));
 }
 
 void CUICheckButton::InitTexture2(const char* texture_name)
 {
-	CUI3tButton::InitTexture(texture_name); // "ui_checker"
-	Frect r = m_background->Get(S_Enabled)->GetStaticItem()->GetTextureRect();
-	TextItemControl()->m_TextOffset.x	= TextItemControl()->m_TextOffset.x + r.width();
+    CUI3tButton::InitTexture(texture_name); // "ui_checker"
+    Frect r = m_background->Get(S_Enabled)->GetStaticItem()->GetTextureRect();
+    TextItemControl()->m_TextOffset.x = TextItemControl()->m_TextOffset.x + r.width();
 }
 
 void CUICheckButton::OnFocusLost()
 {
-	if (m_eButtonState == BUTTON_PUSHED && pInput->LeftMouseButtonPressed())
-	{
-		return;
-	}
+    if (m_eButtonState == BUTTON_PUSHED && pInput->LeftMouseButtonPressed())
+    {
+        return;
+    }
 
-	inherited::OnFocusLost();
+    inherited::OnFocusLost();
 }
 
 void CUICheckButton::OnFocusReceive()
 {
-	inherited::OnFocusReceive();
+    inherited::OnFocusReceive();
 }
 
-void CUICheckButton::Show( bool status )
+void CUICheckButton::Show(bool status)
 {
-	inherited::Show( status );
+    inherited::Show(status);
 }
 
-bool CUICheckButton::OnMouseDown( int mouse_btn )
+bool CUICheckButton::OnMouseDown(int mouse_btn)
 {
-	if (mouse_btn==MOUSE_1)
-	{
-		if (GetButtonState() == BUTTON_NORMAL)
-			SetButtonState(BUTTON_PUSHED);
-		else
-			SetButtonState(BUTTON_NORMAL);
-	}
-	SendClickCallback();
-	return true;
+    if (mouse_btn==MOUSE_1)
+    {
+        if (GetButtonState() == BUTTON_NORMAL)
+            SetButtonState(BUTTON_PUSHED);
+        else
+            SetButtonState(BUTTON_NORMAL);
+    }
+    SendClickCallback();
+    return true;
 }
 
-bool CUICheckButton::OnMouseAction( float x, float y, EUIMessages mouse_action )
+bool CUICheckButton::OnMouseAction(float x, float y, EUIMessages mouse_action)
 {
-	return CUIWindow::OnMouseAction(x,y,mouse_action);
+    return CUIWindow::OnMouseAction(x,y,mouse_action);
 }
 

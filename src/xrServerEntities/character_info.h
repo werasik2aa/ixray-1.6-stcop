@@ -1,6 +1,6 @@
 //////////////////////////////////////////////////////////////////////////
 // character_info.h			шаблон, для представления абстрактного песонажа
-// 
+//
 //////////////////////////////////////////////////////////////////////////
 
 #pragma		once
@@ -11,15 +11,15 @@
 class NET_Packet;
 
 #ifndef AI_COMPILER
-	#include "specific_character.h"
+    #include "specific_character.h"
 #endif
 
 #ifdef XRGAME_EXPORTS
-	#include "PhraseDialogDefs.h"
-	#include "character_community.h"
-	#include "character_rank.h"
-	#include "character_reputation.h"
-	class CSE_ALifeTraderAbstract;
+    #include "PhraseDialogDefs.h"
+    #include "character_community.h"
+    #include "character_rank.h"
+    #include "character_reputation.h"
+    class CSE_ALifeTraderAbstract;
 #endif
 
 
@@ -28,17 +28,17 @@ class NET_Packet;
 //////////////////////////////////////////////////////////////////////////
 struct SCharacterProfile : CSharedResource
 {
-	SCharacterProfile ();
-	virtual ~SCharacterProfile ();
+    SCharacterProfile();
+    virtual ~SCharacterProfile();
 
     //если задано, то выбирается именно такой профиль,
-	//иначе ищется случайно,удовлетворяющее шаблону
-	shared_str		m_CharacterId;	
+    //иначе ищется случайно,удовлетворяющее шаблону
+    shared_str m_CharacterId;
 
-	//требуемые параметры персонажа
-	shared_str					m_Class;
-	s32			m_Rank;
-	s32		m_Reputation;
+    //требуемые параметры персонажа
+    shared_str m_Class;
+    s32 m_Rank;
+    s32 m_Reputation;
 };
 
 
@@ -46,98 +46,98 @@ class CInventoryOwner;
 class CSE_ALifeTraderAbstract;
 
 class CCharacterInfo: public CSharedClass<SCharacterProfile, shared_str, false>,
-					  public CXML_IdToIndex<CCharacterInfo>
+                      public CXML_IdToIndex<CCharacterInfo>
 {
 private:
-	typedef CSharedClass	<SCharacterProfile, shared_str, false>	inherited_shared;
-	typedef CXML_IdToIndex	<CCharacterInfo>						id_to_index;
+    typedef CSharedClass <SCharacterProfile, shared_str, false> inherited_shared;
+    typedef CXML_IdToIndex <CCharacterInfo> id_to_index;
 
-	friend id_to_index;
-	friend CInventoryOwner;
-	friend CSE_ALifeTraderAbstract;
+    friend id_to_index;
+    friend CInventoryOwner;
+    friend CSE_ALifeTraderAbstract;
 public:
 
 
 
-								CCharacterInfo		();
-	virtual ~CCharacterInfo		() override;
+                                CCharacterInfo();
+    virtual ~CCharacterInfo() override;
 
-	virtual void Load	(shared_str id);
+    virtual void Load(shared_str id);
 
 #ifdef XRGAME_EXPORTS
-	void 						load				(IReader&);
-	void 						save				(NET_Packet&);
-	virtual void Serialize(ISaveObject& Object);
+    void load(IReader&);
+    void save(NET_Packet&);
+    virtual void Serialize(ISaveObject& Object);
 
-	//инициализация профиля подразумевает
-	//загрузку соответствующего CSpecificCharacter, по 
-	//указанному индексу
-	void	Init				(CSE_ALifeTraderAbstract* trader);
-	void InitSpecificCharacter	(shared_str new_id);
+    //инициализация профиля подразумевает
+    //загрузку соответствующего CSpecificCharacter, по
+    //указанному индексу
+    void Init(CSE_ALifeTraderAbstract* trader);
+    void InitSpecificCharacter(shared_str new_id);
 #endif
 
 protected:
-	const SCharacterProfile*	data				() const	{ VERIFY(inherited_shared::get_sd()); return inherited_shared::get_sd();}
-	SCharacterProfile*			data				()				{ VERIFY(inherited_shared::get_sd()); return inherited_shared::get_sd();}
+    const SCharacterProfile* data() const { VERIFY(inherited_shared::get_sd()); return inherited_shared::get_sd();}
+    SCharacterProfile* data() { VERIFY(inherited_shared::get_sd()); return inherited_shared::get_sd();}
 
-	static void					InitXmlIdToIndex	();
+    static void InitXmlIdToIndex();
 
 
-	//загрузка из XML файла
-	virtual void				load_shared			(const char*) override;
+    //загрузка из XML файла
+    virtual void load_shared(const char*) override;
 
-	//индекс загруженного профиля
-	shared_str					m_ProfileId;
-	
-	//индекс данных о конкретном персонаже, который
-	//используется в данном экземпляре класса
-	shared_str		m_SpecificCharacterId;
+    //индекс загруженного профиля
+    shared_str m_ProfileId;
+
+    //индекс данных о конкретном персонаже, который
+    //используется в данном экземпляре класса
+    shared_str m_SpecificCharacterId;
 
 #ifdef XRGAME_EXPORTS
-	shared_str					m_StartDialog;
+    shared_str m_StartDialog;
 
-	//загруженная информация о конкретном персонаже
-	CSpecificCharacter			m_SpecificCharacter;
+    //загруженная информация о конкретном персонаже
+    CSpecificCharacter m_SpecificCharacter;
 #endif
 
 public:
 
 
 #ifdef XRGAME_EXPORTS
-	shared_str					Profile()			const;
-	const char*						Name()				const;
-	shared_str					Bio()				const;
+    shared_str Profile() const;
+    const char* Name() const;
+    shared_str Bio() const;
 
 
-	const CHARACTER_COMMUNITY&	Community()			const	{ return m_CurrentCommunity;  }
-	const CHARACTER_RANK&		Rank()				const	{ return m_CurrentRank;       }
-	const CHARACTER_REPUTATION&	Reputation()		const	{ return m_CurrentReputation; }
-	float						Sympathy()			const	{ return m_Sympathy; }
-	void						SetSympathy			(float sympathy)							{ m_Sympathy = sympathy; }
-	shared_str					GetCharacterId()	const { return data()->m_CharacterId; }
-	shared_str					GetSpecificCharacterId()	const { return m_SpecificCharacterId; }
+    const CHARACTER_COMMUNITY& Community() const { return m_CurrentCommunity; }
+    const CHARACTER_RANK& Rank() const { return m_CurrentRank; }
+    const CHARACTER_REPUTATION& Reputation() const { return m_CurrentReputation; }
+    float Sympathy() const { return m_Sympathy; }
+    void SetSympathy(float sympathy) { m_Sympathy = sympathy; }
+    shared_str GetCharacterId() const { return data()->m_CharacterId; }
+    shared_str GetSpecificCharacterId() const { return m_SpecificCharacterId; }
 
-	//доступут только у InventoryOwner
+    //доступут только у InventoryOwner
 protected:
-	void						SetRank				(s32			rank);
-	void						SetReputation		(s32		reputation);
-	void						SetCommunity		(s32		community);
+    void SetRank(s32 rank);
+    void SetReputation(s32 reputation);
+    void SetCommunity(s32 community);
 
 public:
-	const shared_str&			IconName			()	const;
+    const shared_str& IconName() const;
 
-	shared_str					StartDialog			()	const;
-	shared_str					SpecificCharacterStartDialog() const;
-	const DIALOG_ID_VECTOR&		ActorDialogs		()	const;
+    shared_str StartDialog() const;
+    shared_str SpecificCharacterStartDialog() const;
+    const DIALOG_ID_VECTOR& ActorDialogs() const;
 #endif
 
 protected:
 
 
 #ifdef XRGAME_EXPORTS
-	CHARACTER_RANK					m_CurrentRank;
-	CHARACTER_REPUTATION			m_CurrentReputation;
-	CHARACTER_COMMUNITY				m_CurrentCommunity;
-	float							m_Sympathy; // % влияния на группировку
+    CHARACTER_RANK m_CurrentRank;
+    CHARACTER_REPUTATION m_CurrentReputation;
+    CHARACTER_COMMUNITY m_CurrentCommunity;
+    float m_Sympathy; // % влияния на группировку
 #endif
 };

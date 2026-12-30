@@ -6,8 +6,8 @@ namespace AnomalyZoneRegistry
 {
 struct SNearbyHazards
 {
-	bool Anomaly = false;
-	bool Radiation = false;
+    bool Anomaly = false;
+    bool Radiation = false;
 };
 
 void Add(CAnomalyZone* Zone);

@@ -16,13 +16,13 @@ using namespace luabind;
 #pragma optimize("s",on)
 void CScriptWorldPropertyWrapper::script_register(lua_State *L)
 {
-	module(L)
-	[
-		class_<CWorldProperty>("world_property")
-			.def(constructor<u32, bool>())
-			.def("condition", &CWorldProperty::condition)
-			.def("value", &CWorldProperty::value)
-			.def(const_self < other<CWorldProperty>())
-			.def(const_self == other<CWorldProperty>())
-	];
+    module(L)
+    [
+        class_<CWorldProperty>("world_property")
+            .def(constructor<u32, bool>())
+            .def("condition", &CWorldProperty::condition)
+            .def("value", &CWorldProperty::value)
+            .def(const_self < other<CWorldProperty>())
+            .def(const_self == other<CWorldProperty>())
+    ];
 }

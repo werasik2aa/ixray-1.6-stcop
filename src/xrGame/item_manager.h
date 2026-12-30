@@ -15,20 +15,20 @@ class CCreature;
 
 class CItemManager : public CObjectManager<const CGameObject > {
 public:
-	typedef CObjectManager<const CGameObject >	inherited;
-	typedef OBJECTS								ITEMS;
+    typedef CObjectManager<const CGameObject > inherited;
+    typedef OBJECTS ITEMS;
 
 private:
-	CCreature		*m_object;
-	CAI_Stalker			*m_stalker;
+    CCreature *m_object;
+    CAI_Stalker *m_stalker;
 
 public:
-						CItemManager	(CCreature *object);
-	virtual bool		useful			(const CGameObject *object) const;
-	bool		is_useful		(const CGameObject *object) const override;
-	virtual	float		evaluate		(const CGameObject *object) const;
-	float		do_evaluate		(const CGameObject *object) const override;
-	void		update			() override;
-			void		remove_links	(CObject *object);
-	virtual	void		on_restrictions_change	();
+                        CItemManager(CCreature *object);
+    virtual bool useful(const CGameObject *object) const;
+    bool is_useful(const CGameObject *object) const override;
+    virtual float evaluate(const CGameObject *object) const;
+    float do_evaluate(const CGameObject *object) const override;
+    void update() override;
+            void remove_links(CObject *object);
+    virtual void on_restrictions_change();
 };

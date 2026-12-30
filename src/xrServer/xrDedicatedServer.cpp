@@ -12,58 +12,58 @@ ENGINE_API void EngineLoopAndDestroy();
 
 void CreateGameWindow()
 {
-	if (g_AppInfo.Window == NULL) {
-		SDL_WindowFlags window_flags = SDL_WINDOW_HIDDEN;
-		u32 screen_width = GetSystemMetrics(SM_CXSCREEN);
-		u32 screen_height = GetSystemMetrics(SM_CYSCREEN);
-		g_AppInfo.Window = SDL_CreateWindow("IX-Ray Dedicated Server", screen_width, screen_height, window_flags);
-	}
+    if (g_AppInfo.Window == NULL) {
+        SDL_WindowFlags window_flags = SDL_WINDOW_HIDDEN;
+        u32 screen_width = GetSystemMetrics(SM_CXSCREEN);
+        u32 screen_height = GetSystemMetrics(SM_CYSCREEN);
+        g_AppInfo.Window = SDL_CreateWindow("IX-Ray Dedicated Server", screen_width, screen_height, window_flags);
+    }
 }
 
 int APIENTRY WinMain
 (
-	HINSTANCE hInstance,
-	HINSTANCE hPrevInstance,
-	char* lpCmdLine,
-	int nCmdShow
+    HINSTANCE hInstance,
+    HINSTANCE hPrevInstance,
+    char* lpCmdLine,
+    int nCmdShow
 ) {
-	if (!SDL_Init(SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
-		return -1;
-	}
-	Debug._initialize(true);
+    if (!SDL_Init(SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
+        return -1;
+    }
+    Debug._initialize(true);
 
-	g_dedicated_server = true;
-	
-	CreateGameWindow();
+    g_dedicated_server = true;
 
-	EngineLoadStage1(lpCmdLine);
+    CreateGameWindow();
 
-	SDL_ShowCursor();
-	EngineLoadStage2();
+    EngineLoadStage1(lpCmdLine);
 
-	Console = new CTextConsole();
-	EngineLoadStage3();
+    SDL_ShowCursor();
+    EngineLoadStage2();
 
-	Engine.External.CreateRendererList();
+    Console = new CTextConsole();
+    EngineLoadStage3();
 
-	Console->Execute("renderer renderer_ds0");
-	
-	Engine.External.Initialize();
-	//Console->Execute("stat_memory");
+    Engine.External.CreateRendererList();
 
-	EngineLoadStage4();
+    Console->Execute("renderer renderer_ds0");
 
-	// Show main wnd
-	SDL_ShowWindow(g_AppInfo.Window);
+    Engine.External.Initialize();
+    //Console->Execute("stat_memory");
 
-	Console->Execute("rs_fullscreen 0");
-	Console->Execute("vid_mode 800x600");
-	Console->Execute("vid_restart");
+    EngineLoadStage4();
 
-	EngineLoadStage5();
-	EngineLoopAndDestroy();
+    // Show main wnd
+    SDL_ShowWindow(g_AppInfo.Window);
 
-	Core._destroy();
+    Console->Execute("rs_fullscreen 0");
+    Console->Execute("vid_mode 800x600");
+    Console->Execute("vid_restart");
 
-	return 0;
+    EngineLoadStage5();
+    EngineLoopAndDestroy();
+
+    Core._destroy();
+
+    return 0;
 }

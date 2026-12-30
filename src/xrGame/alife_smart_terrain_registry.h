@@ -15,20 +15,20 @@ class CSE_ALifeSmartZone;
 
 class CALifeSmartTerrainRegistry {
 public:
-	typedef xr_map<ALife::_OBJECT_ID,CSE_ALifeSmartZone*>	OBJECTS;
+    typedef xr_map<ALife::_OBJECT_ID,CSE_ALifeSmartZone*> OBJECTS;
 
 protected:
-	OBJECTS						m_objects;
+    OBJECTS m_objects;
 
 public:
-	virtual						~CALifeSmartTerrainRegistry	();
-			void				add							(CSE_ALifeDynamicObject *object);
-			void				remove						(CSE_ALifeDynamicObject *object);
-	IC		const OBJECTS		&objects					() const { return					(m_objects); }
-	IC		CSE_ALifeSmartZone	*object						(const ALife::_OBJECT_ID &id) const
-	{
-		OBJECTS::const_iterator	I = objects().find(id);
-		VERIFY					(I != objects().end());
-		return					((*I).second);
-	}
+    virtual ~CALifeSmartTerrainRegistry();
+            void add(CSE_ALifeDynamicObject *object);
+            void remove(CSE_ALifeDynamicObject *object);
+    IC const OBJECTS &objects() const { return (m_objects); }
+    IC CSE_ALifeSmartZone *object(const ALife::_OBJECT_ID &id) const
+    {
+        OBJECTS::const_iterator I = objects().find(id);
+        VERIFY(I != objects().end());
+        return ((*I).second);
+    }
 };

@@ -33,7 +33,7 @@
 
 #define SND_RESAMPLING_QUALITY 3
 
-IC void	volume_lerp(float& c, float t, float s, float dt)
+IC void volume_lerp(float& c, float t, float s, float dt)
 {
     float diff = t - c;
     float diff_a = std::abs(diff);
@@ -67,23 +67,23 @@ struct sound_slot_state
     f32 LastRate = 0.0f;
     f32 fade_volume = 1.0f;
 
-	f32 ReverbDryGain = -1.0f;
-	f32 IndoorFactor = 0.0f;
-	bool IndoorFactorValid = false;
-	u32 SendBus = 0;
-	f32 SendGain = 0.0f;
-	// Mixer::RouteVoice: the voice is mixed into this bus instead of its own
-	u32 RouteBus = 0;
-	// Source frame a shader reads ahead of (SoundShaderSource::Prefetch), -1 when none; reset on play
-	u32 ShaderPrefetch = (u32)-1;
-	// From the sound config, rebuilt on play
-	SoundShaderChain SourceShaders;
-	// Set at runtime on the ref_sound (scripts, Audio Debug)
-	SoundShaderChain Shaders;
-	// Doppler of a 3D voice whose chains have no "doppler" shader; created on the first such block
-	xr_unique_ptr<ISoundShader> DefaultDoppler;
-	u8 VoiceEffects[SND_VOICE_EFFECT_COUNT] = {};
-	alignas(16) u8 VoiceEffectState[SND_VOICE_EFFECT_COUNT][SND_VOICE_EFFECT_STATE_SIZE] = {};
+    f32 ReverbDryGain = -1.0f;
+    f32 IndoorFactor = 0.0f;
+    bool IndoorFactorValid = false;
+    u32 SendBus = 0;
+    f32 SendGain = 0.0f;
+    // Mixer::RouteVoice: the voice is mixed into this bus instead of its own
+    u32 RouteBus = 0;
+    // Source frame a shader reads ahead of (SoundShaderSource::Prefetch), -1 when none; reset on play
+    u32 ShaderPrefetch = (u32)-1;
+    // From the sound config, rebuilt on play
+    SoundShaderChain SourceShaders;
+    // Set at runtime on the ref_sound (scripts, Audio Debug)
+    SoundShaderChain Shaders;
+    // Doppler of a 3D voice whose chains have no "doppler" shader; created on the first such block
+    xr_unique_ptr<ISoundShader> DefaultDoppler;
+    u8 VoiceEffects[SND_VOICE_EFFECT_COUNT] = {};
+    alignas(16) u8 VoiceEffectState[SND_VOICE_EFFECT_COUNT][SND_VOICE_EFFECT_STATE_SIZE] = {};
 };
 
 namespace XRay::Sound::Mixer

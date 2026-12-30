@@ -4,80 +4,80 @@ class CBaseMonster;
 
 class CMonsterMorale {
 
-	// external parameters
-	float			m_hit_quant;
-	float			m_attack_success_quant;
-	float			m_team_mate_die;
-	float			m_v_taking_heart;
-	float			m_v_despondent;
-	float			m_v_stable;
-	float			m_despondent_threshold;
+    // external parameters
+    float m_hit_quant;
+    float m_attack_success_quant;
+    float m_team_mate_die;
+    float m_v_taking_heart;
+    float m_v_despondent;
+    float m_v_stable;
+    float m_despondent_threshold;
 
-	
-	CBaseMonster	*m_object;
 
-	enum EState {
-		eStable,
-		eTakeHeart,
-		eDespondent
-	};
+    CBaseMonster *m_object;
 
-	EState			m_state;
-	
-	float			m_morale;
+    enum EState {
+        eStable,
+        eTakeHeart,
+        eDespondent
+    };
+
+    EState m_state;
+
+    float m_morale;
 
 public:
-				CMonsterMorale		() = default;
-				~CMonsterMorale		() = default;
-	
-		void	init_external		(CBaseMonster *obj);
-		void	load				(const char* section);
-		void	reinit				();
+                CMonsterMorale() = default;
+                ~CMonsterMorale() = default;
 
-		void	on_hit				();
-		void	on_attack_success	();
+        void init_external(CBaseMonster *obj);
+        void load(const char* section);
+        void reinit();
 
-		void	update_schedule		(u32 dt);
+        void on_hit();
+        void on_attack_success();
 
-	IC	void	set_despondent		();
-	IC	void	set_take_heart		();
-	IC	void	set_normal_state	();
+        void update_schedule(u32 dt);
 
-	IC	bool	is_despondent		();
+    IC void set_despondent();
+    IC void set_take_heart();
+    IC void set_normal_state();
 
-	IC	float	get_morale			();
+    IC bool is_despondent();
+
+    IC float get_morale();
 
 private:
-	IC	void	change				(float value);
+    IC void change(float value);
 };
 
-IC void	CMonsterMorale::set_despondent()
+IC void CMonsterMorale::set_despondent()
 {
-	m_state	= eDespondent;
+    m_state = eDespondent;
 }
 
-IC void	CMonsterMorale::set_take_heart()
+IC void CMonsterMorale::set_take_heart()
 {
-	m_state	= eTakeHeart;
+    m_state = eTakeHeart;
 }
 
-IC void	CMonsterMorale::set_normal_state()
+IC void CMonsterMorale::set_normal_state()
 {
-	m_state	= eStable;
+    m_state = eStable;
 }
 
-IC void	CMonsterMorale::change(float value)
+IC void CMonsterMorale::change(float value)
 {
-	m_morale +=	value;
-	clamp	(m_morale,0.f,1.f);
+    m_morale += value;
+    clamp(m_morale,0.f,1.f);
 }
 
-IC bool	CMonsterMorale::is_despondent()
+IC bool CMonsterMorale::is_despondent()
 {
-	return ((m_state == eDespondent) || (m_morale < m_despondent_threshold));
+    return ((m_state == eDespondent) || (m_morale < m_despondent_threshold));
 }
 
 IC float CMonsterMorale::get_morale()
 {
-	return m_morale;
+    return m_morale;
 }

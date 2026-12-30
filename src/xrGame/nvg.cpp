@@ -32,17 +32,17 @@ void CNVG::load(IReader& input_packet)
 
 void CNVG::Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object, "CNVG::Serialize")
-	{
-		CInventoryItemObject::Serialize(Object);
-		IPowerManager::net_serialize(Object);
-		bool NVGEnabled = IsNvgEnabled();
-		Object << NVGEnabled;
-		if (!Object.IsSave())
-		{
-			SetNvgEnabled(NVGEnabled);
-		}
-	}
+    BEGIN_CHUNK(Object, "CNVG::Serialize")
+    {
+        CInventoryItemObject::Serialize(Object);
+        IPowerManager::net_serialize(Object);
+        bool NVGEnabled = IsNvgEnabled();
+        Object << NVGEnabled;
+        if (!Object.IsSave())
+        {
+            SetNvgEnabled(NVGEnabled);
+        }
+    }
 }
 
 void CNVG::OnFrame()
@@ -137,8 +137,8 @@ void CNVG::OnNvgStart()
    // Msg("NVG OnNvgStart");
     if (!m_nvg_effector->IsActive())
     {
-		const Fcolor Color = pSettings->read_if_exists<Fcolor>(m_night_vision_effector_section, "shader_nvg_color", Fcolor(0.3f, 1.0f, 0.2f));
-		m_nvg_effector->Start(m_night_vision_effector_section, true, Color);
+        const Fcolor Color = pSettings->read_if_exists<Fcolor>(m_night_vision_effector_section, "shader_nvg_color", Fcolor(0.3f, 1.0f, 0.2f));
+        m_nvg_effector->Start(m_night_vision_effector_section, true, Color);
     }
 }
 

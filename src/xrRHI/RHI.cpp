@@ -38,229 +38,229 @@ CRHI::CRHI()
 
 CRHI::~CRHI()
 {
-	GRHIRenderViewManager.Clear();
+    GRHIRenderViewManager.Clear();
 
-	xr_delete(DevicePtr);
-	xr_delete(ShaderResourceCache);
-	xr_delete(StateManager);
-	xr_delete(DriverExt);
-	xr_delete(ShaderCompiler);
-	xr_delete(DriverAntiLag);
+    xr_delete(DevicePtr);
+    xr_delete(ShaderResourceCache);
+    xr_delete(StateManager);
+    xr_delete(DriverExt);
+    xr_delete(ShaderCompiler);
+    xr_delete(DriverAntiLag);
 }
 
 IRHIDevice* CRHI::CreateDevice(ERHI_API_LAYER NewAPILevel)
 {
 #ifdef IXR_WINDOWS
-	{
-		PROF_EVENT("g_pGPU");
-		DriverExt = new CNvReader();
-		DriverExt->Initialize();
-		if (!((CNvReader*)(DriverExt))->bSupport)
-		{
-			xr_delete(DriverExt);
-			DriverExt = new CAMDReader;
-			DriverExt->Initialize();
+    {
+        PROF_EVENT("g_pGPU");
+        DriverExt = new CNvReader();
+        DriverExt->Initialize();
+        if (!((CNvReader*)(DriverExt))->bSupport)
+        {
+            xr_delete(DriverExt);
+            DriverExt = new CAMDReader;
+            DriverExt->Initialize();
 
-			if (!CAMDReader::bAMDSupportADL)
-			{
-				xr_delete(DriverExt);
-				DriverExt = new CIntelReader;
-			}
-		}
-	}
+            if (!CAMDReader::bAMDSupportADL)
+            {
+                xr_delete(DriverExt);
+                DriverExt = new CIntelReader;
+            }
+        }
+    }
 #endif
 
-#if defined(IXR_LINUX) 
-	setenv("DXVK_WSI_DRIVER", "SDL3", 1);
+#if defined(IXR_LINUX)
+    setenv("DXVK_WSI_DRIVER", "SDL3", 1);
 #endif
 
-	APILevel = NewAPILevel;
+    APILevel = NewAPILevel;
 
-	switch (NewAPILevel)
-	{
-		case ERHI_API_LAYER::D3D11:
-		{
-			InternalDevice11* Device = new InternalDevice11;
-			if (!Device->CreateD3D11())
-			{
-				xr_delete(Device);
-				APILevel = ERHI_API_LAYER::NOT_CREATED;
-				return nullptr;
-			}
-			DevicePtr = Device;
-			ShaderResourceCache = new DX11ShaderResourceStateCache((ID3D11DeviceContext*)GetContext());
-			StateManager = new RHIStateManagerDX11(static_cast<ID3D11DeviceContext*>(GetContext()));
-			DriverAntiLag = new CAMDAntiLag();
-			break;
-		}
-	}
+    switch (NewAPILevel)
+    {
+        case ERHI_API_LAYER::D3D11:
+        {
+            InternalDevice11* Device = new InternalDevice11;
+            if (!Device->CreateD3D11())
+            {
+                xr_delete(Device);
+                APILevel = ERHI_API_LAYER::NOT_CREATED;
+                return nullptr;
+            }
+            DevicePtr = Device;
+            ShaderResourceCache = new DX11ShaderResourceStateCache((ID3D11DeviceContext*)GetContext());
+            StateManager = new RHIStateManagerDX11(static_cast<ID3D11DeviceContext*>(GetContext()));
+            DriverAntiLag = new CAMDAntiLag();
+            break;
+        }
+    }
 
-	ShaderCompiler = new CRHIShaderCompilerShell(APILevel);
+    ShaderCompiler = new CRHIShaderCompilerShell(APILevel);
 
-	return DevicePtr;
+    return DevicePtr;
 }
 
 void CRHI::BeginFrame()
 {
-	if (DriverAntiLag != nullptr)
-	{
-		DriverAntiLag->Update();
-	}
+    if (DriverAntiLag != nullptr)
+    {
+        DriverAntiLag->Update();
+    }
 }
 
 void CRHI::ResizeBuffers(u32 Width, u32 Height)
 {
-	DevicePtr->ResizeBuffers(Width, Height);
+    DevicePtr->ResizeBuffers(Width, Height);
 }
 
 void* CRHI::GetContext()
 {
-	if (APILevel == ERHI_API_LAYER::NOT_CREATED)
-	{
-		return nullptr;
-	}
-	else if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		return ((InternalDevice11*)DevicePtr)->HWRenderContext;
-	}
+    if (APILevel == ERHI_API_LAYER::NOT_CREATED)
+    {
+        return nullptr;
+    }
+    else if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        return ((InternalDevice11*)DevicePtr)->HWRenderContext;
+    }
 
-	VERIFY(!"Unsupported");
-	return nullptr;
+    VERIFY(!"Unsupported");
+    return nullptr;
 }
 
 void* CRHI::GetImmediateContext()
 {
-	return GetContext();
+    return GetContext();
 }
 
 void* CRHI::CreateDeferredContext()
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		return ((InternalDevice11*)DevicePtr)->CreateDeferredContext();
-	}
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        return ((InternalDevice11*)DevicePtr)->CreateDeferredContext();
+    }
 
-	VERIFY(!"Unsupported");
-	return nullptr;
+    VERIFY(!"Unsupported");
+    return nullptr;
 }
 
 void CRHI::ReleaseDeferredContext(void* context)
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		((InternalDevice11*)DevicePtr)->ReleaseDeferredContext((ID3D11DeviceContext*)context);
-		return;
-	}
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        ((InternalDevice11*)DevicePtr)->ReleaseDeferredContext((ID3D11DeviceContext*)context);
+        return;
+    }
 
-	VERIFY(!"Unsupported");
+    VERIFY(!"Unsupported");
 }
 
 IRHIStateManager* CRHI::CreateStateManager(void* context)
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		auto* dxContext = context
-			? static_cast<ID3D11DeviceContext*>(context)
-			: static_cast<ID3D11DeviceContext*>(GetContext());
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        auto* dxContext = context
+            ? static_cast<ID3D11DeviceContext*>(context)
+            : static_cast<ID3D11DeviceContext*>(GetContext());
 
-		return new RHIStateManagerDX11(dxContext);
-	}
+        return new RHIStateManagerDX11(dxContext);
+    }
 
-	VERIFY(!"Unsupported");
-	return nullptr;
+    VERIFY(!"Unsupported");
+    return nullptr;
 }
 
 void CRHI::DestroyStateManager(IRHIStateManager* manager)
 {
-	xr_delete(manager);
+    xr_delete(manager);
 }
 
 void* CRHI::GetSwapchain()
 {
-	if (APILevel == ERHI_API_LAYER::NOT_CREATED)
-	{
-		return nullptr;
-	}
-	else  if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		return ((InternalDevice11*)DevicePtr)->HWSwapchain;
-	}
+    if (APILevel == ERHI_API_LAYER::NOT_CREATED)
+    {
+        return nullptr;
+    }
+    else if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        return ((InternalDevice11*)DevicePtr)->HWSwapchain;
+    }
 
-	VERIFY(!"Unsupported");
-	return nullptr;
+    VERIFY(!"Unsupported");
+    return nullptr;
 }
 
 void CRHI::ClearRawTarget(void* Target, ERTColor Transparent)
 {
-	DevicePtr->ClearTarget(Target, Transparent);
+    DevicePtr->ClearTarget(Target, Transparent);
 }
 
 void CRHI::ClearTarget(IRHIRenderTargetView* Target, ERTColor Transparent)
 {
-	if (Target == nullptr)
-	{
-		return;
-	}
-	DevicePtr->ClearTarget(Target->GetRawRTV(), Transparent);
+    if (Target == nullptr)
+    {
+        return;
+    }
+    DevicePtr->ClearTarget(Target->GetRawRTV(), Transparent);
 }
 
 void CRHI::ClearTarget(IRHIRenderTargetView* Target, const float* Color)
 {
-	if (Target == nullptr)
-	{
-		return;
-	}
+    if (Target == nullptr)
+    {
+        return;
+    }
 
-	DevicePtr->ClearTarget(Target->GetRawRTV(), Color);
+    DevicePtr->ClearTarget(Target->GetRawRTV(), Color);
 }
 
 void CRHI::ClearDepthStencil(IRHIDepthStencilView* View, ERHI_CLEAR_TARGET TargetFlags, float Depth, u8 Stencil)
 {
-	DevicePtr->ClearDepthStencil(View, TargetFlags, Depth, Stencil);
+    DevicePtr->ClearDepthStencil(View, TargetFlags, Depth, Stencil);
 }
 
 void CRHI::GenerateMips(IRHIShaderResourceView* SRV)
 {
-	DevicePtr->GenerateMips(SRV);
+    DevicePtr->GenerateMips(SRV);
 }
 
 void CRHI::CopySurface(IRHIRenderTargetView* Dest, IRHIRenderTargetView* Source)
 {
-	DevicePtr->CopySurface(Dest, Source);
+    DevicePtr->CopySurface(Dest, Source);
 }
 
 void CRHI::CopySurface(IRHISurface* Dest, IRHISurface* Source)
 {
-	DevicePtr->CopySurface(Dest, Source);
+    DevicePtr->CopySurface(Dest, Source);
 }
 
 void CRHI::Present()
 {
-	DevicePtr->Present();
+    DevicePtr->Present();
 }
 
 xr_vector<shared_str> CRHI::DisplaySizeArray()
 {
-	auto IsValidAspectLambda = [](int W, int H, bool Check21x9)
-	{
-		float Aspect = float(W) / float(H);
+    auto IsValidAspectLambda = [](int W, int H, bool Check21x9)
+    {
+        float Aspect = float(W) / float(H);
 
-		// 4:3
-		if (fabs(Aspect - 4.0f / 3.0f) < 0.02f) return true;
+        // 4:3
+        if (fabs(Aspect - 4.0f / 3.0f) < 0.02f) return true;
 
-		// 5:4
-		if (fabs(Aspect - 5.0f / 4.0f) < 0.02f) return true;
+        // 5:4
+        if (fabs(Aspect - 5.0f / 4.0f) < 0.02f) return true;
 
-		// 16:9
-		if (fabs(Aspect - 16.0f / 9.0f) < 0.02f) return true;
+        // 16:9
+        if (fabs(Aspect - 16.0f / 9.0f) < 0.02f) return true;
 
-		// 16:10
-		if (fabs(Aspect - 16.0f / 10.0f) < 0.02f) return true;
+        // 16:10
+        if (fabs(Aspect - 16.0f / 10.0f) < 0.02f) return true;
 
-		if (Check21x9 && fabs(Aspect - 21.0f / 3.0f) < 0.02f) return true;
+        if (Check21x9 && fabs(Aspect - 21.0f / 3.0f) < 0.02f) return true;
 
-		return false;
-	};
+        return false;
+    };
 
     xr_vector<shared_str> Result = xr_vector<shared_str>();
 
@@ -276,10 +276,10 @@ xr_vector<shared_str> CRHI::DisplaySizeArray()
     for (int D = 0; D < NumDisplays; ++D)
     {
         SDL_DisplayID DisplayID = Displays[D];
-		const SDL_DisplayMode* DesktopMode = SDL_GetDesktopDisplayMode(DisplayID);
+        const SDL_DisplayMode* DesktopMode = SDL_GetDesktopDisplayMode(DisplayID);
 
-		const float Aspect = float(DesktopMode->w) / float(DesktopMode->h);
-		bool bSupports21by9 = fabs(Aspect - 21.0f / 9.0f) < 0.02f;
+        const float Aspect = float(DesktopMode->w) / float(DesktopMode->h);
+        bool bSupports21by9 = fabs(Aspect - 21.0f / 9.0f) < 0.02f;
 
         if (DesktopMode == nullptr)
         {
@@ -301,10 +301,10 @@ xr_vector<shared_str> CRHI::DisplaySizeArray()
 
                 if (ModePtr->w >= 1024 && ModePtr->w <= DesktopMode->w && ModePtr->h <= DesktopMode->h)
                 {
-					if (!IsValidAspectLambda(ModePtr->w, ModePtr->h, bSupports21by9))
-					{
-						continue;
-					}
+                    if (!IsValidAspectLambda(ModePtr->w, ModePtr->h, bSupports21by9))
+                    {
+                        continue;
+                    }
 
                     Modes.push_back({ ModePtr->w, ModePtr->h });
                 }
@@ -338,210 +338,210 @@ xr_vector<shared_str> CRHI::DisplaySizeArray()
         Result.push_back(Str);
     }
 
-	std::reverse(Result.begin(), Result.end());
+    std::reverse(Result.begin(), Result.end());
 
     return Result;
 }
 
 IRHISurface* CRHI::CreateTexture3D(const RHITextureDesc& Desc, RHISubResource* SubResource)
 {
-	return DevicePtr->GetTextureFactory()->CreateTexture3D(Desc, SubResource);
+    return DevicePtr->GetTextureFactory()->CreateTexture3D(Desc, SubResource);
 }
 
 IRHISurface* CRHI::CreateTexture2D(const RHITextureDesc& Desc, RHISubResource& SubResource)
 {
-	return DevicePtr->GetTextureFactory()->CreateTexture2D(Desc, &SubResource);
+    return DevicePtr->GetTextureFactory()->CreateTexture2D(Desc, &SubResource);
 }
 
 IRHISurface* CRHI::CreateTextureFromMemory(const void* data, u32 size, const RHITextureDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateTextureFromMemory(data, size, desc);
+    return DevicePtr->GetTextureFactory()->CreateTextureFromMemory(data, size, desc);
 }
 
 IRHISurface* CRHI::CreateRenderTarget(const RHITextureDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateRenderTarget(desc);
+    return DevicePtr->GetTextureFactory()->CreateRenderTarget(desc);
 }
 
 IRHISurface* CRHI::CreateDepthStencil(const RHITextureDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateDepthStencil(desc);
+    return DevicePtr->GetTextureFactory()->CreateDepthStencil(desc);
 }
 
 IRHIShaderResourceView* CRHI::CreateShaderResourceView(IRHIBuffer* Buffer, const RHIShaderResourceViewDesc* desc)
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		ID3D11Device* DxDevice = (ID3D11Device*)((InternalDevice11*)DevicePtr)->RawDevice;
-		D3D11_SHADER_RESOURCE_VIEW_DESC Desc = {};
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        ID3D11Device* DxDevice = (ID3D11Device*)((InternalDevice11*)DevicePtr)->RawDevice;
+        D3D11_SHADER_RESOURCE_VIEW_DESC Desc = {};
 
-		Desc.Format = (DXGI_FORMAT)desc->Format;
-		Desc.Buffer.ElementWidth = desc->ElementWidth;
-		Desc.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
+        Desc.Format = (DXGI_FORMAT)desc->Format;
+        Desc.Buffer.ElementWidth = desc->ElementWidth;
+        Desc.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
 
-		ID3D11ShaderResourceView* srv = nullptr;
-		R_CHK(DxDevice->CreateShaderResourceView(((CD3D11Buffer*)Buffer)->GetD3DObject(), &Desc, &srv));
+        ID3D11ShaderResourceView* srv = nullptr;
+        R_CHK(DxDevice->CreateShaderResourceView(((CD3D11Buffer*)Buffer)->GetD3DObject(), &Desc, &srv));
 
-		return new DX11ShaderResourceView(srv, nullptr);
-	}
-	else
-	{
-		VERIFY(!"Unsupported");
-		return nullptr;
-	}
+        return new DX11ShaderResourceView(srv, nullptr);
+    }
+    else
+    {
+        VERIFY(!"Unsupported");
+        return nullptr;
+    }
 }
 
 IRHIShaderResourceView* CRHI::CreateShaderResourceView(IRHISurface* Surface, const RHIShaderResourceViewDesc* desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateShaderResourceView(Surface, desc);
+    return DevicePtr->GetTextureFactory()->CreateShaderResourceView(Surface, desc);
 }
 
 IRHIRenderTargetView* CRHI::CreateRenderTargetView(IRHISurface* Surface, const RHIRenderTargetViewDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateRenderTargetView(Surface, desc);
+    return DevicePtr->GetTextureFactory()->CreateRenderTargetView(Surface, desc);
 }
 
 IRHIDepthStencilView* CRHI::CreateDepthStencilView(IRHISurface* Surface, const RHIDepthStencilViewDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateDepthStencilView(Surface, desc);
+    return DevicePtr->GetTextureFactory()->CreateDepthStencilView(Surface, desc);
 }
 
 IRHIUnorderedAccessView* CRHI::CreateUAV(IRHISurface* Surface, const RHIUAVDesc& desc)
 {
-	return DevicePtr->GetTextureFactory()->CreateUAV(Surface, desc);
+    return DevicePtr->GetTextureFactory()->CreateUAV(Surface, desc);
 }
 
 IRHIBuffer* CRHI::CreateBuffer(const RHIBufferDesc& desc, const RHIBufferSubresource* pSubresource)
 {
-	return DevicePtr->CreateBuffer(desc, pSubresource);
+    return DevicePtr->CreateBuffer(desc, pSubresource);
 }
 
 IRHIShaderDeclaration* CRHI::CreateDecl(const RHIInputElementDesc* Desc, size_t DeclSize)
 {
-	IRHIShaderDeclaration* Decl = nullptr;
+    IRHIShaderDeclaration* Decl = nullptr;
 
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		Decl = new DX11ShaderDeclaration(Desc, DeclSize);
-	}
-	
-	return Decl;
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        Decl = new DX11ShaderDeclaration(Desc, DeclSize);
+    }
+
+    return Decl;
 }
 
 void CRHI::SetConstantBuffers(u32 Start, u32 Count, IRHIBuffer* const* Buffers, ERHI_SHADER_TYPE Type)
 {
-	if (APILevel != ERHI_API_LAYER::D3D11)
-		return;
+    if (APILevel != ERHI_API_LAYER::D3D11)
+        return;
 
-	VERIFY(Count <= RHI_MAX_CONSTANT_BUFFERS);
+    VERIFY(Count <= RHI_MAX_CONSTANT_BUFFERS);
 
-	ID3D11Buffer* DXBuffer[RHI_MAX_CONSTANT_BUFFERS];
-	for (u32 i = 0; i < Count; ++i)
-		DXBuffer[i] = Buffers[i] ? ((CD3D11Buffer*)Buffers[i])->GetD3DObject() : nullptr;
+    ID3D11Buffer* DXBuffer[RHI_MAX_CONSTANT_BUFFERS];
+    for (u32 i = 0; i < Count; ++i)
+        DXBuffer[i] = Buffers[i] ? ((CD3D11Buffer*)Buffers[i])->GetD3DObject() : nullptr;
 
-	ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
-	switch (Type)
-	{
-		case ERHI_SHADER_TYPE::PS: Context->PSSetConstantBuffers(Start, Count, DXBuffer); break;
-		case ERHI_SHADER_TYPE::VS: Context->VSSetConstantBuffers(Start, Count, DXBuffer); break;
-		case ERHI_SHADER_TYPE::GS: Context->GSSetConstantBuffers(Start, Count, DXBuffer); break;
-		case ERHI_SHADER_TYPE::HS: Context->HSSetConstantBuffers(Start, Count, DXBuffer); break;
-		case ERHI_SHADER_TYPE::DS: Context->DSSetConstantBuffers(Start, Count, DXBuffer); break;
-		case ERHI_SHADER_TYPE::CS: Context->CSSetConstantBuffers(Start, Count, DXBuffer); break;
-	}
+    ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
+    switch (Type)
+    {
+        case ERHI_SHADER_TYPE::PS: Context->PSSetConstantBuffers(Start, Count, DXBuffer); break;
+        case ERHI_SHADER_TYPE::VS: Context->VSSetConstantBuffers(Start, Count, DXBuffer); break;
+        case ERHI_SHADER_TYPE::GS: Context->GSSetConstantBuffers(Start, Count, DXBuffer); break;
+        case ERHI_SHADER_TYPE::HS: Context->HSSetConstantBuffers(Start, Count, DXBuffer); break;
+        case ERHI_SHADER_TYPE::DS: Context->DSSetConstantBuffers(Start, Count, DXBuffer); break;
+        case ERHI_SHADER_TYPE::CS: Context->CSSetConstantBuffers(Start, Count, DXBuffer); break;
+    }
 }
 
 void CRHI::GPUStatsBegin() const
 {
-	if (!GPUStatsEnable)
-	{
-		return;
-	}
+    if (!GPUStatsEnable)
+    {
+        return;
+    }
 
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
 #if defined(DEBUG_DRAW) && defined(IXR_WINDOWS)
-		GPUEvents_BeginRendering();
+        GPUEvents_BeginRendering();
 #endif
-	}
+    }
 }
 
 const RHI_GPU_EVENT& CRHI::GPUStats() const
 {
-	static RHI_GPU_EVENT DummyEvents = {};
-	if (!GPUStatsEnable)
-	{
-		return DummyEvents;
-	}
+    static RHI_GPU_EVENT DummyEvents = {};
+    if (!GPUStatsEnable)
+    {
+        return DummyEvents;
+    }
 
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
 #if defined(DEBUG_DRAW) && defined(IXR_WINDOWS)
-		return GPUEvents_Statistics();
+        return GPUEvents_Statistics();
 #endif
-	}
+    }
 
-	return DummyEvents;
+    return DummyEvents;
 }
 
 void CRHI::GPUStatsEnd() const
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
 #if defined(DEBUG_DRAW) && defined(IXR_WINDOWS)
-		GPUEvents_EndRendering();
+        GPUEvents_EndRendering();
 #endif
-	}
+    }
 }
 
 void CRHI::ClearVertexBuffer(u32 vb_stride)
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
 
-		u32	iOffset = 0;
-		Context->IASetVertexBuffers(0, 1, nullptr, &vb_stride, &iOffset);
-	}
+        u32 iOffset = 0;
+        Context->IASetVertexBuffers(0, 1, nullptr, &vb_stride, &iOffset);
+    }
 }
 
 void CRHI::SetPrimitiveTopology(ERHI_PRIMITIVE_TOPOLOGY topology)
 {
-	DevicePtr->SetPrimitiveTopology(topology);
+    DevicePtr->SetPrimitiveTopology(topology);
 }
 
 void CRHI::Draw(u32 startVertex, u32 primitiveCount)
 {
-	DevicePtr->Draw(startVertex, primitiveCount);
+    DevicePtr->Draw(startVertex, primitiveCount);
 }
 
 void CRHI::DrawIndexed(u32 baseVertex, u32 startVertex, u32 vertexCount, u32 startIndex, u32 primitiveCount)
 {
-	DevicePtr->DrawIndexed(baseVertex, startVertex, vertexCount, startIndex, primitiveCount);
+    DevicePtr->DrawIndexed(baseVertex, startVertex, vertexCount, startIndex, primitiveCount);
 }
 
 void CRHI::DrawIndexedInstanced(u32 baseVertex, u32 startVertex, u32 vertexCount, u32 startIndex, u32 primitiveCount, u32 instanceCount, u32 startInstanceLocation)
 {
-	DevicePtr->DrawIndexedInstanced(baseVertex, startVertex, vertexCount, startIndex, primitiveCount, instanceCount, startInstanceLocation);
+    DevicePtr->DrawIndexedInstanced(baseVertex, startVertex, vertexCount, startIndex, primitiveCount, instanceCount, startInstanceLocation);
 }
 
 void CRHI::DrawNoInputAssembly(u32 vertexCount)
 {
-	DevicePtr->DrawNoInputAssembly(vertexCount);
+    DevicePtr->DrawNoInputAssembly(vertexCount);
 }
 
 void CRHI::ClearIndexBuffer()
 {
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
-		Context->IASetIndexBuffer(nullptr, DXGI_FORMAT_R16_UINT, 0);
-	}
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
+        Context->IASetIndexBuffer(nullptr, DXGI_FORMAT_R16_UINT, 0);
+    }
 }
 
 bool CRHI::IsTessPass() const
 {
-	return Shaders[(size_t)ERHI_SHADER_TYPE::HS] || Shaders[(size_t)ERHI_SHADER_TYPE::DS];
+    return Shaders[(size_t)ERHI_SHADER_TYPE::HS] || Shaders[(size_t)ERHI_SHADER_TYPE::DS];
 }
 
 #ifndef D3D11_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT
@@ -551,135 +551,135 @@ bool CRHI::IsTessPass() const
 u32 CRHI::GetInputElementDescStride(const RHIInputElementDesc* Desc, u32 DescSize)
 {
 #ifdef IXR_WINDOWS
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		u32 Offsets[D3D11_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT] = {};
-		u32 Strides[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        u32 Offsets[D3D11_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT] = {};
+        u32 Strides[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
 
-		DirectX::ComputeInputLayout((D3D11_INPUT_ELEMENT_DESC*)Desc, DescSize, Offsets, Strides);
-		return Strides[0];
-	}
-	else
+        DirectX::ComputeInputLayout((D3D11_INPUT_ELEMENT_DESC*)Desc, DescSize, Offsets, Strides);
+        return Strides[0];
+    }
+    else
 #elif defined(IXR_APPLE_SERIES) || defined(__linux__)
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		const D3D11_INPUT_ELEMENT_DESC* Decl = (const D3D11_INPUT_ELEMENT_DESC*)Desc;
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        const D3D11_INPUT_ELEMENT_DESC* Decl = (const D3D11_INPUT_ELEMENT_DESC*)Desc;
 
-		u32 Strides[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
-		u32 PrevABO[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
+        u32 Strides[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
+        u32 PrevABO[D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT] = {};
 
-		for (u32 j = 0; j < DescSize; ++j)
-		{
-			const u32 Slot = Decl[j].InputSlot;
-			if (Slot >= D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT)
-			{
-				// ignore bad input slots
-				continue;
-			}
+        for (u32 j = 0; j < DescSize; ++j)
+        {
+            const u32 Slot = Decl[j].InputSlot;
+            if (Slot >= D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT)
+            {
+                // ignore bad input slots
+                continue;
+            }
 
-			const size_t Bpe = DirectX::BytesPerElement(Decl[j].Format);
-			if (!Bpe)
-			{
-				// ignore invalid format
-				continue;
-			}
+            const size_t Bpe = DirectX::BytesPerElement(Decl[j].Format);
+            if (!Bpe)
+            {
+                // ignore invalid format
+                continue;
+            }
 
-			const u32 Alignment = (Bpe == 1) ? 1 : (Bpe == 2) ? 2 : 4;
+            const u32 Alignment = (Bpe == 1) ? 1 : (Bpe == 2) ? 2 : 4;
 
-			u32 AlignedByteOffset = Decl[j].AlignedByteOffset;
-			if (AlignedByteOffset == D3D11_APPEND_ALIGNED_ELEMENT)
-			{
-				AlignedByteOffset = PrevABO[Slot];
-			}
+            u32 AlignedByteOffset = Decl[j].AlignedByteOffset;
+            if (AlignedByteOffset == D3D11_APPEND_ALIGNED_ELEMENT)
+            {
+                AlignedByteOffset = PrevABO[Slot];
+            }
 
-			Strides[Slot] = std::max<u32>(Strides[Slot], u32(AlignedByteOffset + Bpe));
-			PrevABO[Slot] = u32(AlignedByteOffset + Bpe + (Bpe % Alignment));
-		}
+            Strides[Slot] = std::max<u32>(Strides[Slot], u32(AlignedByteOffset + Bpe));
+            PrevABO[Slot] = u32(AlignedByteOffset + Bpe + (Bpe % Alignment));
+        }
 
-		return Strides[0];
-	}
-	else
+        return Strides[0];
+    }
+    else
 #endif
-	{
-		VERIFY(!"Implement me!");
-	}
+    {
+        VERIFY(!"Implement me!");
+    }
 
-	return u32(-1);
+    return u32(-1);
 }
 
 HRESULT CRHI::BuildShader(const char* shader_dir, const void* srcData, size_t srcSize, const char* sourceName, const void* defines, void* include, const char* entryPoint, const char* target, u32 flags1, u32 flags2, xr_vector<u8>& code, xr_vector<u8>& errors)
 {
-	return ShaderCompiler->Build(shader_dir, srcData, srcSize, sourceName, defines, include, entryPoint, target, flags1, flags2, code, errors);
+    return ShaderCompiler->Build(shader_dir, srcData, srcSize, sourceName, defines, include, entryPoint, target, flags1, flags2, code, errors);
 }
 
 void CRHI::EvictManagedResources()
 {
-	DevicePtr->EvictManagedResources();
+    DevicePtr->EvictManagedResources();
 }
 
 void CRHI::SetShader(void* NativeShader, ERHI_SHADER_TYPE Type)
 {
-	if (Shaders[(size_t)Type] == NativeShader)
-	{
-		return;
-	}
+    if (Shaders[(size_t)Type] == NativeShader)
+    {
+        return;
+    }
 
-	if (APILevel == ERHI_API_LAYER::D3D11)
-	{
-		ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
+    if (APILevel == ERHI_API_LAYER::D3D11)
+    {
+        ID3D11DeviceContext* Context = (ID3D11DeviceContext*)GetContext();
 
-		switch (Type)
-		{
-			case ERHI_SHADER_TYPE::PS: Context->PSSetShader((ID3D11PixelShader*)NativeShader, nullptr, 0); break;
-			case ERHI_SHADER_TYPE::VS: Context->VSSetShader((ID3D11VertexShader*)NativeShader, nullptr, 0); break;
-			case ERHI_SHADER_TYPE::GS: Context->GSSetShader((ID3D11GeometryShader*)NativeShader, nullptr, 0); break;
-			case ERHI_SHADER_TYPE::HS: Context->HSSetShader((ID3D11HullShader*)NativeShader, nullptr, 0); break;
-			case ERHI_SHADER_TYPE::DS: Context->DSSetShader((ID3D11DomainShader*)NativeShader, nullptr, 0); break;
-			case ERHI_SHADER_TYPE::CS: Context->CSSetShader((ID3D11ComputeShader*)NativeShader, nullptr, 0); break;
-			default: break;
-		}
-	}
+        switch (Type)
+        {
+            case ERHI_SHADER_TYPE::PS: Context->PSSetShader((ID3D11PixelShader*)NativeShader, nullptr, 0); break;
+            case ERHI_SHADER_TYPE::VS: Context->VSSetShader((ID3D11VertexShader*)NativeShader, nullptr, 0); break;
+            case ERHI_SHADER_TYPE::GS: Context->GSSetShader((ID3D11GeometryShader*)NativeShader, nullptr, 0); break;
+            case ERHI_SHADER_TYPE::HS: Context->HSSetShader((ID3D11HullShader*)NativeShader, nullptr, 0); break;
+            case ERHI_SHADER_TYPE::DS: Context->DSSetShader((ID3D11DomainShader*)NativeShader, nullptr, 0); break;
+            case ERHI_SHADER_TYPE::CS: Context->CSSetShader((ID3D11ComputeShader*)NativeShader, nullptr, 0); break;
+            default: break;
+        }
+    }
 
-	Shaders[(size_t)Type] = NativeShader;
+    Shaders[(size_t)Type] = NativeShader;
 }
 
 void CRHI::SetViewport(RHIViewport& VP)
 {
-	DevicePtr->SetViewport(VP);
+    DevicePtr->SetViewport(VP);
 }
 
 void CRHI::SetScissorRect(Irect* R)
 {
-	GRHI->StateManager->EnableScissoring(R != nullptr);
-	DevicePtr->SetScissorRect(R);
+    GRHI->StateManager->EnableScissoring(R != nullptr);
+    DevicePtr->SetScissorRect(R);
 }
 
 void CRHI::SetUnorderedAccessViews(IRHIUnorderedAccessView* View, u32 ID, bool bForce)
 {
-	GRHIRenderViewManager.SetUnorderedAccessViews(View, ID, bForce);
+    GRHIRenderViewManager.SetUnorderedAccessViews(View, ID, bForce);
 }
 
 void CRHI::SetRenderTargetView(IRHIRenderTargetView* pRenderTargetView, u32 ID, bool bForce)
 {
-	GRHIRenderViewManager.SetRenderTargetView(pRenderTargetView, ID, bForce);
+    GRHIRenderViewManager.SetRenderTargetView(pRenderTargetView, ID, bForce);
 }
 
 void CRHI::SetDepthStencilView(IRHIDepthStencilView* pDepthStencilView, bool bForce)
 {
-	GRHIRenderViewManager.SetDepthStencilView(pDepthStencilView, bForce);
+    GRHIRenderViewManager.SetDepthStencilView(pDepthStencilView, bForce);
 }
 
 void CRHI::ApplyRenderTargetChange()
 {
-	GRHIRenderViewManager.ApplyRenderTargetChange();
+    GRHIRenderViewManager.ApplyRenderTargetChange();
 }
 
 IRHIDepthStencilView* CRHI::GetDepthStencilView() const
 {
-	return GRHIRenderViewManager.DepthStencilView;
+    return GRHIRenderViewManager.DepthStencilView;
 }
 
 IRHIRenderTargetView* CRHI::GetRenderTargetView(size_t ID) const
 {
-	return GRHIRenderViewManager.RenderTargetViews[ID];
+    return GRHIRenderViewManager.RenderTargetViews[ID];
 }

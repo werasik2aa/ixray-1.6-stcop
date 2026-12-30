@@ -176,15 +176,15 @@ inline unsigned long GetLastError()
 #if defined(IXR_ARM64) && defined(__cplusplus)
 struct __m256
 {
-	float m256_f32[8];
+    float m256_f32[8];
 };
 
 inline void _mm256_stream_ps(float* destination, const __m256& source)
 {
-	for (int i = 0; i < 8; ++i)
-	{
-		destination[i] = source.m256_f32[i];
-	}
+    for (int i = 0; i < 8; ++i)
+    {
+        destination[i] = source.m256_f32[i];
+    }
 }
 #endif
 

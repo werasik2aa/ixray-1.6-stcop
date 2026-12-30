@@ -27,22 +27,22 @@ SGameTaskObjective* CGameTask::GetObjective_script(u16 objective_id)
 #pragma optimize("s",on)
 void CGameTask::script_register(lua_State *L)
 {
-	module(L)
-		[
-			class_<enum_exporter<ETaskState> >("task")
-				.enum_("task_state")
-				[
-					value("fail",					int(eTaskStateFail)),
-					value("in_progress",			int(eTaskStateInProgress)),
-					value("completed",				int(eTaskStateCompleted)),
-					value("task_dummy",				int(eTaskStateDummy))
-				]
-				.enum_("task_type")
-				[
-					value("storyline",				int(eTaskTypeStoryline)),
-					value("additional",				int(eTaskTypeAdditional)),
-					value("insignificant",			int(eTaskTypeInsignificant))
-				],
+    module(L)
+        [
+            class_<enum_exporter<ETaskState> >("task")
+                .enum_("task_state")
+                [
+                    value("fail", int(eTaskStateFail)),
+                    value("in_progress", int(eTaskStateInProgress)),
+                    value("completed", int(eTaskStateCompleted)),
+                    value("task_dummy", int(eTaskStateDummy))
+                ]
+                .enum_("task_type")
+                [
+                    value("storyline", int(eTaskTypeStoryline)),
+                    value("additional", int(eTaskTypeAdditional)),
+                    value("insignificant", int(eTaskTypeInsignificant))
+                ],
 
 
         class_<SGameTaskObjective>("SGameTaskObjective")
@@ -51,7 +51,7 @@ void CGameTask::script_register(lua_State *L)
 
             .def("get_title", &SGameTaskObjective::GetTitle_script)
             .def("set_title", &SGameTaskObjective::SetTitle_script)
-                
+
             .def("get_description", &SGameTaskObjective::GetDescription_script)
             .def("set_description", &SGameTaskObjective::SetDescription_script)
 
@@ -69,7 +69,7 @@ void CGameTask::script_register(lua_State *L)
             .def("set_map_hint", &SGameTaskObjective::SetMapHint_script)
             .def("set_map_location", &SGameTaskObjective::SetMapLocation_script)
             .def("set_map_object_id", &SGameTaskObjective::SetMapObjectID_script)
-            .def("set_object_id",     &SGameTaskObjective::SetMapObjectID_script) // Shadow of Chernobyl scripts
+            .def("set_object_id", &SGameTaskObjective::SetMapObjectID_script) // Shadow of Chernobyl scripts
             .def_readwrite("def_ml_enabled", &CGameTask::m_def_location_enabled)
 
             .def("remove_map_locations", &SGameTaskObjective::RemoveMapLocations)
@@ -95,7 +95,7 @@ void CGameTask::script_register(lua_State *L)
 
             .def("get_priority", &CGameTask::GetPriority_script)
             .def("set_priority", &CGameTask::SetPriority_script)
- 
+
             .def("add_objective", &CGameTask::AddObjective_script, adopt<2>())
             .def("get_objective", &CGameTask::GetObjective_script)
 

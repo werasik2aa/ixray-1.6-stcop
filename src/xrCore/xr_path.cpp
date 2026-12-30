@@ -6,93 +6,93 @@
 
 namespace
 {
-	xr_string pathToXrString(const std::filesystem::path& p)
-	{
+    xr_string pathToXrString(const std::filesystem::path& p)
+    {
 #ifdef IXR_WINDOWS
-		const std::wstring& wide = p.native();
-		if (wide.empty())
-			return xr_string();
+        const std::wstring& wide = p.native();
+        if (wide.empty())
+            return xr_string();
 
-		string_path Buffer;
-		BOOL usedDefaultChar = FALSE;
-		const int Written = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), Buffer, sizeof(Buffer), nullptr, &usedDefaultChar);
-		if (Written > 0 && Written < static_cast<int>(sizeof(Buffer)) && !usedDefaultChar)
-		{
-			Buffer[Written] = '\0';
-			return xr_string(Buffer);
-		}
+        string_path Buffer;
+        BOOL usedDefaultChar = FALSE;
+        const int Written = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), Buffer, sizeof(Buffer), nullptr, &usedDefaultChar);
+        if (Written > 0 && Written < static_cast<int>(sizeof(Buffer)) && !usedDefaultChar)
+        {
+            Buffer[Written] = '\0';
+            return xr_string(Buffer);
+        }
 
-		usedDefaultChar = FALSE;
-		const int ansiSize = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, &usedDefaultChar);
-		if (ansiSize > 0 && !usedDefaultChar)
-		{
-			xr_vector<char> buf(ansiSize + 1);
-			WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), buf.data(), ansiSize, nullptr, nullptr);
-			buf[ansiSize] = '\0';
-			return xr_string(buf.data());
-		}
+        usedDefaultChar = FALSE;
+        const int ansiSize = WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, &usedDefaultChar);
+        if (ansiSize > 0 && !usedDefaultChar)
+        {
+            xr_vector<char> buf(ansiSize + 1);
+            WideCharToMultiByte(CP_ACP, 0, wide.c_str(), (int)wide.size(), buf.data(), ansiSize, nullptr, nullptr);
+            buf[ansiSize] = '\0';
+            return xr_string(buf.data());
+        }
 
-		// Fallback: UTF-8.
-		const int size = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
-		if (size <= 0)
-			return xr_string();
-		xr_vector<char> buf(size + 1);
-		WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), buf.data(), size, nullptr, nullptr);
-		buf[size] = '\0';
-		return xr_string(buf.data());
+        // Fallback: UTF-8.
+        const int size = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
+        if (size <= 0)
+            return xr_string();
+        xr_vector<char> buf(size + 1);
+        WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), buf.data(), size, nullptr, nullptr);
+        buf[size] = '\0';
+        return xr_string(buf.data());
 #else
-		return p.string().c_str();
+        return p.string().c_str();
 #endif
-	}
+    }
 }
 
 xr_string CFilePath::xstring() const
 {
-	return pathToXrString(*this);
+    return pathToXrString(*this);
 }
 
 xr_string CFilePath::xfilename() const
 {
-	return pathToXrString(inherited::filename());
+    return pathToXrString(inherited::filename());
 }
 
 CFilePath::operator xr_string() const
 {
-	return pathToXrString(*this);
+    return pathToXrString(*this);
 }
 
 CFilePath& CFilePath::operator=(const xr_string& Right)
 {
-	// FX: std moment...
-	// private:
-	//	string_type _Text;
+    // FX: std moment...
+    // private:
+    //	string_type _Text;
 
-	inherited::operator=(Right.c_str());
-	return *this;
+    inherited::operator=(Right.c_str());
+    return *this;
 }
 
 CFilePath& CFilePath::operator=(const char* Right)
 {
-	inherited::operator=(Right);
-	return *this;
+    inherited::operator=(Right);
+    return *this;
 }
 
 bool CFilePath::exists(const CFilePath& Path)
 {
-	std::error_code ec;
-	return std::filesystem::exists(Path, ec);
+    std::error_code ec;
+    return std::filesystem::exists(Path, ec);
 }
 
 XRCORE_API CFilePath operator/(const CFilePath& _Left, const CFilePath& _Right)
 {
-	CFilePath Path = _Left;
-	Path += std::filesystem::path::preferred_separator;
-	Path += _Right;
+    CFilePath Path = _Left;
+    Path += std::filesystem::path::preferred_separator;
+    Path += _Right;
 
-	return std::move(Path);
+    return std::move(Path);
 }
 
 CFilePath operator/(const xr_string& _Left, const xr_string& _Right)
 {
-	return CFilePath(_Left) / CFilePath(_Right);
+    return CFilePath(_Left) / CFilePath(_Right);
 }

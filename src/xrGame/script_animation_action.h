@@ -14,34 +14,34 @@
 
 class CScriptAnimationAction : public CScriptAbstractAction {
 public:
-	enum EGoalType {
-		eGoalTypeAnimation = u32(0),
-		eGoalTypeMental,
-		eGoalTypeDummy = u32(-1),
-	};
+    enum EGoalType {
+        eGoalTypeAnimation = u32(0),
+        eGoalTypeMental,
+        eGoalTypeDummy = u32(-1),
+    };
 
 public:
-	shared_str								m_caAnimationToPlay;
-	MonsterSpace::EMentalState				m_tMentalState;
-	EGoalType								m_tGoalType;
-	bool									m_use_animation_movement_controller;
-	MonsterSpace::EScriptMonsterAnimAction	m_tAnimAction;
-	int										anim_index;
+    shared_str m_caAnimationToPlay;
+    MonsterSpace::EMentalState m_tMentalState;
+    EGoalType m_tGoalType;
+    bool m_use_animation_movement_controller;
+    MonsterSpace::EScriptMonsterAnimAction m_tAnimAction;
+    int anim_index;
 
 public:
-	IC				CScriptAnimationAction	();
-	IC				CScriptAnimationAction	(const char* caAnimationToPlay, bool use_animation_movement_controller = false);
-	IC				CScriptAnimationAction	(MonsterSpace::EMentalState tMentalState);
-	// -------------------------------------------------------------------------------------------------
-	// Monster
-	// -------------------------------------------------------------------------------------------------
-	IC				CScriptAnimationAction	(MonsterSpace::EScriptMonsterAnimAction tAnimAction, int index);
-	virtual ~CScriptAnimationAction	() override;
-	IC		void	SetAnimation			(const char* caAnimationToPlay);
-	IC		void	SetMentalState			(MonsterSpace::EMentalState tMentalState);
-	IC		void	initialize				();
+    IC CScriptAnimationAction();
+    IC CScriptAnimationAction(const char* caAnimationToPlay, bool use_animation_movement_controller = false);
+    IC CScriptAnimationAction(MonsterSpace::EMentalState tMentalState);
+    // -------------------------------------------------------------------------------------------------
+    // Monster
+    // -------------------------------------------------------------------------------------------------
+    IC CScriptAnimationAction(MonsterSpace::EScriptMonsterAnimAction tAnimAction, int index);
+    virtual ~CScriptAnimationAction() override;
+    IC void SetAnimation(const char* caAnimationToPlay);
+    IC void SetMentalState(MonsterSpace::EMentalState tMentalState);
+    IC void initialize();
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -53,55 +53,55 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CScriptAnimationAction::CScriptAnimationAction	()
+IC CScriptAnimationAction::CScriptAnimationAction()
 {
-	m_tMentalState		= MonsterSpace::eMentalStateDanger;
-	m_tGoalType			= eGoalTypeMental;
-	m_tAnimAction		= MonsterSpace::eAA_NoAction;
-	m_bCompleted		= true;
-	m_use_animation_movement_controller	= false;
+    m_tMentalState = MonsterSpace::eMentalStateDanger;
+    m_tGoalType = eGoalTypeMental;
+    m_tAnimAction = MonsterSpace::eAA_NoAction;
+    m_bCompleted = true;
+    m_use_animation_movement_controller = false;
 }
 
-IC	CScriptAnimationAction::CScriptAnimationAction	(const char* caAnimationToPlay, bool use_animation_movement_controller)
+IC CScriptAnimationAction::CScriptAnimationAction(const char* caAnimationToPlay, bool use_animation_movement_controller)
 {
-	SetAnimation		(caAnimationToPlay);
-	m_use_animation_movement_controller	= use_animation_movement_controller;
+    SetAnimation(caAnimationToPlay);
+    m_use_animation_movement_controller = use_animation_movement_controller;
 }
 
-IC	CScriptAnimationAction::CScriptAnimationAction	(MonsterSpace::EMentalState tMentalState)
+IC CScriptAnimationAction::CScriptAnimationAction(MonsterSpace::EMentalState tMentalState)
 {
-	SetMentalState		(tMentalState);
+    SetMentalState(tMentalState);
 }
 
 // -------------------------------------------------------------------------------------------------
 // Monster
 // -------------------------------------------------------------------------------------------------
-IC	CScriptAnimationAction::CScriptAnimationAction	(MonsterSpace::EScriptMonsterAnimAction tAnimAction, int index)
+IC CScriptAnimationAction::CScriptAnimationAction(MonsterSpace::EScriptMonsterAnimAction tAnimAction, int index)
 {
-	m_tAnimAction		= tAnimAction;
-	m_bCompleted		= false;
-	anim_index			= index;
-	m_use_animation_movement_controller	= false;
+    m_tAnimAction = tAnimAction;
+    m_bCompleted = false;
+    anim_index = index;
+    m_use_animation_movement_controller = false;
 }
 
-IC	void CScriptAnimationAction::SetAnimation		(const char* caAnimationToPlay)
+IC void CScriptAnimationAction::SetAnimation(const char* caAnimationToPlay)
 {
-	m_caAnimationToPlay	= caAnimationToPlay;
-	m_tMentalState		= MonsterSpace::eMentalStateDanger;
-	m_tGoalType			= eGoalTypeAnimation;
-	m_bCompleted		= false;
-	m_use_animation_movement_controller	= false;
+    m_caAnimationToPlay = caAnimationToPlay;
+    m_tMentalState = MonsterSpace::eMentalStateDanger;
+    m_tGoalType = eGoalTypeAnimation;
+    m_bCompleted = false;
+    m_use_animation_movement_controller = false;
 }
 
-IC	void CScriptAnimationAction::SetMentalState		(MonsterSpace::EMentalState tMentalState)
+IC void CScriptAnimationAction::SetMentalState(MonsterSpace::EMentalState tMentalState)
 {
-	m_tMentalState		= tMentalState;
-	m_tGoalType			= eGoalTypeMental;
-	m_bCompleted		= true;
-	m_use_animation_movement_controller	= false;
+    m_tMentalState = tMentalState;
+    m_tGoalType = eGoalTypeMental;
+    m_bCompleted = true;
+    m_use_animation_movement_controller = false;
 }
 
 
-IC	void CScriptAnimationAction::initialize			()
+IC void CScriptAnimationAction::initialize()
 {
 }

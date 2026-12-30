@@ -17,57 +17,57 @@ class CAI_Stalker;
 
 class CAgentEnemyManager {
 public:
-	typedef xr_vector<CMemberEnemy>					ENEMIES;
-	typedef u64			u64;
-	typedef std::pair<ALife::_OBJECT_ID,bool>		WOUNDED;
-	typedef std::pair<const CEntityAlive *,WOUNDED>	WOUNDED_ENEMY;
-	typedef xr_vector<WOUNDED_ENEMY>				WOUNDED_ENEMIES;
+    typedef xr_vector<CMemberEnemy> ENEMIES;
+    typedef u64 u64;
+    typedef std::pair<ALife::_OBJECT_ID,bool> WOUNDED;
+    typedef std::pair<const CEntityAlive *,WOUNDED> WOUNDED_ENEMY;
+    typedef xr_vector<WOUNDED_ENEMY> WOUNDED_ENEMIES;
 
 private:
-	CAgentManager			*m_object;
-	ENEMIES					m_enemies;
-	WOUNDED_ENEMIES			m_wounded;
-	bool					m_only_wounded_left;
-	bool					m_is_any_wounded;
+    CAgentManager *m_object;
+    ENEMIES m_enemies;
+    WOUNDED_ENEMIES m_wounded;
+    bool m_only_wounded_left;
+    bool m_is_any_wounded;
 
 protected:
-	template <typename T>
-	IC		void			setup_mask			(xr_vector<T> &objects, CMemberEnemy &enemy, const u64 &non_combat_members);
-	IC		void			setup_mask			(CMemberEnemy &enemy, const u64 &non_combat_members);
-			void			fill_enemies		();
-			void			compute_enemy_danger();
-			void			assign_enemies		();
-			void			permutate_enemies	();
-			void			assign_wounded		();
-			void			assign_enemy_masks	();
-			float			evaluate			(const CEntityAlive *object0, const CEntityAlive *object1) const;
-			void			exchange_enemies	(CMemberOrder &member0, CMemberOrder &member1);
-	IC		CAgentManager	&object				() const
-	{
-		VERIFY				(m_object);
-		return				(*m_object);
-	}
+    template <typename T>
+    IC void setup_mask(xr_vector<T> &objects, CMemberEnemy &enemy, const u64 &non_combat_members);
+    IC void setup_mask(CMemberEnemy &enemy, const u64 &non_combat_members);
+            void fill_enemies();
+            void compute_enemy_danger();
+            void assign_enemies();
+            void permutate_enemies();
+            void assign_wounded();
+            void assign_enemy_masks();
+            float evaluate(const CEntityAlive *object0, const CEntityAlive *object1) const;
+            void exchange_enemies(CMemberOrder &member0, CMemberOrder &member1);
+    IC CAgentManager &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
 
 public:
-	IC						CAgentEnemyManager	(CAgentManager *object)
-	{
-		VERIFY				(object);
-		m_object			= object;
-		m_only_wounded_left	= false;
-		m_is_any_wounded	= false;
-	}
-			void			update				();
-			void			distribute_enemies	();
-	IC		ENEMIES			&enemies			() { return				(m_enemies); }
-			void			remove_links		(CObject *object);
+    IC CAgentEnemyManager(CAgentManager *object)
+    {
+        VERIFY(object);
+        m_object = object;
+        m_only_wounded_left = false;
+        m_is_any_wounded = false;
+    }
+            void update();
+            void distribute_enemies();
+    IC ENEMIES &enemies() { return (m_enemies); }
+            void remove_links(CObject *object);
 
 private:
-			void			wounded_processor	(const CEntityAlive *object, const ALife::_OBJECT_ID &wounded_processor_id);
+            void wounded_processor(const CEntityAlive *object, const ALife::_OBJECT_ID &wounded_processor_id);
 
 public:
-		ALife::_OBJECT_ID	wounded_processor	(const CEntityAlive *object);
-			void			wounded_processed	(const CEntityAlive *object, bool value);
-			bool			wounded_processed	(const CEntityAlive *object) const;
-			bool			assigned_wounded	(const CEntityAlive *wounded, const CAI_Stalker *member);
-			bool			useful_enemy		(const CEntityAlive *enemy, const CAI_Stalker *member) const;
+        ALife::_OBJECT_ID wounded_processor(const CEntityAlive *object);
+            void wounded_processed(const CEntityAlive *object, bool value);
+            bool wounded_processed(const CEntityAlive *object) const;
+            bool assigned_wounded(const CEntityAlive *wounded, const CAI_Stalker *member);
+            bool useful_enemy(const CEntityAlive *enemy, const CAI_Stalker *member) const;
 };

@@ -18,218 +18,218 @@ static const float up_leader_extension_tolerance=0.0f;
 
 IC void OrientToNorm(const Fvector& normal,Fmatrix& form,Fobb& box)
 {
-	
-	Fvector * ax_pointer= (Fvector*)&form;
-	float   * s_pointer = (float*) &(box.m_halfsize);
-	float max_dot=abs(ax_pointer[0].dotproduct(normal));
-	float min_size=box.m_halfsize.x;
-	int max_ax_i=0,min_size_i=0;
-	for(int i=1;3>i;++i)
-	{
-		float dot_pr=abs(ax_pointer[i].dotproduct(normal));
-		if(max_dot<dot_pr)
-		{
-			max_ax_i=i;max_dot=dot_pr;
-		}
-		if(min_size>s_pointer[i])
-		{
-			min_size_i=i;min_size=s_pointer[i];
-		}
-	}
-	VERIFY(min_size_i==max_ax_i);
-	if(ax_pointer[max_ax_i].dotproduct(normal)<0.f)
-	{
-		ax_pointer[max_ax_i].invert();
-		ax_pointer[(max_ax_i+1)%3].invert();
-	}
+
+    Fvector * ax_pointer= (Fvector*)&form;
+    float * s_pointer = (float*) &(box.m_halfsize);
+    float max_dot=abs(ax_pointer[0].dotproduct(normal));
+    float min_size=box.m_halfsize.x;
+    int max_ax_i=0,min_size_i=0;
+    for (int i=1;3>i;++i)
+    {
+        float dot_pr=abs(ax_pointer[i].dotproduct(normal));
+        if (max_dot<dot_pr)
+        {
+            max_ax_i=i;max_dot=dot_pr;
+        }
+        if (min_size>s_pointer[i])
+        {
+            min_size_i=i;min_size=s_pointer[i];
+        }
+    }
+    VERIFY(min_size_i==max_ax_i);
+    if (ax_pointer[max_ax_i].dotproduct(normal)<0.f)
+    {
+        ax_pointer[max_ax_i].invert();
+        ax_pointer[(max_ax_i+1)%3].invert();
+    }
 }
 
 
 
-CClimableObject::CClimableObject		():  m_pStaticShell ( nullptr ), m_material(u16(-1))
-{
-	
-}
-
-CClimableObject::~CClimableObject	()
+CClimableObject::CClimableObject(): m_pStaticShell(nullptr), m_material(u16(-1))
 {
 
 }
-void CClimableObject::	Load				( const char* section)
+
+CClimableObject::~CClimableObject()
 {
-	inherited::Load(section);
+
 }
-bool CClimableObject::	net_Spawn			( CSE_Abstract* DC)
+void CClimableObject:: Load(const char* section)
 {
-	CSE_Abstract				*e = (CSE_Abstract*)(DC);
-	CSE_ALifeObjectClimable	*CLB=smart_cast<CSE_ALifeObjectClimable*>(e);
-	R_ASSERT( CLB );
-	m_material = GMLib.GetMaterialIdx( CLB->material.c_str() );
-	const Fmatrix& b=CLB->shapes[0].data.box;
-	m_box.m_halfsize.set(b._11,b._22,b._33);
-	m_radius= std::max(std::max(m_box.m_halfsize.x,m_box.m_halfsize.y),m_box.m_halfsize.z);
+    inherited::Load(section);
+}
+bool CClimableObject:: net_Spawn(CSE_Abstract* DC)
+{
+    CSE_Abstract *e = (CSE_Abstract*)(DC);
+    CSE_ALifeObjectClimable *CLB=smart_cast<CSE_ALifeObjectClimable*>(e);
+    R_ASSERT(CLB);
+    m_material = GMLib.GetMaterialIdx(CLB->material.c_str());
+    const Fmatrix& b=CLB->shapes[0].data.box;
+    m_box.m_halfsize.set(b._11,b._22,b._33);
+    m_radius= std::max(std::max(m_box.m_halfsize.x,m_box.m_halfsize.y),m_box.m_halfsize.z);
 
-	//m_box.m_halfsize.set(1.f,1.f,1.f);
-	bool ret	= inherited::net_Spawn(DC);
+    //m_box.m_halfsize.set(1.f,1.f,1.f);
+    bool ret = inherited::net_Spawn(DC);
 
-	SpatialComponent->type &= ~ESPATIAL_TYPE::VISIBLEFORAI;
-	SpatialComponent->type |= ESPATIAL_TYPE::LADDER;
+    SpatialComponent->type &= ~ESPATIAL_TYPE::VISIBLEFORAI;
+    SpatialComponent->type |= ESPATIAL_TYPE::LADDER;
 
-	const float f_min_width=0.2f;
-	Fvector shift;shift.set(0.f,0.f,0.f);
-	SORT(b._11,m_axis.set(XFORM().i);m_axis.mul(m_box.m_halfsize.x),m_side.set(XFORM().i);m_side.mul(m_box.m_halfsize.x),m_norm.set(XFORM().i);if(m_box.m_halfsize.x<f_min_width){m_box.m_halfsize.x=f_min_width;shift.set(1.f,0.f,0.f);};m_norm.mul(m_box.m_halfsize.x),
-		b._22,m_axis.set(XFORM().j);m_axis.mul(m_box.m_halfsize.y),m_side.set(XFORM().j);m_side.mul(m_box.m_halfsize.y),m_norm.set(XFORM().j);if(m_box.m_halfsize.y<f_min_width){m_box.m_halfsize.y=f_min_width;shift.set(0.f,1.f,0.f);};m_norm.mul(m_box.m_halfsize.y),
-		b._33,m_axis.set(XFORM().k);m_axis.mul(m_box.m_halfsize.z),m_side.set(XFORM().k);m_side.mul(m_box.m_halfsize.z),m_norm.set(XFORM().k);if(m_box.m_halfsize.z<f_min_width){m_box.m_halfsize.z=f_min_width;shift.set(0.f,0.f,1.f);};m_norm.mul(m_box.m_halfsize.z)
-		);
-	shift.mul(f_min_width);
-	
-	XFORM().transform_dir(shift);
-	CObject::Position().sub(shift);
-	m_box.xform_set(Fidentity);
-	
-	m_pStaticShell = P_BuildLeaderGeomShell(this, ObjectContactCallback, m_box );
+    const float f_min_width=0.2f;
+    Fvector shift;shift.set(0.f,0.f,0.f);
+    SORT(b._11,m_axis.set(XFORM().i);m_axis.mul(m_box.m_halfsize.x),m_side.set(XFORM().i);m_side.mul(m_box.m_halfsize.x),m_norm.set(XFORM().i);if (m_box.m_halfsize.x<f_min_width){m_box.m_halfsize.x=f_min_width;shift.set(1.f,0.f,0.f);};m_norm.mul(m_box.m_halfsize.x),
+        b._22,m_axis.set(XFORM().j);m_axis.mul(m_box.m_halfsize.y),m_side.set(XFORM().j);m_side.mul(m_box.m_halfsize.y),m_norm.set(XFORM().j);if (m_box.m_halfsize.y<f_min_width){m_box.m_halfsize.y=f_min_width;shift.set(0.f,1.f,0.f);};m_norm.mul(m_box.m_halfsize.y),
+        b._33,m_axis.set(XFORM().k);m_axis.mul(m_box.m_halfsize.z),m_side.set(XFORM().k);m_side.mul(m_box.m_halfsize.z),m_norm.set(XFORM().k);if (m_box.m_halfsize.z<f_min_width){m_box.m_halfsize.z=f_min_width;shift.set(0.f,0.f,1.f);};m_norm.mul(m_box.m_halfsize.z)
+        );
+    shift.mul(f_min_width);
+
+    XFORM().transform_dir(shift);
+    CObject::Position().sub(shift);
+    m_box.xform_set(Fidentity);
+
+    m_pStaticShell = P_BuildLeaderGeomShell(this, ObjectContactCallback, m_box);
 
 
-	
-	
-	if(m_axis.y<0.f)
-	{
-		m_axis.invert();
-		m_side.invert();
 
-	}
+
+    if (m_axis.y<0.f)
+    {
+        m_axis.invert();
+        m_side.invert();
+
+    }
 //	shedule_unregister();
-	processing_deactivate();
-	//m_pStaticShell->set_ObjectContactCallback(ObjectContactCallback);
-	return ret;
+    processing_deactivate();
+    //m_pStaticShell->set_ObjectContactCallback(ObjectContactCallback);
+    return ret;
 }
-void CClimableObject::	net_Destroy			()
+void CClimableObject:: net_Destroy()
 {
-	inherited::net_Destroy();
-	DestroyStaticGeomShell( m_pStaticShell );
+    inherited::net_Destroy();
+    DestroyStaticGeomShell(m_pStaticShell);
 
-	//m_pStaticShell->Deactivate();
-	//xr_delete(m_pStaticShell);
+    //m_pStaticShell->Deactivate();
+    //xr_delete(m_pStaticShell);
 }
-void CClimableObject::	shedule_Update		( u32 dt)							// Called by shedule
+void CClimableObject:: shedule_Update(u32 dt) // Called by shedule
 {
-	inherited::shedule_Update(dt);
+    inherited::shedule_Update(dt);
 }
-void CClimableObject::	UpdateCL			( )								// Called each frame, so no need for d
+void CClimableObject:: UpdateCL() // Called each frame, so no need for d
 {
-	inherited::UpdateCL();
-}
-
-void	CClimableObject::Center				(Fvector &C) const
-{
-		C.set(XFORM().c);
-}
-float	CClimableObject::Radius				() const
-{
-		return							m_radius;
+    inherited::UpdateCL();
 }
 
-float		CClimableObject::	DDLowerP		(IPHCharacter	*actor,Fvector	&out_dir)const
+void CClimableObject::Center(Fvector &C) const
 {
-	VERIFY(actor);
-	Fvector pos;
-	LowerPoint(out_dir);
-	actor->GetFootCenter(pos);
-	out_dir.sub(pos);
-	return to_mag_and_dir(out_dir);
+        C.set(XFORM().c);
 }
-float		CClimableObject::	DDUpperP		(IPHCharacter	*actor,Fvector	&out_dir)const
+float CClimableObject::Radius() const
 {
-	VERIFY(actor);
-	Fvector pos;
-	UpperPoint(out_dir);
-	actor->GetFootCenter(pos);
-	out_dir.sub(pos);
-	return to_mag_and_dir(out_dir);
+        return m_radius;
+}
+
+float CClimableObject:: DDLowerP(IPHCharacter *actor,Fvector &out_dir)const
+{
+    VERIFY(actor);
+    Fvector pos;
+    LowerPoint(out_dir);
+    actor->GetFootCenter(pos);
+    out_dir.sub(pos);
+    return to_mag_and_dir(out_dir);
+}
+float CClimableObject:: DDUpperP(IPHCharacter *actor,Fvector &out_dir)const
+{
+    VERIFY(actor);
+    Fvector pos;
+    UpperPoint(out_dir);
+    actor->GetFootCenter(pos);
+    out_dir.sub(pos);
+    return to_mag_and_dir(out_dir);
 }
 
 
-void		CClimableObject::	DefineClimbState	(IPHCharacter	*actor)const
+void CClimableObject:: DefineClimbState(IPHCharacter *actor)const
 {
 
 
 }
-float		CClimableObject::DDAxis(Fvector& dir)const
+float CClimableObject::DDAxis(Fvector& dir)const
 {
-	dir.set(m_axis);
-	return to_mag_and_dir(dir);
+    dir.set(m_axis);
+    return to_mag_and_dir(dir);
 }
 
-float	CClimableObject::DDSide(Fvector& dir)const
+float CClimableObject::DDSide(Fvector& dir)const
 {
-	dir.set(m_side);
-	return to_mag_and_dir(dir);
+    dir.set(m_side);
+    return to_mag_and_dir(dir);
 }
-float	CClimableObject::DDNorm(Fvector &dir)const
+float CClimableObject::DDNorm(Fvector &dir)const
 {
-	dir.set(m_norm);
-	return to_mag_and_dir(dir);
+    dir.set(m_norm);
+    return to_mag_and_dir(dir);
 }
-float		CClimableObject::	DDToAxis			(IPHCharacter	*actor,Fvector &out_dir)const
+float CClimableObject:: DDToAxis(IPHCharacter *actor,Fvector &out_dir)const
 {
-	VERIFY(actor);
-	DToAxis(actor,out_dir);
-	return to_mag_and_dir(out_dir);
-}
-
-void	CClimableObject::	POnAxis	(IPHCharacter	*actor,Fvector	&P)const
-{
-	VERIFY(actor);
-	actor->GetFootCenter(P);
-	prg_pos_on_axis(Position(),m_axis,P);
-}
-void		CClimableObject::	LowerPoint			(Fvector &P)const
-{
-	P.sub(XFORM().c,m_axis);
-	P.add(m_norm);
+    VERIFY(actor);
+    DToAxis(actor,out_dir);
+    return to_mag_and_dir(out_dir);
 }
 
-void		CClimableObject::	UpperPoint			(Fvector &P)const
+void CClimableObject:: POnAxis(IPHCharacter *actor,Fvector &P)const
 {
-	P.add(XFORM().c,m_axis);
-	P.add(m_norm);
+    VERIFY(actor);
+    actor->GetFootCenter(P);
+    prg_pos_on_axis(Position(),m_axis,P);
+}
+void CClimableObject:: LowerPoint(Fvector &P)const
+{
+    P.sub(XFORM().c,m_axis);
+    P.add(m_norm);
 }
 
-void		CClimableObject::DToAxis(IPHCharacter *actor,Fvector &dir)const
+void CClimableObject:: UpperPoint(Fvector &P)const
 {
-	VERIFY(actor);
-	POnAxis(actor,dir);
-	Fvector pos;actor->GetFootCenter(pos);
-	dir.sub(pos);
+    P.add(XFORM().c,m_axis);
+    P.add(m_norm);
 }
-void CClimableObject::DSideToAxis		(IPHCharacter	*actor,Fvector	&dir)const
+
+void CClimableObject::DToAxis(IPHCharacter *actor,Fvector &dir)const
 {
-	VERIFY(actor);
-	DToAxis(actor,dir);
-	Fvector side;side.set(m_side);
-	to_mag_and_dir(side);
-	side.mul(side.dotproduct(dir));
-	dir.set(side);
+    VERIFY(actor);
+    POnAxis(actor,dir);
+    Fvector pos;actor->GetFootCenter(pos);
+    dir.sub(pos);
+}
+void CClimableObject::DSideToAxis(IPHCharacter *actor,Fvector &dir)const
+{
+    VERIFY(actor);
+    DToAxis(actor,dir);
+    Fvector side;side.set(m_side);
+    to_mag_and_dir(side);
+    side.mul(side.dotproduct(dir));
+    dir.set(side);
 }
 
 float CClimableObject::DDSideToAxis(IPHCharacter *actor,Fvector &dir)const
 {
-	VERIFY(actor);
-	DToAxis(actor,dir);
-	Fvector side;side.set(m_side);to_mag_and_dir(side);
-	float dot=side.dotproduct(dir);
-	if(dot>0.f)
-	{
-		dir.set(side);
-		return dot;
-	}
-	else
-	{
-		dir.set(side);
-		dir.invert();
-		return -dot;
-	}
-	
+    VERIFY(actor);
+    DToAxis(actor,dir);
+    Fvector side;side.set(m_side);to_mag_and_dir(side);
+    float dot=side.dotproduct(dir);
+    if (dot>0.f)
+    {
+        dir.set(side);
+        return dot;
+    }
+    else
+    {
+        dir.set(side);
+        dir.invert();
+        return -dot;
+    }
+
 }
 
 void CClimableObject::DToPlain(IPHCharacter *actor,Fvector &dist)const
@@ -245,108 +245,108 @@ void CClimableObject::DToPlain(IPHCharacter *actor,Fvector &dist)const
 
 float CClimableObject::DDToPlain(IPHCharacter *actor,Fvector &dir)const
 {
-	VERIFY(actor);
-	DToPlain(actor,dir);
-	return to_mag_and_dir(dir);
+    VERIFY(actor);
+    DToPlain(actor,dir);
+    return to_mag_and_dir(dir);
 }
 
 bool CClimableObject::InTouch(IPHCharacter *actor)const
 {
-	VERIFY(actor);
-	Fvector dir;
-	const float normal_tolerance=0.05f;
-	float foot_radius=actor->FootRadius();
-	return (DDToPlain(actor,dir)<foot_radius+m_norm.magnitude()+normal_tolerance&&
-			DDSideToAxis(actor,dir)<m_side.magnitude())&&InRange(actor);
-	
+    VERIFY(actor);
+    Fvector dir;
+    const float normal_tolerance=0.05f;
+    float foot_radius=actor->FootRadius();
+    return (DDToPlain(actor,dir)<foot_radius+m_norm.magnitude()+normal_tolerance&&
+            DDSideToAxis(actor,dir)<m_side.magnitude())&&InRange(actor);
+
 }
 
 float CClimableObject::AxDistToUpperP(IPHCharacter *actor)const
 {
-	VERIFY(actor);
-	Fvector v1,v2;
-	actor->GetFootCenter(v1);
-	UpperPoint(v2);
-	v2.sub(v1);
-	v1.set(m_axis);to_mag_and_dir(v1);
-	return v1.dotproduct(v2);
+    VERIFY(actor);
+    Fvector v1,v2;
+    actor->GetFootCenter(v1);
+    UpperPoint(v2);
+    v2.sub(v1);
+    v1.set(m_axis);to_mag_and_dir(v1);
+    return v1.dotproduct(v2);
 }
 
 float CClimableObject::AxDistToLowerP(IPHCharacter *actor)const
 {
-	VERIFY(actor);
-	Fvector v1,v2;
-	actor->GetFootCenter(v1);
-	LowerPoint(v2);
-	v2.sub(v1);
-	v1.set(m_axis);to_mag_and_dir(v1);
-	return -v1.dotproduct(v2);
+    VERIFY(actor);
+    Fvector v1,v2;
+    actor->GetFootCenter(v1);
+    LowerPoint(v2);
+    v2.sub(v1);
+    v1.set(m_axis);to_mag_and_dir(v1);
+    return -v1.dotproduct(v2);
 }
 bool CClimableObject::InRange(IPHCharacter *actor)const
 {
-	VERIFY(actor);
-	return AxDistToLowerP(actor)>-down_leader_extension_tolerance && AxDistToUpperP(actor)+actor->FootRadius()>-up_leader_extension_tolerance;
+    VERIFY(actor);
+    return AxDistToLowerP(actor)>-down_leader_extension_tolerance && AxDistToUpperP(actor)+actor->FootRadius()>-up_leader_extension_tolerance;
 }
 
 
 bool CClimableObject::BeforeLadder(IPHCharacter *actor,float tolerance/*=0.f*/)const
 {
-	VERIFY(actor);
-	Fvector d;
-	DToAxis(actor,d);
-	Fvector n;n.set(Norm());
-	float width=to_mag_and_dir(n);
-	return d.dotproduct(n)<-(width+actor->FootRadius()/2.f+tolerance);
+    VERIFY(actor);
+    Fvector d;
+    DToAxis(actor,d);
+    Fvector n;n.set(Norm());
+    float width=to_mag_and_dir(n);
+    return d.dotproduct(n)<-(width+actor->FootRadius()/2.f+tolerance);
 }
 
 bool CClimableObject::UsedAI_Locations()
 {
-	return false;
+    return false;
 }
 
 
-void CClimableObject::ObjectContactCallback(bool&	do_colide,bool bo1,CPHContact& c,SGameMtl * /*material_1*/,SGameMtl * /*material_2*/)
+void CClimableObject::ObjectContactCallback(bool& do_colide,bool bo1,CPHContact& c,SGameMtl * /*material_1*/,SGameMtl * /*material_2*/)
 {
-	IPHCharacter* ch=c.GetCharacter(!bo1);
-	if(!ch)
-	{
-		do_colide=false;
-		return;
-	}
-	VERIFY(c.HasUserData(bo1));
-	CClimableObject* this_object=static_cast<CClimableObject*>(c.GetObject(bo1));
-	VERIFY(this_object);
-	if(!this_object->BeforeLadder(ch,-0.1f)) do_colide=false;
-	
+    IPHCharacter* ch=c.GetCharacter(!bo1);
+    if (!ch)
+    {
+        do_colide=false;
+        return;
+    }
+    VERIFY(c.HasUserData(bo1));
+    CClimableObject* this_object=static_cast<CClimableObject*>(c.GetObject(bo1));
+    VERIFY(this_object);
+    if (!this_object->BeforeLadder(ch,-0.1f)) do_colide=false;
+
 }
 #ifdef DEBUG_DRAW
-extern	Flags32	dbg_net_Draw_Flags;
+extern Flags32 dbg_net_Draw_Flags;
 void CClimableObject ::OnRender()
 {
-	if (!dbg_net_Draw_Flags.test(dbg_draw_climbable)
+    if (!dbg_net_Draw_Flags.test(dbg_draw_climbable)
 #ifdef DEBUG
-		&&!ph_dbg_draw_mask.test(phDbgLadder)
+        &&!ph_dbg_draw_mask.test(phDbgLadder)
 #endif
-		) return;
+        ) return;
 
-	Fmatrix form;m_box.xform_get(form);
-	//form.mulA(XFORM());
-	Level().debug_renderer().draw_obb(XFORM(), m_box.m_halfsize, color_xrgb(0, 0, 255));
-	Fvector p1,p2,d;
-	d.set(m_axis);
-	p1.add(XFORM().c,d);
-	p2.sub(XFORM().c,d);
-	Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(255, 0, 0));
+    Fmatrix form;m_box.xform_get(form);
+    //form.mulA(XFORM());
+    Level().debug_renderer().draw_obb(XFORM(), m_box.m_halfsize, color_xrgb(0, 0, 255));
+    Fvector p1,p2,d;
+    d.set(m_axis);
+    p1.add(XFORM().c,d);
+    p2.sub(XFORM().c,d);
+    Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(255, 0, 0));
 
-	d.set(m_side);
-	p1.add(XFORM().c,d);
-	p2.sub(XFORM().c,d);
-	Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(255, 0, 0));
+    d.set(m_side);
+    p1.add(XFORM().c,d);
+    p2.sub(XFORM().c,d);
+    Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(255, 0, 0));
 
-	d.set(m_norm);
-	d.mul(10.f);
-	p1.add(XFORM().c,d);
-	p2.set(XFORM().c);
-	Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(0, 255, 0));
+    d.set(m_norm);
+    d.mul(10.f);
+    p1.add(XFORM().c,d);
+    p2.set(XFORM().c);
+    Level().debug_renderer().draw_line(Fidentity, p1, p2, color_xrgb(0, 255, 0));
 }
 #endif

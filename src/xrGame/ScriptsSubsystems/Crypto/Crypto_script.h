@@ -105,12 +105,12 @@ private:
     };
 
 public:
-	XPROPERTY(LuaConstructor)
-	CFFxCrypto();
-	virtual	~CFFxCrypto();
-	
-	XPROPERTY(LuaCallable, Name="crc64")
-	const char* CRC64(const char* input);
+    XPROPERTY(LuaConstructor)
+    CFFxCrypto();
+    virtual ~CFFxCrypto();
+
+    XPROPERTY(LuaCallable, Name="crc64")
+    const char* CRC64(const char* input);
     XPROPERTY(LuaCallable, Name="sha1")
     const char* SHA1(const char* input);
     XPROPERTY(LuaCallable, Name="sha256")

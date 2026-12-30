@@ -19,16 +19,16 @@ class CAI_Stalker;
 class CStalkerActionBase : public CActionScriptBase<CAI_Stalker>
 {
 protected:
-	typedef CActionScriptBase<CAI_Stalker> inherited;
+    typedef CActionScriptBase<CAI_Stalker> inherited;
 
 public:
-						CStalkerActionBase			(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
-	IC		CAI_Stalker	&object						() const
-	{
-		VERIFY			(m_object);
-		return			(*m_object);
-	}
+                        CStalkerActionBase(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
+    IC CAI_Stalker &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
 };

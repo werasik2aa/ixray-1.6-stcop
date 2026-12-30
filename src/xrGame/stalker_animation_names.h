@@ -7,13 +7,13 @@
 ////////////////////////////////////////////////////////////////////////////
 #pragma once
 
-enum ECriticalWoundType 
+enum ECriticalWoundType
 {
-	critical_wound_type_head		= u32(4),
-	critical_wound_type_torso,
-	critical_wound_type_hand_left,
-	critical_wound_type_hand_right,
-	critical_wound_type_leg_left,
-	critical_wound_type_leg_right,
-	critical_wound_type_dummy		= u32(-1),
+    critical_wound_type_head = u32(4),
+    critical_wound_type_torso,
+    critical_wound_type_hand_left,
+    critical_wound_type_hand_right,
+    critical_wound_type_leg_left,
+    critical_wound_type_leg_right,
+    critical_wound_type_dummy = u32(-1),
 };

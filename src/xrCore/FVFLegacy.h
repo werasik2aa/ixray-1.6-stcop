@@ -21,23 +21,23 @@ namespace FVF
 {
     constexpr uint8_t g_declTypeSizes[] =
     {
-        4,  // D3DDECLTYPE_FLOAT1
-        8,  // D3DDECLTYPE_FLOAT2
+        4, // D3DDECLTYPE_FLOAT1
+        8, // D3DDECLTYPE_FLOAT2
         12, // D3DDECLTYPE_FLOAT3
         16, // D3DDECLTYPE_FLOAT4
-        4,  // D3DDECLTYPE_D3DCOLOR
-        4,  // D3DDECLTYPE_UBYTE4
-        4,  // D3DDECLTYPE_SHORT2
-        8,  // D3DDECLTYPE_SHORT4
-        4,  // D3DDECLTYPE_UBYTE4N
-        4,  // D3DDECLTYPE_SHORT2N
-        8,  // D3DDECLTYPE_SHORT4N
-        4,  // D3DDECLTYPE_USHORT2N
-        8,  // D3DDECLTYPE_USHORT4N
-        4,  // D3DDECLTYPE_UDEC3
-        4,  // D3DDECLTYPE_DEC3N
-        4,  // D3DDECLTYPE_FLOAT16_2
-        8,  // D3DDECLTYPE_FLOAT16_4
+        4, // D3DDECLTYPE_D3DCOLOR
+        4, // D3DDECLTYPE_UBYTE4
+        4, // D3DDECLTYPE_SHORT2
+        8, // D3DDECLTYPE_SHORT4
+        4, // D3DDECLTYPE_UBYTE4N
+        4, // D3DDECLTYPE_SHORT2N
+        8, // D3DDECLTYPE_SHORT4N
+        4, // D3DDECLTYPE_USHORT2N
+        8, // D3DDECLTYPE_USHORT4N
+        4, // D3DDECLTYPE_UDEC3
+        4, // D3DDECLTYPE_DEC3N
+        4, // D3DDECLTYPE_FLOAT16_2
+        8, // D3DDECLTYPE_FLOAT16_4
     };
 
     static_assert(std::size(g_declTypeSizes) == D3DDECLTYPE_UNUSED, "Mismatch of array size");
@@ -56,7 +56,7 @@ namespace FVF
         switch (fvfCode & D3DFVF_POSITION_MASK)
         {
         case 0: break;
-        case D3DFVF_XYZ:    vertexSize = 3 * sizeof(float); break;
+        case D3DFVF_XYZ: vertexSize = 3 * sizeof(float); break;
 
         case D3DFVF_XYZRHW:
         case D3DFVF_XYZB1:
@@ -64,10 +64,10 @@ namespace FVF
             vertexSize = 4 * sizeof(float);
             break;
 
-        case D3DFVF_XYZB2:  vertexSize = 5 * sizeof(float); break;
-        case D3DFVF_XYZB3:  vertexSize = 6 * sizeof(float); break;
-        case D3DFVF_XYZB4:  vertexSize = 7 * sizeof(float); break;
-        case D3DFVF_XYZB5:  vertexSize = 8 * sizeof(float); break;
+        case D3DFVF_XYZB2: vertexSize = 5 * sizeof(float); break;
+        case D3DFVF_XYZB3: vertexSize = 6 * sizeof(float); break;
+        case D3DFVF_XYZB4: vertexSize = 7 * sizeof(float); break;
+        case D3DFVF_XYZB5: vertexSize = 8 * sizeof(float); break;
         default: return 0;
         }
 

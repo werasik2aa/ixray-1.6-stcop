@@ -14,8 +14,8 @@
 class CCoverPoint;
 
 namespace MonsterSpace {
-	enum EBodyState;
-	enum EMovementType;
+    enum EBodyState;
+    enum EMovementType;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -24,13 +24,13 @@ namespace MonsterSpace {
 
 class CStalkerActionGetReadyToKillLowCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionGetReadyToKillLowCover(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							() override;
-	virtual void		execute								() override;
-	virtual void		finalize							() override;
+                        CStalkerActionGetReadyToKillLowCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -39,17 +39,17 @@ public:
 
 class CStalkerActionKillEnemyLowCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	u32					m_last_change_time;
-	CRandom32			m_crouch_look_out_random;
+    u32 m_last_change_time;
+    CRandom32 m_crouch_look_out_random;
 
 public:
-						CStalkerActionKillEnemyLowCover		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							() override;
-	virtual void		execute								() override;
-	virtual void		finalize							() override;
+                        CStalkerActionKillEnemyLowCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -58,17 +58,17 @@ public:
 
 class CStalkerActionHoldPositionLowCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	u32					m_last_change_time;
-	CRandom32			m_crouch_look_out_random;
+    u32 m_last_change_time;
+    CRandom32 m_crouch_look_out_random;
 
 public:
-						CStalkerActionHoldPositionLowCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							() override;
-	virtual void		execute								() override;
-	virtual void		finalize							() override;
+                        CStalkerActionHoldPositionLowCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 #endif // STALKER_LOW_COVER_ACTIONS_H_INCLUDED

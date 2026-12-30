@@ -18,8 +18,8 @@ using Dword = uint32_t;
 // A function the DLL imports, implemented on our side
 struct ImportEntry
 {
-	const char* Name;
-	void* Function;
+    const char* Name;
+    void* Function;
 };
 
 // Tables of implemented imports, terminated by {nullptr, nullptr}

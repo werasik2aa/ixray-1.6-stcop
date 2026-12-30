@@ -14,8 +14,8 @@
 class CCoverPoint;
 
 namespace MonsterSpace {
-	enum EBodyState;
-	enum EMovementType;
+    enum EBodyState;
+    enum EMovementType;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -24,13 +24,13 @@ namespace MonsterSpace {
 
 class CStalkerActionGetItemToKill : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionGetItemToKill	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionGetItemToKill(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -39,13 +39,13 @@ public:
 
 class CStalkerActionMakeItemKilling : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionMakeItemKilling	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerActionMakeItemKilling(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -54,14 +54,14 @@ public:
 
 class CStalkerActionRetreatFromEnemy : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionRetreatFromEnemy	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
-	virtual u16	weight					(const CSConditionState &condition0, const CSConditionState &condition1) const override;
+                        CStalkerActionRetreatFromEnemy(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
+    virtual u16 weight(const CSConditionState &condition0, const CSConditionState &condition1) const override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -70,19 +70,19 @@ public:
 
 class CStalkerActionGetReadyToKill : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	MonsterSpace::EBodyState		m_body_state;
-	MonsterSpace::EMovementType		m_movement_type;
-	bool							m_affect_properties;
-	bool							m_enable_enemy_change;
+    MonsterSpace::EBodyState m_body_state;
+    MonsterSpace::EMovementType m_movement_type;
+    bool m_affect_properties;
+    bool m_enable_enemy_change;
 
 public:
-						CStalkerActionGetReadyToKill(bool affect_properties, CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionGetReadyToKill(bool affect_properties, CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -91,13 +91,13 @@ public:
 
 class CStalkerActionKillEnemy : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionKillEnemy		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionKillEnemy(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -106,17 +106,17 @@ public:
 
 class CStalkerActionTakeCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	MonsterSpace::EBodyState		m_body_state;
-	MonsterSpace::EMovementType		m_movement_type;
+    MonsterSpace::EBodyState m_body_state;
+    MonsterSpace::EMovementType m_movement_type;
 
 public:
-						CStalkerActionTakeCover		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerActionTakeCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -125,17 +125,17 @@ public:
 
 class CStalkerActionLookOut : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	u32					m_last_change_time;
-	CRandom32			m_crouch_look_out_random;
+    u32 m_last_change_time;
+    CRandom32 m_crouch_look_out_random;
 
 public:
-						CStalkerActionLookOut		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionLookOut(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -144,13 +144,13 @@ public:
 
 class CStalkerActionHoldPosition : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionHoldPosition	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionHoldPosition(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -159,13 +159,13 @@ public:
 
 class CStalkerActionGetDistance : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionGetDistance	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionGetDistance(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -174,16 +174,16 @@ public:
 
 class CStalkerActionDetourEnemy : public CStalkerActionCombatBase {
 private:
-	const CCoverPoint	*m_enemy_cover;
+    const CCoverPoint *m_enemy_cover;
 
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDetourEnemy	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionDetourEnemy(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -192,17 +192,17 @@ public:
 
 class CStalkerActionSearchEnemy : public CStalkerActionCombatBase {
 private:
-	const CCoverPoint	*m_enemy_cover;
-	u32					m_last_hit_time;
+    const CCoverPoint *m_enemy_cover;
+    u32 m_last_hit_time;
 
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionSearchEnemy	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionSearchEnemy(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 
@@ -212,13 +212,13 @@ public:
 
 class CStalkerActionPostCombatWait : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionPostCombatWait(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionPostCombatWait(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -227,13 +227,13 @@ public:
 
 class CStalkerActionHideFromGrenade : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionHideFromGrenade(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionHideFromGrenade(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -242,13 +242,13 @@ public:
 
 class CStalkerActionSuddenAttack : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionSuddenAttack	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionSuddenAttack(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -257,13 +257,13 @@ public:
 
 class CStalkerActionKillEnemyIfPlayerOnThePath : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionKillEnemyIfPlayerOnThePath(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize								() override;
-	virtual void		execute									() override;
-	virtual void		finalize								() override;
+                        CStalkerActionKillEnemyIfPlayerOnThePath(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -272,13 +272,13 @@ public:
 
 class CStalkerActionCriticalHit : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionCriticalHit	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize					() override;
-	virtual void		execute						() override;
-	virtual void		finalize					() override;
+                        CStalkerActionCriticalHit(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -287,15 +287,15 @@ public:
 
 class CStalkerCombatActionThrowGrenade : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
-	ALife::_OBJECT_ID	m_grenade_id;
+    ALife::_OBJECT_ID m_grenade_id;
 
 public:
-						CStalkerCombatActionThrowGrenade(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerCombatActionThrowGrenade(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -304,14 +304,14 @@ public:
 
 class CStalkerCombatActionSmartCover : public CStalkerActionCombatBase {
 private:
-	typedef CStalkerActionCombatBase					inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerCombatActionSmartCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
-	virtual void		finalize						() override;
+                        CStalkerCombatActionSmartCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 
 private:
-	bool				m_check_can_kill_enemy;
+    bool m_check_can_kill_enemy;
 };

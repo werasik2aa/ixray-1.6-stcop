@@ -8,13 +8,13 @@
 
 class CStalkerActionDangerByBurningRunAway : public CStalkerActionCombatBase {
 protected:
-	using inherited = CStalkerActionCombatBase;
+    using inherited = CStalkerActionCombatBase;
 
 public:
-						CStalkerActionDangerByBurningRunAway	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							() override;
-	virtual void		execute								() override;
-	virtual void		finalize							() override;
+                        CStalkerActionDangerByBurningRunAway(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -23,13 +23,13 @@ public:
 
 /*class CStalkerActionDangerBySoundCheck : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerBySoundCheck	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							();
-	virtual void		execute								();
-	virtual void		finalize							();
+                        CStalkerActionDangerBySoundCheck	(CAI_Stalker *object, const char* action_name = "");
+    virtual void		initialize							();
+    virtual void		execute								();
+    virtual void		finalize							();
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,13 +38,13 @@ public:
 
 class CStalkerActionDangerBySoundTakeCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerBySoundTakeCover(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							();
-	virtual void		execute								();
-	virtual void		finalize							();
+                        CStalkerActionDangerBySoundTakeCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void		initialize							();
+    virtual void		execute								();
+    virtual void		finalize							();
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -53,13 +53,13 @@ public:
 
 class CStalkerActionDangerBySoundLookOut : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerBySoundLookOut	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize							();
-	virtual void		execute								();
-	virtual void		finalize							();
+                        CStalkerActionDangerBySoundLookOut	(CAI_Stalker *object, const char* action_name = "");
+    virtual void		initialize							();
+    virtual void		execute								();
+    virtual void		finalize							();
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -68,11 +68,11 @@ public:
 
 class CStalkerActionDangerBySoundLookAround : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerBySoundLookAround	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize								();
-	virtual void		execute									();
-	virtual void		finalize								();
+                        CStalkerActionDangerBySoundLookAround	(CAI_Stalker *object, const char* action_name = "");
+    virtual void		initialize								();
+    virtual void		execute									();
+    virtual void		finalize								();
 };*/

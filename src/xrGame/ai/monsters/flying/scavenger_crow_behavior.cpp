@@ -246,7 +246,7 @@ struct CScavengerCrow::SBehavior
         CROW_FLOAT(goal_advance_distance,"crow_goal_advance_distance",3.f);
         CROW_FLOAT(GoalLookAhead,"crow_goal_lookahead_time",.8f);
         CROW_FLOAT(GoalPrefetchProgress,"crow_goal_prefetch_progress",.9f);
-		clamp(GoalPrefetchProgress, .5f, .99f);
+        clamp(GoalPrefetchProgress, .5f, .99f);
         CROW_FLOAT(RouteWait,"crow_route_wait_limit",.8f);
         CROW_FLOAT(LandingStallLimit,"crow_landing_stall_limit",1.5f);
         CROW_FLOAT(LandingTotalLimit,"crow_landing_total_limit",30.f);
@@ -679,10 +679,10 @@ struct CScavengerCrow::SBehavior
         }
         navigation_failure_handled=false;
         auto& movement = bird.flight_controller();
-		if (movement.status() != CFlyingMovementController::EStatus::Flying)
-		{
-			movement.set_speed_scale(speed_variation.sample());
-		}
+        if (movement.status() != CFlyingMovementController::EStatus::Flying)
+        {
+            movement.set_speed_scale(speed_variation.sample());
+        }
         movement.set_strategy(CFlyingMovementController::EStrategy::AirOnly);
         if (away)
             movement.set_ground_movement(ground_hops ? CFlyingMovementController::EGroundMovement::Hop : CFlyingMovementController::EGroundMovement::Walk);
@@ -721,8 +721,8 @@ struct CScavengerCrow::SBehavior
             return false;
         }
         DepartureAttempt = 0;
-		const bool Prefetch = movement.NeedsNextCruise(bird.Position(), GoalPrefetchProgress);
-		const Fvector CruiseOrigin = Prefetch ? movement.CruiseEndpoint() : bird.Position();
+        const bool Prefetch = movement.NeedsNextCruise(bird.Position(), GoalPrefetchProgress);
+        const Fvector CruiseOrigin = Prefetch ? movement.CruiseEndpoint() : bird.Position();
         for (u32 Slice = 0; Slice < 2u && SkyAttempt < nav_attempts; ++Slice)
         {
             ++SkyAttempt;
@@ -801,12 +801,12 @@ struct CScavengerCrow::SBehavior
             }
             if (!away) travel_valid=false;
         }
-		if (Prefetch && SkyAttempt >= nav_attempts)
-		{
-			SkyAttempt = 0;
-			HaveBlockedSkyGoal = false;
-			return false;
-		}
+        if (Prefetch && SkyAttempt >= nav_attempts)
+        {
+            SkyAttempt = 0;
+            HaveBlockedSkyGoal = false;
+            return false;
+        }
         if (SkyAttempt < nav_attempts)
         {
             GeometryDeferred = true;
@@ -930,9 +930,9 @@ struct CScavengerCrow::SBehavior
         Movement.set_strategy(CFlyingMovementController::EStrategy::AirOnly);
         Fvector Centre;
         Corpse->Center(Centre);
-		const bool Prefetch = Movement.status() == CFlyingMovementController::EStatus::Flying &&
-			!Movement.wants_landing() && !Movement.CommandPending() && !Movement.HasNextCruise();
-		const Fvector Origin = Prefetch ? Movement.CruiseEndpoint() : bird.Position();
+        const bool Prefetch = Movement.status() == CFlyingMovementController::EStatus::Flying &&
+            !Movement.wants_landing() && !Movement.CommandPending() && !Movement.HasNextCruise();
+        const Fvector Origin = Prefetch ? Movement.CruiseEndpoint() : bird.Position();
         const float CurrentAngle = atan2f(Origin.z - Centre.z, Origin.x - Centre.x);
         for (u32 Attempt = 0; Attempt < 2u; ++Attempt)
         {
@@ -1781,74 +1781,74 @@ void CScavengerCrow::stop_crow_behavior()
 }
 void CScavengerCrow::EnsureAirMotion()
 {
-	auto& Movement = flight_controller();
-	if (!m_behavior->enabled || !Local() || !g_Alive() || Movement.active() || Movement.grounded())
-	{
-		return;
-	}
-	const auto Status = Movement.status();
-	if (Status != CFlyingMovementController::EStatus::Idle && Status != CFlyingMovementController::EStatus::Arrived)
-	{
-		return;
-	}
-	const bool Escaping = m_behavior->phase == SBehavior::Phase::Escape || m_behavior->fear >= m_behavior->fear_trigger;
-	Fvector Direction = XFORM().k;
-	if (Escaping)
-	{
-		Direction.sub(Position(), m_behavior->danger);
-	}
-	Movement.SetCruiseContinuity(true, m_behavior->sky_leg_distance);
-	Movement.BeginAmbientCruise(*this, Direction, m_behavior->sky_leg_distance);
+    auto& Movement = flight_controller();
+    if (!m_behavior->enabled || !Local() || !g_Alive() || Movement.active() || Movement.grounded())
+    {
+        return;
+    }
+    const auto Status = Movement.status();
+    if (Status != CFlyingMovementController::EStatus::Idle && Status != CFlyingMovementController::EStatus::Arrived)
+    {
+        return;
+    }
+    const bool Escaping = m_behavior->phase == SBehavior::Phase::Escape || m_behavior->fear >= m_behavior->fear_trigger;
+    Fvector Direction = XFORM().k;
+    if (Escaping)
+    {
+        Direction.sub(Position(), m_behavior->danger);
+    }
+    Movement.SetCruiseContinuity(true, m_behavior->sky_leg_distance);
+    Movement.BeginAmbientCruise(*this, Direction, m_behavior->sky_leg_distance);
 }
 float CScavengerCrow::SpeciesBehaviorStep(float Dt)
 {
-	auto& Behavior = *m_behavior;
-	Behavior.BehaviorTick += Dt;
-	const auto Status = flight().status();
-	const bool Urgent = (Behavior.fear >= Behavior.fear_trigger && Behavior.phase != SBehavior::Phase::Escape) ||
-		Status != Behavior.PreviousTickStatus || Behavior.phase != Behavior.PreviousTickPhase;
-	const bool Feeding = Behavior.peck_phase >= 0.f;
-	const bool Cruising = Behavior.phase == SBehavior::Phase::Sky || Behavior.phase == SBehavior::Phase::Escape;
-	const float Interval = Feeding ? 0.f : Cruising ? .1f : .05f;
-	if (!Urgent && Behavior.BehaviorTick < Interval)
-	{
-		return 0.f;
-	}
-	const float Step = Behavior.BehaviorTick;
-	Behavior.BehaviorTick = 0.f;
-	Behavior.PreviousTickStatus = Status;
-	Behavior.PreviousTickPhase = Behavior.phase;
-	return Step;
+    auto& Behavior = *m_behavior;
+    Behavior.BehaviorTick += Dt;
+    const auto Status = flight().status();
+    const bool Urgent = (Behavior.fear >= Behavior.fear_trigger && Behavior.phase != SBehavior::Phase::Escape) ||
+        Status != Behavior.PreviousTickStatus || Behavior.phase != Behavior.PreviousTickPhase;
+    const bool Feeding = Behavior.peck_phase >= 0.f;
+    const bool Cruising = Behavior.phase == SBehavior::Phase::Sky || Behavior.phase == SBehavior::Phase::Escape;
+    const float Interval = Feeding ? 0.f : Cruising ? .1f : .05f;
+    if (!Urgent && Behavior.BehaviorTick < Interval)
+    {
+        return 0.f;
+    }
+    const float Step = Behavior.BehaviorTick;
+    Behavior.BehaviorTick = 0.f;
+    Behavior.PreviousTickStatus = Status;
+    Behavior.PreviousTickPhase = Behavior.phase;
+    return Step;
 }
 
 void CScavengerCrow::update_species_behavior(float dt)
 {
-	// Reversing a completed cached cruise would send a frightened bird back
-	// towards its threat. Escape continues only in an outward direction.
-	flight_controller().SetCruiseContinuity(m_behavior->enabled, m_behavior->sky_leg_distance);
+    // Reversing a completed cached cruise would send a frightened bird back
+    // towards its threat. Escape continues only in an outward direction.
+    flight_controller().SetCruiseContinuity(m_behavior->enabled, m_behavior->sky_leg_distance);
     m_behavior->update(*this,dt);
-	// A newly online bird has no cached route. Decisions can wait for a shared
-	// probe slot, but airborne locomotion must not wait with them.
-	EnsureAirMotion();
-	OfflineSyncTick += dt;
-	if (OfflineSyncTick >= OfflineSyncInterval)
-	{
-		OfflineSyncTick = fmodf(OfflineSyncTick, OfflineSyncInterval);
-		CCrowSharedMemory::Get().Update();
-		SyncOfflineCrow();
-	}
+    // A newly online bird has no cached route. Decisions can wait for a shared
+    // probe slot, but airborne locomotion must not wait with them.
+    EnsureAirMotion();
+    OfflineSyncTick += dt;
+    if (OfflineSyncTick >= OfflineSyncInterval)
+    {
+        OfflineSyncTick = fmodf(OfflineSyncTick, OfflineSyncInterval);
+        CCrowSharedMemory::Get().Update();
+        SyncOfflineCrow();
+    }
 }
 
 CSE_ALifeScavengerCrow* CScavengerCrow::GetOfflineServer() const
 {
-	if (!Local() || !ai().get_alife())
-	{
-		return nullptr;
-	}
+    if (!Local() || !ai().get_alife())
+    {
+        return nullptr;
+    }
 
-	// net_Spawn receives a temporary packet entity that cl_Process_Spawn destroys.
-	// Resolve the ALife-owned object each time; never retain the packet entity.
-	return smart_cast<CSE_ALifeScavengerCrow*>(ai().alife().objects().object(ID(), true));
+    // net_Spawn receives a temporary packet entity that cl_Process_Spawn destroys.
+    // Resolve the ALife-owned object each time; never retain the packet entity.
+    return smart_cast<CSE_ALifeScavengerCrow*>(ai().alife().objects().object(ID(), true));
 }
 
 void CScavengerCrow::SyncOfflineCrow()
@@ -1926,10 +1926,10 @@ bool CScavengerCrow::RestoreOfflineCrow()
             Position() = Air;
         }
         Placed = true;
-		// Placement already resolved this support; do not queue another home
-		// probe before the first native decision after entering online.
-		m_behavior->home = Contact;
-		m_behavior->home_valid = true;
+        // Placement already resolved this support; do not queue another home
+        // probe before the first native decision after entering online.
+        m_behavior->home = Contact;
+        m_behavior->home_valid = true;
         break;
     }
     if (!Placed)
@@ -2030,10 +2030,10 @@ void CScavengerCrow::save_species(NET_Packet& packet)
 void CScavengerCrow::load_species(IReader& reader,u8 version)
 {
     if (version<2) return;
-	// Keep the old packet field for save compatibility; native policy comes from config.
-	reader.r_u8();
-	m_behavior->enabled=pSettings->read_if_exists<bool>(cNameSect().c_str(),"crow_ai_enabled",true);
-	m_behavior->satiety=reader.r_float();
+    // Keep the old packet field for save compatibility; native policy comes from config.
+    reader.r_u8();
+    m_behavior->enabled=pSettings->read_if_exists<bool>(cNameSect().c_str(),"crow_ai_enabled",true);
+    m_behavior->satiety=reader.r_float();
     m_behavior->safe_timer=reader.r_float(); m_behavior->home_valid=reader.r_u8()!=0;
     reader.r_fvector3(m_behavior->home);
     clamp(m_behavior->satiety,0.f,1.f); m_behavior->loaded=true;
@@ -2046,10 +2046,10 @@ void CScavengerCrow::Serialize(ISaveObject& object)
         object << m_behavior->enabled << m_behavior->satiety << m_behavior->safe_timer << m_behavior->home_valid;
         object << m_behavior->home.x << m_behavior->home.y << m_behavior->home.z;
         if (!object.IsSave())
-		{
-			m_behavior->enabled=pSettings->read_if_exists<bool>(cNameSect().c_str(),"crow_ai_enabled",true);
-			clamp(m_behavior->satiety,0.f,1.f);
-			m_behavior->loaded=true;
-		}
+        {
+            m_behavior->enabled=pSettings->read_if_exists<bool>(cNameSect().c_str(),"crow_ai_enabled",true);
+            clamp(m_behavior->satiety,0.f,1.f);
+            m_behavior->loaded=true;
+        }
     }
 }

@@ -14,21 +14,21 @@
 
 CUILoadingScreenProgress::CUILoadingScreenProgress()
 {
-	m_stage				= 0;
-	m_sectorCount		= 40;
-	m_double_progress	= false;
+    m_stage = 0;
+    m_sectorCount = 40;
+    m_double_progress = false;
 };
 
 CUILoadingScreenProgress::~CUILoadingScreenProgress()
 {
-}	
+}
 
 void CUILoadingScreenProgress::SetPos(int pos, int max)
 {
     m_stage = float(pos) / float(max);
 }
 
-void CUILoadingScreenProgress::SetPos(float pos) 
+void CUILoadingScreenProgress::SetPos(float pos)
 {
     m_stage = pos;
 }
@@ -46,14 +46,14 @@ u32 calc_progress_color(u32 idx, u32 total, float stage, float max_stage, bool u
 
 void CUILoadingScreenProgress::Draw()
 {
-	UIRender->SetShader				(*GetShader());
+    UIRender->SetShader(*GetShader());
 
-	Fvector2						tsize;
-	UIRender->GetActiveTextureResolution(tsize);
+    Fvector2 tsize;
+    UIRender->GetActiveTextureResolution(tsize);
 
-	
-	UIRender->StartPrimitive		(2 * (m_sectorCount + 1),IUIRender::ptTriStrip, UI().m_currentPointType);
-	
+
+    UIRender->StartPrimitive(2 * (m_sectorCount + 1),IUIRender::ptTriStrip, UI().m_currentPointType);
+
     Frect back_coords = GetWndRect();
 
     UI().ClientToScreenScaled(back_coords.lt, back_coords.x1, back_coords.y1);
@@ -77,5 +77,5 @@ void CUILoadingScreenProgress::Draw()
         UIRender->PushPoint(back_coords.lt.x + pos_delta * idx + offs, back_coords.lt.y + offs, 0 + EPS_S, clr, back_tex_coords.lt.x + tc_delta * idx, back_tex_coords.lt.y);
     }
 
-	UIRender->FlushPrimitive();
+    UIRender->FlushPrimitive();
 }

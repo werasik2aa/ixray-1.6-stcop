@@ -4,12 +4,12 @@
 class CTushkano;
 
 class CStateManagerTushkano : public CMonsterStateManager<CTushkano> {
-	typedef CMonsterStateManager<CTushkano> inherited;
+    typedef CMonsterStateManager<CTushkano> inherited;
 
 public:
-						CStateManagerTushkano	(CTushkano *obj);
-	virtual ~CStateManagerTushkano	() override;
+                        CStateManagerTushkano(CTushkano *obj);
+    virtual ~CStateManagerTushkano() override;
 
-	virtual void		execute					() override;
-	virtual void		remove_links			(CObject* object_) override { inherited::remove_links(object_);}
+    virtual void execute() override;
+    virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 };

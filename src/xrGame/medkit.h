@@ -12,6 +12,6 @@ XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CMedkit final : public CEatableItemObject
 {
 public:
-	CMedkit() = default;
-	virtual ~CMedkit() override = default;
+    CMedkit() = default;
+    virtual ~CMedkit() override = default;
 };

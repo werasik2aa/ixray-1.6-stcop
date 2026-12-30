@@ -13,137 +13,137 @@
 #include "../xrEngine/IGame_ObjectFactory.h"
 
 CScriptIniFile::CScriptIniFile(IReader *F, const char* path) :
-	inherited	(F,path)
+    inherited(F,path)
 {
 }
 
 CScriptIniFile::CScriptIniFile(const char* szFileName, bool ReadOnly, bool bLoadAtStart, bool SaveAtEnd, const char* path) :
-	inherited(szFileName, ReadOnly, false, SaveAtEnd)
+    inherited(szFileName, ReadOnly, false, SaveAtEnd)
 {
-	if (szFileName == nullptr && path == nullptr)
-	{
-		return;
-	}
-	ScriptPath = path != nullptr ? shared_str(path) : update(szFileName);
-	xr_strcpy(inherited::m_file_name, ScriptPath.c_str() != nullptr ? ScriptPath.c_str() : "");
-	if (bLoadAtStart && ScriptPath)
-	{
-		inherited::Reload();
-	}
+    if (szFileName == nullptr && path == nullptr)
+    {
+        return;
+    }
+    ScriptPath = path != nullptr ? shared_str(path) : update(szFileName);
+    xr_strcpy(inherited::m_file_name, ScriptPath.c_str() != nullptr ? ScriptPath.c_str() : "");
+    if (bLoadAtStart && ScriptPath)
+    {
+        inherited::Reload();
+    }
 }
 
 CScriptIniFile::CScriptIniFile(bool read, const char* filepath, const char* game_path, bool loadOnStart)
     : inherited(filepath, read, false)
 {
-	if (filepath == nullptr)
-	{
-		return;
-	}
-	ScriptPath = update_custom_path(game_path, filepath);
-	xr_strcpy(inherited::m_file_name, ScriptPath.c_str() != nullptr ? ScriptPath.c_str() : "");
-	if (loadOnStart && ScriptPath)
-	{
-		inherited::Reload();
-	}
+    if (filepath == nullptr)
+    {
+        return;
+    }
+    ScriptPath = update_custom_path(game_path, filepath);
+    xr_strcpy(inherited::m_file_name, ScriptPath.c_str() != nullptr ? ScriptPath.c_str() : "");
+    if (loadOnStart && ScriptPath)
+    {
+        inherited::Reload();
+    }
 }
 
-CScriptIniFile::~CScriptIniFile		()
+CScriptIniFile::~CScriptIniFile()
 {
 }
 
-const char*	CScriptIniFile::update		(const char* file_name)
+const char* CScriptIniFile::update(const char* file_name)
 {
-	string_path			S1;
-	FS.update_path		(S1,_game_config_,file_name);
-	ScriptPath = S1;
-	return				ScriptPath.c_str();
+    string_path S1;
+    FS.update_path(S1,_game_config_,file_name);
+    ScriptPath = S1;
+    return ScriptPath.c_str();
 }
 
-bool CScriptIniFile::line_exist		(const char* S, const char* L)
+bool CScriptIniFile::line_exist(const char* S, const char* L)
 {
-	return		(!!inherited::line_exist(S,L));
+    return (!!inherited::line_exist(S,L));
 }
 
-bool CScriptIniFile::section_exist	(const char* S)
+bool CScriptIniFile::section_exist(const char* S)
 {
-	return		(!!inherited::section_exist(S));
+    return (!!inherited::section_exist(S));
 }
 
-int	 CScriptIniFile::r_clsid		(const char* S, const char* L)
+int CScriptIniFile::r_clsid(const char* S, const char* L)
 {
-	return		(g_object_factory->script_clsid(inherited::r_clsid(S,L)));
+    return (g_object_factory->script_clsid(inherited::r_clsid(S,L)));
 }
 
-bool CScriptIniFile::r_bool			(const char* S, const char* L)
+bool CScriptIniFile::r_bool(const char* S, const char* L)
 {
-	return		(!!inherited::r_bool(S,L));
+    return (!!inherited::r_bool(S,L));
 }
 
-int	 CScriptIniFile::r_token		(const char* S, const char* L, const CScriptTokenList &token_list)
+int CScriptIniFile::r_token(const char* S, const char* L, const CScriptTokenList &token_list)
 {
-	return		(inherited::r_token(S,L,&*token_list.tokens().begin()));
+    return (inherited::r_token(S,L,&*token_list.tokens().begin()));
 }
 
-const char* CScriptIniFile::r_string_wb	(const char* S, const char* L)
+const char* CScriptIniFile::r_string_wb(const char* S, const char* L)
 {
-	return		(*inherited::r_string_wb(S,L));
+    return (*inherited::r_string_wb(S,L));
 }
 
-u32	 CScriptIniFile::line_count			(const char* S)
+u32 CScriptIniFile::line_count(const char* S)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	return		(inherited::line_count(S));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    return (inherited::line_count(S));
 }
 
-const char* CScriptIniFile::r_string			(const char* S, const char* L)
+const char* CScriptIniFile::r_string(const char* S, const char* L)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	VERIFY3		(inherited::line_exist(S,L),"Cannot find line",L);
-	return		(inherited::r_string(S,L));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    VERIFY3(inherited::line_exist(S,L),"Cannot find line",L);
+    return (inherited::r_string(S,L));
 }
 
-u32	 CScriptIniFile::r_u32				(const char* S, const char* L)
+u32 CScriptIniFile::r_u32(const char* S, const char* L)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	VERIFY3		(inherited::line_exist(S,L),"Cannot find line",L);
-	return		(inherited::r_u32(S,L));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    VERIFY3(inherited::line_exist(S,L),"Cannot find line",L);
+    return (inherited::r_u32(S,L));
 }
 
-int	 CScriptIniFile::r_s32				(const char* S, const char* L)
+int CScriptIniFile::r_s32(const char* S, const char* L)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	VERIFY3		(inherited::line_exist(S,L),"Cannot find line",L);
-	return		(inherited::r_s32(S,L));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    VERIFY3(inherited::line_exist(S,L),"Cannot find line",L);
+    return (inherited::r_s32(S,L));
 }
 
-float CScriptIniFile::r_float			(const char* S, const char* L)
+float CScriptIniFile::r_float(const char* S, const char* L)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	VERIFY3		(inherited::line_exist(S,L),"Cannot find line",L);
-	return		(inherited::r_float(S,L));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    VERIFY3(inherited::line_exist(S,L),"Cannot find line",L);
+    return (inherited::r_float(S,L));
 }
 
-Fvector CScriptIniFile::r_fvector3		(const char* S, const char* L)
+Fvector CScriptIniFile::r_fvector3(const char* S, const char* L)
 {
-	VERIFY3		(inherited::section_exist(S),"Cannot find section",S);
-	VERIFY3		(inherited::line_exist(S,L),"Cannot find line",L);
-	return		(inherited::r_fvector3(S,L));
+    VERIFY3(inherited::section_exist(S),"Cannot find section",S);
+    VERIFY3(inherited::line_exist(S,L),"Cannot find line",L);
+    return (inherited::r_fvector3(S,L));
 }
 
 void CScriptIniFile::set_override_names(bool b)
 {
-	inherited::set_override_names(b);
+    inherited::set_override_names(b);
 }
 
 bool CScriptIniFile::save_as(const char* new_fname)
 {
-	VERIFY2(new_fname, "File name is null");
-	return(inherited::save_as(new_fname));
+    VERIFY2(new_fname, "File name is null");
+    return(inherited::save_as(new_fname));
 }
 
 void CScriptIniFile::set_readonly(bool b)
 {
-	inherited::m_flags.set(eReadOnly, b);
+    inherited::m_flags.set(eReadOnly, b);
 }
 
 void CScriptIniFile::w_bool(const char* S, const char* L, bool V, const char* comment)
@@ -218,8 +218,8 @@ void CScriptIniFile::w_s64(const char* S, const char* L, s64 V, const char* comm
 
 void CScriptIniFile::w_s8(const char* S, const char* L, s8 V, const char* comment)
 {
-	//VERIFY3(inherited::section_exist(S), "Cannot find section", S);
-	//VERIFY3(inherited::line_exist(S, L), "Cannot find line", L);
+    //VERIFY3(inherited::section_exist(S), "Cannot find section", S);
+    //VERIFY3(inherited::line_exist(S, L), "Cannot find line", L);
     inherited::w_s8(S, L, V, comment);
 }
 

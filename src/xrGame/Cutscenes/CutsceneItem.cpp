@@ -18,7 +18,7 @@ SCutsceneObjectElement::SCutsceneObjectElement(LPCSTR ObjectName)
 void SCutsceneObjectElement::SetAllBonesVisibility(bool Visibility)
 {
     R_ASSERT2(HudModelKinematics, "You need to create object first before set bones visibility");
-	VisMask vis_mask;
+    VisMask vis_mask;
     if (Visibility)
     {
         vis_mask.one();
@@ -51,7 +51,7 @@ void SCutsceneObjectElement::Activate()
     if (bDebug) {
         Msg("playing item animation [%s]", AnimName.c_str());
     }
-	R_ASSERT4(M2.valid(), "model has no motion", HudModel->getDebugName().c_str(), AnimName.c_str());
+    R_ASSERT4(M2.valid(), "model has no motion", HudModel->getDebugName().c_str(), AnimName.c_str());
 
     CBlend* B = HudModelKinematicsAnimated->PlayCycle(M2, true, [](CBlend* P)
     {
@@ -105,7 +105,7 @@ void SCutsceneObjectElement::ForwardAnimation()
     for (auto& B : m_pBlends)
     {
         B->playing = true;
-        if(B->speed < 0.f)
+        if (B->speed < 0.f)
         {
             B->speed = -B->speed;
         }
@@ -117,7 +117,7 @@ void SCutsceneObjectElement::BackwardAnimation()
     for (auto& B : m_pBlends)
     {
         B->playing = true;
-        if(B->speed > 0.f)
+        if (B->speed > 0.f)
         {
             B->speed = -B->speed;
         }
@@ -172,7 +172,7 @@ void SCutsceneObjectElement::SetBonesWeapon(u16 BoneIDR, u16 BoneIDL)
 
 CCutsceneItem::~CCutsceneItem()
 {
-    for(auto& elem : CutsceneElements)
+    for (auto& elem : CutsceneElements)
     {
         xr_delete(elem);
     }
@@ -189,12 +189,12 @@ void CCutsceneItem::Construct(LPCSTR Section)
     {
         R_ASSERT3(false, "Cutscene construct failed", Section);
     }
-    
+
 }
 
 void CCutsceneItem::Activate()
 {
-    for(auto& elem : CutsceneElements)
+    for (auto& elem : CutsceneElements)
     {
         elem->Activate();
     }
@@ -229,7 +229,7 @@ void CCutsceneItem::SetPivotObject(CScriptGameObject* PivotObject)
 #ifndef MASTER_GOLD
 void CCutsceneItem::StopAnimation()
 {
-    for(auto& elem : CutsceneElements)
+    for (auto& elem : CutsceneElements)
     {
         elem->StopAnimation();
     }
@@ -237,7 +237,7 @@ void CCutsceneItem::StopAnimation()
 
 void CCutsceneItem::ForwardAnimation()
 {
-    for(auto& elem : CutsceneElements)
+    for (auto& elem : CutsceneElements)
     {
         elem->ForwardAnimation();
     }
@@ -245,7 +245,7 @@ void CCutsceneItem::ForwardAnimation()
 
 void CCutsceneItem::BackwardAnimation()
 {
-    for(auto& elem : CutsceneElements)
+    for (auto& elem : CutsceneElements)
     {
         elem->BackwardAnimation();
     }
@@ -253,7 +253,7 @@ void CCutsceneItem::BackwardAnimation()
 
 SCutsceneObjectElement* CCutsceneItem::Draw()
 {
-	xr_set<SCutsceneObjectElement*> Processed;
+    xr_set<SCutsceneObjectElement*> Processed;
     SCutsceneObjectElement* Selected = nullptr;
     for (auto& elem : CutsceneElements)
     {

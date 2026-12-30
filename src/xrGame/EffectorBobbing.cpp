@@ -46,7 +46,7 @@ CEffectorBobbing::CEffectorBobbing() : CEffectorCam(eCEBobbing, 10000.0f)
     Run.Speed.Zoom = pSettings->read_if_exists<float>(BOBBING_SECT, "zoom_run_speed", 0.0f);
 
     m_fAmplitudeDelta = pSettings->read_if_exists<float>(BOBBING_SECT, "amplitude_delta", 1.0f);
-	SetHudAffect(pSettings->read_if_exists<bool>(BOBBING_SECT, "affect_hud", true));
+    SetHudAffect(pSettings->read_if_exists<bool>(BOBBING_SECT, "affect_hud", true));
 }
 
 void CEffectorBobbing::SetState(u32 mstate, bool limping, bool ZoomMode)
@@ -107,10 +107,10 @@ bool CEffectorBobbing::ProcessCam(SCamEffectorInfo& info)
         dangle.z = _cosA;
         dangle.y = _sinA;
 
-        Fmatrix	R;
+        Fmatrix R;
         R.setHPB(dangle.x, dangle.y, dangle.z);
 
-        Fmatrix	mR;
+        Fmatrix mR;
         mR.mul(M, R);
 
         info.d.set(mR.k);

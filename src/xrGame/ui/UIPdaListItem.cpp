@@ -17,8 +17,8 @@
 
 CUIPdaListItem::CUIPdaListItem()
 {
-	UIMask = nullptr;
-	UIInfo = nullptr;
+    UIMask = nullptr;
+    UIInfo = nullptr;
 }
 
 CUIPdaListItem::~CUIPdaListItem()
@@ -27,42 +27,42 @@ CUIPdaListItem::~CUIPdaListItem()
 
 void CUIPdaListItem::Init(float x, float y, float width, float height, CUIXml& uiXml)
 {
-	//inherited::Init								(x, y, width, height);
-	inherited::SetWndRect						(Frect().set(x, y, width, height));
+    //inherited::Init								(x, y, width, height);
+    inherited::SetWndRect(Frect().set(x, y, width, height));
 
-	uiXml.SetLocalRoot(uiXml.GetRoot());
+    uiXml.SetLocalRoot(uiXml.GetRoot());
 
-	m_frame_selected = new CUIFrameWindow();
-	if (m_frame_selected->InitTexture("ui_inv_item_selector", false))
-	{
-		m_frame_selected->SetWidth(GetWidth());
-		m_frame_selected->SetHeight(GetHeight());
-		m_frame_selected->Show(false);
-		AttachChild(m_frame_selected);
-	}
-	else
-	{
-		xr_delete(m_frame_selected);
-	}
+    m_frame_selected = new CUIFrameWindow();
+    if (m_frame_selected->InitTexture("ui_inv_item_selector", false))
+    {
+        m_frame_selected->SetWidth(GetWidth());
+        m_frame_selected->SetHeight(GetHeight());
+        m_frame_selected->Show(false);
+        AttachChild(m_frame_selected);
+    }
+    else
+    {
+        xr_delete(m_frame_selected);
+    }
 
-	CUIXmlInit xml_init;
-	UIInfo = new CUICharacterInfo			();
-	UIInfo->SetAutoDelete						(true);
-	AttachChild									(UIInfo);
-	UIInfo->InitCharacterInfo					(Fvector2().set(0, 0), Fvector2().set(width, height), &uiXml);
+    CUIXmlInit xml_init;
+    UIInfo = new CUICharacterInfo();
+    UIInfo->SetAutoDelete(true);
+    AttachChild(UIInfo);
+    UIInfo->InitCharacterInfo(Fvector2().set(0, 0), Fvector2().set(width, height), &uiXml);
 
-	if (uiXml.NavigateToNode					("mask_frame_window", 0))
-	{
-		UIMask = new CUIFrameWindow			();
-		UIMask->SetAutoDelete					(true);
-		xml_init.InitFrameWindow				(uiXml, "mask_frame_window", 0, UIMask);
-	}
+    if (uiXml.NavigateToNode("mask_frame_window", 0))
+    {
+        UIMask = new CUIFrameWindow();
+        UIMask->SetAutoDelete(true);
+        xml_init.InitFrameWindow(uiXml, "mask_frame_window", 0, UIMask);
+    }
 
-	xml_init.InitAutoStaticGroup				(uiXml,"pda_char_auto_statics", 0, this);
+    xml_init.InitAutoStaticGroup(uiXml,"pda_char_auto_statics", 0, this);
 }
 
 void CUIPdaListItem::InitCharacter(CInventoryOwner* pInvOwner)
 {
-	VERIFY										(pInvOwner);
-	UIInfo->InitCharacter						(pInvOwner);
+    VERIFY(pInvOwner);
+    UIInfo->InitCharacter(pInvOwner);
 }

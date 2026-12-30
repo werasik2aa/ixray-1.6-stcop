@@ -5,20 +5,20 @@
 
 class CUIPdaKillMessage final : public CUIColorAnimConrollerContainer
 {
-	typedef CUIColorAnimConrollerContainer inherited;
+    typedef CUIColorAnimConrollerContainer inherited;
 public:
-				CUIPdaKillMessage	();
+                CUIPdaKillMessage();
 
-			void Init				(KillMessageStruct& msg, CGameFont* F);
+            void Init(KillMessageStruct& msg, CGameFont* F);
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
 protected:
-			float InitText(CUIStatic& refStatic, float x, PlayerInfo& info);
-			float InitIcon(CUIStatic& refStatic, float x, IconInfo& info);
+            float InitText(CUIStatic& refStatic, float x, PlayerInfo& info);
+            float InitIcon(CUIStatic& refStatic, float x, IconInfo& info);
 
-    CUIStatic	m_victim_name;
-	CUIStatic	m_initiator;
-	CUIStatic	m_killer_name;
-	CUIStatic	m_ext_info;
+    CUIStatic m_victim_name;
+    CUIStatic m_initiator;
+    CUIStatic m_killer_name;
+    CUIStatic m_ext_info;
 };

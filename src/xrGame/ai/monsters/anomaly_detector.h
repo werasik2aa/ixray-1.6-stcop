@@ -3,48 +3,48 @@
 class CBaseMonster;
 
 class CAnomalyDetector {
-	xr_hash_set<CLASS_ID> IgnoredCLSIDS;
-	
-	CBaseMonster* m_object;
+    xr_hash_set<CLASS_ID> IgnoredCLSIDS;
 
-	float m_radius;
-	u32 m_time_to_rememeber;
+    CBaseMonster* m_object;
 
-	bool m_active;
+    float m_radius;
+    u32 m_time_to_rememeber;
 
-	struct SAnomalyInfo {
-		CObject		*object;
-		u32			time_registered;
+    bool m_active;
 
-		bool		operator == (CObject *obj) 	{
-			return (object == obj);
-		}
-	};
+    struct SAnomalyInfo {
+        CObject *object;
+        u32 time_registered;
 
-	struct remove_predicate {
-		u32		time_remember;
-		remove_predicate (u32 time) : time_remember(time){}
+        bool operator == (CObject *obj) {
+            return (object == obj);
+        }
+    };
 
-		IC bool	operator() (const SAnomalyInfo &info) {
-			return (info.time_registered + time_remember < Device.dwTimeGlobal);
-		}
-	};
+    struct remove_predicate {
+        u32 time_remember;
+        remove_predicate(u32 time) : time_remember(time){}
 
-	using ANOMALY_INFO_VEC = xr_vector<SAnomalyInfo>;
-	using ANOMALY_INFO_VEC_IT = ANOMALY_INFO_VEC::iterator;
+        IC bool operator() (const SAnomalyInfo &info) {
+            return (info.time_registered + time_remember < Device.dwTimeGlobal);
+        }
+    };
 
-	ANOMALY_INFO_VEC		m_storage;
+    using ANOMALY_INFO_VEC = xr_vector<SAnomalyInfo>;
+    using ANOMALY_INFO_VEC_IT = ANOMALY_INFO_VEC::iterator;
+
+    ANOMALY_INFO_VEC m_storage;
 
 public:
-				CAnomalyDetector	(CBaseMonster *monster);
-	virtual		~CAnomalyDetector	();
+                CAnomalyDetector(CBaseMonster *monster);
+    virtual ~CAnomalyDetector();
 
-	void		load				(const char* section);
-	void		reinit				();
+    void load(const char* section);
+    void reinit();
 
-	void		update_schedule		();
-	void		on_contact			(CObject *obj);
-	
-	void		activate			(){m_active = true;}
-	void		deactivate			(){m_active = false;}
+    void update_schedule();
+    void on_contact(CObject *obj);
+
+    void activate(){m_active = true;}
+    void deactivate(){m_active = false;}
 };

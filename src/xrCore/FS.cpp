@@ -10,454 +10,454 @@ IReaderBase::~IReaderBase() = default;
 //---------------------------------------------------
 void VerifyPath(const char* path)
 {
-	string1024 tmp;
-	for (int i = 0; path[i]; i++)
-	{
-		if (path[i] != Platform::kPreferredSeparator[0] || i == 0)
-			continue;
-		CopyMemory(tmp, path, i);
-		tmp[i] = 0;
-		_mkdir(tmp);
-	}
+    string1024 tmp;
+    for (int i = 0; path[i]; i++)
+    {
+        if (path[i] != Platform::kPreferredSeparator[0] || i == 0)
+            continue;
+        CopyMemory(tmp, path, i);
+        tmp[i] = 0;
+        _mkdir(tmp);
+    }
 }
 
 static errno_t open_internal(const char* fn, int& handle)
 {
-	const char* FileName = Platform::ValidPath(fn);
-	return _wsopen_s
-			(
-				&handle,
-				Platform::ANSI_TO_TCHAR_U8(FileName),
-				_O_RDONLY | _O_BINARY, _SH_DENYNO, _S_IREAD
-			);
+    const char* FileName = Platform::ValidPath(fn);
+    return _wsopen_s
+            (
+                &handle,
+                Platform::ANSI_TO_TCHAR_U8(FileName),
+                _O_RDONLY | _O_BINARY, _SH_DENYNO, _S_IREAD
+            );
 }
 
 bool file_handle_internal(const char* file_name, intptr_t& size, int& file_handle)
 {
-	if (open_internal(file_name, file_handle))
-	{
-		Sleep(1);
-		if (open_internal(file_name, file_handle))
-			return (false);
-	}
+    if (open_internal(file_name, file_handle))
+    {
+        Sleep(1);
+        if (open_internal(file_name, file_handle))
+            return (false);
+    }
 
-	size = Platform::GetOpenedFileSize(file_handle);
+    size = Platform::GetOpenedFileSize(file_handle);
 
-	return (true);
+    return (true);
 }
 
 void *FileDownload(const char* file_name, const int &file_handle, intptr_t&file_size)
 {
-	void *buffer = Memory.mem_alloc(file_size);
+    void *buffer = Memory.mem_alloc(file_size);
 
-	int r_bytes	= _read(file_handle,buffer,file_size);
+    int r_bytes = _read(file_handle,buffer,file_size);
     R_ASSERT3(static_cast<size_t>(r_bytes) == file_size, "Can't read from file : ", file_name);
     R_ASSERT3(!_close(file_handle), "can't close file : ", file_name);
 
-	return (buffer);
+    return (buffer);
 }
 
 void* FileDownload(const char* file_name, intptr_t& buffer_size)
 {
-	int file_handle;
-	bool HandleComplete = file_handle_internal(file_name, buffer_size, file_handle);
-	R_ASSERT3(
-		HandleComplete,
-		"can't open file : ",
-		file_name
-	);
+    int file_handle;
+    bool HandleComplete = file_handle_internal(file_name, buffer_size, file_handle);
+    R_ASSERT3(
+        HandleComplete,
+        "can't open file : ",
+        file_name
+    );
 
-	return (FileDownload(file_name, file_handle, buffer_size));
+    return (FileDownload(file_name, file_handle, buffer_size));
 }
 
 typedef char MARK[9];
 IC void mk_mark(MARK& M, const char* S)
 {
-	strncpy_s(M,sizeof(M),S,8);
+    strncpy_s(M,sizeof(M),S,8);
 }
 
-void  FileCompress	(const char *fn, const char* sign, void* data, intptr_t size)
+void FileCompress(const char *fn, const char* sign, void* data, intptr_t size)
 {
-	MARK M; mk_mark(M,sign);
+    MARK M; mk_mark(M,sign);
 
-	int H	= _open(fn,O_BINARY|O_CREAT|O_WRONLY|O_TRUNC,S_IREAD|S_IWRITE);
-	R_ASSERT2(H>0,fn);
-	_write	(H,&M,8);
-	_writeLZ(H,data,(u32)size);
-	_close	(H);
+    int H = _open(fn,O_BINARY|O_CREAT|O_WRONLY|O_TRUNC,S_IREAD|S_IWRITE);
+    R_ASSERT2(H>0,fn);
+    _write(H,&M,8);
+    _writeLZ(H,data,(u32)size);
+    _close(H);
 }
 
 void* FileDecompress(const char* fn, const char* sign, intptr_t& size)
 {
-	MARK M, F;
-	mk_mark(M, sign);
+    MARK M, F;
+    mk_mark(M, sign);
 
-	int	H = _open(fn, O_BINARY | O_RDONLY);
-	R_ASSERT2(H > 0, fn);
-	_read(H, &F, 8);
+    int H = _open(fn, O_BINARY | O_RDONLY);
+    R_ASSERT2(H > 0, fn);
+    _read(H, &F, 8);
 
-	if (strncmp(M, F, 8) != 0)
-	{
-		F[8] = 0;		Msg("FATAL: signatures doesn't match, file(%s) / requested(%s)", F, sign);
-	}
-	R_ASSERT(strncmp(M, F, 8) == 0);
+    if (strncmp(M, F, 8) != 0)
+    {
+        F[8] = 0; Msg("FATAL: signatures doesn't match, file(%s) / requested(%s)", F, sign);
+    }
+    R_ASSERT(strncmp(M, F, 8) == 0);
 
-	void* ptr = nullptr;
-	intptr_t SZ;
-	SZ = _readLZ(H, ptr, _filelength(H) - 8);
-	_close(H);
-	if (size) size = SZ;
-	return ptr;
+    void* ptr = nullptr;
+    intptr_t SZ;
+    SZ = _readLZ(H, ptr, _filelength(H) - 8);
+    _close(H);
+    if (size) size = SZ;
+    return ptr;
 }
 
 //---------------------------------------------------
 // memory
 CMemoryWriter::~CMemoryWriter()
 {
-	xr_free(data);
+    xr_free(data);
 }
 
 void CMemoryWriter::w(const void* ptr, u32 count)
 {
-	if (position + count > mem_size)
-	{
-		// reallocate
-		if (mem_size == 0)
-			mem_size = 128;
+    if (position + count > mem_size)
+    {
+        // reallocate
+        if (mem_size == 0)
+            mem_size = 128;
 
-		while (mem_size <= (position + count))
-		{
-			mem_size *= 2;
-		}
+        while (mem_size <= (position + count))
+        {
+            mem_size *= 2;
+        }
 
-		if (nullptr == data)
-		{
-			data = (u8*)Memory.mem_alloc(mem_size);
-		}
-		else
-		{
-			data = (u8*)Memory.mem_realloc(data, mem_size);
-		}
-	}
+        if (nullptr == data)
+        {
+            data = (u8*)Memory.mem_alloc(mem_size);
+        }
+        else
+        {
+            data = (u8*)Memory.mem_realloc(data, mem_size);
+        }
+    }
 
-	CopyMemory(data + position, ptr, count);
-	position += count;
+    CopyMemory(data + position, ptr, count);
+    position += count;
 
-	if (position > file_size)
-	{
-		file_size = position;
-	}
+    if (position > file_size)
+    {
+        file_size = position;
+    }
 }
 
 //static const u32 mb_sz = 0x1000000;
 bool CMemoryWriter::save_to(const char* fn)
 {
-	IWriter* F = FS.w_open(fn);
-	if (F)
-	{
-		F->w(pointer(), size());
-		FS.w_close(F);
-		return 		true;
-	}
-	return false;
+    IWriter* F = FS.w_open(fn);
+    if (F)
+    {
+        F->w(pointer(), size());
+        FS.w_close(F);
+        return true;
+    }
+    return false;
 }
 
 void CBufferMemoryWriter::w(const void* ptr, u32 count)
 {
-	R_ASSERT(position+count <= GetBuffer().size());
-	CopyMemory(GetBuffer().data()+position, ptr, count);
-	position += count;
+    R_ASSERT(position+count <= GetBuffer().size());
+    CopyMemory(GetBuffer().data()+position, ptr, count);
+    position += count;
 }
 
-void IWriter::open_chunk	(u32 type)
+void IWriter::open_chunk(u32 type)
 {
-	w_u32(type);
-	chunk_pos.push(tell());
-	w_u32(0);	// the place for 'size'
+    w_u32(type);
+    chunk_pos.push(tell());
+    w_u32(0); // the place for 'size'
 }
 
 void IWriter::close_chunk()
 {
-	VERIFY(!chunk_pos.empty());
-	// se7kills FIXED Memory Leaking (int) convert to (u32)
-	u32 pos = tell();
-	u32 SavePosition = pos - chunk_pos.top() - 4;
-	seek(chunk_pos.top());
-	w_u32(SavePosition);
-	seek(pos);
-	chunk_pos.pop();
+    VERIFY(!chunk_pos.empty());
+    // se7kills FIXED Memory Leaking (int) convert to (u32)
+    u32 pos = tell();
+    u32 SavePosition = pos - chunk_pos.top() - 4;
+    seek(chunk_pos.top());
+    w_u32(SavePosition);
+    seek(pos);
+    chunk_pos.pop();
 }
 
-u32	IWriter::chunk_size	()					// returns size of currently opened chunk, 0 otherwise
+u32 IWriter::chunk_size() // returns size of currently opened chunk, 0 otherwise
 {
-	if (chunk_pos.empty())
-		return 0;
+    if (chunk_pos.empty())
+        return 0;
 
-	return tell() - chunk_pos.top() - 4;
+    return tell() - chunk_pos.top() - 4;
 }
 
 void IWriter::w_compressed(void* ptr, u32 count)
 {
-	u8*		dest	= nullptr;
-	unsigned	dest_sz	= 0;
-	_compressLZ	(&dest,&dest_sz,ptr,count);
+    u8* dest = nullptr;
+    unsigned dest_sz = 0;
+    _compressLZ(&dest,&dest_sz,ptr,count);
 
-	if (dest && dest_sz)
-		w(dest,dest_sz);
-	xr_free		(dest);
+    if (dest && dest_sz)
+        w(dest,dest_sz);
+    xr_free(dest);
 }
 
 void IWriter::w_chunk(u32 type, void* data, u32 size)
 {
-	open_chunk(type);
-	if (type & CFS_CompressMark)
-		w_compressed(data, size);
-	else
-		w(data, size);
+    open_chunk(type);
+    if (type & CFS_CompressMark)
+        w_compressed(data, size);
+    else
+        w(data, size);
 
-	close_chunk();
+    close_chunk();
 }
 
 void IWriter::w_sdir(const Fvector& D)
 {
-	Fvector C;
-	float mag = D.magnitude();
-	if (mag > EPS_S)
-	{
-		C.div(D, mag);
-	}
-	else
-	{
-		C.set(0, 0, 1);
-		mag = 0;
-	}
-	w_dir(C);
-	w_float(mag);
+    Fvector C;
+    float mag = D.magnitude();
+    if (mag > EPS_S)
+    {
+        C.div(D, mag);
+    }
+    else
+    {
+        C.set(0, 0, 1);
+        mag = 0;
+    }
+    w_dir(C);
+    w_float(mag);
 }
 
 void IWriter::w_printf(const char* format, ...)
 {
-	va_list mark;
-	char buf[1024];
+    va_list mark;
+    char buf[1024];
 
-	va_start(mark, format);
-	vsprintf(buf, format, mark);
-	va_end(mark);
+    va_start(mark, format);
+    vsprintf(buf, format, mark);
+    va_end(mark);
 
-	w(buf, xr_strlen(buf));
+    w(buf, xr_strlen(buf));
 }
 
 //---------------------------------------------------
 // base stream
 IReader* IReader::open_chunk(u32 ID)
 {
-	bool bCompressed;
+    bool bCompressed;
 
-	size_t	dwSize = find_chunk(ID, &bCompressed);
-	if (dwSize != 0)
-	{
-		if (bCompressed)
-		{
-			u8* dest = nullptr;
-			unsigned	dest_sz;
-			_decompressLZ(&dest, &dest_sz, pointer(), dwSize);
-			return new CTempReader(dest, dest_sz, tell() + dwSize);
-		}
-		else
-		{
-			return new IReader(pointer(), dwSize, tell() + dwSize);
-		}
-	}
+    size_t dwSize = find_chunk(ID, &bCompressed);
+    if (dwSize != 0)
+    {
+        if (bCompressed)
+        {
+            u8* dest = nullptr;
+            unsigned dest_sz;
+            _decompressLZ(&dest, &dest_sz, pointer(), dwSize);
+            return new CTempReader(dest, dest_sz, tell() + dwSize);
+        }
+        else
+        {
+            return new IReader(pointer(), dwSize, tell() + dwSize);
+        }
+    }
 
-	return nullptr;
+    return nullptr;
 }
 
 void IReader::close()
 {
-	auto pointer = (IReader*)this;
-	xr_delete(pointer);
+    auto pointer = (IReader*)this;
+    xr_delete(pointer);
 }
 
 #include "FS_impl.h"
 
 intptr_t IReader::find_chunk(u32 ID, bool* bCompressed)
 {
-	return inherited::find_chunk(ID, bCompressed);
+    return inherited::find_chunk(ID, bCompressed);
 }
 
 IReader* IReader::open_chunk_iterator(u32& ID, IReader* _prev)
 {
-	if (nullptr == _prev)
-	{
-		// first
-		rewind();
-	}
-	else
-	{
-		// next
-		seek(_prev->iterpos);
-		_prev->close();
-	}
+    if (nullptr == _prev)
+    {
+        // first
+        rewind();
+    }
+    else
+    {
+        // next
+        seek(_prev->iterpos);
+        _prev->close();
+    }
 
-	//	open
-	if (elapsed() < 8)
-		return nullptr;
+    //	open
+    if (elapsed() < 8)
+        return nullptr;
 
-	ID = r_u32();
-	u32 _size = r_u32();
-	if (ID & CFS_CompressMark)
-	{
-		// compressed
-		u8* dest = nullptr;
-		u32 dest_sz = 0;
+    ID = r_u32();
+    u32 _size = r_u32();
+    if (ID & CFS_CompressMark)
+    {
+        // compressed
+        u8* dest = nullptr;
+        u32 dest_sz = 0;
 
-		_decompressLZ(&dest, &dest_sz, pointer(), _size);
-		return new CTempReader(dest, dest_sz, tell() + _size);
-	}
-	else
-	{
-		// normal
-		return new IReader(pointer(), _size, tell() + _size);
-	}
+        _decompressLZ(&dest, &dest_sz, pointer(), _size);
+        return new CTempReader(dest, dest_sz, tell() + _size);
+    }
+    else
+    {
+        // normal
+        return new IReader(pointer(), _size, tell() + _size);
+    }
 }
 
-void IReader::r	(void *p, intptr_t cnt)
+void IReader::r(void *p, intptr_t cnt)
 {
-	VERIFY			(Pos+cnt<=Size);
-	CopyMemory		(p,pointer(),cnt);
-	advance			(cnt);
+    VERIFY(Pos+cnt<=Size);
+    CopyMemory(p,pointer(),cnt);
+    advance(cnt);
 #ifdef DEBUG
-	bool	bShow		= false		;
-	if (cast_file_reader())			bShow = true;
-	if (cast_virtual_file_reader())	bShow = true;
-	if (bShow)			{
-  		FS.dwOpenCounter	++		;
-	}
+    bool bShow = false ;
+    if (cast_file_reader()) bShow = true;
+    if (cast_virtual_file_reader()) bShow = true;
+    if (bShow) {
+        FS.dwOpenCounter ++ ;
+    }
 #endif
 };
 
 IC bool is_term(char a)
 {
-	return (a==13)||(a==10);
+    return (a==13)||(a==10);
 }
 
 IC u32 IReader::advance_term_string()
 {
-	u32 sz = 0;
-	char* src = (char*)data;
-	while (!eof())
-	{
-		Pos++;
-		sz++;
-		if (!eof() && is_term(src[Pos]))
-		{
-			while (!eof() && is_term(src[Pos]))
-				Pos++;
-			break;
-		}
-	}
-	return sz;
+    u32 sz = 0;
+    char* src = (char*)data;
+    while (!eof())
+    {
+        Pos++;
+        sz++;
+        if (!eof() && is_term(src[Pos]))
+        {
+            while (!eof() && is_term(src[Pos]))
+                Pos++;
+            break;
+        }
+    }
+    return sz;
 }
 
 void IReader::r_string(char* dest, u32 tgt_sz)
 {
-	char* src = (char*)data + Pos;
-	u32 sz = advance_term_string();
-	R_ASSERT2(sz < (tgt_sz - 1), "Dest string less than needed.");
+    char* src = (char*)data + Pos;
+    u32 sz = advance_term_string();
+    R_ASSERT2(sz < (tgt_sz - 1), "Dest string less than needed.");
 
-	strncpy_s(dest, tgt_sz, src, sz);
-	dest[sz] = 0;
+    strncpy_s(dest, tgt_sz, src, sz);
+    dest[sz] = 0;
 }
 
 void IReader::r_string(xr_string& dest)
 {
-	char* src = (char*)data + Pos;
-	u32 sz = advance_term_string();
-	dest.assign(src, sz);
+    char* src = (char*)data + Pos;
+    u32 sz = advance_term_string();
+    dest.assign(src, sz);
 }
 
 void IReader::r_stringZ(char* dest, u32 tgt_sz)
 {
-	char* src = (char*)data;
-	u32 sz = xr_strlen(src);
-	R_ASSERT2(sz < tgt_sz, "Dest string less than needed.");
-	while ((src[Pos] != 0) && (!eof())) *dest++ = src[Pos++];
-	*dest = 0;
-	Pos++;
+    char* src = (char*)data;
+    u32 sz = xr_strlen(src);
+    R_ASSERT2(sz < tgt_sz, "Dest string less than needed.");
+    while ((src[Pos] != 0) && (!eof())) *dest++ = src[Pos++];
+    *dest = 0;
+    Pos++;
 }
 
 void IReader::r_stringZ(shared_str& dest)
 {
-	dest = (char*)(data + Pos);
-	Pos += dest.size() + 1;
+    dest = (char*)(data + Pos);
+    Pos += dest.size() + 1;
 }
 
 void IReader::r_stringZ(xr_string& dest)
 {
-	dest = (char*)(data + Pos);
-	Pos += dest.size() + 1;
+    dest = (char*)(data + Pos);
+    Pos += dest.size() + 1;
 }
 
 void IReader::skip_stringZ()
 {
-	char* src = (char*)data;
-	while ((src[Pos] != 0) && (!eof())) Pos++;
-	Pos++;
+    char* src = (char*)data;
+    while ((src[Pos] != 0) && (!eof())) Pos++;
+    Pos++;
 }
 
 //--------------------------------------------------
 // temp stream
 CTempReader::~CTempReader()
 {
-	xr_free(data);
+    xr_free(data);
 }
 
 //---------------------------------------------------
 // pack stream
 CPackReader::~CPackReader()
 {
-	Platform::UnmapFile(base_address, Size);
+    Platform::UnmapFile(base_address, Size);
 }
 
 //---------------------------------------------------
 // file stream
 CFileReader::CFileReader(const char *name)
 {
-    data	= (char *)FileDownload(name, Size);
-    Pos		= 0;
+    data = (char *)FileDownload(name, Size);
+    Pos = 0;
 }
 
 CFileReader::~CFileReader()
 {
-	xr_free(data);
+    xr_free(data);
 }
 
 //---------------------------------------------------
 // compressed stream
 CCompressedReader::CCompressedReader(const char *name, const char *sign)
 {
-    data	= (char *)FileDecompress(name,sign, Size);
-    Pos		= 0;
+    data = (char *)FileDecompress(name,sign, Size);
+    Pos = 0;
 }
 
 CCompressedReader::~CCompressedReader()
 {
-	xr_free(data);
+    xr_free(data);
 }
 
 CVirtualFileRW::CVirtualFileRW(const char* cFileName)
 {
-	// Open the file
-	hSrcFile = Platform::CreateFile(cFileName, true);
-	Size = Platform::GetFileSize(hSrcFile);
-	hSrcMap = Platform::CreateMapData(hSrcFile, false);
+    // Open the file
+    hSrcFile = Platform::CreateFile(cFileName, true);
+    Size = Platform::GetFileSize(hSrcFile);
+    hSrcMap = Platform::CreateMapData(hSrcFile, false);
 
 #ifdef IXR_WINDOWS
-	R_ASSERT3(hSrcMap != INVALID_HANDLE_VALUE, cFileName, Debug.error2string(GetLastError()));
+    R_ASSERT3(hSrcMap != INVALID_HANDLE_VALUE, cFileName, Debug.error2string(GetLastError()));
 #endif
 
-	data = (char*)Platform::MapFile(hSrcMap, Size);
-	R_ASSERT3(data, cFileName, Debug.error2string(GetLastError()));
+    data = (char*)Platform::MapFile(hSrcMap, Size);
+    R_ASSERT3(data, cFileName, Debug.error2string(GetLastError()));
 }
 
 CVirtualFileRW::~CVirtualFileRW()
@@ -465,85 +465,85 @@ CVirtualFileRW::~CVirtualFileRW()
     Platform::UnmapFile((void*)data, Size);
 
 #ifdef IXR_WINDOWS
-	CloseHandle(hSrcMap);
+    CloseHandle(hSrcMap);
 #endif
-	Platform::CloseFile(hSrcFile);
+    Platform::CloseFile(hSrcFile);
 }
 
 void CMultiReader::AppendReader(IReader& reader)
 {
-	readers.emplace_back(FullSize, &reader);
-	FullSize += reader.length();
+    readers.emplace_back(FullSize, &reader);
+    FullSize += reader.length();
 }
 
 void CMultiReader::advance(intptr_t cnt)
 {
-	seek(Pos + cnt);
+    seek(Pos + cnt);
 }
 
 void CMultiReader::r(void* p, intptr_t cnt)
 {
-	R_ASSERT(cnt > 0);
-	R_ASSERT(cnt <= elapsed());
+    R_ASSERT(cnt > 0);
+    R_ASSERT(cnt <= elapsed());
 
-	auto Remaining = cnt;
-	auto Destination = static_cast<u8*>(p);
-	while (Remaining > 0)
-	{
-		// A previous read may have left another part at an arbitrary offset.
-		seek(Pos);
-		auto& Reader = *readers[reader_index].second;
-		const auto Count = std::min(Remaining, Reader.elapsed());
-		R_ASSERT(Count > 0);
-		Reader.r(Destination, Count);
-		Destination += Count;
-		Remaining -= Count;
-		Pos += Count;
-	}
+    auto Remaining = cnt;
+    auto Destination = static_cast<u8*>(p);
+    while (Remaining > 0)
+    {
+        // A previous read may have left another part at an arbitrary offset.
+        seek(Pos);
+        auto& Reader = *readers[reader_index].second;
+        const auto Count = std::min(Remaining, Reader.elapsed());
+        R_ASSERT(Count > 0);
+        Reader.r(Destination, Count);
+        Destination += Count;
+        Remaining -= Count;
+        Pos += Count;
+    }
 }
 
 void CMultiReader::seek(intptr_t ptr)
 {
-	R_ASSERT(ptr >= 0);
-	R_ASSERT(ptr <= FullSize);
-	R_ASSERT(!readers.empty());
+    R_ASSERT(ptr >= 0);
+    R_ASSERT(ptr <= FullSize);
+    R_ASSERT(!readers.empty());
 
-	Pos = ptr;
-	reader_index = 0;
-	while (reader_index + 1 < readers.size() && readers[reader_index + 1].first <= Pos)
-	{
-		++reader_index;
-	}
-	readers[reader_index].second->seek(Pos - readers[reader_index].first);
+    Pos = ptr;
+    reader_index = 0;
+    while (reader_index + 1 < readers.size() && readers[reader_index + 1].first <= Pos)
+    {
+        ++reader_index;
+    }
+    readers[reader_index].second->seek(Pos - readers[reader_index].first);
 }
 
 CVirtualFileReader::CVirtualFileReader(const char* cFileName)
 {
-	// Open the file
-	hSrcFile = Platform::CreateFile(cFileName, false);
-	Size = Platform::GetFileSize(hSrcFile);
+    // Open the file
+    hSrcFile = Platform::CreateFile(cFileName, false);
+    Size = Platform::GetFileSize(hSrcFile);
 
-	if (Size == 0)
-		return;
+    if (Size == 0)
+        return;
 
-	hSrcMap = Platform::CreateMapData(hSrcFile, true);
+    hSrcMap = Platform::CreateMapData(hSrcFile, true);
 
 #ifdef IXR_WINDOWS
-	R_ASSERT3(hSrcMap != INVALID_HANDLE_VALUE, cFileName, Debug.error2string(GetLastError()));
+    R_ASSERT3(hSrcMap != INVALID_HANDLE_VALUE, cFileName, Debug.error2string(GetLastError()));
 #endif
 
-	data = (char*)Platform::MapFile(hSrcMap, Size, true);
-	R_ASSERT3(data, cFileName, Debug.error2string(GetLastError()));
+    data = (char*)Platform::MapFile(hSrcMap, Size, true);
+    R_ASSERT3(data, cFileName, Debug.error2string(GetLastError()));
 }
 
 CVirtualFileReader::~CVirtualFileReader()
 {
-	if (Size != 0)
-	{
-		Platform::UnmapFile((void*)data, Size);
+    if (Size != 0)
+    {
+        Platform::UnmapFile((void*)data, Size);
 #ifdef IXR_WINDOWS
-		CloseHandle(hSrcMap);
+        CloseHandle(hSrcMap);
 #endif
-	}
-	Platform::CloseFile(hSrcFile);
+    }
+    Platform::CloseFile(hSrcFile);
 }

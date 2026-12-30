@@ -97,7 +97,7 @@ void WriteAmountToTrackBar(CUITrackBar* trackBar, int amount, int maxSelectable)
 
 void UpdateItemNameText(CUIStatic* itemNameText, CUICellItem* cellItem, CInventoryItem* item, int amount)
 {
-	if (itemNameText == nullptr || cellItem == nullptr || item == nullptr)
+    if (itemNameText == nullptr || cellItem == nullptr || item == nullptr)
     {
         return;
     }
@@ -109,12 +109,12 @@ void UpdateItemNameText(CUIStatic* itemNameText, CUICellItem* cellItem, CInvento
     CWeaponAmmo* weaponAmmo = item->cast_weapon_ammo();
     if (weaponAmmo != nullptr)
     {
-		s32 count = weaponAmmo->m_boxCurr;
+        s32 count = weaponAmmo->m_boxCurr;
         for (u32 i = 1; i < amount; i++)
         {
-			CUICellItem* itm = cellItem->Child(i-1);
-			CInventoryItem* iitm = (PIItem)itm->m_pData;
-			count += iitm->cast_weapon_ammo()->m_boxCurr;
+            CUICellItem* itm = cellItem->Child(i-1);
+            CInventoryItem* iitm = (PIItem)itm->m_pData;
+            count += iitm->cast_weapon_ammo()->m_boxCurr;
         }
 
         string256 ammoNameText;
@@ -221,7 +221,7 @@ void CUIItemDropAmountWnd::ShowDropAmount(u32 max, EDropMode mode, CInventoryIte
     _simpleDropMode = true;
     _maxAmount = (int)max;
     _pItem = pItem;
-	_pCellItem = pCellItem;
+    _pCellItem = pCellItem;
 
     const int maxSelectable = GetMaxSelectable(_maxAmount);
     _currentAmount = maxSelectable / 2;
@@ -242,7 +242,7 @@ void CUIItemDropAmountWnd::ShowDropAmount(u32 max, EDropMode mode, CInventoryIte
 
     if (_pItem)
     {
-		UpdateItemNameText(_itemNameText, _pCellItem, _pItem, _currentAmount);
+        UpdateItemNameText(_itemNameText, _pCellItem, _pItem, _currentAmount);
     }
     else
     {
@@ -276,8 +276,8 @@ void CUIItemDropAmountWnd::Show(CInventoryItem* pItem, CUICellItem* pCellItem, i
 
     _simpleDropMode = false;
     _pItem = pItem;
-	_pCellItem = pCellItem;
-	_maxAmount = maxAmount;
+    _pCellItem = pCellItem;
+    _maxAmount = maxAmount;
     _callback = std::move(callback);
 
     const int maxSelectable = GetMaxSelectable(_maxAmount);
@@ -295,7 +295,7 @@ void CUIItemDropAmountWnd::Show(CInventoryItem* pItem, CUICellItem* pCellItem, i
 
     if (pItem)
     {
-		UpdateItemNameText(_itemNameText, pCellItem, pItem, _currentAmount);
+        UpdateItemNameText(_itemNameText, pCellItem, pItem, _currentAmount);
         if (_itemNameText->IsColorAnimationPresent())
         {
             _itemNameText->ResetColorAnimation();
@@ -325,7 +325,7 @@ void CUIItemDropAmountWnd::SyncValueToEdit()
 
     if (_pItem)
     {
-		UpdateItemNameText(_itemNameText, _pCellItem, _pItem, _currentAmount);
+        UpdateItemNameText(_itemNameText, _pCellItem, _pItem, _currentAmount);
     }
 
     UpdateWeightText();
@@ -358,11 +358,11 @@ void CUIItemDropAmountWnd::UpdateWeightText()
     float weight = itemWeight;
 
     for (u32 i = 1; i < _currentAmount; i++)
-	{
-		CUICellItem* itm = _pCellItem->Child(i - 1);
-		CInventoryItem* iitm = (PIItem)itm->m_pData;
-		weight += iitm->m_pInventory ? iitm->m_pInventory->CalcItemWeight(iitm) : iitm->Weight();
-	}
+    {
+        CUICellItem* itm = _pCellItem->Child(i - 1);
+        CInventoryItem* iitm = (PIItem)itm->m_pData;
+        weight += iitm->m_pInventory ? iitm->m_pInventory->CalcItemWeight(iitm) : iitm->Weight();
+    }
 
     const char* weightLabel = g_pStringTable->translate("st_weight").c_str();
     const char* kgLabel = g_pStringTable->translate("st_kg").c_str();
@@ -387,27 +387,27 @@ void CUIItemDropAmountWnd::PerformDrop()
     {
     case eModeDrop:
     {
-		CurrentGameUI()->GetInventoryMenu()->DropAllCurrentItem((u32)amount);
+        CurrentGameUI()->GetInventoryMenu()->DropAllCurrentItem((u32)amount);
         break;
     }
     case eModeMove:
     {
-		CurrentGameUI()->GetCarbodyMenu()->MoveAllCurrentItem((u32)amount);
+        CurrentGameUI()->GetCarbodyMenu()->MoveAllCurrentItem((u32)amount);
         break;
     }
     case eModeTake:
     {
-		CurrentGameUI()->GetCarbodyMenu()->TakeAllCurrentItem((u32)amount);
+        CurrentGameUI()->GetCarbodyMenu()->TakeAllCurrentItem((u32)amount);
         break;
     }
     case eModeFromOffer:
     {
-		CurrentGameUI()->GetTradeMenu()->ToBagAll((u32)amount);
+        CurrentGameUI()->GetTradeMenu()->ToBagAll((u32)amount);
         break;
     }
     case eModeToOffer:
     {
-		CurrentGameUI()->GetTradeMenu()->ToActorTradeAll((u32)amount);
+        CurrentGameUI()->GetTradeMenu()->ToActorTradeAll((u32)amount);
         break;
     }
     case eModeToCart:
@@ -417,7 +417,7 @@ void CUIItemDropAmountWnd::PerformDrop()
     }
     case eModeFromCart:
     {
-		CurrentGameUI()->GetTradeMenu()->ToPartnerTradeBagAll((u32)amount);
+        CurrentGameUI()->GetTradeMenu()->ToPartnerTradeBagAll((u32)amount);
         break;
     }
     }

@@ -7,206 +7,206 @@
 
 namespace FlamethrowerTrace
 {
-	class CManager;
+    class CManager;
 }
 
 class CFlamethrower : public CWeapon
 {
 private:
-	typedef CWeapon inherited;
+    typedef CWeapon inherited;
 protected:
-	//���� �������� ��������
-	shared_str		m_sSndShotCurrent;
+    //���� �������� ��������
+    shared_str m_sSndShotCurrent;
 
-	ESoundTypes		m_eSoundShow;
-	ESoundTypes		m_eSoundHide;
-	ESoundTypes		m_eSoundShot;
-	ESoundTypes		m_eSoundEmptyClick;
-	ESoundTypes		m_eSoundReload;
-	ESoundTypes		m_eSoundClose;
-	ESoundTypes		m_eSoundReflect;
-	bool			m_sounds_enabled;
-	// General
-	//���� ������� ��������� UpdateSounds
-	u32				dwUpdateSounds_Frame;
+    ESoundTypes m_eSoundShow;
+    ESoundTypes m_eSoundHide;
+    ESoundTypes m_eSoundShot;
+    ESoundTypes m_eSoundEmptyClick;
+    ESoundTypes m_eSoundReload;
+    ESoundTypes m_eSoundClose;
+    ESoundTypes m_eSoundReflect;
+    bool m_sounds_enabled;
+    // General
+    //���� ������� ��������� UpdateSounds
+    u32 dwUpdateSounds_Frame;
 
-	//virtual void    CheckMagazine();
+    //virtual void    CheckMagazine();
 
-	bool            m_bNeedBulletInGun;
+    bool m_bNeedBulletInGun;
 
-	bool            m_bCustomShotSounds;
+    bool m_bCustomShotSounds;
 protected:
-	void	OnMagazineEmpty() override;
+    void OnMagazineEmpty() override;
 
-	virtual void	switch2_Idle();
-	virtual void	switch2_Fire();
-	virtual void	switch2_Empty();
-	virtual void	switch2_Reload();
-	virtual void	switch2_Hiding();
-	virtual void	switch2_Hidden();
-	virtual void	switch2_Showing();
+    virtual void switch2_Idle();
+    virtual void switch2_Fire();
+    virtual void switch2_Empty();
+    virtual void switch2_Reload();
+    virtual void switch2_Hiding();
+    virtual void switch2_Hidden();
+    virtual void switch2_Showing();
 
-	void	OnShot() override;
+    void OnShot() override;
 
-	virtual void	OnEmptyClick();
+    virtual void OnEmptyClick();
 
-	void	OnStateSwitch(u8 S) override;
+    void OnStateSwitch(u8 S) override;
 
-	virtual void	UpdateSounds();
+    virtual void UpdateSounds();
 
-	bool			TryReload();
-	
-public:
-	void StopShooting() override;
-	void OnAnimationEnd(u8 state) override;
-
-protected:
-	virtual void	ReloadMagazine();
-
-	virtual void	state_FireCharge(float dt);
-	virtual void	state_Fire(float dt);
-	virtual void	state_Idle(float dt);
-	virtual void	state_MagEmpty(float dt);
-	virtual void	state_Misfire(float dt);
-	
-	void	SetDefaults() override;
-	void	FireStart() override;
-	void	FireEnd() override;
-	void	Reload() override;
+    bool TryReload();
 
 public:
-	CFlamethrower(ESoundTypes eSoundType = SOUND_TYPE_WEAPON_SUBMACHINEGUN);
-	~CFlamethrower() override;
-
-	void	Load(LPCSTR section) override;
-	CFlamethrower* cast_flamethrower() override { return this; }
-
-	bool    UseScopeTexture() override;
-
-	void	UpdateCL() override;
-	void	net_Destroy() override;
-	void	net_Export(NET_Packet& P) override;
-	void	net_Import(NET_Packet& P) override;
-
-	void	OnH_A_Chield() override;
-
-	void	InitAddons() override;
-
-	bool	Action(u16 cmd, u32 flags) override;
-	bool			IsAmmoAvailable();
-	virtual void	UnloadMagazine(bool spawn_ammo = true);
-	virtual int     CheckAmmoBeforeReload(u8& v_ammoType);
-	void	OnMotionMark(u8 state, const motion_marks& M) override;
-
-	bool	GetBriefInfo(II_BriefInfo& info) override;
-
-	bool			IsMisfire() const override;
+    void StopShooting() override;
+    void OnAnimationEnd(u8 state) override;
 
 protected:
-	float			m_fOldBulletSpeed;
-	Fvector			m_vStartPos, m_vStartDir;
-	bool			m_bFireSingleShot;
+    virtual void ReloadMagazine();
 
-	bool m_bLockType;
-	bool m_bAutoreloadEnabled;
-	bool m_opened;
-	bool m_bUseFiremodeChangeAnim;
+    virtual void state_FireCharge(float dt);
+    virtual void state_Fire(float dt);
+    virtual void state_Idle(float dt);
+    virtual void state_MagEmpty(float dt);
+    virtual void state_Misfire(float dt);
 
-	CFlameCanister* AmmoCanister = nullptr;
-
-	// overheating
-	bool m_is_overheated = false;
-	float m_overheating_state = 0.0f;
-	float m_overheating_decrease_speed = 0.0f;
-	float m_overheating_increase_speed_min = 0.0f;
-	float m_overheating_increase_speed_max = 0.0f;
-	float m_overheating_reset_level_max = 0.0f;
-
-	//shooting
-	float m_charge_speed = 0.0f;
-	float m_current_charge = 0.0f;
-
-	// fuel params
-	float m_fuel_reduce_speed_charge = 0.0f;
-	float m_fuel_reduce_speed_shoot = 0.0f;
-
-	float m_current_fuel_level = 0.0f;
-	shared_str m_fuel_section_name;
-	float m_tick_damage = 0.0f;
-	float m_damage_decreasing = 0.0f;
-
-	bool m_keep_charge = false;
-	bool m_is_particle_active = false;
-	xr_shared_ptr<CParticlesObject> m_pFlameTraceParticles;
-	shared_str m_FlameTraceParticlesName;
+    void SetDefaults() override;
+    void FireStart() override;
+    void FireEnd() override;
+    void Reload() override;
 
 public:
-	void	OnZoomIn() override;
-	void	OnZoomOut() override;
+    CFlamethrower(ESoundTypes eSoundType = SOUND_TYPE_WEAPON_SUBMACHINEGUN);
+    ~CFlamethrower() override;
 
-	void	save(NET_Packet& output_packet) override;
-	void	load(IReader& input_packet) override;
+    void Load(LPCSTR section) override;
+    CFlamethrower* cast_flamethrower() override { return this; }
 
-	void Serialize(ISaveObject& Object) override;
+    bool UseScopeTexture() override;
 
-	void	SpawnFuelCanister(float Condition, LPCSTR ammoSect = nullptr, ALife::_OBJECT_ID ParentID = ALife::INVALID_OBJECT_ID);
+    void UpdateCL() override;
+    void net_Destroy() override;
+    void net_Export(NET_Packet& P) override;
+    void net_Import(NET_Packet& P) override;
 
-	void	PlayAnimIdle() override;
-	void	PlayAnimBore() override;
-	shared_str SetCurrentStateAnimation(const shared_str& first_name) override;
-protected:
-	bool	install_upgrade_impl(LPCSTR section, bool test) override;
+    void OnH_A_Chield() override;
 
-protected:
-	virtual bool	AllowFireWhileWorking() { return false; }
+    void InitAddons() override;
 
-	//����������� ������� ��� ������������ �������� HUD
-	virtual void	PlayAnimShow();
-	virtual void	PlayAnimHide();
-	virtual void	PlayAnimReload();
-	virtual void	PlayAnimShoot();
-	virtual void	PlayReloadSound();
-	virtual shared_str SetCurrentReloadAnimation();
-	virtual shared_str SetCurrentShootAnimation();
-	virtual shared_str SetCurrentAimAnimation();
+    bool Action(u16 cmd, u32 flags) override;
+    bool IsAmmoAvailable();
+    virtual void UnloadMagazine(bool spawn_ammo = true);
+    virtual int CheckAmmoBeforeReload(u8& v_ammoType);
+    void OnMotionMark(u8 state, const motion_marks& M) override;
+
+    bool GetBriefInfo(II_BriefInfo& info) override;
+
+    bool IsMisfire() const override;
 
 protected:
+    float m_fOldBulletSpeed;
+    Fvector m_vStartPos, m_vStartDir;
+    bool m_bFireSingleShot;
 
-	virtual void    SetAnimFlag(u32 flag, LPCSTR anim_name);
+    bool m_bLockType;
+    bool m_bAutoreloadEnabled;
+    bool m_opened;
+    bool m_bUseFiremodeChangeAnim;
 
-	// ����� ������� ��������, ����� �� ������ �������, ��� ����� ������� ����� �����
-	enum {
-		ANM_SHOW_EMPTY = (1 << 0),
-		ANM_HIDE_EMPTY = (1 << 1),
-		ANM_AIM_EMPTY = (1 << 2),
-		ANM_BORE_EMPTY = (1 << 3),
-		ANM_SHOT_EMPTY = (1 << 4),
-		ANM_SPRINT_EMPTY = (1 << 5),
-		ANM_MOVING_EMPTY = (1 << 6),
-		ANM_RELOAD_EMPTY = (1 << 7),
-		ANM_RELOAD_EMPTY_GL = (1 << 8),
-		ANM_SHOT_AIM = (1 << 9),
-		ANM_SHOT_AIM_GL = (1 << 10),
-		ANM_MISFIRE = (1 << 11),
-		ANM_MISFIRE_GL = (1 << 12),
-		ANM_IDLE_EMPTY = (1 << 13),
-	};
+    CFlameCanister* AmmoCanister = nullptr;
 
-	Flags32 psWpnAnimsFlag;
+    // overheating
+    bool m_is_overheated = false;
+    float m_overheating_state = 0.0f;
+    float m_overheating_decrease_speed = 0.0f;
+    float m_overheating_increase_speed_min = 0.0f;
+    float m_overheating_increase_speed_max = 0.0f;
+    float m_overheating_reset_level_max = 0.0f;
 
-	bool WeaponSoundExist(LPCSTR section, LPCSTR sound_name, bool log = false) const;
+    //shooting
+    float m_charge_speed = 0.0f;
+    float m_current_charge = 0.0f;
 
-	float	GetWeaponDeterioration() override;
+    // fuel params
+    float m_fuel_reduce_speed_charge = 0.0f;
+    float m_fuel_reduce_speed_shoot = 0.0f;
+
+    float m_current_fuel_level = 0.0f;
+    shared_str m_fuel_section_name;
+    float m_tick_damage = 0.0f;
+    float m_damage_decreasing = 0.0f;
+
+    bool m_keep_charge = false;
+    bool m_is_particle_active = false;
+    xr_shared_ptr<CParticlesObject> m_pFlameTraceParticles;
+    shared_str m_FlameTraceParticlesName;
+
+public:
+    void OnZoomIn() override;
+    void OnZoomOut() override;
+
+    void save(NET_Packet& output_packet) override;
+    void load(IReader& input_packet) override;
+
+    void Serialize(ISaveObject& Object) override;
+
+    void SpawnFuelCanister(float Condition, LPCSTR ammoSect = nullptr, ALife::_OBJECT_ID ParentID = ALife::INVALID_OBJECT_ID);
+
+    void PlayAnimIdle() override;
+    void PlayAnimBore() override;
+    shared_str SetCurrentStateAnimation(const shared_str& first_name) override;
+protected:
+    bool install_upgrade_impl(LPCSTR section, bool test) override;
+
+protected:
+    virtual bool AllowFireWhileWorking() { return false; }
+
+    //����������� ������� ��� ������������ �������� HUD
+    virtual void PlayAnimShow();
+    virtual void PlayAnimHide();
+    virtual void PlayAnimReload();
+    virtual void PlayAnimShoot();
+    virtual void PlayReloadSound();
+    virtual shared_str SetCurrentReloadAnimation();
+    virtual shared_str SetCurrentShootAnimation();
+    virtual shared_str SetCurrentAimAnimation();
+
+protected:
+
+    virtual void SetAnimFlag(u32 flag, LPCSTR anim_name);
+
+    // ����� ������� ��������, ����� �� ������ �������, ��� ����� ������� ����� �����
+    enum {
+        ANM_SHOW_EMPTY = (1 << 0),
+        ANM_HIDE_EMPTY = (1 << 1),
+        ANM_AIM_EMPTY = (1 << 2),
+        ANM_BORE_EMPTY = (1 << 3),
+        ANM_SHOT_EMPTY = (1 << 4),
+        ANM_SPRINT_EMPTY = (1 << 5),
+        ANM_MOVING_EMPTY = (1 << 6),
+        ANM_RELOAD_EMPTY = (1 << 7),
+        ANM_RELOAD_EMPTY_GL = (1 << 8),
+        ANM_SHOT_AIM = (1 << 9),
+        ANM_SHOT_AIM_GL = (1 << 10),
+        ANM_MISFIRE = (1 << 11),
+        ANM_MISFIRE_GL = (1 << 12),
+        ANM_IDLE_EMPTY = (1 << 13),
+    };
+
+    Flags32 psWpnAnimsFlag;
+
+    bool WeaponSoundExist(LPCSTR section, LPCSTR sound_name, bool log = false) const;
+
+    float GetWeaponDeterioration() override;
 
 
-	void	FireBullet(const Fvector& pos,
-		const Fvector& dir,
-		float fire_disp,
-		const CCartridge& cartridge,
-		ALife::_OBJECT_ID parent_id,
-		ALife::_OBJECT_ID weapon_id,
-		bool send_hit) override;
+    void FireBullet(const Fvector& pos,
+        const Fvector& dir,
+        float fire_disp,
+        const CCartridge& cartridge,
+        ALife::_OBJECT_ID parent_id,
+        ALife::_OBJECT_ID weapon_id,
+        bool send_hit) override;
 
-	FlamethrowerTrace::CManager TraceManager;
+    FlamethrowerTrace::CManager TraceManager;
 
 };

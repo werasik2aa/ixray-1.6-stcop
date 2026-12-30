@@ -19,47 +19,47 @@ using namespace inventory::upgrade;
 
 void Property::construct(shared_str const& property_id, Manager& manager_r)
 {
-	m_id._set(property_id);
-	VERIFY2(pSettings->section_exist(m_id), make_string<const char*>("Section of upgrade property [%s] does not exist!", m_id.c_str()));
+    m_id._set(property_id);
+    VERIFY2(pSettings->section_exist(m_id), make_string<const char*>("Section of upgrade property [%s] does not exist!", m_id.c_str()));
 
-	m_name = g_pStringTable->translate(pSettings->r_string(id(), "name"));
-	m_icon._set(pSettings->r_string(id(), "icon"));
+    m_name = g_pStringTable->translate(pSettings->r_string(id(), "name"));
+    m_icon._set(pSettings->r_string(id(), "icon"));
 
-	Fvector3 color = pSettings->read_if_exists<Fvector3>(id(), "color", Fvector3().set(255, 255, 255));
-	m_color = color_rgba((u32)color.x, (u32)color.y, (u32)color.z, 255);
+    Fvector3 color = pSettings->read_if_exists<Fvector3>(id(), "color", Fvector3().set(255, 255, 255));
+    m_color = color_rgba((u32)color.x, (u32)color.y, (u32)color.z, 255);
 
-	// functor
-	const char* functor_str = pSettings->r_string(id(), "functor");
-	m_desc.parameter = "";
-	m_desc.parameter2 = id_str();
-	R_ASSERT2(ai().script_engine().functor(functor_str, m_desc.functr), make_string<const char*>("Failed to get upgrade property functor in section[%s], functor[%s]", id_str(), functor_str));
-	m_desc(); // test
+    // functor
+    const char* functor_str = pSettings->r_string(id(), "functor");
+    m_desc.parameter = "";
+    m_desc.parameter2 = id_str();
+    R_ASSERT2(ai().script_engine().functor(functor_str, m_desc.functr), make_string<const char*>("Failed to get upgrade property functor in section[%s], functor[%s]", id_str(), functor_str));
+    m_desc(); // test
 
-	const char* funct_params_str = pSettings->r_string(id(), "params");
-	if (funct_params_str && *funct_params_str)
-	{
-		string512 temp = {};
+    const char* funct_params_str = pSettings->r_string(id(), "params");
+    if (funct_params_str && *funct_params_str)
+    {
+        string512 temp = {};
 
-		const int n = _GetItemCount(funct_params_str);
-		for (int i = 0; i < n; ++i)
-		{
-			const char* i_param = _GetItem(funct_params_str, i, temp, sizeof(temp));
-			m_functor_params.push_back(i_param);
-		}
-	}
+        const int n = _GetItemCount(funct_params_str);
+        for (int i = 0; i < n; ++i)
+        {
+            const char* i_param = _GetItem(funct_params_str, i, temp, sizeof(temp));
+            m_functor_params.push_back(i_param);
+        }
+    }
 }
 
 bool Property::run_functor(const char* parameter, string256& result)
 {
-	result[0] = 0;
+    result[0] = 0;
 
-	m_desc.parameter = parameter;
-	const char* functor_res = m_desc(); // execute !!!
-	if (!functor_res || !xr_strcmp(functor_res, ""))
-	{
-		return false;
-	}
+    m_desc.parameter = parameter;
+    const char* functor_res = m_desc(); // execute !!!
+    if (!functor_res || !xr_strcmp(functor_res, ""))
+    {
+        return false;
+    }
 
-	xr_strcpy(result, sizeof(result), functor_res);
-	return true;
+    xr_strcpy(result, sizeof(result), functor_res);
+    return true;
 }

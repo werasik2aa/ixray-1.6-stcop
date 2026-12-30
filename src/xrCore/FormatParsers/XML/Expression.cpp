@@ -9,70 +9,70 @@ namespace
 template <typename T>
 bool ParseExpressionNumber(const xr_string& Text, T& Value)
 {
-	const char* First = Text.data();
-	const char* Last = First + Text.size();
+    const char* First = Text.data();
+    const char* Last = First + Text.size();
 
-	while (First != Last && std::isspace(static_cast<unsigned char>(*First)))
-	{
-		++First;
-	}
+    while (First != Last && std::isspace(static_cast<unsigned char>(*First)))
+    {
+        ++First;
+    }
 
-	while (First != Last && std::isspace(static_cast<unsigned char>(Last[-1])))
-	{
-		--Last;
-	}
+    while (First != Last && std::isspace(static_cast<unsigned char>(Last[-1])))
+    {
+        --Last;
+    }
 
-	if (First != Last && *First == '+')
-	{
-		++First;
-	}
+    if (First != Last && *First == '+')
+    {
+        ++First;
+    }
 
-	if (First == Last)
-	{
-		return false;
-	}
+    if (First == Last)
+    {
+        return false;
+    }
 
-	if constexpr (std::is_integral_v<T>)
-	{
-		const auto Result = std::from_chars(First, Last, Value);
+    if constexpr(std::is_integral_v<T>)
+    {
+        const auto Result = std::from_chars(First, Last, Value);
 
-		return Result.ec == std::errc{} &&
-			   Result.ptr == Last;
-	}
-	else if constexpr (std::is_floating_point_v<T>)
-	{
-		xr_string Buffer(First, static_cast<u32>(Last - First));
+        return Result.ec == std::errc{} &&
+               Result.ptr == Last;
+    }
+    else if constexpr(std::is_floating_point_v<T>)
+    {
+        xr_string Buffer(First, static_cast<u32>(Last - First));
 
-		char* End = nullptr;
-		errno = 0;
+        char* End = nullptr;
+        errno = 0;
 
-		T ParsedValue{};
+        T ParsedValue{};
 
-		if constexpr (std::is_same_v<T, float>)
-		{
-			ParsedValue = std::strtof(Buffer.c_str(), &End);
-		}
-		else if constexpr (std::is_same_v<T, double>)
-		{
-			ParsedValue = std::strtod(Buffer.c_str(), &End);
-		}
-		else
-		{
-			ParsedValue = std::strtold(Buffer.c_str(), &End);
-		}
+        if constexpr(std::is_same_v<T, float>)
+        {
+            ParsedValue = std::strtof(Buffer.c_str(), &End);
+        }
+        else if constexpr(std::is_same_v<T, double>)
+        {
+            ParsedValue = std::strtod(Buffer.c_str(), &End);
+        }
+        else
+        {
+            ParsedValue = std::strtold(Buffer.c_str(), &End);
+        }
 
-		if (errno == ERANGE ||
-			End != Buffer.c_str() + Buffer.size() ||
-			!std::isfinite(ParsedValue))
-		{
-			return false;
-		}
+        if (errno == ERANGE ||
+            End != Buffer.c_str() + Buffer.size() ||
+            !std::isfinite(ParsedValue))
+        {
+            return false;
+        }
 
-		Value = ParsedValue;
-		return true;
-	}
+        Value = ParsedValue;
+        return true;
+    }
 
-	return false;
+    return false;
 }
 }
 
@@ -100,7 +100,7 @@ struct ExpressionOpcode
 
 void CExpressionManager::RegisterVariable(shared_str Name, GetFloatFunc delegate)
 {
-    SXmlExpressionDelegate NewDelegate (Name, (void*)delegate, eDT_FLOAT);
+    SXmlExpressionDelegate NewDelegate(Name, (void*)delegate, eDT_FLOAT);
     m_delegates.emplace(std::pair<int, SXmlExpressionDelegate>(NewDelegate.Id, NewDelegate));
 }
 
@@ -266,7 +266,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
     m_expressionStrings.clear();
     m_originalExpression = ExpressionStr;
     xr_string ClearedExpression = ExpressionStr;
-   
+
     std::erase_if(ClearedExpression, [](unsigned char Ch) { return isspace(Ch) != 0; });
 
     enum WordPurpose
@@ -285,7 +285,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
         u32 VariableIndex = (u32)-1;
 
         float fltConstant = 0.0f;
-        int   intConstant = 0;
+        int intConstant = 0;
 
         u32 StackDepth = 0;
         Lexema* pParentByStack = nullptr;
@@ -304,9 +304,9 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
     xr_deque<Lexema> ExpressionBody;
 
     xr_string WordAccumulator;
-    u32       FunctionStackDepth = 0;
+    u32 FunctionStackDepth = 0;
 
-    xr_stack<Lexema*>  FunctionStack;
+    xr_stack<Lexema*> FunctionStack;
     FunctionStack.push(nullptr);
 
     auto DeclareVariableOrConstantIfNeccesseryFunc = [this, &ExpressionBody, &WordAccumulator, &FunctionStackDepth, &FunctionStack, bAllowUnknowVariables]()
@@ -325,7 +325,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
             {
                 if (WordAccumulator.size() < 2 || WordAccumulator[WordAccumulator.size() - 1] != '\"')
                 {
-					xr_sprintf(str, "'%s' is not a valid string constant declaration", WordAccumulator.c_str());
+                    xr_sprintf(str, "'%s' is not a valid string constant declaration", WordAccumulator.c_str());
                     FailCompileWithReason(str);
                     return;
                 }
@@ -365,7 +365,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
 
             if (!bAllowUnknowVariables)
             {
-			    xr_sprintf(str, "'%s' is not a valid variable name", WordAccumulator.c_str());
+                xr_sprintf(str, "'%s' is not a valid variable name", WordAccumulator.c_str());
                 SetCompileError(str);
                 return;
             }
@@ -373,7 +373,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
 
         if (bAllowUnknowVariables && ParamIndex == CExpressionManager::INVALID_VARIABLE_INDEX)
         {
-			pLexem = new Lexema(WordAccumulator, VARIABLE, UI_VARIABLE_NAMED, FunctionStackDepth, FunctionStack.top());
+            pLexem = new Lexema(WordAccumulator, VARIABLE, UI_VARIABLE_NAMED, FunctionStackDepth, FunctionStack.top());
         }
         else
         {
@@ -396,7 +396,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
         if (FunctionByteCode == UI_NONE)
         {
             string128 str = { 0 };
-			xr_sprintf(str, "'%s' is not a function name", WordAccumulator.c_str());
+            xr_sprintf(str, "'%s' is not a function name", WordAccumulator.c_str());
             SetCompileError(str);
             return;
         }
@@ -429,13 +429,13 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
             if (m_dbgCompileError != nullptr) //variable parsing failed
             {
                 FailCompileWithReason();
-                return; 
+                return;
             }
 
             if (FunctionStackDepth == 0)
             {
                 string128 str = { 0 };
-				xr_sprintf(str, "Negative Function stack depth (expression have extra ')'). Did you forgot a '('?", WordAccumulator.c_str());
+                xr_sprintf(str, "Negative Function stack depth (expression have extra ')'). Did you forgot a '('?", WordAccumulator.c_str());
                 FailCompileWithReason(str);
                 return;
             }
@@ -455,7 +455,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
                 {
                     FlushCompileError();
                     string128 str = { 0 };
-					xr_sprintf(str, "'%s' is not a function or variable name", WordAccumulator.c_str());
+                    xr_sprintf(str, "'%s' is not a function or variable name", WordAccumulator.c_str());
                     FailCompileWithReason(str);
                     return;
                 }
@@ -484,12 +484,12 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
         case '=':
             if (strIter + 1 != ClearedExpression.end() && *(strIter + 1) == '=')
             {
-				DeclareVariableOrConstantIfNeccesseryFunc();
-				if (m_dbgCompileError != nullptr)
-				{
-					FailCompileWithReason();
-					return;
-				}
+                DeclareVariableOrConstantIfNeccesseryFunc();
+                if (m_dbgCompileError != nullptr)
+                {
+                    FailCompileWithReason();
+                    return;
+                }
                 ExpressionBody.emplace_back(Lexema("==", OPERATOR, UI_COMPAREEQUAL, FunctionStackDepth, FunctionStack.top()));
                 ++strIter;
             }
@@ -525,7 +525,7 @@ void CExpression::CompileExpression(xr_string& ExpressionStr, bool bAllowUnknowV
             if ((!IsCharAlphaNumeric(ch)) && ch != '.')
             {
                 string128 str = { 0 };
-				xr_sprintf(str, "Character '%c' is not allowed in constant or variable declaration", ch);
+                xr_sprintf(str, "Character '%c' is not allowed in constant or variable declaration", ch);
                 FailCompileWithReason(str);
                 return;
             }
@@ -1020,7 +1020,7 @@ bool CExpression::IsValidFloatConstantDeclaration(xr_string& LexemStr) const
                 if (bHaveDot == true)
                 {
                     string128 str = { 0 };
-					xr_sprintf(str, "Double dot in numeric constant declaration: %s", LexemStr.c_str());
+                    xr_sprintf(str, "Double dot in numeric constant declaration: %s", LexemStr.c_str());
                     FailCompileWithReason(str);
                     return false;
                 }
@@ -1040,7 +1040,7 @@ bool CExpression::IsValidFloatConstantDeclaration(xr_string& LexemStr) const
 
 bool CExpression::IsValidIntConstantDeclaration(xr_string& LexemStr) const
 {
-    //it's just a number 
+    //it's just a number
     for (char ch : LexemStr)
     {
         if (!isdigit(ch))

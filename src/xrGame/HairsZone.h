@@ -10,16 +10,16 @@
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CHairsZone final : public CVisualZone
 {
-	using inherited = CVisualZone;
+    using inherited = CVisualZone;
 
 public:
-	virtual void Affect(SZoneObjectInfo* O) override;
-	virtual void Load(const char* section) override;
+    virtual void Affect(SZoneObjectInfo* O) override;
+    virtual void Load(const char* section) override;
 
-	CHairsZone* cast_hairs_zone() override { return this; }
+    CHairsZone* cast_hairs_zone() override { return this; }
 
 protected:
-	float m_min_speed_to_react;
-	virtual bool BlowoutState() override;
-	virtual void CheckForAwaking() override;
+    float m_min_speed_to_react;
+    virtual bool BlowoutState() override;
+    virtual void CheckForAwaking() override;
 };

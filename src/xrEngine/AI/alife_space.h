@@ -40,161 +40,161 @@ class CGameGraph;
 
 namespace ALife
 {
-	using _CLASS_ID = u64;		 // Class ID
-	using _OBJECT_ID = u32;		 // Object ID
-	using _HALF_OBJECT_ID = u16;
-	using _TIME_ID = u64;		 // Time  ID
-	using _EVENT_ID = u32;		 // Event ID
-	using _TASK_ID = u32;		 // Event ID
-	using _SPAWN_ID = u16;		 // Spawn ID
-	using _TERRAIN_ID = u16;	 // Terrain ID
-	using _STORY_ID = u32;		 // Story ID
-	using _SPAWN_STORY_ID = u32; // Spawn Story ID
+    using _CLASS_ID = u64; // Class ID
+    using _OBJECT_ID = u32; // Object ID
+    using _HALF_OBJECT_ID = u16;
+    using _TIME_ID = u64; // Time  ID
+    using _EVENT_ID = u32; // Event ID
+    using _TASK_ID = u32; // Event ID
+    using _SPAWN_ID = u16; // Spawn ID
+    using _TERRAIN_ID = u16; // Terrain ID
+    using _STORY_ID = u32; // Story ID
+    using _SPAWN_STORY_ID = u32; // Spawn Story ID
 
-	static_assert(sizeof(_HALF_OBJECT_ID)*2 == sizeof(_OBJECT_ID));
+    static_assert(sizeof(_HALF_OBJECT_ID)*2 == sizeof(_OBJECT_ID));
 
-	constexpr _OBJECT_ID INVALID_OBJECT_ID = ALife::_OBJECT_ID(-1);
+    constexpr _OBJECT_ID INVALID_OBJECT_ID = ALife::_OBJECT_ID(-1);
 
-	enum EMeetActionType {
-		eMeetActionTypeAttack = u32(0),
-		eMeetActionTypeInteract,
-		eMeetActionTypeIgnore,
-		eMeetActionSmartTerrain,
-		eMeetActionTypeDummy = u32(-1),
-	};
+    enum EMeetActionType {
+        eMeetActionTypeAttack = u32(0),
+        eMeetActionTypeInteract,
+        eMeetActionTypeIgnore,
+        eMeetActionSmartTerrain,
+        eMeetActionTypeDummy = u32(-1),
+    };
 
-	enum ERelationType {
-		eRelationTypeFriend = u32(0),
-		eRelationTypeNeutral,
-		eRelationTypeEnemy,
-		eRelationTypeWorstEnemy,
-		eRelationTypeLast,
-		eRelationTypeDummy = u32(-1),
-	};
+    enum ERelationType {
+        eRelationTypeFriend = u32(0),
+        eRelationTypeNeutral,
+        eRelationTypeEnemy,
+        eRelationTypeWorstEnemy,
+        eRelationTypeLast,
+        eRelationTypeDummy = u32(-1),
+    };
 
-	enum EHitType {
-		eHitTypeBurn = u32(0),
-		eHitTypeShock,
-		eHitTypeChemicalBurn,
-		eHitTypeRadiation,
-		eHitTypeTelepatic,
-		eHitTypeWound,
-		eHitTypeFireWound,
-		eHitTypeStrike,
-		eHitTypeExplosion,
-		eHitTypeWound_2,		//knife's alternative fire
-		eHitTypePhysicStrike,
-		eHitTypeLightBurn,
-		eHitTypeMax,
-	};
+    enum EHitType {
+        eHitTypeBurn = u32(0),
+        eHitTypeShock,
+        eHitTypeChemicalBurn,
+        eHitTypeRadiation,
+        eHitTypeTelepatic,
+        eHitTypeWound,
+        eHitTypeFireWound,
+        eHitTypeStrike,
+        eHitTypeExplosion,
+        eHitTypeWound_2, //knife's alternative fire
+        eHitTypePhysicStrike,
+        eHitTypeLightBurn,
+        eHitTypeMax,
+    };
 
-	enum EInfluenceType	{
-		infl_rad = u32(0),
-		infl_fire,
-		infl_acid,
-		infl_psi,
-		infl_electra,
-		infl_max_count
-	};
+    enum EInfluenceType {
+        infl_rad = u32(0),
+        infl_fire,
+        infl_acid,
+        infl_psi,
+        infl_electra,
+        infl_max_count
+    };
 
-	enum EConditionRestoreType {
-		eHealthRestoreSpeed = u32(0),
-		eSatietyRestoreSpeed,
-		eThirstRestoreSpeed,
-		ePowerRestoreSpeed,
-		eBleedingRestoreSpeed,
-		eRadiationRestoreSpeed,
-		eRestoreTypeMax,
-	};
+    enum EConditionRestoreType {
+        eHealthRestoreSpeed = u32(0),
+        eSatietyRestoreSpeed,
+        eThirstRestoreSpeed,
+        ePowerRestoreSpeed,
+        eBleedingRestoreSpeed,
+        eRadiationRestoreSpeed,
+        eRestoreTypeMax,
+    };
 
-	enum ETakeType {
-		eTakeTypeAll,
-		eTakeTypeMin,
-		eTakeTypeRest,
-	};
+    enum ETakeType {
+        eTakeTypeAll,
+        eTakeTypeMin,
+        eTakeTypeRest,
+    };
 
-	enum EWeaponPriorityType {
-		eWeaponPriorityTypeKnife = u32(0),
-		eWeaponPriorityTypeSecondary,
-		eWeaponPriorityTypePrimary,
-		eWeaponPriorityTypeGrenade,
-		eWeaponPriorityTypeDummy = u32(-1),
-	};
+    enum EWeaponPriorityType {
+        eWeaponPriorityTypeKnife = u32(0),
+        eWeaponPriorityTypeSecondary,
+        eWeaponPriorityTypePrimary,
+        eWeaponPriorityTypeGrenade,
+        eWeaponPriorityTypeDummy = u32(-1),
+    };
 
-	//возможность подключения аддонов
-	enum EWeaponAddonStatus{
-		eAddonDisabled				= 0,	//нельзя присоеденить
-		eAddonPermanent				= 1,	//постоянно подключено по умолчанию
-		eAddonAttachable			= 2		//можно присоединять
-	};
+    //возможность подключения аддонов
+    enum EWeaponAddonStatus{
+        eAddonDisabled = 0, //нельзя присоеденить
+        eAddonPermanent = 1, //постоянно подключено по умолчанию
+        eAddonAttachable = 2 //можно присоединять
+    };
 
-	IC EHitType	g_tfString2HitType(const char* caHitType)
-	{
-		if (!_stricmp(caHitType,"burn"))
-			return(eHitTypeBurn);
-		else if (!_stricmp(caHitType,"light_burn"))
-			return(eHitTypeLightBurn);
-		else if (!_stricmp(caHitType,"shock"))
-				return(eHitTypeShock);
-		else if (!_stricmp(caHitType,"strike"))
-            	return(eHitTypeStrike);
-		else if (!_stricmp(caHitType,"wound"))
-				return(eHitTypeWound);
-		else if (!_stricmp(caHitType,"radiation"))
-				return(eHitTypeRadiation);
-		else if (!_stricmp(caHitType,"telepatic"))
-				return(eHitTypeTelepatic);
-		else if (!_stricmp(caHitType,"fire_wound"))
-				return(eHitTypeFireWound);
-		else if (!_stricmp(caHitType,"chemical_burn"))
-				return(eHitTypeChemicalBurn);
-		else if (!_stricmp(caHitType,"explosion"))
-				return(eHitTypeExplosion);
-		else if (!_stricmp(caHitType,"wound_2"))
-				return(eHitTypeWound_2);
-		else if (!_stricmp(caHitType, "physic_strike"))
-			return eHitTypePhysicStrike;
-		else
-				FATAL	("Unsupported hit type!");
-		NODEFAULT;
-		return(eHitTypeMax);
-	}
+    IC EHitType g_tfString2HitType(const char* caHitType)
+    {
+        if (!_stricmp(caHitType,"burn"))
+            return(eHitTypeBurn);
+        else if (!_stricmp(caHitType,"light_burn"))
+            return(eHitTypeLightBurn);
+        else if (!_stricmp(caHitType,"shock"))
+                return(eHitTypeShock);
+        else if (!_stricmp(caHitType,"strike"))
+                return(eHitTypeStrike);
+        else if (!_stricmp(caHitType,"wound"))
+                return(eHitTypeWound);
+        else if (!_stricmp(caHitType,"radiation"))
+                return(eHitTypeRadiation);
+        else if (!_stricmp(caHitType,"telepatic"))
+                return(eHitTypeTelepatic);
+        else if (!_stricmp(caHitType,"fire_wound"))
+                return(eHitTypeFireWound);
+        else if (!_stricmp(caHitType,"chemical_burn"))
+                return(eHitTypeChemicalBurn);
+        else if (!_stricmp(caHitType,"explosion"))
+                return(eHitTypeExplosion);
+        else if (!_stricmp(caHitType,"wound_2"))
+                return(eHitTypeWound_2);
+        else if (!_stricmp(caHitType, "physic_strike"))
+            return eHitTypePhysicStrike;
+        else
+                FATAL("Unsupported hit type!");
+        NODEFAULT;
+        return(eHitTypeMax);
+    }
 
 #if defined(ENGINE_API)
-	extern ENGINE_API xr_token hit_types_token[];
+    extern ENGINE_API xr_token hit_types_token[];
 #elif defined(XRCORE_EXPORTS) || defined(XRSE_FACTORY_EXPORTS)
-	extern xr_token hit_types_token[];
+    extern xr_token hit_types_token[];
 #elif defined(ENGINE_BUILD)
-	extern __declspec(dllexport) xr_token hit_types_token[];
+    extern __declspec(dllexport) xr_token hit_types_token[];
 #else
-	extern __declspec(dllimport) xr_token hit_types_token[];
+    extern __declspec(dllimport) xr_token hit_types_token[];
 #endif
 
-	IC const char* g_cafHitType2String(EHitType tHitType)
-	{
-		return get_token_name(hit_types_token, tHitType);
-	}
+    IC const char* g_cafHitType2String(EHitType tHitType)
+    {
+        return get_token_name(hit_types_token, tHitType);
+    }
 
-	using INT_VECTOR = xr_vector<int>;
-	using INT_IT = INT_VECTOR::iterator;
+    using INT_VECTOR = xr_vector<int>;
+    using INT_IT = INT_VECTOR::iterator;
 
-	using OBJECT_VECTOR = xr_vector<_OBJECT_ID>;
-	using OBJECT_IT = OBJECT_VECTOR::iterator;
+    using OBJECT_VECTOR = xr_vector<_OBJECT_ID>;
+    using OBJECT_IT = OBJECT_VECTOR::iterator;
 
-	using ITEM_P_VECTOR = xr_vector<CSE_ALifeInventoryItem*>;
-	using ITEM_P_IT = ITEM_P_VECTOR::iterator;
+    using ITEM_P_VECTOR = xr_vector<CSE_ALifeInventoryItem*>;
+    using ITEM_P_IT = ITEM_P_VECTOR::iterator;
 
-	using WEAPON_P_VECTOR = xr_vector<CSE_ALifeItemWeapon*>;
-	using WEAPON_P_IT = WEAPON_P_VECTOR::iterator;
+    using WEAPON_P_VECTOR = xr_vector<CSE_ALifeItemWeapon*>;
+    using WEAPON_P_IT = WEAPON_P_VECTOR::iterator;
 
-	using SCHEDULE_P_VECTOR = xr_vector<CSE_ALifeSchedulable*>;
-	using SCHEDULE_P_IT = SCHEDULE_P_VECTOR::iterator;
+    using SCHEDULE_P_VECTOR = xr_vector<CSE_ALifeSchedulable*>;
+    using SCHEDULE_P_IT = SCHEDULE_P_VECTOR::iterator;
 
-	using D_OBJECT_P_MAP = xr_map<_OBJECT_ID, CSE_ALifeDynamicObject*>;
-	using D_OBJECT_P_PAIR_IT = D_OBJECT_P_MAP::iterator;
-	
-	using STORY_P_MAP = xr_map<_STORY_ID, CSE_ALifeDynamicObject*>;
-	using STORY_P_PAIR_IT = STORY_P_MAP::iterator;
+    using D_OBJECT_P_MAP = xr_map<_OBJECT_ID, CSE_ALifeDynamicObject*>;
+    using D_OBJECT_P_PAIR_IT = D_OBJECT_P_MAP::iterator;
+
+    using STORY_P_MAP = xr_map<_STORY_ID, CSE_ALifeDynamicObject*>;
+    using STORY_P_PAIR_IT = STORY_P_MAP::iterator;
 };
 
 #endif //XRAY_ALIFE_SPACE

@@ -69,7 +69,7 @@ void CFlyingMonster::reinit()
     m_last_frame = u32(-1);
     m_flight_blends.clear();
     m_animation_flying = false;
-	GroundSpatialCellValid = false;
+    GroundSpatialCellValid = false;
 }
 
 bool CFlyingMonster::net_Spawn(CSE_Abstract* data)
@@ -118,168 +118,168 @@ void CFlyingMonster::net_Destroy()
 
 void CFlyingMonster::RefreshGroundSpatialCell(const Fvector& RegisteredPosition)
 {
-	GroundSpatialCellValid = false;
-	if (!ai().get_level_graph())
-	{
-		return;
-	}
-	const auto& Header = ai().level_graph().header();
-	const Fbox& Box = Header.box();
-	const float MinCellSize = Header.cell_size() * .5f;
-	float Distance = std::max(Box.max.x - Box.min.x, Box.max.z - Box.min.z) * .5f;
-	if (MinCellSize <= 0.f || Distance <= MinCellSize)
-	{
-		return;
-	}
-	// CQuadTree stores point positions in X/Z leaves. Mirror its subdivision
-	// boundaries once, so moving inside the same leaf needs no remove/insert.
-	const int Depth = std::abs(iFloor(log(2.f * Distance / MinCellSize) / log(2.f) + .5f));
-	Fvector Centre;
-	Centre.add(Box.min, Box.max).mul(.5f);
-	GroundSpatialCell.min.set(-flt_max, -flt_max, -flt_max);
-	GroundSpatialCell.max.set(flt_max, flt_max, flt_max);
-	for (int Index = 0; Index < Depth; ++Index)
-	{
-		Distance *= .5f;
-		if (RegisteredPosition.x <= Centre.x)
-		{
-			GroundSpatialCell.max.x = Centre.x;
-			Centre.x -= Distance;
-		}
-		else
-		{
-			GroundSpatialCell.min.x = Centre.x;
-			Centre.x += Distance;
-		}
-		if (RegisteredPosition.z <= Centre.z)
-		{
-			GroundSpatialCell.max.z = Centre.z;
-			Centre.z -= Distance;
-		}
-		else
-		{
-			GroundSpatialCell.min.z = Centre.z;
-			Centre.z += Distance;
-		}
-	}
-	GroundSpatialCellValid = true;
+    GroundSpatialCellValid = false;
+    if (!ai().get_level_graph())
+    {
+        return;
+    }
+    const auto& Header = ai().level_graph().header();
+    const Fbox& Box = Header.box();
+    const float MinCellSize = Header.cell_size() * .5f;
+    float Distance = std::max(Box.max.x - Box.min.x, Box.max.z - Box.min.z) * .5f;
+    if (MinCellSize <= 0.f || Distance <= MinCellSize)
+    {
+        return;
+    }
+    // CQuadTree stores point positions in X/Z leaves. Mirror its subdivision
+    // boundaries once, so moving inside the same leaf needs no remove/insert.
+    const int Depth = std::abs(iFloor(log(2.f * Distance / MinCellSize) / log(2.f) + .5f));
+    Fvector Centre;
+    Centre.add(Box.min, Box.max).mul(.5f);
+    GroundSpatialCell.min.set(-flt_max, -flt_max, -flt_max);
+    GroundSpatialCell.max.set(flt_max, flt_max, flt_max);
+    for (int Index = 0; Index < Depth; ++Index)
+    {
+        Distance *= .5f;
+        if (RegisteredPosition.x <= Centre.x)
+        {
+            GroundSpatialCell.max.x = Centre.x;
+            Centre.x -= Distance;
+        }
+        else
+        {
+            GroundSpatialCell.min.x = Centre.x;
+            Centre.x += Distance;
+        }
+        if (RegisteredPosition.z <= Centre.z)
+        {
+            GroundSpatialCell.max.z = Centre.z;
+            Centre.z -= Distance;
+        }
+        else
+        {
+            GroundSpatialCell.min.z = Centre.z;
+            Centre.z += Distance;
+        }
+    }
+    GroundSpatialCellValid = true;
 }
 
 void CFlyingMonster::spatial_move()
 {
-	if (getDestroy())
-	{
-		return;
-	}
-	if (!g_Alive() || H_Parent())
-	{
-		GroundSpatialCellValid = false;
-		inherited::spatial_move();
-		return;
-	}
-	Fvector Centre;
-	Center(Centre);
-	const float BoundRadius = Radius();
-	auto* MovingObject = get_moving_object();
-	const bool RootChanged = MovingObject &&
-		(MovingObject->position().x != Position().x || MovingObject->position().y != Position().y || MovingObject->position().z != Position().z);
-	const bool SphereChanged = SpatialComponent->sphere.R != BoundRadius ||
-		SpatialComponent->sphere.P.x != Centre.x || SpatialComponent->sphere.P.y != Centre.y || SpatialComponent->sphere.P.z != Centre.z;
-	if (!RootChanged && !SphereChanged)
-	{
-		return;
-	}
-	if (SphereChanged)
-	{
-		// Exact bounds remain current for rendering and hit queries, including
-		// rotation and animation changes. Only redundant updates are skipped.
-		SpatialComponent->sphere.P = Centre;
-		SpatialComponent->sphere.R = BoundRadius;
-	}
-	ISpatialOwner::spatial_move();
-	if (RootChanged)
-	{
-		if (!GroundSpatialCellValid)
-		{
-			RefreshGroundSpatialCell(MovingObject->position());
-		}
-		// The lower boundary belongs to the previous leaf; the upper one to
-		// this leaf, matching CQuadTree::neighbour_index's <= comparisons.
-		if (GroundSpatialCellValid &&
-			Position().x > GroundSpatialCell.min.x && Position().x <= GroundSpatialCell.max.x &&
-			Position().z > GroundSpatialCell.min.z && Position().z <= GroundSpatialCell.max.z)
-		{
-			MovingObject->update_position();
-		}
-		else
-		{
-			MovingObject->on_object_move();
-			RefreshGroundSpatialCell(Position());
-		}
-	}
+    if (getDestroy())
+    {
+        return;
+    }
+    if (!g_Alive() || H_Parent())
+    {
+        GroundSpatialCellValid = false;
+        inherited::spatial_move();
+        return;
+    }
+    Fvector Centre;
+    Center(Centre);
+    const float BoundRadius = Radius();
+    auto* MovingObject = get_moving_object();
+    const bool RootChanged = MovingObject &&
+        (MovingObject->position().x != Position().x || MovingObject->position().y != Position().y || MovingObject->position().z != Position().z);
+    const bool SphereChanged = SpatialComponent->sphere.R != BoundRadius ||
+        SpatialComponent->sphere.P.x != Centre.x || SpatialComponent->sphere.P.y != Centre.y || SpatialComponent->sphere.P.z != Centre.z;
+    if (!RootChanged && !SphereChanged)
+    {
+        return;
+    }
+    if (SphereChanged)
+    {
+        // Exact bounds remain current for rendering and hit queries, including
+        // rotation and animation changes. Only redundant updates are skipped.
+        SpatialComponent->sphere.P = Centre;
+        SpatialComponent->sphere.R = BoundRadius;
+    }
+    ISpatialOwner::spatial_move();
+    if (RootChanged)
+    {
+        if (!GroundSpatialCellValid)
+        {
+            RefreshGroundSpatialCell(MovingObject->position());
+        }
+        // The lower boundary belongs to the previous leaf; the upper one to
+        // this leaf, matching CQuadTree::neighbour_index's <= comparisons.
+        if (GroundSpatialCellValid &&
+            Position().x > GroundSpatialCell.min.x && Position().x <= GroundSpatialCell.max.x &&
+            Position().z > GroundSpatialCell.min.z && Position().z <= GroundSpatialCell.max.z)
+        {
+            MovingObject->update_position();
+        }
+        else
+        {
+            MovingObject->on_object_move();
+            RefreshGroundSpatialCell(Position());
+        }
+    }
 }
 
 void CFlyingMonster::UpdateCL()
 {
-	if (!g_Alive())
-	{
-		inherited::UpdateCL();
-		return;
-	}
-	// Keep ordinary object/spatial/visual updates, bypass the ground movement/control loop.
-	CEntityAlive::UpdateCL();
-	if (m_last_frame == Device.dwFrame)
-		return;
-	m_last_frame = Device.dwFrame;
-	const float dt = std::min(Device.fTimeDelta, .1f);
-	if (!sound().playing_sounds().empty())
-	{
-		sound().update(dt);
-	}
-	if (Local())
-	{
-		{
-			m_flight.update(*this, dt);
-		}
-		const float BehaviorDt = SpeciesBehaviorStep(dt);
-		if (BehaviorDt > 0.f)
-		{
-			update_species_behavior(BehaviorDt);
-		}
-		if (m_wander)
-		{
-			m_wander_timer -= dt;
-			if (!m_flight.active() && m_wander_timer <= 0.f)
-			{
-				choose_wander_destination();
-			}
-		}
-	}
-	else if (!NET.empty())
-	{
-		Position().set(NET.back().p_pos);
-		const Fvector position = Position();
-		XFORM().setHPB(NET.back().o_model, NET.back().o_torso.pitch, NET.back().o_torso.roll);
-		Position().set(position);
-	}
-	float heading, pitch, bank;
-	XFORM().getHPB(heading, pitch, bank);
-	movement().m_body.current.yaw = heading;
-	movement().m_body.current.pitch = pitch;
-	movement().m_body.target = movement().m_body.current;
-	spatial_move();
-	{
-		update_flight_animation(dt);
-	}
-	if (Local())
-	{
-		if (!m_wander && g_Alive() && !getDestroy())
-		{
-			{
-				m_flight.RecoverFlight(*this, dt);
-			}
-		}
-	}
+    if (!g_Alive())
+    {
+        inherited::UpdateCL();
+        return;
+    }
+    // Keep ordinary object/spatial/visual updates, bypass the ground movement/control loop.
+    CEntityAlive::UpdateCL();
+    if (m_last_frame == Device.dwFrame)
+        return;
+    m_last_frame = Device.dwFrame;
+    const float dt = std::min(Device.fTimeDelta, .1f);
+    if (!sound().playing_sounds().empty())
+    {
+        sound().update(dt);
+    }
+    if (Local())
+    {
+        {
+            m_flight.update(*this, dt);
+        }
+        const float BehaviorDt = SpeciesBehaviorStep(dt);
+        if (BehaviorDt > 0.f)
+        {
+            update_species_behavior(BehaviorDt);
+        }
+        if (m_wander)
+        {
+            m_wander_timer -= dt;
+            if (!m_flight.active() && m_wander_timer <= 0.f)
+            {
+                choose_wander_destination();
+            }
+        }
+    }
+    else if (!NET.empty())
+    {
+        Position().set(NET.back().p_pos);
+        const Fvector position = Position();
+        XFORM().setHPB(NET.back().o_model, NET.back().o_torso.pitch, NET.back().o_torso.roll);
+        Position().set(position);
+    }
+    float heading, pitch, bank;
+    XFORM().getHPB(heading, pitch, bank);
+    movement().m_body.current.yaw = heading;
+    movement().m_body.current.pitch = pitch;
+    movement().m_body.target = movement().m_body.current;
+    spatial_move();
+    {
+        update_flight_animation(dt);
+    }
+    if (Local())
+    {
+        if (!m_wander && g_Alive() && !getDestroy())
+        {
+            {
+                m_flight.RecoverFlight(*this, dt);
+            }
+        }
+    }
 }
 
 void CFlyingMonster::shedule_Update(u32 dt)

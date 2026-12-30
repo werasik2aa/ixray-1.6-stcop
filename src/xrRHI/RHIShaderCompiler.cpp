@@ -10,41 +10,41 @@
 #include <sstream>
 
 CRHIShaderCompilerShell::CRHIShaderCompilerShell(ERHI_API_LAYER API) :
-	Layer(API)
+    Layer(API)
 {
 }
 
 HRESULT CRHIShaderCompilerShell::Build([[maybe_unused]] const char* shader_dir,
-    const void* srcData, size_t srcSize, const char* sourceName, const void* defines, void* include, 
-	const char* entryPoint, const char* target, u32 flags1, u32 flags2, xr_vector<u8>& code, xr_vector<u8>& errors)
+    const void* srcData, size_t srcSize, const char* sourceName, const void* defines, void* include,
+    const char* entryPoint, const char* target, u32 flags1, u32 flags2, xr_vector<u8>& code, xr_vector<u8>& errors)
 {
-	PROF_EVENT("CRHIShaderCompilerShell::Build");
-	PROF_EVENT_DYNAMIC(sourceName ? sourceName : (target ? target : "<unnamed>"));
+    PROF_EVENT("CRHIShaderCompilerShell::Build");
+    PROF_EVENT_DYNAMIC(sourceName ? sourceName : (target ? target : "<unnamed>"));
 #if defined(IXR_WINDOWS) || defined(IXR_D3DCOMPILER_LOADER)
     ID3DBlob* code_blob = nullptr;
     ID3DBlob* errors_blob = nullptr;
-	HRESULT hr = D3DCompile(srcData, srcSize, sourceName, (D3D_SHADER_MACRO*)defines, (ID3DInclude*)include, entryPoint, target, flags1, flags2, &code_blob, &errors_blob);
+    HRESULT hr = D3DCompile(srcData, srcSize, sourceName, (D3D_SHADER_MACRO*)defines, (ID3DInclude*)include, entryPoint, target, flags1, flags2, &code_blob, &errors_blob);
 
-	if (code_blob != nullptr) {
-		size_t size = code_blob->GetBufferSize();
-		if (size != 0) {
-			code.resize(size);
-			memcpy(code.data(), code_blob->GetBufferPointer(), size);
-			code_blob->Release();
-		}
-	}
+    if (code_blob != nullptr) {
+        size_t size = code_blob->GetBufferSize();
+        if (size != 0) {
+            code.resize(size);
+            memcpy(code.data(), code_blob->GetBufferPointer(), size);
+            code_blob->Release();
+        }
+    }
 
-	if (errors_blob != nullptr) {
-		size_t size = errors_blob->GetBufferSize();
-		if (size != 0) {
-			errors.resize(size);
-			memcpy(errors.data(), errors_blob->GetBufferPointer(), size);
-			errors_blob->Release();
-			errors.push_back('\0');
-		}
-	}
+    if (errors_blob != nullptr) {
+        size_t size = errors_blob->GetBufferSize();
+        if (size != 0) {
+            errors.resize(size);
+            memcpy(errors.data(), errors_blob->GetBufferPointer(), size);
+            errors_blob->Release();
+            errors.push_back('\0');
+        }
+    }
 
-	return hr;
+    return hr;
 #else
     namespace fs = std::filesystem;
 
@@ -76,7 +76,7 @@ HRESULT CRHIShaderCompilerShell::Build([[maybe_unused]] const char* shader_dir,
 
     if (flags1 & D3DCOMPILE_PACK_MATRIX_ROW_MAJOR)
     {
-        cmd << " /Zpr";  // row-major
+        cmd << " /Zpr"; // row-major
     }
 
     if (defines)
@@ -91,13 +91,13 @@ HRESULT CRHIShaderCompilerShell::Build([[maybe_unused]] const char* shader_dir,
                 cmd << "=" << defs[i].Definition;
         }
     }
-    
+
     cmd << " /I " << "gamedata/shaders/" << shader_dir;
     cmd << " /I " << "gamedata/shaders/" << shader_dir << "/shared";
 
     cmd << " /Fo " << outPath
         << " > " << errPath << " 2>&1";
-    
+
     int result = std::system(cmd.str().c_str());
 
     // Read compiled blob

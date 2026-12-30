@@ -6,38 +6,38 @@
 #include "DX11Buffer.h"
 
 class InternalDevice11:
-	public IRHIDevice
+    public IRHIDevice
 {
 public:
-	InternalDevice11();
-	~InternalDevice11();
-	bool CreateD3D11();
+    InternalDevice11();
+    ~InternalDevice11();
+    bool CreateD3D11();
 
-	// Inherited via IRHIDevice
+    // Inherited via IRHIDevice
 
-	virtual void ResizeBuffers(u32 Width, u32 Height) override;
-	virtual void ClearTarget(void* Target, ERTColor Transparent) override;
-	virtual void ClearTarget(void* Target, const float* Color) override;
-	virtual void ClearDepthStencil(IRHIDepthStencilView* View, ERHI_CLEAR_TARGET TargetFlags, float Depth, u8 Stencil) override;
-	virtual void GenerateMips(IRHIShaderResourceView* SRV) override;
-	virtual void Present() override;
+    virtual void ResizeBuffers(u32 Width, u32 Height) override;
+    virtual void ClearTarget(void* Target, ERTColor Transparent) override;
+    virtual void ClearTarget(void* Target, const float* Color) override;
+    virtual void ClearDepthStencil(IRHIDepthStencilView* View, ERHI_CLEAR_TARGET TargetFlags, float Depth, u8 Stencil) override;
+    virtual void GenerateMips(IRHIShaderResourceView* SRV) override;
+    virtual void Present() override;
 
-	virtual IRHITextureFactory* GetTextureFactory() override;
-	virtual void SetTextureFactory(IRHITextureFactory* factory) override;
-	virtual void CopySurface(IRHISurface* Dest, IRHISurface* Source) override;
-	virtual void CopySurface(IRHIRenderTargetView* Dest, IRHIRenderTargetView* Source) override;
-	virtual void SetViewport(RHIViewport& VP) override;
+    virtual IRHITextureFactory* GetTextureFactory() override;
+    virtual void SetTextureFactory(IRHITextureFactory* factory) override;
+    virtual void CopySurface(IRHISurface* Dest, IRHISurface* Source) override;
+    virtual void CopySurface(IRHIRenderTargetView* Dest, IRHIRenderTargetView* Source) override;
+    virtual void SetViewport(RHIViewport& VP) override;
 
-	IRHIBuffer* CreateBuffer(const RHIBufferDesc& desc, const RHIBufferSubresource* pSubresource) override;
+    IRHIBuffer* CreateBuffer(const RHIBufferDesc& desc, const RHIBufferSubresource* pSubresource) override;
 
-	// Scissor rect
-	void SetScissorRect(Irect* R) override;
+    // Scissor rect
+    void SetScissorRect(Irect* R) override;
 
-	void SetRenderTargets(u32 NumViews, IRHIRenderTargetView* const* ppRenderTargetViews, IRHIUnorderedAccessView* const* ppRenderUAViews) override;
-	void SetDSV(IRHIDepthStencilView* pDepthStencilView) override;
+    void SetRenderTargets(u32 NumViews, IRHIRenderTargetView* const* ppRenderTargetViews, IRHIUnorderedAccessView* const* ppRenderUAViews) override;
+    void SetDSV(IRHIDepthStencilView* pDepthStencilView) override;
 
-	// Readback helper
-	virtual bool ReadRenderTargetPixels(IRHIRenderTargetView* Rtv, void* Dst, u32 DstSize, u32& OutWidth, u32& OutHeight, u32& OutRowPitch) override;
+    // Readback helper
+    virtual bool ReadRenderTargetPixels(IRHIRenderTargetView* Rtv, void* Dst, u32 DstSize, u32& OutWidth, u32& OutHeight, u32& OutRowPitch) override;
 
     // Drawing methods
     virtual void SetPrimitiveTopology(ERHI_PRIMITIVE_TOPOLOGY topology) override;
@@ -54,15 +54,15 @@ public:
 private:
     D3D_PRIMITIVE_TOPOLOGY d3dTopology = D3D_PRIMITIVE_TOPOLOGY_UNDEFINED;
     ERHI_PRIMITIVE_TOPOLOGY currentTopology = (ERHI_PRIMITIVE_TOPOLOGY)-1;
-	IRHIDepthStencilView* DepthStencilView = nullptr;
+    IRHIDepthStencilView* DepthStencilView = nullptr;
 
 public:
-	IDXGISwapChain* HWSwapchain = nullptr;
-	ID3D11DeviceContext* HWRenderContext = nullptr;
+    IDXGISwapChain* HWSwapchain = nullptr;
+    ID3D11DeviceContext* HWRenderContext = nullptr;
 
 private:
-	void DestroyD3D11();
-	bool UpdateBuffersD3D11();
-	
-	DX11TextureFactory* TextureFactory = nullptr;
+    void DestroyD3D11();
+    bool UpdateBuffersD3D11();
+
+    DX11TextureFactory* TextureFactory = nullptr;
 };

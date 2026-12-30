@@ -1,7 +1,7 @@
 #pragma once
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _Object\
+    typename _Object\
 >
 
 #define CStateMonsterHitObjectAbstract CStateMonsterHitObject<_Object>
@@ -14,75 +14,75 @@
 TEMPLATE_SPECIALIZATION
 void CStateMonsterHitObjectAbstract::initialize()
 {
-	inherited::initialize	();
-	
-	m_hitted				= false;		
+    inherited::initialize();
+
+    m_hitted = false;
 }
 
 
 TEMPLATE_SPECIALIZATION
 void CStateMonsterHitObjectAbstract::execute()
 {
-	object->set_action				(ACT_STAND_IDLE);
-	object->anim().SetSpecParams	(ASP_CHECK_CORPSE);
-			
-	if (!m_hitted && (time_state_started + TIME_POINTBREAK < Device.dwTimeGlobal)) {
-		m_hitted		= true;
-		
-		Fvector			dir;
-		dir.add			(Fvector().sub(target->Position(), object->Position()), object->Direction());
-		dir.normalize	();
-		target->m_pPhysicsShell->applyImpulse(dir,IMPULSE * target->m_pPhysicsShell->getMass());
-	}
+    object->set_action(ACT_STAND_IDLE);
+    object->anim().SetSpecParams(ASP_CHECK_CORPSE);
+
+    if (!m_hitted && (time_state_started + TIME_POINTBREAK < Device.dwTimeGlobal)) {
+        m_hitted = true;
+
+        Fvector dir;
+        dir.add(Fvector().sub(target->Position(), object->Position()), object->Direction());
+        dir.normalize();
+        target->m_pPhysicsShell->applyImpulse(dir,IMPULSE * target->m_pPhysicsShell->getMass());
+    }
 }
 
 TEMPLATE_SPECIALIZATION
 bool CStateMonsterHitObjectAbstract::check_start_conditions()
 {
-	target = 0;
+    target = 0;
 
-	// получить физ. объекты в радиусе
-	m_nearest_objects.clear_not_free();
-	Level().ObjectSpace.GetNearest(m_nearest_objects, object->Position(), object->Radius() - 0.5f, object());
+    // получить физ. объекты в радиусе
+    m_nearest_objects.clear_not_free();
+    Level().ObjectSpace.GetNearest(m_nearest_objects, object->Position(), object->Radius() - 0.5f, object());
 
-	for (CObject* nearest_object : m_nearest_objects)
-	{
-		CPhysicsShellHolder* obj = nearest_object != nullptr ? nearest_object->cast_physics_shell_holder() : nullptr;
-		if (!obj || !obj->m_pPhysicsShell) continue;
+    for (CObject* nearest_object : m_nearest_objects)
+    {
+        CPhysicsShellHolder* obj = nearest_object != nullptr ? nearest_object->cast_physics_shell_holder() : nullptr;
+        if (!obj || !obj->m_pPhysicsShell) continue;
 
-		// определить дистанцию до врага
-		Fvector d;
-		d.sub(obj->Position(), object->Position());
+        // определить дистанцию до врага
+        Fvector d;
+        d.sub(obj->Position(), object->Position());
 
-		// проверка на  Field-Of-Hit
-		float my_h, my_p;
-		float h, p;
+        // проверка на  Field-Of-Hit
+        float my_h, my_p;
+        float h, p;
 
-		object->Direction().getHP(my_h, my_p);
-		d.getHP(h, p);
+        object->Direction().getHP(my_h, my_p);
+        d.getHP(h, p);
 
-		float from = angle_normalize(my_h - TEST_ANGLE);
-		float to = angle_normalize(my_h + TEST_ANGLE);
+        float from = angle_normalize(my_h - TEST_ANGLE);
+        float to = angle_normalize(my_h + TEST_ANGLE);
 
-		if (!is_angle_between(h, from, to)) continue;
+        if (!is_angle_between(h, from, to)) continue;
 
-		from = angle_normalize(my_p - TEST_ANGLE);
-		to = angle_normalize(my_p + TEST_ANGLE);
+        from = angle_normalize(my_p - TEST_ANGLE);
+        to = angle_normalize(my_p + TEST_ANGLE);
 
-		if (!is_angle_between(p, from, to)) continue;
+        if (!is_angle_between(p, from, to)) continue;
 
-		target = obj;
-		return true;
-	}
+        target = obj;
+        return true;
+    }
 
-	return false;
+    return false;
 }
 
 TEMPLATE_SPECIALIZATION
 bool CStateMonsterHitObjectAbstract::check_completion()
 {
-	if (time_state_started + TIME_OUT_STATE < Device.dwTimeGlobal) return true;
-	return false;
+    if (time_state_started + TIME_OUT_STATE < Device.dwTimeGlobal) return true;
+    return false;
 }
 
 #undef TEMPLATE_SPECIALIZATION

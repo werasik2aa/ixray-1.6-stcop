@@ -228,7 +228,7 @@ void CUIListWnd::UpdateList()
 
     LIST_ITEM_LIST_it it = m_ItemList.begin();
 
-    //спрятать все элементы до участка 
+    //спрятать все элементы до участка
     //отображающейся в данный момент
     for (int i = 0; i < std::min((int)m_ItemList.size(), m_iFirstShownIndex); ++i, ++it)
     {
@@ -731,14 +731,14 @@ void CUIListWnd::destroy_active_back()
 
 bool CUIListWnd::NextItem(bool selectOnly, bool loop)
 {
-	if (m_ItemList.empty())
-	{
-		return false;
-	}
+    if (m_ItemList.empty())
+    {
+        return false;
+    }
 
-	int nextIdx = GetSelectedItem() + 1;
-	if (nextIdx > m_ItemList.size() - 1)
-	{
+    int nextIdx = GetSelectedItem() + 1;
+    if (nextIdx > m_ItemList.size() - 1)
+    {
         if (loop)
         {
             nextIdx = 0;
@@ -748,21 +748,21 @@ bool CUIListWnd::NextItem(bool selectOnly, bool loop)
         {
             return false;
         }
-	}
-	SetSelectedItem(nextIdx);
+    }
+    SetSelectedItem(nextIdx);
     CUIListItem* pListItem = GetItem(GetSelectedItem());
     pListItem->SetHighlightText(true);
     pListItem->SendMessage(this, LIST_ITEM_SELECT, 0);
     m_iSelectedItemGroupID = pListItem->GetGroupID();
     if (!selectOnly)
-	{
+    {
         SendMessageToTarget(LIST_ITEM_CLICKED, pListItem);
     }
 
     int pos = GetSelectedItem();
-	pos -= m_iRowNum/2;
-	if (pos < 0)
-		pos = 0;
+    pos -= m_iRowNum/2;
+    if (pos < 0)
+        pos = 0;
 
     m_ScrollBar->SetScrollPos(pos);
     m_iFirstShownIndex = m_ScrollBar->GetScrollPos();

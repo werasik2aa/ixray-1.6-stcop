@@ -17,23 +17,23 @@ class CScriptEngine;
 class CScriptThread : public CScriptStackTracker
 {
 private:
-	shared_str				m_script_name;
-	int						m_thread_reference;
-	bool					m_active;
-	lua_State				*m_virtual_machine;
-	CScriptEngine* Owner = nullptr;
+    shared_str m_script_name;
+    int m_thread_reference;
+    bool m_active;
+    lua_State *m_virtual_machine;
+    CScriptEngine* Owner = nullptr;
 
 #ifdef DEBUG
 protected:
-	static	void			lua_hook_call		(lua_State *L, lua_Debug *dbg);
+    static void lua_hook_call(lua_State *L, lua_Debug *dbg);
 #endif
 
 public:
-							CScriptThread		(CScriptEngine& engine, const char* caNamespaceName, bool do_string = false, bool reload = false);
-	virtual					~CScriptThread		();
-			bool			update				();
-	IC		bool			active				() const { return		(m_active); }
-	IC		shared_str		script_name			() const { return		(m_script_name); }
-	IC		int				thread_reference	() const { return		(m_thread_reference); }
-	IC		lua_State		*lua				() const { return		(m_virtual_machine); }
+                            CScriptThread(CScriptEngine& engine, const char* caNamespaceName, bool do_string = false, bool reload = false);
+    virtual ~CScriptThread();
+            bool update();
+    IC bool active() const { return (m_active); }
+    IC shared_str script_name() const { return (m_script_name); }
+    IC int thread_reference() const { return (m_thread_reference); }
+    IC lua_State *lua() const { return (m_virtual_machine); }
 };

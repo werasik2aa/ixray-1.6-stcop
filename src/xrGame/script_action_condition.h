@@ -14,30 +14,30 @@
 XREFLECT(LuaExport, Name="cond")
 class CScriptActionCondition {
 public:
-	XPROPERTY(LuaEnum, Name="cond", Names="move_end=MOVEMENT_FLAG,look_end=WATCH_FLAG,anim_end=ANIMATION_FLAG,sound_end=SOUND_FLAG,object_end=OBJECT_FLAG,time_end=TIME_FLAG,act_end=ACT_FLAG")
-	enum EActionFlags {
-		MOVEMENT_FLAG	= u32(1 << 0),
-		WATCH_FLAG		= u32(1 << 1),
-		ANIMATION_FLAG	= u32(1 << 2),
-		SOUND_FLAG		= u32(1 << 3),
-		PARTICLE_FLAG	= u32(1 << 4),
-		OBJECT_FLAG		= u32(1 << 5),
-		TIME_FLAG		= u32(1 << 6),
-		ACT_FLAG		= u32(1 << 7)
-	};
+    XPROPERTY(LuaEnum, Name="cond", Names="move_end=MOVEMENT_FLAG,look_end=WATCH_FLAG,anim_end=ANIMATION_FLAG,sound_end=SOUND_FLAG,object_end=OBJECT_FLAG,time_end=TIME_FLAG,act_end=ACT_FLAG")
+    enum EActionFlags {
+        MOVEMENT_FLAG = u32(1 << 0),
+        WATCH_FLAG = u32(1 << 1),
+        ANIMATION_FLAG = u32(1 << 2),
+        SOUND_FLAG = u32(1 << 3),
+        PARTICLE_FLAG = u32(1 << 4),
+        OBJECT_FLAG = u32(1 << 5),
+        TIME_FLAG = u32(1 << 6),
+        ACT_FLAG = u32(1 << 7)
+    };
 
 public:
-	u32					m_dwFlags;
-	ALife::_TIME_ID		m_tLifeTime;
-	ALife::_TIME_ID		m_tStartTime;
+    u32 m_dwFlags;
+    ALife::_TIME_ID m_tLifeTime;
+    ALife::_TIME_ID m_tStartTime;
 
 public:
-	XPROPERTY(LuaConstructor)
-	IC					CScriptActionCondition	();
-	XPROPERTY(LuaConstructor)
-	IC					CScriptActionCondition	(u32 dwFlags, double dTime = -1);
-	virtual				~CScriptActionCondition	();
-	IC		void		initialize				();
+    XPROPERTY(LuaConstructor)
+    IC CScriptActionCondition();
+    XPROPERTY(LuaConstructor)
+    IC CScriptActionCondition(u32 dwFlags, double dTime = -1);
+    virtual ~CScriptActionCondition();
+    IC void initialize();
 
 };
 
@@ -50,21 +50,21 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CScriptActionCondition::CScriptActionCondition	()
+IC CScriptActionCondition::CScriptActionCondition()
 {
-	m_dwFlags			= 0;
-	m_tLifeTime			= ALife::_TIME_ID(-1);
-	m_tStartTime		= ALife::_TIME_ID(-1);
+    m_dwFlags = 0;
+    m_tLifeTime = ALife::_TIME_ID(-1);
+    m_tStartTime = ALife::_TIME_ID(-1);
 }
 
-IC	CScriptActionCondition::CScriptActionCondition	(u32 dwFlags, double dTime)
+IC CScriptActionCondition::CScriptActionCondition(u32 dwFlags, double dTime)
 {
-	m_dwFlags			= dwFlags;
-	m_tLifeTime			= ALife::_TIME_ID(dTime);
-	m_tStartTime		= ALife::_TIME_ID(-1);
+    m_dwFlags = dwFlags;
+    m_tLifeTime = ALife::_TIME_ID(dTime);
+    m_tStartTime = ALife::_TIME_ID(-1);
 }
 
-IC	void CScriptActionCondition::initialize			()
+IC void CScriptActionCondition::initialize()
 {
-	m_tStartTime		= Device.dwTimeGlobal;
+    m_tStartTime = Device.dwTimeGlobal;
 }

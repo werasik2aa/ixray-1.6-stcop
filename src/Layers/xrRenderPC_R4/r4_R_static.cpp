@@ -7,28 +7,28 @@
 
 void CRender::EnsureStaticLightingResources()
 {
-	if (!LightingModeIsStaticRender())
-		return;
-	if (L_Dynamic == nullptr)
-		L_Dynamic = new CLightR_Manager();
-	if (L_Projector == nullptr)
-		L_Projector = new CLightProjector();
-	if (L_Shadows == nullptr)
-		L_Shadows = new CLightShadows();
-	if (L_Glows == nullptr)
-		L_Glows = new CGlowManager();
+    if (!LightingModeIsStaticRender())
+        return;
+    if (L_Dynamic == nullptr)
+        L_Dynamic = new CLightR_Manager();
+    if (L_Projector == nullptr)
+        L_Projector = new CLightProjector();
+    if (L_Shadows == nullptr)
+        L_Shadows = new CLightShadows();
+    if (L_Glows == nullptr)
+        L_Glows = new CGlowManager();
 }
 
 #if defined(IXRAY_UNIT_TEST)
 bool CRender::ValidateStaticLightingForTest()
 {
-	return !LightingModeIsStaticRender() || (StaticLightingFrameCount != 0 && L_Dynamic != nullptr && L_Projector != nullptr && L_Shadows != nullptr && L_Glows != nullptr);
+    return !LightingModeIsStaticRender() || (StaticLightingFrameCount != 0 && L_Dynamic != nullptr && L_Projector != nullptr && L_Shadows != nullptr && L_Glows != nullptr);
 }
 #endif
 
 void CRender::render_static()
 {
-	EnsureStaticLightingResources();
+    EnsureStaticLightingResources();
     GPU_EVENT(R1_STATIC_FRAME);
     ps_r_taa_jitter.set(0, 0, -1);
     ps_r_taa_jitter_full.set(ps_r_taa_jitter);
@@ -129,6 +129,6 @@ void CRender::render_static()
     Target->phase_pp();
     L_Projector->finalize();
 #if defined(IXRAY_UNIT_TEST)
-	++StaticLightingFrameCount;
+    ++StaticLightingFrameCount;
 #endif
 }

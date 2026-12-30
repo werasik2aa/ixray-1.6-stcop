@@ -9,112 +9,112 @@
 #pragma once
 
 template <typename _object_type>
-class CQuadTree 
+class CQuadTree
 {
 public:
-	struct CQuadNode
-	{
-		CQuadNode				*m_neighbours[4];
+    struct CQuadNode
+    {
+        CQuadNode *m_neighbours[4];
 
-		IC	CQuadNode	*&next				()
-		{
-			return				(m_neighbours[0]);
-		}
-	};
+        IC CQuadNode *&next()
+        {
+            return (m_neighbours[0]);
+        }
+    };
 
-	struct CListItem
-	{
-		_object_type			*m_object;
-		CListItem				*m_next;
-		
-		IC	CListItem	*&next				()
-		{
-			return				(m_next);
-		}
-	};
+    struct CListItem
+    {
+        _object_type *m_object;
+        CListItem *m_next;
 
-	template <typename T>
-	struct CStorage
-	{
-		T* m_free = nullptr;
-		u32 m_max_object_count = 0;
-		xr_vector<xr_unique_ptr<T>> m_blocks;
+        IC CListItem *&next()
+        {
+            return (m_next);
+        }
+    };
 
-		explicit CStorage(u32 max_object_count) :
-			m_max_object_count(max_object_count)
-		{
-			create_block();
-		}
+    template <typename T>
+    struct CStorage
+    {
+        T* m_free = nullptr;
+        u32 m_max_object_count = 0;
+        xr_vector<xr_unique_ptr<T>> m_blocks;
 
-		void create_block()
-		{
-			xr_unique_ptr<T>& block = m_blocks.emplace_back(xr_alloc<T>(m_max_object_count));
-			T* b = nullptr;
-			T* i = block.get();
-			T* e = i + m_max_object_count;
-			for (; i != e; b = i, ++i)
-			{
-				i->next() = b;
-			}
+        explicit CStorage(u32 max_object_count) :
+            m_max_object_count(max_object_count)
+        {
+            create_block();
+        }
 
-			m_free = e - 1;
-		}
+        void create_block()
+        {
+            xr_unique_ptr<T>& block = m_blocks.emplace_back(xr_alloc<T>(m_max_object_count));
+            T* b = nullptr;
+            T* i = block.get();
+            T* e = i + m_max_object_count;
+            for (; i != e; b = i, ++i)
+            {
+                i->next() = b;
+            }
 
-		T* get_object()
-		{
-			if (!m_free)
-			{
-				create_block();
-			}
+            m_free = e - 1;
+        }
 
-			T* node = m_free;
-			m_free = m_free->next();
-			ZeroMemory(node, sizeof(T));
-			return node;
-		}
+        T* get_object()
+        {
+            if (!m_free)
+            {
+                create_block();
+            }
 
-		void clear()
-		{
-			m_blocks.clear();
-		}
+            T* node = m_free;
+            m_free = m_free->next();
+            ZeroMemory(node, sizeof(T));
+            return node;
+        }
 
-		void remove(T*& node)
-		{
-			node->next() = m_free;
-			m_free = node;
-			node = 0;
-		}
-	};
+        void clear()
+        {
+            m_blocks.clear();
+        }
 
-	using CQuadNodeStorage = CStorage<CQuadNode>;
-	using CListItemStorage = CStorage<CListItem>;
+        void remove(T*& node)
+        {
+            node->next() = m_free;
+            m_free = node;
+            node = 0;
+        }
+    };
 
-protected:
-	Fvector						m_center;
-	float						m_radius;
-	int							m_max_depth;
-	CQuadNode					*m_root;
-	CQuadNodeStorage			*m_nodes;
-	CListItemStorage			*m_list_items;
-	size_t						m_leaf_count;
+    using CQuadNodeStorage = CStorage<CQuadNode>;
+    using CListItemStorage = CStorage<CListItem>;
 
 protected:
-	IC		u32					neighbour_index	(const Fvector	&position,	Fvector &center, float distance) const;
-	IC		void				nearest			(const Fvector	&position,	float radius, xr_vector<_object_type*> &objects, CQuadNode *node, Fvector center, float distance, int depth) const;
-	IC		_object_type		*remove			(const _object_type *object,CQuadNode *&node, Fvector center, float distance, int depth);
-	IC		void				all				(xr_vector<_object_type*> &objects, CQuadNode *node, int depth) const;
+    Fvector m_center;
+    float m_radius;
+    int m_max_depth;
+    CQuadNode *m_root;
+    CQuadNodeStorage *m_nodes;
+    CListItemStorage *m_list_items;
+    size_t m_leaf_count;
+
+protected:
+    IC u32 neighbour_index(const Fvector &position, Fvector &center, float distance) const;
+    IC void nearest(const Fvector &position, float radius, xr_vector<_object_type*> &objects, CQuadNode *node, Fvector center, float distance, int depth) const;
+    IC _object_type *remove(const _object_type *object,CQuadNode *&node, Fvector center, float distance, int depth);
+    IC void all(xr_vector<_object_type*> &objects, CQuadNode *node, int depth) const;
 
 public:
-	IC							CQuadTree		(const Fbox		&box,		float min_cell_size, u32 max_node_count, u32 max_list_item_count);
-	virtual						~CQuadTree		();
-	IC		void				clear			();
-	IC		void				insert			(_object_type	*object);
-	IC		_object_type		*remove			(const _object_type *object);
-	IC		_object_type		*find			(const Fvector	&position) const;
-	IC		void				nearest			(const Fvector	&position,	float radius, xr_vector<_object_type*> &objects, bool clear = true) const;
-	IC		void				all				(xr_vector<_object_type*> &objects, bool clear = true) const;
-	IC		size_t				size			() const;
-	IC		bool				empty			() const;
+    IC CQuadTree(const Fbox &box, float min_cell_size, u32 max_node_count, u32 max_list_item_count);
+    virtual ~CQuadTree();
+    IC void clear();
+    IC void insert(_object_type *object);
+    IC _object_type *remove(const _object_type *object);
+    IC _object_type *find(const Fvector &position) const;
+    IC void nearest(const Fvector &position, float radius, xr_vector<_object_type*> &objects, bool clear = true) const;
+    IC void all(xr_vector<_object_type*> &objects, bool clear = true) const;
+    IC size_t size() const;
+    IC bool empty() const;
 };
 
 #include "quadtree_inline.h"

@@ -3,15 +3,15 @@
 
 CTaskbarProgress& CTaskbarProgress::Instance()
 {
-	static CTaskbarProgress Taskbar;
-	return Taskbar;
+    static CTaskbarProgress Taskbar;
+    return Taskbar;
 }
 
 #ifndef IXR_WINDOWS
 
 bool CTaskbarProgress::Initialize(SDL_Window*)
 {
-	return false;
+    return false;
 }
 
 void CTaskbarProgress::Release()
@@ -20,7 +20,7 @@ void CTaskbarProgress::Release()
 
 bool CTaskbarProgress::IsInitialized() const
 {
-	return false;
+    return false;
 }
 
 void CTaskbarProgress::SetState(ETaskbarProgressState)

@@ -44,67 +44,67 @@
 
 void setup_location_types_section(GameGraph::TERRAIN_VECTOR &m_vertex_types, CInifile const * ini, const char* section)
 {
-	VERIFY3							(ini->section_exist(section),"cannot open section",section);
-	GameGraph::STerrainPlace		terrain_mask;
-	terrain_mask.tMask.resize		(GameGraph::LOCATION_TYPE_COUNT);
+    VERIFY3(ini->section_exist(section),"cannot open section",section);
+    GameGraph::STerrainPlace terrain_mask;
+    terrain_mask.tMask.resize(GameGraph::LOCATION_TYPE_COUNT);
 
-	CInifile::Sect& sect			= ini->r_section(section);
-	CInifile::SectCIt				I = sect.Data.begin();
-	CInifile::SectCIt				E = sect.Data.end();
-	for ( ; I != E; ++I) {
-		const char*						S = *(*I).first;
-		string16					I_;
-		u32							N = _GetItemCount(S);
-		
-		if (N != GameGraph::LOCATION_TYPE_COUNT)
-			continue;
+    CInifile::Sect& sect = ini->r_section(section);
+    CInifile::SectCIt I = sect.Data.begin();
+    CInifile::SectCIt E = sect.Data.end();
+    for (; I != E; ++I) {
+        const char* S = *(*I).first;
+        string16 I_;
+        u32 N = _GetItemCount(S);
 
-		for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
-			terrain_mask.tMask[j]	= GameGraph::_LOCATION_ID(atoi(_GetItem(S,j,I_)));
-		
-		m_vertex_types.push_back	(terrain_mask);
-	}
-	
-	if (!m_vertex_types.empty())
-		return;
+        if (N != GameGraph::LOCATION_TYPE_COUNT)
+            continue;
 
-	for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
-		terrain_mask.tMask[j]		= 255;
-	
-	m_vertex_types.push_back		(terrain_mask);
+        for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
+            terrain_mask.tMask[j] = GameGraph::_LOCATION_ID(atoi(_GetItem(S,j,I_)));
+
+        m_vertex_types.push_back(terrain_mask);
+    }
+
+    if (!m_vertex_types.empty())
+        return;
+
+    for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
+        terrain_mask.tMask[j] = 255;
+
+    m_vertex_types.push_back(terrain_mask);
 }
 
 void setup_location_types_line(GameGraph::TERRAIN_VECTOR &m_vertex_types, const char* string)
 {
-	string16						I;
-	GameGraph::STerrainPlace		terrain_mask;
-	terrain_mask.tMask.resize		(GameGraph::LOCATION_TYPE_COUNT);
-	
-	u32								N = _GetItemCount(string)/GameGraph::LOCATION_TYPE_COUNT*GameGraph::LOCATION_TYPE_COUNT;
-	
-	if (!N) {
-		for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
-			terrain_mask.tMask[j]	= 255;
-		m_vertex_types.push_back	(terrain_mask);
-		return;
-	}
+    string16 I;
+    GameGraph::STerrainPlace terrain_mask;
+    terrain_mask.tMask.resize(GameGraph::LOCATION_TYPE_COUNT);
 
-	m_vertex_types.reserve			(32);
+    u32 N = _GetItemCount(string)/GameGraph::LOCATION_TYPE_COUNT*GameGraph::LOCATION_TYPE_COUNT;
 
-	for (u32 i=0; i<N;) {
-		for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j, ++i)
-			terrain_mask.tMask[j]	= GameGraph::_LOCATION_ID(atoi(_GetItem(string,i,I)));
-		m_vertex_types.push_back	(terrain_mask);
-	}
+    if (!N) {
+        for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j)
+            terrain_mask.tMask[j] = 255;
+        m_vertex_types.push_back(terrain_mask);
+        return;
+    }
+
+    m_vertex_types.reserve(32);
+
+    for (u32 i=0; i<N;) {
+        for (u32 j=0; j<GameGraph::LOCATION_TYPE_COUNT; ++j, ++i)
+            terrain_mask.tMask[j] = GameGraph::_LOCATION_ID(atoi(_GetItem(string,i,I)));
+        m_vertex_types.push_back(terrain_mask);
+    }
 }
 
 void setup_location_types(GameGraph::TERRAIN_VECTOR &m_vertex_types, CInifile const * ini, const char* string)
 {
-	m_vertex_types.clear			();
-	if (ini->section_exist(string) && ini->line_count(string))
-		setup_location_types_section(m_vertex_types,ini,string);
-	else 
-		setup_location_types_line	(m_vertex_types,string);
+    m_vertex_types.clear();
+    if (ini->section_exist(string) && ini->line_count(string))
+        setup_location_types_section(m_vertex_types,ini,string);
+    else
+        setup_location_types_line(m_vertex_types,string);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -121,29 +121,29 @@ using namespace ALife;
 
 xr_string TranslateName(const char* nameStr)
 {
-	xr_string ret;
+    xr_string ret;
 
-	// Savegame (before this tweak) + custom npc compatibility
-	if (!strstr(nameStr, ":lname_"))
-	{
-		ret = g_pStringTable->translate(nameStr).c_str();
-		return ret;
-	}
+    // Savegame (before this tweak) + custom npc compatibility
+    if (!strstr(nameStr, ":lname_"))
+    {
+        ret = g_pStringTable->translate(nameStr).c_str();
+        return ret;
+    }
 
-	// Split name string and translate it
-	R_ASSERT2(_GetItemCount(nameStr, ':') == 2, nameStr);
+    // Split name string and translate it
+    R_ASSERT2(_GetItemCount(nameStr, ':') == 2, nameStr);
 
-	string512 name;
-	_GetItem(nameStr, 0, name, ':');
+    string512 name;
+    _GetItem(nameStr, 0, name, ':');
 
-	string512 lname;
-	_GetItem(nameStr, 1, lname, ':');
+    string512 lname;
+    _GetItem(nameStr, 1, lname, ':');
 
-	ret = g_pStringTable->translate(name).c_str();
-	ret += " ";
-	ret += g_pStringTable->translate(lname).c_str();
+    ret = g_pStringTable->translate(name).c_str();
+    ret += " ";
+    ret += g_pStringTable->translate(lname).c_str();
 
-	return ret;
+    return ret;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -153,197 +153,197 @@ CSE_ALifeTraderAbstract::CSE_ALifeTraderAbstract(const char* caSection)
 {
 //	m_fCumulativeItemMass		= 0.f;
 //	m_iCumulativeItemVolume		= 0;
-	m_dwMoney					= 0;
-	if (pSettings->line_exist(caSection, "money"))
-		m_dwMoney 				= pSettings->r_u32(caSection, "money");
-	m_fMaxItemMass				= pSettings->r_float(caSection, "max_item_mass");
+    m_dwMoney = 0;
+    if (pSettings->line_exist(caSection, "money"))
+        m_dwMoney = pSettings->r_u32(caSection, "money");
+    m_fMaxItemMass = pSettings->r_float(caSection, "max_item_mass");
 
-	m_sCharacterProfile			= pSettings->read_if_exists<str_c>(caSection,"character_profile","default");
-	m_SpecificCharacter			= nullptr;
+    m_sCharacterProfile = pSettings->read_if_exists<str_c>(caSection,"character_profile","default");
+    m_SpecificCharacter = nullptr;
 
 #ifdef XRGAME_EXPORTS
-	m_community_index			= s32(-1);
-	m_rank						= -type_max(s32);
-	m_reputation				= -type_max(s32);
+    m_community_index = s32(-1);
+    m_rank = -type_max(s32);
+    m_reputation = -type_max(s32);
 #endif
-	m_deadbody_can_take			= true;
-	m_deadbody_closed			= false;
+    m_deadbody_can_take = true;
+    m_deadbody_closed = false;
 
-	m_trader_flags.zero			();
-	m_trader_flags.set			(eTraderFlagInfiniteAmmo,false);
+    m_trader_flags.zero();
+    m_trader_flags.set(eTraderFlagInfiniteAmmo,false);
 }
 
-CSE_Abstract *CSE_ALifeTraderAbstract::init	()
+CSE_Abstract *CSE_ALifeTraderAbstract::init()
 {
-	string4096					S;
-	//xr_sprintf						(S,"%s\r\n[game_info]\r\nname_id = default\r\n",!*base()->m_ini_string ? "" : *base()->m_ini_string);
-	xr_sprintf						(S,"%s\r\n[game_info]\r\n",!*base()->m_ini_string ? "" : *base()->m_ini_string);
-	base()->m_ini_string		= S;
+    string4096 S;
+    //xr_sprintf						(S,"%s\r\n[game_info]\r\nname_id = default\r\n",!*base()->m_ini_string ? "" : *base()->m_ini_string);
+    xr_sprintf(S,"%s\r\n[game_info]\r\n",!*base()->m_ini_string ? "" : *base()->m_ini_string);
+    base()->m_ini_string = S;
 
-	return						(base());
+    return (base());
 }
 
 CSE_ALifeTraderAbstract::~CSE_ALifeTraderAbstract()
 {
 }
 
-void CSE_ALifeTraderAbstract::STATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeTraderAbstract::STATE_Write(NET_Packet &tNetPacket)
 {
-	tNetPacket.w_u32			(m_dwMoney);
+    tNetPacket.w_u32(m_dwMoney);
 
 #ifdef XRGAME_EXPORTS
-	tNetPacket.w_stringZ		(m_SpecificCharacter);
+    tNetPacket.w_stringZ(m_SpecificCharacter);
 #else
-	shared_str s;
-	tNetPacket.w_stringZ		(s);
+    shared_str s;
+    tNetPacket.w_stringZ(s);
 #endif
-	tNetPacket.w_u32			(m_trader_flags.get());
+    tNetPacket.w_u32(m_trader_flags.get());
 //	tNetPacket.w_s32			(m_iCharacterProfile);
-	tNetPacket.w_stringZ		(m_sCharacterProfile);
+    tNetPacket.w_stringZ(m_sCharacterProfile);
 
 #ifdef XRGAME_EXPORTS
-	tNetPacket.w_s32			(m_community_index);
-	tNetPacket.w_s32			(m_rank);
-	tNetPacket.w_s32			(m_reputation);
+    tNetPacket.w_s32(m_community_index);
+    tNetPacket.w_s32(m_rank);
+    tNetPacket.w_s32(m_reputation);
 #else
-	tNetPacket.w_s32			(s32(-1));
-	tNetPacket.w_s32			(-type_max(s32));
-	tNetPacket.w_s32			(-type_max(s32));
+    tNetPacket.w_s32(s32(-1));
+    tNetPacket.w_s32(-type_max(s32));
+    tNetPacket.w_s32(-type_max(s32));
 #endif
-	save_data					(m_character_name_raw, tNetPacket);
-	
-	tNetPacket.w_u8				( (m_deadbody_can_take)? 1 : 0 );
-	tNetPacket.w_u8				( (m_deadbody_closed)? 1 : 0 );
+    save_data(m_character_name_raw, tNetPacket);
+
+    tNetPacket.w_u8((m_deadbody_can_take)? 1 : 0);
+    tNetPacket.w_u8((m_deadbody_closed)? 1 : 0);
 }
 
-void CSE_ALifeTraderAbstract::STATE_Read	(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeTraderAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	u16 m_wVersion = base()->m_wVersion;
-	if (m_wVersion > 19) {
-		if (m_wVersion < 108) {
-			const u32 dummy = tNetPacket.r_u32();
-			R_ASSERT(!dummy);
-		}
+    u16 m_wVersion = base()->m_wVersion;
+    if (m_wVersion > 19) {
+        if (m_wVersion < 108) {
+            const u32 dummy = tNetPacket.r_u32();
+            R_ASSERT(!dummy);
+        }
 
-		if (m_wVersion < 36) {
-			xr_vector<u16>		temp;
-			load_data			(temp,tNetPacket);
-		}
+        if (m_wVersion < 36) {
+            xr_vector<u16> temp;
+            load_data(temp,tNetPacket);
+        }
 
-		if (m_wVersion > 62)
-			tNetPacket.r_u32	(m_dwMoney);
+        if (m_wVersion > 62)
+            tNetPacket.r_u32(m_dwMoney);
 
-		if ((m_wVersion > 75) && (m_wVersion < 98)){
-			int tmp;
-			tNetPacket.r_s32	(tmp);
+        if ((m_wVersion > 75) && (m_wVersion < 98)){
+            int tmp;
+            tNetPacket.r_s32(tmp);
 #ifndef AI_COMPILER
-			if(tmp!=-1)
-				m_SpecificCharacter = CSpecificCharacter::IndexToId(tmp);
-			else
-				m_SpecificCharacter = nullptr;
+            if (tmp!=-1)
+                m_SpecificCharacter = CSpecificCharacter::IndexToId(tmp);
+            else
+                m_SpecificCharacter = nullptr;
 
 #else
-			m_SpecificCharacter = nullptr;
+            m_SpecificCharacter = nullptr;
 #endif
-		}else if (m_wVersion>=98){
-			tNetPacket.r_stringZ(m_SpecificCharacter);
-		}
+        }else if (m_wVersion>=98){
+            tNetPacket.r_stringZ(m_SpecificCharacter);
+        }
 
-		if (m_wVersion > 77)
-			m_trader_flags.assign(tNetPacket.r_u32());
+        if (m_wVersion > 77)
+            m_trader_flags.assign(tNetPacket.r_u32());
 
-		if ((m_wVersion > 81) && (m_wVersion < 96)) {
-			int tmp;		
-			tNetPacket.r_s32	(tmp);
+        if ((m_wVersion > 81) && (m_wVersion < 96)) {
+            int tmp;
+            tNetPacket.r_s32(tmp);
 #ifndef AI_COMPILER
-			m_sCharacterProfile	= CCharacterInfo::IndexToId(tmp);
+            m_sCharacterProfile = CCharacterInfo::IndexToId(tmp);
 #else
-			m_sCharacterProfile	= "default";
+            m_sCharacterProfile = "default";
 #endif
-			VERIFY				(xr_strlen(m_sCharacterProfile));
-		}
-		else
-			if(m_wVersion > 95)
-				tNetPacket.r_stringZ	(m_sCharacterProfile);
+            VERIFY(xr_strlen(m_sCharacterProfile));
+        }
+        else
+            if (m_wVersion > 95)
+                tNetPacket.r_stringZ(m_sCharacterProfile);
 
-		if (m_wVersion > 85)
-			tNetPacket.r_s32	(m_community_index);
-		if (m_wVersion > 86) {
-			tNetPacket.r_s32	(m_rank);
-			tNetPacket.r_s32	(m_reputation);
-		}
+        if (m_wVersion > 85)
+            tNetPacket.r_s32(m_community_index);
+        if (m_wVersion > 86) {
+            tNetPacket.r_s32(m_rank);
+            tNetPacket.r_s32(m_reputation);
+        }
 
-		if (m_wVersion > 104) 
-		{
-			load_data(m_character_name_raw, tNetPacket);
-			m_character_name = TranslateName(m_character_name_raw.c_str());
-		}
-	}
+        if (m_wVersion > 104)
+        {
+            load_data(m_character_name_raw, tNetPacket);
+            m_character_name = TranslateName(m_character_name_raw.c_str());
+        }
+    }
 
 #ifdef XRGAME_EXPORTS
-	specific_character			();
+    specific_character();
 #endif
-	
-	if ( m_wVersion > 124 )
-	{
-		u8 temp;
-		tNetPacket.r_u8	( temp );		m_deadbody_can_take = (temp == 1);
-		tNetPacket.r_u8	( temp );		m_deadbody_closed   = (temp == 1);
-	}
+
+    if (m_wVersion > 124)
+    {
+        u8 temp;
+        tNetPacket.r_u8(temp); m_deadbody_can_take = (temp == 1);
+        tNetPacket.r_u8(temp); m_deadbody_closed = (temp == 1);
+    }
 }
 
 void CSE_ALifeTraderAbstract::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTraderAbstract::STATE")
-	{
-		Object << m_dwMoney;
+    BEGIN_CHUNK(Object,"CSE_ALifeTraderAbstract::STATE")
+    {
+        Object << m_dwMoney;
 #ifndef XRGAME_EXPORTS
-		if (!Object.IsSave()) {
+        if (!Object.IsSave()) {
 #endif
-			Object << m_SpecificCharacter;
+            Object << m_SpecificCharacter;
 #ifndef XRGAME_EXPORTS
-		}
-		else {
-			shared_str s;
-			Object << s;
-		}
+        }
+        else {
+            shared_str s;
+            Object << s;
+        }
 #endif
-		Object << m_trader_flags << m_sCharacterProfile;
+        Object << m_trader_flags << m_sCharacterProfile;
 #ifndef XRGAME_EXPORTS
-		if (!Object.IsSave()) {
+        if (!Object.IsSave()) {
 #endif
-			Object << m_community_index << m_rank << m_reputation;
+            Object << m_community_index << m_rank << m_reputation;
 #ifndef XRGAME_EXPORTS
-		}
-		else {
-			s32 CommunitiIndex = s32(-1);
-			s32 Rank = type_min(s32);
-			s32 Reputation = type_min(s32);
-			Object << CommunitiIndex << Rank << Reputation;
-		}
+        }
+        else {
+            s32 CommunitiIndex = s32(-1);
+            s32 Rank = type_min(s32);
+            s32 Reputation = type_min(s32);
+            Object << CommunitiIndex << Rank << Reputation;
+        }
 #endif
-		Object << m_character_name_raw;
+        Object << m_character_name_raw;
 
-		if (!Object.IsSave())
-		{
-			m_character_name = TranslateName(m_character_name_raw.c_str());
+        if (!Object.IsSave())
+        {
+            m_character_name = TranslateName(m_character_name_raw.c_str());
 
 #ifdef XRGAME_EXPORTS
-			specific_character			();
+            specific_character();
 #endif
-		}
-		
-		Object << m_deadbody_can_take << m_deadbody_closed;
-	}
+        }
+
+        Object << m_deadbody_can_take << m_deadbody_closed;
+    }
 }
 
 void CSE_ALifeTraderAbstract::OnChangeProfile(PropValue* sender)
 {
-	m_SpecificCharacter = nullptr;
+    m_SpecificCharacter = nullptr;
 #ifndef AI_COMPILER
-	specific_character();
+    specific_character();
 #endif
-	base()->set_editor_flag		(ISE_Abstract::flVisualChange);
+    base()->set_editor_flag(ISE_Abstract::flVisualChange);
 }
 
 #ifndef AI_COMPILER
@@ -358,239 +358,239 @@ void CSE_ALifeTraderAbstract::OnChangeProfile(PropValue* sender)
 
 namespace
 {
-	class CProfileCandidates
-	{
-	public:
-		xr_vector<shared_str> Matching;
-		xr_vector<shared_str> Defaults;
-	};
+    class CProfileCandidates
+    {
+    public:
+        xr_vector<shared_str> Matching;
+        xr_vector<shared_str> Defaults;
+    };
 }
 
 shared_str CSE_ALifeTraderAbstract::specific_character()
 {
-	if(m_SpecificCharacter.size())
-		return m_SpecificCharacter;
+    if (m_SpecificCharacter.size())
+        return m_SpecificCharacter;
 
-	PROF_EVENT("CSE_ALifeTraderAbstract::specific_character");
-
-
-	CCharacterInfo char_info;
-	char_info.Load(character_profile());
+    PROF_EVENT("CSE_ALifeTraderAbstract::specific_character");
 
 
-	//профиль задан индексом
-	if(char_info.data()->m_CharacterId.size() )
-	{
-		set_specific_character(char_info.data()->m_CharacterId);
-		return m_SpecificCharacter;
-	}
-	//профиль задан шаблоном
-	//
-	//проверяем все информации о персонаже, запоминаем подходящие,
-	//а потом делаем случайный выбор
-	else
-	{	
-		m_CheckedCharacters.clear();
-		static xrCriticalSection CandidatesLock;
-		static xr_hash_map<shared_str, CProfileCandidates>* CandidatesCache = new xr_hash_map<shared_str, CProfileCandidates>();
-		xrCriticalSectionGuard CandidatesGuard(CandidatesLock);
-		auto CandidatesIt = CandidatesCache->find(character_profile());
-		if (CandidatesIt == CandidatesCache->end())
-		{
-			PROF_EVENT("specific_character: scan profiles");
-			CProfileCandidates& Result = (*CandidatesCache)[character_profile()];
-			for (int i = 0; i <= CSpecificCharacter::GetMaxIndex(); i++)
-			{
-				CSpecificCharacter spec_char;
-				shared_str id = CSpecificCharacter::IndexToId(i);
-				spec_char.Load(id);
+    CCharacterInfo char_info;
+    char_info.Load(character_profile());
 
-				if (spec_char.data()->m_bNoRandom)
-					continue;
 
-				bool class_found = false;
-				for (std::size_t j = 0; j < spec_char.data()->m_Classes.size(); j++)
-				{
-					if (char_info.data()->m_Class == spec_char.data()->m_Classes[j])
-					{
-						class_found = true;
-						break;
-					}
-				}
-				if (!char_info.data()->m_Class.size() || class_found)
-				{
-					//запомнить пподходящий персонаж с флажком m_bDefaultForCommunity
-					if (spec_char.data()->m_bDefaultForCommunity)
-						Result.Defaults.push_back(id);
+    //профиль задан индексом
+    if (char_info.data()->m_CharacterId.size())
+    {
+        set_specific_character(char_info.data()->m_CharacterId);
+        return m_SpecificCharacter;
+    }
+    //профиль задан шаблоном
+    //
+    //проверяем все информации о персонаже, запоминаем подходящие,
+    //а потом делаем случайный выбор
+    else
+    {
+        m_CheckedCharacters.clear();
+        static xrCriticalSection CandidatesLock;
+        static xr_hash_map<shared_str, CProfileCandidates>* CandidatesCache = new xr_hash_map<shared_str, CProfileCandidates>();
+        xrCriticalSectionGuard CandidatesGuard(CandidatesLock);
+        auto CandidatesIt = CandidatesCache->find(character_profile());
+        if (CandidatesIt == CandidatesCache->end())
+        {
+            PROF_EVENT("specific_character: scan profiles");
+            CProfileCandidates& Result = (*CandidatesCache)[character_profile()];
+            for (int i = 0; i <= CSpecificCharacter::GetMaxIndex(); i++)
+            {
+                CSpecificCharacter spec_char;
+                shared_str id = CSpecificCharacter::IndexToId(i);
+                spec_char.Load(id);
 
-					if (char_info.data()->m_Rank == -type_max(s32) || std::abs(spec_char.Rank() - char_info.data()->m_Rank) < RANK_DELTA)
-					{
-						if (char_info.data()->m_Reputation == -type_max(s32) || std::abs(spec_char.Reputation() - char_info.data()->m_Reputation) < REPUTATION_DELTA)
-							Result.Matching.push_back(id);
-					}
-				}
-			}
-			CandidatesIt = CandidatesCache->find(character_profile());
-		}
-		const CProfileCandidates& Candidates = CandidatesIt->second;
-		m_DefaultCharacters = Candidates.Defaults;
-		for (const shared_str& id : Candidates.Matching)
-		{
+                if (spec_char.data()->m_bNoRandom)
+                    continue;
+
+                bool class_found = false;
+                for (std::size_t j = 0; j < spec_char.data()->m_Classes.size(); j++)
+                {
+                    if (char_info.data()->m_Class == spec_char.data()->m_Classes[j])
+                    {
+                        class_found = true;
+                        break;
+                    }
+                }
+                if (!char_info.data()->m_Class.size() || class_found)
+                {
+                    //запомнить пподходящий персонаж с флажком m_bDefaultForCommunity
+                    if (spec_char.data()->m_bDefaultForCommunity)
+                        Result.Defaults.push_back(id);
+
+                    if (char_info.data()->m_Rank == -type_max(s32) || std::abs(spec_char.Rank() - char_info.data()->m_Rank) < RANK_DELTA)
+                    {
+                        if (char_info.data()->m_Reputation == -type_max(s32) || std::abs(spec_char.Reputation() - char_info.data()->m_Reputation) < REPUTATION_DELTA)
+                            Result.Matching.push_back(id);
+                    }
+                }
+            }
+            CandidatesIt = CandidatesCache->find(character_profile());
+        }
+        const CProfileCandidates& Candidates = CandidatesIt->second;
+        m_DefaultCharacters = Candidates.Defaults;
+        for (const shared_str& id : Candidates.Matching)
+        {
 #ifdef XRGAME_EXPORTS
-			int* count = nullptr;
-			if(ai().get_alife())
-				count = ai().alife().registry().get<CSpecificCharacterRegistry>().object(id, true);
-			//если индекс еще не был использован
-			if(nullptr == count)
+            int* count = nullptr;
+            if (ai().get_alife())
+                count = ai().alife().registry().get<CSpecificCharacterRegistry>().object(id, true);
+            //если индекс еще не был использован
+            if (nullptr == count)
 #endif
-				m_CheckedCharacters.push_back(id);
-		}
-		R_ASSERT3(!m_DefaultCharacters.empty(), 
-			"no default specific character set for class", *char_info.data()->m_Class);
+                m_CheckedCharacters.push_back(id);
+        }
+        R_ASSERT3(!m_DefaultCharacters.empty(),
+            "no default specific character set for class", *char_info.data()->m_Class);
 
 #ifdef XRGAME_EXPORTS
-		if(m_CheckedCharacters.empty())
-			char_info.m_SpecificCharacterId = m_DefaultCharacters[Random.randI((u32)m_DefaultCharacters.size())];
-		else
-			char_info.m_SpecificCharacterId = m_CheckedCharacters[Random.randI((u32)m_CheckedCharacters.size())];
+        if (m_CheckedCharacters.empty())
+            char_info.m_SpecificCharacterId = m_DefaultCharacters[Random.randI((u32)m_DefaultCharacters.size())];
+        else
+            char_info.m_SpecificCharacterId = m_CheckedCharacters[Random.randI((u32)m_CheckedCharacters.size())];
 #else
-			char_info.m_SpecificCharacterId = m_DefaultCharacters[Random.randI((u32)m_DefaultCharacters.size())];
+            char_info.m_SpecificCharacterId = m_DefaultCharacters[Random.randI((u32)m_DefaultCharacters.size())];
 #endif
 
-		set_specific_character(char_info.m_SpecificCharacterId);
-		return m_SpecificCharacter;
-	}
+        set_specific_character(char_info.m_SpecificCharacterId);
+        return m_SpecificCharacter;
+    }
 }
 
-void CSE_ALifeTraderAbstract::set_specific_character	(shared_str new_spec_char)
+void CSE_ALifeTraderAbstract::set_specific_character(shared_str new_spec_char)
 {
-	R_ASSERT(new_spec_char.size());
+    R_ASSERT(new_spec_char.size());
 
 #ifdef XRGAME_EXPORTS
-	//убрать предыдущий номер из реестра
-	if ( m_SpecificCharacter.size() ) 
-	{
-		if(ai().get_alife())
-			ai().alife().registry().get<CSpecificCharacterRegistry>().remove(m_SpecificCharacter, true);
-	}
+    //убрать предыдущий номер из реестра
+    if (m_SpecificCharacter.size())
+    {
+        if (ai().get_alife())
+            ai().alife().registry().get<CSpecificCharacterRegistry>().remove(m_SpecificCharacter, true);
+    }
 #endif
-	m_SpecificCharacter = new_spec_char;
+    m_SpecificCharacter = new_spec_char;
 
 
 #ifdef XRGAME_EXPORTS
-	if(ai().get_alife())
-	{
-		//запомнить, то что мы использовали индекс
-		int a = 1;
-		ai().alife().registry().get<CSpecificCharacterRegistry>().add(m_SpecificCharacter, a, true);
-	}
+    if (ai().get_alife())
+    {
+        //запомнить, то что мы использовали индекс
+        int a = 1;
+        ai().alife().registry().get<CSpecificCharacterRegistry>().add(m_SpecificCharacter, a, true);
+    }
 #endif
 
-	CSpecificCharacter selected_char;
-	selected_char.Load(m_SpecificCharacter);
-	if (
+    CSpecificCharacter selected_char;
+    selected_char.Load(m_SpecificCharacter);
+    if (
 #ifdef XRGAME_EXPORTS
-		IsGameTypeSingleCompatible() &&
+        IsGameTypeSingleCompatible() &&
 #endif
-		selected_char.Visual()
-	)
-	{
-		CSE_Visual* visual = smart_cast<CSE_Visual*>(base()); VERIFY(visual);
-		if(xr_strlen(selected_char.Visual())>0)
-			visual->set_visual(selected_char.Visual());
-	}
+        selected_char.Visual()
+    )
+    {
+        CSE_Visual* visual = smart_cast<CSE_Visual*>(base()); VERIFY(visual);
+        if (xr_strlen(selected_char.Visual())>0)
+            visual->set_visual(selected_char.Visual());
+    }
 
 #ifdef XRGAME_EXPORTS
 
-	if (IsGameTypeSingleCompatible() && s32(-1) == m_community_index)
-	{
-		m_community_index = selected_char.Community().index();
-		CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(base());
-		if (creature)
-			creature->s_team = selected_char.Community().team();
-	}
+    if (IsGameTypeSingleCompatible() && s32(-1) == m_community_index)
+    {
+        m_community_index = selected_char.Community().index();
+        CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(base());
+        if (creature)
+            creature->s_team = selected_char.Community().team();
+    }
 
 
 
 //----
-	CSE_ALifeMonsterAbstract* monster = smart_cast<CSE_ALifeMonsterAbstract*>(base());
-	if(monster&&selected_char.terrain_sect().size()){
-		setup_location_types_section	(monster->m_tpaTerrain, pSettings, *(selected_char.terrain_sect()));
-	}
+    CSE_ALifeMonsterAbstract* monster = smart_cast<CSE_ALifeMonsterAbstract*>(base());
+    if (monster&&selected_char.terrain_sect().size()){
+        setup_location_types_section(monster->m_tpaTerrain, pSettings, *(selected_char.terrain_sect()));
+    }
 //----
-	if (-type_max(s32) == m_rank) {
-		m_rank = selected_char.Rank();
-		auto minRank = selected_char.RankDef().minRank;
-		auto maxRank = selected_char.RankDef().maxRank;
-		if (minRank != maxRank) {
-			m_rank += ::Random.randI(maxRank - minRank);
-		}
-	}
-	if (-type_max(s32) == m_reputation) {
-		m_reputation = selected_char.Reputation();
-		auto minReputation = selected_char.ReputationDef().minReputation;
-		auto maxReputation = selected_char.ReputationDef().maxReputation;
-		if (minReputation != maxReputation) {
-			m_reputation += ::Random.randI(maxReputation - minReputation);
-		}
-	}
+    if (-type_max(s32) == m_rank) {
+        m_rank = selected_char.Rank();
+        auto minRank = selected_char.RankDef().minRank;
+        auto maxRank = selected_char.RankDef().maxRank;
+        if (minRank != maxRank) {
+            m_rank += ::Random.randI(maxRank - minRank);
+        }
+    }
+    if (-type_max(s32) == m_reputation) {
+        m_reputation = selected_char.Reputation();
+        auto minReputation = selected_char.ReputationDef().minReputation;
+        auto maxReputation = selected_char.ReputationDef().maxReputation;
+        if (minReputation != maxReputation) {
+            m_reputation += ::Random.randI(maxReputation - minReputation);
+        }
+    }
 
-	m_icon_name = selected_char.IconName();
-	m_character_name_raw = selected_char.Name();
-	
-	const char* gen_name = "GENERATE_NAME_";
-	if (strstr(m_character_name_raw.c_str(), gen_name))
-	{
-		// select name and lastname
-		xr_string subset = m_character_name_raw.c_str() + xr_strlen(gen_name);
+    m_icon_name = selected_char.IconName();
+    m_character_name_raw = selected_char.Name();
 
-		string_path t1;
-		xr_strconcat(t1, "stalker_names_", subset.c_str());
-		u32 name_cnt = pSettings->r_u32(t1, "name_cnt");
-		u32 last_name_cnt = pSettings->r_u32(t1, "last_name_cnt");
+    const char* gen_name = "GENERATE_NAME_";
+    if (strstr(m_character_name_raw.c_str(), gen_name))
+    {
+        // select name and lastname
+        xr_string subset = m_character_name_raw.c_str() + xr_strlen(gen_name);
 
-		string512 S;
-		xr_string n = "name_";
-		n += subset;
-		n += "_";
-		n += itoa(::Random.randI(name_cnt), S, 10);
-		m_character_name_raw = n.c_str();
-		m_character_name_raw += ":";
+        string_path t1;
+        xr_strconcat(t1, "stalker_names_", subset.c_str());
+        u32 name_cnt = pSettings->r_u32(t1, "name_cnt");
+        u32 last_name_cnt = pSettings->r_u32(t1, "last_name_cnt");
 
-		n = "lname_";
-		n += subset;
-		n += "_";
-		n += itoa(::Random.randI(last_name_cnt), S, 10);
-		m_character_name_raw += n.c_str();
-	}
-	m_character_name = TranslateName(m_character_name_raw.c_str());
+        string512 S;
+        xr_string n = "name_";
+        n += subset;
+        n += "_";
+        n += itoa(::Random.randI(name_cnt), S, 10);
+        m_character_name_raw = n.c_str();
+        m_character_name_raw += ":";
 
-	u32 min_m = selected_char.MoneyDef().min_money;
-	u32 max_m = selected_char.MoneyDef().max_money;
+        n = "lname_";
+        n += subset;
+        n += "_";
+        n += itoa(::Random.randI(last_name_cnt), S, 10);
+        m_character_name_raw += n.c_str();
+    }
+    m_character_name = TranslateName(m_character_name_raw.c_str());
 
-	if (min_m != 0 && max_m != 0)
-	{
-		m_dwMoney = min_m;
-		if (min_m != max_m)
-		{
-			m_dwMoney += ::Random.randI(max_m - min_m);
-		}
-	}
+    u32 min_m = selected_char.MoneyDef().min_money;
+    u32 max_m = selected_char.MoneyDef().max_money;
+
+    if (min_m != 0 && max_m != 0)
+    {
+        m_dwMoney = min_m;
+        if (min_m != max_m)
+        {
+            m_dwMoney += ::Random.randI(max_m - min_m);
+        }
+    }
 
 #else
-	//в редакторе специфический профиль оставляем не заполненым
-	m_SpecificCharacter = nullptr;
+    //в редакторе специфический профиль оставляем не заполненым
+    m_SpecificCharacter = nullptr;
 #endif
 }
 
 void CSE_ALifeTraderAbstract::set_character_profile(shared_str new_profile)
 {
-	m_sCharacterProfile = new_profile;
+    m_sCharacterProfile = new_profile;
 }
 
 shared_str CSE_ALifeTraderAbstract::character_profile()
 {
-	return	m_sCharacterProfile;
+    return m_sCharacterProfile;
 }
 
 #endif
@@ -599,58 +599,58 @@ shared_str CSE_ALifeTraderAbstract::character_profile()
 #ifdef XRGAME_EXPORTS
 
 //для работы с relation system
-ALife::_OBJECT_ID CSE_ALifeTraderAbstract::object_id		() const
+ALife::_OBJECT_ID CSE_ALifeTraderAbstract::object_id() const
 {
-	// in case base gets destroyed but trader isn't
-	if (!base())
-	{
-		return ALife::_OBJECT_ID(-1);
-	}
-	return base()->ID;
+    // in case base gets destroyed but trader isn't
+    if (!base())
+    {
+        return ALife::_OBJECT_ID(-1);
+    }
+    return base()->ID;
 }
 
-s32		CSE_ALifeTraderAbstract::Community	() const
+s32 CSE_ALifeTraderAbstract::Community() const
 {
-	return m_community_index;
+    return m_community_index;
 }
 
-const char*			CSE_ALifeTraderAbstract::CommunityName () const
+const char* CSE_ALifeTraderAbstract::CommunityName() const
 {
-	return *CHARACTER_COMMUNITY::IndexToId(m_community_index);
+    return *CHARACTER_COMMUNITY::IndexToId(m_community_index);
 }
 
-s32 CSE_ALifeTraderAbstract::Rank		()
+s32 CSE_ALifeTraderAbstract::Rank()
 {
-	specific_character();
-	return m_rank;
+    specific_character();
+    return m_rank;
 }
 
 void CSE_ALifeTraderAbstract::SetRank(s32 val)
 {
-	specific_character();
-	m_rank = val;
+    specific_character();
+    m_rank = val;
 }
 
-s32	CSE_ALifeTraderAbstract::Reputation ()
+s32 CSE_ALifeTraderAbstract::Reputation()
 {
-	specific_character();
-	return m_reputation;
+    specific_character();
+    return m_reputation;
 }
 
 #endif
 
-void CSE_ALifeTraderAbstract::UPDATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeTraderAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
 };
 
-void CSE_ALifeTraderAbstract::UPDATE_Read	(NET_Packet &tNetPacket)
+void CSE_ALifeTraderAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
 };
 
 void CSE_ALifeTraderAbstract::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTraderAbstract::UPDATE")
-	{}
+    BEGIN_CHUNK(Object,"CSE_ALifeTraderAbstract::UPDATE")
+    {}
 }
 
 
@@ -658,216 +658,216 @@ void CSE_ALifeTraderAbstract::UPDATE_Serialize(ISaveObject& Object)
 // CSE_ALifeTrader
 ////////////////////////////////////////////////////////////////////////////
 
-CSE_ALifeTrader::CSE_ALifeTrader			(const char* caSection) : CSE_ALifeDynamicObjectVisual(caSection), CSE_ALifeTraderAbstract(caSection)
+CSE_ALifeTrader::CSE_ALifeTrader(const char* caSection) : CSE_ALifeDynamicObjectVisual(caSection), CSE_ALifeTraderAbstract(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
 }
 
-CSE_ALifeTrader::~CSE_ALifeTrader			()
+CSE_ALifeTrader::~CSE_ALifeTrader()
 {
 }
 
 #ifndef MASTER_GOLD
-bool CSE_ALifeTrader::match_configuration	() const
+bool CSE_ALifeTrader::match_configuration() const
 {
-	return						(!strstr(Core.Params,"-designer"));
+    return (!strstr(Core.Params,"-designer"));
 }
 #endif
 
-CSE_Abstract *CSE_ALifeTrader::init			()
+CSE_Abstract *CSE_ALifeTrader::init()
 {
-	inherited1::init			();
-	inherited2::init			();
-	return						(base());
+    inherited1::init();
+    inherited2::init();
+    return (base());
 }
 
-CSE_Abstract *CSE_ALifeTrader::base			()
+CSE_Abstract *CSE_ALifeTrader::base()
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-const CSE_Abstract *CSE_ALifeTrader::base	() const
+const CSE_Abstract *CSE_ALifeTrader::base() const
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-void CSE_ALifeTrader::STATE_Write			(NET_Packet &tNetPacket)
+void CSE_ALifeTrader::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	inherited2::STATE_Write		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    inherited2::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifeTrader::STATE_Read			(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeTrader::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket, size);
-	inherited2::STATE_Read		(tNetPacket, size);
-	if ((m_wVersion > 35) && (m_wVersion < 118))
-		tNetPacket.r_u32		();
-		
-	if ((m_wVersion > 29) && (m_wVersion < 118)) {
-		u32						l_dwCount	= tNetPacket.r_u32();
-		for (int i=0 ; i<(int)l_dwCount; ++i) {
-			shared_str			temp;
-			tNetPacket.r_stringZ(temp);
-			tNetPacket.r_u32	();
-			for (int i_=0, n=tNetPacket.r_u32(); i_<n; ++i_) {
-				tNetPacket.r_stringZ(temp);
-				tNetPacket.r_u32	();
-				tNetPacket.r_u32	();
-			}
-		}
-	}
+    inherited1::STATE_Read(tNetPacket, size);
+    inherited2::STATE_Read(tNetPacket, size);
+    if ((m_wVersion > 35) && (m_wVersion < 118))
+        tNetPacket.r_u32();
 
-	if ((m_wVersion > 30) && (m_wVersion < 118)) {
-		u32						count = tNetPacket.r_u32();
-		shared_str				temp;
-		for (u32 i=0; i<count; ++i) {
-			tNetPacket.r_stringZ(temp);
-			tNetPacket.r_u32	();
-			tNetPacket.r_float	();
-			tNetPacket.r_float	();
-		}
-	}
+    if ((m_wVersion > 29) && (m_wVersion < 118)) {
+        u32 l_dwCount = tNetPacket.r_u32();
+        for (int i=0 ; i<(int)l_dwCount; ++i) {
+            shared_str temp;
+            tNetPacket.r_stringZ(temp);
+            tNetPacket.r_u32();
+            for (int i_=0, n=tNetPacket.r_u32(); i_<n; ++i_) {
+                tNetPacket.r_stringZ(temp);
+                tNetPacket.r_u32();
+                tNetPacket.r_u32();
+            }
+        }
+    }
+
+    if ((m_wVersion > 30) && (m_wVersion < 118)) {
+        u32 count = tNetPacket.r_u32();
+        shared_str temp;
+        for (u32 i=0; i<count; ++i) {
+            tNetPacket.r_stringZ(temp);
+            tNetPacket.r_u32();
+            tNetPacket.r_float();
+            tNetPacket.r_float();
+        }
+    }
 }
 
-void CSE_ALifeTrader::UPDATE_Write			(NET_Packet &tNetPacket)
+void CSE_ALifeTrader::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
-	inherited2::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
 };
 
-void CSE_ALifeTrader::UPDATE_Read			(NET_Packet &tNetPacket)
+void CSE_ALifeTrader::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
-	inherited2::UPDATE_Read		(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
 };
 
 void CSE_ALifeTrader::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTrader::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeTrader::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+    }
 }
 
 void CSE_ALifeTrader::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTrader::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeTrader::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+    }
 }
 
-bool CSE_ALifeTrader::interactive			() const
+bool CSE_ALifeTrader::interactive() const
 {
-	return						(false);
+    return (false);
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeTrader::FillProps				(const char* _pref, PropItemVec& items)
+void CSE_ALifeTrader::FillProps(const char* _pref, PropItemVec& items)
 {
-	inherited1::FillProps		(_pref,items);
-	inherited2::FillProps		(_pref,items);
+    inherited1::FillProps(_pref,items);
+    inherited2::FillProps(_pref,items);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeAnomalyZone
 ////////////////////////////////////////////////////////////////////////////
-CSE_ALifeAnomalyZone::CSE_ALifeAnomalyZone	(const char* caSection) : CSE_ALifeSpaceRestrictor(caSection)
+CSE_ALifeAnomalyZone::CSE_ALifeAnomalyZone(const char* caSection) : CSE_ALifeSpaceRestrictor(caSection)
 {
-	m_owner_id					= ALife::INVALID_OBJECT_ID;
+    m_owner_id = ALife::INVALID_OBJECT_ID;
 //	m_maxPower					= pSettings->r_float(caSection,"min_start_power");
-	if (pSettings->line_exist(caSection,"hit_type"))
-		m_tHitType				= ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
-	else
-		m_tHitType				= ALife::eHitTypeMax;
-	m_enabled_time				= 0;
-	m_disabled_time				= 0;
-	m_start_time_shift			= 0;
+    if (pSettings->line_exist(caSection,"hit_type"))
+        m_tHitType = ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
+    else
+        m_tHitType = ALife::eHitTypeMax;
+    m_enabled_time = 0;
+    m_disabled_time = 0;
+    m_start_time_shift = 0;
 
 }
 
-CSE_ALifeAnomalyZone::~CSE_ALifeAnomalyZone	()
+CSE_ALifeAnomalyZone::~CSE_ALifeAnomalyZone()
 {
 }
 
-void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeAnomalyZone::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited::STATE_Read		(tNetPacket,size);
-	
-	float tmp;
-	tNetPacket.r_float			(tmp/*m_maxPower*/);
+    inherited::STATE_Read(tNetPacket,size);
 
-	if (m_wVersion < 113) {
-		tNetPacket.r_float		();
-		tNetPacket.r_u32		();
-	}
+    float tmp;
+    tNetPacket.r_float(tmp/*m_maxPower*/);
 
-	if ((m_wVersion > 66) && (m_wVersion < 118)) {
-		tNetPacket.r_u32		();
-	}
+    if (m_wVersion < 113) {
+        tNetPacket.r_float();
+        tNetPacket.r_u32();
+    }
 
-	if(m_wVersion > 102)
-		m_owner_id = tNetPacket.r_object_id();
+    if ((m_wVersion > 66) && (m_wVersion < 118)) {
+        tNetPacket.r_u32();
+    }
 
-	if (m_wVersion > 105) {
-		tNetPacket.r_u32		(m_enabled_time);
-		tNetPacket.r_u32		(m_disabled_time);
-	}
-	if (m_wVersion > 106) {
-		tNetPacket.r_u32		(m_start_time_shift);
-	}
+    if (m_wVersion > 102)
+        m_owner_id = tNetPacket.r_object_id();
+
+    if (m_wVersion > 105) {
+        tNetPacket.r_u32(m_enabled_time);
+        tNetPacket.r_u32(m_disabled_time);
+    }
+    if (m_wVersion > 106) {
+        tNetPacket.r_u32(m_start_time_shift);
+    }
 
 }
 
-void CSE_ALifeAnomalyZone::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalyZone::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
-	tNetPacket.w_float			(0.0/*m_maxPower*/);
-	tNetPacket.w_object_id(m_owner_id);
-	tNetPacket.w_u32			(m_enabled_time);
-	tNetPacket.w_u32			(m_disabled_time);
-	tNetPacket.w_u32			(m_start_time_shift);
+    inherited::STATE_Write(tNetPacket);
+    tNetPacket.w_float(0.0/*m_maxPower*/);
+    tNetPacket.w_object_id(m_owner_id);
+    tNetPacket.w_u32(m_enabled_time);
+    tNetPacket.w_u32(m_disabled_time);
+    tNetPacket.w_u32(m_start_time_shift);
 }
 
-void CSE_ALifeAnomalyZone::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalyZone::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeAnomalyZone::UPDATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalyZone::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeAnomalyZone::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCustomZone::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-		Object << m_owner_id << m_enabled_time << m_disabled_time << m_start_time_shift;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCustomZone::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+        Object << m_owner_id << m_enabled_time << m_disabled_time << m_start_time_shift;
+    }
 }
 
 void CSE_ALifeAnomalyZone::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCustomZone::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCustomZone::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeAnomalyZone::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeAnomalyZone::FillProps(const char* pref, PropItemVec& items)
 {
-	inherited::FillProps		(pref,items);
-	PHelper().CreateNumeric			(items,PrepareKey(pref,*s_name,"on/off mode\\Shift time (sec)"),	&m_start_time_shift,0,100000);
-	PHelper().CreateNumeric			(items,PrepareKey(pref,*s_name,"on/off mode\\Enabled time (sec)"),	&m_enabled_time,	0,100000);
-	PHelper().CreateNumeric			(items,PrepareKey(pref,*s_name,"on/off mode\\Disabled time (sec)"),	&m_disabled_time,	0,100000);
+    inherited::FillProps(pref,items);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name,"on/off mode\\Shift time (sec)"), &m_start_time_shift,0,100000);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name,"on/off mode\\Enabled time (sec)"), &m_enabled_time, 0,100000);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name,"on/off mode\\Disabled time (sec)"), &m_disabled_time, 0,100000);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
@@ -876,299 +876,299 @@ void CSE_ALifeAnomalyZone::FillProps		(const char* pref, PropItemVec& items)
 ////////////////////////////////////////////////////////////////////////////
 CSE_ALifeAnomalousZone::CSE_ALifeAnomalousZone(const char* caSection) : CSE_ALifeAnomalyZone(caSection)
 {
-	m_offline_interactive_radius	= 30.f;
-	m_artefact_spawn_count			= 32;
-	m_spawn_flags.set				(flSpawnDestroyOnSpawn,true);
+    m_offline_interactive_radius = 30.f;
+    m_artefact_spawn_count = 32;
+    m_spawn_flags.set(flSpawnDestroyOnSpawn,true);
 }
 
-CSE_Abstract *CSE_ALifeAnomalousZone::init			()
+CSE_Abstract *CSE_ALifeAnomalousZone::init()
 {
-	inherited::init				();
-	return						(base());
+    inherited::init();
+    return (base());
 }
 
-CSE_Abstract *CSE_ALifeAnomalousZone::base			()
+CSE_Abstract *CSE_ALifeAnomalousZone::base()
 {
-	return						(inherited::base());
+    return (inherited::base());
 }
 
-const CSE_Abstract *CSE_ALifeAnomalousZone::base	() const
+const CSE_Abstract *CSE_ALifeAnomalousZone::base() const
 {
-	return						(inherited::base());
+    return (inherited::base());
 }
 
-CSE_ALifeAnomalousZone::~CSE_ALifeAnomalousZone		()
+CSE_ALifeAnomalousZone::~CSE_ALifeAnomalousZone()
 {
 }
 
-u32	CSE_ALifeAnomalousZone::ef_anomaly_type			() const
+u32 CSE_ALifeAnomalousZone::ef_anomaly_type() const
 {
-	return						(pSettings->r_u32(name(),"ef_anomaly_type"));
+    return (pSettings->r_u32(name(),"ef_anomaly_type"));
 }
 
-u32	CSE_ALifeAnomalousZone::ef_weapon_type			() const
+u32 CSE_ALifeAnomalousZone::ef_weapon_type() const
 {
-	return						(pSettings->r_u32(name(),"ef_weapon_type"));
+    return (pSettings->r_u32(name(),"ef_weapon_type"));
 }
 
-u32	CSE_ALifeAnomalousZone::ef_creature_type		() const
+u32 CSE_ALifeAnomalousZone::ef_creature_type() const
 {
-	return						(inherited::ef_weapon_type());
+    return (inherited::ef_weapon_type());
 }
 
-void CSE_ALifeAnomalousZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeAnomalousZone::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited::STATE_Read		(tNetPacket,size);
+    inherited::STATE_Read(tNetPacket,size);
 
-	if (m_wVersion > 21) {
-		tNetPacket.r_float		(m_offline_interactive_radius);
-		if (m_wVersion < 113) {
+    if (m_wVersion > 21) {
+        tNetPacket.r_float(m_offline_interactive_radius);
+        if (m_wVersion < 113) {
 
-			tNetPacket.r_float			();
+            tNetPacket.r_float();
 
-			shared_str					temp;
-			for (u16 i=0, n=tNetPacket.r_u16(); i<n; ++i) {
-				tNetPacket.r_stringZ	(temp);
-				
-				if (m_wVersion > 26)
-					tNetPacket.r_float	();
-				else
-					tNetPacket.r_u32	();
-			}
-		}
-	}
-	
-	if (m_wVersion > 25) {
-		tNetPacket.r_u16		(m_artefact_spawn_count);
-		tNetPacket.r_u32		(m_artefact_position_offset);
-	}
+            shared_str temp;
+            for (u16 i=0, n=tNetPacket.r_u16(); i<n; ++i) {
+                tNetPacket.r_stringZ(temp);
 
-	if ((m_wVersion < 67) && (m_wVersion > 27)) {
-		tNetPacket.r_u32		();
-	}
+                if (m_wVersion > 26)
+                    tNetPacket.r_float();
+                else
+                    tNetPacket.r_u32();
+            }
+        }
+    }
 
-	if ((m_wVersion > 38) && (m_wVersion < 113))
-		tNetPacket.r_float		();
+    if (m_wVersion > 25) {
+        tNetPacket.r_u16(m_artefact_spawn_count);
+        tNetPacket.r_u32(m_artefact_position_offset);
+    }
 
-	if ((m_wVersion > 78) && (m_wVersion < 113)) {
-		tNetPacket.r_float		();
-		tNetPacket.r_float		();
-		tNetPacket.r_float		();
-	}
-	if(m_wVersion == 102){ //fuck
-		u32 dummy;
-		tNetPacket.r_u32		(dummy);
-	}
+    if ((m_wVersion < 67) && (m_wVersion > 27)) {
+        tNetPacket.r_u32();
+    }
+
+    if ((m_wVersion > 38) && (m_wVersion < 113))
+        tNetPacket.r_float();
+
+    if ((m_wVersion > 78) && (m_wVersion < 113)) {
+        tNetPacket.r_float();
+        tNetPacket.r_float();
+        tNetPacket.r_float();
+    }
+    if (m_wVersion == 102){ //fuck
+        u32 dummy;
+        tNetPacket.r_u32(dummy);
+    }
 
 }
 
-void CSE_ALifeAnomalousZone::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalousZone::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
-	tNetPacket.w_float			(m_offline_interactive_radius);
-	tNetPacket.w_u16			(m_artefact_spawn_count);
-	tNetPacket.w_u32			(m_artefact_position_offset);
+    inherited::STATE_Write(tNetPacket);
+    tNetPacket.w_float(m_offline_interactive_radius);
+    tNetPacket.w_u16(m_artefact_spawn_count);
+    tNetPacket.w_u32(m_artefact_position_offset);
 }
 
-void CSE_ALifeAnomalousZone::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalousZone::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeAnomalousZone::UPDATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeAnomalousZone::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write	(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeAnomalousZone::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeAnomalousZone::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-		Object << m_offline_interactive_radius << m_artefact_spawn_count << m_artefact_position_offset;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeAnomalousZone::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+        Object << m_offline_interactive_radius << m_artefact_spawn_count << m_artefact_position_offset;
+    }
 }
 
 void CSE_ALifeAnomalousZone::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeAnomalousZone::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeAnomalousZone::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeAnomalousZone::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeAnomalousZone::FillProps(const char* pref, PropItemVec& items)
 {
-	inherited::FillProps			(pref,items);
-	PHelper().CreateFloat			(items,PrepareKey(pref,*s_name,"offline interactive radius"),			&m_offline_interactive_radius,	0.f,	100.f);
-	PHelper().CreateNumeric				(items,PrepareKey(pref,*s_name,"ALife\\Artefact spawn places count"),	&m_artefact_spawn_count,		32,		256);
-	PHelper().CreateFlag			(items,PrepareKey(pref,*s_name,"ALife\\Visible for AI"),				&m_flags,						flVisibleForAI);
+    inherited::FillProps(pref,items);
+    PHelper().CreateFloat(items,PrepareKey(pref,*s_name,"offline interactive radius"), &m_offline_interactive_radius, 0.f, 100.f);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name,"ALife\\Artefact spawn places count"), &m_artefact_spawn_count, 32, 256);
+    PHelper().CreateFlag(items,PrepareKey(pref,*s_name,"ALife\\Visible for AI"), &m_flags, flVisibleForAI);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 //////////////////////////////////////////////////////////////////////////
 //SE_ALifeTorridZone
 //////////////////////////////////////////////////////////////////////////
-CSE_ALifeTorridZone::CSE_ALifeTorridZone	(const char* caSection)
+CSE_ALifeTorridZone::CSE_ALifeTorridZone(const char* caSection)
 :CSE_ALifeAnomalyZone(caSection),CSE_Motion()
 {
 }
 
-CSE_ALifeTorridZone::~CSE_ALifeTorridZone	()
+CSE_ALifeTorridZone::~CSE_ALifeTorridZone()
 {
 }
 
-CSE_Motion* CSE_ALifeTorridZone::motion		()
+CSE_Motion* CSE_ALifeTorridZone::motion()
 {
-	return						(this);
+    return (this);
 }
 
-void CSE_ALifeTorridZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeTorridZone::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket,size);
-	CSE_Motion::motion_read		(tNetPacket);
-	set_editor_flag				(flMotionChange);
+    inherited1::STATE_Read(tNetPacket,size);
+    CSE_Motion::motion_read(tNetPacket);
+    set_editor_flag(flMotionChange);
 }
 
-void CSE_ALifeTorridZone::STATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeTorridZone::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	CSE_Motion::motion_write	(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    CSE_Motion::motion_write(tNetPacket);
 
 }
 
-void CSE_ALifeTorridZone::UPDATE_Read		(NET_Packet	&tNetPacket)
+void CSE_ALifeTorridZone::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeTorridZone::UPDATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeTorridZone::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeTorridZone::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTorridZone::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		CSE_Motion::motion_serialize(Object);
-		set_editor_flag(flMotionChange);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeTorridZone::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        CSE_Motion::motion_serialize(Object);
+        set_editor_flag(flMotionChange);
+    }
 }
 
 void CSE_ALifeTorridZone::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeTorridZone::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeTorridZone::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
 void CSE_ALifeTorridZone::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited1::FillProps		(pref, values);
-	inherited2::FillProps		(pref, values);
+    inherited1::FillProps(pref, values);
+    inherited2::FillProps(pref, values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 //////////////////////////////////////////////////////////////////////////
 //CSE_ALifeZoneVisual
 //////////////////////////////////////////////////////////////////////////
-CSE_ALifeZoneVisual::CSE_ALifeZoneVisual	(const char* caSection)
+CSE_ALifeZoneVisual::CSE_ALifeZoneVisual(const char* caSection)
 :CSE_ALifeAnomalousZone(caSection),CSE_Visual(caSection)
 {
-	if (pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
+    if (pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
 //	if(pSettings->line_exist(caSection,"blast_animation"))
 //		attack_animation=pSettings->r_string(caSection,"blast_animation");
 }
 
-CSE_ALifeZoneVisual::~CSE_ALifeZoneVisual	()
+CSE_ALifeZoneVisual::~CSE_ALifeZoneVisual()
 {
 
 }
 
-CSE_Visual* CSE_ALifeZoneVisual::visual	()
+CSE_Visual* CSE_ALifeZoneVisual::visual()
 {
-	return		static_cast<CSE_Visual*>(this);
+    return static_cast<CSE_Visual*>(this);
 }
-void CSE_ALifeZoneVisual::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeZoneVisual::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket,size);
-	visual_read					(tNetPacket,m_wVersion);
-	tNetPacket.r_stringZ(startup_animation);
-	tNetPacket.r_stringZ(attack_animation);
-}
-
-void CSE_ALifeZoneVisual::STATE_Write		(NET_Packet	&tNetPacket)
-{
-	inherited1::STATE_Write		(tNetPacket);
-	visual_write				(tNetPacket);
-	tNetPacket.w_stringZ(startup_animation);
-	tNetPacket.w_stringZ(attack_animation);
+    inherited1::STATE_Read(tNetPacket,size);
+    visual_read(tNetPacket,m_wVersion);
+    tNetPacket.r_stringZ(startup_animation);
+    tNetPacket.r_stringZ(attack_animation);
 }
 
-void CSE_ALifeZoneVisual::UPDATE_Read		(NET_Packet	&tNetPacket)
+void CSE_ALifeZoneVisual::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    visual_write(tNetPacket);
+    tNetPacket.w_stringZ(startup_animation);
+    tNetPacket.w_stringZ(attack_animation);
 }
 
-void CSE_ALifeZoneVisual::UPDATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeZoneVisual::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
+}
+
+void CSE_ALifeZoneVisual::UPDATE_Write(NET_Packet &tNetPacket)
+{
+    inherited1::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeZoneVisual::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeZoneVisual::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		visual_serialize(Object);
-		Object << startup_animation << attack_animation;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeZoneVisual::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        visual_serialize(Object);
+        Object << startup_animation << attack_animation;
+    }
 }
 
 void CSE_ALifeZoneVisual::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeZoneVisual::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeZoneVisual::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
 void CSE_ALifeZoneVisual::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited1::FillProps		(pref, values);
-	inherited2::FillProps		(pref, values);
-	ISE_Abstract* abstract		= smart_cast<ISE_Abstract*>(this); VERIFY(abstract);
-	PHelper().CreateChoose(values,	PrepareKey(pref,abstract->name(),"Attack animation"),	&attack_animation, smSkeletonAnims,0,(void*)*visual_name);
+    inherited1::FillProps(pref, values);
+    inherited2::FillProps(pref, values);
+    ISE_Abstract* abstract = smart_cast<ISE_Abstract*>(this); VERIFY(abstract);
+    PHelper().CreateChoose(values, PrepareKey(pref,abstract->name(),"Attack animation"), &attack_animation, smSkeletonAnims,0,(void*)*visual_name);
 }
 #endif // #ifndef XRGAME_EXPORTS
 //-------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeCreatureAbstract
 ////////////////////////////////////////////////////////////////////////////
-CSE_ALifeCreatureAbstract::CSE_ALifeCreatureAbstract(const char* caSection)	: CSE_ALifeDynamicObjectVisual(caSection)
+CSE_ALifeCreatureAbstract::CSE_ALifeCreatureAbstract(const char* caSection) : CSE_ALifeDynamicObjectVisual(caSection)
 {
-	s_team = s_squad = s_group	= 0;
-	o_model						= 0.f;
-	o_torso.pitch				= 0.f;
-	o_torso.yaw					= 0.f;
-	o_torso.roll				= 0.f;
-	fHealth						= 1;
-	m_bDeathIsProcessed			= false;
-	m_fAccuracy					= 25.f;
-	m_fIntelligence				= 25.f;
-	m_fMorale					= 100.f;
-	m_ef_creature_type			= pSettings->r_u32(caSection,"ef_creature_type");
-	m_ef_weapon_type			= pSettings->read_if_exists<u32>(caSection,"ef_weapon_type",u32(-1));
-	m_ef_detector_type			= pSettings->read_if_exists<u32>(caSection,"ef_detector_type",u32(-1));
-	m_killer_id					= ALife::INVALID_OBJECT_ID;
-	m_game_death_time			= 0;
+    s_team = s_squad = s_group = 0;
+    o_model = 0.f;
+    o_torso.pitch = 0.f;
+    o_torso.yaw = 0.f;
+    o_torso.roll = 0.f;
+    fHealth = 1;
+    m_bDeathIsProcessed = false;
+    m_fAccuracy = 25.f;
+    m_fIntelligence = 25.f;
+    m_fMorale = 100.f;
+    m_ef_creature_type = pSettings->r_u32(caSection,"ef_creature_type");
+    m_ef_weapon_type = pSettings->read_if_exists<u32>(caSection,"ef_weapon_type",u32(-1));
+    m_ef_detector_type = pSettings->read_if_exists<u32>(caSection,"ef_detector_type",u32(-1));
+    m_killer_id = ALife::INVALID_OBJECT_ID;
+    m_game_death_time = 0;
 }
 
 CSE_ALifeCreatureAbstract::~CSE_ALifeCreatureAbstract()
@@ -1176,500 +1176,500 @@ CSE_ALifeCreatureAbstract::~CSE_ALifeCreatureAbstract()
 }
 
 #ifndef MASTER_GOLD
-bool CSE_ALifeCreatureAbstract::match_configuration	() const
+bool CSE_ALifeCreatureAbstract::match_configuration() const
 {
-	return						(!strstr(Core.Params,"-designer"));
+    return (!strstr(Core.Params,"-designer"));
 }
 #endif
 
-u32	CSE_ALifeCreatureAbstract::ef_creature_type	() const
+u32 CSE_ALifeCreatureAbstract::ef_creature_type() const
 {
-	return						(m_ef_creature_type);
+    return (m_ef_creature_type);
 }
 
-u32	 CSE_ALifeCreatureAbstract::ef_weapon_type	() const
+u32 CSE_ALifeCreatureAbstract::ef_weapon_type() const
 {
-	VERIFY						(m_ef_weapon_type != u32(-1));
-	return						(m_ef_weapon_type);
+    VERIFY(m_ef_weapon_type != u32(-1));
+    return (m_ef_weapon_type);
 }
 
-u32	 CSE_ALifeCreatureAbstract::ef_detector_type() const
+u32 CSE_ALifeCreatureAbstract::ef_detector_type() const
 {
-	VERIFY						(m_ef_detector_type != u32(-1));
-	return						(m_ef_detector_type);
+    VERIFY(m_ef_detector_type != u32(-1));
+    return (m_ef_detector_type);
 }
 
 #ifdef XRGAME_EXPORTS
 void CSE_ALifeCreatureAbstract::on_death(CSE_Abstract* killer)
 {
-	//VERIFY(!m_game_death_time);
+    //VERIFY(!m_game_death_time);
 
-	if (GameID() == eGameIDSingle)
-		m_game_death_time = ai().get_alife() ? alife().time_manager().game_time() : Level().GetGameTime();
-	else
-		m_game_death_time = Level().GetGameTime();
+    if (GameID() == eGameIDSingle)
+        m_game_death_time = ai().get_alife() ? alife().time_manager().game_time() : Level().GetGameTime();
+    else
+        m_game_death_time = Level().GetGameTime();
 
-	fHealth = -1.f;
+    fHealth = -1.f;
 }
 #endif // XRGAME_EXPORTS
 
-void CSE_ALifeCreatureAbstract::STATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeCreatureAbstract::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
-	tNetPacket.w_u8				(s_team	);
-	tNetPacket.w_u8				(s_squad);
-	tNetPacket.w_u8				(s_group);
-	tNetPacket.w_float			(fHealth);
+    inherited::STATE_Write(tNetPacket);
+    tNetPacket.w_u8(s_team);
+    tNetPacket.w_u8(s_squad);
+    tNetPacket.w_u8(s_group);
+    tNetPacket.w_float(fHealth);
 #ifdef XRGAME_EXPORTS
-	std::erase_if(m_dynamic_out_restrictions, [](ALife::_OBJECT_ID elem)
-	{
-		return !ai().alife().objects().object(elem, true);
-	});
-	std::erase_if(m_dynamic_in_restrictions, [](ALife::_OBJECT_ID elem)
-	{
-		return !ai().alife().objects().object(elem, true);
-	});
+    std::erase_if(m_dynamic_out_restrictions, [](ALife::_OBJECT_ID elem)
+    {
+        return !ai().alife().objects().object(elem, true);
+    });
+    std::erase_if(m_dynamic_in_restrictions, [](ALife::_OBJECT_ID elem)
+    {
+        return !ai().alife().objects().object(elem, true);
+    });
 #endif // XRGAME_EXPORTS
-	tNetPacket.w_object_ids(m_dynamic_out_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
-	tNetPacket.w_object_ids(m_dynamic_in_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
-	if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
-	{
-		Msg("! Discarding stale killer before saving living creature [%s][%u]: version=%u health=%.6f killer=%u", name_replace(), ID, m_wVersion, get_health(), get_killer_id());
-		set_killer_id(ALife::INVALID_OBJECT_ID);
-	}
-	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
-	{
-		R_ASSERT2(get_killer_id() == ALife::INVALID_OBJECT_ID || get_killer_id() < u16(-1), "Object ID does not fit legacy spawn format");
-		tNetPacket.w_u16(u16(get_killer_id()));
-	}
-	else
-		tNetPacket.w_object_id(get_killer_id());
-	R_ASSERT(!(get_health() > 0.0f && get_killer_id() != ALife::INVALID_OBJECT_ID));
-	tNetPacket.w_u64			(m_game_death_time);
+    tNetPacket.w_object_ids(m_dynamic_out_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
+    tNetPacket.w_object_ids(m_dynamic_in_restrictions, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
+    if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
+    {
+        Msg("! Discarding stale killer before saving living creature [%s][%u]: version=%u health=%.6f killer=%u", name_replace(), ID, m_wVersion, get_health(), get_killer_id());
+        set_killer_id(ALife::INVALID_OBJECT_ID);
+    }
+    if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+    {
+        R_ASSERT2(get_killer_id() == ALife::INVALID_OBJECT_ID || get_killer_id() < u16(-1), "Object ID does not fit legacy spawn format");
+        tNetPacket.w_u16(u16(get_killer_id()));
+    }
+    else
+        tNetPacket.w_object_id(get_killer_id());
+    R_ASSERT(!(get_health() > 0.0f && get_killer_id() != ALife::INVALID_OBJECT_ID));
+    tNetPacket.w_u64(m_game_death_time);
 }
 
-void CSE_ALifeCreatureAbstract::STATE_Read	(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeCreatureAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited::STATE_Read		(tNetPacket, size);
-	tNetPacket.r_u8				(s_team	);
-	tNetPacket.r_u8				(s_squad);
-	tNetPacket.r_u8				(s_group);
-	if (m_wVersion > 18)
-		tNetPacket.r_float		(fHealth);
+    inherited::STATE_Read(tNetPacket, size);
+    tNetPacket.r_u8(s_team);
+    tNetPacket.r_u8(s_squad);
+    tNetPacket.r_u8(s_group);
+    if (m_wVersion > 18)
+        tNetPacket.r_float(fHealth);
 
-	if (m_wVersion < 115)
-		fHealth	/=100.0f;
+    if (m_wVersion < 115)
+        fHealth /=100.0f;
 
-	if (m_wVersion < 32)
-		visual_read				(tNetPacket,m_wVersion);
-	o_model						= o_torso.yaw;
+    if (m_wVersion < 32)
+        visual_read(tNetPacket,m_wVersion);
+    o_model = o_torso.yaw;
 
-	if (m_wVersion > 87) {
-		tNetPacket.r_object_ids(m_dynamic_out_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
-		tNetPacket.r_object_ids(m_dynamic_in_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
-	}
-	if (m_wVersion > 94)
-	{
-		ALife::_OBJECT_ID killer = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && killer == u16(-1))
-			killer = ALife::INVALID_OBJECT_ID;
-		set_killer_id(killer);
-	}
-	if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
-	{
-		Msg("! Discarding stale killer for living creature [%s][%u] while loading a legacy state", name_replace(), ID);
-		set_killer_id(ALife::INVALID_OBJECT_ID);
-	}
+    if (m_wVersion > 87) {
+        tNetPacket.r_object_ids(m_dynamic_out_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
+        tNetPacket.r_object_ids(m_dynamic_in_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
+    }
+    if (m_wVersion > 94)
+    {
+        ALife::_OBJECT_ID killer = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+        if (m_wVersion < SPAWN_VERSION_U32_ID && killer == u16(-1))
+            killer = ALife::INVALID_OBJECT_ID;
+        set_killer_id(killer);
+    }
+    if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
+    {
+        Msg("! Discarding stale killer for living creature [%s][%u] while loading a legacy state", name_replace(), ID);
+        set_killer_id(ALife::INVALID_OBJECT_ID);
+    }
 
-	o_torso.pitch				= o_Angle.x;
-	o_torso.yaw					= o_Angle.y;
+    o_torso.pitch = o_Angle.x;
+    o_torso.yaw = o_Angle.y;
 
-	if (m_wVersion > 115)
-		tNetPacket.r_u64		(m_game_death_time);
+    if (m_wVersion > 115)
+        tNetPacket.r_u64(m_game_death_time);
 }
 
 void CSE_ALifeCreatureAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
-	
-	tNetPacket.w_float			(fHealth);
-	
-	tNetPacket.w_u32			(timestamp		);
-	tNetPacket.w_u8				(flags			);
-	tNetPacket.w_vec3			(o_Position		);
-	tNetPacket.w_float /*w_angle8*/			(o_model		);
-	tNetPacket.w_float /*w_angle8*/			(o_torso.yaw	);
-	tNetPacket.w_float /*w_angle8*/			(o_torso.pitch	);
-	tNetPacket.w_float /*w_angle8*/			(o_torso.roll	);
-	tNetPacket.w_u8				(s_team);
-	tNetPacket.w_u8				(s_squad);
-	tNetPacket.w_u8				(s_group);
+    inherited::UPDATE_Write(tNetPacket);
+
+    tNetPacket.w_float(fHealth);
+
+    tNetPacket.w_u32(timestamp);
+    tNetPacket.w_u8(flags);
+    tNetPacket.w_vec3(o_Position);
+    tNetPacket.w_float /*w_angle8*/ (o_model);
+    tNetPacket.w_float /*w_angle8*/ (o_torso.yaw);
+    tNetPacket.w_float /*w_angle8*/ (o_torso.pitch);
+    tNetPacket.w_float /*w_angle8*/ (o_torso.roll);
+    tNetPacket.w_u8(s_team);
+    tNetPacket.w_u8(s_squad);
+    tNetPacket.w_u8(s_group);
 };
 
-void CSE_ALifeCreatureAbstract::UPDATE_Read	(NET_Packet &tNetPacket)
+void CSE_ALifeCreatureAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
-	
-	tNetPacket.r_float			(fHealth);
-	// A late client update must not revive a dead creature
-	if (get_killer_id() != ALife::INVALID_OBJECT_ID && fHealth > 0.f)
-	{
-		fHealth = -1.f;
-	}
+    inherited::UPDATE_Read(tNetPacket);
 
-	tNetPacket.r_u32			(timestamp		);
-	tNetPacket.r_u8				(flags			);
-	tNetPacket.r_vec3			(o_Position		);
-	tNetPacket.r_float /*r_angle8*/			(o_model		);
-	tNetPacket.r_float /*r_angle8*/			(o_torso.yaw	);
-	tNetPacket.r_float /*r_angle8*/			(o_torso.pitch	);
-	tNetPacket.r_float /*r_angle8*/			(o_torso.roll	);
-	
-	tNetPacket.r_u8				(s_team);
-	tNetPacket.r_u8				(s_squad);
-	tNetPacket.r_u8				(s_group);
+    tNetPacket.r_float(fHealth);
+    // A late client update must not revive a dead creature
+    if (get_killer_id() != ALife::INVALID_OBJECT_ID && fHealth > 0.f)
+    {
+        fHealth = -1.f;
+    }
+
+    tNetPacket.r_u32(timestamp);
+    tNetPacket.r_u8(flags);
+    tNetPacket.r_vec3(o_Position);
+    tNetPacket.r_float /*r_angle8*/ (o_model);
+    tNetPacket.r_float /*r_angle8*/ (o_torso.yaw);
+    tNetPacket.r_float /*r_angle8*/ (o_torso.pitch);
+    tNetPacket.r_float /*r_angle8*/ (o_torso.roll);
+
+    tNetPacket.r_u8(s_team);
+    tNetPacket.r_u8(s_squad);
+    tNetPacket.r_u8(s_group);
 };
 
 void CSE_ALifeCreatureAbstract::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureAbstract::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-		Object << s_team << s_squad << s_group << fHealth << m_dynamic_out_restrictions << m_dynamic_in_restrictions << m_killer_id;
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureAbstract::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+        Object << s_team << s_squad << s_group << fHealth << m_dynamic_out_restrictions << m_dynamic_in_restrictions << m_killer_id;
 #ifdef XRSE_FACTORY_EXPORTS
-		if (m_killer_id >= u16(-1) && m_killer_id != ALife::INVALID_OBJECT_ID)
-		{
-			m_killer_id = ALife::INVALID_OBJECT_ID;
-		}
+        if (m_killer_id >= u16(-1) && m_killer_id != ALife::INVALID_OBJECT_ID)
+        {
+            m_killer_id = ALife::INVALID_OBJECT_ID;
+        }
 #endif
-		if (!Object.IsSave()) {
-			if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
-			{
-				Msg("! Discarding stale killer for living creature [%s][%u] while loading a saved game", name_replace(), ID);
-				set_killer_id(ALife::INVALID_OBJECT_ID);
-			}
-			o_model = o_torso.yaw;
-			o_torso.pitch = o_Angle.x;
-			o_torso.yaw = o_Angle.y;
-		}
-		R_ASSERT(!(get_health() > 0.0f && get_killer_id() != ALife::INVALID_OBJECT_ID));
-		Object << m_game_death_time;
-	}
+        if (!Object.IsSave()) {
+            if (g_Alive() && get_killer_id() != ALife::INVALID_OBJECT_ID)
+            {
+                Msg("! Discarding stale killer for living creature [%s][%u] while loading a saved game", name_replace(), ID);
+                set_killer_id(ALife::INVALID_OBJECT_ID);
+            }
+            o_model = o_torso.yaw;
+            o_torso.pitch = o_Angle.x;
+            o_torso.yaw = o_Angle.y;
+        }
+        R_ASSERT(!(get_health() > 0.0f && get_killer_id() != ALife::INVALID_OBJECT_ID));
+        Object << m_game_death_time;
+    }
 }
 
 void CSE_ALifeCreatureAbstract::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureAbstract::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-		Object << fHealth << timestamp << flags << o_Position << o_model << o_torso << s_team << s_squad << s_group;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureAbstract::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+        Object << fHealth << timestamp << flags << o_Position << o_model << o_torso << s_team << s_squad << s_group;
+    }
 }
 
-u8 CSE_ALifeCreatureAbstract::g_team		()
+u8 CSE_ALifeCreatureAbstract::g_team()
 {
-	return s_team;
+    return s_team;
 }
 
-u8 CSE_ALifeCreatureAbstract::g_squad		()
+u8 CSE_ALifeCreatureAbstract::g_squad()
 {
-	return s_squad;
+    return s_squad;
 }
 
-u8 CSE_ALifeCreatureAbstract::g_group		()
+u8 CSE_ALifeCreatureAbstract::g_group()
 {
-	return s_group;
+    return s_group;
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeCreatureAbstract::FillProps	(const char* pref, PropItemVec& items)
+void CSE_ALifeCreatureAbstract::FillProps(const char* pref, PropItemVec& items)
 {
-  	inherited::FillProps			(pref,items);
-    PHelper().CreateNumeric				(items,PrepareKey(pref,*s_name, "Team"),		&s_team, 	0,64,1);
-    PHelper().CreateNumeric				(items,PrepareKey(pref,*s_name, "Squad"),	&s_squad, 	0,64,1);
-    PHelper().CreateNumeric				(items,PrepareKey(pref,*s_name, "Group"),	&s_group, 	0,64,1);
-   	PHelper().CreateFloat			(items,PrepareKey(pref,*s_name,"Personal",	"Health" 				),&fHealth,	0,2,5);
+    inherited::FillProps(pref,items);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name, "Team"), &s_team, 0,64,1);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name, "Squad"), &s_squad, 0,64,1);
+    PHelper().CreateNumeric(items,PrepareKey(pref,*s_name, "Group"), &s_group, 0,64,1);
+    PHelper().CreateFloat(items,PrepareKey(pref,*s_name,"Personal", "Health"),&fHealth, 0,2,5);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
-bool CSE_ALifeCreatureAbstract::used_ai_locations	() const
+bool CSE_ALifeCreatureAbstract::used_ai_locations() const
 {
-	return						(true);
+    return (true);
 }
 
-bool CSE_ALifeCreatureAbstract::can_switch_online	() const
+bool CSE_ALifeCreatureAbstract::can_switch_online() const
 {
-	return						(inherited::can_switch_online());
+    return (inherited::can_switch_online());
 }
 
-bool CSE_ALifeCreatureAbstract::can_switch_offline	() const
+bool CSE_ALifeCreatureAbstract::can_switch_offline() const
 {
-	return						(inherited::can_switch_offline() && (get_health() > 0.f));
+    return (inherited::can_switch_offline() && (get_health() > 0.f));
 }
 
-void CSE_ALifeCreatureAbstract::set_health	(float const health_value)
+void CSE_ALifeCreatureAbstract::set_health(float const health_value)
 {
-	VERIFY( !((get_killer_id() != ALife::INVALID_OBJECT_ID) && (health_value > 0.f)) );
-	fHealth = health_value;
+    VERIFY(!((get_killer_id() != ALife::INVALID_OBJECT_ID) && (health_value > 0.f)));
+    fHealth = health_value;
 }
 
-void CSE_ALifeCreatureAbstract::set_killer_id	(ALife::_OBJECT_ID const killer_id)
+void CSE_ALifeCreatureAbstract::set_killer_id(ALife::_OBJECT_ID const killer_id)
 {
-	m_killer_id = killer_id;
+    m_killer_id = killer_id;
 }
 
 bool CSE_ALifeCreatureAbstract::assign_killer_id(ALife::_OBJECT_ID const killer_id)
 {
-	if (killer_id != ALife::INVALID_OBJECT_ID && g_Alive())
-	{
-		Msg("! Rejecting killer assignment for living creature [%s][%u]: health=%.6f killer=%u", name_replace(), ID, get_health(), killer_id);
-		return false;
-	}
-	set_killer_id(killer_id);
-	return true;
+    if (killer_id != ALife::INVALID_OBJECT_ID && g_Alive())
+    {
+        Msg("! Rejecting killer assignment for living creature [%s][%u]: health=%.6f killer=%u", name_replace(), ID, get_health(), killer_id);
+        return false;
+    }
+    set_killer_id(killer_id);
+    return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeMonsterAbstract
 ////////////////////////////////////////////////////////////////////////////
-CSE_ALifeMonsterAbstract::CSE_ALifeMonsterAbstract(const char* caSection)	: CSE_ALifeCreatureAbstract(caSection), CSE_ALifeSchedulable(caSection)
+CSE_ALifeMonsterAbstract::CSE_ALifeMonsterAbstract(const char* caSection) : CSE_ALifeCreatureAbstract(caSection), CSE_ALifeSchedulable(caSection)
 {
-	m_group_id					= ALife::INVALID_OBJECT_ID;
+    m_group_id = ALife::INVALID_OBJECT_ID;
 
 
-	m_tNextGraphID				= m_tGraphID;
-	m_tPrevGraphID				= m_tGraphID;
-	m_fCurSpeed					= 0.0f;
-	m_fDistanceFromPoint		= 0.0f;
-	m_fDistanceToPoint			= 0.0f;
-	m_fGoingSpeed				= pSettings->r_float(caSection, "going_speed");
-	m_fCurrentLevelGoingSpeed	= pSettings->read_if_exists<float>(caSection,"current_level_going_speed",m_fGoingSpeed);
-	
-	setup_location_types		(m_tpaTerrain,pSettings,pSettings->r_string(caSection,"terrain"));
+    m_tNextGraphID = m_tGraphID;
+    m_tPrevGraphID = m_tGraphID;
+    m_fCurSpeed = 0.0f;
+    m_fDistanceFromPoint = 0.0f;
+    m_fDistanceToPoint = 0.0f;
+    m_fGoingSpeed = pSettings->r_float(caSection, "going_speed");
+    m_fCurrentLevelGoingSpeed = pSettings->read_if_exists<float>(caSection,"current_level_going_speed",m_fGoingSpeed);
 
-	m_fMaxHealthValue	 		= pSettings->r_float	(caSection,"MaxHealthValue");
-	if (pSettings->line_exist(caSection,"hit_power")) {
-		m_fHitPower				= pSettings->r_float(caSection,"hit_power");
-		m_tHitType				= ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
-	}
-	else {
-		m_fHitPower				= 0;
-		m_tHitType				= ALife::eHitTypeMax;
-	}
+    setup_location_types(m_tpaTerrain,pSettings,pSettings->r_string(caSection,"terrain"));
 
-	{
-		string64					S;
-		m_fpImmunityFactors.resize	(ALife::eHitTypeMax);
-		FixedVector<float,ALife::eHitTypeMax>::iterator	B = m_fpImmunityFactors.begin(), I = B;
-		FixedVector<float,ALife::eHitTypeMax>::iterator	E = m_fpImmunityFactors.end();
+    m_fMaxHealthValue = pSettings->r_float(caSection,"MaxHealthValue");
+    if (pSettings->line_exist(caSection,"hit_power")) {
+        m_fHitPower = pSettings->r_float(caSection,"hit_power");
+        m_tHitType = ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
+    }
+    else {
+        m_fHitPower = 0;
+        m_tHitType = ALife::eHitTypeMax;
+    }
 
-		const char* imm_section = caSection;
-		if(pSettings->line_exist(caSection, "immunities_sect"))
-			imm_section = pSettings->r_string(caSection, "immunities_sect");
-		for ( ; I != E; ++I)
-		{
-			xr_strcpy			(S, ALife::g_cafHitType2String(ALife::EHitType(I - B)));
-			xr_strcat				(S,"_immunity");
-			*I					= pSettings->read_if_exists<float>(imm_section,S,1.f);
-		}
-	}
+    {
+        string64 S;
+        m_fpImmunityFactors.resize(ALife::eHitTypeMax);
+        FixedVector<float,ALife::eHitTypeMax>::iterator B = m_fpImmunityFactors.begin(), I = B;
+        FixedVector<float,ALife::eHitTypeMax>::iterator E = m_fpImmunityFactors.end();
 
-	if (pSettings->line_exist(caSection,"retreat_threshold"))
-		m_fRetreatThreshold		= pSettings->r_float(caSection,"retreat_threshold");
-	else
-		m_fRetreatThreshold		= 0.2f;
+        const char* imm_section = caSection;
+        if (pSettings->line_exist(caSection, "immunities_sect"))
+            imm_section = pSettings->r_string(caSection, "immunities_sect");
+        for (; I != E; ++I)
+        {
+            xr_strcpy(S, ALife::g_cafHitType2String(ALife::EHitType(I - B)));
+            xr_strcat(S,"_immunity");
+            *I = pSettings->read_if_exists<float>(imm_section,S,1.f);
+        }
+    }
 
-	m_fEyeRange					= pSettings->r_float(caSection,"eye_range");
+    if (pSettings->line_exist(caSection,"retreat_threshold"))
+        m_fRetreatThreshold = pSettings->r_float(caSection,"retreat_threshold");
+    else
+        m_fRetreatThreshold = 0.2f;
 
-	m_tpBestDetector			= this;
+    m_fEyeRange = pSettings->r_float(caSection,"eye_range");
 
-	m_brain						= nullptr;
-	m_smart_terrain_id			= ALife::INVALID_OBJECT_ID;
-	m_task_reached				= false;
+    m_tpBestDetector = this;
 
-	m_rank						= (pSettings->line_exist(caSection,"rank")) ? pSettings->r_s32(caSection,"rank") : 0;
+    m_brain = nullptr;
+    m_smart_terrain_id = ALife::INVALID_OBJECT_ID;
+    m_task_reached = false;
+
+    m_rank = (pSettings->line_exist(caSection,"rank")) ? pSettings->r_s32(caSection,"rank") : 0;
 
 #ifdef XRGAME_EXPORTS
-	m_stay_after_death_time_interval	= generate_time(1,1,1,pSettings->r_u32("monsters_common","stay_after_death_time_interval"),0,0);
+    m_stay_after_death_time_interval = generate_time(1,1,1,pSettings->r_u32("monsters_common","stay_after_death_time_interval"),0,0);
 #endif // XRGAME_EXPORTS
 }
 
 CSE_ALifeMonsterAbstract::~CSE_ALifeMonsterAbstract()
 {
-	xr_delete					(m_brain);
+    xr_delete(m_brain);
 }
 
-CALifeMonsterBrain *CSE_ALifeMonsterAbstract::create_brain	()
+CALifeMonsterBrain *CSE_ALifeMonsterAbstract::create_brain()
 {
-	return						(new CALifeMonsterBrain(this));
+    return (new CALifeMonsterBrain(this));
 }
 
-CSE_Abstract *CSE_ALifeMonsterAbstract::init			()
+CSE_Abstract *CSE_ALifeMonsterAbstract::init()
 {
-	inherited1::init			();
-	inherited2::init			();
+    inherited1::init();
+    inherited2::init();
 
-	if (spawn_ini().section_exist("alife") && spawn_ini().line_exist("alife","terrain"))
-		setup_location_types	(m_tpaTerrain,&spawn_ini(),spawn_ini().r_string("alife","terrain"));
+    if (spawn_ini().section_exist("alife") && spawn_ini().line_exist("alife","terrain"))
+        setup_location_types(m_tpaTerrain,&spawn_ini(),spawn_ini().r_string("alife","terrain"));
 
-	m_brain						= create_brain();
+    m_brain = create_brain();
 
-	return						(base());
+    return (base());
 }
 
-CSE_Abstract *CSE_ALifeMonsterAbstract::base			()
+CSE_Abstract *CSE_ALifeMonsterAbstract::base()
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-u32	CSE_ALifeMonsterAbstract::ef_creature_type			() const
+u32 CSE_ALifeMonsterAbstract::ef_creature_type() const
 {
-	return						(inherited1::ef_creature_type());
+    return (inherited1::ef_creature_type());
 }
 
-u32	CSE_ALifeMonsterAbstract::ef_weapon_type			() const
+u32 CSE_ALifeMonsterAbstract::ef_weapon_type() const
 {
-	return						(inherited1::ef_weapon_type());
+    return (inherited1::ef_weapon_type());
 }
 
-u32	CSE_ALifeMonsterAbstract::ef_detector_type			() const
+u32 CSE_ALifeMonsterAbstract::ef_detector_type() const
 {
-	return						(inherited1::ef_detector_type());
+    return (inherited1::ef_detector_type());
 }
 
-const CSE_Abstract *CSE_ALifeMonsterAbstract::base	() const
+const CSE_Abstract *CSE_ALifeMonsterAbstract::base() const
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
 void CSE_ALifeMonsterAbstract::STATE_Write(NET_Packet& tNetPacket)
 {
-	inherited1::STATE_Write(tNetPacket);
-	tNetPacket.w_stringZ(m_out_space_restrictors);
-	tNetPacket.w_stringZ(m_in_space_restrictors);
-	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
-	{
-		R_ASSERT2(m_smart_terrain_id == ALife::INVALID_OBJECT_ID || m_smart_terrain_id < u16(-1), "Object ID does not fit legacy spawn format");
-		tNetPacket.w_u16(u16(m_smart_terrain_id));
-	}
-	else
-		tNetPacket.w_object_id(m_smart_terrain_id);
+    inherited1::STATE_Write(tNetPacket);
+    tNetPacket.w_stringZ(m_out_space_restrictors);
+    tNetPacket.w_stringZ(m_in_space_restrictors);
+    if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+    {
+        R_ASSERT2(m_smart_terrain_id == ALife::INVALID_OBJECT_ID || m_smart_terrain_id < u16(-1), "Object ID does not fit legacy spawn format");
+        tNetPacket.w_u16(u16(m_smart_terrain_id));
+    }
+    else
+        tNetPacket.w_object_id(m_smart_terrain_id);
 
-	if (tNetPacket.inistream)
-		tNetPacket.w_u16((m_task_reached) ? 1 : 0);
-	else
-		tNetPacket.w(&m_task_reached, sizeof(m_task_reached));
+    if (tNetPacket.inistream)
+        tNetPacket.w_u16((m_task_reached) ? 1 : 0);
+    else
+        tNetPacket.w(&m_task_reached, sizeof(m_task_reached));
 }
 
 void CSE_ALifeMonsterAbstract::STATE_Read(NET_Packet& tNetPacket, u16 size)
 {
-	inherited1::STATE_Read(tNetPacket, size);
-	if (m_wVersion > 72) {
-		tNetPacket.r_stringZ(m_out_space_restrictors);
-		if (m_wVersion > 73)
-			tNetPacket.r_stringZ(m_in_space_restrictors);
-	}
+    inherited1::STATE_Read(tNetPacket, size);
+    if (m_wVersion > 72) {
+        tNetPacket.r_stringZ(m_out_space_restrictors);
+        if (m_wVersion > 73)
+            tNetPacket.r_stringZ(m_in_space_restrictors);
+    }
 
-	if (m_wVersion > 111)
-	{
-		m_smart_terrain_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && m_smart_terrain_id == u16(-1))
-			m_smart_terrain_id = ALife::INVALID_OBJECT_ID;
-	}
+    if (m_wVersion > 111)
+    {
+        m_smart_terrain_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+        if (m_wVersion < SPAWN_VERSION_U32_ID && m_smart_terrain_id == u16(-1))
+            m_smart_terrain_id = ALife::INVALID_OBJECT_ID;
+    }
 
-	if (m_wVersion > 113)
-	{
-		if (tNetPacket.inistream)
-		{
-			u16 tmp;
-			tNetPacket.r_u16(tmp);
-			m_task_reached = (tmp != 0);
-		}
-		else
-		{
-			tNetPacket.r(&m_task_reached, sizeof(m_task_reached));
-		}
-	}
+    if (m_wVersion > 113)
+    {
+        if (tNetPacket.inistream)
+        {
+            u16 tmp;
+            tNetPacket.r_u16(tmp);
+            m_task_reached = (tmp != 0);
+        }
+        else
+        {
+            tNetPacket.r(&m_task_reached, sizeof(m_task_reached));
+        }
+    }
 }
 
-void CSE_ALifeMonsterAbstract::UPDATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeMonsterAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
 
-	tNetPacket.w_u16			(m_tNextGraphID);
-	tNetPacket.w_u16			(m_tPrevGraphID);
-	tNetPacket.w_float			(m_fDistanceFromPoint);
-	tNetPacket.w_float			(m_fDistanceToPoint);
+    tNetPacket.w_u16(m_tNextGraphID);
+    tNetPacket.w_u16(m_tPrevGraphID);
+    tNetPacket.w_float(m_fDistanceFromPoint);
+    tNetPacket.w_float(m_fDistanceToPoint);
 
 };
 
-void CSE_ALifeMonsterAbstract::UPDATE_Read	(NET_Packet &tNetPacket)
+void CSE_ALifeMonsterAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
 
-	tNetPacket.r_u16			(m_tNextGraphID);
-	tNetPacket.r_u16			(m_tPrevGraphID);
-	tNetPacket.r_float			(m_fDistanceFromPoint);
-	tNetPacket.r_float			(m_fDistanceToPoint);
+    tNetPacket.r_u16(m_tNextGraphID);
+    tNetPacket.r_u16(m_tPrevGraphID);
+    tNetPacket.r_float(m_fDistanceFromPoint);
+    tNetPacket.r_float(m_fDistanceToPoint);
 
 };
 
 void CSE_ALifeMonsterAbstract::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterAbstract::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		Object << m_out_space_restrictors << m_in_space_restrictors << m_smart_terrain_id << m_task_reached;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterAbstract::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        Object << m_out_space_restrictors << m_in_space_restrictors << m_smart_terrain_id << m_task_reached;
+    }
 }
 
 void CSE_ALifeMonsterAbstract::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterAbstract::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		Object << m_tNextGraphID << m_tPrevGraphID << m_fDistanceFromPoint << m_fDistanceToPoint;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterAbstract::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        Object << m_tNextGraphID << m_tPrevGraphID << m_fDistanceFromPoint << m_fDistanceToPoint;
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeMonsterAbstract::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeMonsterAbstract::FillProps(const char* pref, PropItemVec& items)
 {
-  	inherited1::FillProps		(pref,items);
-	
-	PHelper().CreateFlag		(items,	PrepareKey(pref,*s_name,"ALife\\No move in offline"),	&m_flags,			flOfflineNoMove);
-	PHelper().CreateFlag		(items,	PrepareKey(pref,*s_name,"Use smart terrain tasks"),	&m_flags,			flUseSmartTerrains);
+    inherited1::FillProps(pref,items);
 
-	if (pSettings->line_exist(s_name,"SpaceRestrictionSection")) {
-		const char*					gcs = pSettings->r_string(s_name,"SpaceRestrictionSection");
-		PHelper().CreateChoose	(items, PrepareKey(pref,*s_name,"out space restrictions"),&m_out_space_restrictors, smSpawnItem, 0, (void*)gcs, 16);
-		PHelper().CreateChoose	(items, PrepareKey(pref,*s_name,"in space restrictions"),&m_in_space_restrictors,  smSpawnItem, 0, (void*)gcs, 16);
-	}
+    PHelper().CreateFlag(items, PrepareKey(pref,*s_name,"ALife\\No move in offline"), &m_flags, flOfflineNoMove);
+    PHelper().CreateFlag(items, PrepareKey(pref,*s_name,"Use smart terrain tasks"), &m_flags, flUseSmartTerrains);
+
+    if (pSettings->line_exist(s_name,"SpaceRestrictionSection")) {
+        const char* gcs = pSettings->r_string(s_name,"SpaceRestrictionSection");
+        PHelper().CreateChoose(items, PrepareKey(pref,*s_name,"out space restrictions"),&m_out_space_restrictors, smSpawnItem, 0, (void*)gcs, 16);
+        PHelper().CreateChoose(items, PrepareKey(pref,*s_name,"in space restrictions"),&m_in_space_restrictors, smSpawnItem, 0, (void*)gcs, 16);
+    }
 }
 #endif // #ifndef XRGAME_EXPORTS
 
-bool CSE_ALifeMonsterAbstract::need_update	(CSE_ALifeDynamicObject *object)
+bool CSE_ALifeMonsterAbstract::need_update(CSE_ALifeDynamicObject *object)
 {
-	return						(CSE_ALifeSchedulable::need_update(object) && (get_health() > EPS_L));
+    return (CSE_ALifeSchedulable::need_update(object) && (get_health() > EPS_L));
 }
 #ifdef XRGAME_EXPORTS
-void CSE_ALifeMonsterAbstract::kill						()
+void CSE_ALifeMonsterAbstract::kill()
 {
-	if (m_group_id != ALife::INVALID_OBJECT_ID)
-		ai().alife().groups().object(m_group_id).unregister_member	(ID);
-	set_health(0.f);
+    if (m_group_id != ALife::INVALID_OBJECT_ID)
+        ai().alife().groups().object(m_group_id).unregister_member(ID);
+    set_health(0.f);
 
 }
-bool CSE_ALifeMonsterAbstract::has_detector	()
+bool CSE_ALifeMonsterAbstract::has_detector()
 {
-	for (auto ID : children){
-		CSE_ALifeItemDetector* detector = smart_cast<CSE_ALifeItemDetector*>(ai().alife().objects().object(ID));
-		if (detector)
-		{
-			return true;
-		}
-	};
-	return false;
+    for (auto ID : children){
+        CSE_ALifeItemDetector* detector = smart_cast<CSE_ALifeItemDetector*>(ai().alife().objects().object(ID));
+        if (detector)
+        {
+            return true;
+        }
+    };
+    return false;
 }
 
 #endif // #ifdef XRGAME_EXPORTS
@@ -1678,18 +1678,18 @@ bool CSE_ALifeMonsterAbstract::has_detector	()
 // CSE_ALifeCreatureActor
 ////////////////////////////////////////////////////////////////////////////
 
-CSE_ALifeCreatureActor::CSE_ALifeCreatureActor	(const char* caSection) : CSE_ALifeCreatureAbstract(caSection), CSE_ALifeTraderAbstract(caSection),CSE_PHSkeleton(caSection)
+CSE_ALifeCreatureActor::CSE_ALifeCreatureActor(const char* caSection) : CSE_ALifeCreatureAbstract(caSection), CSE_ALifeTraderAbstract(caSection),CSE_PHSkeleton(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
-	m_u16NumItems				= 0;
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
+    m_u16NumItems = 0;
 //	fArmor						= 0.f;
-	fRadiation					= 0.f;
-	accel.set					(0.f,0.f,0.f);
-	velocity.set				(0.f,0.f,0.f);
-	m_holderID					= ALife::INVALID_OBJECT_ID;
-	mstate						= 0;
-	m_script_story_ID = "actor";
+    fRadiation = 0.f;
+    accel.set(0.f,0.f,0.f);
+    velocity.set(0.f,0.f,0.f);
+    m_holderID = ALife::INVALID_OBJECT_ID;
+    mstate = 0;
+    m_script_story_ID = "actor";
 }
 
 CSE_ALifeCreatureActor::~CSE_ALifeCreatureActor()
@@ -1697,243 +1697,243 @@ CSE_ALifeCreatureActor::~CSE_ALifeCreatureActor()
 }
 
 #ifndef MASTER_GOLD
-bool CSE_ALifeCreatureActor::match_configuration	() const
+bool CSE_ALifeCreatureActor::match_configuration() const
 {
-	return						(true);
+    return (true);
 }
 #endif
 
-CSE_Abstract *CSE_ALifeCreatureActor::init			()
+CSE_Abstract *CSE_ALifeCreatureActor::init()
 {
-	inherited1::init			();
-	inherited2::init			();
-	return						(inherited1::base());
+    inherited1::init();
+    inherited2::init();
+    return (inherited1::base());
 }
 
-CSE_Abstract *CSE_ALifeCreatureActor::base			()
+CSE_Abstract *CSE_ALifeCreatureActor::base()
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-const CSE_Abstract *CSE_ALifeCreatureActor::base	() const
+const CSE_Abstract *CSE_ALifeCreatureActor::base() const
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-void CSE_ALifeCreatureActor::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeCreatureActor::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	if (m_wVersion < 21) {
-		CSE_ALifeDynamicObject::STATE_Read(tNetPacket,size);
-		tNetPacket.r_u8			(s_team	);
-		tNetPacket.r_u8			(s_squad);
-		tNetPacket.r_u8			(s_group);
-		if (m_wVersion > 18)
-			set_health( tNetPacket.r_float() );
-		if (m_wVersion >= 3)
-			visual_read			(tNetPacket,m_wVersion);
-	}
-	else {
-		inherited1::STATE_Read	(tNetPacket,size);
-		inherited2::STATE_Read	(tNetPacket,size);
-		if (m_wVersion < 32)
-			visual_read			(tNetPacket,m_wVersion);
-	}
-	if(m_wVersion>91)
-	{
-		inherited3::STATE_Read(tNetPacket,size);
-	}
-	if(m_wVersion>88)
-	{
-		m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
-			m_holderID = ALife::INVALID_OBJECT_ID;
-	}
+    if (m_wVersion < 21) {
+        CSE_ALifeDynamicObject::STATE_Read(tNetPacket,size);
+        tNetPacket.r_u8(s_team);
+        tNetPacket.r_u8(s_squad);
+        tNetPacket.r_u8(s_group);
+        if (m_wVersion > 18)
+            set_health(tNetPacket.r_float());
+        if (m_wVersion >= 3)
+            visual_read(tNetPacket,m_wVersion);
+    }
+    else {
+        inherited1::STATE_Read(tNetPacket,size);
+        inherited2::STATE_Read(tNetPacket,size);
+        if (m_wVersion < 32)
+            visual_read(tNetPacket,m_wVersion);
+    }
+    if (m_wVersion>91)
+    {
+        inherited3::STATE_Read(tNetPacket,size);
+    }
+    if (m_wVersion>88)
+    {
+        m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+        if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
+            m_holderID = ALife::INVALID_OBJECT_ID;
+    }
 };
 
-void CSE_ALifeCreatureActor::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureActor::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	inherited2::STATE_Write		(tNetPacket);
-	inherited3::STATE_Write		(tNetPacket);
-	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
-	{
-		R_ASSERT2(m_holderID == ALife::INVALID_OBJECT_ID || m_holderID < u16(-1), "Object ID does not fit legacy spawn format");
-		tNetPacket.w_u16(u16(m_holderID));
-	}
-	else
-		tNetPacket.w_object_id(m_holderID);
+    inherited1::STATE_Write(tNetPacket);
+    inherited2::STATE_Write(tNetPacket);
+    inherited3::STATE_Write(tNetPacket);
+    if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+    {
+        R_ASSERT2(m_holderID == ALife::INVALID_OBJECT_ID || m_holderID < u16(-1), "Object ID does not fit legacy spawn format");
+        tNetPacket.w_u16(u16(m_holderID));
+    }
+    else
+        tNetPacket.w_object_id(m_holderID);
 };
 
 void CSE_ALifeCreatureActor::load(NET_Packet &tNetPacket)
 {
-	inherited1::load(tNetPacket);
-	inherited3::load(tNetPacket);
-	m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-	if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
-		m_holderID = ALife::INVALID_OBJECT_ID;
+    inherited1::load(tNetPacket);
+    inherited3::load(tNetPacket);
+    m_holderID = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+    if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
+        m_holderID = ALife::INVALID_OBJECT_ID;
 }
 
 bool CSE_ALifeCreatureActor::Net_Relevant()
 {
 #ifdef XRGAME_EXPORTS
-	return IsGameTypeSingle(); // this is a big question ;)
+    return IsGameTypeSingle(); // this is a big question ;)
 #else
-	return true;
+    return true;
 #endif
 }
 
 void CSE_ALifeCreatureActor::SyncRead(NET_Packet& Packet)
 {
-	IsWaunded = Packet.r_u8();
+    IsWaunded = Packet.r_u8();
 }
 
 void CSE_ALifeCreatureActor::SyncWrite(NET_Packet& Packet)
 {
-	Packet.w_u8(IsWaunded);
+    Packet.w_u8(IsWaunded);
 }
 
-void CSE_ALifeCreatureActor::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
-	inherited2::UPDATE_Read		(tNetPacket);
-	tNetPacket.r_u16			(mstate		);
-	tNetPacket.r_sdir			(accel		);
-	tNetPacket.r_sdir			(velocity	);
-	tNetPacket.r_float			(fRadiation	);
-	tNetPacket.r_u8				(weapon		);
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
+    tNetPacket.r_u16(mstate);
+    tNetPacket.r_sdir(accel);
+    tNetPacket.r_sdir(velocity);
+    tNetPacket.r_float(fRadiation);
+    tNetPacket.r_u8(weapon);
 
-	////////////////////////////////////////////////////
-	tNetPacket.r_u16			(m_u16NumItems);
-	
-	if (!m_u16NumItems) return;
+    ////////////////////////////////////////////////////
+    tNetPacket.r_u16(m_u16NumItems);
 
-	if (m_u16NumItems == 1)
-	{
-		tNetPacket.r_u8					( *((u8*)&(m_AliveState.enabled)) );
+    if (!m_u16NumItems) return;
 
-		tNetPacket.r_vec3				( m_AliveState.angular_vel );
-		tNetPacket.r_vec3				( m_AliveState.linear_vel );
+    if (m_u16NumItems == 1)
+    {
+        tNetPacket.r_u8(*((u8*)&(m_AliveState.enabled)));
 
-		tNetPacket.r_vec3				( m_AliveState.force );
-		tNetPacket.r_vec3				( m_AliveState.torque );
+        tNetPacket.r_vec3(m_AliveState.angular_vel);
+        tNetPacket.r_vec3(m_AliveState.linear_vel);
 
-		tNetPacket.r_vec3				( m_AliveState.position );
+        tNetPacket.r_vec3(m_AliveState.force);
+        tNetPacket.r_vec3(m_AliveState.torque);
 
-		tNetPacket.r_float				( m_AliveState.quaternion.x );
-		tNetPacket.r_float				( m_AliveState.quaternion.y );
-		tNetPacket.r_float				( m_AliveState.quaternion.z );
-		tNetPacket.r_float				( m_AliveState.quaternion.w );
+        tNetPacket.r_vec3(m_AliveState.position);
 
-		return;
-	};	
-	////////////// Import dead body ////////////////////
-	Msg	("A mi ni hera tut ne chitaem (m_u16NumItems == %d)",m_u16NumItems);
-	{
-		m_BoneDataSize = tNetPacket.r_u8();
-		u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
-		tNetPacket.r(m_DeadBodyData, BodyDataSize);
-	};
+        tNetPacket.r_float(m_AliveState.quaternion.x);
+        tNetPacket.r_float(m_AliveState.quaternion.y);
+        tNetPacket.r_float(m_AliveState.quaternion.z);
+        tNetPacket.r_float(m_AliveState.quaternion.w);
+
+        return;
+    };
+    ////////////// Import dead body ////////////////////
+    Msg("A mi ni hera tut ne chitaem (m_u16NumItems == %d)",m_u16NumItems);
+    {
+        m_BoneDataSize = tNetPacket.r_u8();
+        u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
+        tNetPacket.r(m_DeadBodyData, BodyDataSize);
+    };
 };
-void CSE_ALifeCreatureActor::UPDATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
-	inherited2::UPDATE_Write	(tNetPacket);
-	tNetPacket.w_u16			(mstate		);
-	tNetPacket.w_sdir			(accel		);
-	tNetPacket.w_sdir			(velocity	);
-	tNetPacket.w_float			(fRadiation	);
-	tNetPacket.w_u8				(weapon		);
-	////////////////////////////////////////////////////
-	tNetPacket.w_u16			(m_u16NumItems);
-	if (!m_u16NumItems)
-		return;	
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
+    tNetPacket.w_u16(mstate);
+    tNetPacket.w_sdir(accel);
+    tNetPacket.w_sdir(velocity);
+    tNetPacket.w_float(fRadiation);
+    tNetPacket.w_u8(weapon);
+    ////////////////////////////////////////////////////
+    tNetPacket.w_u16(m_u16NumItems);
+    if (!m_u16NumItems)
+        return;
 
-	if (m_u16NumItems == 1)
-	{
-		tNetPacket.w_u8					( m_AliveState.enabled );
+    if (m_u16NumItems == 1)
+    {
+        tNetPacket.w_u8(m_AliveState.enabled);
 
-		tNetPacket.w_vec3				( m_AliveState.angular_vel );
-		tNetPacket.w_vec3				( m_AliveState.linear_vel );
+        tNetPacket.w_vec3(m_AliveState.angular_vel);
+        tNetPacket.w_vec3(m_AliveState.linear_vel);
 
-		tNetPacket.w_vec3				( m_AliveState.force );
-		tNetPacket.w_vec3				( m_AliveState.torque );
+        tNetPacket.w_vec3(m_AliveState.force);
+        tNetPacket.w_vec3(m_AliveState.torque);
 
-		tNetPacket.w_vec3				( m_AliveState.position );
+        tNetPacket.w_vec3(m_AliveState.position);
 
-		tNetPacket.w_float				( m_AliveState.quaternion.x );
-		tNetPacket.w_float				( m_AliveState.quaternion.y );
-		tNetPacket.w_float				( m_AliveState.quaternion.z );
-		tNetPacket.w_float				( m_AliveState.quaternion.w );	
+        tNetPacket.w_float(m_AliveState.quaternion.x);
+        tNetPacket.w_float(m_AliveState.quaternion.y);
+        tNetPacket.w_float(m_AliveState.quaternion.z);
+        tNetPacket.w_float(m_AliveState.quaternion.w);
 
-		return;
-	};
-	////////////// Export dead body ////////////////////
-	{
-		tNetPacket.w_u8(m_BoneDataSize);
-		u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
-		tNetPacket.w(m_DeadBodyData, BodyDataSize);
-	};
+        return;
+    };
+    ////////////// Export dead body ////////////////////
+    {
+        tNetPacket.w_u8(m_BoneDataSize);
+        u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
+        tNetPacket.w(m_DeadBodyData, BodyDataSize);
+    };
 }
 
 void CSE_ALifeCreatureActor::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-		inherited3::STATE_Serialize(Object);
-		Object << m_holderID;
-		
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+        inherited3::STATE_Serialize(Object);
+        Object << m_holderID;
+
 #ifdef XRSE_FACTORY_EXPORTS
-		if (m_holderID >= u16(-1) && m_holderID != ALife::INVALID_OBJECT_ID)
-		{
-			m_holderID = ALife::INVALID_OBJECT_ID;
-		}
+        if (m_holderID >= u16(-1) && m_holderID != ALife::INVALID_OBJECT_ID)
+        {
+            m_holderID = ALife::INVALID_OBJECT_ID;
+        }
 #endif
-	}
+    }
 }
 
 void CSE_ALifeCreatureActor::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-		inherited3::UPDATE_Serialize(Object);
-		Object << mstate << accel << velocity << fRadiation << weapon << m_u16NumItems;
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+        inherited3::UPDATE_Serialize(Object);
+        Object << mstate << accel << velocity << fRadiation << weapon << m_u16NumItems;
 
-		if(m_u16NumItems == 1)
-		{
-			BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE::m_u16NumItems::eq1")
-			{
-				Object << m_AliveState.enabled << m_AliveState.angular_vel << m_AliveState.linear_vel << m_AliveState.force 
-					<< m_AliveState.torque << m_AliveState.position << m_AliveState.quaternion;
-			}
-		} else if (m_u16NumItems > 1)
-		{
-			BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE::m_u16NumItems::dead_body")
-			{
-				Object << m_BoneDataSize;
-				VERIFY(m_BoneDataSize <= 1024);
-				Object << m_DeadBodyData;
-			}
-		}
-	}
+        if (m_u16NumItems == 1)
+        {
+            BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE::m_u16NumItems::eq1")
+            {
+                Object << m_AliveState.enabled << m_AliveState.angular_vel << m_AliveState.linear_vel << m_AliveState.force
+                    << m_AliveState.torque << m_AliveState.position << m_AliveState.quaternion;
+            }
+        } else if (m_u16NumItems > 1)
+        {
+            BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE::m_u16NumItems::dead_body")
+            {
+                Object << m_BoneDataSize;
+                VERIFY(m_BoneDataSize <= 1024);
+                Object << m_DeadBodyData;
+            }
+        }
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeCreatureActor::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeCreatureActor::FillProps(const char* pref, PropItemVec& items)
 {
-  	inherited1::FillProps		(pref,items);
-  	inherited2::FillProps		(pref,items);
+    inherited1::FillProps(pref,items);
+    inherited2::FillProps(pref,items);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 #ifdef XRGAME_EXPORTS
-void CSE_ALifeCreatureActor::spawn_supplies	()
+void CSE_ALifeCreatureActor::spawn_supplies()
 {
-	inherited1::spawn_supplies	();
-	inherited2::spawn_supplies	();
+    inherited1::spawn_supplies();
+    inherited2::spawn_supplies();
 }
 #endif
 
@@ -1942,66 +1942,66 @@ void CSE_ALifeCreatureActor::spawn_supplies	()
 ////////////////////////////////////////////////////////////////////////////
 CSE_ALifeCreatureCrow::CSE_ALifeCreatureCrow(const char* caSection) : CSE_ALifeCreatureAbstract(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
-	m_flags.set					(flUseSwitches,false);
-	m_flags.set					(flSwitchOffline,false);
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
+    m_flags.set(flUseSwitches,false);
+    m_flags.set(flSwitchOffline,false);
 }
 
 CSE_ALifeCreatureCrow::~CSE_ALifeCreatureCrow()
 {
 }
 
-void CSE_ALifeCreatureCrow::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeCreatureCrow::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	if (m_wVersion > 20) {
-		inherited::STATE_Read	(tNetPacket,size);
-		if (m_wVersion < 32)
-			visual_read			(tNetPacket,m_wVersion);
-	}
+    if (m_wVersion > 20) {
+        inherited::STATE_Read(tNetPacket,size);
+        if (m_wVersion < 32)
+            visual_read(tNetPacket,m_wVersion);
+    }
 }
 
-void CSE_ALifeCreatureCrow::STATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureCrow::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
+    inherited::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifeCreatureCrow::UPDATE_Read		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureCrow::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeCreatureCrow::UPDATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreatureCrow::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeCreatureCrow::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureCrow::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureCrow::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+    }
 }
 
 void CSE_ALifeCreatureCrow::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreatureCrow::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCreatureCrow::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeCreatureCrow::FillProps			(const char* pref, PropItemVec& values)
+void CSE_ALifeCreatureCrow::FillProps(const char* pref, PropItemVec& values)
 {
-  	inherited::FillProps			(pref,values);
+    inherited::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
-bool CSE_ALifeCreatureCrow::used_ai_locations	() const
+bool CSE_ALifeCreatureCrow::used_ai_locations() const
 {
-	return						(false);
+    return (false);
 }
 
 
@@ -2010,607 +2010,607 @@ bool CSE_ALifeCreatureCrow::used_ai_locations	() const
 ////////////////////////////////////////////////////////////////////////////
 CSE_ALifeCreaturePhantom::CSE_ALifeCreaturePhantom(const char* caSection) : CSE_ALifeCreatureAbstract(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
-	m_flags.set					(flUseSwitches,false);
-	m_flags.set					(flSwitchOffline,false);
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
+    m_flags.set(flUseSwitches,false);
+    m_flags.set(flSwitchOffline,false);
 }
 
 CSE_ALifeCreaturePhantom::~CSE_ALifeCreaturePhantom()
 {
 }
 
-void CSE_ALifeCreaturePhantom::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeCreaturePhantom::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited::STATE_Read		(tNetPacket,size);
+    inherited::STATE_Read(tNetPacket,size);
 }
 
-void CSE_ALifeCreaturePhantom::STATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreaturePhantom::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
+    inherited::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifeCreaturePhantom::UPDATE_Read		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreaturePhantom::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeCreaturePhantom::UPDATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeCreaturePhantom::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeCreaturePhantom::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreaturePhantom::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCreaturePhantom::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+    }
 }
 
 void CSE_ALifeCreaturePhantom::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeCreaturePhantom::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeCreaturePhantom::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeCreaturePhantom::FillProps		(const char* pref, PropItemVec& values)
+void CSE_ALifeCreaturePhantom::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited::FillProps		(pref,values);
+    inherited::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
-bool CSE_ALifeCreaturePhantom::used_ai_locations	() const
+bool CSE_ALifeCreaturePhantom::used_ai_locations() const
 {
-	return						(false);
+    return (false);
 }
 
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeMonsterRat
 ////////////////////////////////////////////////////////////////////////////
-CSE_ALifeMonsterRat::CSE_ALifeMonsterRat	(const char* caSection) : CSE_ALifeMonsterAbstract(caSection), CSE_ALifeInventoryItem(caSection)
+CSE_ALifeMonsterRat::CSE_ALifeMonsterRat(const char* caSection) : CSE_ALifeMonsterAbstract(caSection), CSE_ALifeInventoryItem(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
-	// personal charactersitics
-	fEyeFov						= 120;
-	fEyeRange					= 10;
-	set_health					( 5 );	//fHealth						= 5;
-	fMinSpeed					= .5;
-	fMaxSpeed					= 1.5;
-	fAttackSpeed				= 4.0;
-	fMaxPursuitRadius			= 100;
-	fMaxHomeRadius				= 10;
-	// morale
-	fMoraleSuccessAttackQuant	= 20;
-	fMoraleDeathQuant			= -10;
-	fMoraleFearQuant			= -20;
-	fMoraleRestoreQuant			=  10;
-	u16MoraleRestoreTimeInterval= 3000;
-	fMoraleMinValue				= 0;
-	fMoraleMaxValue				= 100;
-	fMoraleNormalValue			= 66;
-	// attack
-	fHitPower					= 10.0;
-	u16HitInterval				= 1500;
-	fAttackDistance				= 0.7f;
-	fAttackAngle				= 45;
-	fAttackSuccessProbability	= 0.5f;
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
+    // personal charactersitics
+    fEyeFov = 120;
+    fEyeRange = 10;
+    set_health(5); //fHealth						= 5;
+    fMinSpeed = .5;
+    fMaxSpeed = 1.5;
+    fAttackSpeed = 4.0;
+    fMaxPursuitRadius = 100;
+    fMaxHomeRadius = 10;
+    // morale
+    fMoraleSuccessAttackQuant = 20;
+    fMoraleDeathQuant = -10;
+    fMoraleFearQuant = -20;
+    fMoraleRestoreQuant = 10;
+    u16MoraleRestoreTimeInterval= 3000;
+    fMoraleMinValue = 0;
+    fMoraleMaxValue = 100;
+    fMoraleNormalValue = 66;
+    // attack
+    fHitPower = 10.0;
+    u16HitInterval = 1500;
+    fAttackDistance = 0.7f;
+    fAttackAngle = 45;
+    fAttackSuccessProbability = 0.5f;
 }
 
-CSE_ALifeMonsterRat::~CSE_ALifeMonsterRat	()
+CSE_ALifeMonsterRat::~CSE_ALifeMonsterRat()
 {
 }
 
-void CSE_ALifeMonsterRat::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeMonsterRat::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket,size);
-	tNetPacket.r_float			(fEyeFov);
-	tNetPacket.r_float			(fEyeRange);
-	if (m_wVersion <= 5)
-		set_health				(tNetPacket.r_float());
-	
-	tNetPacket.r_float			(fMinSpeed);
-	tNetPacket.r_float			(fMaxSpeed);
-	tNetPacket.r_float			(fAttackSpeed);
-	tNetPacket.r_float			(fMaxPursuitRadius);
-	tNetPacket.r_float			(fMaxHomeRadius);
-	// morale
-	tNetPacket.r_float			(fMoraleSuccessAttackQuant);
-	tNetPacket.r_float			(fMoraleDeathQuant);
-	tNetPacket.r_float			(fMoraleFearQuant);
-	tNetPacket.r_float			(fMoraleRestoreQuant);
-	tNetPacket.r_u16			(u16MoraleRestoreTimeInterval);
-	tNetPacket.r_float			(fMoraleMinValue);
-	tNetPacket.r_float			(fMoraleMaxValue);
-	tNetPacket.r_float			(fMoraleNormalValue);
-	// attack
-	tNetPacket.r_float			(fHitPower);
-	tNetPacket.r_u16			(u16HitInterval);
-	tNetPacket.r_float			(fAttackDistance);
-	tNetPacket.r_float			(fAttackAngle);
-	tNetPacket.r_float			(fAttackSuccessProbability);
-	inherited2::STATE_Read		(tNetPacket,size);
+    inherited1::STATE_Read(tNetPacket,size);
+    tNetPacket.r_float(fEyeFov);
+    tNetPacket.r_float(fEyeRange);
+    if (m_wVersion <= 5)
+        set_health(tNetPacket.r_float());
+
+    tNetPacket.r_float(fMinSpeed);
+    tNetPacket.r_float(fMaxSpeed);
+    tNetPacket.r_float(fAttackSpeed);
+    tNetPacket.r_float(fMaxPursuitRadius);
+    tNetPacket.r_float(fMaxHomeRadius);
+    // morale
+    tNetPacket.r_float(fMoraleSuccessAttackQuant);
+    tNetPacket.r_float(fMoraleDeathQuant);
+    tNetPacket.r_float(fMoraleFearQuant);
+    tNetPacket.r_float(fMoraleRestoreQuant);
+    tNetPacket.r_u16(u16MoraleRestoreTimeInterval);
+    tNetPacket.r_float(fMoraleMinValue);
+    tNetPacket.r_float(fMoraleMaxValue);
+    tNetPacket.r_float(fMoraleNormalValue);
+    // attack
+    tNetPacket.r_float(fHitPower);
+    tNetPacket.r_u16(u16HitInterval);
+    tNetPacket.r_float(fAttackDistance);
+    tNetPacket.r_float(fAttackAngle);
+    tNetPacket.r_float(fAttackSuccessProbability);
+    inherited2::STATE_Read(tNetPacket,size);
 }
 
-void CSE_ALifeMonsterRat::STATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterRat::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	tNetPacket.w_float			(fEyeFov);
-	tNetPacket.w_float			(fEyeRange);
-	tNetPacket.w_float			(fMinSpeed);
-	tNetPacket.w_float			(fMaxSpeed);
-	tNetPacket.w_float			(fAttackSpeed);
-	tNetPacket.w_float			(fMaxPursuitRadius);
-	tNetPacket.w_float			(fMaxHomeRadius);
-	// morale
-	tNetPacket.w_float			(fMoraleSuccessAttackQuant);
-	tNetPacket.w_float			(fMoraleDeathQuant);
-	tNetPacket.w_float			(fMoraleFearQuant);
-	tNetPacket.w_float			(fMoraleRestoreQuant);
-	tNetPacket.w_u16			(u16MoraleRestoreTimeInterval);
-	tNetPacket.w_float			(fMoraleMinValue);
-	tNetPacket.w_float			(fMoraleMaxValue);
-	tNetPacket.w_float			(fMoraleNormalValue);
-	// attack
-	tNetPacket.w_float			(fHitPower);
-	tNetPacket.w_u16			(u16HitInterval);
-	tNetPacket.w_float			(fAttackDistance);
-	tNetPacket.w_float			(fAttackAngle);
-	tNetPacket.w_float			(fAttackSuccessProbability);
-	inherited2::STATE_Write		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    tNetPacket.w_float(fEyeFov);
+    tNetPacket.w_float(fEyeRange);
+    tNetPacket.w_float(fMinSpeed);
+    tNetPacket.w_float(fMaxSpeed);
+    tNetPacket.w_float(fAttackSpeed);
+    tNetPacket.w_float(fMaxPursuitRadius);
+    tNetPacket.w_float(fMaxHomeRadius);
+    // morale
+    tNetPacket.w_float(fMoraleSuccessAttackQuant);
+    tNetPacket.w_float(fMoraleDeathQuant);
+    tNetPacket.w_float(fMoraleFearQuant);
+    tNetPacket.w_float(fMoraleRestoreQuant);
+    tNetPacket.w_u16(u16MoraleRestoreTimeInterval);
+    tNetPacket.w_float(fMoraleMinValue);
+    tNetPacket.w_float(fMoraleMaxValue);
+    tNetPacket.w_float(fMoraleNormalValue);
+    // attack
+    tNetPacket.w_float(fHitPower);
+    tNetPacket.w_u16(u16HitInterval);
+    tNetPacket.w_float(fAttackDistance);
+    tNetPacket.w_float(fAttackAngle);
+    tNetPacket.w_float(fAttackSuccessProbability);
+    inherited2::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifeMonsterRat::UPDATE_Read		(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterRat::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
-	inherited2::UPDATE_Read		(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeMonsterRat::UPDATE_Write		(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterRat::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
-	inherited2::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeMonsterRat::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object, "CSE_ALifeMonsterRat::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-		Object << fEyeFov << fEyeRange << fMinSpeed << fMaxSpeed << fAttackSpeed << fMaxPursuitRadius
-			<< fMaxHomeRadius << fMoraleSuccessAttackQuant << fMoraleDeathQuant << fMoraleFearQuant
-			<< fMoraleRestoreQuant << u16MoraleRestoreTimeInterval << fMoraleMinValue << fMoraleMaxValue
-			<< fMoraleNormalValue << fHitPower << u16HitInterval << fAttackDistance << fAttackAngle 
-			<< fAttackSuccessProbability;
-	}
+    BEGIN_CHUNK(Object, "CSE_ALifeMonsterRat::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+        Object << fEyeFov << fEyeRange << fMinSpeed << fMaxSpeed << fAttackSpeed << fMaxPursuitRadius
+            << fMaxHomeRadius << fMoraleSuccessAttackQuant << fMoraleDeathQuant << fMoraleFearQuant
+            << fMoraleRestoreQuant << u16MoraleRestoreTimeInterval << fMoraleMinValue << fMoraleMaxValue
+            << fMoraleNormalValue << fHitPower << u16HitInterval << fAttackDistance << fAttackAngle
+            << fAttackSuccessProbability;
+    }
 }
 
 void CSE_ALifeMonsterRat::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterRat::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterRat::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+    }
 }
 
-CSE_Abstract *CSE_ALifeMonsterRat::init			()
+CSE_Abstract *CSE_ALifeMonsterRat::init()
 {
-	inherited1::init			();
-	inherited2::init			();
-	return						(base());
+    inherited1::init();
+    inherited2::init();
+    return (base());
 }
 
-CSE_Abstract *CSE_ALifeMonsterRat::base			()
+CSE_Abstract *CSE_ALifeMonsterRat::base()
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
-const CSE_Abstract *CSE_ALifeMonsterRat::base	() const
+const CSE_Abstract *CSE_ALifeMonsterRat::base() const
 {
-	return						(inherited1::base());
+    return (inherited1::base());
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeMonsterRat::FillProps			(const char* pref, PropItemVec& items)
+void CSE_ALifeMonsterRat::FillProps(const char* pref, PropItemVec& items)
 {
-	inherited1::FillProps		(pref, items);
-	inherited2::FillProps		(pref, items);
-	// personal characteristics
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Field of view" 		),&fEyeFov,							0,170,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Eye range" 			),&fEyeRange,						0,300,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Minimum speed" 		),&fMinSpeed,						0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Maximum speed" 		),&fMaxSpeed,						0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Attack speed" 			),&fAttackSpeed,					0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Pursuit distance" 		),&fMaxPursuitRadius,				0,300,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Home distance" 		),&fMaxHomeRadius,					0,300,10);
-	// morale																			
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Success attack quant" 	),&fMoraleSuccessAttackQuant,		-100,100,5);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Death quant" 			),&fMoraleDeathQuant,				-100,100,5);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Fear quant" 			),&fMoraleFearQuant,				-100,100,5);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Restore quant" 		),&fMoraleRestoreQuant,				-100,100,5);
-	PHelper().CreateNumeric  			(items, PrepareKey(pref,*s_name,"Morale",		"Restore time interval" ),&u16MoraleRestoreTimeInterval,	0,65535,500);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Minimum value" 		),&fMoraleMinValue,					-100,100,5);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Maximum value" 		),&fMoraleMaxValue,					-100,100,5);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Morale",		"Normal value" 			),&fMoraleNormalValue,				-100,100,5);
-	// attack																			 	
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Hit power" 			),&fHitPower,						0,200,5);
-	PHelper().CreateNumeric  			(items, PrepareKey(pref,*s_name,"Attack",		"Hit interval" 			),&u16HitInterval,					0,65535,500);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Distance" 				),&fAttackDistance,					0,300,10);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Maximum angle" 		),&fAttackAngle,					0,180,10);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Success probability" 	),&fAttackSuccessProbability,		0,100,1);
-}	
+    inherited1::FillProps(pref, items);
+    inherited2::FillProps(pref, items);
+    // personal characteristics
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Field of view"),&fEyeFov, 0,170,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Eye range"),&fEyeRange, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Minimum speed"),&fMinSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Maximum speed"),&fMaxSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Attack speed"),&fAttackSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Pursuit distance"),&fMaxPursuitRadius, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Home distance"),&fMaxHomeRadius, 0,300,10);
+    // morale
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Success attack quant"),&fMoraleSuccessAttackQuant, -100,100,5);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Death quant"),&fMoraleDeathQuant, -100,100,5);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Fear quant"),&fMoraleFearQuant, -100,100,5);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Restore quant"),&fMoraleRestoreQuant, -100,100,5);
+    PHelper().CreateNumeric(items, PrepareKey(pref,*s_name,"Morale", "Restore time interval"),&u16MoraleRestoreTimeInterval, 0,65535,500);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Minimum value"),&fMoraleMinValue, -100,100,5);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Maximum value"),&fMoraleMaxValue, -100,100,5);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Morale", "Normal value"),&fMoraleNormalValue, -100,100,5);
+    // attack
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Hit power"),&fHitPower, 0,200,5);
+    PHelper().CreateNumeric(items, PrepareKey(pref,*s_name,"Attack", "Hit interval"),&u16HitInterval, 0,65535,500);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Distance"),&fAttackDistance, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Maximum angle"),&fAttackAngle, 0,180,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Success probability"),&fAttackSuccessProbability, 0,100,1);
+}
 #endif // #ifndef XRGAME_EXPORTS
 
-bool CSE_ALifeMonsterRat::bfUseful		()
+bool CSE_ALifeMonsterRat::bfUseful()
 {
-	return						(!smart_cast<CSE_ALifeGroupAbstract*>(this) && (get_health() <= EPS_L));
+    return (!smart_cast<CSE_ALifeGroupAbstract*>(this) && (get_health() <= EPS_L));
 }
 
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeMonsterZombie
 ////////////////////////////////////////////////////////////////////////////
-CSE_ALifeMonsterZombie::CSE_ALifeMonsterZombie	(const char* caSection) : CSE_ALifeMonsterAbstract(caSection)
+CSE_ALifeMonsterZombie::CSE_ALifeMonsterZombie(const char* caSection) : CSE_ALifeMonsterAbstract(caSection)
 {
-	if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
-		set_visual				(pSettings->r_string(caSection,"visual"));
-	// personal charactersitics
-	fEyeFov						= 120;
-	fEyeRange					= 30;
-	set_health					( 200 );	//fHealth						= 200;
-	fMinSpeed					= 1.5;
-	fMaxSpeed					= 1.75;
-	fAttackSpeed				= 2.0;
-	fMaxPursuitRadius			= 100;
-	fMaxHomeRadius				= 30;
-	// attack
-	fHitPower					= 20.0;
-	u16HitInterval				= 1000;
-	fAttackDistance				= 1.0f;
-	fAttackAngle				= 15;
+    if (pSettings->section_exist(caSection) && pSettings->line_exist(caSection,"visual"))
+        set_visual(pSettings->r_string(caSection,"visual"));
+    // personal charactersitics
+    fEyeFov = 120;
+    fEyeRange = 30;
+    set_health(200); //fHealth						= 200;
+    fMinSpeed = 1.5;
+    fMaxSpeed = 1.75;
+    fAttackSpeed = 2.0;
+    fMaxPursuitRadius = 100;
+    fMaxHomeRadius = 30;
+    // attack
+    fHitPower = 20.0;
+    u16HitInterval = 1000;
+    fAttackDistance = 1.0f;
+    fAttackAngle = 15;
 }
 
 CSE_ALifeMonsterZombie::~CSE_ALifeMonsterZombie()
 {
 }
 
-void CSE_ALifeMonsterZombie::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeMonsterZombie::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	// inherited properties
-	inherited::STATE_Read		(tNetPacket,size);
-	// personal characteristics
-	tNetPacket.r_float			(fEyeFov);
-	tNetPacket.r_float			(fEyeRange);
-	if (m_wVersion <= 5)
-		set_health				( tNetPacket.r_float() );
+    // inherited properties
+    inherited::STATE_Read(tNetPacket,size);
+    // personal characteristics
+    tNetPacket.r_float(fEyeFov);
+    tNetPacket.r_float(fEyeRange);
+    if (m_wVersion <= 5)
+        set_health(tNetPacket.r_float());
 
-	tNetPacket.r_float			(fMinSpeed);
-	tNetPacket.r_float			(fMaxSpeed);
-	tNetPacket.r_float			(fAttackSpeed);
-	tNetPacket.r_float			(fMaxPursuitRadius);
-	tNetPacket.r_float			(fMaxHomeRadius);
-	// attack
-	tNetPacket.r_float			(fHitPower);
-	tNetPacket.r_u16			(u16HitInterval);
-	tNetPacket.r_float			(fAttackDistance);
-	tNetPacket.r_float			(fAttackAngle);
+    tNetPacket.r_float(fMinSpeed);
+    tNetPacket.r_float(fMaxSpeed);
+    tNetPacket.r_float(fAttackSpeed);
+    tNetPacket.r_float(fMaxPursuitRadius);
+    tNetPacket.r_float(fMaxHomeRadius);
+    // attack
+    tNetPacket.r_float(fHitPower);
+    tNetPacket.r_u16(u16HitInterval);
+    tNetPacket.r_float(fAttackDistance);
+    tNetPacket.r_float(fAttackAngle);
 }
 
-void CSE_ALifeMonsterZombie::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterZombie::STATE_Write(NET_Packet &tNetPacket)
 {
-	// inherited properties
-	inherited::STATE_Write		(tNetPacket);
-	// personal characteristics
-	tNetPacket.w_float			(fEyeFov);
-	tNetPacket.w_float			(fEyeRange);
-	tNetPacket.w_float			(fMinSpeed);
-	tNetPacket.w_float			(fMaxSpeed);
-	tNetPacket.w_float			(fAttackSpeed);
-	tNetPacket.w_float			(fMaxPursuitRadius);
-	tNetPacket.w_float			(fMaxHomeRadius);
-	// attack
-	tNetPacket.w_float			(fHitPower);
-	tNetPacket.w_u16			(u16HitInterval);
-	tNetPacket.w_float			(fAttackDistance);
-	tNetPacket.w_float			(fAttackAngle);
+    // inherited properties
+    inherited::STATE_Write(tNetPacket);
+    // personal characteristics
+    tNetPacket.w_float(fEyeFov);
+    tNetPacket.w_float(fEyeRange);
+    tNetPacket.w_float(fMinSpeed);
+    tNetPacket.w_float(fMaxSpeed);
+    tNetPacket.w_float(fAttackSpeed);
+    tNetPacket.w_float(fMaxPursuitRadius);
+    tNetPacket.w_float(fMaxHomeRadius);
+    // attack
+    tNetPacket.w_float(fHitPower);
+    tNetPacket.w_u16(u16HitInterval);
+    tNetPacket.w_float(fAttackDistance);
+    tNetPacket.w_float(fAttackAngle);
 }
 
-void CSE_ALifeMonsterZombie::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterZombie::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifeMonsterZombie::UPDATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterZombie::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeMonsterZombie::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterZombie::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-		Object << fEyeFov << fEyeRange << fMinSpeed << fMaxSpeed << fAttackSpeed << fMaxPursuitRadius
-			<< fMaxHomeRadius << fHitPower << u16HitInterval << fAttackDistance << fAttackAngle;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterZombie::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+        Object << fEyeFov << fEyeRange << fMinSpeed << fMaxSpeed << fAttackSpeed << fMaxPursuitRadius
+            << fMaxHomeRadius << fHitPower << u16HitInterval << fAttackDistance << fAttackAngle;
+    }
 }
 
 void CSE_ALifeMonsterZombie::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterZombie::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterZombie::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeMonsterZombie::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeMonsterZombie::FillProps(const char* pref, PropItemVec& items)
 {
-   	inherited::FillProps			(pref, items);
-	// personal characteristics
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Field of view" 		),&fEyeFov,							0,170,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Eye range" 			),&fEyeRange,						0,300,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Minimum speed" 		),&fMinSpeed,						0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Maximum speed" 		),&fMaxSpeed,						0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Attack speed" 			),&fAttackSpeed,					0,10,0.1f);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Pursuit distance" 		),&fMaxPursuitRadius,				0,300,10);
-   	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Personal",	"Home distance" 		),&fMaxHomeRadius,					0,300,10);
-	// attack																			 	
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Hit power" 			),&fHitPower,						0,200,5);
-	PHelper().CreateNumeric  			(items, PrepareKey(pref,*s_name,"Attack",		"Hit interval" 			),&u16HitInterval,					0,65535,500);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Distance" 				),&fAttackDistance,					0,300,10);
-	PHelper().CreateFloat			(items, PrepareKey(pref,*s_name,"Attack",		"Maximum angle" 		),&fAttackAngle,					0,100,1);
+    inherited::FillProps(pref, items);
+    // personal characteristics
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Field of view"),&fEyeFov, 0,170,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Eye range"),&fEyeRange, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Minimum speed"),&fMinSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Maximum speed"),&fMaxSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Attack speed"),&fAttackSpeed, 0,10,0.1f);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Pursuit distance"),&fMaxPursuitRadius, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Personal", "Home distance"),&fMaxHomeRadius, 0,300,10);
+    // attack
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Hit power"),&fHitPower, 0,200,5);
+    PHelper().CreateNumeric(items, PrepareKey(pref,*s_name,"Attack", "Hit interval"),&u16HitInterval, 0,65535,500);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Distance"),&fAttackDistance, 0,300,10);
+    PHelper().CreateFloat(items, PrepareKey(pref,*s_name,"Attack", "Maximum angle"),&fAttackAngle, 0,100,1);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 //////////////////////////////////////////////////////////////////////////
 // CSE_ALifeMonsterBase
 //////////////////////////////////////////////////////////////////////////
-CSE_ALifeMonsterBase::CSE_ALifeMonsterBase	(const char* caSection) : CSE_ALifeMonsterAbstract(caSection),CSE_PHSkeleton(caSection)
+CSE_ALifeMonsterBase::CSE_ALifeMonsterBase(const char* caSection) : CSE_ALifeMonsterAbstract(caSection),CSE_PHSkeleton(caSection)
 {
-    set_visual					(pSettings->r_string(caSection,"visual"));
-	m_spec_object_id			= ALife::INVALID_OBJECT_ID;
+    set_visual(pSettings->r_string(caSection,"visual"));
+    m_spec_object_id = ALife::INVALID_OBJECT_ID;
 
 #ifdef XRGAME_EXPORTS
-	physics_state = new net_physics_state;
+    physics_state = new net_physics_state;
 #endif
 }
 
 CSE_ALifeMonsterBase::~CSE_ALifeMonsterBase()
 {
 #ifdef XRGAME_EXPORTS
-	xr_delete(physics_state);
+    xr_delete(physics_state);
 #endif
 }
 
-void CSE_ALifeMonsterBase::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifeMonsterBase::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket,size);
-	if(m_wVersion>=68)
-		inherited2::STATE_Read		(tNetPacket,size);
+    inherited1::STATE_Read(tNetPacket,size);
+    if (m_wVersion>=68)
+        inherited2::STATE_Read(tNetPacket,size);
 
-	if (m_wVersion >= 109)
-	{
-		m_spec_object_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && m_spec_object_id == u16(-1))
-			m_spec_object_id = ALife::INVALID_OBJECT_ID;
-	}
+    if (m_wVersion >= 109)
+    {
+        m_spec_object_id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+        if (m_wVersion < SPAWN_VERSION_U32_ID && m_spec_object_id == u16(-1))
+            m_spec_object_id = ALife::INVALID_OBJECT_ID;
+    }
 
 }
 
-void CSE_ALifeMonsterBase::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterBase::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	inherited2::STATE_Write		(tNetPacket);
-	if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
-	{
-		R_ASSERT2(m_spec_object_id == ALife::INVALID_OBJECT_ID || m_spec_object_id < u16(-1), "Object ID does not fit legacy spawn format");
-		tNetPacket.w_u16(u16(m_spec_object_id));
-	}
-	else
-		tNetPacket.w_object_id(m_spec_object_id);
+    inherited1::STATE_Write(tNetPacket);
+    inherited2::STATE_Write(tNetPacket);
+    if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+    {
+        R_ASSERT2(m_spec_object_id == ALife::INVALID_OBJECT_ID || m_spec_object_id < u16(-1), "Object ID does not fit legacy spawn format");
+        tNetPacket.w_u16(u16(m_spec_object_id));
+    }
+    else
+        tNetPacket.w_object_id(m_spec_object_id);
 }
 
 void CSE_ALifeMonsterBase::SyncWrite(NET_Packet& Packet)
 {
-	Packet.w_angle8(o_torso.pitch);
-	Packet.w_angle8(o_torso.yaw);
+    Packet.w_angle8(o_torso.pitch);
+    Packet.w_angle8(o_torso.yaw);
 
-	Packet << phSyncFlag;
+    Packet << phSyncFlag;
 
-	if (phSyncFlag) 
-	{
+    if (phSyncFlag)
+    {
 #ifdef XRGAME_EXPORTS
-		physics_state->write(Packet);
+        physics_state->write(Packet);
 #endif
-	}
-	else 
-	{
-		Packet << o_Position;
-	}
+    }
+    else
+    {
+        Packet << o_Position;
+    }
 
-	// Sound Sync
-	Packet << m_snd_sync_flag;
+    // Sound Sync
+    Packet << m_snd_sync_flag;
 
-	if (m_snd_sync_flag != eMonsterSound::monster_sound_no) 
-	{
-		Packet << m_snd_sync_sound;
+    if (m_snd_sync_flag != eMonsterSound::monster_sound_no)
+    {
+        Packet << m_snd_sync_sound;
 
-		if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
-		{
-			Packet << m_snd_sync_sound_delay;
-		}
-	}
+        if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
+        {
+            Packet << m_snd_sync_sound_delay;
+        }
+    }
 
-	Packet << u_motion_idx;
-	Packet << u_motion_slot;
+    Packet << u_motion_idx;
+    Packet << u_motion_slot;
 
-	float whealth = f_health;
-	clamp(whealth, 0.f, 1.f);
+    float whealth = f_health;
+    clamp(whealth, 0.f, 1.f);
 
-	Packet.w_float_q8(whealth, 0, 1);
+    Packet.w_float_q8(whealth, 0, 1);
 
-	Packet.w_u8(m_flags.flags);
-	if (m_flags.test(fHasCustomSyncFlag))
-	{
-		Packet.w_u8(m_custom_flags);
-	}
+    Packet.w_u8(m_flags.flags);
+    if (m_flags.test(fHasCustomSyncFlag))
+    {
+        Packet.w_u8(m_custom_flags);
+    }
 }
 
 void CSE_ALifeMonsterBase::SyncRead(NET_Packet& Packet)
 {
-	Packet.r_angle8(o_torso.pitch);
-	Packet.r_angle8(o_torso.yaw);
+    Packet.r_angle8(o_torso.pitch);
+    Packet.r_angle8(o_torso.yaw);
 
-	Packet >> phSyncFlag;
+    Packet >> phSyncFlag;
 
-	if (phSyncFlag)
-	{
+    if (phSyncFlag)
+    {
 #ifdef XRGAME_EXPORTS
-		physics_state->read(Packet);
-		o_Position.set(physics_state->physics_position);
+        physics_state->read(Packet);
+        o_Position.set(physics_state->physics_position);
 #endif
-	}
-	else
-	{
-		Packet >> o_Position;
-	}
+    }
+    else
+    {
+        Packet >> o_Position;
+    }
 
-	// Sound Sync
-	Packet >> m_snd_sync_flag;
+    // Sound Sync
+    Packet >> m_snd_sync_flag;
 
-	if (m_snd_sync_flag != eMonsterSound::monster_sound_no)
-	{
-		Packet >> m_snd_sync_sound;
+    if (m_snd_sync_flag != eMonsterSound::monster_sound_no)
+    {
+        Packet >> m_snd_sync_sound;
 
-		if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
-		{
-			Packet >> m_snd_sync_sound_delay;
-		}
-	}
+        if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
+        {
+            Packet >> m_snd_sync_sound_delay;
+        }
+    }
 
-	// Sound Sync
-	Packet >> u_motion_idx;
-	Packet >> u_motion_slot;
+    // Sound Sync
+    Packet >> u_motion_idx;
+    Packet >> u_motion_slot;
 
-	float health = 0;
-	Packet.r_float_q8(health, 0, 1);
-	set_health(health);
+    float health = 0;
+    Packet.r_float_q8(health, 0, 1);
+    set_health(health);
 
-	Packet.r_u8(m_flags.flags);
-	if (m_flags.test(fHasCustomSyncFlag))
-	{
-		Packet.r_u8(m_custom_flags);
-	}
+    Packet.r_u8(m_flags.flags);
+    if (m_flags.test(fHasCustomSyncFlag))
+    {
+        Packet.r_u8(m_custom_flags);
+    }
 }
 
-void CSE_ALifeMonsterBase::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifeMonsterBase::UPDATE_Read(NET_Packet &tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-	if(g_pGamePersistent->GameType() != eGameIDSingle)
-	{
-		return;
-	}
+    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    {
+        return;
+    }
 #endif
-	
-	inherited1::UPDATE_Read(tNetPacket);
-	inherited2::UPDATE_Read(tNetPacket);
+
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
 }
 
 void CSE_ALifeMonsterBase::UPDATE_Write(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-	if(g_pGamePersistent->GameType() != eGameIDSingle) 
-	{
-		return;
-	}
+    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    {
+        return;
+    }
 #endif
 
-	inherited1::UPDATE_Write(tNetPacket);
-	inherited2::UPDATE_Write(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifeMonsterBase::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterBase::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-		Object << m_spec_object_id;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterBase::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+        Object << m_spec_object_id;
+    }
 }
 
 void CSE_ALifeMonsterBase::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeMonsterBase::UPDATE")
-	{
+    BEGIN_CHUNK(Object,"CSE_ALifeMonsterBase::UPDATE")
+    {
 #ifdef XRGAME_EXPORTS
-		if (g_pGamePersistent->GameType() != eGameIDSingle)
-		{
-			Object << o_torso.pitch << o_torso.yaw << phSyncFlag;
-			if (phSyncFlag) {
-				physics_state->serialize(Object);
-			}
-			else {
-				Object << o_Position;
-			}
-			// Sound Sync
-			{
-				u8* Value = (u8*)&m_snd_sync_flag;
-				Object << *Value;
-			}
-			if (m_snd_sync_flag != eMonsterSound::monster_sound_no) {
-				Object << m_snd_sync_sound;
-				if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay) {
-					Object << m_snd_sync_sound_delay;
-				}
-			}
-			// Sound Sync
-			Object << u_motion_idx << u_motion_slot << f_health;
-			set_health(f_health);
-			return;
-		}
+        if (g_pGamePersistent->GameType() != eGameIDSingle)
+        {
+            Object << o_torso.pitch << o_torso.yaw << phSyncFlag;
+            if (phSyncFlag) {
+                physics_state->serialize(Object);
+            }
+            else {
+                Object << o_Position;
+            }
+            // Sound Sync
+            {
+                u8* Value = (u8*)&m_snd_sync_flag;
+                Object << *Value;
+            }
+            if (m_snd_sync_flag != eMonsterSound::monster_sound_no) {
+                Object << m_snd_sync_sound;
+                if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay) {
+                    Object << m_snd_sync_sound_delay;
+                }
+            }
+            // Sound Sync
+            Object << u_motion_idx << u_motion_slot << f_health;
+            set_health(f_health);
+            return;
+        }
 #endif
 
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-	}
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+    }
 }
 
-bool CSE_ALifeMonsterBase::Net_Relevant() 
+bool CSE_ALifeMonsterBase::Net_Relevant()
 {
 #ifdef XRGAME_EXPORTS
-	if(g_pGamePersistent->GameType() != eGameIDSingle)
-	{
-		return g_Alive();
-	}
+    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    {
+        return g_Alive();
+    }
 #endif
-	return inherited1::Net_Relevant();
+    return inherited1::Net_Relevant();
 }
 
 void CSE_ALifeMonsterBase::load(NET_Packet &tNetPacket)
 {
-	inherited1::load(tNetPacket);
-	inherited2::load(tNetPacket);
+    inherited1::load(tNetPacket);
+    inherited2::load(tNetPacket);
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeMonsterBase::FillProps	(const char* pref, PropItemVec& values)
+void CSE_ALifeMonsterBase::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited1::FillProps			(pref,values);
-	inherited2::FillProps			(pref,values);
+    inherited1::FillProps(pref,values);
+    inherited2::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
 //////////////////////////////////////////////////////////////////////////
 // CSE_ALifePsyDogPhantom
 //////////////////////////////////////////////////////////////////////////
-CSE_ALifePsyDogPhantom::CSE_ALifePsyDogPhantom	(const char* caSection) : CSE_ALifeMonsterBase(caSection)
+CSE_ALifePsyDogPhantom::CSE_ALifePsyDogPhantom(const char* caSection) : CSE_ALifeMonsterBase(caSection)
 {
 }
 
@@ -2618,46 +2618,46 @@ CSE_ALifePsyDogPhantom::~CSE_ALifePsyDogPhantom()
 {
 }
 
-void CSE_ALifePsyDogPhantom::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+void CSE_ALifePsyDogPhantom::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited::STATE_Read		(tNetPacket,size);
+    inherited::STATE_Read(tNetPacket,size);
 }
 
-void CSE_ALifePsyDogPhantom::STATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifePsyDogPhantom::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::STATE_Write		(tNetPacket);
+    inherited::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifePsyDogPhantom::UPDATE_Read	(NET_Packet	&tNetPacket)
+void CSE_ALifePsyDogPhantom::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Read		(tNetPacket);
+    inherited::UPDATE_Read(tNetPacket);
 }
 
-void CSE_ALifePsyDogPhantom::UPDATE_Write	(NET_Packet	&tNetPacket)
+void CSE_ALifePsyDogPhantom::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited::UPDATE_Write		(tNetPacket);
+    inherited::UPDATE_Write(tNetPacket);
 }
 
 void CSE_ALifePsyDogPhantom::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifePsyDogPhantom::STATE")
-	{
-		inherited::STATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifePsyDogPhantom::STATE")
+    {
+        inherited::STATE_Serialize(Object);
+    }
 }
 
 void CSE_ALifePsyDogPhantom::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifePsyDogPhantom::UPDATE")
-	{
-		inherited::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifePsyDogPhantom::UPDATE")
+    {
+        inherited::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifePsyDogPhantom::FillProps	(const char* pref, PropItemVec& values)
+void CSE_ALifePsyDogPhantom::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited::FillProps			(pref,values);
+    inherited::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
@@ -2672,92 +2672,92 @@ CSE_ALifeHumanAbstract::~CSE_ALifeHumanAbstract()
 {
 }
 
-CALifeMonsterBrain *CSE_ALifeHumanAbstract::create_brain	()
+CALifeMonsterBrain *CSE_ALifeHumanAbstract::create_brain()
 {
-	m_brain						= new CALifeHumanBrain(this);
-	return						(m_brain);
+    m_brain = new CALifeHumanBrain(this);
+    return (m_brain);
 }
 
-CSE_Abstract *CSE_ALifeHumanAbstract::init			()
+CSE_Abstract *CSE_ALifeHumanAbstract::init()
 {
-	inherited1::init			();
-	inherited2::init			();
+    inherited1::init();
+    inherited2::init();
 
-	return						(base());
+    return (base());
 }
 
-CSE_Abstract *CSE_ALifeHumanAbstract::base			()
+CSE_Abstract *CSE_ALifeHumanAbstract::base()
 {
-	return						(inherited2::base());
+    return (inherited2::base());
 }
 
-const CSE_Abstract *CSE_ALifeHumanAbstract::base	() const
+const CSE_Abstract *CSE_ALifeHumanAbstract::base() const
 {
-	return						(inherited2::base());
+    return (inherited2::base());
 }
 
-void CSE_ALifeHumanAbstract::STATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeHumanAbstract::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	inherited2::STATE_Write		(tNetPacket);
-	brain().on_state_write		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    inherited2::STATE_Write(tNetPacket);
+    brain().on_state_write(tNetPacket);
 }
 
-void CSE_ALifeHumanAbstract::STATE_Read		(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeHumanAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket, size);
-	inherited2::STATE_Read		(tNetPacket, size);
-	brain().on_state_read		(tNetPacket);
-	if ((m_wVersion >= 110) && (m_wVersion < 112))
-	{
-		const u16 id = tNetPacket.r_u16();
-		m_smart_terrain_id = id == u16(-1) ? ALife::INVALID_OBJECT_ID : id;
-	}
+    inherited1::STATE_Read(tNetPacket, size);
+    inherited2::STATE_Read(tNetPacket, size);
+    brain().on_state_read(tNetPacket);
+    if ((m_wVersion >= 110) && (m_wVersion < 112))
+    {
+        const u16 id = tNetPacket.r_u16();
+        m_smart_terrain_id = id == u16(-1) ? ALife::INVALID_OBJECT_ID : id;
+    }
 }
 
-void CSE_ALifeHumanAbstract::UPDATE_Write	(NET_Packet &tNetPacket)
+void CSE_ALifeHumanAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
-	inherited2::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
 };
 
-void CSE_ALifeHumanAbstract::UPDATE_Read	(NET_Packet &tNetPacket)
+void CSE_ALifeHumanAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
-	inherited2::UPDATE_Read		(tNetPacket);
-	
-	if (m_wVersion < 110) {
-		tNetPacket.r_u32		();
-		tNetPacket.r_u32		();
-		tNetPacket.r_u32		();
-	}
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
+
+    if (m_wVersion < 110) {
+        tNetPacket.r_u32();
+        tNetPacket.r_u32();
+        tNetPacket.r_u32();
+    }
 };
 
 void CSE_ALifeHumanAbstract::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeHumanAbstract::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-		brain().on_state_serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeHumanAbstract::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+        brain().on_state_serialize(Object);
+    }
 }
 
 void CSE_ALifeHumanAbstract::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeHumanAbstract::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeHumanAbstract::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeHumanAbstract::FillProps		(const char* pref, PropItemVec& items)
+void CSE_ALifeHumanAbstract::FillProps(const char* pref, PropItemVec& items)
 {
-  	inherited1::FillProps		(pref,items);
-  	inherited2::FillProps		(pref,items);
-	PHelper().CreateFlag		(items,	PrepareKey(pref,*s_name,"Group behaviour"),			&m_flags,			flGroupBehaviour);
+    inherited1::FillProps(pref,items);
+    inherited2::FillProps(pref,items);
+    PHelper().CreateFlag(items, PrepareKey(pref,*s_name,"Group behaviour"), &m_flags, flGroupBehaviour);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
@@ -2766,110 +2766,110 @@ void CSE_ALifeHumanAbstract::FillProps		(const char* pref, PropItemVec& items)
 //////////////////////////////////////////////////////////////////////////
 CSE_ALifeHumanStalker::CSE_ALifeHumanStalker(const char* caSection) : CSE_ALifeHumanAbstract(caSection),CSE_PHSkeleton(caSection)
 {
-	m_trader_flags.set			(eTraderFlagInfiniteAmmo,true);
-	m_start_dialog				= "";
+    m_trader_flags.set(eTraderFlagInfiniteAmmo,true);
+    m_start_dialog = "";
 }
 
 CSE_ALifeHumanStalker::~CSE_ALifeHumanStalker()
 {
 }
 
-void CSE_ALifeHumanStalker::STATE_Write		(NET_Packet &tNetPacket)
+void CSE_ALifeHumanStalker::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
-	inherited2::STATE_Write		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
+    inherited2::STATE_Write(tNetPacket);
 }
 
-void CSE_ALifeHumanStalker::STATE_Read		(NET_Packet &tNetPacket, u16 size)
+void CSE_ALifeHumanStalker::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-	inherited1::STATE_Read		(tNetPacket, size);
-	
-	if (m_wVersion > 67)
-		inherited2::STATE_Read	(tNetPacket, size);
+    inherited1::STATE_Read(tNetPacket, size);
 
-	if ((m_wVersion > 90) && (m_wVersion < 111))
-		tNetPacket.r_u8			();
+    if (m_wVersion > 67)
+        inherited2::STATE_Read(tNetPacket, size);
+
+    if ((m_wVersion > 90) && (m_wVersion < 111))
+        tNetPacket.r_u8();
 }
 
 void CSE_ALifeHumanStalker::UPDATE_Write(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-	if (g_pGamePersistent->GameType() != eGameIDSingle)
-	{
-		return;
-	}
+    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    {
+        return;
+    }
 #endif
 
-	inherited1::UPDATE_Write(tNetPacket);
-	inherited2::UPDATE_Write(tNetPacket);
-	tNetPacket.w_stringZ(m_start_dialog);
+    inherited1::UPDATE_Write(tNetPacket);
+    inherited2::UPDATE_Write(tNetPacket);
+    tNetPacket.w_stringZ(m_start_dialog);
 }
 
 void CSE_ALifeHumanStalker::UPDATE_Read(NET_Packet& tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
-	if (g_pGamePersistent->GameType() != eGameIDSingle)
-	{
-		return;
-	}
+    if (g_pGamePersistent->GameType() != eGameIDSingle)
+    {
+        return;
+    }
 #endif
 
-	inherited1::UPDATE_Read(tNetPacket);
-	inherited2::UPDATE_Read(tNetPacket);
-	tNetPacket.r_stringZ(m_start_dialog);
+    inherited1::UPDATE_Read(tNetPacket);
+    inherited2::UPDATE_Read(tNetPacket);
+    tNetPacket.r_stringZ(m_start_dialog);
 }
 
 void CSE_ALifeHumanStalker::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeHumanStalker::STATE")
-	{
-		inherited1::STATE_Serialize(Object);
-		inherited2::STATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeHumanStalker::STATE")
+    {
+        inherited1::STATE_Serialize(Object);
+        inherited2::STATE_Serialize(Object);
+    }
 }
 
 void CSE_ALifeHumanStalker::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeHumanStalker::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-		inherited2::UPDATE_Serialize(Object);
-		Object << m_start_dialog;
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeHumanStalker::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+        inherited2::UPDATE_Serialize(Object);
+        Object << m_start_dialog;
+    }
 }
 
 void CSE_ALifeHumanStalker::SyncRead(NET_Packet& Packet)
 {
 #ifdef XRGAME_EXPORTS
-	m_state_mngr.CSE_StateRead(Packet);
-	m_state_mngr.GetStateCSE(this);
+    m_state_mngr.CSE_StateRead(Packet);
+    m_state_mngr.GetStateCSE(this);
 #endif
 }
 
 void CSE_ALifeHumanStalker::SyncWrite(NET_Packet& Packet)
 {
 #ifdef XRGAME_EXPORTS
-	m_state_mngr.FillStateCSE(this);
-	m_state_mngr.CSE_StateWrite(Packet);
+    m_state_mngr.FillStateCSE(this);
+    m_state_mngr.CSE_StateWrite(Packet);
 #endif
 }
 
 bool CSE_ALifeHumanStalker::Net_Relevant()
 {
-	return g_Alive();
+    return g_Alive();
 }
 
-void CSE_ALifeHumanStalker::load			(NET_Packet &tNetPacket)
+void CSE_ALifeHumanStalker::load(NET_Packet &tNetPacket)
 {
-	inherited1::load			(tNetPacket);
-	inherited2::load			(tNetPacket);
+    inherited1::load(tNetPacket);
+    inherited2::load(tNetPacket);
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeHumanStalker::FillProps		(const char* pref, PropItemVec& values)
+void CSE_ALifeHumanStalker::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited1::FillProps		(pref,values);
-	inherited2::FillProps		(pref,values);
+    inherited1::FillProps(pref,values);
+    inherited2::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS
 
@@ -2877,124 +2877,124 @@ void CSE_ALifeHumanStalker::FillProps		(const char* pref, PropItemVec& values)
 // CSE_ALifeOnlineOfflineGroup
 //////////////////////////////////////////////////////////////////////////
 
-CSE_ALifeOnlineOfflineGroup::CSE_ALifeOnlineOfflineGroup	(const char* caSection) : CSE_ALifeDynamicObject(caSection), CSE_ALifeSchedulable(caSection)
+CSE_ALifeOnlineOfflineGroup::CSE_ALifeOnlineOfflineGroup(const char* caSection) : CSE_ALifeDynamicObject(caSection), CSE_ALifeSchedulable(caSection)
 {
 }
 
-CSE_Abstract *CSE_ALifeOnlineOfflineGroup::base				()
+CSE_Abstract *CSE_ALifeOnlineOfflineGroup::base()
 {
-	return						(this);
+    return (this);
 }
 
-const CSE_Abstract *CSE_ALifeOnlineOfflineGroup::base		() const
+const CSE_Abstract *CSE_ALifeOnlineOfflineGroup::base() const
 {
-	return						(this);
+    return (this);
 }
 
-CSE_Abstract *CSE_ALifeOnlineOfflineGroup::init				()
+CSE_Abstract *CSE_ALifeOnlineOfflineGroup::init()
 {
-	inherited1::init			();
-	inherited2::init			();
+    inherited1::init();
+    inherited2::init();
 
 #ifdef XRGAME_EXPORTS
-	m_brain						= new CALifeOnlineOfflineGroupBrain(this);
+    m_brain = new CALifeOnlineOfflineGroupBrain(this);
 #endif
 
-	VERIFY						(m_members.empty());
-	m_flags.set					(flUsedAI_Locations,false);
+    VERIFY(m_members.empty());
+    m_flags.set(flUsedAI_Locations,false);
 
-	return						(this);
+    return (this);
 }
 
-CSE_ALifeOnlineOfflineGroup::~CSE_ALifeOnlineOfflineGroup	()
+CSE_ALifeOnlineOfflineGroup::~CSE_ALifeOnlineOfflineGroup()
 {
 #ifdef XRGAME_EXPORTS
-	while ( !m_members.empty() )
-		unregister_member( (*m_members.begin()).first );
-	xr_delete					(m_brain);
+    while (!m_members.empty())
+        unregister_member((*m_members.begin()).first);
+    xr_delete(m_brain);
 #endif
 }
 #ifdef XRGAME_EXPORTS
-CALifeSmartTerrainTask* CSE_ALifeOnlineOfflineGroup::get_current_task	()
+CALifeSmartTerrainTask* CSE_ALifeOnlineOfflineGroup::get_current_task()
 {
-	NODEFAULT;
+    NODEFAULT;
 #ifdef DEBUG
-	return 0;
+    return 0;
 #endif // #ifdef DEBUG
 }
 #endif // #ifdef XRGAME_EXPORTS
 
-void CSE_ALifeOnlineOfflineGroup::STATE_Write				(NET_Packet &tNetPacket)
+void CSE_ALifeOnlineOfflineGroup::STATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::STATE_Write		(tNetPacket);
+    inherited1::STATE_Write(tNetPacket);
 
-	tNetPacket.w_u32(u32(m_members.size()));
-	for (const auto& member : m_members)
-	{
-		if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
-		{
-			R_ASSERT2(member.first == ALife::INVALID_OBJECT_ID || member.first < u16(-1), "Object ID does not fit legacy spawn format");
-			tNetPacket.w_u16(u16(member.first));
-		}
-		else
-			tNetPacket.w_object_id(member.first);
-	}
+    tNetPacket.w_u32(u32(m_members.size()));
+    for (const auto& member : m_members)
+    {
+        if (g_SpawnWriteVersion < SPAWN_VERSION_U32_ID)
+        {
+            R_ASSERT2(member.first == ALife::INVALID_OBJECT_ID || member.first < u16(-1), "Object ID does not fit legacy spawn format");
+            tNetPacket.w_u16(u16(member.first));
+        }
+        else
+            tNetPacket.w_object_id(member.first);
+    }
 }
 
 void CSE_ALifeOnlineOfflineGroup::STATE_Read(NET_Packet& tNetPacket, u16 size)
 {
-	inherited1::STATE_Read(tNetPacket, size);
-	const u32 count = tNetPacket.r_u32();
-	if (!tNetPacket.inistream && count > tNetPacket.r_elapsed() / (m_wVersion < SPAWN_VERSION_U32_ID ? sizeof(u16) : sizeof(ALife::_OBJECT_ID)))
-	{
-		R_ASSERT2(false, "ALife group member list exceeds packet data");
-		return;
-	}
-	for (u32 i = 0; i < count; ++i)
-	{
-		ALife::_OBJECT_ID id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
-		if (m_wVersion < SPAWN_VERSION_U32_ID && id == u16(-1))
-			id = ALife::INVALID_OBJECT_ID;
-		m_members.insert(MEMBERS::value_type(id, nullptr));
-	}
+    inherited1::STATE_Read(tNetPacket, size);
+    const u32 count = tNetPacket.r_u32();
+    if (!tNetPacket.inistream && count > tNetPacket.r_elapsed() / (m_wVersion < SPAWN_VERSION_U32_ID ? sizeof(u16) : sizeof(ALife::_OBJECT_ID)))
+    {
+        R_ASSERT2(false, "ALife group member list exceeds packet data");
+        return;
+    }
+    for (u32 i = 0; i < count; ++i)
+    {
+        ALife::_OBJECT_ID id = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();
+        if (m_wVersion < SPAWN_VERSION_U32_ID && id == u16(-1))
+            id = ALife::INVALID_OBJECT_ID;
+        m_members.insert(MEMBERS::value_type(id, nullptr));
+    }
 }
 
-void CSE_ALifeOnlineOfflineGroup::UPDATE_Write				(NET_Packet &tNetPacket)
+void CSE_ALifeOnlineOfflineGroup::UPDATE_Write(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Write	(tNetPacket);
+    inherited1::UPDATE_Write(tNetPacket);
 }
 
-void CSE_ALifeOnlineOfflineGroup::UPDATE_Read				(NET_Packet &tNetPacket)
+void CSE_ALifeOnlineOfflineGroup::UPDATE_Read(NET_Packet &tNetPacket)
 {
-	inherited1::UPDATE_Read		(tNetPacket);
+    inherited1::UPDATE_Read(tNetPacket);
 }
 
 void CSE_ALifeOnlineOfflineGroup::STATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeOnlineOfflineGroup::STATE")
-	{
-		((CSaveObject&)Object).Serialize(m_members, fastdelegate::MakeDelegate(this, &CSE_ALifeOnlineOfflineGroup::STATE_SerializePerElem));
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeOnlineOfflineGroup::STATE")
+    {
+        ((CSaveObject&)Object).Serialize(m_members, fastdelegate::MakeDelegate(this, &CSE_ALifeOnlineOfflineGroup::STATE_SerializePerElem));
+    }
 }
 
 void CSE_ALifeOnlineOfflineGroup::STATE_SerializePerElem(ISaveObject& Object, std::pair<ALife::_OBJECT_ID, MEMBER*>& Value) {
-	Object << Value.first;
-	if (!Object.IsSave()) {
-		Value.second = nullptr;
-	}
+    Object << Value.first;
+    if (!Object.IsSave()) {
+        Value.second = nullptr;
+    }
 }
 
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Serialize(ISaveObject& Object)
 {
-	BEGIN_CHUNK(Object,"CSE_ALifeOnlineOfflineGroup::UPDATE")
-	{
-		inherited1::UPDATE_Serialize(Object);
-	}
+    BEGIN_CHUNK(Object,"CSE_ALifeOnlineOfflineGroup::UPDATE")
+    {
+        inherited1::UPDATE_Serialize(Object);
+    }
 }
 
 #ifndef XRGAME_EXPORTS
-void CSE_ALifeOnlineOfflineGroup::FillProps					(const char* pref, PropItemVec& values)
+void CSE_ALifeOnlineOfflineGroup::FillProps(const char* pref, PropItemVec& values)
 {
-	inherited1::FillProps		(pref,values);
+    inherited1::FillProps(pref,values);
 }
 #endif // #ifndef XRGAME_EXPORTS

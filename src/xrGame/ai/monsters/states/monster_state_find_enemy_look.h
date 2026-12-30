@@ -4,32 +4,32 @@
 
 template<typename _Object>
 class CStateMonsterFindEnemyLook : public CState<_Object> {
-	typedef CState<_Object>		inherited;
-	typedef CState<_Object>*	state_ptr;
+    typedef CState<_Object> inherited;
+    typedef CState<_Object>* state_ptr;
 
-	bool		look_right_side;
-	u8			current_stage;
-	Fvector		target_point;
+    bool look_right_side;
+    u8 current_stage;
+    Fvector target_point;
 
-	Fvector		current_dir;
-	Fvector		start_position;
+    Fvector current_dir;
+    Fvector start_position;
 
-	enum {
-		eMoveToPoint = u32(0),
-		eLookAround,
-		eTurnToPoint
-	} ;
+    enum {
+        eMoveToPoint = u32(0),
+        eLookAround,
+        eTurnToPoint
+    } ;
 
 public:
-						CStateMonsterFindEnemyLook	(_Object *obj);
-	virtual ~CStateMonsterFindEnemyLook	() override;
+                        CStateMonsterFindEnemyLook(_Object *obj);
+    virtual ~CStateMonsterFindEnemyLook() override;
 
-	virtual void		initialize					() override;
-	virtual void		reselect_state				() override;
-	virtual bool		check_completion			() override;
-	virtual void		remove_links				(CObject* object_) override { inherited::remove_links(object_);}
+    virtual void initialize() override;
+    virtual void reselect_state() override;
+    virtual bool check_completion() override;
+    virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 
-	virtual void		setup_substates				() override;
+    virtual void setup_substates() override;
 };
 
 #include "monster_state_find_enemy_look_inline.h"

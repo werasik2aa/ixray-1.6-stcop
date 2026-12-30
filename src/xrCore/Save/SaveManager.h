@@ -41,140 +41,140 @@ New save file structure:
 */
 
 struct SGameInfoFast {
-	u64			m_game_time;
-	shared_str	m_level_name;
-	u16			m_level_id;
-	float		m_actor_health;
+    u64 m_game_time;
+    shared_str m_level_name;
+    u16 m_level_id;
+    float m_actor_health;
 };
 
 struct XRCORE_API SSaveTask
 {
 
-	struct SMemoryBuffers {
-		CMemoryBuffer* BufferHeader = nullptr;
-		CMemoryBuffer* BufferStrings = nullptr;
-		CMemoryBuffer* BufferBools = nullptr;
-		CMemoryBuffer* BufferGeneral = nullptr;
+    struct SMemoryBuffers {
+        CMemoryBuffer* BufferHeader = nullptr;
+        CMemoryBuffer* BufferStrings = nullptr;
+        CMemoryBuffer* BufferBools = nullptr;
+        CMemoryBuffer* BufferGeneral = nullptr;
 
-		void Init();
-		void Clear();
+        void Init();
+        void Clear();
 
-	};
+    };
 
-	xr_string name;
-	SGameInfoFast GameInfo;
-	xr_unique_ptr<CSaveObjectSave> Obj;
-	IWriter* SaveWriter = nullptr;
-	SMemoryBuffers Buffers;
-	xr_unique_ptr<xr_map<u32, xr_vector<shared_str>>> StringsHashesMap;
-	xr_unique_ptr<xr_queue<bool>> BoolQueue;
-	u64 BoolsNum = 0;
+    xr_string name;
+    SGameInfoFast GameInfo;
+    xr_unique_ptr<CSaveObjectSave> Obj;
+    IWriter* SaveWriter = nullptr;
+    SMemoryBuffers Buffers;
+    xr_unique_ptr<xr_map<u32, xr_vector<shared_str>>> StringsHashesMap;
+    xr_unique_ptr<xr_queue<bool>> BoolQueue;
+    u64 BoolsNum = 0;
 
-	void WriteSavedDataImpl();
+    void WriteSavedDataImpl();
 
-	void CompileData(CSaveObjectSave* Data);
-	void WriteStrings();
-	void WriteBools();
-	void WriteData();
+    void CompileData(CSaveObjectSave* Data);
+    void WriteStrings();
+    void WriteBools();
+    void WriteData();
 
-	void ConditionalWriteString(shared_str Value, CMemoryBuffer& buffer);
-	void ConditionalWriteBool(bool Value, CMemoryBuffer& buffer);
+    void ConditionalWriteString(shared_str Value, CMemoryBuffer& buffer);
+    void ConditionalWriteBool(bool Value, CMemoryBuffer& buffer);
 };
 
 class XRCORE_API CSaveManager
 {
-	CSaveManager();
+    CSaveManager();
 
-	//CSaveObjectSave* SaveData = nullptr;
+    //CSaveObjectSave* SaveData = nullptr;
 
-	bool _dirtyLoadData = false;
+    bool _dirtyLoadData = false;
 
-	IWriter* SaveWriter = nullptr;
-	xr_unique_ptr<xr_map<u32, xr_vector<shared_str>>> StringsHashesMap;
-	xr_unique_ptr<xr_queue<bool>> BoolQueue;
-	u64 BoolsNum = 0;
+    IWriter* SaveWriter = nullptr;
+    xr_unique_ptr<xr_map<u32, xr_vector<shared_str>>> StringsHashesMap;
+    xr_unique_ptr<xr_queue<bool>> BoolQueue;
+    u64 BoolsNum = 0;
 
-	xr_queue<SSaveTask*> SaveTasks;
+    xr_queue<SSaveTask*> SaveTasks;
 
 public:
 
-	SSaveTask* PopSaveTask();
+    SSaveTask* PopSaveTask();
 
-	bool GetGameInfoFast(IReader* stream, SGameInfoFast& data);
-	void SkipGameInfo(IReader* stream);
+    bool GetGameInfoFast(IReader* stream, SGameInfoFast& data);
+    void SkipGameInfo(IReader* stream);
 
 private:
-	Flags8 ControlFlagsDefault;
-	Flags8 ControlFlagsRead;
-	void ReadHeader(IReader* stream);
-	void ReadStrings(IReader* stream);
-	void ReadBools(IReader* stream);
+    Flags8 ControlFlagsDefault;
+    Flags8 ControlFlagsRead;
+    void ReadHeader(IReader* stream);
+    void ReadStrings(IReader* stream);
+    void ReadBools(IReader* stream);
 
-	shared_str ReadStringInternal(IReader* stream);
+    shared_str ReadStringInternal(IReader* stream);
 
 #ifdef DEBUG
-	void DumpPoolStats();
+    void DumpPoolStats();
 #endif
 
 public:
 
-	enum class ESaveManagerFlagsGeneral : u8 {
-		EUseStringOptimization = 1,
-		EUseIntOptimization = 1 << 1,
-		EUseBoolOptimization = 1 << 2,
-		EHasExtraControlFlags = 1 << 7
-	};
+    enum class ESaveManagerFlagsGeneral : u8 {
+        EUseStringOptimization = 1,
+        EUseIntOptimization = 1 << 1,
+        EUseBoolOptimization = 1 << 2,
+        EHasExtraControlFlags = 1 << 7
+    };
 
-	void SetFlag(ESaveManagerFlagsGeneral Flag, bool Value);
-	bool TestFlag(ESaveManagerFlagsGeneral Flag) const;
-	Flags8 GetFlags() const;
+    void SetFlag(ESaveManagerFlagsGeneral Flag, bool Value);
+    bool TestFlag(ESaveManagerFlagsGeneral Flag) const;
+    Flags8 GetFlags() const;
 
-	~CSaveManager();
-	CSaveManager(const CSaveManager& other) = delete;
-	CSaveManager(CSaveManager&& other) = delete;
-	CSaveManager& operator=(const CSaveManager& other) = delete;
-	CSaveManager& operator=(CSaveManager&& other) = delete;
+    ~CSaveManager();
+    CSaveManager(const CSaveManager& other) = delete;
+    CSaveManager(CSaveManager&& other) = delete;
+    CSaveManager& operator=(const CSaveManager& other) = delete;
+    CSaveManager& operator=(CSaveManager&& other) = delete;
 
-	static CSaveManager& GetInstance();
+    static CSaveManager& GetInstance();
 
-	bool IsSaving();
-	CSaveObjectSave* BeginSave();
-	CSaveObjectLoad* BeginLoad(IReader* stream);
-	void WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async = true);
+    bool IsSaving();
+    CSaveObjectSave* BeginSave();
+    CSaveObjectLoad* BeginLoad(IReader* stream);
+    void WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async = true);
 
-	CSaveObjectSave* EditorBeginSave();
-	CSaveObjectLoad* EditorBeginLoad(IReader* stream);
+    CSaveObjectSave* EditorBeginSave();
+    CSaveObjectLoad* EditorBeginLoad(IReader* stream);
 
-	void ConditionalReadString(IReader* stream, shared_str& Value);
-	void ConditionalReadBool(IReader* stream, bool& Value);
+    void ConditionalReadString(IReader* stream, shared_str& Value);
+    void ConditionalReadBool(IReader* stream, bool& Value);
 
-	// Caching
-	template<typename T>
-	T* GetSaveable(ESaveVariableType Type)
-	{
-		ISaveable* Cached = nullptr;
-		if (!TakeSaveable(Type, Cached))
-		{
-			return nullptr;
-		}
-		if (!Cached)
-		{
-			auto New = new T();
-			R_ASSERT(New->GetVariableType() == Type);
-			return New;
-		}
-		R_ASSERT(Cached->GetVariableType() == Type);
-		return static_cast<T*>(Cached);
-	}
+    // Caching
+    template<typename T>
+    T* GetSaveable(ESaveVariableType Type)
+    {
+        ISaveable* Cached = nullptr;
+        if (!TakeSaveable(Type, Cached))
+        {
+            return nullptr;
+        }
+        if (!Cached)
+        {
+            auto New = new T();
+            R_ASSERT(New->GetVariableType() == Type);
+            return New;
+        }
+        R_ASSERT(Cached->GetVariableType() == Type);
+        return static_cast<T*>(Cached);
+    }
 
-	void ReleaseSaveable(ISaveable* Elem);
+    void ReleaseSaveable(ISaveable* Elem);
 
 private:
-	bool TakeSaveable(ESaveVariableType Type, ISaveable*& Cached);
+    bool TakeSaveable(ESaveVariableType Type, ISaveable*& Cached);
 
 
-	xrCriticalSection _saveElementsMutex;
-	xrCriticalSection _saveTasksMutex;
-	xr_map<ESaveVariableType, xr_vector<ISaveable*>> SaveElementsCache;
+    xrCriticalSection _saveElementsMutex;
+    xrCriticalSection _saveTasksMutex;
+    xr_map<ESaveVariableType, xr_vector<ISaveable*>> SaveElementsCache;
 
 };

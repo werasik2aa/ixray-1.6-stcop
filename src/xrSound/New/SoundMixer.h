@@ -33,16 +33,16 @@
 
 namespace XRay::Sound::LowPass
 {
-	// Cutoff at or above this value means "no filtering"
-	constexpr float MaxCutoffHz = 20000.0f;
-	constexpr float MinCutoffHz = 20.0f;
+    // Cutoff at or above this value means "no filtering"
+    constexpr float MaxCutoffHz = 20000.0f;
+    constexpr float MinCutoffHz = 20.0f;
 
-	// Maps a 0..1 factor to a cutoff in log space: 0 -> MinHz, 1 -> MaxHz
-	inline float CutoffFromFactor(float Factor, float MinHz, float MaxHz = MaxCutoffHz)
-	{
-		Factor = std::clamp(Factor, 0.0f, 1.0f);
-		return std::exp(std::log(MinHz) + (std::log(MaxHz) - std::log(MinHz)) * Factor);
-	}
+    // Maps a 0..1 factor to a cutoff in log space: 0 -> MinHz, 1 -> MaxHz
+    inline float CutoffFromFactor(float Factor, float MinHz, float MaxHz = MaxCutoffHz)
+    {
+        Factor = std::clamp(Factor, 0.0f, 1.0f);
+        return std::exp(std::log(MinHz) + (std::log(MaxHz) - std::log(MinHz)) * Factor);
+    }
 }
 
 namespace XRay::Sound::Mixer

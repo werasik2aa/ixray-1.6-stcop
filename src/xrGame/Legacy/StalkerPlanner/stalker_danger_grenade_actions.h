@@ -16,13 +16,13 @@
 
 class CStalkerActionDangerGrenadeTakeCover : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerGrenadeTakeCover	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize									() override;
-	virtual void		execute										() override;
-	virtual void		finalize									() override;
+                        CStalkerActionDangerGrenadeTakeCover(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -31,13 +31,13 @@ public:
 
 class CStalkerActionDangerGrenadeWaitForExplosion : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerGrenadeWaitForExplosion		(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize									() override;
-	virtual void		execute										() override;
-	virtual void		finalize									() override;
+                        CStalkerActionDangerGrenadeWaitForExplosion(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -46,16 +46,16 @@ public:
 
 class CStalkerActionDangerGrenadeTakeCoverAfterExplosion : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 private:
-	bool				m_direction_sight;
+    bool m_direction_sight;
 
 public:
-						CStalkerActionDangerGrenadeTakeCoverAfterExplosion	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize									() override;
-	virtual void		execute										() override;
-	virtual void		finalize									() override;
+                        CStalkerActionDangerGrenadeTakeCoverAfterExplosion(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,13 +64,13 @@ public:
 
 class CStalkerActionDangerGrenadeLookAround : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerGrenadeLookAround	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize									() override;
-	virtual void		execute										() override;
-	virtual void		finalize									() override;
+                        CStalkerActionDangerGrenadeLookAround(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -79,11 +79,11 @@ public:
 
 class CStalkerActionDangerGrenadeSearch : public CStalkerActionCombatBase {
 protected:
-	typedef CStalkerActionCombatBase inherited;
+    typedef CStalkerActionCombatBase inherited;
 
 public:
-						CStalkerActionDangerGrenadeSearch	(CAI_Stalker *object, const char* action_name = "");
-	virtual void		initialize								() override;
-	virtual void		execute									() override;
-	virtual void		finalize								() override;
+                        CStalkerActionDangerGrenadeSearch(CAI_Stalker *object, const char* action_name = "");
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
 };

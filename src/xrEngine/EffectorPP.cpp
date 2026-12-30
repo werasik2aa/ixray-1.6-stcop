@@ -10,18 +10,18 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CEffectorPP::CEffectorPP(EEffectorPPType type, f32 lifeTime, bool free_on_remove) 
+CEffectorPP::CEffectorPP(EEffectorPPType type, f32 lifeTime, bool free_on_remove)
 :bOverlap(true)
 {
-	eType			= type;
-	fLifeTime		= lifeTime;
-	bFreeOnRemove	= free_on_remove;
+    eType = type;
+    fLifeTime = lifeTime;
+    bFreeOnRemove = free_on_remove;
 }
 
 CEffectorPP::~CEffectorPP() {}
 
-bool CEffectorPP::Process(SPPInfo &PPInfo) 
+bool CEffectorPP::Process(SPPInfo &PPInfo)
 {
-	fLifeTime -= Device.fTimeDelta;
-	return true;
+    fLifeTime -= Device.fTimeDelta;
+    return true;
 }

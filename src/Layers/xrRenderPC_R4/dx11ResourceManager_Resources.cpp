@@ -18,1150 +18,1150 @@
 #include "../../xrCore/FVFLegacy.h"
 using namespace FVF;
 
-ref_hs	CResourceManager::_CreateHS			(const char* Name)
+ref_hs CResourceManager::_CreateHS(const char* Name)
 {
-	return CreateShader<SHS>(Name);
+    return CreateShader<SHS>(Name);
 }
 
-void	CResourceManager::_DeleteHS			(const SHS*	HS	)
+void CResourceManager::_DeleteHS(const SHS* HS)
 {
-	DestroyShader(HS);
+    DestroyShader(HS);
 }
 
-ref_ds	CResourceManager::_CreateDS			(const char* Name)
+ref_ds CResourceManager::_CreateDS(const char* Name)
 {
-	return CreateShader<SDS>(Name);
+    return CreateShader<SDS>(Name);
 }
 
-void	CResourceManager::_DeleteDS			(const SDS*	DS	)
+void CResourceManager::_DeleteDS(const SDS* DS)
 {
-	DestroyShader(DS);
+    DestroyShader(DS);
 }
 
-ref_cs	CResourceManager::_CreateCS			(const char* Name)
+ref_cs CResourceManager::_CreateCS(const char* Name)
 {
-	return CreateShader<SCS>(Name);
+    return CreateShader<SCS>(Name);
 }
 
-void	CResourceManager::_DeleteCS			(const SCS*	CS	)
+void CResourceManager::_DeleteCS(const SCS* CS)
 {
-	DestroyShader(CS);
+    DestroyShader(CS);
 }
 
 void fix_texture_name(LPSTR fn);
 
 template <class T>
-bool	reclaim		(xr_vector<T*>& vec, const T* ptr)
+bool reclaim(xr_vector<T*>& vec, const T* ptr)
 {
-	typename xr_vector<T*>::iterator it	= vec.begin	();
-	typename xr_vector<T*>::iterator end	= vec.end	();
-	for (; it!=end; it++)
-		if (*it == ptr)	{ vec.erase	(it); return true; }
-		return false;
+    typename xr_vector<T*>::iterator it = vec.begin();
+    typename xr_vector<T*>::iterator end = vec.end();
+    for (; it!=end; it++)
+        if (*it == ptr) { vec.erase(it); return true; }
+        return false;
 }
 
 //--------------------------------------------------------------------------------------------------------------
 ref_state CResourceManager::_CreateState(SimulatorStates& state_code)
 {
-	ref_state Result;
-	xrCriticalSectionGuard guard(creationGuard);
-	// Search equal state-code 
-	for (u32 it=0; it<v_states.size(); it++)
-	{
-		SState*				C		= v_states[it];;
-		SimulatorStates&	base	= C->state_code;
-		if (ResourceLifetime::IsAlive(C) && base.equal(state_code) && ResourceLifetime::TryAcquire(C, Result))
-		{
-			return Result;
-		}
-	}
+    ref_state Result;
+    xrCriticalSectionGuard guard(creationGuard);
+    // Search equal state-code
+    for (u32 it=0; it<v_states.size(); it++)
+    {
+        SState* C = v_states[it];;
+        SimulatorStates& base = C->state_code;
+        if (ResourceLifetime::IsAlive(C) && base.equal(state_code) && ResourceLifetime::TryAcquire(C, Result))
+        {
+            return Result;
+        }
+    }
 
-	// Create New
-	v_states.push_back				(new SState());
-	v_states.back()->dwFlags		|= xr_resource_flagged::RF_REGISTERED;
-	v_states.back()->state			= ID3DState::Create(state_code);
-	v_states.back()->state_code		= state_code;
-	return v_states.back();
+    // Create New
+    v_states.push_back(new SState());
+    v_states.back()->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    v_states.back()->state = ID3DState::Create(state_code);
+    v_states.back()->state_code = state_code;
+    return v_states.back();
 }
 
-void		CResourceManager::_DeleteState		(const SState* state)
+void CResourceManager::_DeleteState(const SState* state)
 {
-	if (0==(state->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(v_states,state))						return;
-	Msg	("! ERROR: Failed to find compiled stateblock");
+    if (0==(state->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(v_states,state)) return;
+    Msg("! ERROR: Failed to find compiled stateblock");
 }
 
 //--------------------------------------------------------------------------------------------------------------
 ref_pass CResourceManager::_CreatePass(const SPass& proto)
 {
-	ref_pass Result;
-	xrCriticalSectionGuard guard(creationGuard);
+    ref_pass Result;
+    xrCriticalSectionGuard guard(creationGuard);
 
-	for (u32 it=0; it<v_passes.size(); it++)
-	{
-		if (ResourceLifetime::IsAlive(v_passes[it]) && v_passes[it]->equal(proto) && ResourceLifetime::TryAcquire(v_passes[it], Result))
-		{
-			return Result;
-		}
-	}
+    for (u32 it=0; it<v_passes.size(); it++)
+    {
+        if (ResourceLifetime::IsAlive(v_passes[it]) && v_passes[it]->equal(proto) && ResourceLifetime::TryAcquire(v_passes[it], Result))
+        {
+            return Result;
+        }
+    }
 
-	SPass* P = new SPass();
-	P->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	P->state = proto.state;
-	P->ps = proto.ps;
-	P->vs = proto.vs;
-	P->gs = proto.gs;
-	P->hs = proto.hs;
-	P->ds = proto.ds;
-	P->cs = proto.cs;
-	P->constants = proto.constants;
-	P->iPriority = proto.iPriority;
-	P->T = proto.T;
-	P->M = proto.M;
-	P->C = proto.C;
+    SPass* P = new SPass();
+    P->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    P->state = proto.state;
+    P->ps = proto.ps;
+    P->vs = proto.vs;
+    P->gs = proto.gs;
+    P->hs = proto.hs;
+    P->ds = proto.ds;
+    P->cs = proto.cs;
+    P->constants = proto.constants;
+    P->iPriority = proto.iPriority;
+    P->T = proto.T;
+    P->M = proto.M;
+    P->C = proto.C;
 
-	v_passes.push_back(P);
-	return v_passes.back();
+    v_passes.push_back(P);
+    return v_passes.back();
 }
 
 void CResourceManager::_DeletePass(const SPass* P)
 {
-	if (0==(P->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(v_passes,P))						return;
-	Msg	("! ERROR: Failed to find compiled pass");
+    if (0==(P->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(v_passes,P)) return;
+    Msg("! ERROR: Failed to find compiled pass");
 }
 
 //--------------------------------------------------------------------------------------------------------------
-ref_vs	CResourceManager::_CreateVS		(const char* _name)
+ref_vs CResourceManager::_CreateVS(const char* _name)
 {
-	xr_string res_name = _name;
+    xr_string res_name = _name;
 
-	const int m_skinning = Engine.External.GetSkinningMode();
-	if (m_skinning >= 0)
-	{
-		res_name += "_" + xr_string::ToString(m_skinning);
-	}
+    const int m_skinning = Engine.External.GetSkinningMode();
+    if (m_skinning >= 0)
+    {
+        res_name += "_" + xr_string::ToString(m_skinning);
+    }
 
-	res_name += RImplementation.getShaderParams();
-	const char* name = res_name.c_str();
+    res_name += RImplementation.getShaderParams();
+    const char* name = res_name.c_str();
 
-	SVS* _vs = nullptr;
-	ref_vs Result;
-	bool IsNew = false;
-	{
-		xrCriticalSectionGuard guard(creationGuard);
-		map_VS::iterator I = m_vs.find(LPSTR(name));
-		if (I != m_vs.end())
-		{
-			if (ResourceLifetime::TryAcquire(I->second, Result))
-			{
-				_vs = I->second;
-			}
-			else
-			{
-				m_vs.erase(I);
-			}
-		}
-		if (!_vs)
-		{
-			_vs = new SVS();
-			_vs->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-			m_vs.insert(std::make_pair(_vs->set_name(name), _vs));
-			ref_vs(_vs).swap(Result);
-			IsNew = true;
-		}
-	}
+    SVS* _vs = nullptr;
+    ref_vs Result;
+    bool IsNew = false;
+    {
+        xrCriticalSectionGuard guard(creationGuard);
+        map_VS::iterator I = m_vs.find(LPSTR(name));
+        if (I != m_vs.end())
+        {
+            if (ResourceLifetime::TryAcquire(I->second, Result))
+            {
+                _vs = I->second;
+            }
+            else
+            {
+                m_vs.erase(I);
+            }
+        }
+        if (!_vs)
+        {
+            _vs = new SVS();
+            _vs->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+            m_vs.insert(std::make_pair(_vs->set_name(name), _vs));
+            ref_vs(_vs).swap(Result);
+            IsNew = true;
+        }
+    }
 
-	if (!IsNew)
-	{
-		_vs->CompileState.WaitCompiled();
-		return Result;
-	}
+    if (!IsNew)
+    {
+        _vs->CompileState.WaitCompiled();
+        return Result;
+    }
 
-	{
-		if (0==_stricmp(_name,"null"))	{
-			_vs->CompileState.MarkCompiled();
-			return Result;
-		}
+    {
+        if (0==_stricmp(_name,"null")) {
+            _vs->CompileState.MarkCompiled();
+            return Result;
+        }
 
-		string_path cname;
-		xr_strconcat(cname, ::Render->getShaderPath(), _name, ".vs.hlsl");
-		FS.update_path(cname, _game_shaders_, cname);
-		//		const char*						target		= nullptr;
+        string_path cname;
+        xr_strconcat(cname, ::Render->getShaderPath(), _name, ".vs.hlsl");
+        FS.update_path(cname, _game_shaders_, cname);
+        //		const char*						target		= nullptr;
 
-		// duplicate and zero-terminate
-		IReader* file			= FS.r_open(cname);
-		//	TODO: DX10: HACK: Implement all shaders. Remove this for PS
-		if (!file)
-		{
-			string1024 tmp;
-			xr_sprintf(tmp, "DX10: %s is missing. Replace with stub_default.vs.hlsl", cname);
-			Msg(tmp);
-			xr_strconcat(cname, ::Render->getShaderPath(), "stub_default", ".vs.hlsl");
-			FS.update_path(cname, _game_shaders_, cname);
-			file = FS.r_open(cname);
-		}
+        // duplicate and zero-terminate
+        IReader* file = FS.r_open(cname);
+        //	TODO: DX10: HACK: Implement all shaders. Remove this for PS
+        if (!file)
+        {
+            string1024 tmp;
+            xr_sprintf(tmp, "DX10: %s is missing. Replace with stub_default.vs.hlsl", cname);
+            Msg(tmp);
+            xr_strconcat(cname, ::Render->getShaderPath(), "stub_default", ".vs.hlsl");
+            FS.update_path(cname, _game_shaders_, cname);
+            file = FS.r_open(cname);
+        }
 
-		u32	const size = file->length();
-		char* const data = (LPSTR)_alloca(size + 1);
-		CopyMemory(data, file->pointer(), size);
-		data[size] = 0;
-		FS.r_close(file);
+        u32 const size = file->length();
+        char* const data = (LPSTR)_alloca(size + 1);
+        CopyMemory(data, file->pointer(), size);
+        data[size] = 0;
+        FS.r_close(file);
 
-		// Select target
-		const char* c_target = "vs_2_0";
-		const char* c_entry = "main";
+        // Select target
+        const char* c_target = "vs_2_0";
+        const char* c_entry = "main";
 
-		if (strstr(data, "main_vs_1_1")) { c_target = "vs_1_1"; c_entry = "main_vs_1_1"; }
-		if (strstr(data, "main_vs_2_0")) { c_target = "vs_2_0"; c_entry = "main_vs_2_0"; }
-		if (strstr(data, "main_vs_4_0")) { c_target = "vs_4_0"; c_entry = "main_vs_4_0"; }
+        if (strstr(data, "main_vs_1_1")) { c_target = "vs_1_1"; c_entry = "main_vs_1_1"; }
+        if (strstr(data, "main_vs_2_0")) { c_target = "vs_2_0"; c_entry = "main_vs_2_0"; }
+        if (strstr(data, "main_vs_4_0")) { c_target = "vs_4_0"; c_entry = "main_vs_4_0"; }
 
-		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
+        DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
 
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug)) 
-		{
-			flags |= D3DCOMPILE_DEBUG;
-			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
-			flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
-		}
+        if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
+        {
+            flags |= D3DCOMPILE_DEBUG;
+            flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
+            flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
+        }
 
-		HRESULT	const _hr = ::Render->shader_compile(name, (DWORD const*)data, size, c_entry, c_target, flags, (void*&)_vs);
+        HRESULT const _hr = ::Render->shader_compile(name, (DWORD const*)data, size, c_entry, c_target, flags, (void*&)_vs);
 
-		R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
-		_vs->CompileState.MarkCompiled();
+        R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
+        _vs->CompileState.MarkCompiled();
 
-		// ����������� �������� � �������
+        // ����������� �������� � �������
 #if 0 //ndef _EDITOR
-		for (const auto& [_, vs] : m_vs)
-		{
-			if(vs->dwFlags & xr_resource_flagged::RF_REGISTERED)
-			{
-				if (vs != _vs && vs->m_crc1 == _vs->m_crc1)
-				{
-					xr_delete(_vs);
-					return vs;
-				}
-			}
-		}
+        for (const auto& [_, vs] : m_vs)
+        {
+            if (vs->dwFlags & xr_resource_flagged::RF_REGISTERED)
+            {
+                if (vs != _vs && vs->m_crc1 == _vs->m_crc1)
+                {
+                    xr_delete(_vs);
+                    return vs;
+                }
+            }
+        }
 #endif
-		return Result;
-	}
+        return Result;
+    }
 }
 
-void	CResourceManager::_DeleteVS			(const SVS* vs)
+void CResourceManager::_DeleteVS(const SVS* vs)
 {
-	if (0==(vs->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	LPSTR N				= LPSTR		(*vs->cName);
-	map_VS::iterator I	= m_vs.find	(N);
-	if (I!=m_vs.end())	
-	{
-		if (I->second == vs)
-		{
-			m_vs.erase(I);
-		}
+    if (0==(vs->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    LPSTR N = LPSTR(*vs->cName);
+    map_VS::iterator I = m_vs.find(N);
+    if (I!=m_vs.end())
+    {
+        if (I->second == vs)
+        {
+            m_vs.erase(I);
+        }
 
-		// A shader that failed to compile has no input signature and no layouts
-		if (!vs->signature)
-		{
-			return;
-		}
+        // A shader that failed to compile has no input signature and no layouts
+        if (!vs->signature)
+        {
+            return;
+        }
 
-		xr_vector<SDeclaration*>::iterator iDecl;
-		for (iDecl = v_declarations.begin(); iDecl!=v_declarations.end(); ++iDecl)
-		{
-			xr_map<ID3DBlob*, ID3DInputLayout*>::iterator iLayout;
-			iLayout = (*iDecl)->vs_to_layout.find(vs->signature->signature);
-			if (iLayout!=(*iDecl)->vs_to_layout.end())
-			{
-				//	Release vertex layout
-				_RELEASE(iLayout->second);
-				(*iDecl)->vs_to_layout.erase(iLayout);
-			}
-		}
-		return;
-	}
-	Msg	("! ERROR: Failed to find compiled vertex-shader '%s'",*vs->cName);
+        xr_vector<SDeclaration*>::iterator iDecl;
+        for (iDecl = v_declarations.begin(); iDecl!=v_declarations.end(); ++iDecl)
+        {
+            xr_map<ID3DBlob*, ID3DInputLayout*>::iterator iLayout;
+            iLayout = (*iDecl)->vs_to_layout.find(vs->signature->signature);
+            if (iLayout!=(*iDecl)->vs_to_layout.end())
+            {
+                //	Release vertex layout
+                _RELEASE(iLayout->second);
+                (*iDecl)->vs_to_layout.erase(iLayout);
+            }
+        }
+        return;
+    }
+    Msg("! ERROR: Failed to find compiled vertex-shader '%s'",*vs->cName);
 }
 
 //--------------------------------------------------------------------------------------------------------------
-ref_ps	CResourceManager::_CreatePS			(const char* _name)
+ref_ps CResourceManager::_CreatePS(const char* _name)
 {
-	xr_string res_name = _name + RImplementation.getShaderParams();
-	const char* name = res_name.c_str();
+    xr_string res_name = _name + RImplementation.getShaderParams();
+    const char* name = res_name.c_str();
 
-	SPS* _ps = nullptr;
-	ref_ps Result;
-	bool IsNew = false;
-	{
-		xrCriticalSectionGuard guard(creationGuard);
-		map_PS::iterator I = m_ps.find(LPSTR(name));
-		if (I != m_ps.end())
-		{
-			if (ResourceLifetime::TryAcquire(I->second, Result))
-			{
-				_ps = I->second;
-			}
-			else
-			{
-				m_ps.erase(I);
-			}
-		}
-		if (!_ps)
-		{
-			_ps = new SPS();
-			_ps->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-			m_ps.insert(std::make_pair(_ps->set_name(name), _ps));
-			ref_ps(_ps).swap(Result);
-			IsNew = true;
-		}
-	}
+    SPS* _ps = nullptr;
+    ref_ps Result;
+    bool IsNew = false;
+    {
+        xrCriticalSectionGuard guard(creationGuard);
+        map_PS::iterator I = m_ps.find(LPSTR(name));
+        if (I != m_ps.end())
+        {
+            if (ResourceLifetime::TryAcquire(I->second, Result))
+            {
+                _ps = I->second;
+            }
+            else
+            {
+                m_ps.erase(I);
+            }
+        }
+        if (!_ps)
+        {
+            _ps = new SPS();
+            _ps->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+            m_ps.insert(std::make_pair(_ps->set_name(name), _ps));
+            ref_ps(_ps).swap(Result);
+            IsNew = true;
+        }
+    }
 
-	if (!IsNew)
-	{
-		_ps->CompileState.WaitCompiled();
-		return Result;
-	}
+    if (!IsNew)
+    {
+        _ps->CompileState.WaitCompiled();
+        return Result;
+    }
 
-	{
-		if (0==_stricmp(_name,"null"))	{
-			_ps->ps = nullptr;
-			_ps->CompileState.MarkCompiled();
-			return Result;
-		}
+    {
+        if (0==_stricmp(_name,"null")) {
+            _ps->ps = nullptr;
+            _ps->CompileState.MarkCompiled();
+            return Result;
+        }
 
-		// Open file
-		string_path					cname;
-		xr_strconcat(cname,::Render->getShaderPath(),_name,".ps.hlsl");
-		FS.update_path				(cname,	_game_shaders_, cname);
+        // Open file
+        string_path cname;
+        xr_strconcat(cname,::Render->getShaderPath(),_name,".ps.hlsl");
+        FS.update_path(cname, _game_shaders_, cname);
 
-		// duplicate and zero-terminate
-		IReader*		R		= FS.r_open(cname);
-		//	TODO: DX10: HACK: Implement all shaders. Remove this for PS
-		if (!R)
-		{
-			string1024			tmp;
-			//	TODO: HACK: Test failure
-			//Memory.mem_compact();
-			xr_sprintf				(tmp, "DX10: %s is missing. Replace with stub_default.ps.hlsl", cname);
-			Msg					(tmp);
-			xr_strconcat(cname,::Render->getShaderPath(),"stub_default",".ps.hlsl");
-			FS.update_path				(cname,	_game_shaders_, cname);
-			R		= FS.r_open(cname);
-		}
+        // duplicate and zero-terminate
+        IReader* R = FS.r_open(cname);
+        //	TODO: DX10: HACK: Implement all shaders. Remove this for PS
+        if (!R)
+        {
+            string1024 tmp;
+            //	TODO: HACK: Test failure
+            //Memory.mem_compact();
+            xr_sprintf(tmp, "DX10: %s is missing. Replace with stub_default.ps.hlsl", cname);
+            Msg(tmp);
+            xr_strconcat(cname,::Render->getShaderPath(),"stub_default",".ps.hlsl");
+            FS.update_path(cname, _game_shaders_, cname);
+            R = FS.r_open(cname);
+        }
 
-		R_ASSERT2(R, cname);
-		u32	const size = R->length();
-		char* const data		= (LPSTR)_alloca(size + 1);
-		CopyMemory(data, R->pointer(), size);
-		data[size]				= 0;
-		FS.r_close(R);
+        R_ASSERT2(R, cname);
+        u32 const size = R->length();
+        char* const data = (LPSTR)_alloca(size + 1);
+        CopyMemory(data, R->pointer(), size);
+        data[size] = 0;
+        FS.r_close(R);
 
-		// Select target
-		const char* c_target	= "ps_5_0";
-		const char* c_entry		= "main";
-		
-		if (strstr(data,"main_ps_1_1"))			{ c_target = "ps_1_1"; c_entry = "main_ps_1_1";	}
-		if (strstr(data,"main_ps_1_2"))			{ c_target = "ps_1_2"; c_entry = "main_ps_1_2";	}
-		if (strstr(data,"main_ps_1_3"))			{ c_target = "ps_1_3"; c_entry = "main_ps_1_3";	}
-		if (strstr(data,"main_ps_1_4"))			{ c_target = "ps_1_4"; c_entry = "main_ps_1_4";	}
-		if (strstr(data,"main_ps_2_0"))			{ c_target = "ps_2_0"; c_entry = "main_ps_2_0";	}
-		if (strstr(data,"main_ps_4_0"))			{ c_target = "ps_4_0"; c_entry = "main_ps_4_0"; }
+        // Select target
+        const char* c_target = "ps_5_0";
+        const char* c_entry = "main";
 
-		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
+        if (strstr(data,"main_ps_1_1")) { c_target = "ps_1_1"; c_entry = "main_ps_1_1"; }
+        if (strstr(data,"main_ps_1_2")) { c_target = "ps_1_2"; c_entry = "main_ps_1_2"; }
+        if (strstr(data,"main_ps_1_3")) { c_target = "ps_1_3"; c_entry = "main_ps_1_3"; }
+        if (strstr(data,"main_ps_1_4")) { c_target = "ps_1_4"; c_entry = "main_ps_1_4"; }
+        if (strstr(data,"main_ps_2_0")) { c_target = "ps_2_0"; c_entry = "main_ps_2_0"; }
+        if (strstr(data,"main_ps_4_0")) { c_target = "ps_4_0"; c_entry = "main_ps_4_0"; }
 
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
-		{
-			flags |= D3DCOMPILE_DEBUG;
-			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
-			flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
-		}
+        DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
 
-		HRESULT	const _hr = ::Render->shader_compile(name, (DWORD const*)data, size, c_entry, c_target, flags, (void*&)_ps);
+        if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
+        {
+            flags |= D3DCOMPILE_DEBUG;
+            flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
+            flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
+        }
 
-		R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
-		_ps->CompileState.MarkCompiled();
+        HRESULT const _hr = ::Render->shader_compile(name, (DWORD const*)data, size, c_entry, c_target, flags, (void*&)_ps);
 
-		// ����������� �������� � �������
+        R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
+        _ps->CompileState.MarkCompiled();
+
+        // ����������� �������� � �������
 
 #if 0 //ndef _EDITOR
-		for (const auto& [_, ps] : m_ps)
-		{
-			if (ps->dwFlags & xr_resource_flagged::RF_REGISTERED)
-			{
-				if (ps != _ps && ps->m_crc1 == _ps->m_crc1)
-				{
-					xr_delete(_ps);
-					return ps;
-				}
-			}
-		
-		}
+        for (const auto& [_, ps] : m_ps)
+        {
+            if (ps->dwFlags & xr_resource_flagged::RF_REGISTERED)
+            {
+                if (ps != _ps && ps->m_crc1 == _ps->m_crc1)
+                {
+                    xr_delete(_ps);
+                    return ps;
+                }
+            }
+
+        }
 #endif
 
-		return Result;
-	}
+        return Result;
+    }
 }
 
-void	CResourceManager::_DeletePS			(const SPS* ps)
+void CResourceManager::_DeletePS(const SPS* ps)
 {
-	if (0==(ps->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	LPSTR N				= LPSTR		(*ps->cName);
-	map_PS::iterator I	= m_ps.find	(N);
-	if (I!=m_ps.end())	{
-		if (I->second == ps)
-		{
-			m_ps.erase(I);
-		}
-		return;
-	}
-	Msg	("! ERROR: Failed to find compiled pixel-shader '%s'",*ps->cName);
-}
-
-//--------------------------------------------------------------------------------------------------------------
-ref_gs	CResourceManager::_CreateGS			(const char* _name)
-{
-	xr_string res_name = _name + RImplementation.getShaderParams();
-	const char* name = res_name.c_str();
-
-	SGS* _gs = nullptr;
-	ref_gs Result;
-	bool IsNew = false;
-	{
-		xrCriticalSectionGuard guard(creationGuard);
-		map_GS::iterator I = m_gs.find(LPSTR(name));
-		if (I != m_gs.end())
-		{
-			if (ResourceLifetime::TryAcquire(I->second, Result))
-			{
-				_gs = I->second;
-			}
-			else
-			{
-				m_gs.erase(I);
-			}
-		}
-		if (!_gs)
-		{
-			_gs = new SGS();
-			_gs->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-			m_gs.insert(std::make_pair(_gs->set_name(name), _gs));
-			ref_gs(_gs).swap(Result);
-			IsNew = true;
-		}
-	}
-
-	if (!IsNew)
-	{
-		_gs->CompileState.WaitCompiled();
-		return Result;
-	}
-
-	{
-		if (0==_stricmp(_name,"null"))	{
-			_gs->gs = nullptr;
-			_gs->CompileState.MarkCompiled();
-			return Result;
-		}
-
-		// Open file
-		string_path					cname;
-		xr_strconcat(cname,::Render->getShaderPath(),_name,".gs.hlsl");
-		FS.update_path				(cname,	_game_shaders_, cname);
-
-		// duplicate and zero-terminate
-		IReader*		R		= FS.r_open(cname);
-		//	TODO: DX10: HACK: Implement all shaders. Remove this for PS
-		if (!R)
-		{
-			string1024			tmp;
-			//	TODO: HACK: Test failure
-			//Memory.mem_compact();
-			xr_sprintf				(tmp, "DX10: %s is missing. Replace with stub_default.gs.hlsl", cname);
-			Msg					(tmp);
-			xr_strconcat(cname,::Render->getShaderPath(),"stub_default",".gs.hlsl");
-			FS.update_path				(cname,	_game_shaders_, cname);
-			R		= FS.r_open(cname);
-		}
-		IReader* file			= FS.r_open(cname);
-		R_ASSERT2				( file, cname );
-
-		// Select target
-		const char*						c_target	= "gs_4_0";
-		const char*						c_entry		= "main";
-
-		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
-
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
-		{
-			flags |= D3DCOMPILE_DEBUG;
-			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
-			flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
-		}
-
-		HRESULT	const _hr = ::Render->shader_compile(name, (DWORD const*)file->pointer(), file->length(), c_entry, c_target, flags, (void*&)_gs);
-
-		R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
-		_gs->CompileState.MarkCompiled();
-
-		FS.r_close				( file );
-
-		return					Result;
-	}
-}
-void	CResourceManager::_DeleteGS			(const SGS* gs)
-{
-	if (0==(gs->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	LPSTR N				= LPSTR		(*gs->cName);
-	map_GS::iterator I	= m_gs.find	(N);
-	if (I!=m_gs.end())	{
-		if (I->second == gs)
-		{
-			m_gs.erase(I);
-		}
-		return;
-	}
-	Msg	("! ERROR: Failed to find compiled geometry shader '%s'",*gs->cName);
+    if (0==(ps->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    LPSTR N = LPSTR(*ps->cName);
+    map_PS::iterator I = m_ps.find(N);
+    if (I!=m_ps.end()) {
+        if (I->second == ps)
+        {
+            m_ps.erase(I);
+        }
+        return;
+    }
+    Msg("! ERROR: Failed to find compiled pixel-shader '%s'",*ps->cName);
 }
 
 //--------------------------------------------------------------------------------------------------------------
-static bool	dcl_equal(D3DVERTEXELEMENT9* a, D3DVERTEXELEMENT9* b)
+ref_gs CResourceManager::_CreateGS(const char* _name)
 {
-	// check sizes
-	size_t a_size = GetDeclLength(a);
-	size_t b_size = GetDeclLength(b);
-	if (a_size != b_size)	return false;
-	return 0 == memcmp(a, b, a_size * sizeof(D3DVERTEXELEMENT9));
+    xr_string res_name = _name + RImplementation.getShaderParams();
+    const char* name = res_name.c_str();
+
+    SGS* _gs = nullptr;
+    ref_gs Result;
+    bool IsNew = false;
+    {
+        xrCriticalSectionGuard guard(creationGuard);
+        map_GS::iterator I = m_gs.find(LPSTR(name));
+        if (I != m_gs.end())
+        {
+            if (ResourceLifetime::TryAcquire(I->second, Result))
+            {
+                _gs = I->second;
+            }
+            else
+            {
+                m_gs.erase(I);
+            }
+        }
+        if (!_gs)
+        {
+            _gs = new SGS();
+            _gs->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+            m_gs.insert(std::make_pair(_gs->set_name(name), _gs));
+            ref_gs(_gs).swap(Result);
+            IsNew = true;
+        }
+    }
+
+    if (!IsNew)
+    {
+        _gs->CompileState.WaitCompiled();
+        return Result;
+    }
+
+    {
+        if (0==_stricmp(_name,"null")) {
+            _gs->gs = nullptr;
+            _gs->CompileState.MarkCompiled();
+            return Result;
+        }
+
+        // Open file
+        string_path cname;
+        xr_strconcat(cname,::Render->getShaderPath(),_name,".gs.hlsl");
+        FS.update_path(cname, _game_shaders_, cname);
+
+        // duplicate and zero-terminate
+        IReader* R = FS.r_open(cname);
+        //	TODO: DX10: HACK: Implement all shaders. Remove this for PS
+        if (!R)
+        {
+            string1024 tmp;
+            //	TODO: HACK: Test failure
+            //Memory.mem_compact();
+            xr_sprintf(tmp, "DX10: %s is missing. Replace with stub_default.gs.hlsl", cname);
+            Msg(tmp);
+            xr_strconcat(cname,::Render->getShaderPath(),"stub_default",".gs.hlsl");
+            FS.update_path(cname, _game_shaders_, cname);
+            R = FS.r_open(cname);
+        }
+        IReader* file = FS.r_open(cname);
+        R_ASSERT2(file, cname);
+
+        // Select target
+        const char* c_target = "gs_4_0";
+        const char* c_entry = "main";
+
+        DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
+
+        if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
+        {
+            flags |= D3DCOMPILE_DEBUG;
+            flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
+            flags |= D3DCOMPILE_DEBUG_NAME_FOR_SOURCE;
+        }
+
+        HRESULT const _hr = ::Render->shader_compile(name, (DWORD const*)file->pointer(), file->length(), c_entry, c_target, flags, (void*&)_gs);
+
+        R_ASSERT4(SUCCEEDED(_hr), "Can't compile shader", cname, RImplementation.getShaderParamsDebug().c_str());
+        _gs->CompileState.MarkCompiled();
+
+        FS.r_close(file);
+
+        return Result;
+    }
+}
+void CResourceManager::_DeleteGS(const SGS* gs)
+{
+    if (0==(gs->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    LPSTR N = LPSTR(*gs->cName);
+    map_GS::iterator I = m_gs.find(N);
+    if (I!=m_gs.end()) {
+        if (I->second == gs)
+        {
+            m_gs.erase(I);
+        }
+        return;
+    }
+    Msg("! ERROR: Failed to find compiled geometry shader '%s'",*gs->cName);
+}
+
+//--------------------------------------------------------------------------------------------------------------
+static bool dcl_equal(D3DVERTEXELEMENT9* a, D3DVERTEXELEMENT9* b)
+{
+    // check sizes
+    size_t a_size = GetDeclLength(a);
+    size_t b_size = GetDeclLength(b);
+    if (a_size != b_size) return false;
+    return 0 == memcmp(a, b, a_size * sizeof(D3DVERTEXELEMENT9));
 }
 
 static bool dcl_equal(const RHIInputElementDesc* a, size_t aDeclSize, const RHIInputElementDesc* b, size_t bDeclSize)
 {
-	if (aDeclSize != bDeclSize)
-		return false;
-	return 0 == memcmp(a, b, aDeclSize * sizeof(RHIInputElementDesc));
+    if (aDeclSize != bDeclSize)
+        return false;
+    return 0 == memcmp(a, b, aDeclSize * sizeof(RHIInputElementDesc));
 }
 
 ref_declaration CResourceManager::_CreateDecl(const RHIInputElementDesc* dcl, size_t declSize)
 {
-	ref_declaration Result;
-	xrCriticalSectionGuard guard(creationGuard);
+    ref_declaration Result;
+    xrCriticalSectionGuard guard(creationGuard);
 
-	// Search equal code
-	for (u32 it = 0; it < v_declarations.size(); it++)
-	{
-		SDeclaration* Declaration = v_declarations[it];
-		if (ResourceLifetime::IsAlive(Declaration) && dcl_equal(dcl, declSize, Declaration->dx10_dcl_code.data(), Declaration->dx10_dcl_code.size()) && ResourceLifetime::TryAcquire(Declaration, Result))
-		{
-			return Result;
-		}
-	}
+    // Search equal code
+    for (u32 it = 0; it < v_declarations.size(); it++)
+    {
+        SDeclaration* Declaration = v_declarations[it];
+        if (ResourceLifetime::IsAlive(Declaration) && dcl_equal(dcl, declSize, Declaration->dx10_dcl_code.data(), Declaration->dx10_dcl_code.size()) && ResourceLifetime::TryAcquire(Declaration, Result))
+        {
+            return Result;
+        }
+    }
 
-	SDeclaration* Declaration = new SDeclaration();
-	Declaration->dx10_dcl_code.assign(dcl, dcl + declSize);
-	Declaration->dx10_dcl_code_pristine = Declaration->dx10_dcl_code;
-	Declaration->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	v_declarations.push_back(Declaration);
-	return Declaration;
+    SDeclaration* Declaration = new SDeclaration();
+    Declaration->dx10_dcl_code.assign(dcl, dcl + declSize);
+    Declaration->dx10_dcl_code_pristine = Declaration->dx10_dcl_code;
+    Declaration->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    v_declarations.push_back(Declaration);
+    return Declaration;
 }
 
 ref_declaration CResourceManager::_CreateDecl(D3DVERTEXELEMENT9* dcl)
 {
-	ref_declaration Result;
-	xrCriticalSectionGuard guard(creationGuard);
-	// Search equal code
-	const size_t DclSize = GetDeclLength(dcl) + 1;
-	for (u32 it=0; it<v_declarations.size(); it++)
-	{
-		SDeclaration*		D		= v_declarations[it];
-		// Compare against the stored copy by its own length: walking it for a 0xFF
-		// terminator reads past the vector when the declaration was stored elsewhere.
-		if (ResourceLifetime::IsAlive(D) && D->dcl_code.size() == DclSize &&
-		    0 == memcmp(dcl, D->dcl_code.data(), DclSize * sizeof(D3DVERTEXELEMENT9)) &&
-		    ResourceLifetime::TryAcquire(D, Result))
-		{
-			return Result;
-		}
-	}
+    ref_declaration Result;
+    xrCriticalSectionGuard guard(creationGuard);
+    // Search equal code
+    const size_t DclSize = GetDeclLength(dcl) + 1;
+    for (u32 it=0; it<v_declarations.size(); it++)
+    {
+        SDeclaration* D = v_declarations[it];
+        // Compare against the stored copy by its own length: walking it for a 0xFF
+        // terminator reads past the vector when the declaration was stored elsewhere.
+        if (ResourceLifetime::IsAlive(D) && D->dcl_code.size() == DclSize &&
+            0 == memcmp(dcl, D->dcl_code.data(), DclSize * sizeof(D3DVERTEXELEMENT9)) &&
+            ResourceLifetime::TryAcquire(D, Result))
+        {
+            return Result;
+        }
+    }
 
-	// Create _new
-	SDeclaration* D			= new SDeclaration();
-	//	Don't need it for DirectX 10 here
-	//CHK_DX					(RDevice->CreateVertexDeclaration(dcl,&D->dcl));
-	D->dcl_code.assign		(dcl,dcl+DclSize);
-	dx10BufferUtils::ConvertVertexDeclaration(D->dcl_code, D->dx10_dcl_code);
-	D->dx10_dcl_code_pristine = D->dx10_dcl_code;
-	D->dwFlags				|= xr_resource_flagged::RF_REGISTERED;
-	v_declarations.push_back(D);
-	return D;
+    // Create _new
+    SDeclaration* D = new SDeclaration();
+    //	Don't need it for DirectX 10 here
+    //CHK_DX					(RDevice->CreateVertexDeclaration(dcl,&D->dcl));
+    D->dcl_code.assign(dcl,dcl+DclSize);
+    dx10BufferUtils::ConvertVertexDeclaration(D->dcl_code, D->dx10_dcl_code);
+    D->dx10_dcl_code_pristine = D->dx10_dcl_code;
+    D->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    v_declarations.push_back(D);
+    return D;
 }
 
-void		CResourceManager::_DeleteDecl		(const SDeclaration* dcl)
+void CResourceManager::_DeleteDecl(const SDeclaration* dcl)
 {
-	if (0==(dcl->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(v_declarations,dcl))					return;
-	Msg	("! ERROR: Failed to find compiled vertex-declarator");
+    if (0==(dcl->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(v_declarations,dcl)) return;
+    Msg("! ERROR: Failed to find compiled vertex-declarator");
 }
 
 //--------------------------------------------------------------------------------------------------------------
 ref_ctable CResourceManager::_CreateConstantTable(R_constant_table& C)
 {
-	ref_ctable Result;
-	if (C.empty())		return nullptr;
+    ref_ctable Result;
+    if (C.empty()) return nullptr;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	for (u32 it=0; it<v_constant_tables.size(); it++)
-		if (ResourceLifetime::IsAlive(v_constant_tables[it]) && v_constant_tables[it]->equal(C) && ResourceLifetime::TryAcquire(v_constant_tables[it], Result))
-		{
-			return Result;
-		}
+    for (u32 it=0; it<v_constant_tables.size(); it++)
+        if (ResourceLifetime::IsAlive(v_constant_tables[it]) && v_constant_tables[it]->equal(C) && ResourceLifetime::TryAcquire(v_constant_tables[it], Result))
+        {
+            return Result;
+        }
 
-	R_constant_table* NewElem = v_constant_tables.emplace_back((new R_constant_table()));
-	NewElem->_copy(C);
-	NewElem->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	return NewElem;
+    R_constant_table* NewElem = v_constant_tables.emplace_back((new R_constant_table()));
+    NewElem->_copy(C);
+    NewElem->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    return NewElem;
 }
-void				CResourceManager::_DeleteConstantTable	(const R_constant_table* C)
+void CResourceManager::_DeleteConstantTable(const R_constant_table* C)
 {
-	if (0==(C->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(v_constant_tables,C))				return;
-	Msg	("! ERROR: Failed to find compiled constant-table");
+    if (0==(C->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(v_constant_tables,C)) return;
+    Msg("! ERROR: Failed to find compiled constant-table");
 }
 
 //--------------------------------------------------------------------------------------------------------------
 CRT* CResourceManager::_CreateRT(const char* Name, u32 w, u32 h, ERHI_FORMAT f, u32 SampleCount, CRT::CRTCreationFlags CreationFlags)
 {
-	R_ASSERT(Name && Name[0] && w && h);
-	const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(Name) : shared_str(Name);
+    R_ASSERT(Name && Name[0] && w && h);
+    const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(Name) : shared_str(Name);
 
-	// ***** first pass - search already created RT
-	LPSTR N = LPSTR(SceneName.c_str());
-	xrCriticalSectionGuard guard(creationGuard);
-	map_RT::iterator I = m_rtargets.find	(N);
-	if (I != m_rtargets.end())
-	{
-		return I->second;
-	}
-	else
-	{
-		CRT *RT					=	new CRT();
-		RT->dwFlags				|=	xr_resource_flagged::RF_REGISTERED;
-		m_rtargets.insert		(std::make_pair(RT->set_name(N),RT));
-		if (Device.b_is_Ready)	RT->create	(N,w,h,f, SampleCount, CreationFlags);
-		return					RT;
-	}
+    // ***** first pass - search already created RT
+    LPSTR N = LPSTR(SceneName.c_str());
+    xrCriticalSectionGuard guard(creationGuard);
+    map_RT::iterator I = m_rtargets.find(N);
+    if (I != m_rtargets.end())
+    {
+        return I->second;
+    }
+    else
+    {
+        CRT *RT = new CRT();
+        RT->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+        m_rtargets.insert(std::make_pair(RT->set_name(N),RT));
+        if (Device.b_is_Ready) RT->create(N,w,h,f, SampleCount, CreationFlags);
+        return RT;
+    }
 }
-void	CResourceManager::_DeleteRT		(const CRT* RT)
+void CResourceManager::_DeleteRT(const CRT* RT)
 {
-	if (0==(RT->dwFlags&xr_resource_flagged::RF_REGISTERED))
-		return;
+    if (0==(RT->dwFlags&xr_resource_flagged::RF_REGISTERED))
+        return;
 
-	LPSTR N = LPSTR(*RT->cName);
-	xrCriticalSectionGuard guard(creationGuard);
-	map_RT::iterator I	= m_rtargets.find	(N);
-	if (I!=m_rtargets.end())
-	{
-		m_rtargets.erase(I);
-		return;
-	}
-	Msg	("! ERROR: Failed to find render-target '%s'",*RT->cName);
+    LPSTR N = LPSTR(*RT->cName);
+    xrCriticalSectionGuard guard(creationGuard);
+    map_RT::iterator I = m_rtargets.find(N);
+    if (I!=m_rtargets.end())
+    {
+        m_rtargets.erase(I);
+        return;
+    }
+    Msg("! ERROR: Failed to find render-target '%s'",*RT->cName);
 }
 
 CRTC* CResourceManager::_CreateRTC(const char* Name, u32 size, ERHI_FORMAT f, CRT::CRTCreationFlags CreationFlags)
 {
-	R_ASSERT(Name && Name[0] && size);
+    R_ASSERT(Name && Name[0] && size);
 
-	const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(Name) : shared_str(Name);
-	// ***** first pass - search already created RTC
-	LPSTR N = LPSTR(SceneName.c_str());
-	xrCriticalSectionGuard guard(creationGuard);
-	map_RTC::iterator I = m_rtargets_c.find(N);
-	if(I != m_rtargets_c.end())	return I->second;
-	else {
-		CRTC* RT = new CRTC();
-		RT->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-		m_rtargets_c.insert(std::make_pair(RT->set_name(N), RT));
-		if(Device.b_is_Ready) RT->create(N, size, f, CreationFlags);
-		return RT;
-	}
+    const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(Name) : shared_str(Name);
+    // ***** first pass - search already created RTC
+    LPSTR N = LPSTR(SceneName.c_str());
+    xrCriticalSectionGuard guard(creationGuard);
+    map_RTC::iterator I = m_rtargets_c.find(N);
+    if (I != m_rtargets_c.end()) return I->second;
+    else {
+        CRTC* RT = new CRTC();
+        RT->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+        m_rtargets_c.insert(std::make_pair(RT->set_name(N), RT));
+        if (Device.b_is_Ready) RT->create(N, size, f, CreationFlags);
+        return RT;
+    }
 }
 
-void	CResourceManager::_DeleteRTC(const CRTC* RT) {
-	if(0 == (RT->dwFlags & xr_resource_flagged::RF_REGISTERED))	return;
-	LPSTR N = LPSTR(*RT->cName);
-	xrCriticalSectionGuard guard(creationGuard);
-	map_RTC::iterator I = m_rtargets_c.find(N);
-	if(I != m_rtargets_c.end()) {
-		m_rtargets_c.erase(I);
-		return;
-	}
-	Msg("! ERROR: Failed to find render-target '%s'", *RT->cName);
+void CResourceManager::_DeleteRTC(const CRTC* RT) {
+    if (0 == (RT->dwFlags & xr_resource_flagged::RF_REGISTERED)) return;
+    LPSTR N = LPSTR(*RT->cName);
+    xrCriticalSectionGuard guard(creationGuard);
+    map_RTC::iterator I = m_rtargets_c.find(N);
+    if (I != m_rtargets_c.end()) {
+        m_rtargets_c.erase(I);
+        return;
+    }
+    Msg("! ERROR: Failed to find render-target '%s'", *RT->cName);
 }
 
 SGeometry* CResourceManager::CreateGeom(RHIInputElementDesc* DescList, size_t DeclSize, IRHIBuffer* vb, IRHIBuffer* ib)
 {
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	ref_declaration dcl = _CreateDecl(DescList, DeclSize);
-	u32 vb_stride = (u32)GRHI->GetInputElementDescStride(DescList, DeclSize);
+    ref_declaration dcl = _CreateDecl(DescList, DeclSize);
+    u32 vb_stride = (u32)GRHI->GetInputElementDescStride(DescList, DeclSize);
 
-	// ***** first pass - search already loaded shader
-	for (u32 it = 0; it < v_geoms.size(); it++)
-	{
-		SGeometry& G = *(v_geoms[it]);
-		if ((G.dcl == dcl) && (G.vb == vb) && (G.ib == ib) && (G.vb_stride == vb_stride))	return v_geoms[it];
-	}
+    // ***** first pass - search already loaded shader
+    for (u32 it = 0; it < v_geoms.size(); it++)
+    {
+        SGeometry& G = *(v_geoms[it]);
+        if ((G.dcl == dcl) && (G.vb == vb) && (G.ib == ib) && (G.vb_stride == vb_stride)) return v_geoms[it];
+    }
 
-	SGeometry* Geom = new SGeometry();
-	Geom->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	Geom->dcl = dcl;
-	Geom->vb = vb;
-	Geom->vb_stride = vb_stride;
-	Geom->ib = ib;
-	v_geoms.push_back(Geom);
-	return	Geom;
+    SGeometry* Geom = new SGeometry();
+    Geom->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    Geom->dcl = dcl;
+    Geom->vb = vb;
+    Geom->vb_stride = vb_stride;
+    Geom->ib = ib;
+    v_geoms.push_back(Geom);
+    return Geom;
 }
 
-SGeometry*	CResourceManager::CreateGeom	(D3DVERTEXELEMENT9* decl, IRHIBuffer* vb, IRHIBuffer* ib)
+SGeometry* CResourceManager::CreateGeom(D3DVERTEXELEMENT9* decl, IRHIBuffer* vb, IRHIBuffer* ib)
 {
-	xrCriticalSectionGuard guard(creationGuard);
-	R_ASSERT			(decl && vb);
+    xrCriticalSectionGuard guard(creationGuard);
+    R_ASSERT(decl && vb);
 
-	ref_declaration dcl = _CreateDecl(decl);
-	u32 vb_stride = (u32)ComputeVertexSize(decl, 0);
+    ref_declaration dcl = _CreateDecl(decl);
+    u32 vb_stride = (u32)ComputeVertexSize(decl, 0);
 
-	// ***** first pass - search already loaded shader
-	for (u32 it=0; it<v_geoms.size(); it++)
-	{
-		SGeometry& G	= *(v_geoms[it]);
-		if ((G.dcl==dcl) && (G.vb==vb) && (G.ib==ib) && (G.vb_stride==vb_stride))	return v_geoms[it];
-	}
+    // ***** first pass - search already loaded shader
+    for (u32 it=0; it<v_geoms.size(); it++)
+    {
+        SGeometry& G = *(v_geoms[it]);
+        if ((G.dcl==dcl) && (G.vb==vb) && (G.ib==ib) && (G.vb_stride==vb_stride)) return v_geoms[it];
+    }
 
-	SGeometry *Geom		=	new SGeometry	();
-	Geom->dwFlags		|=	xr_resource_flagged::RF_REGISTERED;
-	Geom->dcl			=	dcl;
-	Geom->vb			=	vb;
-	Geom->vb_stride		=	vb_stride;
-	Geom->ib			=	ib;
-	v_geoms.push_back	(Geom);
-	return	Geom;
+    SGeometry *Geom = new SGeometry();
+    Geom->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    Geom->dcl = dcl;
+    Geom->vb = vb;
+    Geom->vb_stride = vb_stride;
+    Geom->ib = ib;
+    v_geoms.push_back(Geom);
+    return Geom;
 }
-SGeometry*	CResourceManager::CreateGeom		(u32 FVF, IRHIBuffer* vb, IRHIBuffer* ib)
+SGeometry* CResourceManager::CreateGeom(u32 FVF, IRHIBuffer* vb, IRHIBuffer* ib)
 {
-	auto dcl = std::vector<D3DVERTEXELEMENT9>(MAXD3DDECLLENGTH + 1);
-	xrCriticalSectionGuard guard(creationGuard);
-	CHK_DX(CreateDeclFromFVF(FVF, dcl));
-	SGeometry* g = CreateGeom(dcl.data(), vb, ib);
+    auto dcl = std::vector<D3DVERTEXELEMENT9>(MAXD3DDECLLENGTH + 1);
+    xrCriticalSectionGuard guard(creationGuard);
+    CHK_DX(CreateDeclFromFVF(FVF, dcl));
+    SGeometry* g = CreateGeom(dcl.data(), vb, ib);
 
-	return	g;
+    return g;
 }
 
 void CResourceManager::DeleteGeom(const SGeometry* Geom)
 {
-	if (0==(Geom->dwFlags&xr_resource_flagged::RF_REGISTERED))	
-		return;	
+    if (0==(Geom->dwFlags&xr_resource_flagged::RF_REGISTERED))
+        return;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	if (reclaim(v_geoms,Geom))							
-		return;
+    if (reclaim(v_geoms,Geom))
+        return;
 
-	Msg	("! ERROR: Failed to find compiled geometry-declaration");
+    Msg("! ERROR: Failed to find compiled geometry-declaration");
 }
 
 //--------------------------------------------------------------------------------------------------------------
-ref_texture CResourceManager::_CreateTexture	(const char* _Name)
+ref_texture CResourceManager::_CreateTexture(const char* _Name)
 {
-	PROF_EVENT("_CreateTexture");
-	// DBG_VerifyTextures	();
-	if (0==xr_strcmp(_Name,"null"))	return nullptr;
-	R_ASSERT		(_Name && _Name[0]);
-	const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(_Name) : shared_str(_Name);
-	string_path		Name;
-	xr_strcpy			(Name, SceneName.c_str());
+    PROF_EVENT("_CreateTexture");
+    // DBG_VerifyTextures	();
+    if (0==xr_strcmp(_Name,"null")) return nullptr;
+    R_ASSERT(_Name && _Name[0]);
+    const shared_str SceneName = ::Render != nullptr ? ::Render->scene_resource_name(_Name) : shared_str(_Name);
+    string_path Name;
+    xr_strcpy(Name, SceneName.c_str());
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	fix_texture_name (Name);
-	// ***** first pass - search already loaded texture
-	LPSTR N			= LPSTR(Name);
-	map_TextureIt I = m_textures.find	(N);
-	if (I!=m_textures.end())
-	{
-		ref_texture Result;
-		if (ResourceLifetime::TryAcquire(I->second, Result))
-		{
-			return Result;
-		}
-		// Another thread released the last reference: this texture is being destroyed
-		m_textures.erase(I);
-	}
+    fix_texture_name(Name);
+    // ***** first pass - search already loaded texture
+    LPSTR N = LPSTR(Name);
+    map_TextureIt I = m_textures.find(N);
+    if (I!=m_textures.end())
+    {
+        ref_texture Result;
+        if (ResourceLifetime::TryAcquire(I->second, Result))
+        {
+            return Result;
+        }
+        // Another thread released the last reference: this texture is being destroyed
+        m_textures.erase(I);
+    }
 
-	CTexture *	T		=	new CTexture();
-	ref_texture Result(T);
-	T->dwFlags			|=	xr_resource_flagged::RF_REGISTERED;
-	m_textures.insert	(std::make_pair(T->set_name(Name),T));
-	T->Preload			();
-	LoadTexture(T);
-	return		Result;
+    CTexture * T = new CTexture();
+    ref_texture Result(T);
+    T->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    m_textures.insert(std::make_pair(T->set_name(Name),T));
+    T->Preload();
+    LoadTexture(T);
+    return Result;
 }
 
 CTexture* CResourceManager::_GetPinnedTexture(const char* Name)
 {
-	ref_texture Texture = _CreateTexture(Name);
-	if (!Texture)
-	{
-		return nullptr;
-	}
+    ref_texture Texture = _CreateTexture(Name);
+    if (!Texture)
+    {
+        return nullptr;
+    }
 
-	xrCriticalSectionGuard guard(creationGuard);
-	if (std::find(PinnedTextures.begin(), PinnedTextures.end(), Texture) == PinnedTextures.end())
-	{
-		PinnedTextures.push_back(Texture);
-	}
-	return Texture._get();
+    xrCriticalSectionGuard guard(creationGuard);
+    if (std::find(PinnedTextures.begin(), PinnedTextures.end(), Texture) == PinnedTextures.end())
+    {
+        PinnedTextures.push_back(Texture);
+    }
+    return Texture._get();
 }
 
 CTexture* CResourceManager::_CreateTextureFromMemory(const char* Name, const void* Data, u32 RowPitch, const RHITextureDesc& Desc)
 {
-	if (Data == nullptr || RowPitch == 0 || Desc.Width == 0 || Desc.Height == 0 || Desc.ArraySize == 0)
-		return nullptr;
-	CTexture* texture = _CreateTexture(Name)._get();
-	if (texture == nullptr)
-		return nullptr;
-	if (texture->pSurface == nullptr)
-	{
-		IRHISurface* surface = GRHI->CreateTextureFromMemory(nullptr, 0, Desc);
-		if (surface == nullptr)
-			return nullptr;
-		bool uploaded = true;
-		for (u32 layer = 0; layer < Desc.ArraySize; ++layer)
-		{
-			RHISubResource initial;
-			initial.Data = static_cast<const u8*>(Data) + size_t(layer) * Desc.Height * RowPitch;
-			initial.DataSize = Desc.Height * RowPitch;
-			initial.Width = Desc.Width;
-			initial.Height = Desc.Height;
-			initial.RowPitch = RowPitch;
-			initial.DepthPitch = Desc.Height * RowPitch;
-			initial.TextureFormat = Desc.Format;
-			const RHIBox box = { 0, 0, 0, Desc.Width, Desc.Height, 1 };
-			uploaded &= surface->UpdateData(0, layer, &initial, box);
-		}
-		if (!uploaded)
-		{
-			surface->Release();
-			return nullptr;
-		}
-		texture->surface_set(surface);
-		surface->Release();
-		texture->flags.MemoryUsage = Desc.ArraySize * Desc.Height * RowPitch;
-		texture->PostLoad();
-	}
-	texture->flags.bLoaded = texture->pSurface != nullptr;
-	return texture->pSurface != nullptr ? texture : nullptr;
+    if (Data == nullptr || RowPitch == 0 || Desc.Width == 0 || Desc.Height == 0 || Desc.ArraySize == 0)
+        return nullptr;
+    CTexture* texture = _CreateTexture(Name)._get();
+    if (texture == nullptr)
+        return nullptr;
+    if (texture->pSurface == nullptr)
+    {
+        IRHISurface* surface = GRHI->CreateTextureFromMemory(nullptr, 0, Desc);
+        if (surface == nullptr)
+            return nullptr;
+        bool uploaded = true;
+        for (u32 layer = 0; layer < Desc.ArraySize; ++layer)
+        {
+            RHISubResource initial;
+            initial.Data = static_cast<const u8*>(Data) + size_t(layer) * Desc.Height * RowPitch;
+            initial.DataSize = Desc.Height * RowPitch;
+            initial.Width = Desc.Width;
+            initial.Height = Desc.Height;
+            initial.RowPitch = RowPitch;
+            initial.DepthPitch = Desc.Height * RowPitch;
+            initial.TextureFormat = Desc.Format;
+            const RHIBox box = { 0, 0, 0, Desc.Width, Desc.Height, 1 };
+            uploaded &= surface->UpdateData(0, layer, &initial, box);
+        }
+        if (!uploaded)
+        {
+            surface->Release();
+            return nullptr;
+        }
+        texture->surface_set(surface);
+        surface->Release();
+        texture->flags.MemoryUsage = Desc.ArraySize * Desc.Height * RowPitch;
+        texture->PostLoad();
+    }
+    texture->flags.bLoaded = texture->pSurface != nullptr;
+    return texture->pSurface != nullptr ? texture : nullptr;
 }
 
 ref_texture CResourceManager::_CreateEmptyTexture(const char* _Name, u32 w, u32 h)
 {
-	// DBG_VerifyTextures	();
+    // DBG_VerifyTextures	();
 
-	R_ASSERT(_Name && _Name[0]);
-	R_ASSERT(w > 0 && "must be valid width!");
-	R_ASSERT(h > 0 && &"must be valid height!");
+    R_ASSERT(_Name && _Name[0]);
+    R_ASSERT(w > 0 && "must be valid width!");
+    R_ASSERT(h > 0 && &"must be valid height!");
 
-	if (0 == xr_strcmp(_Name, "null") || w == 0 || h == 0)
-		return nullptr;
+    if (0 == xr_strcmp(_Name, "null") || w == 0 || h == 0)
+        return nullptr;
 
-	string_path		Name;
-	xr_strcpy(Name, _Name); //. andy if (strext(Name)) *strext(Name)=0;
+    string_path Name;
+    xr_strcpy(Name, _Name); //. andy if (strext(Name)) *strext(Name)=0;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	fix_texture_name(Name);
+    fix_texture_name(Name);
 
-	for (u32 i = 0; i < strlen(Name); ++i)
-		Name[i] = std::tolower(Name[i]);
+    for (u32 i = 0; i < strlen(Name); ++i)
+        Name[i] = std::tolower(Name[i]);
 
-	// ***** first pass - search already loaded texture
-	LPSTR N = LPSTR(Name);
-	map_TextureIt I = m_textures.find(N);
-	if (I != m_textures.end())
-	{
-		ref_texture Result;
-		if (ResourceLifetime::TryAcquire(I->second, Result))
-		{
-			return Result;
-		}
-		// Another thread released the last reference: this texture is being destroyed
-		m_textures.erase(I);
-	}
+    // ***** first pass - search already loaded texture
+    LPSTR N = LPSTR(Name);
+    map_TextureIt I = m_textures.find(N);
+    if (I != m_textures.end())
+    {
+        ref_texture Result;
+        if (ResourceLifetime::TryAcquire(I->second, Result))
+        {
+            return Result;
+        }
+        // Another thread released the last reference: this texture is being destroyed
+        m_textures.erase(I);
+    }
 
-	CTexture* T = new CTexture();
-	ref_texture Result(T);
-	T->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	m_textures.insert(std::make_pair(T->set_name(Name), T));
-	T->Preload();
+    CTexture* T = new CTexture();
+    ref_texture Result(T);
+    T->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    m_textures.insert(std::make_pair(T->set_name(Name), T));
+    T->Preload();
 
-	if (Device.b_is_Ready)
-		T->CreateEmpty(w,h);
+    if (Device.b_is_Ready)
+        T->CreateEmpty(w,h);
 
-	return		Result;
+    return Result;
 }
 
-void	CResourceManager::_DeleteTexture		(const CTexture* T)
+void CResourceManager::_DeleteTexture(const CTexture* T)
 {
-	if (0==(T->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
+    if (0==(T->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	LPSTR N					= LPSTR		(*T->cName);
+    LPSTR N = LPSTR(*T->cName);
 
-	map_Texture::iterator I	= m_textures.find	(N);
-	if (I!=m_textures.end())	{
-		// A dying texture may already have been replaced by a new one of the same name
-		if (I->second == T)
-		{
-			m_textures.erase(I);
-		}
-		return;
-	}
-	// Creation removes dying textures from the map, so a missing entry is not an error
+    map_Texture::iterator I = m_textures.find(N);
+    if (I!=m_textures.end()) {
+        // A dying texture may already have been replaced by a new one of the same name
+        if (I->second == T)
+        {
+            m_textures.erase(I);
+        }
+        return;
+    }
+    // Creation removes dying textures from the map, so a missing entry is not an error
 }
 
 //--------------------------------------------------------------------------------------------------------------
-CMatrix*	CResourceManager::_CreateMatrix	(const char* Name)
+CMatrix* CResourceManager::_CreateMatrix(const char* Name)
 {
-	R_ASSERT(Name && Name[0]);
-	if (0==_stricmp(Name,"$null"))	return nullptr;
+    R_ASSERT(Name && Name[0]);
+    if (0==_stricmp(Name,"$null")) return nullptr;
 
-	LPSTR N = LPSTR(Name);
+    LPSTR N = LPSTR(Name);
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	map_Matrix::iterator I = m_matrices.find	(N);
-	if (I!=m_matrices.end())	return I->second;
-	else
-	{
-		CMatrix* M			=	new CMatrix();
-		M->dwFlags			|=	xr_resource_flagged::RF_REGISTERED;
-		M->dwReference		=	1;
-		m_matrices.insert	(std::make_pair(M->set_name(Name),M));
-		return			M;
-	}
+    map_Matrix::iterator I = m_matrices.find(N);
+    if (I!=m_matrices.end()) return I->second;
+    else
+    {
+        CMatrix* M = new CMatrix();
+        M->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+        M->dwReference = 1;
+        m_matrices.insert(std::make_pair(M->set_name(Name),M));
+        return M;
+    }
 }
-void	CResourceManager::_DeleteMatrix		(const CMatrix* M)
+void CResourceManager::_DeleteMatrix(const CMatrix* M)
 {
-	if (0==(M->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
+    if (0==(M->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	LPSTR N					= LPSTR		(*M->cName);
-	map_Matrix::iterator I	= m_matrices.find	(N);
-	if (I!=m_matrices.end())	{
-		m_matrices.erase(I);
-		return;
-	}
-	Msg	("! ERROR: Failed to find xform-def '%s'",*M->cName);
+    LPSTR N = LPSTR(*M->cName);
+    map_Matrix::iterator I = m_matrices.find(N);
+    if (I!=m_matrices.end()) {
+        m_matrices.erase(I);
+        return;
+    }
+    Msg("! ERROR: Failed to find xform-def '%s'",*M->cName);
 }
 //--------------------------------------------------------------------------------------------------------------
-CConstant*	CResourceManager::_CreateConstant	(const char* Name)
+CConstant* CResourceManager::_CreateConstant(const char* Name)
 {
-	R_ASSERT(Name && Name[0]);
-	if (0==_stricmp(Name,"$null"))	return nullptr;
+    R_ASSERT(Name && Name[0]);
+    if (0==_stricmp(Name,"$null")) return nullptr;
 
-	LPSTR N = LPSTR(Name);
+    LPSTR N = LPSTR(Name);
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	map_Constant::iterator I	= m_constants.find	(N);
-	if (I!=m_constants.end())	return I->second;
-	else
-	{
-		CConstant* C		=	new CConstant();
-		C->dwFlags			|=	xr_resource_flagged::RF_REGISTERED;
-		C->dwReference		=	1;
-		m_constants.insert	(std::make_pair(C->set_name(Name),C));
-		return	C;
-	}
+    map_Constant::iterator I = m_constants.find(N);
+    if (I!=m_constants.end()) return I->second;
+    else
+    {
+        CConstant* C = new CConstant();
+        C->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+        C->dwReference = 1;
+        m_constants.insert(std::make_pair(C->set_name(Name),C));
+        return C;
+    }
 }
-void	CResourceManager::_DeleteConstant		(const CConstant* C)
+void CResourceManager::_DeleteConstant(const CConstant* C)
 {
-	if (0==(C->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	LPSTR N				= LPSTR				(*C->cName);
-	map_Constant::iterator I	= m_constants.find	(N);
-	if (I!=m_constants.end())	{
-		m_constants.erase(I);
-		return;
-	}
-	Msg	("! ERROR: Failed to find R1-constant-def '%s'",*C->cName);
+    if (0==(C->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    LPSTR N = LPSTR(*C->cName);
+    map_Constant::iterator I = m_constants.find(N);
+    if (I!=m_constants.end()) {
+        m_constants.erase(I);
+        return;
+    }
+    Msg("! ERROR: Failed to find R1-constant-def '%s'",*C->cName);
 }
 
 //--------------------------------------------------------------------------------------------------------------
-bool	cmp_tl	(const std::pair<u32,ref_texture>& _1, const std::pair<u32,ref_texture>& _2)	{
-	return _1.first < _2.first;
+bool cmp_tl(const std::pair<u32,ref_texture>& _1, const std::pair<u32,ref_texture>& _2) {
+    return _1.first < _2.first;
 }
 ref_texture_list CResourceManager::_CreateTextureList(STextureList& L)
 {
-	ref_texture_list Result;
-	xrCriticalSectionGuard guard(creationGuard);
-	std::sort	(L.begin(),L.end(),cmp_tl);
-	for (u32 it=0; it<lst_textures.size(); it++)
-	{
-		STextureList*	base		= lst_textures[it];
-		if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
-		{
-			return Result;
-		}
-	}
+    ref_texture_list Result;
+    xrCriticalSectionGuard guard(creationGuard);
+    std::sort(L.begin(),L.end(),cmp_tl);
+    for (u32 it=0; it<lst_textures.size(); it++)
+    {
+        STextureList* base = lst_textures[it];
+        if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
+        {
+            return Result;
+        }
+    }
 
-	STextureList* lst = new STextureList();
-	lst->_copy(L);	
-	lst->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    STextureList* lst = new STextureList();
+    lst->_copy(L);
+    lst->dwFlags |= xr_resource_flagged::RF_REGISTERED;
 
-	lst_textures.push_back	(lst);
-	return lst;
+    lst_textures.push_back(lst);
+    return lst;
 }
-void			CResourceManager::_DeleteTextureList(const STextureList* L)
+void CResourceManager::_DeleteTextureList(const STextureList* L)
 {
-	if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(lst_textures,L))					return;
-	Msg	("! ERROR: Failed to find compiled list of textures");
+    if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(lst_textures,L)) return;
+    Msg("! ERROR: Failed to find compiled list of textures");
 }
 //--------------------------------------------------------------------------------------------------------------
 ref_matrix_list CResourceManager::_CreateMatrixList(SMatrixList& L)
 {
-	ref_matrix_list Result;
-	bool bEmpty = true;
-	xrCriticalSectionGuard guard(creationGuard);
-	for (u32 i=0; i<L.size(); i++)	if (L[i]) { bEmpty=false; break; }
-	if (bEmpty)	return nullptr;
+    ref_matrix_list Result;
+    bool bEmpty = true;
+    xrCriticalSectionGuard guard(creationGuard);
+    for (u32 i=0; i<L.size(); i++) if (L[i]) { bEmpty=false; break; }
+    if (bEmpty) return nullptr;
 
-	for (u32 it=0; it<lst_matrices.size(); it++)
-	{
-		SMatrixList*	base		= lst_matrices[it];
-		if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
-		{
-			return Result;
-		}
-	}
+    for (u32 it=0; it<lst_matrices.size(); it++)
+    {
+        SMatrixList* base = lst_matrices[it];
+        if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
+        {
+            return Result;
+        }
+    }
 
-	SMatrixList* lst = new SMatrixList();
-	lst->_copy(L);
+    SMatrixList* lst = new SMatrixList();
+    lst->_copy(L);
 
-	lst->dwFlags			|=	xr_resource_flagged::RF_REGISTERED;
-	lst_matrices.push_back	(lst);
-	return lst;
+    lst->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    lst_matrices.push_back(lst);
+    return lst;
 }
-void			CResourceManager::_DeleteMatrixList ( const SMatrixList* L )
+void CResourceManager::_DeleteMatrixList(const SMatrixList* L)
 {
-	if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(lst_matrices,L))					return;
-	Msg	("! ERROR: Failed to find compiled list of xform-defs");
+    if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(lst_matrices,L)) return;
+    Msg("! ERROR: Failed to find compiled list of xform-defs");
 }
 //--------------------------------------------------------------------------------------------------------------
 ref_constant_list CResourceManager::_CreateConstantList(SConstantList& L)
 {
-	ref_constant_list Result;
-	bool bEmpty = true;
-	xrCriticalSectionGuard guard(creationGuard);
-	for (u32 i=0; i<L.size(); i++)	if (L[i]) { bEmpty=false; break; }
-	if (bEmpty)	return nullptr;
+    ref_constant_list Result;
+    bool bEmpty = true;
+    xrCriticalSectionGuard guard(creationGuard);
+    for (u32 i=0; i<L.size(); i++) if (L[i]) { bEmpty=false; break; }
+    if (bEmpty) return nullptr;
 
-	for (u32 it=0; it<lst_constants.size(); it++)
-	{
-		SConstantList*	base		= lst_constants[it];
-		if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
-		{
-			return Result;
-		}
-	}
+    for (u32 it=0; it<lst_constants.size(); it++)
+    {
+        SConstantList* base = lst_constants[it];
+        if (ResourceLifetime::IsAlive(base) && L.equal(*base) && ResourceLifetime::TryAcquire(base, Result))
+        {
+            return Result;
+        }
+    }
 
-	SConstantList* lst = new SConstantList();
-	lst->_copy(L);
+    SConstantList* lst = new SConstantList();
+    lst->_copy(L);
 
-	lst->dwFlags			|=	xr_resource_flagged::RF_REGISTERED;
-	lst_constants.push_back	(lst);
-	return lst;
+    lst->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    lst_constants.push_back(lst);
+    return lst;
 }
-void			CResourceManager::_DeleteConstantList(const SConstantList* L )
+void CResourceManager::_DeleteConstantList(const SConstantList* L)
 {
-	if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(lst_constants,L))					return;
-	Msg	("! ERROR: Failed to find compiled list of r1-constant-defs");
+    if (0==(L->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(lst_constants,L)) return;
+    Msg("! ERROR: Failed to find compiled list of r1-constant-defs");
 }
 //--------------------------------------------------------------------------------------------------------------
 ref_cbuffer CResourceManager::_CreateConstantBuffer(ID3DShaderReflectionConstantBuffer* pTable)
 {
-	ref_cbuffer Result;
-	VERIFY(pTable);
-	xrCriticalSectionGuard guard(creationGuard);
-	dx10ConstantBuffer	*pTempBuffer = new dx10ConstantBuffer(pTable);
+    ref_cbuffer Result;
+    VERIFY(pTable);
+    xrCriticalSectionGuard guard(creationGuard);
+    dx10ConstantBuffer *pTempBuffer = new dx10ConstantBuffer(pTable);
 
-	for (u32 it=0; it<v_constant_buffer.size(); it++)
-	{
-		dx10ConstantBuffer*	buf		= v_constant_buffer[it];
-		if (ResourceLifetime::IsAlive(buf) && pTempBuffer->Similar(*buf) && ResourceLifetime::TryAcquire(buf, Result))
-		{
-			xr_delete(pTempBuffer);
-			return Result;
-		}
-	}
+    for (u32 it=0; it<v_constant_buffer.size(); it++)
+    {
+        dx10ConstantBuffer* buf = v_constant_buffer[it];
+        if (ResourceLifetime::IsAlive(buf) && pTempBuffer->Similar(*buf) && ResourceLifetime::TryAcquire(buf, Result))
+        {
+            xr_delete(pTempBuffer);
+            return Result;
+        }
+    }
 
-	pTempBuffer->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	v_constant_buffer.push_back	(pTempBuffer);
-	return pTempBuffer;
+    pTempBuffer->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    v_constant_buffer.push_back(pTempBuffer);
+    return pTempBuffer;
 }
 //--------------------------------------------------------------------------------------------------------------
 void CResourceManager::_DeleteConstantBuffer(const dx10ConstantBuffer* pBuffer)
 {
-	if (0==(pBuffer->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
+    if (0==(pBuffer->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    xrCriticalSectionGuard guard(creationGuard);
 
-	if (reclaim(v_constant_buffer,pBuffer))						return;
-	Msg	("! ERROR: Failed to find compiled constant buffer");
+    if (reclaim(v_constant_buffer,pBuffer)) return;
+    Msg("! ERROR: Failed to find compiled constant buffer");
 }
 
 //--------------------------------------------------------------------------------------------------------------
 ref_input_sign CResourceManager::_CreateInputSignature(ID3DBlob* pBlob)
 {
-	ref_input_sign Result;
-	VERIFY(pBlob);
+    ref_input_sign Result;
+    VERIFY(pBlob);
 
-	xrCriticalSectionGuard guard(creationGuard);
-	for (u32 it=0; it<v_input_signature.size(); it++)
-	{
-		SInputSignature*	sign		= v_input_signature[it];
-		if (ResourceLifetime::IsAlive(sign) && (pBlob->GetBufferSize() == sign->signature->GetBufferSize()) &&
-			(!(memcmp(pBlob->GetBufferPointer(), sign->signature->GetBufferPointer(), pBlob->GetBufferSize()))) && ResourceLifetime::TryAcquire(sign, Result))
-		{
-			return Result;
-		}
-	}
+    xrCriticalSectionGuard guard(creationGuard);
+    for (u32 it=0; it<v_input_signature.size(); it++)
+    {
+        SInputSignature* sign = v_input_signature[it];
+        if (ResourceLifetime::IsAlive(sign) && (pBlob->GetBufferSize() == sign->signature->GetBufferSize()) &&
+            (!(memcmp(pBlob->GetBufferPointer(), sign->signature->GetBufferPointer(), pBlob->GetBufferSize()))) && ResourceLifetime::TryAcquire(sign, Result))
+        {
+            return Result;
+        }
+    }
 
-	SInputSignature	*pSign = new SInputSignature(pBlob);
+    SInputSignature *pSign = new SInputSignature(pBlob);
 
-	pSign->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	v_input_signature.push_back	(pSign);
+    pSign->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    v_input_signature.push_back(pSign);
 
-	return pSign;
+    return pSign;
 }
 //--------------------------------------------------------------------------------------------------------------
 void CResourceManager::_DeleteInputSignature(const SInputSignature* pSignature)
 {
-	if (0==(pSignature->dwFlags&xr_resource_flagged::RF_REGISTERED))	return;
-	xrCriticalSectionGuard guard(creationGuard);
-	if (reclaim(v_input_signature, pSignature))						return;
-	Msg	("! ERROR: Failed to find compiled constant buffer");
+    if (0==(pSignature->dwFlags&xr_resource_flagged::RF_REGISTERED)) return;
+    xrCriticalSectionGuard guard(creationGuard);
+    if (reclaim(v_input_signature, pSignature)) return;
+    Msg("! ERROR: Failed to find compiled constant buffer");
 }

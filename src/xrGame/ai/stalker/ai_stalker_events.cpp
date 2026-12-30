@@ -23,172 +23,172 @@ using namespace MonsterSpace;
 
 #define SILENCE
 
-void CAI_Stalker::OnEvent		(NET_Packet& P, u16 type)
+void CAI_Stalker::OnEvent(NET_Packet& P, u16 type)
 {
-	inherited::OnEvent			(P,type);
-	CInventoryOwner::OnEvent	(P,type);
+    inherited::OnEvent(P,type);
+    CInventoryOwner::OnEvent(P,type);
 
-	switch (type)
-	{
-		case GE_TRADE_BUY :
-		case GE_OWNERSHIP_TAKE : {
+    switch (type)
+    {
+        case GE_TRADE_BUY :
+        case GE_OWNERSHIP_TAKE : {
 
-			ALife::_OBJECT_ID id;
-			id = P.r_object_id();
-			CObject		*O = Level().Objects.net_Find	(id);
+            ALife::_OBJECT_ID id;
+            id = P.r_object_id();
+            CObject *O = Level().Objects.net_Find(id);
 
-			R_ASSERT	(O);
-
-#ifndef SILENCE
-			Msg("Trying to take - %s (%d)", *O->cName(),O->ID());
-#endif
-			CGameObject	*_O = O->cast_game_object();
-			if (inventory().CanTakeItem(_O->cast_inventory_item()))
-			{
-				if (IsGameTypeSingle())
-				{
-					if (CActor* actor = g_actor)
-					{
-						if (CInventoryItem* inventoryItem = _O->cast_inventory_item())
-						{
-							actor->TryRegisterHelpWounded(this, inventoryItem);
-						}
-					}
-				}
-
-				O->H_SetParent(this);
-				inventory().Take(_O,true, false);
-				if (!inventory().ActiveItem() && GetScriptControl() && smart_cast<CShootingObject*>(O))
-					CObjectHandler::set_goal	(eObjectActionIdle,_O);
-
-				on_after_take			(_O);
-#ifndef SILENCE
-				Msg("TAKE - %s (%d)", *O->cName(),O->ID());
-#endif
-			}
-			else
-			{
-				if (!O->getDestroy() && Level().Server && Level().Server->ID_to_entity(O->ID()))
-				{
-					NET_Packet P_;
-					u_EventGen(P_, GE_OWNERSHIP_REJECT, ID());
-					P_.w_object_id(O->ID());
-					u_EventSend(P_);
-				}
+            R_ASSERT(O);
 
 #ifndef SILENCE
-				Msg("TAKE - can't take! - Dropping for valid server information %s (%d)", *O->cName(),O->ID());
+            Msg("Trying to take - %s (%d)", *O->cName(),O->ID());
 #endif
-			}
-			break;
-		}
-		case GE_TRADE_SELL :
-		case GE_OWNERSHIP_REJECT : {
-			ALife::_OBJECT_ID id;
-			id = P.r_object_id();
+            CGameObject *_O = O->cast_game_object();
+            if (inventory().CanTakeItem(_O->cast_inventory_item()))
+            {
+                if (IsGameTypeSingle())
+                {
+                    if (CActor* actor = g_actor)
+                    {
+                        if (CInventoryItem* inventoryItem = _O->cast_inventory_item())
+                        {
+                            actor->TryRegisterHelpWounded(this, inventoryItem);
+                        }
+                    }
+                }
 
-			CObject		*O = Level().Objects.net_Find(id);
+                O->H_SetParent(this);
+                inventory().Take(_O,true, false);
+                if (!inventory().ActiveItem() && GetScriptControl() && smart_cast<CShootingObject*>(O))
+                    CObjectHandler::set_goal(eObjectActionIdle,_O);
+
+                on_after_take(_O);
+#ifndef SILENCE
+                Msg("TAKE - %s (%d)", *O->cName(),O->ID());
+#endif
+            }
+            else
+            {
+                if (!O->getDestroy() && Level().Server && Level().Server->ID_to_entity(O->ID()))
+                {
+                    NET_Packet P_;
+                    u_EventGen(P_, GE_OWNERSHIP_REJECT, ID());
+                    P_.w_object_id(O->ID());
+                    u_EventSend(P_);
+                }
+
+#ifndef SILENCE
+                Msg("TAKE - can't take! - Dropping for valid server information %s (%d)", *O->cName(),O->ID());
+#endif
+            }
+            break;
+        }
+        case GE_TRADE_SELL :
+        case GE_OWNERSHIP_REJECT : {
+            ALife::_OBJECT_ID id;
+            id = P.r_object_id();
+
+            CObject *O = Level().Objects.net_Find(id);
 
 #pragma todo("Dima to Oles : how can this happen?")
-			if (!O)
-				break;
+            if (!O)
+                break;
 
-			bool just_before_destroy		= !P.r_eof() && P.r_u8();
-			bool dont_create_shell			= (type==GE_TRADE_SELL) || just_before_destroy;
-			
-
-			O->SetTmpPreDestroy				(just_before_destroy);
-			on_ownership_reject				(O, dont_create_shell );
+            bool just_before_destroy = !P.r_eof() && P.r_u8();
+            bool dont_create_shell = (type==GE_TRADE_SELL) || just_before_destroy;
 
 
-			break;
-		}
+            O->SetTmpPreDestroy(just_before_destroy);
+            on_ownership_reject(O, dont_create_shell);
 
-		case GE_STALKER_ANIMATION:
-		{
-			UpdateScriptAnim(P);
-		}break;
 
-		case GE_STALKER_DIALOG:
-		{
-			shared_str start_dialog;
-			P.r_stringZ(start_dialog);
+            break;
+        }
 
-			if (OnClient())
-				SetStartDialog(start_dialog);
-		}break;
+        case GE_STALKER_ANIMATION:
+        {
+            UpdateScriptAnim(P);
+        }break;
 
-	}
+        case GE_STALKER_DIALOG:
+        {
+            shared_str start_dialog;
+            P.r_stringZ(start_dialog);
+
+            if (OnClient())
+                SetStartDialog(start_dialog);
+        }break;
+
+    }
 }
 
-void CAI_Stalker::on_ownership_reject	( CObject*O, bool just_before_destroy )
+void CAI_Stalker::on_ownership_reject(CObject*O, bool just_before_destroy)
 {
-	m_pPhysics_support->in_UpdateCL			();
-	IKinematics* const kinematics			= PKinematics(Visual());
-	kinematics->CalculateBones_Invalidate	();
-	kinematics->CalculateBones				(true);
+    m_pPhysics_support->in_UpdateCL();
+    IKinematics* const kinematics = PKinematics(Visual());
+    kinematics->CalculateBones_Invalidate();
+    kinematics->CalculateBones(true);
 
-	CGameObject* const game_object			= O != nullptr ? O->cast_game_object() : nullptr;
-	VERIFY									(game_object);
-	
-	if ( !inventory().DropItem(game_object, just_before_destroy, just_before_destroy) )
-		return;
+    CGameObject* const game_object = O != nullptr ? O->cast_game_object() : nullptr;
+    VERIFY(game_object);
 
-	if ( O->getDestroy() )
-		return;
+    if (!inventory().DropItem(game_object, just_before_destroy, just_before_destroy))
+        return;
 
-	feel_touch_deny							(O,2000);
+    if (O->getDestroy())
+        return;
+
+    feel_touch_deny(O,2000);
 }
 
-void CAI_Stalker::generate_take_event			( CObject const* const object ) const
+void CAI_Stalker::generate_take_event(CObject const* const object) const
 {
-	NET_Packet		packet;
-	u_EventGen		( packet, GE_OWNERSHIP_TAKE, ID() );
-	packet.w_object_id(object->ID());
-	u_EventSend		( packet );
+    NET_Packet packet;
+    u_EventGen(packet, GE_OWNERSHIP_TAKE, ID());
+    packet.w_object_id(object->ID());
+    u_EventSend(packet);
 }
 
-void CAI_Stalker::DropItemSendMessage	(CObject *O)
+void CAI_Stalker::DropItemSendMessage(CObject *O)
 {
-	if (!O || !O->H_Parent() || (this != O->H_Parent()))
-		return;
+    if (!O || !O->H_Parent() || (this != O->H_Parent()))
+        return;
 
 #ifndef SILENCE
-	Msg("Dropping item!");
+    Msg("Dropping item!");
 #endif
-	// We doesn't have similar weapon - pick up it
-	NET_Packet				P;
-	u_EventGen				(P,GE_OWNERSHIP_REJECT,ID());
-	P.w_object_id(O->ID());
-	u_EventSend				(P);
+    // We doesn't have similar weapon - pick up it
+    NET_Packet P;
+    u_EventGen(P,GE_OWNERSHIP_REJECT,ID());
+    P.w_object_id(O->ID());
+    u_EventSend(P);
 }
 
 void CAI_Stalker::UpdateAvailableDialogs(CPhraseDialogManager* partner)
 {
-	CAI_PhraseDialogManager::UpdateAvailableDialogs(partner);
+    CAI_PhraseDialogManager::UpdateAvailableDialogs(partner);
 }
 
-void CAI_Stalker::feel_touch_new				(CObject* O)
+void CAI_Stalker::feel_touch_new(CObject* O)
 {
 //	Msg					("FEEL_TOUCH::NEW : %s",*O->cName());
-	if (!g_Alive())		return;
-	if (Remote())		return;
-	if ((O->SpatialComponent->type & ESPATIAL_TYPE::VISIBLEFORAI) == ESPATIAL_TYPE::NONE) return;
+    if (!g_Alive()) return;
+    if (Remote()) return;
+    if ((O->SpatialComponent->type & ESPATIAL_TYPE::VISIBLEFORAI) == ESPATIAL_TYPE::NONE) return;
 
-	// Now, test for game specific logical objects to minimize traffic
-	CInventoryItem		*I	= O->cast_inventory_item();
+    // Now, test for game specific logical objects to minimize traffic
+    CInventoryItem *I = O->cast_inventory_item();
 
-	if (!wounded() && !critically_wounded() && I && I->useful_for_NPC() && can_take(I)) {
+    if (!wounded() && !critically_wounded() && I && I->useful_for_NPC() && can_take(I)) {
 #ifndef SILENCE
-		Msg("Taking item %s (%d)!",I->object().cName().c_str(),I->object().ID());
+        Msg("Taking item %s (%d)!",I->object().cName().c_str(),I->object().ID());
 #endif
-		generate_take_event	( O );
-		return;
-	}
+        generate_take_event(O);
+        return;
+    }
 
-	VERIFY2				(
-		std::find(m_ignored_touched_objects.begin(), m_ignored_touched_objects.end(), O) == m_ignored_touched_objects.end(),
-		make_string<const char*>("object %s is already in ignroed touched objects list", O->cName().c_str())
-	);
-	m_ignored_touched_objects.push_back	( O );
+    VERIFY2(
+        std::find(m_ignored_touched_objects.begin(), m_ignored_touched_objects.end(), O) == m_ignored_touched_objects.end(),
+        make_string<const char*>("object %s is already in ignroed touched objects list", O->cName().c_str())
+    );
+    m_ignored_touched_objects.push_back(O);
 }

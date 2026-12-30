@@ -46,7 +46,7 @@ void CBlender_new_adaptation::Compile(CBlender_Compile& C)
 
         break;
     case 3:
-		if (ps_r2_autoexposure_center_weight)
+        if (ps_r2_autoexposure_center_weight)
         {
             RImplementation.addShaderOption("USE_CENTER_WEIGHTED_LUMA", "1");
         }
@@ -55,7 +55,7 @@ void CBlender_new_adaptation::Compile(CBlender_Compile& C)
         {
             RImplementation.addShaderOption("USE_SOFT_LOG", "1");
         }
-		
+
         C.r_Pass("stub_fullscreen_triangle", "bloom_lum_calc", false, false, false, TRUE, D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
         C.r_dx10Texture("s_image", r2_RT_lumC);
 

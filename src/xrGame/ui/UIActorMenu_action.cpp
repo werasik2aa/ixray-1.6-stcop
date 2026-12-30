@@ -42,84 +42,84 @@
 
 class CUITrashIcon :public ICustomDrawDragItem
 {
-	CUIStatic			m_icon;
+    CUIStatic m_icon;
 public:
-	CUITrashIcon		()
-	{
-		m_icon.SetWndSize		(Fvector2().set(29.0f*UI().get_current_kx(), 36.0f));
-		m_icon.SetStretchTexture(true);
+    CUITrashIcon()
+    {
+        m_icon.SetWndSize(Fvector2().set(29.0f*UI().get_current_kx(), 36.0f));
+        m_icon.SetStretchTexture(true);
 //		m_icon.SetAlignment		(waCenter);
-		m_icon.InitTexture		("ui_inGame2_inv_trash");
-	}
+        m_icon.InitTexture("ui_inGame2_inv_trash");
+    }
 
-	virtual void		OnDraw		(CUIDragItem* drag_item) override
-	{
-		Fvector2 pos			= drag_item->GetWndPos();
-		Fvector2 icon_sz		= m_icon.GetWndSize();
-		Fvector2 drag_sz		= drag_item->GetWndSize();
+    virtual void OnDraw(CUIDragItem* drag_item) override
+    {
+        Fvector2 pos = drag_item->GetWndPos();
+        Fvector2 icon_sz = m_icon.GetWndSize();
+        Fvector2 drag_sz = drag_item->GetWndSize();
 
-		pos.x			-= icon_sz.x;
-		pos.y			+= drag_sz.y;
+        pos.x -= icon_sz.x;
+        pos.y += drag_sz.y;
 
-		m_icon.SetWndPos(pos);
+        m_icon.SetWndPos(pos);
 //		m_icon.SetWndSize(sz);
-		m_icon.Draw		();
-	}
+        m_icon.Draw();
+    }
 
 };
 void CUIActorMenu::OnDragItemOnTrash(CUIDragItem* item, bool b_receive)
 {
-	if(b_receive && !CurrentIItem()->IsQuestItem())
-		item->SetCustomDraw(new CUITrashIcon());
-	else
-		item->SetCustomDraw(nullptr);
+    if (b_receive && !CurrentIItem()->IsQuestItem())
+        item->SetCustomDraw(new CUITrashIcon());
+    else
+        item->SetCustomDraw(nullptr);
 }
 
 void CUIActorMenu::UpdateInfoWindowVisibility()
 {
-	if (m_AuxMode == eAuxMode_Upgrade)
-	{
-		m_pUpgradeWnd->SetInfoVisible(m_bShowInfoWnds);
-		return;
-	}
-	
-	// For grid item/slots
-	CUIDragDropListEx* pDragDropList = dynamic_cast<CUIDragDropListEx*>(m_ui_navigation_selection);
-	if (pDragDropList)
-	{
-		if (!m_bShowInfoWnds)
-		{
-			if (m_ItemInfo->IsEnabled())
-				InfoCurItem(nullptr);
-		}
-		else
-		{
-			if (!CUIDragDropListEx::m_drag_item && !m_UIPropertiesBox->IsShown())
-			{
-				CUICellItem* pCellItem = pDragDropList->GetSelectedItem();
-				if (pCellItem && ((PIItem)pCellItem->m_pData) == m_ItemInfo->CurrentItem())
-					return;
-				
-				InfoCurItem(pCellItem);
-			}
-		}
-	}
+    if (m_AuxMode == eAuxMode_Upgrade)
+    {
+        m_pUpgradeWnd->SetInfoVisible(m_bShowInfoWnds);
+        return;
+    }
+
+    // For grid item/slots
+    CUIDragDropListEx* pDragDropList = dynamic_cast<CUIDragDropListEx*>(m_ui_navigation_selection);
+    if (pDragDropList)
+    {
+        if (!m_bShowInfoWnds)
+        {
+            if (m_ItemInfo->IsEnabled())
+                InfoCurItem(nullptr);
+        }
+        else
+        {
+            if (!CUIDragDropListEx::m_drag_item && !m_UIPropertiesBox->IsShown())
+            {
+                CUICellItem* pCellItem = pDragDropList->GetSelectedItem();
+                if (pCellItem && ((PIItem)pCellItem->m_pData) == m_ItemInfo->CurrentItem())
+                    return;
+
+                InfoCurItem(pCellItem);
+            }
+        }
+    }
 }
 
 void CUIActorMenu::OnBtnExitClicked(CUIWindow* w, void* d)
 {
-	g_btnHint->Discard();
-	for (u8 i = 1; i <= LAST_SLOT; ++i)
-	{
-		if (m_pInvSlotHighlight[i])
-		{
-			m_pInvSlotHighlight[i]->Show(false);
-		}
-	}
-	HideDialog();
+    g_btnHint->Discard();
+    for (u8 i = 1; i <= LAST_SLOT; ++i)
+    {
+        if (m_pInvSlotHighlight[i])
+        {
+            m_pInvSlotHighlight[i]->Show(false);
+        }
+    }
+    HideDialog();
 
-	if (m_pActorInvOwner->IsTalking())
-	{
-		CurrentGameUI()->TalkMenu->UITalkDialogWnd->Show();
-	}
+    if (m_pActorInvOwner->IsTalking())
+    {
+        CurrentGameUI()->TalkMenu->UITalkDialogWnd->Show();
+    }
 }

@@ -1,87 +1,87 @@
 #pragma once
 
 namespace GameObject {
-	enum ECallbackType {
-		eTradeStart = u32(0),
-		eTradeStop,
-		eTradeSellBuyItem,
-		eTradePerformTradeOperation,
+    enum ECallbackType {
+        eTradeStart = u32(0),
+        eTradeStop,
+        eTradeSellBuyItem,
+        eTradePerformTradeOperation,
 
-		eZoneEnter,
-		eZoneExit,
-		eExitLevelBorder,
-		eEnterLevelBorder,
-		eDeath,
+        eZoneEnter,
+        eZoneExit,
+        eExitLevelBorder,
+        eEnterLevelBorder,
+        eDeath,
 
-		ePatrolPathInPoint,
+        ePatrolPathInPoint,
 
-		eInventoryPda,
-		eInventoryInfo,
-		eArticleInfo,
-		eTaskStateChange,
-		eMapLocationAdded,
+        eInventoryPda,
+        eInventoryInfo,
+        eArticleInfo,
+        eTaskStateChange,
+        eMapLocationAdded,
 
-		eUseObject,
+        eUseObject,
 
-		eHit,
+        eHit,
 
-		eSound,
+        eSound,
 
-		eActionTypeMovement,
-		eActionTypeWatch,
-		eActionTypeRemoved,
-		eActionTypeAnimation,
-		eActionTypeSound,
-		eActionTypeParticle,
-		eActionTypeObject,
+        eActionTypeMovement,
+        eActionTypeWatch,
+        eActionTypeRemoved,
+        eActionTypeAnimation,
+        eActionTypeSound,
+        eActionTypeParticle,
+        eActionTypeObject,
 
-		eHelicopterOnPoint,
-		eHelicopterOnHit,
+        eHelicopterOnPoint,
+        eHelicopterOnHit,
 
-		eOnItemTake,
-		eOnItemDrop,
+        eOnItemTake,
+        eOnItemDrop,
 
-		eScriptAnimation,
-		
-		eTraderGlobalAnimationRequest,
-		eTraderHeadAnimationRequest,
-		eTraderSoundEnd,
+        eScriptAnimation,
 
-		eInvBoxItemTake,
-		eWeaponNoAmmoAvailable,
+        eTraderGlobalAnimationRequest,
+        eTraderHeadAnimationRequest,
+        eTraderSoundEnd,
 
-		eFallHit,
-		eOnActorJumpBegin,
-		eOnActorJumpEnd,
+        eInvBoxItemTake,
+        eWeaponNoAmmoAvailable,
 
-		eKeyPress,
-		eKeyRelease,
-		eKeyHold,
-		eMouseMove,
-		eMouseWheel,
+        eFallHit,
+        eOnActorJumpBegin,
+        eOnActorJumpEnd,
 
-		eOnWeaponFired,
-		eOnWeaponJammed,
-		eOnWeaponZoomIn,
-		eOnWeaponZoomOut,
-		eOnWeaponMagazineEmpty,
+        eKeyPress,
+        eKeyRelease,
+        eKeyHold,
+        eMouseMove,
+        eMouseWheel,
 
-		eItemToBelt,
-		eItemToSlot,
-		eItemToRuck,
-		eOnFootStep,
+        eOnWeaponFired,
+        eOnWeaponJammed,
+        eOnWeaponZoomIn,
+        eOnWeaponZoomOut,
+        eOnWeaponMagazineEmpty,
 
-		eAttachVehicle,
-		eDetachVehicle,
-		eUseVehicle,
+        eItemToBelt,
+        eItemToSlot,
+        eItemToRuck,
+        eOnFootStep,
 
-		eActorBeforeDeath,
-		eActorHudAnimationEnd,
-		eOnBestEnemySelected,
+        eAttachVehicle,
+        eDetachVehicle,
+        eUseVehicle,
 
-		eDangerousMaterialTouch,
+        eActorBeforeDeath,
+        eActorHudAnimationEnd,
+        eOnBestEnemySelected,
 
-		eDummy = u32(-1),
-	};
+        eDangerousMaterialTouch,
+
+        eDummy = u32(-1),
+    };
 };
 

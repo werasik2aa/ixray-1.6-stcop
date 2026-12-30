@@ -5,11 +5,11 @@
 
 struct GameDescriptionData
 {
-	string128	map_name = "";
-	string128	map_version = "";
-	string512	download_url = "";
+    string128 map_name = "";
+    string128 map_version = "";
+    string512 download_url = "";
 };
-    
+
 #define NET_MERGE_PACKETS               1
 #define NET_TAG_MERGED                  0xE1
 #define NET_TAG_NONMERGED               0xE0
@@ -53,15 +53,15 @@ MultipacketSender
 {
 public:
                     MultipacketSender();
-    virtual         ~MultipacketSender() {}
+    virtual ~MultipacketSender() {}
 
-    void            SendPacket( const void* packet_data, u32 packet_sz, u32 flags, u32 timeout );
-    void            FlushSendBuffer( u32 timeout );
+    void SendPacket(const void* packet_data, u32 packet_sz, u32 flags, u32 timeout);
+    void FlushSendBuffer(u32 timeout);
 
 
 protected:
 
-    virtual void    _SendTo_LL( const void* data, u32 size, u32 flags, u32 timeout ) =0;
+    virtual void _SendTo_LL(const void* data, u32 size, u32 flags, u32 timeout) =0;
 
 
 private:
@@ -69,20 +69,20 @@ private:
     struct Buffer;
 
 
-    void            _FlushSendBuffer( u32 timeout, Buffer* buf );
+    void _FlushSendBuffer(u32 timeout, Buffer* buf);
 
     struct
     Buffer
     {
                     Buffer() : last_flags(0) { buffer.B.data.clear(); }
-                    
-        NET_Packet  buffer;
-        u32         last_flags;
+
+        NET_Packet buffer;
+        u32 last_flags;
     };
 
-    Buffer              _buf;
-    Buffer              _gbuf;
-    xrCriticalSection   _buf_cs;
+    Buffer _buf;
+    Buffer _gbuf;
+    xrCriticalSection _buf_cs;
 };
 
 
@@ -93,14 +93,14 @@ MultipacketReciever
 {
 public:
 
-    virtual         ~MultipacketReciever() {}
+    virtual ~MultipacketReciever() {}
 
-    void            RecievePacket( const void* packet_data, u32 packet_sz, u32 param=0 );
+    void RecievePacket(const void* packet_data, u32 packet_sz, u32 param=0);
 
 
 protected:
 
-    virtual void    _Recieve( const void* data, u32 data_size, u32 param ) =0;
+    virtual void _Recieve(const void* data, u32 data_size, u32 param) =0;
 };
 
 
@@ -108,16 +108,16 @@ protected:
 
 struct SClientConnectData
 {
-	ClientID		clientID;
-	string64		name;
-	string64		pass;
-	u32				process_id;
+    ClientID clientID;
+    string64 name;
+    string64 pass;
+    u32 process_id;
 
-	SClientConnectData()
-	{
-		name[0] = pass[0] = 0;
-		process_id = 0;
-	}
+    SClientConnectData()
+    {
+        name[0] = pass[0] = 0;
+        process_id = 0;
+    }
 };
 
 //==============================================================================

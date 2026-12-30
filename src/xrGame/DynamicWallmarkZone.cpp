@@ -44,15 +44,15 @@ bool CDynamicWallmarkZone::trace_callback(const collide::rq_result& result, LPVO
     VERIFY(result.IsStatic());
     rq_data* wm_trace_data = (rq_data*)params;
     VERIFY(!wm_trace_data->self->handler);
-	
+
     Fvector collide_position = Fvector().mad(wm_trace_data->StartPos, wm_trace_data->Dir, result.range);
-	
+
     auto& pTri = result.GetStatic()->tris[result.element];
-	
-	Fvector Verts[3];
-	result.xform.transform_tiny(Verts[0], result.GetStatic()->verts[pTri.verts[0]]);
-	result.xform.transform_tiny(Verts[1], result.GetStatic()->verts[pTri.verts[1]]);
-	result.xform.transform_tiny(Verts[2], result.GetStatic()->verts[pTri.verts[2]]);
+
+    Fvector Verts[3];
+    result.xform.transform_tiny(Verts[0], result.GetStatic()->verts[pTri.verts[0]]);
+    result.xform.transform_tiny(Verts[1], result.GetStatic()->verts[pTri.verts[1]]);
+    result.xform.transform_tiny(Verts[2], result.GetStatic()->verts[pTri.verts[2]]);
 
     wm_trace_data->self->handler = ::Render->add_DynamicWallmark(
         CDynamicWallmarkRegistry::Instance().GetWallmarkShader(wm_trace_data->self->shader, wm_trace_data->self->texture),
@@ -62,7 +62,7 @@ bool CDynamicWallmarkZone::trace_callback(const collide::rq_result& result, LPVO
         wm_trace_data->self->r,
         pTri, Verts);
 
-	return false;
+    return false;
 }
 
 bool CDynamicWallmarkZone::test_callback(const collide::ray_defs& rd, CObject* object, LPVOID params)
@@ -81,7 +81,7 @@ bool CDynamicWallmarkZone::net_Spawn(CSE_Abstract* DC)
     w = Casted->w;
     h = Casted->h;
     r = Casted->r;
-	
+
     return result;
 }
 
@@ -138,7 +138,7 @@ void CDynamicWallmarkZone::SwitchWallmark(bool isOn)
         wm_trace_data.Dir = XFORM().j;
         wm_trace_data.StartPos.add(wm_trace_data.Dir);
         wm_trace_data.Dir.invert();
-		
+
         collide::rq_results storage;
         collide::ray_defs RD(wm_trace_data.StartPos, wm_trace_data.Dir, 1500.0f, CDB::OPT_FULL_TEST, collide::rqtBoth);
         VERIFY(Level().ObjectSpace.RayQuery(storage, RD, CDynamicWallmarkZone::trace_callback, &wm_trace_data, CDynamicWallmarkZone::test_callback, nullptr));

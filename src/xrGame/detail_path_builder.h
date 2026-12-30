@@ -14,70 +14,70 @@
 
 class CDetailPathBuilder {
 private:
-	typedef CMovementManager::CLevelPathManager CLevelPathManager;
-	typedef CLevelPathManager::PATH				PATH;
+    typedef CMovementManager::CLevelPathManager CLevelPathManager;
+    typedef CLevelPathManager::PATH PATH;
 protected:
-	CMovementManager		*m_object;
+    CMovementManager *m_object;
 
 private:
-	const PATH				*m_level_path;
-	u32						m_path_vertex_index;
+    const PATH *m_level_path;
+    u32 m_path_vertex_index;
 
 public:
-	IC						CDetailPathBuilder	(CMovementManager *object)
-	{
-		VERIFY				(object);
-		m_object			= object;
-	}
-	
-	IC		void			setup			(const PATH &level_path, const u32 &path_vertex_index)
-	{
-		m_level_path		= &level_path;
-		m_path_vertex_index	= path_vertex_index;
-	}
+    IC CDetailPathBuilder(CMovementManager *object)
+    {
+        VERIFY(object);
+        m_object = object;
+    }
 
-			void			register_to_process	()
-	{
-		m_object->m_wait_for_distributed_computation	= true;
-		SeqParallelPush(xr_make_delegate(this,&CDetailPathBuilder::process));
-	}
+    IC void setup(const PATH &level_path, const u32 &path_vertex_index)
+    {
+        m_level_path = &level_path;
+        m_path_vertex_index = path_vertex_index;
+    }
 
-			void			process_impl	(bool separate_computing = true)
-	{
-		PROF_EVENT("CDetailPathBuilder::process_impl");
-		if (separate_computing)
-			m_object->m_wait_for_distributed_computation	= false;
+            void register_to_process()
+    {
+        m_object->m_wait_for_distributed_computation = true;
+        SeqParallelPush(xr_make_delegate(this,&CDetailPathBuilder::process));
+    }
 
-		if (m_level_path->empty())
-		{
-			return;
-		}
+            void process_impl(bool separate_computing = true)
+    {
+        PROF_EVENT("CDetailPathBuilder::process_impl");
+        if (separate_computing)
+            m_object->m_wait_for_distributed_computation = false;
 
-		m_object->detail().build_path	(*m_level_path,m_path_vertex_index);
+        if (m_level_path->empty())
+        {
+            return;
+        }
 
-		m_object->on_build_path			();
+        m_object->detail().build_path(*m_level_path,m_path_vertex_index);
 
-		if (m_object->detail().failed())
-			m_object->m_path_state		= CMovementManager::ePathStateBuildLevelPath;
-		else
-			m_object->m_path_state		= CMovementManager::ePathStatePathVerification;
-	}
+        m_object->on_build_path();
 
-			void 	process			()
-	{
-		process_impl		();
-	}
+        if (m_object->detail().failed())
+            m_object->m_path_state = CMovementManager::ePathStateBuildLevelPath;
+        else
+            m_object->m_path_state = CMovementManager::ePathStatePathVerification;
+    }
 
-	IC		void			remove			()
-	{
-		if (m_object->m_wait_for_distributed_computation)
-			m_object->m_wait_for_distributed_computation	= false;
+            void process()
+    {
+        process_impl();
+    }
 
-		SeqParallelRemove	(
-			xr_make_delegate(
-				this,
-				&CDetailPathBuilder::process
-			)
-		);
-	}
+    IC void remove()
+    {
+        if (m_object->m_wait_for_distributed_computation)
+            m_object->m_wait_for_distributed_computation = false;
+
+        SeqParallelRemove(
+            xr_make_delegate(
+                this,
+                &CDetailPathBuilder::process
+            )
+        );
+    }
 };

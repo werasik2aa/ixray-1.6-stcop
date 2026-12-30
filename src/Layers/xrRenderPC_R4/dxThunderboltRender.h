@@ -7,15 +7,15 @@
 class dxThunderboltRender : public IThunderboltRender
 {
 public:
-	dxThunderboltRender();
-	virtual ~dxThunderboltRender() override;
+    dxThunderboltRender();
+    virtual ~dxThunderboltRender() override;
 
-	virtual void Copy(IThunderboltRender &_in) override;
+    virtual void Copy(IThunderboltRender &_in) override;
 
-	virtual void Render(CEffect_Thunderbolt &owner) override;
+    virtual void Render(CEffect_Thunderbolt &owner) override;
 private:
-	ref_geom			  		hGeom_model;
-	ref_geom			  		hGeom_gradient;
+    ref_geom hGeom_model;
+    ref_geom hGeom_gradient;
 };
 
 #endif	//	ThunderboltRender_included

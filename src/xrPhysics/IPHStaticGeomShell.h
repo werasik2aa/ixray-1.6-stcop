@@ -4,7 +4,7 @@
 class IPHStaticGeomShell
 {
 protected:
-	virtual ~IPHStaticGeomShell(){}										
+    virtual ~IPHStaticGeomShell(){}
 };
 
 class IPhysicsShellHolder;

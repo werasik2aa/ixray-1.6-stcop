@@ -3,134 +3,134 @@
 
 struct BodyDentField
 {
-	struct Imprint
-	{
-		IKinematics::BodyDentSpan Span;
-		Fvector Center;
-		Fvector Offset;
-		float RadiusSquared;
-		Fvector Axis;
-		float SpreadScale;
-		Fvector Waves[3]{};
-		float Phases[3]{};
+    struct Imprint
+    {
+        IKinematics::BodyDentSpan Span;
+        Fvector Center;
+        Fvector Offset;
+        float RadiusSquared;
+        Fvector Axis;
+        float SpreadScale;
+        Fvector Waves[3]{};
+        float Phases[3]{};
 
-		void InitWaves(u32 Seed);
-	};
+        void InitWaves(u32 Seed);
+    };
 
-	enum BoneMode : u8
-	{
-		Deformable,
-		Rigid,
-		WheelPivot,
-		ControlPivot
-	};
+    enum BoneMode : u8
+    {
+        Deformable,
+        Rigid,
+        WheelPivot,
+        ControlPivot
+    };
 
-	IKinematics::BodyDentSettings Settings;
-	xr_vector<BoneMode> BoneModes;
-	xr_vector<Imprint> Dents;
-	xr_vector<IKinematics::BodyDentLight> Lights;
-	xr_vector<IKinematics::BodyDentHinge> Hinges;
-	// References into the immutable layout shared by skeleton copies.
-	xr_vector<const WindowLighting::GlassPiece*> BrokenGlass;
+    IKinematics::BodyDentSettings Settings;
+    xr_vector<BoneMode> BoneModes;
+    xr_vector<Imprint> Dents;
+    xr_vector<IKinematics::BodyDentLight> Lights;
+    xr_vector<IKinematics::BodyDentHinge> Hinges;
+    // References into the immutable layout shared by skeleton copies.
+    xr_vector<const WindowLighting::GlassPiece*> BrokenGlass;
 
-	template <typename Vertex>
-	bool IsRigid(const Vertex& V) const
-	{
-		const auto Protected = [this](u32 Bone)
-		{
-			return Bone < BoneModes.size() && BoneModes[Bone] != Deformable;
-		};
-		if constexpr (std::is_same_v<Vertex, vertBoned1W>)
-		{
-			return Protected(V.m);
-		}
-		else if constexpr (std::is_same_v<Vertex, vertBoned2W>)
-		{
-			return (V.w < 1.f && Protected(V.m[0])) || (V.w > 0.f && Protected(V.m[1]));
-		}
-		else
-		{
-			constexpr u32 Last = std::is_same_v<Vertex, vertBoned3W> ? 2 : 3;
-			float Remaining = 1.f;
-			for (u32 Index = 0; Index < Last; ++Index)
-			{
-				if (V.w[Index] > 0.f && Protected(V.m[Index]))
-				{
-					return true;
-				}
-				Remaining -= V.w[Index];
-			}
-			return Remaining > EPS_S && Protected(V.m[Last]);
-		}
-	}
+    template <typename Vertex>
+    bool IsRigid(const Vertex& V) const
+    {
+        const auto Protected = [this](u32 Bone)
+        {
+            return Bone < BoneModes.size() && BoneModes[Bone] != Deformable;
+        };
+        if constexpr(std::is_same_v<Vertex, vertBoned1W>)
+        {
+            return Protected(V.m);
+        }
+        else if constexpr(std::is_same_v<Vertex, vertBoned2W>)
+        {
+            return (V.w < 1.f && Protected(V.m[0])) || (V.w > 0.f && Protected(V.m[1]));
+        }
+        else
+        {
+            constexpr u32 Last = std::is_same_v<Vertex, vertBoned3W> ? 2 : 3;
+            float Remaining = 1.f;
+            for (u32 Index = 0; Index < Last; ++Index)
+            {
+                if (V.w[Index] > 0.f && Protected(V.m[Index]))
+                {
+                    return true;
+                }
+                Remaining -= V.w[Index];
+            }
+            return Remaining > EPS_S && Protected(V.m[Last]);
+        }
+    }
 
-	template <bool Derivatives>
-	bool Evaluate(const Fvector& Position, Fvector& Shift, Fvector* Tangent, Fvector* Binormal) const;
-	bool Sample(const Fvector& Position, Fvector& Shift) const;
-	bool Deform(Fvector& Position, Fvector& Normal, Fvector& Tangent, Fvector& Binormal) const;
+    template <bool Derivatives>
+    bool Evaluate(const Fvector& Position, Fvector& Shift, Fvector* Tangent, Fvector* Binormal) const;
+    bool Sample(const Fvector& Position, Fvector& Shift) const;
+    bool Deform(Fvector& Position, Fvector& Normal, Fvector& Tangent, Fvector& Binormal) const;
 };
 
 // Only the draw thread owns these buffers. Picking and physics keep the original mesh.
 struct BodyDentSurface : IRender_Mesh
 {
-	xr_vector<vertBoned1W> Soft1;
-	xr_vector<vertBoned2W> Soft2;
-	xr_vector<vertBoned3W> Soft3;
-	xr_vector<vertBoned4W> Soft4;
+    xr_vector<vertBoned1W> Soft1;
+    xr_vector<vertBoned2W> Soft2;
+    xr_vector<vertBoned3W> Soft3;
+    xr_vector<vertBoned4W> Soft4;
 
-	void Build(CSkeletonX& Mesh, const BodyDentField& Field);
+    void Build(CSkeletonX& Mesh, const BodyDentField& Field);
 };
 
 struct CKinematics::BodyDentState
 {
-	struct Pivot
-	{
-		u16 Bone;
-		Fvector Position;
-		Fmatrix ModelToParent;
-	};
+    struct Pivot
+    {
+        u16 Bone;
+        Fvector Position;
+        Fmatrix ModelToParent;
+    };
 
-	xr_vector<Pivot> Pivots;
-	xr_vector<Fvector> LocalOffsets;
-	xrCriticalSection Mutex;
-	BodyDentField Pending;
-	u32 Revision = 0;
-	xr_atomic_bool Dirty = false;
-	xr_vector<BodyDentField::Imprint> Posed;
-	xr_vector<IKinematics::BodyDentLight> PosedLights;
-	xr_vector<IKinematics::BodyDentHinge> PosedHinges;
-	// Either cause hides a pane. A glass-only update never changes the
-	// deformation revision or forces a full bullet mesh refit.
-	enum PaneFlag : u8 { Crushed = 1, Shot = 2 };
-	xr_vector<u8> PaneDamage;
-	u32 GlassRevision = 0;
-	xr_atomic_bool GlassChanged = false;
-	void PublishGlass(const WindowLighting::GlassLayout& Layout);
-	xr_vector<IKinematics::BodyDentGlassBreak> UpdateGlass(const WindowLighting::GlassLayout& Layout, xr_vector<u8>* CrushedPanes);
-	xr_atomic_bool PoseChanged = false;
-	u32 PoseFrame = u32(-1);
-	void PreparePose();
+    xr_vector<Pivot> Pivots;
+    xr_vector<Fvector> LocalOffsets;
+    xrCriticalSection Mutex;
+    BodyDentField Pending;
+    u32 Revision = 0;
+    xr_atomic_bool Dirty = false;
+    xr_vector<BodyDentField::Imprint> Posed;
+    xr_vector<IKinematics::BodyDentLight> PosedLights;
+    xr_vector<IKinematics::BodyDentHinge> PosedHinges;
+    // Either cause hides a pane. A glass-only update never changes the
+    // deformation revision or forces a full bullet mesh refit.
+    enum PaneFlag : u8 { Crushed = 1, Shot = 2 };
+    xr_vector<u8> PaneDamage;
+    u32 GlassRevision = 0;
+    xr_atomic_bool GlassChanged = false;
+    void PublishGlass(const WindowLighting::GlassLayout& Layout);
+    xr_vector<IKinematics::BodyDentGlassBreak> UpdateGlass(const WindowLighting::GlassLayout& Layout, xr_vector<u8>* CrushedPanes);
+    xr_atomic_bool PoseChanged = false;
+    u32 PoseFrame = u32(-1);
+    void PreparePose();
 
-	// Apply wheel and door corrections after the physics and axle callbacks.
-	// Never write them back into the gameplay skeleton.
-	struct WheelOffset
-	{
-		u16 Bone;
-		Fvector Shift;
-	};
-	xr_vector<IKinematics::BodyDentWheel> Wheels;
-	xr_vector<WheelOffset> WheelOffsets;
-	xr_vector<CBoneInstance> PivotPose;
-	u32 PivotFrame = u32(-1);
-	bool PivotPoseUsed = false;
-	CBoneInstance* ApplyPivotOffsets(CKinematics& Model, CBoneInstance* Pose, const Fmatrix& World);
+    // Apply wheel and door corrections after the physics and axle callbacks.
+    // Never write them back into the gameplay skeleton.
+    struct WheelOffset
+    {
+        u16 Bone;
+        Fvector Shift;
+    };
+    xr_vector<IKinematics::BodyDentWheel> Wheels;
+    xr_vector<WheelOffset> WheelOffsets;
+    xr_vector<CBoneInstance> PivotPose;
+    u32 PivotFrame = u32(-1);
+    bool PivotPoseUsed = false;
+    CBoneInstance* ApplyPivotOffsets(CKinematics& Model, CBoneInstance* Pose, const Fmatrix& World);
 
-	u32 Frame = u32(-1);
-	BodyDentField Current;
-	u32 DrawRevision = 0;
-	xr_vector<u8> MaskedGlassChildren;
-	xr_vector<xr_unique_ptr<BodyDentSurface>> Surfaces;
+    u32 Frame = u32(-1);
+    BodyDentField Current;
+    u32 DrawRevision = 0;
+    xr_vector<u8> MaskedGlassChildren;
+    xr_vector<xr_unique_ptr<BodyDentSurface>> Surfaces;
 
-	void PrepareDraw();
-	BodyDentSurface* GetSurface(CSkeletonX& Mesh);
+    void PrepareDraw();
+    BodyDentSurface* GetSurface(CSkeletonX& Mesh);
 };

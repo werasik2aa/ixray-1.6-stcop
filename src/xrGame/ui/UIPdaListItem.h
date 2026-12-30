@@ -14,19 +14,19 @@ class CInventoryOwner;
 class CUIPdaListItem : public UIHintWindow
 {
 private:
-	typedef UIHintWindow inherited;
+    typedef UIHintWindow inherited;
 public:
-					CUIPdaListItem		();
-	virtual ~CUIPdaListItem		() override;
-	virtual void	Init				(float x, float y, float width, float height, CUIXml& uiXml);
-	virtual void	InitCharacter		(CInventoryOwner* pInvOwner);
+                    CUIPdaListItem();
+    virtual ~CUIPdaListItem() override;
+    virtual void Init(float x, float y, float width, float height, CUIXml& uiXml);
+    virtual void InitCharacter(CInventoryOwner* pInvOwner);
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
-	void*					m_data;
-	CUIFrameWindow*			m_frame_selected = nullptr;
+    void* m_data;
+    CUIFrameWindow* m_frame_selected = nullptr;
 protected:
-	//информация о персонаже
-	CUIFrameWindow*			UIMask;
-	CUICharacterInfo*		UIInfo;
+    //информация о персонаже
+    CUIFrameWindow* UIMask;
+    CUICharacterInfo* UIInfo;
 };

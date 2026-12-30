@@ -8,27 +8,27 @@
 
 #pragma once
 
-IC	CPatrolPathStorage::CPatrolPathStorage		()
+IC CPatrolPathStorage::CPatrolPathStorage()
 {
 }
 
-IC	const CPatrolPathStorage::PATROL_REGISTRY &CPatrolPathStorage::patrol_paths	() const
+IC const CPatrolPathStorage::PATROL_REGISTRY &CPatrolPathStorage::patrol_paths() const
 {
-	return			(m_registry);
+    return (m_registry);
 }
 
-IC	xr_shared_ptr<const CPatrolPath> CPatrolPathStorage::shared_path(shared_str patrol_name, bool no_assert) const
+IC xr_shared_ptr<const CPatrolPath> CPatrolPathStorage::shared_path(shared_str patrol_name, bool no_assert) const
 {
-	const_iterator I = patrol_paths().find(patrol_name);
-	if (I == patrol_paths().end())
-	{
-		THROW3(no_assert, "There is no patrol path", *patrol_name);
-		return nullptr;
-	}
-	return I->second;
+    const_iterator I = patrol_paths().find(patrol_name);
+    if (I == patrol_paths().end())
+    {
+        THROW3(no_assert, "There is no patrol path", *patrol_name);
+        return nullptr;
+    }
+    return I->second;
 }
 
-IC	const CPatrolPath *CPatrolPathStorage::path	(shared_str patrol_name, bool no_assert) const
+IC const CPatrolPath *CPatrolPathStorage::path(shared_str patrol_name, bool no_assert) const
 {
-	return shared_path(patrol_name, no_assert).get();
+    return shared_path(patrol_name, no_assert).get();
 }

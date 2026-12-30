@@ -16,48 +16,48 @@ class CGameObject;
 
 class ai_obstacle {
 public:
-	typedef moving_objects::AREA			AREA;
+    typedef moving_objects::AREA AREA;
 
 private:
-	enum {
-		PLANE_COUNT			= 6,
-	};
+    enum {
+        PLANE_COUNT = 6,
+    };
 
 private:
-	typedef Fplane			CPlanesArray[PLANE_COUNT];
+    typedef Fplane CPlanesArray[PLANE_COUNT];
 
 private:
-	struct CPlanes {
-		CPlanesArray		m_planes;
-	};
+    struct CPlanes {
+        CPlanesArray m_planes;
+    };
 
 private:
-	CGameObject				*m_object;
-	bool					m_actual;
-	AREA					m_area;
-	AREA					m_danger_area;
-	u32						m_crc;
-	CPlanes					m_box;
-	MagicBox3				m_min_box;
+    CGameObject *m_object;
+    bool m_actual;
+    AREA m_area;
+    AREA m_danger_area;
+    u32 m_crc;
+    CPlanes m_box;
+    MagicBox3 m_min_box;
 
 private:
-	IC		bool			inside			(const Fvector &position, const float &radius) const;
-	IC		bool			inside			(const Fvector &position, const float &radius, const float &increment, const u32 step_count) const;
-			void			prepare_inside	(Fvector &start, Fvector &dest);
-			void			correct_position(Fvector &position);
-			void			compute_impl	();
-			void			compute			();
-			void			compute_matrix	(Fmatrix &result, const Fvector &additional);
+    IC bool inside(const Fvector &position, const float &radius) const;
+    IC bool inside(const Fvector &position, const float &radius, const float &increment, const u32 step_count) const;
+            void prepare_inside(Fvector &start, Fvector &dest);
+            void correct_position(Fvector &position);
+            void compute_impl();
+            void compute();
+            void compute_matrix(Fmatrix &result, const Fvector &additional);
 
 public:
-	IC						ai_obstacle		(CGameObject *object);
-	IC		const AREA		&area			();
-	IC		const AREA		&danger_area	();
-			void			on_move			();
-	IC		bool			inside			(const u32 &vertex_id) const;
-	IC		const u32		&crc			();
-			float			distance_to		(const Fvector &position) const;
-	IC		const MagicBox3	min_box			();
+    IC ai_obstacle(CGameObject *object);
+    IC const AREA &area();
+    IC const AREA &danger_area();
+            void on_move();
+    IC bool inside(const u32 &vertex_id) const;
+    IC const u32 &crc();
+            float distance_to(const Fvector &position) const;
+    IC const MagicBox3 min_box();
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -71,46 +71,46 @@ public:
 #ifndef AI_OBSTACLE_INLINE_H
 #define AI_OBSTACLE_INLINE_H
 
-IC	ai_obstacle::ai_obstacle							(CGameObject *object)
+IC ai_obstacle::ai_obstacle(CGameObject *object)
 {
-	m_object				= object;
-	m_actual				= false;
+    m_object = object;
+    m_actual = false;
 
-	m_min_box				= MagicBox3(Fidentity,Fvector().set(.5,1.f,.5f));
-	m_min_box.Center().y	+= 1.f;
+    m_min_box = MagicBox3(Fidentity,Fvector().set(.5,1.f,.5f));
+    m_min_box.Center().y += 1.f;
 }
 
-IC	void ai_obstacle::compute							()
+IC void ai_obstacle::compute()
 {
-	if (m_actual)
-		return;
+    if (m_actual)
+        return;
 
-	m_actual				= true;
-	compute_impl			();
+    m_actual = true;
+    compute_impl();
 }
 
-IC	const ai_obstacle::AREA	&ai_obstacle::area			()
+IC const ai_obstacle::AREA &ai_obstacle::area()
 {
-	compute					();
-	return					(m_area);
+    compute();
+    return (m_area);
 }
 
-IC	const ai_obstacle::AREA	&ai_obstacle::danger_area	()
+IC const ai_obstacle::AREA &ai_obstacle::danger_area()
 {
 //	compute_danger			();
-	return					(m_danger_area);
+    return (m_danger_area);
 }
 
-IC	const u32 &ai_obstacle::crc							()
+IC const u32 &ai_obstacle::crc()
 {
-	compute					();
-	return					(m_crc);
+    compute();
+    return (m_crc);
 }
 
-IC	const MagicBox3 ai_obstacle::min_box				()
+IC const MagicBox3 ai_obstacle::min_box()
 {
 //	compute					();
-	return					(m_min_box);
+    return (m_min_box);
 }
 
 #endif // AI_OBSTACLE_INLINE_H

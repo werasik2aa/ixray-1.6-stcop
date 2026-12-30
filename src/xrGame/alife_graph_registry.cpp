@@ -15,63 +15,63 @@
 
 using namespace ALife;
 
-CALifeGraphRegistry::CALifeGraphRegistry	()
+CALifeGraphRegistry::CALifeGraphRegistry()
 {
-	m_level							= 0;
-	m_process_time					= 0;
-	m_invalid_vertex_log_count = 0;
-	m_actor							= 0;
+    m_level = 0;
+    m_process_time = 0;
+    m_invalid_vertex_log_count = 0;
+    m_actor = 0;
 }
 
-CALifeGraphRegistry::~CALifeGraphRegistry	()
+CALifeGraphRegistry::~CALifeGraphRegistry()
 {
-	xr_delete						(m_level);
+    xr_delete(m_level);
 }
 
-void CALifeGraphRegistry::on_load			()
+void CALifeGraphRegistry::on_load()
 {
-	for (int i=0; i<GameGraph::LOCATION_TYPE_COUNT; ++i) {
-		{
-			for (int j=0; j<GameGraph::LOCATION_COUNT; ++j)
-				m_terrain[i][j].clear();
-		}
-		for (GameGraph::_GRAPH_ID j=0; j<(GameGraph::_GRAPH_ID)ai().game_graph().header().vertex_count(); ++j)
-			m_terrain[i][ai().game_graph().vertex(j)->vertex_type()[i]].push_back(j);
-	}
+    for (int i=0; i<GameGraph::LOCATION_TYPE_COUNT; ++i) {
+        {
+            for (int j=0; j<GameGraph::LOCATION_COUNT; ++j)
+                m_terrain[i][j].clear();
+        }
+        for (GameGraph::_GRAPH_ID j=0; j<(GameGraph::_GRAPH_ID)ai().game_graph().header().vertex_count(); ++j)
+            m_terrain[i][ai().game_graph().vertex(j)->vertex_type()[i]].push_back(j);
+    }
 
-	m_objects.resize				(ai().game_graph().header().vertex_count());
+    m_objects.resize(ai().game_graph().header().vertex_count());
 
-	{
-		GRAPH_REGISTRY::iterator	I = m_objects.begin();
-		GRAPH_REGISTRY::iterator	E = m_objects.end();
-		for ( ; I != E; ++I)
-			(*I).objects().clear	();
-	}
+    {
+        GRAPH_REGISTRY::iterator I = m_objects.begin();
+        GRAPH_REGISTRY::iterator E = m_objects.end();
+        for (; I != E; ++I)
+            (*I).objects().clear();
+    }
 }
 
 void CALifeGraphRegistry::update(CSE_ALifeDynamicObject *object)
 {
-	if (!object->m_bDirectControl)
-		return;
+    if (!object->m_bDirectControl)
+        return;
 
-	if (smart_cast<CSE_ALifeCreatureActor*>(object))
-	{
-		m_actor = smart_cast<CSE_ALifeCreatureActor*>(object);
-		R_ASSERT2(m_actor, "Invalid flag M_SPAWN_OBJECT_ASPLAYER for non-actor object!");
+    if (smart_cast<CSE_ALifeCreatureActor*>(object))
+    {
+        m_actor = smart_cast<CSE_ALifeCreatureActor*>(object);
+        R_ASSERT2(m_actor, "Invalid flag M_SPAWN_OBJECT_ASPLAYER for non-actor object!");
 
         if (g_start_game_vertex_id)
         {
             m_actor->m_tGraphID = g_start_game_vertex_id;
             m_actor->o_Position = g_start_position;
         }
-	}
+    }
 
-	if (m_actor && !m_level)
-		setup_current_level			();
+    if (m_actor && !m_level)
+        setup_current_level();
 
-	CSE_ALifeInventoryItem			*item = smart_cast<CSE_ALifeInventoryItem*>(object);
-	if (!item || !item->attached())
-		add							(object,object->m_tGraphID);
+    CSE_ALifeInventoryItem *item = smart_cast<CSE_ALifeInventoryItem*>(object);
+    if (!item || !item->attached())
+        add(object,object->m_tGraphID);
 }
 
 #include "Level.h"
@@ -79,32 +79,32 @@ void CALifeGraphRegistry::update(CSE_ALifeDynamicObject *object)
 class CLevelLoadThread
 {
 public:
-	~CLevelLoadThread() { Wait(); }
+    ~CLevelLoadThread() { Wait(); }
 
-	void Run(int LevelId)
-	{
-		Wait();
-		Task.run([LevelId]()
-		{
-			PROF_EVENT("Level Load Task");
-			Level().Load(LevelId);
-		});
-	}
+    void Run(int LevelId)
+    {
+        Wait();
+        Task.run([LevelId]()
+        {
+            PROF_EVENT("Level Load Task");
+            Level().Load(LevelId);
+        });
+    }
 
-	void Wait()
-	{
-		Task.wait();
-	}
+    void Wait()
+    {
+        Task.wait();
+    }
 
 private:
-	xr_task_group Task;
+    xr_task_group Task;
 };
 
 static CLevelLoadThread LevelLoad;
 
 void WaitLevelLoad()
 {
-	LevelLoad.Wait();
+    LevelLoad.Wait();
 }
 
 shared_str g_StartedLevelName;
@@ -112,187 +112,187 @@ extern shared_str g_start_position_smart;
 
 bool StartLevelLoad(const shared_str& LevelName)
 {
-	if (g_StartedLevelName == LevelName)
-	{
-		return true;
-	}
+    if (g_StartedLevelName == LevelName)
+    {
+        return true;
+    }
 
-	Level().set_name(LevelName);
-	const int LevelId = pApp->Level_ID(LevelName.c_str(), "1.0", true);
-	if (LevelId < 0)
-	{
-		return false;
-	}
+    Level().set_name(LevelName);
+    const int LevelId = pApp->Level_ID(LevelName.c_str(), "1.0", true);
+    if (LevelId < 0)
+    {
+        return false;
+    }
 
-	if (!g_hud)
-		g_hud = new CHUDManager();
+    if (!g_hud)
+        g_hud = new CHUDManager();
 
-	g_StartedLevelName = LevelName;
-	LevelLoad.Run(LevelId);
+    g_StartedLevelName = LevelName;
+    LevelLoad.Run(LevelId);
 
-	ai().StartLevelPreload(LevelName);
-	return true;
+    ai().StartLevelPreload(LevelName);
+    return true;
 }
 
-void CALifeGraphRegistry::setup_current_level	()
+void CALifeGraphRegistry::setup_current_level()
 {
-	u8 level_id = ai().game_graph().vertex(actor()->m_tGraphID)->level_id();
+    u8 level_id = ai().game_graph().vertex(actor()->m_tGraphID)->level_id();
 
-	if (!Device.IsEditorMode())
-	{
-		GameGraph::LEVEL_MAP::const_iterator I = ai().game_graph().header().levels().find(level_id);
-		const shared_str& LevelName = (*I).second.name();
+    if (!Device.IsEditorMode())
+    {
+        GameGraph::LEVEL_MAP::const_iterator I = ai().game_graph().header().levels().find(level_id);
+        const shared_str& LevelName = (*I).second.name();
 
-		if (g_StartedLevelName.size())
-		{
-			R_ASSERT3(g_StartedLevelName == LevelName, "The level loaded before ALife differs from the actor level", LevelName.c_str());
-		}
-		else
-		{
-			StartLevelLoad(LevelName);
-		}
-	}
+        if (g_StartedLevelName.size())
+        {
+            R_ASSERT3(g_StartedLevelName == LevelName, "The level loaded before ALife differs from the actor level", LevelName.c_str());
+        }
+        else
+        {
+            StartLevelLoad(LevelName);
+        }
+    }
 
-	m_level						= new CALifeLevelRegistry(level_id);
-	level().set_process_time	(m_process_time);
-	for (int i=0, n=ai().game_graph().header().vertex_count(); i<n; ++i)
-		if (ai().game_graph().vertex(i)->level_id() == level().level_id()) {
-			D_OBJECT_P_MAP::const_iterator	I = m_objects[i].objects().objects().begin();
-			D_OBJECT_P_MAP::const_iterator	E = m_objects[i].objects().objects().end();
-			for ( ; I != E; ++I)
-				level().add		((*I).second);
-		}
+    m_level = new CALifeLevelRegistry(level_id);
+    level().set_process_time(m_process_time);
+    for (int i=0, n=ai().game_graph().header().vertex_count(); i<n; ++i)
+        if (ai().game_graph().vertex(i)->level_id() == level().level_id()) {
+            D_OBJECT_P_MAP::const_iterator I = m_objects[i].objects().objects().begin();
+            D_OBJECT_P_MAP::const_iterator E = m_objects[i].objects().objects().end();
+            for (; I != E; ++I)
+                level().add((*I).second);
+        }
 
-	{
-		xr_vector<CSE_ALifeDynamicObject*>::const_iterator	I = m_temp.begin();
-		xr_vector<CSE_ALifeDynamicObject*>::const_iterator	E = m_temp.end();
-		for ( ; I != E; ++I)
-			level().add			(*I);
+    {
+        xr_vector<CSE_ALifeDynamicObject*>::const_iterator I = m_temp.begin();
+        xr_vector<CSE_ALifeDynamicObject*>::const_iterator E = m_temp.end();
+        for (; I != E; ++I)
+            level().add(*I);
 
-		m_temp.clear			();
-	}
-	GameGraph::LEVEL_MAP::const_iterator I = ai().game_graph().header().levels().find(ai().game_graph().vertex(actor()->m_tGraphID)->level_id());
-	R_ASSERT2					(ai().game_graph().header().levels().end() != I,"Graph point level ID not found!");
+        m_temp.clear();
+    }
+    GameGraph::LEVEL_MAP::const_iterator I = ai().game_graph().header().levels().find(ai().game_graph().vertex(actor()->m_tGraphID)->level_id());
+    R_ASSERT2(ai().game_graph().header().levels().end() != I,"Graph point level ID not found!");
 
-	if (Device.IsEditorMode())
-	{
-		int id = pApp->Level_ID(*(*I).second.name(), "1.0", true);
-		VERIFY3(id >= 0, "Level is corrupted or doesn't exist", *(*I).second.name());
-	}
+    if (Device.IsEditorMode())
+    {
+        int id = pApp->Level_ID(*(*I).second.name(), "1.0", true);
+        VERIFY3(id >= 0, "Level is corrupted or doesn't exist", *(*I).second.name());
+    }
 
-	if (!Device.IsEditorMode())
-		WaitLevelLoad();
-	ai().load					(*(*I).second.name());
+    if (!Device.IsEditorMode())
+        WaitLevelLoad();
+    ai().load(*(*I).second.name());
 
     g_start_game_vertex_id = 0;
     g_start_position_smart = nullptr;
 }
 
-void CALifeGraphRegistry::attach	(CSE_Abstract &object, CSE_ALifeInventoryItem *item, GameGraph::_GRAPH_ID game_vertex_id, bool alife_query, bool add_children)
+void CALifeGraphRegistry::attach(CSE_Abstract &object, CSE_ALifeInventoryItem *item, GameGraph::_GRAPH_ID game_vertex_id, bool alife_query, bool add_children)
 {
 #ifdef DEBUG
-	if (psAI_Flags.test(aiALife)) {
-		Msg						("[LSS] Attaching item [%s][%d] to [%s][%d]",item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID);
-	}
+    if (psAI_Flags.test(aiALife)) {
+        Msg("[LSS] Attaching item [%s][%d] to [%s][%d]",item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID);
+    }
 #endif
-	if (alife_query)
-		remove					(smart_cast<CSE_ALifeDynamicObject*>(item),game_vertex_id);
-	else
-		level().remove			(smart_cast<CSE_ALifeDynamicObject*>(item));
+    if (alife_query)
+        remove(smart_cast<CSE_ALifeDynamicObject*>(item),game_vertex_id);
+    else
+        level().remove(smart_cast<CSE_ALifeDynamicObject*>(item));
 
-	CSE_ALifeDynamicObject		*dynamic_object = smart_cast<CSE_ALifeDynamicObject*>(&object);
-	R_ASSERT2					(!alife_query || dynamic_object,"Cannot attach an item to a non-alife object object");
+    CSE_ALifeDynamicObject *dynamic_object = smart_cast<CSE_ALifeDynamicObject*>(&object);
+    R_ASSERT2(!alife_query || dynamic_object,"Cannot attach an item to a non-alife object object");
 
-	dynamic_object->attach		(item,alife_query,add_children);
+    dynamic_object->attach(item,alife_query,add_children);
 }
 
-void CALifeGraphRegistry::detach	(CSE_Abstract &object, CSE_ALifeInventoryItem *item, GameGraph::_GRAPH_ID game_vertex_id, bool alife_query, bool remove_children)
+void CALifeGraphRegistry::detach(CSE_Abstract &object, CSE_ALifeInventoryItem *item, GameGraph::_GRAPH_ID game_vertex_id, bool alife_query, bool remove_children)
 {
 #ifdef DEBUG
-	if (psAI_Flags.test(aiALife)) {
-		Msg						("[LSS] Detaching item [%s][%d] from [%s][%d]",item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID);
-	}
+    if (psAI_Flags.test(aiALife)) {
+        Msg("[LSS] Detaching item [%s][%d] from [%s][%d]",item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID);
+    }
 #endif
-	if (alife_query)
-		add						(smart_cast<CSE_ALifeDynamicObject*>(item),game_vertex_id);
-	else if (m_level != nullptr)
-	{
-		CSE_ALifeDynamicObject	*object_ = smart_cast<CSE_ALifeDynamicObject*>(item);
-		VERIFY					(object_);
-		object_->m_tGraphID		= game_vertex_id;
-		level().add 			(object_);
-	}
+    if (alife_query)
+        add(smart_cast<CSE_ALifeDynamicObject*>(item),game_vertex_id);
+    else if (m_level != nullptr)
+    {
+        CSE_ALifeDynamicObject *object_ = smart_cast<CSE_ALifeDynamicObject*>(item);
+        VERIFY(object_);
+        object_->m_tGraphID = game_vertex_id;
+        level().add(object_);
+    }
 
-	CSE_ALifeDynamicObject		*dynamic_object = smart_cast<CSE_ALifeDynamicObject*>(&object);
-	R_ASSERT2					(!alife_query || dynamic_object,"Cannot detach an item from non-alife object");
-	
-	if (dynamic_object && !alife_query && m_level != nullptr)
-	{
-		CSE_ALifeDynamicObject* root = dynamic_object;
-		while (root->ID_Parent != ALife::INVALID_OBJECT_ID)
-		{
-			root = ai().alife().objects().object(root->ID_Parent);
-		}
+    CSE_ALifeDynamicObject *dynamic_object = smart_cast<CSE_ALifeDynamicObject*>(&object);
+    R_ASSERT2(!alife_query || dynamic_object,"Cannot detach an item from non-alife object");
 
-		const GameGraph::_GRAPH_ID graphId = root->m_tGraphID;
-		if (!ai().game_graph().valid_vertex_id(graphId) || ai().game_graph().vertex(graphId)->level_id() != level().level_id())
-		{
-			Msg("! ALife detach: skipping '%s' with invalid graph node %u", object.name_replace(), graphId);
-			return;
-		}
-	}
+    if (dynamic_object && !alife_query && m_level != nullptr)
+    {
+        CSE_ALifeDynamicObject* root = dynamic_object;
+        while (root->ID_Parent != ALife::INVALID_OBJECT_ID)
+        {
+            root = ai().alife().objects().object(root->ID_Parent);
+        }
 
-	if (dynamic_object)
-		dynamic_object->detach	(item,nullptr,alife_query,remove_children);
-	else {
+        const GameGraph::_GRAPH_ID graphId = root->m_tGraphID;
+        if (!ai().game_graph().valid_vertex_id(graphId) || ai().game_graph().vertex(graphId)->level_id() != level().level_id())
+        {
+            Msg("! ALife detach: skipping '%s' with invalid graph node %u", object.name_replace(), graphId);
+            return;
+        }
+    }
+
+    if (dynamic_object)
+        dynamic_object->detach(item,nullptr,alife_query,remove_children);
+    else {
 #ifdef DEBUG
-		bool value = std::ranges::find(object.children,item->base()->ID) != object.children.end();
-		if (!value) {
-			Msg					("! ERROR: can't detach independant object. entity[%s:%d], parent[%s:%d], section[%s]",
-				item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID, *item->base()->s_name);
-		}
+        bool value = std::ranges::find(object.children,item->base()->ID) != object.children.end();
+        if (!value) {
+            Msg("! ERROR: can't detach independant object. entity[%s:%d], parent[%s:%d], section[%s]",
+                item->base()->name_replace(),item->base()->ID,object.name_replace(),object.ID, *item->base()->s_name);
+        }
 #endif // DEBUG
 //		R_ASSERT2				(value,"Can't detach an item which is not on my own");
-	}
+    }
 }
 
-void CALifeGraphRegistry::add	(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_ID game_vertex_id, bool update)
+void CALifeGraphRegistry::add(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_ID game_vertex_id, bool update)
 {
 #ifdef DEBUG
-	if (psAI_Flags.test(aiALife)) {
-		Msg						("[LSS] adding object [%s][%d] to graph point %d",object->name_replace(),object->ID,game_vertex_id);
-	}
+    if (psAI_Flags.test(aiALife)) {
+        Msg("[LSS] adding object [%s][%d] to graph point %d",object->name_replace(),object->ID,game_vertex_id);
+    }
 #endif
-	if (!object->m_bOnline && object->used_ai_locations())
-	{
-		if (!ai().game_graph().valid_vertex_id(game_vertex_id) && m_invalid_vertex_log_count++ < 8)
-			Msg("! ALife graph registration: object '%s'[%u] has invalid graph vertex %u", object->name_replace(), object->ID, game_vertex_id);
-		if (ai().game_graph().valid_vertex_id(game_vertex_id))
-		{
-			m_objects[game_vertex_id].objects().add(object->ID, object);
-			object->m_tGraphID = game_vertex_id;
-		}
-	}
-	else
-		if (!m_level && update) {
-			m_temp.push_back	(object);
-			object->m_tGraphID	= game_vertex_id;
-		}
-	
-	if (update && m_level && ai().game_graph().valid_vertex_id(game_vertex_id))
-		level().add				(object);
+    if (!object->m_bOnline && object->used_ai_locations())
+    {
+        if (!ai().game_graph().valid_vertex_id(game_vertex_id) && m_invalid_vertex_log_count++ < 8)
+            Msg("! ALife graph registration: object '%s'[%u] has invalid graph vertex %u", object->name_replace(), object->ID, game_vertex_id);
+        if (ai().game_graph().valid_vertex_id(game_vertex_id))
+        {
+            m_objects[game_vertex_id].objects().add(object->ID, object);
+            object->m_tGraphID = game_vertex_id;
+        }
+    }
+    else
+        if (!m_level && update) {
+            m_temp.push_back(object);
+            object->m_tGraphID = game_vertex_id;
+        }
+
+    if (update && m_level && ai().game_graph().valid_vertex_id(game_vertex_id))
+        level().add(object);
 }
 
-void CALifeGraphRegistry::remove	(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_ID game_vertex_id, bool update)
+void CALifeGraphRegistry::remove(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_ID game_vertex_id, bool update)
 {
-	if (object->used_ai_locations() && game_vertex_id < m_objects.size()) {
-	#ifdef DEBUG
-		if (psAI_Flags.test(aiALife)) {
-			Msg					("[LSS] removing object [%s][%d] from graph point %d",object->name_replace(),object->ID,game_vertex_id);
-		}
-	#endif
-		m_objects[game_vertex_id].objects().remove(object->ID, true);
-	}
-	if (update && m_level && ai().game_graph().valid_vertex_id(game_vertex_id))
-		level().remove(object, true);
+    if (object->used_ai_locations() && game_vertex_id < m_objects.size()) {
+    #ifdef DEBUG
+        if (psAI_Flags.test(aiALife)) {
+            Msg("[LSS] removing object [%s][%d] from graph point %d",object->name_replace(),object->ID,game_vertex_id);
+        }
+    #endif
+        m_objects[game_vertex_id].objects().remove(object->ID, true);
+    }
+    if (update && m_level && ai().game_graph().valid_vertex_id(game_vertex_id))
+        level().remove(object, true);
 }

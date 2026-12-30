@@ -1,7 +1,7 @@
 #pragma once
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _Object\
+    typename _Object\
 >
 
 #define CStateBurerAttackMeleeAbstract CStateBurerAttackMelee<_Object>
@@ -17,19 +17,19 @@ CStateBurerAttackMeleeAbstract::CStateBurerAttackMelee(_Object *obj) : inherited
 TEMPLATE_SPECIALIZATION
 bool CStateBurerAttackMeleeAbstract::check_start_conditions()
 {
-	float dist = this->object->Position().distance_to(this->object->EnemyMan.GetTrackingPosition());
-	if (dist > MIN_DIST_MELEE_ATTACK) return false;
+    float dist = this->object->Position().distance_to(this->object->EnemyMan.GetTrackingPosition());
+    if (dist > MIN_DIST_MELEE_ATTACK) return false;
 
-	return true;
+    return true;
 }
 
 TEMPLATE_SPECIALIZATION
 bool CStateBurerAttackMeleeAbstract::check_completion()
 {
-	float dist = this->object->Position().distance_to(this->object->EnemyMan.GetTrackingPosition());
-	if (dist < MAX_DIST_MELEE_ATTACK) return false;
+    float dist = this->object->Position().distance_to(this->object->EnemyMan.GetTrackingPosition());
+    if (dist < MAX_DIST_MELEE_ATTACK) return false;
 
-	return true;
+    return true;
 
 }
 

@@ -2,44 +2,44 @@
 
 void CRenderTarget::phase_ssao()
 {
-	DrawSQ(s_ssao, rt_ssao_temp, 0, []
-	{
-		RCache.set_Stencil(false);
-		RImplementation.rmNormal();
-	});
+    DrawSQ(s_ssao, rt_ssao_temp, 0, []
+    {
+        RCache.set_Stencil(false);
+        RImplementation.rmNormal();
+    });
 
-	RCache.set_Stencil(false);
+    RCache.set_Stencil(false);
 }
 
 void CRenderTarget::phase_downsamp()
 {
-	u_setrt(rt_half_depth, 0, 0, 0);
-	GRHI->ClearTarget(rt_half_depth->pRT);
+    u_setrt(rt_half_depth, 0, 0, 0);
+    GRHI->ClearTarget(rt_half_depth->pRT);
 
-	u32 w = (u32)RCache.get_width();
-	u32 h = (u32)RCache.get_height();
+    u32 w = (u32)RCache.get_width();
+    u32 h = (u32)RCache.get_height();
 
-	RImplementation.rmNormal();
-	RCache.set_Stencil(false);
+    RImplementation.rmNormal();
+    RCache.set_Stencil(false);
 
-	Fmatrix m_v2w;
-	m_v2w.invert(Device.mView);
+    Fmatrix m_v2w;
+    m_v2w.invert(Device.mView);
 
-	u32 Offset = 0;
+    u32 Offset = 0;
 
-	float scale_X = float(w) / float(TEX_jitter);
-	float scale_Y = float(h) / float(TEX_jitter);
+    float scale_X = float(w) / float(TEX_jitter);
+    float scale_Y = float(h) / float(TEX_jitter);
 
-	FVF::TL* pv = (FVF::TL*)RCache.Vertex.Lock(4, g_combine->vb_stride, Offset);
-	pv->set(-1, 1, 0, 1, 0, 0, scale_Y);	pv++;
-	pv->set(-1, -1, 0, 0, 0, 0, 0);	pv++;
-	pv->set(1, 1, 1, 1, 0, scale_X, scale_Y);	pv++;
-	pv->set(1, -1, 1, 0, 0, scale_X, 0);	pv++;
-	RCache.Vertex.Unlock(4, g_combine->vb_stride);
+    FVF::TL* pv = (FVF::TL*)RCache.Vertex.Lock(4, g_combine->vb_stride, Offset);
+    pv->set(-1, 1, 0, 1, 0, 0, scale_Y); pv++;
+    pv->set(-1, -1, 0, 0, 0, 0, 0); pv++;
+    pv->set(1, 1, 1, 1, 0, scale_X, scale_Y); pv++;
+    pv->set(1, -1, 1, 0, 0, scale_X, 0); pv++;
+    RCache.Vertex.Unlock(4, g_combine->vb_stride);
 
-	RCache.set_Element(s_ssao->E[1]);
-	RCache.set_Geometry(g_combine);
-	RCache.set_c("m_v2w", m_v2w);
+    RCache.set_Element(s_ssao->E[1]);
+    RCache.set_Geometry(g_combine);
+    RCache.set_c("m_v2w", m_v2w);
 
-	RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST, Offset, 0, 4, 0, 2);
+    RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST, Offset, 0, 4, 0, 2);
 }

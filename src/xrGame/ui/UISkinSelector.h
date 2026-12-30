@@ -9,59 +9,59 @@ class CUI3tButton;
 class CUIAnimatedStatic;
 
 typedef enum{
-	SKIN_MENU_BACK = 0,
+    SKIN_MENU_BACK = 0,
     SKIN_MENU_SPECTATOR,
-	SKIN_MENU_AUTOSELECT
+    SKIN_MENU_AUTOSELECT
 } ESKINMENU_BTN;
 
 class CUISkinSelectorWnd final : public CUIDialogWnd
 {
-	typedef CUIDialogWnd inherited;
+    typedef CUIDialogWnd inherited;
 
-public:	
-	CUISkinSelectorWnd(const char* strSectionName, s16 team);
-	virtual ~CUISkinSelectorWnd() override;
-	
-	virtual void	Init(const char* strSectionName);
-	virtual void	SendMessage(CUIWindow *pWnd, s16 msg, void *pData = NULL) override;
-	virtual bool	OnMouseAction(float x, float y, EUIMessages mouse_action) override;
-	virtual bool	OnKeyboardAction(int dik, EUIMessages keyboard_action) override;
-			void	SetVisibleForBtn(ESKINMENU_BTN btn, bool state);
-			void	SetCurSkin(int skin);
+public:
+    CUISkinSelectorWnd(const char* strSectionName, s16 team);
+    virtual ~CUISkinSelectorWnd() override;
 
-	int				GetActiveIndex();
-	s16				GetTeam()				{return m_team;};
-	virtual void	Update			() override;
+    virtual void Init(const char* strSectionName);
+    virtual void SendMessage(CUIWindow *pWnd, s16 msg, void *pData = NULL) override;
+    virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
+    virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action) override;
+            void SetVisibleForBtn(ESKINMENU_BTN btn, bool state);
+            void SetCurSkin(int skin);
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    int GetActiveIndex();
+    s16 GetTeam() {return m_team;};
+    virtual void Update() override;
+
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
 protected:
-			void	OnBtnOK();
-			void	OnBtnCancel();
-			void	OnKeyLeft();
-			void	OnKeyRight();
+            void OnBtnOK();
+            void OnBtnCancel();
+            void OnKeyLeft();
+            void OnKeyRight();
 
-			void	InitSkins();
-			void	UpdateSkins();
-	CUIStatic*		m_pCaption;
-	CUIStatic*		m_pBackground;
-	CUIStatic*		m_pFrames;
+            void InitSkins();
+            void UpdateSkins();
+    CUIStatic* m_pCaption;
+    CUIStatic* m_pBackground;
+    CUIStatic* m_pFrames;
 #define p_image_count	6
-	CUIStatix* m_pImage[p_image_count]{};
-	CUI3tButton* m_pButtons[2]{};
-	CUIAnimatedStatic* m_pAnims[2]{};
-	CUI3tButton*	m_pBtnAutoSelect;
-	CUI3tButton*	m_pBtnSpectator;
-	CUI3tButton*	m_pBtnBack;
-	
-	shared_str		m_strSection;
-	shared_str		m_shader;
-	int				m_iActiveIndex; 
-	xr_vector<xr_string> m_skins;
-	xr_vector<int>	m_skinsEnabled;
-	int				m_firstSkin;
-	int				m_SkinCount;
-	s16				m_team;
+    CUIStatix* m_pImage[p_image_count]{};
+    CUI3tButton* m_pButtons[2]{};
+    CUIAnimatedStatic* m_pAnims[2]{};
+    CUI3tButton* m_pBtnAutoSelect;
+    CUI3tButton* m_pBtnSpectator;
+    CUI3tButton* m_pBtnBack;
+
+    shared_str m_strSection;
+    shared_str m_shader;
+    int m_iActiveIndex;
+    xr_vector<xr_string> m_skins;
+    xr_vector<int> m_skinsEnabled;
+    int m_firstSkin;
+    int m_SkinCount;
+    s16 m_team;
 };
 
 #endif

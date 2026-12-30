@@ -6,8 +6,8 @@
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CF1 final : public CGrenade
 {
-	using inherited = CGrenade;
+    using inherited = CGrenade;
 public:
-	CF1() = default;
-	virtual ~CF1() override = default;
+    CF1() = default;
+    virtual ~CF1() override = default;
 };

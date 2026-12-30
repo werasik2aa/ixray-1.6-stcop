@@ -19,13 +19,13 @@ namespace steering_behaviour {
 class alignment final : public base
 {
 public:
-	alignment(const alignment& other) = delete;
-	alignment& operator=(const alignment& other) = delete;
-						alignment	(CAI_Rat const *object);
-	virtual	Fvector		direction	();
+    alignment(const alignment& other) = delete;
+    alignment& operator=(const alignment& other) = delete;
+                        alignment(CAI_Rat const *object);
+    virtual Fvector direction();
 
 private:
-	typedef base		inherited;
+    typedef base inherited;
 };
 
 } // namespace steering_behaviour

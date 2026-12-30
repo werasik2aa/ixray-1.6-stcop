@@ -16,7 +16,7 @@ public:
         const Fvector& position, float power) override;
     bool net_Spawn(CSE_Abstract* data) override;
     void net_Destroy() override;
-	void renderable_Render() override;
+    void renderable_Render() override;
     void net_Relcase(CObject* Object) override;
     void Die(CObject* who) override;
     char* get_monster_class_name() override { return (char*)"scavenger_crow"; }
@@ -32,12 +32,12 @@ private:
     struct SBehavior;
     std::unique_ptr<SBehavior> m_behavior;
     void start_crow_behavior();
-	void EnsureAirMotion();
+    void EnsureAirMotion();
     void stop_crow_behavior();
     CSE_ALifeScavengerCrow* GetOfflineServer() const;
     bool RestoreOfflineCrow();
     void SyncOfflineCrow();
-	float OfflineSyncTick = 0.f, OfflineSyncInterval = .25f;
+    float OfflineSyncTick = 0.f, OfflineSyncInterval = .25f;
     float peck_weight() const;
     bool peck_surface(const Fvector& beak, Fvector& point);
     bool GetRestingBeak(Fvector& Beak, Fvector& Neck, float& Reach) const;
@@ -83,15 +83,15 @@ private:
     float AnimationLodTick = 0.f, NativeAnimationTick = 0.f;
     float DetailDistance = 30.f, FocusDistance = 100.f, FocusFraction = .3f;
     bool DetailedAnimation = true;
-	struct SVisibleTracksCallback final : IUpdateTracksCallback
-	{
-		CScavengerCrow* Owner = nullptr;
-		bool operator()(float Dt, IKinematicsAnimated& Skeleton) override;
-	};
-	SVisibleTracksCallback VisibleTracksCallback;
-	bool AnimationVisible() const;
-	u32 AnimationVisibleFrame = u32(-1);
-	bool AnimationWasVisible = false;
+    struct SVisibleTracksCallback final : IUpdateTracksCallback
+    {
+        CScavengerCrow* Owner = nullptr;
+        bool operator()(float Dt, IKinematicsAnimated& Skeleton) override;
+    };
+    SVisibleTracksCallback VisibleTracksCallback;
+    bool AnimationVisible() const;
+    u32 AnimationVisibleFrame = u32(-1);
+    bool AnimationWasVisible = false;
     bool UpdateAnimationLod(float Dt);
     void UpdateSimplePeck();
     bool CachedGroundPose = false;

@@ -3,39 +3,39 @@
 
 template<typename _Object>
 class CStateBurerAttackGravi : public CState<_Object> {
-	typedef CState<_Object> inherited;	
+    typedef CState<_Object> inherited;
 public:
-							CStateBurerAttackGravi	(_Object *obj);
+                            CStateBurerAttackGravi(_Object *obj);
 
-	virtual void		initialize				() override;
-	virtual void		execute					() override;
-	virtual void		finalize				() override;
-	virtual void		critical_finalize		() override;
-	virtual void		remove_links			(CObject* object_) override { inherited::remove_links(object_);}
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void finalize() override;
+    virtual void critical_finalize() override;
+    virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 
-	virtual bool		check_start_conditions	() override;
-	virtual bool		check_completion		() override;
-
-private:
-				// выполнять состояние
-				void		ExecuteGraviStart		();
-				void		ExecuteGraviContinue	();
-				void		ExecuteGraviFire		();
+    virtual bool check_start_conditions() override;
+    virtual bool check_completion() override;
 
 private:
-	enum 
-	{
-		ACTION_GRAVI_STARTED,
-		ACTION_GRAVI_CONTINUE,
-		ACTION_GRAVI_FIRE,
-		ACTION_WAIT_ANIM_END,
-		ACTION_COMPLETED,
+                // выполнять состояние
+                void ExecuteGraviStart();
+                void ExecuteGraviContinue();
+                void ExecuteGraviFire();
 
-	}						m_action;
+private:
+    enum
+    {
+        ACTION_GRAVI_STARTED,
+        ACTION_GRAVI_CONTINUE,
+        ACTION_GRAVI_FIRE,
+        ACTION_WAIT_ANIM_END,
+        ACTION_COMPLETED,
 
-	u32						m_time_gravi_started;
-	TTime					m_next_gravi_allowed_tick;
-	TTime					m_anim_end_tick;
+    } m_action;
+
+    u32 m_time_gravi_started;
+    TTime m_next_gravi_allowed_tick;
+    TTime m_anim_end_tick;
 };
 
 #include "burer_state_attack_gravi_inline.h"

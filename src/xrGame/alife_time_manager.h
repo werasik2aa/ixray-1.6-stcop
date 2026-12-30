@@ -13,28 +13,28 @@
 
 class CALifeTimeManager final {
 private:
-	ALife::_TIME_ID					m_game_time;
-	float							m_time_factor;
-	float							m_normal_time_factor;
-	u32								m_start_time;
+    ALife::_TIME_ID m_game_time;
+    float m_time_factor;
+    float m_normal_time_factor;
+    u32 m_start_time;
 
 private:
-	ALife::_TIME_ID					m_start_game_time;
+    ALife::_TIME_ID m_start_game_time;
 
 public:
-									CALifeTimeManager		(const char*		section);
-								~CALifeTimeManager		();
-	void save(IWriter	&memory_stream);
-	void load(IReader	&file_stream);
-	void Serialize(ISaveObject& Object);
-			void					init					(const char*		section);
-	IC		void					set_time_factor			(float		time_factor);
-	IC		ALife::_TIME_ID			start_game_time			() const;
-	IC		ALife::_TIME_ID			game_time				() const;
-	IC		float					time_factor				() const;
-	IC		float					normal_time_factor		() const;
-	IC		void					change_game_time		(u32 value);
-	IC		void					set_date_time(u64 date_time);
+                                    CALifeTimeManager(const char* section);
+                                ~CALifeTimeManager();
+    void save(IWriter &memory_stream);
+    void load(IReader &file_stream);
+    void Serialize(ISaveObject& Object);
+            void init(const char* section);
+    IC void set_time_factor(float time_factor);
+    IC ALife::_TIME_ID start_game_time() const;
+    IC ALife::_TIME_ID game_time() const;
+    IC float time_factor() const;
+    IC float normal_time_factor() const;
+    IC void change_game_time(u32 value);
+    IC void set_date_time(u64 date_time);
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -46,46 +46,46 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	void			CALifeTimeManager::set_time_factor		(float time_factor)
+IC void CALifeTimeManager::set_time_factor(float time_factor)
 {
-	if (m_start_time > Device.dwTimeGlobal)
-	{
-		m_start_time = Device.dwTimeGlobal;
-	}
+    if (m_start_time > Device.dwTimeGlobal)
+    {
+        m_start_time = Device.dwTimeGlobal;
+    }
 
-	m_game_time					= game_time();
-	m_start_time				= Device.dwTimeGlobal;
-	m_time_factor				= time_factor;
+    m_game_time = game_time();
+    m_start_time = Device.dwTimeGlobal;
+    m_time_factor = time_factor;
 };
 
-IC	ALife::_TIME_ID	CALifeTimeManager::start_game_time		() const
+IC ALife::_TIME_ID CALifeTimeManager::start_game_time() const
 {
-	return						m_start_game_time;
+    return m_start_game_time;
 }
 
-IC	ALife::_TIME_ID	CALifeTimeManager::game_time			() const
+IC ALife::_TIME_ID CALifeTimeManager::game_time() const
 {
-	return (m_game_time + ALife::_TIME_ID(m_time_factor * float(Device.dwTimeGlobal - m_start_time)));
+    return (m_game_time + ALife::_TIME_ID(m_time_factor * float(Device.dwTimeGlobal - m_start_time)));
 };
 
-IC	float			CALifeTimeManager::time_factor	() const
+IC float CALifeTimeManager::time_factor() const
 {
-	return						(m_time_factor);
+    return (m_time_factor);
 }
 
-IC	float			CALifeTimeManager::normal_time_factor	() const
+IC float CALifeTimeManager::normal_time_factor() const
 {
-	return						(m_normal_time_factor);
+    return (m_normal_time_factor);
 }
 
-IC	void			CALifeTimeManager::change_game_time		(u32 value)
+IC void CALifeTimeManager::change_game_time(u32 value)
 {
-	m_game_time		+= value;
+    m_game_time += value;
 }
 
 IC void CALifeTimeManager::set_date_time(u64 date_time)
 {
-	m_start_game_time = date_time;
-	m_game_time = m_start_game_time;
-	m_start_time = Device.dwTimeGlobal;
+    m_start_game_time = date_time;
+    m_game_time = m_start_game_time;
+    m_start_time = Device.dwTimeGlobal;
 }

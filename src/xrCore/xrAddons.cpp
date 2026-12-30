@@ -25,33 +25,33 @@ void CAddonManager::CollectAddons()
     Addons.clear();
 
     const xr_string AddonsRoot = FS.get_path("$arch_dir_addons$")->m_Path;
-	if (FS.IsIgnoredPath(AddonsRoot.c_str(), true))
-	{
-		return;
-	}
+    if (FS.IsIgnoredPath(AddonsRoot.c_str(), true))
+    {
+        return;
+    }
 
-	if (!std::filesystem::exists(AddonsRoot.c_str()))
+    if (!std::filesystem::exists(AddonsRoot.c_str()))
     {
         Msg("! Addons directory not found: %s", AddonsRoot.c_str());
         return;
     }
 
     auto options = std::filesystem::directory_options::follow_directory_symlink;
-	auto End = std::filesystem::recursive_directory_iterator();
-	for (auto It = std::filesystem::recursive_directory_iterator(AddonsRoot.c_str(), options); It != End; ++It)
-	{
-		const auto& Entry = *It;
-		const bool IsDirectory = Entry.is_directory();
-		if (FS.IsIgnoredPath(xr_path(Entry), IsDirectory))
-		{
-			if (IsDirectory)
-			{
-				It.disable_recursion_pending();
-			}
-			continue;
-		}
+    auto End = std::filesystem::recursive_directory_iterator();
+    for (auto It = std::filesystem::recursive_directory_iterator(AddonsRoot.c_str(), options); It != End; ++It)
+    {
+        const auto& Entry = *It;
+        const bool IsDirectory = Entry.is_directory();
+        if (FS.IsIgnoredPath(xr_path(Entry), IsDirectory))
+        {
+            if (IsDirectory)
+            {
+                It.disable_recursion_pending();
+            }
+            continue;
+        }
 
-		if (!Entry.is_regular_file())
+        if (!Entry.is_regular_file())
         {
             continue;
         }
@@ -155,7 +155,7 @@ void CAddonManager::ResolveDependencies()
     {
         bool Progress = false;
 
-        for (auto It = Work.begin(); It != Work.end(); )
+        for (auto It = Work.begin(); It != Work.end();)
         {
             AddonInfo& Addon = *It;
             bool CanLoad = true;
@@ -243,147 +243,147 @@ void CAddonManager::MountAddons()
 
 bool CAddonManager::MountRuntime(const char* FullPath)
 {
-	if (FullPath == nullptr || FullPath[0] == 0)
-	{
-		return false;
-	}
+    if (FullPath == nullptr || FullPath[0] == 0)
+    {
+        return false;
+    }
 
-	xr_string EntryDir = FullPath;
-	while (!EntryDir.empty() && (EntryDir.back() == '\\' || EntryDir.back() == '/'))
-	{
-		EntryDir.pop_back();
-	}
+    xr_string EntryDir = FullPath;
+    while (!EntryDir.empty() && (EntryDir.back() == '\\' || EntryDir.back() == '/'))
+    {
+        EntryDir.pop_back();
+    }
 
-	std::filesystem::path AddonPath(EntryDir.c_str());
-	const bool IsDirectory = std::filesystem::is_directory(AddonPath);
-	const bool IsArchive = !IsDirectory && AddonPath.extension() == ".db" && std::filesystem::is_regular_file(AddonPath);
-	if (!IsDirectory && !IsArchive)
-	{
-		Msg("! Can't mount gamedata: '%s' is neither a directory nor a .db archive", FullPath);
-		return false;
-	}
+    std::filesystem::path AddonPath(EntryDir.c_str());
+    const bool IsDirectory = std::filesystem::is_directory(AddonPath);
+    const bool IsArchive = !IsDirectory && AddonPath.extension() == ".db" && std::filesystem::is_regular_file(AddonPath);
+    if (!IsDirectory && !IsArchive)
+    {
+        Msg("! Can't mount gamedata: '%s' is neither a directory nor a .db archive", FullPath);
+        return false;
+    }
 
-	for (const AddonInfo& Addon : Addons)
-	{
-		if (_stricmp(Addon.EntryDir.c_str(), EntryDir.c_str()) == 0)
-		{
-			Msg("! Can't mount gamedata: '%s' is already mounted", FullPath);
-			return false;
-		}
-	}
+    for (const AddonInfo& Addon : Addons)
+    {
+        if (_stricmp(Addon.EntryDir.c_str(), EntryDir.c_str()) == 0)
+        {
+            Msg("! Can't mount gamedata: '%s' is already mounted", FullPath);
+            return false;
+        }
+    }
 
-	AddonInfo Addon;
-	Addon.EntryDir = EntryDir.c_str();
-	Addon.AddonName = AddonPath.filename().string().c_str();
-	Addon.Platforms.insert(currentPlatform.c_str());
-	Addons.push_back(Addon);
+    AddonInfo Addon;
+    Addon.EntryDir = EntryDir.c_str();
+    Addon.AddonName = AddonPath.filename().string().c_str();
+    Addon.Platforms.insert(currentPlatform.c_str());
+    Addons.push_back(Addon);
 
-	Msg("Mounting gamedata at runtime: %s", EntryDir.c_str());
+    Msg("Mounting gamedata at runtime: %s", EntryDir.c_str());
 
-	FS.BeginRuntimeLayer();
-	if (IsDirectory)
-	{
-		xr_stack_string_path DirPath = EntryDir.c_str();
-		DirPath.append(Platform::kPreferredSeparator);
+    FS.BeginRuntimeLayer();
+    if (IsDirectory)
+    {
+        xr_stack_string_path DirPath = EntryDir.c_str();
+        DirPath.append(Platform::kPreferredSeparator);
 
-		// Addon phase remaps files inside the directory onto $game_data$
-		FS.IsAddonPhase = true;
-		FS.rescan_path(DirPath.c_str(), true, false);
-		FS.IsAddonPhase = false;
-	}
-	else
-	{
-		FS.mount_archive(EntryDir.c_str());
-	}
-	FS.EndRuntimeLayer();
-	RuntimeMountCount++;
+        // Addon phase remaps files inside the directory onto $game_data$
+        FS.IsAddonPhase = true;
+        FS.rescan_path(DirPath.c_str(), true, false);
+        FS.IsAddonPhase = false;
+    }
+    else
+    {
+        FS.mount_archive(EntryDir.c_str());
+    }
+    FS.EndRuntimeLayer();
+    RuntimeMountCount++;
 
-	return true;
+    return true;
 }
 
 void CAddonManager::UnmountRuntime()
 {
-	if (RuntimeMountCount == 0)
-	{
-		return;
-	}
+    if (RuntimeMountCount == 0)
+    {
+        return;
+    }
 
-	Msg("Unmounting runtime gamedata: %s", Addons.back().EntryDir.c_str());
-	FS.PopRuntimeLayer();
-	Addons.pop_back();
-	RuntimeMountCount--;
+    Msg("Unmounting runtime gamedata: %s", Addons.back().EntryDir.c_str());
+    FS.PopRuntimeLayer();
+    Addons.pop_back();
+    RuntimeMountCount--;
 }
 
 const CAddonManager::AddonInfo* CAddonManager::FindAddon(const CLocatorAPI::file& Desc) const
 {
-	const char* Archive = Desc.vfs < FS.m_archives.size() ? FS.m_archives[Desc.vfs].path.c_str() : nullptr;
-	for (const AddonInfo& Addon : Addons)
-	{
-		const char* Root = Addon.EntryDir.c_str();
-		const size_t RootLength = Addon.EntryDir.size();
-		const bool IsWrapped = Desc.wrap != nullptr && _strnicmp(Desc.wrap, Root, RootLength) == 0 && Desc.wrap[RootLength] == Platform::kPreferredSeparator[0];
-		if (IsWrapped || (Archive != nullptr && _stricmp(Archive, Root) == 0))
-		{
-			return &Addon;
-		}
-	}
+    const char* Archive = Desc.vfs < FS.m_archives.size() ? FS.m_archives[Desc.vfs].path.c_str() : nullptr;
+    for (const AddonInfo& Addon : Addons)
+    {
+        const char* Root = Addon.EntryDir.c_str();
+        const size_t RootLength = Addon.EntryDir.size();
+        const bool IsWrapped = Desc.wrap != nullptr && _strnicmp(Desc.wrap, Root, RootLength) == 0 && Desc.wrap[RootLength] == Platform::kPreferredSeparator[0];
+        if (IsWrapped || (Archive != nullptr && _stricmp(Archive, Root) == 0))
+        {
+            return &Addon;
+        }
+    }
 
-	return nullptr;
+    return nullptr;
 }
 
 bool CAddonManager::CanApply(xr_string& TempPath, CLocatorAPI::file& Desc)
 {
-	if (std::filesystem::is_directory(TempPath.c_str()))
-	{
-		return false;
-	}
-	return CanApplyFile(TempPath, Desc);
+    if (std::filesystem::is_directory(TempPath.c_str()))
+    {
+        return false;
+    }
+    return CanApplyFile(TempPath, Desc);
 }
 
 bool CAddonManager::CanApplyFile(xr_string& TempPath, CLocatorAPI::file& Desc)
 {
-	const char* DataPath = FS.get_path(_game_data_)->m_Path;
+    const char* DataPath = FS.get_path(_game_data_)->m_Path;
 
-	if (TempPath.ends_with("addon.init"))
-	{
+    if (TempPath.ends_with("addon.init"))
+    {
         return false;
     }
 
-	for (auto& Addon : Addons)
-	{
-		const char* AddonRoot = Addon.EntryDir.c_str();
-		const size_t AddonRootLength = Addon.EntryDir.size();
-		const auto MatchesRootLambda = [](char RootChar, char PathChar)
-		{
-			return char(tolower((u8)RootChar)) == PathChar;
-		};
-		const bool IsFileInsideAddon = TempPath.length() > AddonRootLength &&
-									   TempPath[AddonRootLength] == Platform::kPreferredSeparator[0] &&
-									   std::equal(AddonRoot, AddonRoot + AddonRootLength, TempPath.begin(), MatchesRootLambda);
+    for (auto& Addon : Addons)
+    {
+        const char* AddonRoot = Addon.EntryDir.c_str();
+        const size_t AddonRootLength = Addon.EntryDir.size();
+        const auto MatchesRootLambda = [](char RootChar, char PathChar)
+        {
+            return char(tolower((u8)RootChar)) == PathChar;
+        };
+        const bool IsFileInsideAddon = TempPath.length() > AddonRootLength &&
+                                       TempPath[AddonRootLength] == Platform::kPreferredSeparator[0] &&
+                                       std::equal(AddonRoot, AddonRoot + AddonRootLength, TempPath.begin(), MatchesRootLambda);
 
-		if (IsFileInsideAddon)
-		{
-			Desc.wrap = xr_strdup(TempPath.c_str());
+        if (IsFileInsideAddon)
+        {
+            Desc.wrap = xr_strdup(TempPath.c_str());
 
-			xr_path TempOutPath = DataPath;
-			xr_string FilePath = TempPath.substr(AddonRootLength + 1);
+            xr_path TempOutPath = DataPath;
+            xr_string FilePath = TempPath.substr(AddonRootLength + 1);
 
-			TempOutPath.append(FilePath.c_str());
-			TempPath = TempOutPath.xstring();
-			return true;
-		}
-	}
+            TempOutPath.append(FilePath.c_str());
+            TempPath = TempOutPath.xstring();
+            return true;
+        }
+    }
 
-	return false;
+    return false;
 }
 
 void CAddonManager::MapShaderPath(xr_string& TempPath) const
 {
-	string_path DataShaders;
-	xr_strconcat(DataShaders, FS.get_path(_game_data_)->m_Path, "shaders", Platform::kPreferredSeparator);
+    string_path DataShaders;
+    xr_strconcat(DataShaders, FS.get_path(_game_data_)->m_Path, "shaders", Platform::kPreferredSeparator);
 
-	const size_t Length = xr_strlen(DataShaders);
-	if (TempPath.length() > Length && _strnicmp(TempPath.c_str(), DataShaders, Length) == 0) {
-		TempPath.replace(0, Length, FS.get_path(_game_shaders_)->m_Path);
-	}
+    const size_t Length = xr_strlen(DataShaders);
+    if (TempPath.length() > Length && _strnicmp(TempPath.c_str(), DataShaders, Length) == 0) {
+        TempPath.replace(0, Length, FS.get_path(_game_shaders_)->m_Path);
+    }
 }

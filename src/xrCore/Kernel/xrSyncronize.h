@@ -7,37 +7,37 @@
 class XRCORE_API xrCriticalSection
 {
 private:
-	xrCriticalSection(const xrCriticalSection&) = delete;
-	xrCriticalSection& operator=(const xrCriticalSection&) = delete;
+    xrCriticalSection(const xrCriticalSection&) = delete;
+    xrCriticalSection& operator=(const xrCriticalSection&) = delete;
 #ifdef IXR_WINDOWS
-	CRITICAL_SECTION pmutex;
+    CRITICAL_SECTION pmutex;
 #elif defined(IXR_LINUX)
-	pthread_mutex_t pmutex;
+    pthread_mutex_t pmutex;
 #else
     std::recursive_mutex pmutex;
 #endif
-	// Deadlock detection (see LockMonitor.h): the owning thread and its recursion depth.
-	std::atomic<u64> Owner = 0;
-	u32 Depth = 0;
+    // Deadlock detection (see LockMonitor.h): the owning thread and its recursion depth.
+    std::atomic<u64> Owner = 0;
+    u32 Depth = 0;
 public:
-    xrCriticalSection	();
-    ~xrCriticalSection	();
+    xrCriticalSection();
+    ~xrCriticalSection();
 
-    void				Enter	();
-    void				Leave	();
-	bool				TryEnter();
+    void Enter();
+    void Leave();
+    bool TryEnter();
 };
 
 
 class XRCORE_API xrCriticalSectionGuard
 {
 public:
-	xrCriticalSectionGuard(xrCriticalSection*);
-	xrCriticalSectionGuard(xrCriticalSection&);
-	~xrCriticalSectionGuard();
+    xrCriticalSectionGuard(xrCriticalSection*);
+    xrCriticalSectionGuard(xrCriticalSection&);
+    ~xrCriticalSectionGuard();
 
 private:
-	xrCriticalSection* critical_section;
+    xrCriticalSection* critical_section;
 };
 
 
@@ -48,12 +48,12 @@ private:
 #ifdef IXR_WINDOWS
     SRWLOCK smutex;
 #elif defined(IXR_LINUX)
-	pthread_rwlock_t smutex;
+    pthread_rwlock_t smutex;
 #else
     std::shared_mutex smutex;
 #endif
-	// Deadlock detection: the thread holding the lock exclusively (readers are not tracked).
-	std::atomic<u64> Owner = 0;
+    // Deadlock detection: the thread holding the lock exclusively (readers are not tracked).
+    std::atomic<u64> Owner = 0;
 
 public:
     xrSRWLock();

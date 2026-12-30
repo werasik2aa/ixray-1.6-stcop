@@ -6,11 +6,11 @@ namespace ScriptPlacement
 {
 enum EEvent
 {
-	Press,
-	Hold,
-	Release,
-	MouseMove,
-	MouseWheel
+    Press,
+    Hold,
+    Release,
+    MouseMove,
+    MouseWheel
 };
 void Register(lua_State* State);
 void Draw(CLevel& Owner);

@@ -6,23 +6,23 @@
 class CActor;
 
 class CZoneEffector {
-	float						r_min_perc;
-	float						r_max_perc;
-	float						m_factor;
-	shared_str					m_pp_section;
-	ALife::_OBJECT_ID							m_object_id;
-	EAuraPostEffectType			m_type;
+    float r_min_perc;
+    float r_max_perc;
+    float m_factor;
+    shared_str m_pp_section;
+    ALife::_OBJECT_ID m_object_id;
+    EAuraPostEffectType m_type;
 
 public:
-	CActor*						m_pActor;
+    CActor* m_pActor;
 
-			CZoneEffector		();
-			~CZoneEffector		();
+            CZoneEffector();
+            ~CZoneEffector();
 
-	void	Load				(const char* section);
-	void	Update				(ALife::_OBJECT_ID object_id, float dist, float radius, ALife::EHitType hit_type, EAuraPostEffectType aura_type);
-	void	Stop				();
+    void Load(const char* section);
+    void Update(ALife::_OBJECT_ID object_id, float dist, float radius, ALife::EHitType hit_type, EAuraPostEffectType aura_type);
+    void Stop();
 
 private:
-	void	Activate			();
+    void Activate();
 };

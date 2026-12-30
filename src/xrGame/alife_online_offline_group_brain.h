@@ -20,39 +20,39 @@ class NET_Packet;
 
 class CALifeOnlineOfflineGroupBrain {
 public:
-	typedef CSE_ALifeOnlineOfflineGroup						object_type;
-	typedef CALifeMonsterMovementManager					movement_manager_type;
+    typedef CSE_ALifeOnlineOfflineGroup object_type;
+    typedef CALifeMonsterMovementManager movement_manager_type;
 
 private:
-	object_type					*m_object;
-	movement_manager_type		*m_movement_manager;
-	
-public:
-						CALifeOnlineOfflineGroupBrain	(object_type *object);
-	virtual				~CALifeOnlineOfflineGroupBrain	();
+    object_type *m_object;
+    movement_manager_type *m_movement_manager;
 
 public:
-	void						on_state_write			(NET_Packet &packet);
-	void						on_state_read			(NET_Packet &packet);
-	void						on_register				();
-	void						on_unregister			();
-	void						on_location_change		();
-	void						on_switch_online		();
-	void						on_switch_offline		();
+                        CALifeOnlineOfflineGroupBrain(object_type *object);
+    virtual ~CALifeOnlineOfflineGroupBrain();
 
 public:
-	void						update					();
-public:
-	IC		object_type				&object				() const
-	{
-		VERIFY						(m_object);
-		return						(*m_object);
-	}
-	IC		movement_manager_type	&movement			() const
-	{
-		VERIFY						(m_movement_manager);
-		return						(*m_movement_manager);
-	}
+    void on_state_write(NET_Packet &packet);
+    void on_state_read(NET_Packet &packet);
+    void on_register();
+    void on_unregister();
+    void on_location_change();
+    void on_switch_online();
+    void on_switch_offline();
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+public:
+    void update();
+public:
+    IC object_type &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
+    IC movement_manager_type &movement() const
+    {
+        VERIFY(m_movement_manager);
+        return (*m_movement_manager);
+    }
+
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

@@ -2,29 +2,29 @@
 
 enum class ESteamAppID
 {
-	Unknown = 0,
+    Unknown = 0,
 
-	ShadowOfChernobyl = 4500,
-	ClearSky = 20510,
-	CallOfPripyat = 41700,
+    ShadowOfChernobyl = 4500,
+    ClearSky = 20510,
+    CallOfPripyat = 41700,
 
-	ShadowOfChornobylEnhanced = 2427410,
-	ClearSkyEnhanced = 2427420,
-	CallOfPripyatEnhanced = 2427430,
+    ShadowOfChornobylEnhanced = 2427410,
+    ClearSkyEnhanced = 2427420,
+    CallOfPripyatEnhanced = 2427430,
 };
 
 class CSteamOverlay
 {
 public:
-	CSteamOverlay();
-	~CSteamOverlay();
+    CSteamOverlay();
+    ~CSteamOverlay();
 
-	void BeginPlay();
-	void EndPlay();
+    void BeginPlay();
+    void EndPlay();
 
 public:
-	ESteamAppID CurrentAppID = ESteamAppID::Unknown;
+    ESteamAppID CurrentAppID = ESteamAppID::Unknown;
 
 private:
-	bool Created = false;
+    bool Created = false;
 };

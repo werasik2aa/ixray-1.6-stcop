@@ -14,25 +14,25 @@
 class CSE_ALifeTrader;
 
 class CALifeSurgeManager :
-	public virtual CALifeSimulatorBase
+    public virtual CALifeSimulatorBase
 {
 protected:
-	typedef CALifeSimulatorBase inherited;
+    typedef CALifeSimulatorBase inherited;
 
 protected:
-	xr_vector<ALife::_SPAWN_ID>		m_temp_spawns;
-	xr_vector<ALife::_SPAWN_ID>		m_temp_spawned_objects;
+    xr_vector<ALife::_SPAWN_ID> m_temp_spawns;
+    xr_vector<ALife::_SPAWN_ID> m_temp_spawned_objects;
 
 private:
-			void			fill_spawned_objects		();
-			void			spawn_new_spawns			();
+            void fill_spawned_objects();
+            void spawn_new_spawns();
 
 protected:
-			void			spawn_new_objects			();
+            void spawn_new_objects();
 
 public:
-	IC						CALifeSurgeManager			(xrServer *server, const char* section);
-	virtual ~CALifeSurgeManager			() override;
+    IC CALifeSurgeManager(xrServer *server, const char* section);
+    virtual ~CALifeSurgeManager() override;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -44,7 +44,7 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CALifeSurgeManager::CALifeSurgeManager				(xrServer *server, const char* section) :
-	inherited		(server,section)
+IC CALifeSurgeManager::CALifeSurgeManager(xrServer *server, const char* section) :
+    inherited(server,section)
 {
 }

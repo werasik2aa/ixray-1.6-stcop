@@ -5,128 +5,128 @@
 class CBaseMonster;
 
 class CMonsterEnemyManager {
-	CBaseMonster		*monster;
+    CBaseMonster *monster;
 
-	const CEntityAlive	*enemy;
-	
-	Fvector				position;
-	Fvector				CarAwarePosition;
-	Fvector				CarAwareVertexPosition;
-	u32					CarAwareVertex;
-	u32					CarAwareVertexTime;
-	u32					vertex;
-	u32					time_last_seen;
+    const CEntityAlive *enemy;
 
-	Flags32				flags;
-	bool				forced;
+    Fvector position;
+    Fvector CarAwarePosition;
+    Fvector CarAwareVertexPosition;
+    u32 CarAwareVertex;
+    u32 CarAwareVertexTime;
+    u32 vertex;
+    u32 time_last_seen;
 
-	bool				expediency;
+    Flags32 flags;
+    bool forced;
 
-	const CEntityAlive *prev_enemy;
-	Fvector				prev_enemy_position;
+    bool expediency;
 
-	bool				enemy_see_me;
+    const CEntityAlive *prev_enemy;
+    Fvector prev_enemy_position;
 
-	EDangerType			danger_type;
+    bool enemy_see_me;
 
-	// node, where monster saw enemy last time
-	u32					my_vertex_enemy_last_seen;
-	// node, of enemy (its always valid unlike vertex)
-	u32					enemy_vertex_enemy_last_seen;
+    EDangerType danger_type;
 
-	u32					m_time_updated;
-	ALife::_OBJECT_ID PlayerExposureTargetID = ALife::INVALID_OBJECT_ID;
-	float PlayerExposureConsumed = 0.f;
-	float PlayerExposureAccumulated = 0.f;
-	bool PlayerVisualAcquired = false;
-	u32 PlayerExposureLastVisibleTime = 0;
-	u32 OwnVisionFrame = u32(-1);
-	xr_vector<CObject*> OwnVisibleObjects;
-	ALife::_OBJECT_ID PendingBroadcastID = ALife::INVALID_OBJECT_ID;
-	u32 NextSharingUpdate = 0;
-	u32 NextSharingReceive = 0;
-	u32 SharingPeerCursor = 0;
-	const CEntityAlive* SharingTargetCursor = nullptr;
-	const CEntityAlive* DamageFocus = nullptr;
-	u32 DamageFocusUntil = 0;
-	const CEntityAlive* AssignedEnemy = nullptr;
-	u32 AssignmentUntil = 0;
-	u32 NextDistributionUpdate = 0;
-	u32 NextCallSoundTime = 0;
-	ALife::_OBJECT_ID NavigationTargetID = ALife::INVALID_OBJECT_ID;
-	u32 NavigationCheckTime = 0, NavigationVertex = u32(-1);
-	Fvector NavigationPosition = {0.f, 0.f, 0.f}, NavigationObservedPosition = {0.f, 0.f, 0.f};
-	xr_vector<ALife::_OBJECT_ID> CalledEnemyIds;
-	u32					m_time_start_see_enemy;
+    // node, where monster saw enemy last time
+    u32 my_vertex_enemy_last_seen;
+    // node, of enemy (its always valid unlike vertex)
+    u32 enemy_vertex_enemy_last_seen;
+
+    u32 m_time_updated;
+    ALife::_OBJECT_ID PlayerExposureTargetID = ALife::INVALID_OBJECT_ID;
+    float PlayerExposureConsumed = 0.f;
+    float PlayerExposureAccumulated = 0.f;
+    bool PlayerVisualAcquired = false;
+    u32 PlayerExposureLastVisibleTime = 0;
+    u32 OwnVisionFrame = u32(-1);
+    xr_vector<CObject*> OwnVisibleObjects;
+    ALife::_OBJECT_ID PendingBroadcastID = ALife::INVALID_OBJECT_ID;
+    u32 NextSharingUpdate = 0;
+    u32 NextSharingReceive = 0;
+    u32 SharingPeerCursor = 0;
+    const CEntityAlive* SharingTargetCursor = nullptr;
+    const CEntityAlive* DamageFocus = nullptr;
+    u32 DamageFocusUntil = 0;
+    const CEntityAlive* AssignedEnemy = nullptr;
+    u32 AssignmentUntil = 0;
+    u32 NextDistributionUpdate = 0;
+    u32 NextCallSoundTime = 0;
+    ALife::_OBJECT_ID NavigationTargetID = ALife::INVALID_OBJECT_ID;
+    u32 NavigationCheckTime = 0, NavigationVertex = u32(-1);
+    Fvector NavigationPosition = {0.f, 0.f, 0.f}, NavigationObservedPosition = {0.f, 0.f, 0.f};
+    xr_vector<ALife::_OBJECT_ID> CalledEnemyIds;
+    u32 m_time_start_see_enemy;
 
 public:
-						CMonsterEnemyManager		(); 
-						~CMonsterEnemyManager		();
-	void				init_external				(CBaseMonster *M);
-	void				reinit						();
+                        CMonsterEnemyManager();
+                        ~CMonsterEnemyManager();
+    void init_external(CBaseMonster *M);
+    void reinit();
 
-	void				update						();
+    void update();
 
-	void				force_enemy					(const CEntityAlive *enemy);
-	void				unforce_enemy				();
+    void force_enemy(const CEntityAlive *enemy);
+    void unforce_enemy();
 
-	const CEntityAlive *get_enemy					() {return enemy;}
-	EDangerType			get_danger_type				() {return danger_type;}
-	const Fvector		&get_enemy_position			();
-	u32					get_enemy_vertex			() {return vertex;}
-	TTime				get_enemy_time_last_seen	() {return time_last_seen;}
+    const CEntityAlive *get_enemy() {return enemy;}
+    EDangerType get_danger_type() {return danger_type;}
+    const Fvector &get_enemy_position();
+    u32 get_enemy_vertex() {return vertex;}
+    TTime get_enemy_time_last_seen() {return time_last_seen;}
 
-	Flags32				&get_flags					() {return flags;}
-	
-	bool				see_enemy_now				();
-	bool                see_enemy_now               (const CEntityAlive* enemy);
-	bool				see_enemy_recently			();
-	bool				see_enemy_recently			(const CEntityAlive* enemy);
-	bool				enemy_see_me_now			();
+    Flags32 &get_flags() {return flags;}
 
-	// вернуть количество врагов
-	u32					get_enemies_count			();
+    bool see_enemy_now();
+    bool see_enemy_now(const CEntityAlive* enemy);
+    bool see_enemy_recently();
+    bool see_enemy_recently(const CEntityAlive* enemy);
+    bool enemy_see_me_now();
 
-	void				add_enemy					(const CEntityAlive *);
-	bool				is_faced					(const CEntityAlive *object0, const CEntityAlive *object1);
-	
-	bool				is_enemy					(const CEntityAlive *obj);
+    // вернуть количество врагов
+    u32 get_enemies_count();
 
-	// обновить врага в соответствии с врагом у monster
-	void				transfer_enemy				(CBaseMonster *friend_monster, bool ParentLink = false);
-	void ResetEnemySharingState(bool ResetSelection = false);
-	void FocusDamageAttacker(const CEntityAlive* Attacker);
-	bool HasDamageFocus(const CEntityAlive* Target) const;
-	bool ReceiveSharedEnemy(CBaseMonster* Source, const CEntityAlive* Target, bool ValidatedSource = false, bool Immediate = false);
-	bool ReceiveKnownEnemies(CBaseMonster* Source, bool Immediate = false);
-	void FinishEnemySharing(CBaseMonster* Source, const xr_vector<const CEntityAlive*>& Accepted);
-	const CEntityAlive* GetAssignedEnemy();
-	void DistributeEnemies(xr_vector<CBaseMonster*>& Members);
-	bool EmitEnemyCall(const xr_vector<const CEntityAlive*>& Targets);
-	const Fvector& GetTrackingPosition();
-	const Fvector& GetKnownEnemyPosition(const CEntityAlive* Target);
-	u32 GetTrackingVertex();
-	const Fvector& GetNavigationPosition();
-	u32 GetNavigationVertex();
-	bool CanHearEnemySharing(CBaseMonster* Source);
-	bool CanAcceptEnemySharing(bool Immediate = false) const;
-	bool CanReceiveFrom(CBaseMonster* Source) const;
-	bool HasDirectEnemyEvidence(const CEntityAlive* Target);
-	void ResetPlayerVisualAcquisition(const CEntityAlive* Target = nullptr);
-	void UpdateEnemySharing(const CEntityAlive* BroadcastTarget = nullptr, bool Immediate = false);
+    void add_enemy(const CEntityAlive *);
+    bool is_faced(const CEntityAlive *object0, const CEntityAlive *object1);
 
-	u32					get_my_vertex_enemy_last_seen		() {return my_vertex_enemy_last_seen;}
-	u32					get_enemy_vertex_enemy_last_seen	() {return enemy_vertex_enemy_last_seen;}
+    bool is_enemy(const CEntityAlive *obj);
 
-	u32					see_enemy_duration			();
+    // обновить врага в соответствии с врагом у monster
+    void transfer_enemy(CBaseMonster *friend_monster, bool ParentLink = false);
+    void ResetEnemySharingState(bool ResetSelection = false);
+    void FocusDamageAttacker(const CEntityAlive* Attacker);
+    bool HasDamageFocus(const CEntityAlive* Target) const;
+    bool ReceiveSharedEnemy(CBaseMonster* Source, const CEntityAlive* Target, bool ValidatedSource = false, bool Immediate = false);
+    bool ReceiveKnownEnemies(CBaseMonster* Source, bool Immediate = false);
+    void FinishEnemySharing(CBaseMonster* Source, const xr_vector<const CEntityAlive*>& Accepted);
+    const CEntityAlive* GetAssignedEnemy();
+    void DistributeEnemies(xr_vector<CBaseMonster*>& Members);
+    bool EmitEnemyCall(const xr_vector<const CEntityAlive*>& Targets);
+    const Fvector& GetTrackingPosition();
+    const Fvector& GetKnownEnemyPosition(const CEntityAlive* Target);
+    u32 GetTrackingVertex();
+    const Fvector& GetNavigationPosition();
+    u32 GetNavigationVertex();
+    bool CanHearEnemySharing(CBaseMonster* Source);
+    bool CanAcceptEnemySharing(bool Immediate = false) const;
+    bool CanReceiveFrom(CBaseMonster* Source) const;
+    bool HasDirectEnemyEvidence(const CEntityAlive* Target);
+    void ResetPlayerVisualAcquisition(const CEntityAlive* Target = nullptr);
+    void UpdateEnemySharing(const CEntityAlive* BroadcastTarget = nullptr, bool Immediate = false);
+
+    u32 get_my_vertex_enemy_last_seen() {return my_vertex_enemy_last_seen;}
+    u32 get_enemy_vertex_enemy_last_seen() {return enemy_vertex_enemy_last_seen;}
+
+    u32 see_enemy_duration();
 
 private:
-	const CEntityAlive	*m_script_enemy;
+    const CEntityAlive *m_script_enemy;
 
 public:
-	const CEntityAlive *get_script_enemy			() {return m_script_enemy;}
-	void				script_enemy				();
-	void				script_enemy				(const CEntityAlive &enemy);
-	void				remove_links				(CObject* O);
+    const CEntityAlive *get_script_enemy() {return m_script_enemy;}
+    void script_enemy();
+    void script_enemy(const CEntityAlive &enemy);
+    void remove_links(CObject* O);
 };
 

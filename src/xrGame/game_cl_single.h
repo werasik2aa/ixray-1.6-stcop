@@ -4,31 +4,31 @@
 
 class game_cl_Single final : public game_cl_GameState
 {
-	using inherited = game_cl_GameState;
+    using inherited = game_cl_GameState;
 public :
-										game_cl_Single			();
-	virtual CUIGameCustom*			createGameUI			() override;
-	virtual char*					getTeamSection			(int Team) override;
-	virtual bool					IsServerControlHits		() override {return true;};
+                                        game_cl_Single();
+    virtual CUIGameCustom* createGameUI() override;
+    virtual char* getTeamSection(int Team) override;
+    virtual bool IsServerControlHits() override {return true;};
 
-	virtual void					SetGameTimeFactor		(const float fTimeFactor) override;
+    virtual void SetGameTimeFactor(const float fTimeFactor) override;
 
-	virtual void				SetEnvironmentGameTimeFactor(const float fTimeFactor) override;
+    virtual void SetEnvironmentGameTimeFactor(const float fTimeFactor) override;
 
-	virtual game_cl_Single* cast_game_cl_single() override { return this; }
+    virtual game_cl_Single* cast_game_cl_single() override { return this; }
 
-	void		OnDifficultyChanged		();
+    void OnDifficultyChanged();
 };
 
 
 // game difficulty
 enum ESingleGameDifficulty{
-	egdNovice			= 0,
-	egdStalker			= 1,
-	egdVeteran			= 2,
-	egdMaster			= 3,
-	egdCount,
-	egd_force_u32		= u32(-1)
+    egdNovice = 0,
+    egdStalker = 1,
+    egdVeteran = 2,
+    egdMaster = 3,
+    egdCount,
+    egd_force_u32 = u32(-1)
 };
 
 extern ESingleGameDifficulty g_SingleGameDifficulty;

@@ -6,8 +6,8 @@
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CRGD5 final : public CGrenade
 {
-	using inherited = CGrenade;
+    using inherited = CGrenade;
 public:
-	CRGD5() = default;
-	virtual ~CRGD5() override = default;
+    CRGD5() = default;
+    virtual ~CRGD5() override = default;
 };

@@ -44,7 +44,7 @@ void PS::CPACDef::Save(IWriter& F)
 bool PS::CPACDef::Load(IReader& F)
 {
     R_ASSERT(m_Keys.empty());
-    
+
     bool FoundedChunk = F.find_chunk(PS::PAC::Chunks::VERSION);
     R_ASSERT2(FoundedChunk, "Not found chunk PED_CHUNK_VERSION");
 
@@ -96,7 +96,7 @@ bool PS::CPACDef::Load(IReader& F)
                 KeyChunk->close();
             }
             KeysChunk->close();
-            
+
             break;
         }
     default:
@@ -117,8 +117,8 @@ void PS::CPACDef::Save2(CInifile& ini)
     for (int i = 0; i < Size; i++)
     {
         auto key = m_Keys[i];
-        string16		sect;
-        xr_sprintf		(sect, sizeof(sect), "key_%04d", i);
+        string16 sect;
+        xr_sprintf(sect, sizeof(sect), "key_%04d", i);
         ini.w_float(sect, "time", key->time);
         ini.w_fvector4(sect, "keys", key->value);
     }
@@ -139,8 +139,8 @@ bool PS::CPACDef::Load2(CInifile& ini)
             {
                 m_Keys.push_back(new st_PACKey);
                 auto key = m_Keys.back();
-                string16		sect;
-                xr_sprintf		(sect, sizeof(sect), "key_%04d", i);
+                string16 sect;
+                xr_sprintf(sect, sizeof(sect), "key_%04d", i);
                 key->time = ini.r_float(sect, "time");
                 key->value = ini.r_fvector4(sect, "keys");
                 m_MinValue = std::min(

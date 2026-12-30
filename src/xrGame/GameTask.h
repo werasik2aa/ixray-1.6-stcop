@@ -14,21 +14,21 @@ typedef xr_vector<luabind::functor<bool> > task_state_functors;
 class SScriptTaskHelper: public IPureSerializeObject<IReader,IWriter>
 {
 public:
-	xr_vector<shared_str>					m_s_complete_lua_functions;
-	xr_vector<shared_str>					m_s_fail_lua_functions;
+    xr_vector<shared_str> m_s_complete_lua_functions;
+    xr_vector<shared_str> m_s_fail_lua_functions;
 
-	xr_vector<shared_str>					m_s_lua_functions_on_complete;
-	xr_vector<shared_str>					m_s_lua_functions_on_fail;
+    xr_vector<shared_str> m_s_lua_functions_on_complete;
+    xr_vector<shared_str> m_s_lua_functions_on_fail;
 public:
-	bool					not_empty		()	{return m_s_complete_lua_functions.size()	||
-														m_s_fail_lua_functions.size()		||
-														m_s_lua_functions_on_complete.size()||
-														m_s_lua_functions_on_fail.size() ;}
+    bool not_empty() {return m_s_complete_lua_functions.size() ||
+                                                        m_s_fail_lua_functions.size() ||
+                                                        m_s_lua_functions_on_complete.size()||
+                                                        m_s_lua_functions_on_fail.size() ;}
 
-	virtual void			save			(IWriter &stream) override;
-	virtual void			load			(IReader &stream) override;
-			
-			void			init_functors	(xr_vector<shared_str>& v_src, task_state_functors& v_dest);
+    virtual void save(IWriter &stream) override;
+    virtual void load(IReader &stream) override;
+
+            void init_functors(xr_vector<shared_str>& v_src, task_state_functors& v_dest);
 };
 
 ISaveObject& operator<<(ISaveObject& Object, SScriptTaskHelper& Value);
@@ -119,7 +119,7 @@ public:
 
     // for scripting access
     auto GetType_script() const { return m_task_type; }
-    void SetType_script(int t)  { m_task_type = (ETaskType)t; }
+    void SetType_script(int t) { m_task_type = (ETaskType)t; }
 
     auto GetID() const { return m_idx; }
 
@@ -168,7 +168,7 @@ using OBJECTIVES_VECTOR = xr_vector<SGameTaskObjective>;
 class CGameTask : public SGameTaskObjective
 {
 public:
-    shared_str  m_ID;
+    shared_str m_ID;
     u32 m_priority;
     bool m_read;
 
@@ -209,7 +209,7 @@ public:
 
     // for scripting access
     void Load_script(const char* id) { Load(id); }
-    
+
     auto GetID_script() const { return m_ID.c_str(); }
     void SetID_script(const char* id) { m_ID = id; }
 

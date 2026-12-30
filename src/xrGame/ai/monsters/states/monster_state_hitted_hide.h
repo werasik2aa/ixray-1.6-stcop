@@ -2,20 +2,20 @@
 
 template<typename _Object>
 class CStateMonsterHittedHide : public CState<_Object> {
-	typedef	CState<_Object>		inherited;
-	typedef	CState<_Object>*	state_ptr;
+    typedef CState<_Object> inherited;
+    typedef CState<_Object>* state_ptr;
 
 public:
 
-					CStateMonsterHittedHide	(_Object *obj) : inherited(obj) {}
-	virtual ~CStateMonsterHittedHide() override = default;
+                    CStateMonsterHittedHide(_Object *obj) : inherited(obj) {}
+    virtual ~CStateMonsterHittedHide() override = default;
 
-	virtual void	initialize				() override;
-	virtual void	execute					() override;
-	virtual void	remove_links			(CObject* object_) override { inherited::remove_links(object_);}
+    virtual void initialize() override;
+    virtual void execute() override;
+    virtual void remove_links(CObject* object_) override { inherited::remove_links(object_);}
 
-	virtual bool 	check_completion		() override;
-	virtual bool 	check_start_conditions	() override;
+    virtual bool check_completion() override;
+    virtual bool check_start_conditions() override;
 };
 
 #include "monster_state_hitted_hide_inline.h"

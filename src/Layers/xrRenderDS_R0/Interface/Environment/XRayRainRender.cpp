@@ -14,5 +14,5 @@ void CDS0_RainRender::Render(CEffect_Rain& owner)
 Fsphere*null=0;
 const Fsphere & CDS0_RainRender::GetDropBounds() const
 {
-	return *null;
+    return *null;
 }

@@ -6,7 +6,7 @@
 void Platform::WalkStack([[maybe_unused]] StackFrameVisitor Visitor, [[maybe_unused]] void* Context)
 {
 #if USE_CXX_STACKTRACE
-	WalkCxxStack(Visitor, Context);
+    WalkCxxStack(Visitor, Context);
 #endif
 }
 
@@ -20,16 +20,16 @@ void Platform::InstallThreadCrashHandler()
 
 void Platform::GetSystemErrorText(long, char* Out, size_t OutSize)
 {
-	if (OutSize != 0)
-	{
-		*Out = 0;
-	}
+    if (OutSize != 0)
+    {
+        *Out = 0;
+    }
 }
 
 void Platform::GetGraphicsErrorText(long, char* Out, size_t OutSize)
 {
-	if (OutSize != 0)
-	{
-		*Out = 0;
-	}
+    if (OutSize != 0)
+    {
+        *Out = 0;
+    }
 }

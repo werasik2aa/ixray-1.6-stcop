@@ -6,114 +6,114 @@
 
 #include "xrsharedmem.h"
 
-bool mem_initialized	= false;
-bool shared_str_initialized	= false;
+bool mem_initialized = false;
+bool shared_str_initialized = false;
 
 //fake fix of memory corruptions in multiplayer game :(
-XRCORE_API	bool g_allow_heap_min = true;
+XRCORE_API bool g_allow_heap_min = true;
 
 // Processor specific implementations
-extern		pso_MemCopy		xrMemCopy_MMX;
-extern		pso_MemCopy		xrMemCopy_x86;
-extern		pso_MemFill		xrMemFill_x86;
-extern		pso_MemFill32	xrMemFill32_MMX;
-extern		pso_MemFill32	xrMemFill32_x86;
+extern pso_MemCopy xrMemCopy_MMX;
+extern pso_MemCopy xrMemCopy_x86;
+extern pso_MemFill xrMemFill_x86;
+extern pso_MemFill32 xrMemFill32_MMX;
+extern pso_MemFill32 xrMemFill32_x86;
 
 xrMemory::xrMemory()
 {
-	mem_copy	= xrMemCopy_x86;
-	mem_fill	= xrMemFill_x86;
-	mem_fill32	= xrMemFill32_x86;
+    mem_copy = xrMemCopy_x86;
+    mem_fill = xrMemFill_x86;
+    mem_fill32 = xrMemFill32_x86;
 }
 
 void xrMemory::_initialize()
 {
-	stat_calls = 0;
-	stat_counter = 0;
+    stat_calls = 0;
+    stat_counter = 0;
 
-	if (CPU::ID().hasFeature(CPUFeature::MMXExt))
-	{
-		mem_copy = xrMemCopy_MMX;
-		mem_fill = xrMemFill_x86;
-		mem_fill32 = xrMemFill32_MMX;
-	}
-	else {
-		mem_copy = xrMemCopy_x86;
-		mem_fill = xrMemFill_x86;
-		mem_fill32 = xrMemFill32_x86;
-	}
+    if (CPU::ID().hasFeature(CPUFeature::MMXExt))
+    {
+        mem_copy = xrMemCopy_MMX;
+        mem_fill = xrMemFill_x86;
+        mem_fill32 = xrMemFill32_MMX;
+    }
+    else {
+        mem_copy = xrMemCopy_x86;
+        mem_fill = xrMemFill_x86;
+        mem_fill32 = xrMemFill32_x86;
+    }
 
-	mem_initialized = true;
+    mem_initialized = true;
 
-	g_pStringContainer = new str_container();
-	shared_str_initialized = true;
-	g_pSharedMemoryContainer = new smem_container();
+    g_pStringContainer = new str_container();
+    shared_str_initialized = true;
+    g_pSharedMemoryContainer = new smem_container();
 }
 
 void xrMemory::_destroy()
 {
-	xr_delete					(g_pSharedMemoryContainer);
-	xr_delete					(g_pStringContainer);
+    xr_delete(g_pSharedMemoryContainer);
+    xr_delete(g_pStringContainer);
 
-	mem_initialized				= false;
+    mem_initialized = false;
 }
 
 void xrMemory::mem_compact()
 {
-	PROF_EVENT("mem_compact");
-	if (g_pStringContainer)
-	{
-		g_pStringContainer->clean();
-	}
-	if (g_pSharedMemoryContainer)
-	{
-		g_pSharedMemoryContainer->clean();
-	}
+    PROF_EVENT("mem_compact");
+    if (g_pStringContainer)
+    {
+        g_pStringContainer->clean();
+    }
+    if (g_pSharedMemoryContainer)
+    {
+        g_pSharedMemoryContainer->clean();
+    }
 #ifdef IXRAY_USE_MIMALLOC
-	CMemAllocMimalloc::Compact();
+    CMemAllocMimalloc::Compact();
 #endif
 #ifdef IXR_WINDOWS
-	RegFlushKey(HKEY_CLASSES_ROOT);
-	RegFlushKey(HKEY_CURRENT_USER);
+    RegFlushKey(HKEY_CLASSES_ROOT);
+    RegFlushKey(HKEY_CURRENT_USER);
 
-	if (g_allow_heap_min) {
-		_heapmin();
-	}
+    if (g_allow_heap_min) {
+        _heapmin();
+    }
 
-	HeapCompact(GetProcessHeap(), 0);
+    HeapCompact(GetProcessHeap(), 0);
 #endif
 }
 
 // xr_strdup
 char* xr_strdup(const char* string)
 {
-	if (string == nullptr)
-		return nullptr;
+    if (string == nullptr)
+        return nullptr;
 
-	const size_t len = xr_strlen(string) + 1;
-	char* memory = (char*)Memory.mem_alloc(len);
-	CopyMemory(memory, string, len);
-	return memory;
+    const size_t len = xr_strlen(string) + 1;
+    char* memory = (char*)Memory.mem_alloc(len);
+    CopyMemory(memory, string, len);
+    return memory;
 }
 
 wchar_t* xr_strdup(const wchar_t* string)
 {
-	if (!string)
-		return nullptr;
+    if (!string)
+        return nullptr;
 
-	const size_t bytes = (wcslen(string) + 1) * sizeof(wchar_t);
-	wchar_t* memory = static_cast<wchar_t*>(Memory.mem_alloc(bytes));
-	CopyMemory(memory, string, bytes);
-	return memory;
+    const size_t bytes = (wcslen(string) + 1) * sizeof(wchar_t);
+    wchar_t* memory = static_cast<wchar_t*>(Memory.mem_alloc(bytes));
+    CopyMemory(memory, string, bytes);
+    return memory;
 }
 
-XRCORE_API		bool			is_stack_ptr		( void* _ptr)
+XRCORE_API bool is_stack_ptr(void* _ptr)
 {
-	int			local_value		= 0;
-	void*		ptr_refsound	= _ptr;
-	void*		ptr_local		= &local_value;
-	ptrdiff_t	difference		= (ptrdiff_t)std::abs(s64(ptrdiff_t(ptr_local) - ptrdiff_t(ptr_refsound)));
-	return		(difference < (512*1024));
+    int local_value = 0;
+    void* ptr_refsound = _ptr;
+    void* ptr_local = &local_value;
+    ptrdiff_t difference = (ptrdiff_t)std::abs(s64(ptrdiff_t(ptr_local) - ptrdiff_t(ptr_refsound)));
+    return (difference < (512*1024));
 }
 
 xrMemory Memory;

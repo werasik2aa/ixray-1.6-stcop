@@ -14,20 +14,20 @@ class CGameObject;
 
 class CLocationManager {
 private:
-	GameGraph::TERRAIN_VECTOR	m_vertex_types;
-	CGameObject					*m_object;
+    GameGraph::TERRAIN_VECTOR m_vertex_types;
+    CGameObject *m_object;
 
 public:
-	IC				CLocationManager			(CGameObject *object)
-	{
-		VERIFY							(object);
-		m_object						= object;
-		m_vertex_types.clear			();
-	}
-	virtual			~CLocationManager			();
-	virtual void	Load						(const char* section);
-	virtual void	reload						(const char* section);
-	void			clear_location_types		();
-	void			add_location_type			(const char* mask);
-	IC		const GameGraph::TERRAIN_VECTOR &vertex_types	() const { return					(m_vertex_types); }
+    IC CLocationManager(CGameObject *object)
+    {
+        VERIFY(object);
+        m_object = object;
+        m_vertex_types.clear();
+    }
+    virtual ~CLocationManager();
+    virtual void Load(const char* section);
+    virtual void reload(const char* section);
+    void clear_location_types();
+    void add_location_type(const char* mask);
+    IC const GameGraph::TERRAIN_VECTOR &vertex_types() const { return (m_vertex_types); }
 };

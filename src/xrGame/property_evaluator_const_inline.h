@@ -9,17 +9,17 @@
 #pragma once
 
 #define TEMPLATE_SPECIALIZATION \
-	template <\
-		typename _object_type\
-	>
+    template <\
+        typename _object_type\
+    >
 #define CEvaluator	CPropertyEvaluatorConst<_object_type>
 
 TEMPLATE_SPECIALIZATION
-IC	CEvaluator::CPropertyEvaluatorConst	(bool value, const char* evaluator_name) :
-	m_value			(value)
+IC CEvaluator::CPropertyEvaluatorConst(bool value, const char* evaluator_name) :
+    m_value(value)
 {
 #ifdef LOG_ACTION
-	this->m_evaluator_name	= evaluator_name;
+    this->m_evaluator_name = evaluator_name;
 #endif
 }
 

@@ -14,15 +14,15 @@ class CGameObject;
 
 class CDangerObjectLocation : public CDangerLocation {
 private:
-	const CGameObject		*m_object;
-	ALife::_OBJECT_ID						m_object_id;
-	mutable Fvector			m_cached_position;
+    const CGameObject *m_object;
+    ALife::_OBJECT_ID m_object_id;
+    mutable Fvector m_cached_position;
 
 public:
-	IC						CDangerObjectLocation	(const CGameObject *object, u32 level_time, u32 interval, float radius, const u64 &mask = u64(-1));
-	virtual const Fvector	&position				() const override;
-	virtual bool			useful					() const override;
-	virtual	bool			operator==				(const CObject *object) const;
+    IC CDangerObjectLocation(const CGameObject *object, u32 level_time, u32 interval, float radius, const u64 &mask = u64(-1));
+    virtual const Fvector &position() const override;
+    virtual bool useful() const override;
+    virtual bool operator== (const CObject *object) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -36,14 +36,14 @@ public:
 
 #include "GameObject.h"
 
-IC	CDangerObjectLocation::CDangerObjectLocation	(const CGameObject *object, u32 level_time, u32 interval, float radius, const u64 &mask)
+IC CDangerObjectLocation::CDangerObjectLocation(const CGameObject *object, u32 level_time, u32 interval, float radius, const u64 &mask)
 {
-	VERIFY			(object);
-	m_object		= object;
-	m_object_id		= object->ID();
-	m_cached_position = object->Position();
-	m_level_time	= level_time;
-	m_interval		= interval;
-	m_radius		= radius;
-	m_mask.assign	(mask);
+    VERIFY(object);
+    m_object = object;
+    m_object_id = object->ID();
+    m_cached_position = object->Position();
+    m_level_time = level_time;
+    m_interval = interval;
+    m_radius = radius;
+    m_mask.assign(mask);
 }

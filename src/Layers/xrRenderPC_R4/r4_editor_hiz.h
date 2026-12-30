@@ -7,60 +7,60 @@
 class CEditorHiZ
 {
 public:
-	CEditorHiZ() = default;
-	CEditorHiZ(const CEditorHiZ&) = delete;
-	CEditorHiZ& operator=(const CEditorHiZ&) = delete;
-	~CEditorHiZ();
+    CEditorHiZ() = default;
+    CEditorHiZ(const CEditorHiZ&) = delete;
+    CEditorHiZ& operator=(const CEditorHiZ&) = delete;
+    ~CEditorHiZ();
 
-	void Destroy();
-	void Build();
-	void Fetch();
-	bool IsVisible(const Fbox& Box) const;
+    void Destroy();
+    void Build();
+    void Fetch();
+    bool IsVisible(const Fbox& Box) const;
 
-	bool IsUsable() const
-	{
-		return Usable;
-	}
+    bool IsUsable() const
+    {
+        return Usable;
+    }
 
 private:
-	struct SReadback
-	{
-		ID3D11Texture2D* Texture = nullptr;
-		Fmatrix ViewProject;
-		Fvector CameraPosition;
-		Fvector CameraDirection;
-		bool Pending = false;
-	};
+    struct SReadback
+    {
+        ID3D11Texture2D* Texture = nullptr;
+        Fmatrix ViewProject;
+        Fvector CameraPosition;
+        Fvector CameraDirection;
+        bool Pending = false;
+    };
 
-	bool CreateResources(u32 Width, u32 Height);
-	void BuildMips();
+    bool CreateResources(u32 Width, u32 Height);
+    void BuildMips();
 
-	static constexpr u32 GridWidth = 256;
-	static constexpr u32 ReadbackCount = 3;
+    static constexpr u32 GridWidth = 256;
+    static constexpr u32 ReadbackCount = 3;
 
-	ID3D11Texture2D* GridTexture = nullptr;
-	ID3D11UnorderedAccessView* GridUAV = nullptr;
-	SReadback Readbacks[ReadbackCount];
-	u32 NextReadback = 0;
+    ID3D11Texture2D* GridTexture = nullptr;
+    ID3D11UnorderedAccessView* GridUAV = nullptr;
+    SReadback Readbacks[ReadbackCount];
+    u32 NextReadback = 0;
 
-	u32 ViewWidth = 0;
-	u32 ViewHeight = 0;
-	u32 GridHeight = 0;
+    u32 ViewWidth = 0;
+    u32 ViewHeight = 0;
+    u32 GridHeight = 0;
 
-	IBlender* Blender = nullptr;
-	ref_shader Shader;
+    IBlender* Blender = nullptr;
+    ref_shader Shader;
 
-	struct SLevel
-	{
-		u32 Width = 0;
-		u32 Height = 0;
-		xr_vector<float> Depth;
-	};
-	xr_vector<SLevel> Levels;
+    struct SLevel
+    {
+        u32 Width = 0;
+        u32 Height = 0;
+        xr_vector<float> Depth;
+    };
+    xr_vector<SLevel> Levels;
 
-	bool HasData = false;
-	bool Usable = false;
-	Fmatrix ViewProject;
-	Fvector CameraPosition;
-	Fvector CameraDirection;
+    bool HasData = false;
+    bool Usable = false;
+    Fmatrix ViewProject;
+    Fvector CameraPosition;
+    Fvector CameraDirection;
 };

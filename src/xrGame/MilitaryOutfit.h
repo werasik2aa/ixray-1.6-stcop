@@ -10,6 +10,6 @@
 class CMilitaryOutfit final : public CCustomOutfit
 {
 public:
-	CMilitaryOutfit() = default;
-	virtual ~CMilitaryOutfit() override = default;
+    CMilitaryOutfit() = default;
+    virtual ~CMilitaryOutfit() override = default;
 };

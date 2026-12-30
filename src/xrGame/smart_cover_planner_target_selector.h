@@ -12,41 +12,41 @@
 
 namespace smart_cover
 {
-	class animation_planner;
+    class animation_planner;
 
-	class target_selector final :
-		public CActionPlannerAction<animation_planner>
-	{
-	public:
-		using callback_type = CScriptCallbackEx<void>;
+    class target_selector final :
+        public CActionPlannerAction<animation_planner>
+    {
+    public:
+        using callback_type = CScriptCallbackEx<void>;
 
-	private:
-		using inherited = CActionPlannerAction<animation_planner>;
+    private:
+        using inherited = CActionPlannerAction<animation_planner>;
 
-		callback_type m_script_callback;
-		CRandom m_random;
+        callback_type m_script_callback;
+        CRandom m_random;
 
-	public:
-		target_selector() = default;
-		target_selector(const target_selector& other) = delete;
-		target_selector& operator=(const target_selector& other) = delete;
+    public:
+        target_selector() = default;
+        target_selector(const target_selector& other) = delete;
+        target_selector& operator=(const target_selector& other) = delete;
 
-		virtual void setup(animation_planner* object, CPropertyStorage* storage) override;
-		virtual void update() override;
+        virtual void setup(animation_planner* object, CPropertyStorage* storage) override;
+        virtual void update() override;
 #ifdef LOG_ACTION
-		virtual const char* object_name() const override;
+        virtual const char* object_name() const override;
 #endif
 
-		void callback(callback_type const& callback);
+        void callback(callback_type const& callback);
 
-		IC callback_type const& callback() const
-		{
-			return m_script_callback;
-		};
+        IC callback_type const& callback() const
+        {
+            return m_script_callback;
+        };
 
-	private:
-		void add_evaluators();
-		void add_actions();
+    private:
+        void add_evaluators();
+        void add_actions();
 
-	};
+    };
 }

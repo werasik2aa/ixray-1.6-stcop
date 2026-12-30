@@ -40,7 +40,7 @@ bool flying_solid_hit(const collide::rq_result& hit, LPVOID data)
         const auto* flyer = smart_cast<CFlyingMonster*>(const_cast<CObject*>(hit.GetDynamic()));
         if (flyer && flyer->g_Alive() && !flyer->flight().NeedsGroundCollision(flyer->Position()))
         {
-	        return true;
+            return true;
         }
         // A test spawn at the player's feet starts inside their collision
         // volume. Let it leave that overlap; outside it the actor blocks rays
@@ -49,7 +49,7 @@ bool flying_solid_hit(const collide::rq_result& hit, LPVOID data)
             context.mover.Position().distance_to_sqr(hit.GetDynamic()->Position()) <
                 _sqr(context.mover.Radius() + hit.GetDynamic()->Radius() + .1f))
         {
-	        return true;
+            return true;
         }
     }
     if (!hit.IsStatic())
@@ -58,13 +58,13 @@ bool flying_solid_hit(const collide::rq_result& hit, LPVOID data)
         if (material->Flags.is(SGameMtl::flPassable) &&
             !(context.support_query && material->Flags.is(SGameMtl::flLiquid)))
         {
-	        return true;
+            return true;
         }
     }
     auto& nearest = context.nearest;
     if (nearest.element < 0 || hit.range < nearest.range)
     {
-	    nearest = hit;
+        nearest = hit;
     }
     return true;
 }
@@ -312,9 +312,9 @@ void CFlyingMovementController::stop()
     CFlyingWorkBudget::Cancel(this);
     AirValidationWaiting = LandingProbeWaiting = false;
     PendingCommand = RouteStartPending = LandingRetargetPending = PreparationFailed = false;
-	CruiseSegmentValid = false;
-	AmbientLeg = false;
-	NextCruise.Clear();
+    CruiseSegmentValid = false;
+    AmbientLeg = false;
+    NextCruise.Clear();
     LandingRequestValid = WorkDeferred = false;
     AirVolumeValid = false;
     release_landing();
@@ -515,25 +515,25 @@ bool CFlyingMovementController::support(CGameObject& object, const Fvector& from
     collide::rq_result hit;
     if (!flying_pick(object, from, Fvector().set(0,-1,0), range, hit, collide::rqtStatic, true))
     {
-	    return false;
+        return false;
     }
     const auto& triangle = hit.GetStatic()->get_tris()[hit.element];
     if (GMLib.GetMaterialByIdx(triangle.material)->Flags.is(SGameMtl::flLiquid))
     {
-	    return false;
+        return false;
     }
     const auto& vertices = hit.GetStatic()->get_verts();
-	Fvector verts_global[3];
-	hit.xform.transform_tiny(verts_global[0], vertices[triangle.verts[0]]);
-	hit.xform.transform_tiny(verts_global[1], vertices[triangle.verts[1]]);
-	hit.xform.transform_tiny(verts_global[2], vertices[triangle.verts[2]]);
+    Fvector verts_global[3];
+    hit.xform.transform_tiny(verts_global[0], vertices[triangle.verts[0]]);
+    hit.xform.transform_tiny(verts_global[1], vertices[triangle.verts[1]]);
+    hit.xform.transform_tiny(verts_global[2], vertices[triangle.verts[2]]);
     Fvector a, b;
     a.sub(verts_global[1], verts_global[0]);
     b.sub(verts_global[2], verts_global[0]);
     normal.crossproduct(a, b).normalize_safe();
     if (normal.y < cosf(65.f * PI / 180.f))
     {
-	    return false;
+        return false;
     }
     point.mad(from, Fvector().set(0,-1,0), hit.range);
     return true;
@@ -544,7 +544,7 @@ bool CFlyingMovementController::landing_footprint(CGameObject& object,
 {
     if (normal.y < LandingMinNormalY)
     {
-	    return false;
+        return false;
     }
     // The circular foot disk lies in the triangle's tangent plane. Probe
     // along its normal, so steep slopes do not stretch it into an ellipse.
@@ -560,18 +560,18 @@ bool CFlyingMovementController::landing_footprint(CGameObject& object,
     if (!flying_pick(object,centre_probe,ray_direction,tolerance*4.f,centre_hit,collide::rqtStatic,true) ||
         std::abs(centre_hit.range-tolerance*2.f)>tolerance)
     {
-	    return false;
+        return false;
     }
     const auto& tri=centre_hit.GetStatic()->get_tris()[centre_hit.element];
     if (GMLib.GetMaterialByIdx(tri.material)->Flags.is(SGameMtl::flLiquid))
     {
-	    return false;
+        return false;
     }
     const auto& verts=centre_hit.GetStatic()->get_verts();
-	Fvector verts_global[3];
-	centre_hit.xform.transform_tiny(verts_global[0], verts[tri.verts[0]]);
-	centre_hit.xform.transform_tiny(verts_global[1], verts[tri.verts[1]]);
-	centre_hit.xform.transform_tiny(verts_global[2], verts[tri.verts[2]]);
+    Fvector verts_global[3];
+    centre_hit.xform.transform_tiny(verts_global[0], verts[tri.verts[0]]);
+    centre_hit.xform.transform_tiny(verts_global[1], verts[tri.verts[1]]);
+    centre_hit.xform.transform_tiny(verts_global[2], verts[tri.verts[2]]);
     Fvector ab, ac, triangle_normal;
     ab.sub(verts_global[1],verts_global[0]);
     ac.sub(verts_global[2],verts_global[0]);
@@ -602,11 +602,11 @@ bool CFlyingMovementController::landing_footprint(CGameObject& object,
             if (!flying_pick(object, probe, ray_direction, tolerance * 4.f, hit, collide::rqtStatic, true) ||
                 std::abs(hit.range - tolerance * 2.f) > tolerance)
             {
-	            return false;
+                return false;
             }
             if (GMLib.GetMaterialByIdx(hit.GetStatic()->get_tris()[hit.element].material)->Flags.is(SGameMtl::flLiquid))
             {
-	            return false;
+                return false;
             }
         }
     }
@@ -885,7 +885,7 @@ bool CFlyingMovementController::fly_to(CGameObject& object, const Fvector& desti
         }
         return false;
     }
-	NextCruise.Clear();
+    NextCruise.Clear();
     PreparationFailed = false;
     PendingTarget = PendingRoot = destination;
     if (land)
@@ -1098,7 +1098,7 @@ void CFlyingMovementController::begin_search(CGameObject& object, bool CheckedDi
         return;
     }
     RouteStartPending = false;
-	AmbientLeg = false;
+    AmbientLeg = false;
     m_path.clear();
     m_path_index = 0;
     m_velocity.set(0,0,0);
@@ -1510,8 +1510,8 @@ bool CFlyingMovementController::ValidateMovement(CGameObject& Object, float Dt)
     }
     m_velocity.set(0,0,0);
     AirVolumeValid = CertificateValid = false;
-	CruiseSegmentValid = false;
-	NextCruise.Clear();
+    CruiseSegmentValid = false;
+    NextCruise.Clear();
     if (m_status == EStatus::Landing && retarget_landing(Object))
     {
         return false;
@@ -1717,68 +1717,68 @@ bool CFlyingMovementController::move(CGameObject& object, const Fvector& target,
 
 void CFlyingMovementController::RecoverFlight(CGameObject& Object, float Dt)
 {
-	if (grounded() || m_strategy == EStrategy::GroundOnly)
-	{
-		RecoveryActive = false;
-		return;
-	}
-	if (m_status != EStatus::Failed && !(RecoveryActive && (m_status == EStatus::Arrived || m_status == EStatus::Idle)))
-	{
-		return;
-	}
-	RecoveryActive = true;
-	RecoveryRetry = std::max(0.f, RecoveryRetry - Dt);
-	if (RecoveryRetry > 0.f)
-	{
-		return;
-	}
-	if (g_RecoveryFrame != Device.dwFrame)
-	{
-		g_RecoveryFrame = Device.dwFrame;
-		g_RecoveryBudget = 8u;
-	}
-	if (!g_RecoveryBudget)
-	{
-		return;
-	}
-	--g_RecoveryBudget;
-	RecoveryRetry = .25f;
-	const Fvector Origin = Object.Position();
-	const Fbox& Bounds = Level().ObjectSpace.GetBoundingVolume();
-	const float Lift = std::max(m_landing_height, m_radius * 2.f + .1f);
-	const u32 ProbeIndex = RecoveryProbe++;
-	const float Angle = float(Object.ID()) * 2.39996323f + float(ProbeIndex) * 2.39996323f;
-	Fvector Offset;
-	Offset.set(cosf(Angle), 0.f, sinf(Angle));
-	Fvector Probe = Origin;
-	Probe.mad(Offset, ProbeIndex % 5u ? std::max(.5f, m_landing_search_max_radius) * float(ProbeIndex % 5u) / 4.f : 0.f);
-	Probe.y += Lift;
-	Fvector Contact, Normal;
-	if (Probe.x >= Bounds.min.x && Probe.x <= Bounds.max.x && Probe.z >= Bounds.min.z && Probe.z <= Bounds.max.z &&
-		support(Object, Probe, std::min(m_max_distance, Lift + m_search_margin), Contact, Normal) &&
-		landing_footprint(Object, Contact, Normal))
-	{
-		Fvector Feet = Contact;
-		Feet.y += m_ground_offset;
-		Fvector Approach = Feet;
-		Approach.y += m_landing_height;
-		// Recovery must leave the failed body region and use a directly checked
-		// continuation, rather than starting another stationary global search.
-		if (Feet.distance_to_sqr(m_destination) >= _sqr(std::max(.25f, m_landing_body_radius * 2.f)) &&
-			clear_path(Object, Origin, Approach) && fly_to(Object, Feet, true, 0.f, true))
-		{
-			RecoveryActive = true;
-			return;
-		}
-	}
-	Fvector Air = Origin;
-	Air.mad(Offset, std::max(1.f, m_radius * 2.f));
-	Air.y += Lift;
-	if (Air.x >= Bounds.min.x && Air.x <= Bounds.max.x && Air.z >= Bounds.min.z && Air.z <= Bounds.max.z &&
-		clear_path(Object, Origin, Air) && fly_to(Object, Air, false, 0.f, true))
-	{
-		RecoveryActive = true;
-	}
+    if (grounded() || m_strategy == EStrategy::GroundOnly)
+    {
+        RecoveryActive = false;
+        return;
+    }
+    if (m_status != EStatus::Failed && !(RecoveryActive && (m_status == EStatus::Arrived || m_status == EStatus::Idle)))
+    {
+        return;
+    }
+    RecoveryActive = true;
+    RecoveryRetry = std::max(0.f, RecoveryRetry - Dt);
+    if (RecoveryRetry > 0.f)
+    {
+        return;
+    }
+    if (g_RecoveryFrame != Device.dwFrame)
+    {
+        g_RecoveryFrame = Device.dwFrame;
+        g_RecoveryBudget = 8u;
+    }
+    if (!g_RecoveryBudget)
+    {
+        return;
+    }
+    --g_RecoveryBudget;
+    RecoveryRetry = .25f;
+    const Fvector Origin = Object.Position();
+    const Fbox& Bounds = Level().ObjectSpace.GetBoundingVolume();
+    const float Lift = std::max(m_landing_height, m_radius * 2.f + .1f);
+    const u32 ProbeIndex = RecoveryProbe++;
+    const float Angle = float(Object.ID()) * 2.39996323f + float(ProbeIndex) * 2.39996323f;
+    Fvector Offset;
+    Offset.set(cosf(Angle), 0.f, sinf(Angle));
+    Fvector Probe = Origin;
+    Probe.mad(Offset, ProbeIndex % 5u ? std::max(.5f, m_landing_search_max_radius) * float(ProbeIndex % 5u) / 4.f : 0.f);
+    Probe.y += Lift;
+    Fvector Contact, Normal;
+    if (Probe.x >= Bounds.min.x && Probe.x <= Bounds.max.x && Probe.z >= Bounds.min.z && Probe.z <= Bounds.max.z &&
+        support(Object, Probe, std::min(m_max_distance, Lift + m_search_margin), Contact, Normal) &&
+        landing_footprint(Object, Contact, Normal))
+    {
+        Fvector Feet = Contact;
+        Feet.y += m_ground_offset;
+        Fvector Approach = Feet;
+        Approach.y += m_landing_height;
+        // Recovery must leave the failed body region and use a directly checked
+        // continuation, rather than starting another stationary global search.
+        if (Feet.distance_to_sqr(m_destination) >= _sqr(std::max(.25f, m_landing_body_radius * 2.f)) &&
+            clear_path(Object, Origin, Approach) && fly_to(Object, Feet, true, 0.f, true))
+        {
+            RecoveryActive = true;
+            return;
+        }
+    }
+    Fvector Air = Origin;
+    Air.mad(Offset, std::max(1.f, m_radius * 2.f));
+    Air.y += Lift;
+    if (Air.x >= Bounds.min.x && Air.x <= Bounds.max.x && Air.z >= Bounds.min.z && Air.z <= Bounds.max.z &&
+        clear_path(Object, Origin, Air) && fly_to(Object, Air, false, 0.f, true))
+    {
+        RecoveryActive = true;
+    }
 }
 
 void CFlyingMovementController::update(CGameObject& object, float dt)
@@ -1816,10 +1816,10 @@ void CFlyingMovementController::update(CGameObject& object, float dt)
             return;
         }
     }
-	if (m_status == EStatus::Arrived)
-	{
-		ResumeCachedCruise(object);
-	}
+    if (m_status == EStatus::Arrived)
+    {
+        ResumeCachedCruise(object);
+    }
     if (m_status == EStatus::Walking)
     {
         m_air_probe_timer -= dt;
@@ -1953,12 +1953,12 @@ void CFlyingMovementController::update(CGameObject& object, float dt)
     const float waypoint_distance=object.Position().distance_to(target);
     if (!m_progress_valid || target.distance_to_sqr(m_progress_target)>.0001f)
     {
-		if (BudgetedFlight && CruiseContinuity && !m_land && !m_taking_off && !DepartureLiftPending &&
-			object.Position().distance_to_sqr(target) > .25f)
-		{
-			CruiseSegmentStart = object.Position();
-			CruiseSegmentValid = true;
-		}
+        if (BudgetedFlight && CruiseContinuity && !m_land && !m_taking_off && !DepartureLiftPending &&
+            object.Position().distance_to_sqr(target) > .25f)
+        {
+            CruiseSegmentStart = object.Position();
+            CruiseSegmentValid = true;
+        }
         m_progress_valid=true; m_progress_target=target;
         m_best_waypoint_distance=waypoint_distance; m_progress_time=0.f;
     }
@@ -2112,18 +2112,18 @@ void CFlyingMovementController::update(CGameObject& object, float dt)
             }
             // Continue into the checked descent without stopping at the point
             // above the perch. A command ending in the air still stops normally.
-			if (!m_land && ActivateNextCruise(object))
-			{
-				return;
-			}
-			if (!m_land && BudgetedFlight && CruiseContinuity && !m_taking_off && !CommandPending())
-			{
-				m_status = EStatus::Arrived;
-				if (ResumeCachedCruise(object))
-				{
-					return;
-				}
-			}
+            if (!m_land && ActivateNextCruise(object))
+            {
+                return;
+            }
+            if (!m_land && BudgetedFlight && CruiseContinuity && !m_taking_off && !CommandPending())
+            {
+                m_status = EStatus::Arrived;
+                if (ResumeCachedCruise(object))
+                {
+                    return;
+                }
+            }
             if (!m_land)
                 m_velocity.set(0,0,0);
             m_status = m_land ? EStatus::Landing : EStatus::Arrived;
@@ -2345,66 +2345,66 @@ bool CFlyingMovementController::walk(CGameObject& object, const Fvector& target,
 
 bool CFlyingMovementController::MoveBudgeted(CGameObject& Object, const Fvector& Target, float Dt)
 {
-	m_turning = false;
-	Fvector Direction;
-	Direction.sub(Target, Object.Position());
-	const float Distance = Direction.magnitude();
-	if (Distance < .08f)
-	{
-		Object.Position().set(Target);
-		return true;
-	}
-	Direction.div(Distance);
-	if (m_taking_off && !DepartureLiftPending && Object.Position().distance_to_sqr(m_departure_origin) >= _sqr(m_landing_height))
-	{
-		m_taking_off = false;
-	}
-	const float PhaseSpeed = m_status == EStatus::Landing ? m_landing_speed_factor : m_taking_off ? m_takeoff_speed_factor : 1.f;
-	const float Limit = m_speed * m_speed_scale * PhaseSpeed;
-	const float BrakeDistance = Limit * Limit / (.98f * m_acceleration);
-	const bool ThroughPoint = CruiseContinuity && !m_land &&
-		(BudgetedFlight || m_path_index + 1 < m_path.size() || HasNextCruise());
-	const float DesiredSpeed = ThroughPoint || Distance >= BrakeDistance ? Limit : std::min(Limit, std::max(.15f, sqrtf(2.f * m_acceleration * Distance) * .7f));
-	const float PreviousSpeed = m_velocity.magnitude();
-	const float Speed = PreviousSpeed + std::max(-m_acceleration * Dt, std::min(m_acceleration * Dt, DesiredSpeed - PreviousSpeed));
-	m_velocity.mul(Direction, Speed);
-	const bool Arrived = Speed * Dt >= Distance - .08f;
-	Fvector Position;
-	if (Arrived)
-	{
-		Position = Target;
-	}
-	else
-	{
-		Position.mad(Object.Position(), Direction, Speed * Dt);
-	}
-	FlightPoseTick += Dt;
-	if (!FlightPoseValid)
-	{
-		Object.XFORM().getHPB(FlightHeading, FlightPitch, FlightBank);
-		FlightPoseValid = true;
-		FlightPoseTick = std::max(.05f, FlightPoseTick);
-	}
-	if (FlightPoseTick >= .05f)
-	{
-		const float Step = FlightPoseTick;
-		FlightPoseTick = 0.f;
-		const float HorizontalSq = Direction.x * Direction.x + Direction.z * Direction.z;
-		const float Turn = HorizontalSq > EPS_L ? angle_difference_signed(Direction.getH(), FlightHeading) : 0.f;
-		const float RateLimit = std::min(m_turn_speed, sqrtf(2.f * m_turn_acceleration * std::abs(Turn)));
-		const float DesiredRate = std::max(-RateLimit, std::min(RateLimit, Turn * m_orientation_response));
-		m_yaw_rate += std::max(-m_turn_acceleration * Step, std::min(m_turn_acceleration * Step, DesiredRate - m_yaw_rate));
-		FlightHeading += std::max(-std::abs(Turn), std::min(std::abs(Turn), m_yaw_rate * Step));
-		const bool Upright = m_taking_off || DepartureLiftPending || m_status == EStatus::Landing;
-		const float Blend = 1.f - expf(-m_orientation_response * Step);
-		const float TargetPitch = Upright ? 0.f : asinf(std::max(-1.f, std::min(1.f, Direction.y))) * .5f;
-		const float TargetBank = Upright ? 0.f : std::max(-.5f, std::min(.5f, -m_yaw_rate * .25f));
-		FlightPitch += (TargetPitch - FlightPitch) * Blend;
-		FlightBank += (TargetBank - FlightBank) * Blend;
-		Object.XFORM().setHPB(FlightHeading, FlightPitch, FlightBank);
-	}
-	Object.Position().set(Position);
-	return Arrived;
+    m_turning = false;
+    Fvector Direction;
+    Direction.sub(Target, Object.Position());
+    const float Distance = Direction.magnitude();
+    if (Distance < .08f)
+    {
+        Object.Position().set(Target);
+        return true;
+    }
+    Direction.div(Distance);
+    if (m_taking_off && !DepartureLiftPending && Object.Position().distance_to_sqr(m_departure_origin) >= _sqr(m_landing_height))
+    {
+        m_taking_off = false;
+    }
+    const float PhaseSpeed = m_status == EStatus::Landing ? m_landing_speed_factor : m_taking_off ? m_takeoff_speed_factor : 1.f;
+    const float Limit = m_speed * m_speed_scale * PhaseSpeed;
+    const float BrakeDistance = Limit * Limit / (.98f * m_acceleration);
+    const bool ThroughPoint = CruiseContinuity && !m_land &&
+        (BudgetedFlight || m_path_index + 1 < m_path.size() || HasNextCruise());
+    const float DesiredSpeed = ThroughPoint || Distance >= BrakeDistance ? Limit : std::min(Limit, std::max(.15f, sqrtf(2.f * m_acceleration * Distance) * .7f));
+    const float PreviousSpeed = m_velocity.magnitude();
+    const float Speed = PreviousSpeed + std::max(-m_acceleration * Dt, std::min(m_acceleration * Dt, DesiredSpeed - PreviousSpeed));
+    m_velocity.mul(Direction, Speed);
+    const bool Arrived = Speed * Dt >= Distance - .08f;
+    Fvector Position;
+    if (Arrived)
+    {
+        Position = Target;
+    }
+    else
+    {
+        Position.mad(Object.Position(), Direction, Speed * Dt);
+    }
+    FlightPoseTick += Dt;
+    if (!FlightPoseValid)
+    {
+        Object.XFORM().getHPB(FlightHeading, FlightPitch, FlightBank);
+        FlightPoseValid = true;
+        FlightPoseTick = std::max(.05f, FlightPoseTick);
+    }
+    if (FlightPoseTick >= .05f)
+    {
+        const float Step = FlightPoseTick;
+        FlightPoseTick = 0.f;
+        const float HorizontalSq = Direction.x * Direction.x + Direction.z * Direction.z;
+        const float Turn = HorizontalSq > EPS_L ? angle_difference_signed(Direction.getH(), FlightHeading) : 0.f;
+        const float RateLimit = std::min(m_turn_speed, sqrtf(2.f * m_turn_acceleration * std::abs(Turn)));
+        const float DesiredRate = std::max(-RateLimit, std::min(RateLimit, Turn * m_orientation_response));
+        m_yaw_rate += std::max(-m_turn_acceleration * Step, std::min(m_turn_acceleration * Step, DesiredRate - m_yaw_rate));
+        FlightHeading += std::max(-std::abs(Turn), std::min(std::abs(Turn), m_yaw_rate * Step));
+        const bool Upright = m_taking_off || DepartureLiftPending || m_status == EStatus::Landing;
+        const float Blend = 1.f - expf(-m_orientation_response * Step);
+        const float TargetPitch = Upright ? 0.f : asinf(std::max(-1.f, std::min(1.f, Direction.y))) * .5f;
+        const float TargetBank = Upright ? 0.f : std::max(-.5f, std::min(.5f, -m_yaw_rate * .25f));
+        FlightPitch += (TargetPitch - FlightPitch) * Blend;
+        FlightBank += (TargetBank - FlightBank) * Blend;
+        Object.XFORM().setHPB(FlightHeading, FlightPitch, FlightBank);
+    }
+    Object.Position().set(Position);
+    return Arrived;
 }
 
 Fbox CFlyingMovementController::FlightBounds() const
@@ -2435,200 +2435,200 @@ bool CFlyingMovementController::InsideFlightBounds(const Fvector& Point) const
 // no spawn-time hull sweeps, spatial queries or path searches.
 bool CFlyingMovementController::BeginAmbientCruise(CGameObject& Object, const Fvector& Heading, float Distance)
 {
-	if (!BudgetedFlight || !CruiseContinuity || active() || grounded() ||
-		(m_status != EStatus::Idle && m_status != EStatus::Arrived) ||
-		!_valid(Heading) || !_valid(Distance) || Distance <= 0.f)
-	{
-		return false;
-	}
-	Fvector Origin = Object.Position();
-	const Fbox Bounds = FlightBounds();
-	if (!_valid(Origin))
-	{
-		return false;
-	}
-	if (!InsideFlightBounds(Origin))
-	{
-		// Old saves/online placement may already be outside the buffer. Re-enter
-		// above terrain instead of clamping a low root into a mountain slope.
-		clamp(Origin.x, Bounds.min.x, Bounds.max.x);
-		clamp(Origin.z, Bounds.min.z, Bounds.max.z);
-		Origin.y = std::max(Origin.y, Bounds.max.y + m_landing_height);
-		Object.Position().set(Origin);
-		SafePosition = Origin;
-		SafePositionValid = true;
-	}
-	Fvector Direction = Heading;
-	Direction.y = 0.f;
-	if (Direction.square_magnitude() < EPS_L)
-	{
-		Direction.setHP(float(Object.ID()) * 2.39996323f, 0.f);
-	}
-	Direction.normalize_safe();
-	Distance = std::min(Distance, m_max_distance * .8f);
-	// Reflect only the outward component before reaching the buffer edge.
-	if (Origin.x + Direction.x * Distance < Bounds.min.x || Origin.x + Direction.x * Distance > Bounds.max.x)
-	{
-		Direction.x = -Direction.x;
-	}
-	if (Origin.z + Direction.z * Distance < Bounds.min.z || Origin.z + Direction.z * Distance > Bounds.max.z)
-	{
-		Direction.z = -Direction.z;
-	}
-	const auto GoalLambda = [&](const Fvector& Along)
-	{
-		Fvector Goal;
-		Goal.mad(Origin, Along, Distance);
-		clamp(Goal.x, Bounds.min.x, Bounds.max.x);
-		clamp(Goal.z, Bounds.min.z, Bounds.max.z);
-		return Goal;
-	};
-	Fvector Goal = GoalLambda(Direction);
-	if (Goal.distance_to_sqr(Origin) < .25f)
-	{
-		// Turn inward at the level boundary instead of installing a zero leg.
-		Direction.mul(-1.f);
-		Goal = GoalLambda(Direction);
-	}
-	if (Goal.distance_to_sqr(Origin) < .25f)
-	{
-		return false;
-	}
-	const Fvector PreviousVelocity = m_velocity;
-	const float PreviousYawRate = m_yaw_rate;
-	const bool PreviousPoseValid = FlightPoseValid;
-	const float PreviousPoseTick = FlightPoseTick;
-	stop();
-	m_strategy = EStrategy::AirOnly;
-	m_land = false;
-	AmbientLeg = true;
-	m_destination = m_approach = Goal;
-	m_path.push_back(Goal);
-	Direction.sub(Goal, Origin).normalize_safe();
-	if (PreviousVelocity.square_magnitude() > EPS_L)
-	{
-		m_velocity = PreviousVelocity;
-	}
-	else
-	{
-		m_velocity.mul(Direction, m_speed * m_speed_scale);
-	}
-	m_yaw_rate = PreviousYawRate;
-	FlightPoseValid = PreviousPoseValid;
-	FlightPoseTick = PreviousPoseTick;
-	CruiseSegmentStart = Origin;
-	CruiseSegmentValid = true;
-	if (!SafePositionValid)
-	{
-		// Online placement is the initial safe root. Later resumptions retain
-		// the last validation result instead of blessing an unchecked endpoint.
-		SafePosition = Origin;
-		SafePositionValid = true;
-	}
-	MovementCheckTimer = MovementCheckInterval * float(u32(Object.ID()) * 137u % 1024u) / 1024.f;
-	m_status = EStatus::Flying;
-	return true;
+    if (!BudgetedFlight || !CruiseContinuity || active() || grounded() ||
+        (m_status != EStatus::Idle && m_status != EStatus::Arrived) ||
+        !_valid(Heading) || !_valid(Distance) || Distance <= 0.f)
+    {
+        return false;
+    }
+    Fvector Origin = Object.Position();
+    const Fbox Bounds = FlightBounds();
+    if (!_valid(Origin))
+    {
+        return false;
+    }
+    if (!InsideFlightBounds(Origin))
+    {
+        // Old saves/online placement may already be outside the buffer. Re-enter
+        // above terrain instead of clamping a low root into a mountain slope.
+        clamp(Origin.x, Bounds.min.x, Bounds.max.x);
+        clamp(Origin.z, Bounds.min.z, Bounds.max.z);
+        Origin.y = std::max(Origin.y, Bounds.max.y + m_landing_height);
+        Object.Position().set(Origin);
+        SafePosition = Origin;
+        SafePositionValid = true;
+    }
+    Fvector Direction = Heading;
+    Direction.y = 0.f;
+    if (Direction.square_magnitude() < EPS_L)
+    {
+        Direction.setHP(float(Object.ID()) * 2.39996323f, 0.f);
+    }
+    Direction.normalize_safe();
+    Distance = std::min(Distance, m_max_distance * .8f);
+    // Reflect only the outward component before reaching the buffer edge.
+    if (Origin.x + Direction.x * Distance < Bounds.min.x || Origin.x + Direction.x * Distance > Bounds.max.x)
+    {
+        Direction.x = -Direction.x;
+    }
+    if (Origin.z + Direction.z * Distance < Bounds.min.z || Origin.z + Direction.z * Distance > Bounds.max.z)
+    {
+        Direction.z = -Direction.z;
+    }
+    const auto GoalLambda = [&](const Fvector& Along)
+    {
+        Fvector Goal;
+        Goal.mad(Origin, Along, Distance);
+        clamp(Goal.x, Bounds.min.x, Bounds.max.x);
+        clamp(Goal.z, Bounds.min.z, Bounds.max.z);
+        return Goal;
+    };
+    Fvector Goal = GoalLambda(Direction);
+    if (Goal.distance_to_sqr(Origin) < .25f)
+    {
+        // Turn inward at the level boundary instead of installing a zero leg.
+        Direction.mul(-1.f);
+        Goal = GoalLambda(Direction);
+    }
+    if (Goal.distance_to_sqr(Origin) < .25f)
+    {
+        return false;
+    }
+    const Fvector PreviousVelocity = m_velocity;
+    const float PreviousYawRate = m_yaw_rate;
+    const bool PreviousPoseValid = FlightPoseValid;
+    const float PreviousPoseTick = FlightPoseTick;
+    stop();
+    m_strategy = EStrategy::AirOnly;
+    m_land = false;
+    AmbientLeg = true;
+    m_destination = m_approach = Goal;
+    m_path.push_back(Goal);
+    Direction.sub(Goal, Origin).normalize_safe();
+    if (PreviousVelocity.square_magnitude() > EPS_L)
+    {
+        m_velocity = PreviousVelocity;
+    }
+    else
+    {
+        m_velocity.mul(Direction, m_speed * m_speed_scale);
+    }
+    m_yaw_rate = PreviousYawRate;
+    FlightPoseValid = PreviousPoseValid;
+    FlightPoseTick = PreviousPoseTick;
+    CruiseSegmentStart = Origin;
+    CruiseSegmentValid = true;
+    if (!SafePositionValid)
+    {
+        // Online placement is the initial safe root. Later resumptions retain
+        // the last validation result instead of blessing an unchecked endpoint.
+        SafePosition = Origin;
+        SafePositionValid = true;
+    }
+    MovementCheckTimer = MovementCheckInterval * float(u32(Object.ID()) * 137u % 1024u) / 1024.f;
+    m_status = EStatus::Flying;
+    return true;
 }
 
 // Autonomous birds can resume the unfinished forward part of a cached route.
 // Script commands, final descent and cached takeoff retain their stop semantics.
 bool CFlyingMovementController::ResumeCachedCruise(CGameObject& Object)
 {
-	if (!BudgetedFlight || !CruiseContinuity || !CruiseSegmentValid || m_land ||
-		m_taking_off || DepartureLiftPending)
-	{
-		return false;
-	}
-	if (!m_path.empty() && m_path_index < m_path.size())
-	{
-		m_status = EStatus::Flying;
-		return true;
-	}
-	if (CommandPending())
-	{
-		return false;
-	}
-	// An exhausted leg must continue forwards, never return to its start.
-	// No geometry work is needed to generate this coarse native continuation.
-	Fvector Direction = m_velocity;
-	if (Direction.square_magnitude() < EPS_L)
-	{
-		Direction = Object.XFORM().k;
-		if (!m_path.empty())
-		{
-			Direction.sub(m_path.back(), CruiseSegmentStart);
-		}
-	}
-	m_status = EStatus::Arrived;
-	return BeginAmbientCruise(Object, Direction, CruiseLegDistance);
+    if (!BudgetedFlight || !CruiseContinuity || !CruiseSegmentValid || m_land ||
+        m_taking_off || DepartureLiftPending)
+    {
+        return false;
+    }
+    if (!m_path.empty() && m_path_index < m_path.size())
+    {
+        m_status = EStatus::Flying;
+        return true;
+    }
+    if (CommandPending())
+    {
+        return false;
+    }
+    // An exhausted leg must continue forwards, never return to its start.
+    // No geometry work is needed to generate this coarse native continuation.
+    Fvector Direction = m_velocity;
+    if (Direction.square_magnitude() < EPS_L)
+    {
+        Direction = Object.XFORM().k;
+        if (!m_path.empty())
+        {
+            Direction.sub(m_path.back(), CruiseSegmentStart);
+        }
+    }
+    m_status = EStatus::Arrived;
+    return BeginAmbientCruise(Object, Direction, CruiseLegDistance);
 }
 
 bool CFlyingMovementController::NeedsNextCruise(const Fvector& Position, float Progress) const
 {
-	if (!BudgetedFlight || !CruiseContinuity || !CruiseSegmentValid || HasNextCruise() ||
-		CommandPending() || m_land || m_taking_off || DepartureLiftPending ||
-		m_status != EStatus::Flying)
-	{
-		return false;
-	}
-	if (AmbientLeg)
-	{
-		// New online birds already have a cheap air path. Request their normal
-		// successor immediately instead of waiting for 90% of this first leg.
-		return true;
-	}
-	if (m_path_index + 1 != m_path.size())
-	{
-		return false;
-	}
-	const float Remaining = std::max(.01f, 1.f - Progress);
-	const float ProgressDistanceSq = CruiseSegmentStart.distance_to_sqr(m_path.back()) * Remaining * Remaining;
-	// A thousand birds cannot all prepare their successors inside the last 10%
-	// of a short leg. Start earlier when the shared queue needs more lead time.
-	const float QueueLeadTime = .2f + float(CFlyingWorkBudget::EstimatedWaitFrames(CFlyingWorkBudget::EKind::BehaviorProbe)) *
-		std::min(.1f, std::max(.001f, Device.fTimeDelta));
-	const float QueueDistanceSq = m_velocity.square_magnitude() * QueueLeadTime * QueueLeadTime;
-	return Position.distance_to_sqr(m_path.back()) <= std::max(ProgressDistanceSq, QueueDistanceSq);
+    if (!BudgetedFlight || !CruiseContinuity || !CruiseSegmentValid || HasNextCruise() ||
+        CommandPending() || m_land || m_taking_off || DepartureLiftPending ||
+        m_status != EStatus::Flying)
+    {
+        return false;
+    }
+    if (AmbientLeg)
+    {
+        // New online birds already have a cheap air path. Request their normal
+        // successor immediately instead of waiting for 90% of this first leg.
+        return true;
+    }
+    if (m_path_index + 1 != m_path.size())
+    {
+        return false;
+    }
+    const float Remaining = std::max(.01f, 1.f - Progress);
+    const float ProgressDistanceSq = CruiseSegmentStart.distance_to_sqr(m_path.back()) * Remaining * Remaining;
+    // A thousand birds cannot all prepare their successors inside the last 10%
+    // of a short leg. Start earlier when the shared queue needs more lead time.
+    const float QueueLeadTime = .2f + float(CFlyingWorkBudget::EstimatedWaitFrames(CFlyingWorkBudget::EKind::BehaviorProbe)) *
+        std::min(.1f, std::max(.001f, Device.fTimeDelta));
+    const float QueueDistanceSq = m_velocity.square_magnitude() * QueueLeadTime * QueueLeadTime;
+    return Position.distance_to_sqr(m_path.back()) <= std::max(ProgressDistanceSq, QueueDistanceSq);
 }
 
 bool CFlyingMovementController::PrepareNextCruise(CGameObject& Object, const Fvector& Destination)
 {
-	if (!BudgetedFlight || !CruiseContinuity || HasNextCruise() || CommandPending() ||
-		m_land || m_taking_off || DepartureLiftPending || m_path.empty() ||
-		!_valid(Destination) || !InsideFlightBounds(Destination) || CruiseEndpoint().distance_to_sqr(Destination) < .25f ||
-		CruiseEndpoint().distance_to_sqr(Destination) > _sqr(m_max_distance))
-	{
-		return false;
-	}
-	const Fvector Origin = CruiseEndpoint();
-	// Called under the crow's shared geometry budget; no second A* planner.
-	if (!clear_path(Object, Origin, Destination))
-	{
-		return false;
-	}
-	NextCruise.Origin = Origin;
-	NextCruise.Destination = Destination;
-	NextCruise.Path.push_back(Destination);
-	return true;
+    if (!BudgetedFlight || !CruiseContinuity || HasNextCruise() || CommandPending() ||
+        m_land || m_taking_off || DepartureLiftPending || m_path.empty() ||
+        !_valid(Destination) || !InsideFlightBounds(Destination) || CruiseEndpoint().distance_to_sqr(Destination) < .25f ||
+        CruiseEndpoint().distance_to_sqr(Destination) > _sqr(m_max_distance))
+    {
+        return false;
+    }
+    const Fvector Origin = CruiseEndpoint();
+    // Called under the crow's shared geometry budget; no second A* planner.
+    if (!clear_path(Object, Origin, Destination))
+    {
+        return false;
+    }
+    NextCruise.Origin = Origin;
+    NextCruise.Destination = Destination;
+    NextCruise.Path.push_back(Destination);
+    return true;
 }
 
 bool CFlyingMovementController::ActivateNextCruise(CGameObject& Object)
 {
-	if (!CruiseContinuity || !HasNextCruise() || m_land || CommandPending() ||
-		Object.Position().distance_to_sqr(NextCruise.Origin) > .01f)
-	{
-		return false;
-	}
-	m_path.swap(NextCruise.Path);
-	m_path_index = 0;
-	m_destination = m_approach = NextCruise.Destination;
-	AmbientLeg = false;
-	NextCruise.Clear();
-	m_progress_valid = false;
-	m_progress_time = m_stuck_time = 0.f;
-	m_status = EStatus::Flying;
-	SafePosition = Object.Position();
-	SafePositionValid = true;
-	// Keep velocity, yaw rate and interpolated pose across the route seam.
-	return true;
+    if (!CruiseContinuity || !HasNextCruise() || m_land || CommandPending() ||
+        Object.Position().distance_to_sqr(NextCruise.Origin) > .01f)
+    {
+        return false;
+    }
+    m_path.swap(NextCruise.Path);
+    m_path_index = 0;
+    m_destination = m_approach = NextCruise.Destination;
+    AmbientLeg = false;
+    NextCruise.Clear();
+    m_progress_valid = false;
+    m_progress_time = m_stuck_time = 0.f;
+    m_status = EStatus::Flying;
+    SafePosition = Object.Position();
+    SafePositionValid = true;
+    // Keep velocity, yaw rate and interpolated pose across the route seam.
+    return true;
 }

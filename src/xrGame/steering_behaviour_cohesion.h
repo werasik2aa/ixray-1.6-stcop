@@ -19,13 +19,13 @@ namespace steering_behaviour {
 class cohesion final : public base
 {
 public:
-	cohesion(const cohesion& other) = delete;
-	cohesion& operator=(const cohesion& other) = delete;
-						cohesion	(CAI_Rat const *object);
-	virtual	Fvector		direction	();
+    cohesion(const cohesion& other) = delete;
+    cohesion& operator=(const cohesion& other) = delete;
+                        cohesion(CAI_Rat const *object);
+    virtual Fvector direction();
 
 private:
-	typedef base		inherited;
+    typedef base inherited;
 };
 
 } // namespace steering_behaviour

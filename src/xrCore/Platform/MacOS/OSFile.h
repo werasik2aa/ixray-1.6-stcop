@@ -60,7 +60,7 @@ static constexpr std::uint32_t INVALID_SET_FILE_POINTER = (std::uint32_t)-1;
 using __int64 = int64_t;
 using __time64_t = time_t;
 using __time32_t = long;
-using _fsize_t =  unsigned long;
+using _fsize_t = unsigned long;
 
 namespace Platform
 {
@@ -93,7 +93,7 @@ inline bool _sopen_s(int* handle, const char* FileName, ...)
     return NewHandle == -1;
 }
 
-inline errno_t fopen_s(FILE **f, const char *name, const char *mode) 
+inline errno_t fopen_s(FILE **f, const char *name, const char *mode)
 {
     errno_t ret = 0;
     //assert(f);
@@ -152,43 +152,43 @@ inline void _splitpath(const char* path, // Path Input
                        char* ext // Extension : Output
 )
 {
-    if(!path)
+    if (!path)
         return;
 
     const char *p, *end;
 
-    if(drive)
+    if (drive)
         strcpy(drive, "");
 
     end = NULL;
-    for(p = path; *p; p++)
-        if(*p == '/' || *p == '\\')
+    for (p = path; *p; p++)
+        if (*p == '/' || *p == '\\')
             end = p + 1;
 
-    if(end)
+    if (end)
     {
-        if(dir)
+        if (dir)
         {
             memcpy(dir, path, end - path);
             dir[end - path] = 0;
         }
         path = end;
     }
-    else if(dir)
+    else if (dir)
         dir[0] = 0;
 
     end = strchr(path, '.');
 
-    if(!end)
+    if (!end)
         end = p;
 
-    if(fname)
+    if (fname)
     {
         memcpy(fname, path, end - path);
         fname[end - path] = 0;
     }
 
-    if(ext)
+    if (ext)
         strcpy(ext, end);
 }
 
@@ -215,7 +215,7 @@ namespace Platform
 
             if (c == '\\')
                 c = '/';
-            
+
             if (c == '/')
             {
                 if (!LastWasSlash || pos < 2)
@@ -263,28 +263,28 @@ namespace Platform
         return std::filesystem::path(std::string(result, count)).parent_path();
     }
 
-    IC std::string GetModuleName() 
+    IC std::string GetModuleName()
     {
         char result[PATH_MAX];
         ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
-        if (count == -1) 
+        if (count == -1)
         {
             return {};
         }
         return std::string(result, count);
     }
-	
-    IC std::string GetModuleNameForAddress(uintptr_t address) 
+
+    IC std::string GetModuleNameForAddress(uintptr_t address)
     {
         Dl_info dl_info;
-        if (dladdr((void*)address, &dl_info) && dl_info.dli_fname) 
+        if (dladdr((void*)address, &dl_info) && dl_info.dli_fname)
         {
             return std::string(dl_info.dli_fname);
         }
         return {};
     }
-	
-    IC std::string GetUsrName() 
+
+    IC std::string GetUsrName()
     {
         // getlogin_r reflects the TTY session and returns "root" (or fails)
         // for LaunchServices launches; the uid always identifies the owner.
@@ -294,17 +294,17 @@ namespace Platform
             return std::string(pw->pw_name);
         }
         char UserName[LOGIN_NAME_MAX];
-        if (getlogin_r(UserName, sizeof(UserName)) == 0) 
+        if (getlogin_r(UserName, sizeof(UserName)) == 0)
         {
             return std::string(UserName);
         }
         return {};
     }
 
-    IC std::string GetCompName() 
+    IC std::string GetCompName()
     {
         char CompName[HOST_NAME_MAX];
-        if (gethostname(CompName, sizeof(CompName)) == 0) 
+        if (gethostname(CompName, sizeof(CompName)) == 0)
         {
             return std::string(CompName);
         }

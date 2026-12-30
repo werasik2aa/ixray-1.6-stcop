@@ -14,12 +14,12 @@ class CAI_Stalker;
 
 class CStalkerALifePlanner : public CActionPlannerActionScript<CAI_Stalker> {
 private:
-	typedef CActionPlannerActionScript<CAI_Stalker> inherited;
+    typedef CActionPlannerActionScript<CAI_Stalker> inherited;
 
 public:
-						CStalkerALifePlanner	(CAI_Stalker *object = 0, const char* action_name = "");
-	virtual ~CStalkerALifePlanner	() override;
-	virtual void		setup					(CAI_Stalker *object, CPropertyStorage *storage) override;
-			void		add_evaluators			();
-			void		add_actions				();
+                        CStalkerALifePlanner(CAI_Stalker *object = 0, const char* action_name = "");
+    virtual ~CStalkerALifePlanner() override;
+    virtual void setup(CAI_Stalker *object, CPropertyStorage *storage) override;
+            void add_evaluators();
+            void add_actions();
 };

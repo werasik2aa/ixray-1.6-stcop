@@ -114,23 +114,23 @@ DECLARE_ZONEMAXPOWER_PROTECTION_DELEGATE(eHitTypeExplosion);
 
 #undef DECLARE_ZONEMAXPOWER_PROTECTION_DELEGATE
 
-int GetActorPDAContactsName()	{return (int)GetActor()->GetPDA()->ActiveContactsNum();	        }
-const char* GetPlayerName()		{ return GetActor()->Name();					    			    }
+int GetActorPDAContactsName() {return (int)GetActor()->GetPDA()->ActiveContactsNum(); }
+const char* GetPlayerName() { return GetActor()->Name(); }
 
-float GetPlayerHealth()			            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetHealth();				    }
-float GetPlayerPsyHealth()		            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetPsy();				        }
-float GetPlayerRad()			            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetRadiation();			    }
-float GetPlayerPower()			            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetPower();				    }
-float GetPlayerSatiety()		            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetSatiety();				    }
-float GetPlayerIntoxication()	            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetIntoxication();			    }
-float GetPlayerBleedingSpeed()	            { return GetActor() == nullptr ? 0.f : GetActor()->conditions().BleedingSpeed();				}
-float GetPlayerRestoreSpeed()	            { return GetActor() == nullptr ? 0.f : GetActor()->GetRestoreSpeed(ALife::ePowerRestoreSpeed) / GetActor()->conditions().GetMaxPowerRestoreSpeed();}
-float GetOutfiteMaxFireWoundProtection()    { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetMaxFireWoundProtection();	}
-float GetPlayerArmor()                      
+float GetPlayerHealth() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetHealth(); }
+float GetPlayerPsyHealth() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetPsy(); }
+float GetPlayerRad() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetRadiation(); }
+float GetPlayerPower() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetPower(); }
+float GetPlayerSatiety() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetSatiety(); }
+float GetPlayerIntoxication() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetIntoxication(); }
+float GetPlayerBleedingSpeed() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().BleedingSpeed(); }
+float GetPlayerRestoreSpeed() { return GetActor() == nullptr ? 0.f : GetActor()->GetRestoreSpeed(ALife::ePowerRestoreSpeed) / GetActor()->conditions().GetMaxPowerRestoreSpeed();}
+float GetOutfiteMaxFireWoundProtection() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetMaxFireWoundProtection(); }
+float GetPlayerArmor()
 {
     if (!GetActor())
     {
-		return 0.f;
+        return 0.f;
     }
     // P.S. да, знаю что это лютая васня, но что поделать
     if (GetActor()->GetOutfit() != nullptr && GetActor()->GetHelmet() != nullptr)
@@ -142,71 +142,71 @@ float GetPlayerArmor()
     else
         return 0.f;
 }
-float GetHealthRegeneration()    { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetHealthBoost();	}
+float GetHealthRegeneration() { return GetActor() == nullptr ? 0.f : GetActor()->conditions().GetHealthBoost(); }
 
-void RegisterExpressionDelegates ()
+void RegisterExpressionDelegates()
 {
     //Actor outfit protections
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitBurnProtection",				GetOutfiteHitTypeBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitShockProtection",			GetOutfiteHitTypeShockProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitChemicalBurnProtection",		GetOutfiteHitTypeChemicalBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitRadiationProtection",		GetOutfiteHitTypeRadiationProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitTelepaticProtection",		GetOutfiteHitTypeTelepaticProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitWoundProtection",			GetOutfiteHitTypeWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitFireWoundProtection",		GetOutfiteHitTypeFireWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitStrikeProtection",			GetOutfiteHitTypeStrikeProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitExplosionProtection",		GetOutfiteHitTypeExplosionProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorOutfitMaxFireWoundProtection",		GetOutfiteMaxFireWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitBurnProtection", GetOutfiteHitTypeBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitShockProtection", GetOutfiteHitTypeShockProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitChemicalBurnProtection", GetOutfiteHitTypeChemicalBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitRadiationProtection", GetOutfiteHitTypeRadiationProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitTelepaticProtection", GetOutfiteHitTypeTelepaticProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitWoundProtection", GetOutfiteHitTypeWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitFireWoundProtection", GetOutfiteHitTypeFireWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitStrikeProtection", GetOutfiteHitTypeStrikeProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitExplosionProtection", GetOutfiteHitTypeExplosionProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorOutfitMaxFireWoundProtection", GetOutfiteMaxFireWoundProtection);
 
     //Helmet outfit protections
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetBurnProtection",				GetHelmeteHitTypeBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetShockProtection",			GetHelmeteHitTypeShockProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetChemicalBurnProtection",		GetHelmeteHitTypeChemicalBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetRadiationProtection",		GetHelmeteHitTypeRadiationProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetTelepaticProtection",		GetHelmeteHitTypeTelepaticProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetWoundProtection",			GetHelmeteHitTypeWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetFireWoundProtection",		GetHelmeteHitTypeFireWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetStrikeProtection",			GetHelmeteHitTypeStrikeProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorHelmetExplosionProtection",		GetHelmeteHitTypeExplosionProtection);
-    
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetBurnProtection", GetHelmeteHitTypeBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetShockProtection", GetHelmeteHitTypeShockProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetChemicalBurnProtection", GetHelmeteHitTypeChemicalBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetRadiationProtection", GetHelmeteHitTypeRadiationProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetTelepaticProtection", GetHelmeteHitTypeTelepaticProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetWoundProtection", GetHelmeteHitTypeWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetFireWoundProtection", GetHelmeteHitTypeFireWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetStrikeProtection", GetHelmeteHitTypeStrikeProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorHelmetExplosionProtection", GetHelmeteHitTypeExplosionProtection);
+
     //Booster protections
-    g_uiExpressionMgr->RegisterVariable("fltActorBoostRadiationProtection",			GetBoostereBoostRadiationProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorBoostTelepaticProtection",			GetBoostereBoostTelepaticProtection);
-    g_uiExpressionMgr->RegisterVariable("fltActorBoostChemicalBurnProtection",		GetBoostereBoostChemicalBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorBoostRadiationProtection", GetBoostereBoostRadiationProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorBoostTelepaticProtection", GetBoostereBoostTelepaticProtection);
+    g_uiExpressionMgr->RegisterVariable("fltActorBoostChemicalBurnProtection", GetBoostereBoostChemicalBurnProtection);
 
     //Artefacts on belt protection
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsBurnProtection",				GetArtefactseHitTypeBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsShockProtection",				GetArtefactseHitTypeShockProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsChemicalBurnProtection",		GetArtefactseHitTypeChemicalBurnProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsRadiationProtection",			GetArtefactseHitTypeRadiationProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsTelepaticProtection",			GetArtefactseHitTypeTelepaticProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsWoundProtection",				GetArtefactseHitTypeWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsFireWoundProtection",			GetArtefactseHitTypeFireWoundProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsStrikeProtection",				GetArtefactseHitTypeStrikeProtection);
-    g_uiExpressionMgr->RegisterVariable("fltArtefactsExplosionProtection",			GetArtefactseHitTypeExplosionProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsBurnProtection", GetArtefactseHitTypeBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsShockProtection", GetArtefactseHitTypeShockProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsChemicalBurnProtection", GetArtefactseHitTypeChemicalBurnProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsRadiationProtection", GetArtefactseHitTypeRadiationProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsTelepaticProtection", GetArtefactseHitTypeTelepaticProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsWoundProtection", GetArtefactseHitTypeWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsFireWoundProtection", GetArtefactseHitTypeFireWoundProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsStrikeProtection", GetArtefactseHitTypeStrikeProtection);
+    g_uiExpressionMgr->RegisterVariable("fltArtefactsExplosionProtection", GetArtefactseHitTypeExplosionProtection);
 
     //Zone max power (maximum of protection value)
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerBurnProtection",				GetZoneMaxPowereHitTypeBurn);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerShockProtection",			GetZoneMaxPowereHitTypeShock);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerChemicalBurnProtection",		GetZoneMaxPowereHitTypeChemicalBurn);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerRadiationProtection",		GetZoneMaxPowereHitTypeRadiation);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerTelepaticProtection",		GetZoneMaxPowereHitTypeTelepatic);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerWoundProtection",			GetZoneMaxPowereHitTypeWound);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerFireWoundProtection",		GetZoneMaxPowereHitTypeFireWound);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerStrikeProtection",			GetZoneMaxPowereHitTypeStrike);
-    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerExplosionProtection",		GetZoneMaxPowereHitTypeExplosion);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerBurnProtection", GetZoneMaxPowereHitTypeBurn);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerShockProtection", GetZoneMaxPowereHitTypeShock);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerChemicalBurnProtection", GetZoneMaxPowereHitTypeChemicalBurn);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerRadiationProtection", GetZoneMaxPowereHitTypeRadiation);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerTelepaticProtection", GetZoneMaxPowereHitTypeTelepatic);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerWoundProtection", GetZoneMaxPowereHitTypeWound);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerFireWoundProtection", GetZoneMaxPowereHitTypeFireWound);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerStrikeProtection", GetZoneMaxPowereHitTypeStrike);
+    g_uiExpressionMgr->RegisterVariable("fltZoneMaxPowerExplosionProtection", GetZoneMaxPowereHitTypeExplosion);
 
     //Actor variables
-    g_uiExpressionMgr->RegisterVariable("intPDAActiveContacts",						GetActorPDAContactsName);
-    g_uiExpressionMgr->RegisterVariable("strPlayerName",								GetPlayerName);
-    g_uiExpressionMgr->RegisterVariable("fltPlayerHealth",							GetPlayerHealth);
-    g_uiExpressionMgr->RegisterVariable("fltPlayerRad",							    GetPlayerRad);
-    g_uiExpressionMgr->RegisterVariable("fltPlayerPsy",							    GetPlayerPsyHealth);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerPower",							GetPlayerPower);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerSatiety",							GetPlayerSatiety);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerIntoxication",						GetPlayerIntoxication);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerRestoreSpeed",						GetPlayerRestoreSpeed);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerBleedingSpeed",		    		GetPlayerBleedingSpeed);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerArmor",							GetPlayerArmor);
-	g_uiExpressionMgr->RegisterVariable("fltPlayerHealthRegeneration",				GetHealthRegeneration);
+    g_uiExpressionMgr->RegisterVariable("intPDAActiveContacts", GetActorPDAContactsName);
+    g_uiExpressionMgr->RegisterVariable("strPlayerName", GetPlayerName);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerHealth", GetPlayerHealth);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerRad", GetPlayerRad);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerPsy", GetPlayerPsyHealth);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerPower", GetPlayerPower);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerSatiety", GetPlayerSatiety);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerIntoxication", GetPlayerIntoxication);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerRestoreSpeed", GetPlayerRestoreSpeed);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerBleedingSpeed", GetPlayerBleedingSpeed);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerArmor", GetPlayerArmor);
+    g_uiExpressionMgr->RegisterVariable("fltPlayerHealthRegeneration", GetHealthRegeneration);
 }

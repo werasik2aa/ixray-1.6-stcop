@@ -3,29 +3,29 @@
 class CRandom
 {
 private:
-        s32		holdrand;
+        s32 holdrand;
 public:
-	CRandom()			: holdrand(1)				{};
-	CRandom(s32 _seed)	: holdrand(_seed)			{};
+    CRandom() : holdrand(1) {};
+    CRandom(s32 _seed) : holdrand(_seed) {};
 
-	ICF 	void	seed	(s32 val)					{ holdrand=val;	}
-	ICF 	s32		maxI	()							{ return 32767;	}
+    ICF void seed(s32 val) { holdrand=val; }
+    ICF s32 maxI() { return 32767; }
 
-    ICF	    s32		randI	()							{ return(((holdrand = holdrand * 214013L + 2531011L) >> 16) & 0x7fff); }
-	ICF 	s32		randI	(size_t max)				{ if (max == 0) { return 0; } VERIFY(max);  return randI()% s32(max); }
-	ICF     s32     randI   (s32 min, s32 max)          { if (min == 0 && max == 0) { return 0; } return min + randI(max - min); }
-	ICF 	s32		randIs	(s32 range)					{ return randI(-range,range); }
-	ICF 	s32		randIs	(s32 range, s32 offs)		{ return offs+randIs(range); }
+    ICF s32 randI() { return(((holdrand = holdrand * 214013L + 2531011L) >> 16) & 0x7fff); }
+    ICF s32 randI(size_t max) { if (max == 0) { return 0; } VERIFY(max); return randI()% s32(max); }
+    ICF s32 randI(s32 min, s32 max) { if (min == 0 && max == 0) { return 0; } return min + randI(max - min); }
+    ICF s32 randIs(s32 range) { return randI(-range,range); }
+    ICF s32 randIs(s32 range, s32 offs) { return offs+randIs(range); }
 
-	ICF 	float	maxF	()							{ return 32767.f;	}
-	ICF 	float	randF	()							{ return float(randI())/maxF();	}
-	ICF 	float	randF	(float max)					{ return randF()*max; }
-	ICF 	float	randF	(float min,float max)		{ return min+randF(max-min); }
-	ICF 	float	randFs	(float range)				{ return randF(-range,range); }
-	ICF 	float	randFs	(float range, float offs)	{ return offs+randFs(range); }
+    ICF float maxF() { return 32767.f; }
+    ICF float randF() { return float(randI())/maxF(); }
+    ICF float randF(float max) { return randF()*max; }
+    ICF float randF(float min,float max) { return min+randF(max-min); }
+    ICF float randFs(float range) { return randF(-range,range); }
+    ICF float randFs(float range, float offs) { return offs+randFs(range); }
 };
 
-XRCORE_API extern CRandom	Random;
+XRCORE_API extern CRandom Random;
 
 class CFFxRandom {
 public:
@@ -54,10 +54,10 @@ public:
     u32 state = 0;
     u32 cache_index = 0;
     u32 last_values[cache_size] = {
-        0, 
-        0, 
         0,
-        0 
+        0,
+        0,
+        0
     };
 
     ICF u32 get_seed()

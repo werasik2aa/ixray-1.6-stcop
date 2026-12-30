@@ -14,7 +14,7 @@ public:
     bool net_Spawn(CSE_Abstract* data) override;
     void net_Destroy() override;
     void UpdateCL() override;
-	void spatial_move() override;
+    void spatial_move() override;
     bool ScriptCallbacksEnabled() const override { return false; }
     void shedule_Update(u32 dt) override;
     // Engine object-update policy: simulation must not depend on camera visibility.
@@ -32,7 +32,7 @@ public:
     const CFlyingMovementController& flight() const { return m_flight; }
 
 protected:
-	void SetNativeWander(bool Enabled) { m_wander = Enabled; }
+    void SetNativeWander(bool Enabled) { m_wander = Enabled; }
     virtual float SpeciesBehaviorStep(float Dt) { return Dt; }
     virtual void update_species_behavior(float dt) {}
     virtual void save_species(NET_Packet& packet) {}
@@ -41,9 +41,9 @@ protected:
     virtual void update_flight_animation(float dt);
 
 private:
-	Fbox GroundSpatialCell;
-	bool GroundSpatialCellValid = false;
-	void RefreshGroundSpatialCell(const Fvector& RegisteredPosition);
+    Fbox GroundSpatialCell;
+    bool GroundSpatialCellValid = false;
+    void RefreshGroundSpatialCell(const Fvector& RegisteredPosition);
     CFlyingMovementController m_flight;
     MotionID m_fly_motion, m_idle_motion;
     xr_vector<CBlend*> m_flight_blends;

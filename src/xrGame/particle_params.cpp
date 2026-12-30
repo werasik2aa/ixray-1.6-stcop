@@ -9,6 +9,6 @@
 #include "StdAfx.h"
 #include "particle_params.h"
 
-CParticleParams::~CParticleParams	()
+CParticleParams::~CParticleParams()
 {
 }

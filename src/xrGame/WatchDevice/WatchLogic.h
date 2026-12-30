@@ -4,12 +4,12 @@
 
 struct SWatchGameTime
 {
-	u32 Year = 0;
-	u32 Month = 0;
-	u32 Day = 0;
-	u32 Hour = 0;
-	u32 Minute = 0;
-	u32 Second = 0;
+    u32 Year = 0;
+    u32 Month = 0;
+    u32 Day = 0;
+    u32 Hour = 0;
+    u32 Minute = 0;
+    u32 Second = 0;
 };
 
 namespace WatchLogic

@@ -16,31 +16,31 @@ template <typename _object_type>
 class CPropertyEvaluator
 {
 public:
-	_object_type* m_object;
-	CPropertyStorage* m_storage;
+    _object_type* m_object;
+    CPropertyStorage* m_storage;
 #ifdef LOG_ACTION
-	const char* m_evaluator_name;
+    const char* m_evaluator_name;
 #endif
 
 public:
-	CPropertyEvaluator(_object_type* object = 0, const char* evaluator_name = "")
-	{
-		init(object, evaluator_name);
-	}
-	virtual ~CPropertyEvaluator() = default;
+    CPropertyEvaluator(_object_type* object = 0, const char* evaluator_name = "")
+    {
+        init(object, evaluator_name);
+    }
+    virtual ~CPropertyEvaluator() = default;
 
-	IC void init(_object_type* object, const char* evaluator_name);
-	IC const bool& property(const u32& condition_id) const;
+    IC void init(_object_type* object, const char* evaluator_name);
+    IC const bool& property(const u32& condition_id) const;
 
-	virtual	void save(NET_Packet& packet) {}
-	virtual	void load(IReader& packet) {}
-	virtual void setup(_object_type* object, CPropertyStorage* storage);
-	virtual void Load(const char* section);
-	virtual	bool evaluate();
+    virtual void save(NET_Packet& packet) {}
+    virtual void load(IReader& packet) {}
+    virtual void setup(_object_type* object, CPropertyStorage* storage);
+    virtual void Load(const char* section);
+    virtual bool evaluate();
 
-	virtual void Serialize(ISaveObject& Object) {};
+    virtual void Serialize(ISaveObject& Object) {};
 
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 typedef CPropertyEvaluator<CScriptGameObject> CScriptPropertyEvaluator;
 #include "property_evaluator_inline.h"

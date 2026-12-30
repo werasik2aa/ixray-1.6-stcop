@@ -10,99 +10,99 @@ using namespace luabind;
 
 void CUIStatic::script_register(lua_State *L)
 {
-	module(L)
-	[
-		class_<CUILines>("CUILines")
-		.def("SetFont",				&CUILines::SetFont)
-		.def("SetText",				&CUILines::SetText)
-		.def("SetTextST",			&CUILines::SetTextST)
-		.def("GetText",				&CUILines::GetText)
-		.def("SetElipsis",			&CUILines::SetEllipsis)
-		.def("SetTextColor",		&CUILines::SetTextColor),
+    module(L)
+    [
+        class_<CUILines>("CUILines")
+        .def("SetFont", &CUILines::SetFont)
+        .def("SetText", &CUILines::SetText)
+        .def("SetTextST", &CUILines::SetTextST)
+        .def("GetText", &CUILines::GetText)
+        .def("SetElipsis", &CUILines::SetEllipsis)
+        .def("SetTextColor", &CUILines::SetTextColor),
 
 
-		class_<CUIStatic, CUIWindow>("CUIStatic")
-		.def(						constructor<>())
-		.def("SetTextureColor", 	&CUIStatic::SetTextureColor)
-		.def("GetTextureColor", 	&CUIStatic::GetTextureColor)
-		.def("AdjustHeightToText", 	&CUIStatic::AdjustHeightToText)
-		.def("AdjustWidthToText", 	&CUIStatic::AdjustWidthToText)
-		.def("GetStretchTexture", 	&CUIStatic::GetStretchTexture)
-		.def("TextControl",			&CUIStatic::TextItemControl)
-		.def("SetHint",				&CUIStatic::SetHint)
+        class_<CUIStatic, CUIWindow>("CUIStatic")
+        .def(constructor<>())
+        .def("SetTextureColor", &CUIStatic::SetTextureColor)
+        .def("GetTextureColor", &CUIStatic::GetTextureColor)
+        .def("AdjustHeightToText", &CUIStatic::AdjustHeightToText)
+        .def("AdjustWidthToText", &CUIStatic::AdjustWidthToText)
+        .def("GetStretchTexture", &CUIStatic::GetStretchTexture)
+        .def("TextControl", &CUIStatic::TextItemControl)
+        .def("SetHint", &CUIStatic::SetHint)
 
-       .def("SetText",				(void (CUIStatic::*)(const char*)) (&CUIStatic::SetText))
-       .def("SetTextST",			(void (CUIStatic::*)(const char*)) (&CUIStatic::SetTextST))
+       .def("SetText", (void (CUIStatic::*)(const char*)) (&CUIStatic::SetText))
+       .def("SetTextST", (void (CUIStatic::*)(const char*)) (&CUIStatic::SetTextST))
 
-       .def("GetText",				&CUIStatic::GetText)
+       .def("GetText", &CUIStatic::GetText)
 
-		.def("SetFont",				&CUIStatic::SetFont)
-		.def("SetFontByName", +[](CUIStatic* Self, const char* FontName)
-			{
-				Self->SetFont(UI().Font().GetFont(FontName));
-			})
-		.def("HighlightText", &CUIStatic::HighlightText)
-		.def("SetHighlightColor", &CUIStatic::SetHighlightColor)
-		.def("TextureOn", &CUIStatic::TextureOn)
-		.def("TextureOff", &CUIStatic::TextureOff)
-		.def("TextOn", &CUIStatic::TextOn)
-		.def("TextOff", &CUIStatic::TextOff)
+        .def("SetFont", &CUIStatic::SetFont)
+        .def("SetFontByName", +[](CUIStatic* Self, const char* FontName)
+            {
+                Self->SetFont(UI().Font().GetFont(FontName));
+            })
+        .def("HighlightText", &CUIStatic::HighlightText)
+        .def("SetHighlightColor", &CUIStatic::SetHighlightColor)
+        .def("TextureOn", &CUIStatic::TextureOn)
+        .def("TextureOff", &CUIStatic::TextureOff)
+        .def("TextOn", &CUIStatic::TextOn)
+        .def("TextOff", &CUIStatic::TextOff)
 
-       .def("SetTextX",				&CUIStatic::SetTextX)
-       .def("SetTextY",				&CUIStatic::SetTextY)
-	   .def("GetTextX",				&CUIStatic::GetTextX)
-       .def("GetTextY",				&CUIStatic::GetTextY)
+       .def("SetTextX", &CUIStatic::SetTextX)
+       .def("SetTextY", &CUIStatic::SetTextY)
+       .def("GetTextX", &CUIStatic::GetTextX)
+       .def("GetTextY", &CUIStatic::GetTextY)
 
-       .def("SetColor",				&CUIStatic::SetTextureColor)
-       .def("GetColor",				&CUIStatic::GetTextureColor)
+       .def("SetColor", &CUIStatic::SetTextureColor)
+       .def("GetColor", &CUIStatic::GetTextureColor)
 
-        .def("SetTextColor",		&CUIStatic::SetTextColor_script)
-		.def("SetTextColor",		&CUIStatic::SetTextColor)
-		.def("GetTextColor",		&CUIStatic::GetTextColor)
+        .def("SetTextColor", &CUIStatic::SetTextColor_script)
+        .def("SetTextColor", &CUIStatic::SetTextColor)
+        .def("GetTextColor", &CUIStatic::GetTextColor)
 
-        .def("InitTexture",			(bool (CUIStatic::*)(const char*, bool)) &CUIStatic::InitTexture)
-        .def("InitTexture",			+[](CUIStatic* self, const char* texture) { self->InitTexture(texture); })
-        .def("InitTextureEx",		&CUIStatic::InitTextureEx)
-        .def("InitTextureEx",		+[](CUIStatic* self, const char* texture, const char* shader) { self->InitTextureEx(texture, shader); })
+        .def("InitTexture", (bool (CUIStatic::*)(const char*, bool)) &CUIStatic::InitTexture)
+        .def("InitTexture", +[](CUIStatic* self, const char* texture) { self->InitTexture(texture); })
+        .def("InitTextureEx", &CUIStatic::InitTextureEx)
+        .def("InitTextureEx", +[](CUIStatic* self, const char* texture, const char* shader) { self->InitTextureEx(texture, shader); })
         .def("ResetOriginalRect", &CUIStatic::ResetOriginalRect)
 
-		.def("SetTextureOffset",	&CUIStatic::SetTextureOffset)
+        .def("SetTextureOffset", &CUIStatic::SetTextureOffset)
 
-		.def("SetTextureRect",		&CUIStatic::SetTextureRect_script)
-		.def("GetTextureRect",		&CUIStatic::GetTextureRect_script)
+        .def("SetTextureRect", &CUIStatic::SetTextureRect_script)
+        .def("GetTextureRect", &CUIStatic::GetTextureRect_script)
 
-        .def("SetOriginalRect",		&CUIStatic::SetTextureRect_script)
+        .def("SetOriginalRect", &CUIStatic::SetTextureRect_script)
         // SoC overload: (x, y, width, height)
-        .def("SetOriginalRect",		+[](CUIStatic* self, float x, float y, float width, float height)
+        .def("SetOriginalRect", +[](CUIStatic* self, float x, float y, float width, float height)
         {
             Frect rect;
             rect.set(x, y, x + width, y + height);
             self->SetTextureRect_script(&rect);
         })
-        .def("GetOriginalRect",		&CUIStatic::GetTextureRect_script)
+        .def("GetOriginalRect", &CUIStatic::GetTextureRect_script)
 
-		.def("SetStretchTexture",	&CUIStatic::SetStretchTexture)
-        .def("GetStretchTexture",	&CUIStatic::GetStretchTexture)
+        .def("SetStretchTexture", &CUIStatic::SetStretchTexture)
+        .def("GetStretchTexture", &CUIStatic::GetStretchTexture)
 
-        .def("SetTextAlign",		&CUIStatic::SetTextAlign_script)
-        .def("GetTextAlign",		&CUIStatic::GetTextAlign_script)
+        .def("SetTextAlign", &CUIStatic::SetTextAlign_script)
+        .def("GetTextAlign", &CUIStatic::GetTextAlign_script)
 
-        .def("SetHeading",			&CUIStatic::SetHeading)
-        .def("GetHeading",			&CUIStatic::GetHeading)
-		.def("EnableHeading", &CUIStatic::EnableHeading)
-		.def("Heading", &CUIStatic::Heading)
-		.def("SetHeadingPivot", &CUIStatic::SetHeadingPivot)
-		.def("ResetHeadingPivot", &CUIStatic::ResetHeadingPivot)
-		.def("SetConstHeading", &CUIStatic::SetConstHeading)
-		.def("GetConstHeading", &CUIStatic::GetConstHeading)
-		.def("SetHint", &CUIStatic::SetHint)
+        .def("SetHeading", &CUIStatic::SetHeading)
+        .def("GetHeading", &CUIStatic::GetHeading)
+        .def("EnableHeading", &CUIStatic::EnableHeading)
+        .def("Heading", &CUIStatic::Heading)
+        .def("SetHeadingPivot", &CUIStatic::SetHeadingPivot)
+        .def("ResetHeadingPivot", &CUIStatic::ResetHeadingPivot)
+        .def("SetConstHeading", &CUIStatic::SetConstHeading)
+        .def("GetConstHeading", &CUIStatic::GetConstHeading)
+        .def("SetHint", &CUIStatic::SetHint)
 
-        .def("SetElipsis",			&CUIStatic::SetEllipsis)
-        .def("SetEllipsis",			&CUIStatic::SetEllipsis_script)
-		.def("SetTextAlignment",	&CUIStatic::SetTextAlignment)
-		.def("SetVTextAlignment",	&CUIStatic::SetVTextAlignment)
-		.def("SetTextComplexMode",	&CUIStatic::SetTextComplexMode)
-		.def("GetFont",				&CUIStatic::GetFont)
-		.def("SetTextOffset",		&CUIStatic::SetTextOffset)
-	];
+        .def("SetElipsis", &CUIStatic::SetEllipsis)
+        .def("SetEllipsis", &CUIStatic::SetEllipsis_script)
+        .def("SetTextAlignment", &CUIStatic::SetTextAlignment)
+        .def("SetVTextAlignment", &CUIStatic::SetVTextAlignment)
+        .def("SetTextComplexMode", &CUIStatic::SetTextComplexMode)
+        .def("GetFont", &CUIStatic::GetFont)
+        .def("SetTextOffset", &CUIStatic::SetTextOffset)
+    ];
 }

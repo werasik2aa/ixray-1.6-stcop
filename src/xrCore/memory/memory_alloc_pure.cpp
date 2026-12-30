@@ -3,19 +3,19 @@
 #include "memory_alloc_pure.h"
 
 void* CMemAllocPure::alloc(size_t size) {
-	return malloc(size);
+    return malloc(size);
 }
 
 void* CMemAllocPure::realloc(void* p, size_t size) {
-	void* result = ::realloc(p, size);
-	return (result);
+    void* result = ::realloc(p, size);
+    return (result);
 }
 
 void CMemAllocPure::free(void* p) {
-	::free(p);
+    ::free(p);
 }
 
 CMemAllocPure* CMemAllocPure::Create() {
-	static constinit CMemAllocPure gMemPure;
-	return &gMemPure;
+    static constinit CMemAllocPure gMemPure;
+    return &gMemPure;
 }

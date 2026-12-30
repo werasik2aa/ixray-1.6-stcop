@@ -14,42 +14,42 @@
 
 extern int g_restriction_checker;
 
-class CSpaceRestrictionComposition : 
-	public CSpaceRestrictionBase 
+class CSpaceRestrictionComposition :
+    public CSpaceRestrictionBase
 {
-	friend class CSpaceRestrictionHolder;
+    friend class CSpaceRestrictionHolder;
 public:
-	using CSpaceRestrictionBase::inside;
+    using CSpaceRestrictionBase::inside;
 
 protected:
-	typedef SpaceRestrictionHolder::CBaseRestrictionPtr CBaseRestrictionPtr;
-	typedef xr_vector<CBaseRestrictionPtr> RESTRICTIONS;
+    typedef SpaceRestrictionHolder::CBaseRestrictionPtr CBaseRestrictionPtr;
+    typedef xr_vector<CBaseRestrictionPtr> RESTRICTIONS;
 
 protected:
-	RESTRICTIONS			m_restrictions;
-	shared_str				m_space_restrictors;
-	CSpaceRestrictionHolder	*m_space_restriction_holder;
-	Fsphere					m_sphere;
+    RESTRICTIONS m_restrictions;
+    shared_str m_space_restrictors;
+    CSpaceRestrictionHolder *m_space_restriction_holder;
+    Fsphere m_sphere;
 
 #ifdef DEBUG
 private:
-				void		check_restrictor_type			();
+                void check_restrictor_type();
 #endif // DEBUG
 
 protected:
-	IC			void		merge							(CBaseRestrictionPtr restriction);
+    IC void merge(CBaseRestrictionPtr restriction);
 
 public:
-	IC						CSpaceRestrictionComposition	(CSpaceRestrictionHolder *space_restriction_holder, shared_str space_restrictors);
-	virtual ~CSpaceRestrictionComposition	() override;
-	virtual void		initialize						() override;
-	virtual bool		inside							(const Fsphere &sphere) override;
-	virtual IC shared_str	name							() const override;
-	virtual IC bool		shape							() const override;
-	virtual IC bool		default_restrictor				() const override;
-	virtual Fsphere		sphere							() const override;
+    IC CSpaceRestrictionComposition(CSpaceRestrictionHolder *space_restriction_holder, shared_str space_restrictors);
+    virtual ~CSpaceRestrictionComposition() override;
+    virtual void initialize() override;
+    virtual bool inside(const Fsphere &sphere) override;
+    virtual IC shared_str name() const override;
+    virtual IC bool shape() const override;
+    virtual IC bool default_restrictor() const override;
+    virtual Fsphere sphere() const override;
 #ifdef DEBUG
-				void		test_correctness				();
+                void test_correctness();
 #endif
 };
 
@@ -62,28 +62,28 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CSpaceRestrictionComposition::CSpaceRestrictionComposition	(CSpaceRestrictionHolder *space_restriction_holder, shared_str space_restrictors)
+IC CSpaceRestrictionComposition::CSpaceRestrictionComposition(CSpaceRestrictionHolder *space_restriction_holder, shared_str space_restrictors)
 {
-	VERIFY						(space_restriction_holder);
-	m_space_restriction_holder	= space_restriction_holder;
-	m_space_restrictors			= space_restrictors;
+    VERIFY(space_restriction_holder);
+    m_space_restriction_holder = space_restriction_holder;
+    m_space_restrictors = space_restrictors;
 #ifdef DEBUG
-	check_restrictor_type		();
+    check_restrictor_type();
 #endif // DEBUG
-	++g_restriction_checker;
+    ++g_restriction_checker;
 }
 
-IC	shared_str	CSpaceRestrictionComposition::name					() const
+IC shared_str CSpaceRestrictionComposition::name() const
 {
-	return						(m_space_restrictors);
+    return (m_space_restrictors);
 }
 
-IC	bool CSpaceRestrictionComposition::shape					() const
+IC bool CSpaceRestrictionComposition::shape() const
 {
-	return						(false);
+    return (false);
 }
 
-IC	bool CSpaceRestrictionComposition::default_restrictor		() const
+IC bool CSpaceRestrictionComposition::default_restrictor() const
 {
-	return						(false);
+    return (false);
 }

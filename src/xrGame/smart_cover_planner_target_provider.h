@@ -15,23 +15,23 @@
 
 namespace smart_cover {
 
-class target_provider : 
-	public	CActionBase<animation_planner>
+class target_provider :
+    public CActionBase<animation_planner>
 {
 private:
-	typedef CActionBase<animation_planner> inherited;
+    typedef CActionBase<animation_planner> inherited;
 
 public:
-	target_provider(const target_provider& other) = delete;
-	target_provider& operator=(const target_provider& other) = delete;
-						target_provider					(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
-	virtual void		setup							(animation_planner *object, CPropertyStorage *storage) override;
-	virtual void		initialize						() override;
-	virtual void		finalize						() override;
+    target_provider(const target_provider& other) = delete;
+    target_provider& operator=(const target_provider& other) = delete;
+                        target_provider(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
+    virtual void setup(animation_planner *object, CPropertyStorage *storage) override;
+    virtual void initialize() override;
+    virtual void finalize() override;
 
 private:
-	StalkerDecisionSpace::EWorldProperties m_world_property;
-	u32					m_loophole_value;
+    StalkerDecisionSpace::EWorldProperties m_world_property;
+    u32 m_loophole_value;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -41,11 +41,11 @@ private:
 class target_idle final : public target_provider
 {
 private:
-	typedef target_provider inherited;
+    typedef target_provider inherited;
 
 public:
-						target_idle						(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
-	virtual void		execute							() override;
+                        target_idle(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
+    virtual void execute() override;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -55,12 +55,12 @@ public:
 class target_fire final : public target_provider
 {
 private:
-	typedef target_provider inherited;
+    typedef target_provider inherited;
 
 public:
-						target_fire						(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
-	virtual void		initialize						() override;
-	virtual void		execute							() override;
+                        target_fire(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
+    virtual void initialize() override;
+    virtual void execute() override;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -70,15 +70,15 @@ public:
 class target_fire_no_lookout final : public target_provider
 {
 private:
-	typedef target_provider inherited;
+    typedef target_provider inherited;
 
 public:
-						target_fire_no_lookout			(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
-	virtual void		initialize						() override;
+                        target_fire_no_lookout(animation_planner *object, const char* name, StalkerDecisionSpace::EWorldProperties const &world_property, u32 const &loophole_value);
+    virtual void initialize() override;
 
 private:
-	StalkerDecisionSpace::EWorldProperties m_world_property;
-	u32					m_loophole_value;
+    StalkerDecisionSpace::EWorldProperties m_world_property;
+    u32 m_loophole_value;
 };
 
 } // namespace smart_cover

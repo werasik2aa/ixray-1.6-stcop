@@ -14,26 +14,26 @@
 template <typename _index_type, typename _data_type>
 class CALifeAbstractRegistry : public IPureSerializeObject<IReader,IWriter> {
 public:
-	typedef xr_map<_index_type,_data_type>					OBJECT_REGISTRY;
-	typedef typename OBJECT_REGISTRY::iterator				iterator;
-	typedef typename OBJECT_REGISTRY::const_iterator		const_iterator;
+    typedef xr_map<_index_type,_data_type> OBJECT_REGISTRY;
+    typedef typename OBJECT_REGISTRY::iterator iterator;
+    typedef typename OBJECT_REGISTRY::const_iterator const_iterator;
 
 protected:
-	OBJECT_REGISTRY					m_objects;
+    OBJECT_REGISTRY m_objects;
 
 public:
-	using _data = _data_type;
+    using _data = _data_type;
 
-	IC								CALifeAbstractRegistry	();
-	virtual ~CALifeAbstractRegistry	() override;
-	virtual void					save					(IWriter &memory_stream) override;
-	virtual void					load					(IReader &file_stream) override;
-	void load_legacy_object_ids(IReader& file_stream) requires std::is_same_v<_index_type, ALife::_OBJECT_ID>;
-	virtual void					serialize				(ISaveObject& Object);
-	IC		const OBJECT_REGISTRY	&objects				() const;
-	IC		void					add						(const _index_type &index, _data_type &data, bool no_assert = false);
-	IC		void					remove					(const _index_type &index, bool no_assert = false);
-	IC		_data_type				*object					(const _index_type &index, bool no_assert = false);
+    IC CALifeAbstractRegistry();
+    virtual ~CALifeAbstractRegistry() override;
+    virtual void save(IWriter &memory_stream) override;
+    virtual void load(IReader &file_stream) override;
+    void load_legacy_object_ids(IReader& file_stream) requires std::is_same_v<_index_type, ALife::_OBJECT_ID>;
+    virtual void serialize(ISaveObject& Object);
+    IC const OBJECT_REGISTRY &objects() const;
+    IC void add(const _index_type &index, _data_type &data, bool no_assert = false);
+    IC void remove(const _index_type &index, bool no_assert = false);
+    IC _data_type *object(const _index_type &index, bool no_assert = false);
 };
 
 #include "alife_abstract_registry_inline.h"

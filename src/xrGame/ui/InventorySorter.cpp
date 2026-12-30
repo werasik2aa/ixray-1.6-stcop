@@ -315,7 +315,7 @@ void CInventorySorter::LoadCustomCategories()
 
         shared_str name = pSettings->r_string(path, "name");
         shared_str hint = pSettings->read_if_exists<str_c>(path, "hint", "");
-        
+
         AddCustomCategory(lineName, name, hint);
 
         u32 itemCount = pSettings->line_count(path);
@@ -333,7 +333,7 @@ void CInventorySorter::LoadCustomCategories()
             }
             const char* itemLine = itemName;
 
-            if (xr_strcmp(itemLine, "name") == 0 || xr_strcmp(itemLine, "hint") == 0 || 
+            if (xr_strcmp(itemLine, "name") == 0 || xr_strcmp(itemLine, "hint") == 0 ||
                 xr_strcmp(itemLine, "icon") == 0 || xr_strcmp(itemLine, "show_text") == 0)
             {
                 continue;
@@ -488,23 +488,23 @@ bool CInventorySorter::IsAmmo(PIItem item) const
     {
         return false;
     }
-    
+
     if (smart_cast<CGrenade*>(item) != nullptr)
     {
         return true;
     }
-    
+
     if (smart_cast<CWeaponAmmo*>(item) != nullptr)
     {
         return true;
     }
-    
+
     return false;
 }
 
 bool CInventorySorter::IsArmor(PIItem item) const
 {
-    return smart_cast<CCustomOutfit*>(item) != nullptr || 
+    return smart_cast<CCustomOutfit*>(item) != nullptr ||
            smart_cast<CHelmet*>(item) != nullptr;
 }
 
@@ -941,21 +941,21 @@ bool CInventorySorter::CompareByImportance(PIItem item1, PIItem item2) const
 
 bool CInventorySorter::CompareByNovelty(PIItem item1, PIItem item2, bool noveltyDesc) const
 {
-	// Novelty no longer stores take-time on the item (that broke client_data layout).
-	// Keep the mode as a stable ID/section order so the tab still does something useful.
-	if (!item1 || !item2)
-	{
-		return item1 != nullptr;
-	}
+    // Novelty no longer stores take-time on the item (that broke client_data layout).
+    // Keep the mode as a stable ID/section order so the tab still does something useful.
+    if (!item1 || !item2)
+    {
+        return item1 != nullptr;
+    }
 
-	if (item1->object().cNameSect() == item2->object().cNameSect())
-	{
-		const bool byId = item1->object().ID() > item2->object().ID();
-		return noveltyDesc ? byId : !byId;
-	}
+    if (item1->object().cNameSect() == item2->object().cNameSect())
+    {
+        const bool byId = item1->object().ID() > item2->object().ID();
+        return noveltyDesc ? byId : !byId;
+    }
 
-	const bool bySect = item1->object().cNameSect() > item2->object().cNameSect();
-	return noveltyDesc ? bySect : !bySect;
+    const bool bySect = item1->object().cNameSect() > item2->object().cNameSect();
+    return noveltyDesc ? bySect : !bySect;
 }
 
 void CInventorySorter::ApplyBagListOrder(TIItemContainer& items, EInventoryOrderMode mode) const

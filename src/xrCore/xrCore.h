@@ -27,8 +27,8 @@
 #define ICN __declspec (noinline)
 
 #ifndef DEBUG
-	#pragma inline_depth	( 254 )
-	#pragma inline_recursion( on )
+    #pragma inline_depth	( 254 )
+    #pragma inline_recursion( on )
 #endif
 
 #pragma intrinsic(abs, fabs, fmod, sin, cos, tan, asin, acos, atan, sqrt, exp, log, log10, strcat)
@@ -126,18 +126,18 @@
 template<stack_string<char, 1>::number_type _kSize>
 inline bool operator==(const stack_string<char, _kSize>& left, const shared_str& right)
 {
-	return xr_strcmp(left.c_str(), right.c_str()) == 0;
+    return xr_strcmp(left.c_str(), right.c_str()) == 0;
 }
 
 // stl ext
 struct XRCORE_API xr_rtoken
 {
-    shared_str	name;
-    int	   	id;
-           	xr_rtoken	(const char* _nm, int _id){name=_nm;id=_id;}
+    shared_str name;
+    int id;
+            xr_rtoken(const char* _nm, int _id){name=_nm;id=_id;}
 public:
-    void	rename		(const char* _nm)		{name=_nm;}
-    bool	equal		(const char* _nm)		{return (0==xr_strcmp(*name,_nm));}
+    void rename(const char* _nm) {name=_nm;}
+    bool equal(const char* _nm) {return (0==xr_strcmp(*name,_nm));}
 };
 
 #pragma pack (push,1)
@@ -145,22 +145,22 @@ struct XRCORE_API xr_shortcut
 {
     enum
     {
-        flShift	= 0x20,
-        flCtrl	= 0x40,
-        flAlt	= 0x80,
+        flShift = 0x20,
+        flCtrl = 0x40,
+        flAlt = 0x80,
     };
     union
     {
-    	struct
+        struct
         {
-            u8	 	key;
-            Flags8	ext;
+            u8 key;
+            Flags8 ext;
         };
-        u16		hotkey;
+        u16 hotkey;
     };
-                xr_shortcut		(u8 k, bool a, bool c, bool s):key(k){ext.assign(u8((a?flAlt:0)|(c?flCtrl:0)|(s?flShift:0)));}
-                xr_shortcut		(){ext.zero();key=0;}
-    bool		similar			(const xr_shortcut& v)const{return ext.equal(v.ext)&&(key==v.key);}
+                xr_shortcut(u8 k, bool a, bool c, bool s):key(k){ext.assign(u8((a?flAlt:0)|(c?flCtrl:0)|(s?flShift:0)));}
+                xr_shortcut(){ext.zero();key=0;}
+    bool similar(const xr_shortcut& v)const{return ext.equal(v.ext)&&(key==v.key);}
 };
 #pragma pack (pop)
 
@@ -195,38 +195,38 @@ using xr_optional = std::optional<T>;
 template <class T>
 class destructor
 {
-	T* ptr;
+    T* ptr;
 public:
-	destructor(T* p)	{ ptr=p;			}
-	~destructor()		{ xr_delete(ptr);	}
-	IC T& operator() ()
-	{	return *ptr; }
+    destructor(T* p) { ptr=p; }
+    ~destructor() { xr_delete(ptr); }
+    IC T& operator() ()
+    { return *ptr; }
 };
 
 // ********************************************** The Core definition
-class XRCORE_API xrCore 
+class XRCORE_API xrCore
 {
 public:
-	string64	ApplicationName;
-	string_path	ApplicationPath;
-	string_path	WorkingPath;
-	string64	UserName;
-	string64	CompName;
-	string512	Params;
-    u32			BuildId;
-    Flags64     ParamsData;
+    string64 ApplicationName;
+    string_path ApplicationPath;
+    string_path WorkingPath;
+    string64 UserName;
+    string64 CompName;
+    string512 Params;
+    u32 BuildId;
+    Flags64 ParamsData;
 
 public:
-	void _initialize	(const char* ApplicationName, xrLogger::LogCallback cb=nullptr, bool init_fs=true, const char* fs_fname=nullptr);
-	void StopDiagnostics();
-	void _destroy	    ();
+    void _initialize(const char* ApplicationName, xrLogger::LogCallback cb=nullptr, bool init_fs=true, const char* fs_fname=nullptr);
+    void StopDiagnostics();
+    void _destroy();
 };
 
 //Borland class dll interface
 #define	_BCL
 
 //Borland global function dll interface
-#define	_BGCL	
+#define	_BGCL
 
 namespace Platform
 {

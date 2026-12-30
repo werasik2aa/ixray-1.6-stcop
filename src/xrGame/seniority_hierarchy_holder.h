@@ -14,18 +14,18 @@ class CTeamHierarchyHolder;
 
 class CSeniorityHierarchyHolder {
 private:
-	// Team IDs are stored as u8; cover the entire representable range.
-	enum {max_team_count = 256};
+    // Team IDs are stored as u8; cover the entire representable range.
+    enum {max_team_count = 256};
 
 private:
-	typedef FixedVector<CTeamHierarchyHolder*,max_team_count> TEAM_REGISTRY;
+    typedef FixedVector<CTeamHierarchyHolder*,max_team_count> TEAM_REGISTRY;
 
 private:
-	TEAM_REGISTRY					m_teams;
+    TEAM_REGISTRY m_teams;
 
 public:
-	IC								CSeniorityHierarchyHolder	() { SeniorityHierarchy::assign_svector	(m_teams,max_team_count,0); }
-	virtual							~CSeniorityHierarchyHolder	();
-			CTeamHierarchyHolder	&team						(u32 team_id);
-	IC		const TEAM_REGISTRY		&teams						() const { return								(m_teams); }
+    IC CSeniorityHierarchyHolder() { SeniorityHierarchy::assign_svector(m_teams,max_team_count,0); }
+    virtual ~CSeniorityHierarchyHolder();
+            CTeamHierarchyHolder &team(u32 team_id);
+    IC const TEAM_REGISTRY &teams() const { return (m_teams); }
 };

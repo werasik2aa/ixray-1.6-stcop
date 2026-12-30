@@ -12,20 +12,20 @@
 
 void CPHSplitedShell::Collide()
 {
-	CollideStatic(dSpacedGeom(), CPHObject::SelfPointer());
+    CollideStatic(dSpacedGeom(), CPHObject::SelfPointer());
 }
 
 void CPHSplitedShell::get_spatial_params()
 {
-	spatialParsFromDGeom((dGeomID)m_space, SpatialComponent->sphere.P, AABB, SpatialComponent->sphere.R);
+    spatialParsFromDGeom((dGeomID)m_space, SpatialComponent->sphere.P, AABB, SpatialComponent->sphere.R);
 
-	if (SpatialComponent->sphere.R > m_max_AABBradius)
-	{
-		SpatialComponent->sphere.R = m_max_AABBradius;
-	}
+    if (SpatialComponent->sphere.R > m_max_AABBradius)
+    {
+        SpatialComponent->sphere.R = m_max_AABBradius;
+    }
 }
 
 void CPHSplitedShell::DisableObject()
 {
-	CPHObject::deactivate();
+    CPHObject::deactivate();
 }

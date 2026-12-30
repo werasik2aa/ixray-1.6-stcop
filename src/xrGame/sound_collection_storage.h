@@ -12,23 +12,23 @@
 
 class CSoundCollectionStorage {
 public:
-	typedef CSoundPlayer::CSoundCollectionParams					CSoundCollectionParams;
-	typedef CSoundPlayer::CSoundCollection							CSoundCollection;
-	typedef std::pair<CSoundCollectionParams,CSoundCollection*>		SOUND_COLLECTION_PAIR;
-	typedef xr_vector<SOUND_COLLECTION_PAIR>						OBJECTS;
+    typedef CSoundPlayer::CSoundCollectionParams CSoundCollectionParams;
+    typedef CSoundPlayer::CSoundCollection CSoundCollection;
+    typedef std::pair<CSoundCollectionParams,CSoundCollection*> SOUND_COLLECTION_PAIR;
+    typedef xr_vector<SOUND_COLLECTION_PAIR> OBJECTS;
 
 private:
-	OBJECTS								m_objects;
+    OBJECTS m_objects;
 
 public:
-	CSoundCollectionStorage											();
-	virtual								~CSoundCollectionStorage	();
-			const SOUND_COLLECTION_PAIR	&object						(const CSoundCollectionParams &params);
+    CSoundCollectionStorage();
+    virtual ~CSoundCollectionStorage();
+            const SOUND_COLLECTION_PAIR &object(const CSoundCollectionParams &params);
 };
 
-extern CSoundCollectionStorage			*g_sound_collection_storage;
+extern CSoundCollectionStorage *g_sound_collection_storage;
 
-IC			CSoundCollectionStorage		&sound_collection_storage	();
+IC CSoundCollectionStorage &sound_collection_storage();
 
 ////////////////////////////////////////////////////////////////////////////
 //	Module 		: sound_collection_storage.h
@@ -39,11 +39,11 @@ IC			CSoundCollectionStorage		&sound_collection_storage	();
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CSoundCollectionStorage &sound_collection_storage	()
+IC CSoundCollectionStorage &sound_collection_storage()
 {
-	if (g_sound_collection_storage)
-		return					(*g_sound_collection_storage);
+    if (g_sound_collection_storage)
+        return (*g_sound_collection_storage);
 
-	g_sound_collection_storage	= new CSoundCollectionStorage();
-	return						(*g_sound_collection_storage);
+    g_sound_collection_storage = new CSoundCollectionStorage();
+    return (*g_sound_collection_storage);
 }

@@ -12,26 +12,26 @@ void CLevel::OnGameSpyChallenge(NET_Packet* P)
 {
 #ifdef XR_MP_BUILD
 #ifndef MASTER_GOLD
-	Msg("xrGS::CDKey::Level : Responding on Challenge");
+    Msg("xrGS::CDKey::Level : Responding on Challenge");
 #endif // #ifndef MASTER_GOLD
 
-	u8	Reauth = P->r_u8();
-	string64 ChallengeStr;
-	P->r_stringZ(ChallengeStr);
-	
-	//--------------------------------------------------------------------
-	string128 ResponseStr="";
-	CGameSpy_GCD_Client GCD;
-	GCD.CreateRespond(ResponseStr, ChallengeStr, Reauth);
-	//--------- Send Respond ---------------------------------------------
-	NET_Packet newP;
+    u8 Reauth = P->r_u8();
+    string64 ChallengeStr;
+    P->r_stringZ(ChallengeStr);
 
-	newP.w_begin	(M_GAMESPY_CDKEY_VALIDATION_CHALLENGE_RESPOND);
-	newP.w_stringZ(ResponseStr);
-	Send(newP, net_flags(true, true, true, true));
+    //--------------------------------------------------------------------
+    string128 ResponseStr="";
+    CGameSpy_GCD_Client GCD;
+    GCD.CreateRespond(ResponseStr, ChallengeStr, Reauth);
+    //--------- Send Respond ---------------------------------------------
+    NET_Packet newP;
+
+    newP.w_begin(M_GAMESPY_CDKEY_VALIDATION_CHALLENGE_RESPOND);
+    newP.w_stringZ(ResponseStr);
+    Send(newP, net_flags(true, true, true, true));
 #endif
 
-	g_pGamePersistent->SetLoadStageTitle("st_validating_cdkey");
-	g_pGamePersistent->LoadTitle();
+    g_pGamePersistent->SetLoadStageTitle("st_validating_cdkey");
+    g_pGamePersistent->LoadTitle();
 };
 

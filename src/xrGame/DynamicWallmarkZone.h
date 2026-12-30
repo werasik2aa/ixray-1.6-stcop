@@ -3,7 +3,7 @@
 #include "space_restrictor.h"
 
 class CDynamicWallmarkRegistry
-{	
+{
     CDynamicWallmarkRegistry();
 
     xr_hash_map<shared_str, xr_hash_map<shared_str, FactoryPtr<IWallMarkArray>>> registry;
@@ -14,15 +14,15 @@ public:
     CDynamicWallmarkRegistry& operator=(const CDynamicWallmarkRegistry&) = delete;
     CDynamicWallmarkRegistry(CDynamicWallmarkRegistry&&) = delete;
     CDynamicWallmarkRegistry& operator=(CDynamicWallmarkRegistry&&) = delete;
-	
+
     static CDynamicWallmarkRegistry& Instance();
 
     wm_shader GetWallmarkShader(shared_str shader, shared_str texture);
-	void ClearWallmarks();
+    void ClearWallmarks();
 };
 
 class CDynamicWallmarkZone final :
-    public CSmartZone 
+    public CSmartZone
 {
 private:
     using inherited = CSmartZone;
@@ -44,13 +44,13 @@ protected:
     float h = 1.0f, w = 1.0f, r = 0.0f;
 
     bool CurrentStatus = false;
-	StaticWallmarkHandle::WallmarkHandlePtr handler = nullptr;
+    StaticWallmarkHandle::WallmarkHandlePtr handler = nullptr;
 
 public:
-    virtual bool					net_Spawn(CSE_Abstract* DC) override;
+    virtual bool net_Spawn(CSE_Abstract* DC) override;
 
-    virtual void save (NET_Packet &output_packet) override;
-    virtual void load (IReader &input_packet) override;
+    virtual void save(NET_Packet &output_packet) override;
+    virtual void load(IReader &input_packet) override;
     virtual void Serialize(ISaveObject& Object) override;
 
     void SwitchWallmark(bool isOn);

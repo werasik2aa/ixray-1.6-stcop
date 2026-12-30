@@ -172,7 +172,7 @@ CUIHudStatesWnd::CUIHudStatesWnd()
     m_zone_feel_radius_max = 0.0f;
 
     m_health_blink = pSettings->read_if_exists<float>("actor_condition", "hud_health_blink", 0.f);
-    clamp( m_health_blink, 0.0f, 1.0f );
+    clamp(m_health_blink, 0.0f, 1.0f);
 
     m_fake_indicators_update = false;
     m_arrow = nullptr;
@@ -194,17 +194,17 @@ void CUIHudStatesWnd::reset_ui()
     }
 }
 
-ALife::EInfluenceType CUIHudStatesWnd::get_indik_type( ALife::EHitType hit_type )
+ALife::EInfluenceType CUIHudStatesWnd::get_indik_type(ALife::EHitType hit_type)
 {
     ALife::EInfluenceType iz_type = ALife::infl_max_count;
     switch (hit_type)
     {
-    case ALife::eHitTypeRadiation:      iz_type = ALife::infl_rad;      break;
+    case ALife::eHitTypeRadiation: iz_type = ALife::infl_rad; break;
     case ALife::eHitTypeLightBurn:
-    case ALife::eHitTypeBurn:           iz_type = ALife::infl_fire;     break;
-    case ALife::eHitTypeChemicalBurn:   iz_type = ALife::infl_acid;     break;
-    case ALife::eHitTypeTelepatic:      iz_type = ALife::infl_psi;      break;
-    case ALife::eHitTypeShock:          iz_type = ALife::infl_electra;  break;// it hasnt CStatic
+    case ALife::eHitTypeBurn: iz_type = ALife::infl_fire; break;
+    case ALife::eHitTypeChemicalBurn: iz_type = ALife::infl_acid; break;
+    case ALife::eHitTypeTelepatic: iz_type = ALife::infl_psi; break;
+    case ALife::eHitTypeShock: iz_type = ALife::infl_electra; break;// it hasnt CStatic
 
     case ALife::eHitTypeStrike:
     case ALife::eHitTypeWound:
@@ -219,7 +219,7 @@ ALife::EInfluenceType CUIHudStatesWnd::get_indik_type( ALife::EHitType hit_type 
     return iz_type;
 }
 
-void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
+void CUIHudStatesWnd::InitFromXml(CUIXml& xml, const char* path)
 {
     XML_NODE* stored_root = xml.GetLocalRoot();
     if (xml.NavigateToNode(path))
@@ -229,35 +229,35 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
         xml.SetLocalRoot(new_root);
     }
 
-    m_back            = UIHelper::CreateStatic( xml, "back", this, false );
+    m_back = UIHelper::CreateStatic(xml, "back", this, false);
 
     m_static_weapon = UIHelper::CreateStatic(xml, "static_weapon", this, false);
 
     CUIWindow* healthBarParent = this;
     m_static_health = UIHelper::CreateStatic(xml, "static_health", this, false);
-	if (m_static_health)
-	{
-		healthBarParent = m_static_health;
-	}
+    if (m_static_health)
+    {
+        healthBarParent = m_static_health;
+    }
 
-    m_ui_health_bar   = UIHelper::CreateProgressBar( xml, "progress_bar_health", healthBarParent, false);
-	if (m_ui_health_bar)
-	{
-		m_ui_health_bar->IsExpressionSystem = xml.ReadAttrib("progress_bar_health", 0, "expression", nullptr) != nullptr;
-	}
+    m_ui_health_bar = UIHelper::CreateProgressBar(xml, "progress_bar_health", healthBarParent, false);
+    if (m_ui_health_bar)
+    {
+        m_ui_health_bar->IsExpressionSystem = xml.ReadAttrib("progress_bar_health", 0, "expression", nullptr) != nullptr;
+    }
 
     m_back_v = UIHelper::CreateStatic(xml, "back_v", this, false);
     m_static_armor = UIHelper::CreateStatic(xml, "static_armor", this, false);
 
-    m_resist_back[ALife::infl_rad]  = UIHelper::CreateStatic( xml, "resist_back_rad", this, false );
-    m_resist_back[ALife::infl_fire] = UIHelper::CreateStatic( xml, "resist_back_fire", this, false );
-    m_resist_back[ALife::infl_acid] = UIHelper::CreateStatic( xml, "resist_back_acid", this, false );
-    m_resist_back[ALife::infl_psi]  = UIHelper::CreateStatic( xml, "resist_back_psi", this, false );
+    m_resist_back[ALife::infl_rad] = UIHelper::CreateStatic(xml, "resist_back_rad", this, false);
+    m_resist_back[ALife::infl_fire] = UIHelper::CreateStatic(xml, "resist_back_fire", this, false);
+    m_resist_back[ALife::infl_acid] = UIHelper::CreateStatic(xml, "resist_back_acid", this, false);
+    m_resist_back[ALife::infl_psi] = UIHelper::CreateStatic(xml, "resist_back_psi", this, false);
     m_resist_back_starvation = UIHelper::CreateStatic(xml, "resist_back_starvation", this, false);
     m_resist_back_thirst = UIHelper::CreateStatic(xml, "resist_back_thirst", this, false);
     m_resist_back_sleepiness = UIHelper::CreateStatic(xml, "resist_back_sleepiness", this, false);
     m_resist_back_intoxication = UIHelper::CreateStatic(xml, "resist_back_intoxication", this, false);
-	// electra = no has CStatic!!
+    // electra = no has CStatic!!
 
     UIStackPanelDangers = UIHelper::CreateStackPanel(xml, "indik_stack_panel", this, false);
 
@@ -267,16 +267,16 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
         indicatorParent = UIStackPanelDangers;
     }
 
-    m_indik[ALife::infl_rad]  = UIHelper::CreateStatic( xml, "indik_rad", indicatorParent, false);
-    m_indik[ALife::infl_fire] = UIHelper::CreateStatic( xml, "indik_fire", indicatorParent, false);
-    m_indik[ALife::infl_acid] = UIHelper::CreateStatic( xml, "indik_acid", indicatorParent, false);
-    m_indik[ALife::infl_psi]  = UIHelper::CreateStatic( xml, "indik_psi", indicatorParent, false);
+    m_indik[ALife::infl_rad] = UIHelper::CreateStatic(xml, "indik_rad", indicatorParent, false);
+    m_indik[ALife::infl_fire] = UIHelper::CreateStatic(xml, "indik_fire", indicatorParent, false);
+    m_indik[ALife::infl_acid] = UIHelper::CreateStatic(xml, "indik_acid", indicatorParent, false);
+    m_indik[ALife::infl_psi] = UIHelper::CreateStatic(xml, "indik_psi", indicatorParent, false);
     m_ind_starvation = UIHelper::CreateStatic(xml, "indicator_starvation", indicatorParent, false);
     m_ind_thirst = UIHelper::CreateStatic(xml, "indicator_thirst", indicatorParent, false);
     m_ind_sleepiness = UIHelper::CreateStatic(xml, "indicator_sleepiness", indicatorParent, false);
     m_ind_intoxication = UIHelper::CreateStatic(xml, "indicator_intoxication", indicatorParent, false);
 
-    m_lanim_name                = xml.ReadAttrib( "indik_rad", 0, "light_anim", "" );
+    m_lanim_name = xml.ReadAttrib("indik_rad", 0, "light_anim", "");
 
     CUIWindow* ammoSignParent = this;
     if (m_static_weapon)
@@ -337,7 +337,7 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
     // Fire mode HUD: optional icon mode or localized text labels (explicit XML flags).
     if (xml.NavigateToNode("static_fire_mode", 0))
     {
-        m_fire_mode = UIHelper::CreateStatic( xml, "static_fire_mode", this );
+        m_fire_mode = UIHelper::CreateStatic(xml, "static_fire_mode", this);
         const int use_icon = xml.ReadAttribInt("static_fire_mode", 0, "use_icon", 0);
         const int use_text_labels = xml.ReadAttribInt("static_fire_mode", 0, "use_text_labels", 0);
         m_use_fire_mode_text_labels = (use_text_labels == 1);
@@ -446,17 +446,17 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
 
     const int wpnIconXmlIdx = PickStaticWpnIconXmlIndex(xml);
     m_ui_weapon_icon = UIHelper::Create3dStatic(xml, "static_wpn_icon", wpnIconParent, false, wpnIconXmlIdx);
-	if (m_ui_weapon_icon)
-	{
-		m_ui_weapon_icon->SetShader(InventoryUtilities::GetEquipmentIconsShader());
-		// Apply text style from ammo_text:text if present (AmmoText / addon layouts)
-		if (xml.NavigateToNode("static_wpn_icon:ammo_text:text", wpnIconXmlIdx))
-		{
-			CUIXmlInit::InitText(xml, "static_wpn_icon:ammo_text:text", wpnIconXmlIdx, m_ui_weapon_icon);
-		}
-		//  m_ui_weapon_icon->Enable    ( false );
-		m_ui_weapon_icon_rect = m_ui_weapon_icon->GetWndRect();
-	}
+    if (m_ui_weapon_icon)
+    {
+        m_ui_weapon_icon->SetShader(InventoryUtilities::GetEquipmentIconsShader());
+        // Apply text style from ammo_text:text if present (AmmoText / addon layouts)
+        if (xml.NavigateToNode("static_wpn_icon:ammo_text:text", wpnIconXmlIdx))
+        {
+            CUIXmlInit::InitText(xml, "static_wpn_icon:ammo_text:text", wpnIconXmlIdx, m_ui_weapon_icon);
+        }
+        //  m_ui_weapon_icon->Enable    ( false );
+        m_ui_weapon_icon_rect = m_ui_weapon_icon->GetWndRect();
+    }
 
     m_weapon_icon_show_weapon_name = (xml.ReadAttribInt("static_wpn_icon", wpnIconXmlIdx, "show_weapon_name", 0) != 0);
     m_wpnIconHudMode = EWpnIconHudMode::Legacy;
@@ -523,7 +523,7 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
     }
 
     m_ui_armor_bar = UIHelper::CreateProgressBar(xml, "progress_bar_armor", armorBarParent, false);
-	if (m_ui_armor_bar)
+    if (m_ui_armor_bar)
     {
         m_ui_armor_bar->IsExpressionSystem = xml.ReadAttrib("progress_bar_armor", 0, "expression", nullptr) != nullptr;
     }
@@ -551,10 +551,10 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
     m_back_over_arrow = UIHelper::CreateStatic(xml, "back_over_arrow", this, false);
 
     m_ui_stamina_bar = UIHelper::CreateProgressBar(xml, "progress_bar_stamina", this, false);
-	if (m_ui_stamina_bar)
-	{
-		m_ui_stamina_bar->IsExpressionSystem = xml.ReadAttrib("progress_bar_stamina", 0, "expression", nullptr) != nullptr;
-	}
+    if (m_ui_stamina_bar)
+    {
+        m_ui_stamina_bar->IsExpressionSystem = xml.ReadAttrib("progress_bar_stamina", 0, "expression", nullptr) != nullptr;
+    }
 
     if (xml.NavigateToNode("bleeding", 0))
     {
@@ -580,7 +580,7 @@ void CUIHudStatesWnd::InitFromXml( CUIXml& xml, const char* path )
 
     CaptureContextualBaseColors();
 
-    xml.SetLocalRoot( stored_root );
+    xml.SetLocalRoot(stored_root);
 }
 
 void CUIHudStatesWnd::on_connected()
@@ -591,24 +591,24 @@ void CUIHudStatesWnd::on_connected()
 
 void CUIHudStatesWnd::Load_section()
 {
-    VERIFY( g_pGameLevel );
-    if ( !Level().hud_zones_list )
+    VERIFY(g_pGameLevel);
+    if (!Level().hud_zones_list)
     {
         Level().create_hud_zones_list();
-        VERIFY( Level().hud_zones_list );
+        VERIFY(Level().hud_zones_list);
     }
 
 //  m_actor_radia_factor = pSettings->r_float( "radiation_zone_detector", "actor_radia_factor" );
-    Level().hud_zones_list->load( "all_zone_detector", "zone" );
+    Level().hud_zones_list->load("all_zone_detector", "zone");
 
-    Load_section_type( ALife::infl_rad,     "radiation_zone_detector" );
-    Load_section_type( ALife::infl_fire,    "fire_zone_detector" );
-    Load_section_type( ALife::infl_acid,    "acid_zone_detector" );
-    Load_section_type( ALife::infl_psi,     "psi_zone_detector" );
-    Load_section_type( ALife::infl_electra, "electra_zone_detector" );  //no uistatic
+    Load_section_type(ALife::infl_rad, "radiation_zone_detector");
+    Load_section_type(ALife::infl_fire, "fire_zone_detector");
+    Load_section_type(ALife::infl_acid, "acid_zone_detector");
+    Load_section_type(ALife::infl_psi, "psi_zone_detector");
+    Load_section_type(ALife::infl_electra, "electra_zone_detector"); //no uistatic
 }
 
-void CUIHudStatesWnd::Load_section_type( ALife::EInfluenceType type, const char* section )
+void CUIHudStatesWnd::Load_section_type(ALife::EInfluenceType type, const char* section)
 {
     if (!pSettings->section_exist(section))
     {
@@ -620,31 +620,31 @@ void CUIHudStatesWnd::Load_section_type( ALife::EInfluenceType type, const char*
     {
         m_zone_max_power[type] = 1.0f;
     }*/
-    m_zone_feel_radius[type] = pSettings->r_float( section, "zone_radius" );
-    if ( m_zone_feel_radius[type] <= 0.0f )
+    m_zone_feel_radius[type] = pSettings->r_float(section, "zone_radius");
+    if (m_zone_feel_radius[type] <= 0.0f)
     {
         m_zone_feel_radius[type] = 1.0f;
     }
-    if ( m_zone_feel_radius_max < m_zone_feel_radius[type] )
+    if (m_zone_feel_radius_max < m_zone_feel_radius[type])
     {
         m_zone_feel_radius_max = m_zone_feel_radius[type];
     }
-    m_zone_threshold[type] = pSettings->r_float( section, "threshold" );
+    m_zone_threshold[type] = pSettings->r_float(section, "threshold");
 }
 
 void CUIHudStatesWnd::Update()
 {
     CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
-    if ( !actor )
+    if (!actor)
     {
         return;
     }
 
     UpdateContextualTriggers(actor);
 
-    UpdateHealth( actor );
-    UpdateActiveItemInfo( actor );
-    UpdateIndicators( actor );
+    UpdateHealth(actor);
+    UpdateActiveItemInfo(actor);
+    UpdateIndicators(actor);
 
     UpdateZones();
 
@@ -655,9 +655,9 @@ void CUIHudStatesWnd::Update()
     ApplyContextualAlpha();
 }
 
-void CUIHudStatesWnd::UpdateHealth( CActor* actor )
+void CUIHudStatesWnd::UpdateHealth(CActor* actor)
 {
-	if (m_ui_health_bar && !m_ui_health_bar->IsExpressionSystem)
+    if (m_ui_health_bar && !m_ui_health_bar->IsExpressionSystem)
     {
         float cur_health = actor->GetfHealth();
         m_ui_health_bar->SetProgressPos(iCeil(cur_health * 100.0f * 35.f) / 35.f);
@@ -912,10 +912,10 @@ void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
             {
                 if (m_ui_weapon_icon)
                 {
-					m_ui_weapon_icon->TextureOn();
-					m_ui_weapon_icon->SetText("");
-					m_ui_weapon_icon->SetTextureColor(color_rgba(255, 255, 255, 255));
-					SetAmmoIcon(item->m_section_id);
+                    m_ui_weapon_icon->TextureOn();
+                    m_ui_weapon_icon->SetText("");
+                    m_ui_weapon_icon->SetTextureColor(color_rgba(255, 255, 255, 255));
+                    SetAmmoIcon(item->m_section_id);
                 }
             }
             if (m_static_weapon)
@@ -1095,20 +1095,20 @@ void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
             }
 
             if (m_ui_weapon_icon)
-			{
-				if (displayText.size())
-				{
-					m_ui_weapon_icon->SetTextureColor(color_rgba(255, 255, 255, 0));
-					m_ui_weapon_icon->SetText(displayText.c_str());
-					m_ui_weapon_icon->Show(true);
-				}
-				else
-				{
-					m_ui_weapon_icon->Show(false);
-				}
-			}
+            {
+                if (displayText.size())
+                {
+                    m_ui_weapon_icon->SetTextureColor(color_rgba(255, 255, 255, 0));
+                    m_ui_weapon_icon->SetText(displayText.c_str());
+                    m_ui_weapon_icon->Show(true);
+                }
+                else
+                {
+                    m_ui_weapon_icon->Show(false);
+                }
+            }
         }
-		else if (m_ui_weapon_icon && m_wpnIconHudMode == EWpnIconHudMode::Caliber)
+        else if (m_ui_weapon_icon && m_wpnIconHudMode == EWpnIconHudMode::Caliber)
         {
             // Labels are on caliber_text / caliber_icon; parent must not draw SetAmmoIcon (would cover children visually)
             m_ui_weapon_icon->SetText("");
@@ -1117,7 +1117,7 @@ void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
             m_ui_weapon_icon->SetTextureColor(color_rgba(255, 255, 255, 0));
             m_ui_weapon_icon->Show(true);
         }
-		else if (m_ui_weapon_icon)
+        else if (m_ui_weapon_icon)
         {
             m_ui_weapon_icon->TextureOn();
             m_ui_weapon_icon->SetText("");
@@ -1451,10 +1451,10 @@ void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
     }
     else
     {
-		if (m_ui_weapon_icon)
-		{
-			m_ui_weapon_icon->Show(false);
-		}
+        if (m_ui_weapon_icon)
+        {
+            m_ui_weapon_icon->Show(false);
+        }
         HideCaliberHudWidgets();
 
         if (m_ui_weapon_cur_ammo)
@@ -1631,7 +1631,7 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
 {
     if (!m_ui_weapon_icon)
     {
-		return;
+        return;
     }
 
     if (!sect_name.size())
@@ -1643,8 +1643,8 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
 
     InventoryUtilities::InventoryIconParams icons_struct =
         InventoryUtilities::GetInventoryIconParams(sect_name.c_str());
-	static const bool enable3DIcons = EngineExternal()[EEngineExternalGame::Enable3DIcons];
-	if (enable3DIcons)
+    static const bool enable3DIcons = EngineExternal()[EEngineExternalGame::Enable3DIcons];
+    if (enable3DIcons)
     {
         m_ui_weapon_icon->SetVisual(icons_struct._3d_static_visual);
         m_ui_weapon_icon->SetXYZ(icons_struct._3d_static_rotate);
@@ -1662,7 +1662,7 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
     texture_rect.y1 = icons_struct.inv_grid_y * INV_GRID_HEIGHT(scaleIcon);
     texture_rect.x2 = icons_struct.inv_grid_width * INV_GRID_WIDTH(scaleIcon);
     texture_rect.y2 = icons_struct.inv_grid_height * INV_GRID_HEIGHT(scaleIcon);
-    texture_rect.rb.add             (texture_rect.lt);
+    texture_rect.rb.add(texture_rect.lt);
     m_ui_weapon_icon->GetUIStaticItem().SetTextureRect(texture_rect);
     m_ui_weapon_icon->SetStretchTexture(true);
 
@@ -1701,7 +1701,7 @@ void CUIHudStatesWnd::UpdateZones()
     //m_radia_hit = _max( m_zone_cur_power[it_rad], actor_radia );
 
     CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
-    if ( !actor )
+    if (!actor)
     {
         return;
     }
@@ -1724,10 +1724,10 @@ void CUIHudStatesWnd::UpdateZones()
     m_radia_self = actor->conditions().GetRadiation();
 
     float zone_max_power = actor->conditions().GetZoneMaxPower(ALife::infl_rad);
-    float power          = actor->conditions().GetInjuriousMaterialDamage();
+    float power = actor->conditions().GetInjuriousMaterialDamage();
     power = power / zone_max_power;
-    clamp( power, 0.0f, 1.1f );
-    if ( m_zone_cur_power[ALife::infl_rad] < power )
+    clamp(power, 0.0f, 1.1f);
+    if (m_zone_cur_power[ALife::infl_rad] < power)
     {
         m_zone_cur_power[ALife::infl_rad] = power;
     }
@@ -1744,7 +1744,7 @@ void CUIHudStatesWnd::UpdateZones()
     }
     if (m_arrow_shadow && m_arrow)
     {
-        m_arrow_shadow->SetPos( m_arrow->GetPos() );
+        m_arrow_shadow->SetPos(m_arrow->GetPos());
     }
 /*
     power = actor->conditions().GetPsy();
@@ -1755,18 +1755,18 @@ void CUIHudStatesWnd::UpdateZones()
     }
 */
 
-    if ( !Level().hud_zones_list )
+    if (!Level().hud_zones_list)
     {
         return;
     }
 
     for (int i = 0; i < ALife::infl_max_count; ++i)
     {
-        if ( Device.fTimeDelta < 1.0f )
+        if (Device.fTimeDelta < 1.0f)
         {
             m_zone_cur_power[i] *= 0.9f * (1.0f - Device.fTimeDelta);
         }
-        if ( m_zone_cur_power[i] < 0.01f )
+        if (m_zone_cur_power[i] < 0.01f)
         {
             m_zone_cur_power[i] = 0.0f;
         }
@@ -1774,58 +1774,58 @@ void CUIHudStatesWnd::UpdateZones()
 
     Fvector posf;
     posf.set(Level().CurrentControlEntity()->Position());
-    Level().hud_zones_list->feel_touch_update( posf, m_zone_feel_radius_max );
+    Level().hud_zones_list->feel_touch_update(posf, m_zone_feel_radius_max);
 
-    if ( Level().hud_zones_list->m_ItemInfos.size() == 0 )
+    if (Level().hud_zones_list->m_ItemInfos.size() == 0)
     {
         return;
     }
 
-    CZoneList::ItemsMapIt itb   = Level().hud_zones_list->m_ItemInfos.begin();
-    CZoneList::ItemsMapIt ite   = Level().hud_zones_list->m_ItemInfos.end();
-    for ( ; itb != ite; ++itb )
+    CZoneList::ItemsMapIt itb = Level().hud_zones_list->m_ItemInfos.begin();
+    CZoneList::ItemsMapIt ite = Level().hud_zones_list->m_ItemInfos.end();
+    for (; itb != ite; ++itb)
     {
-        CAnomalyZone*       pZone = itb->first;
-        ITEM_INFO&          zone_info = itb->second;
-        ITEM_TYPE*          zone_type = zone_info.curr_ref;
+        CAnomalyZone* pZone = itb->first;
+        ITEM_INFO& zone_info = itb->second;
+        ITEM_TYPE* zone_type = zone_info.curr_ref;
 
-        ALife::EHitType         hit_type = pZone->GetHitType();
-        ALife::EInfluenceType   z_type = get_indik_type( hit_type );
+        ALife::EHitType hit_type = pZone->GetHitType();
+        ALife::EInfluenceType z_type = get_indik_type(hit_type);
 /*      if ( z_type == indik_type_max )
         {
             continue;
         }
 */
 
-        Fvector P           = Level().CurrentControlEntity()->Position();
-        P.y                 -= 0.5f;
-        float dist_to_zone  = 0.0f;
-        float rad_zone      = 0.0f;
-        pZone->CalcDistanceTo( P, dist_to_zone, rad_zone );
-        clamp( dist_to_zone, 0.0f, flt_max * 0.5f );
+        Fvector P = Level().CurrentControlEntity()->Position();
+        P.y -= 0.5f;
+        float dist_to_zone = 0.0f;
+        float rad_zone = 0.0f;
+        pZone->CalcDistanceTo(P, dist_to_zone, rad_zone);
+        clamp(dist_to_zone, 0.0f, flt_max * 0.5f);
 
-        float fRelPow = ( dist_to_zone / (rad_zone + ((z_type==ALife::infl_max_count) ? 5.0f : m_zone_feel_radius[z_type]) + 0.1f) ) - 0.1f;
+        float fRelPow = (dist_to_zone / (rad_zone + ((z_type==ALife::infl_max_count) ? 5.0f : m_zone_feel_radius[z_type]) + 0.1f)) - 0.1f;
 
         zone_max_power = actor->conditions().GetZoneMaxPower(z_type);
-        power = pZone->Power( dist_to_zone, rad_zone );
+        power = pZone->Power(dist_to_zone, rad_zone);
         //power = power / zone_max_power;
-        clamp( power, 0.0f, 1.1f );
+        clamp(power, 0.0f, 1.1f);
 
-        if ( (z_type!=ALife::infl_max_count) && (m_zone_cur_power[z_type] < power) ) //max
+        if ((z_type!=ALife::infl_max_count) && (m_zone_cur_power[z_type] < power)) //max
         {
             m_zone_cur_power[z_type] = power;
         }
 
-        if ( dist_to_zone < rad_zone + 0.9f * ((z_type==ALife::infl_max_count)?5.0f:m_zone_feel_radius[z_type]) )
+        if (dist_to_zone < rad_zone + 0.9f * ((z_type==ALife::infl_max_count)?5.0f:m_zone_feel_radius[z_type]))
         {
             fRelPow *= 0.6f;
-            if ( dist_to_zone < rad_zone )
+            if (dist_to_zone < rad_zone)
             {
                 fRelPow *= 0.3f;
-                fRelPow *= ( 2.5f - 2.0f * power ); // звук зависит от силы зоны
+                fRelPow *= (2.5f - 2.0f * power); // звук зависит от силы зоны
             }
         }
-        clamp( fRelPow, 0.0f, 1.0f );
+        clamp(fRelPow, 0.0f, 1.0f);
 
         //определить текущую частоту срабатывания сигнала
         zone_info.cur_period = zone_type->freq.x + (zone_type->freq.y - zone_type->freq.x) * (fRelPow * fRelPow);
@@ -1854,7 +1854,7 @@ void CUIHudStatesWnd::UpdateZones()
     }
 }
 
-void CUIHudStatesWnd::UpdateIndicators( CActor* actor )
+void CUIHudStatesWnd::UpdateIndicators(CActor* actor)
 {
     if (m_fake_indicators_update)
     {
@@ -1862,22 +1862,22 @@ void CUIHudStatesWnd::UpdateIndicators( CActor* actor )
     }
 
     UpdateSatiety(actor);
-	UpdateThirst(actor);
-	UpdateSleepiness(actor);
-	UpdateIntoxication(actor);
+    UpdateThirst(actor);
+    UpdateSleepiness(actor);
+    UpdateIntoxication(actor);
 
-    for ( int i = 0; i < it_max ; ++i ) // it_max = ALife::infl_max_count-1
+    for (int i = 0; i < it_max ; ++i) // it_max = ALife::infl_max_count-1
     {
         if (!m_indik[i])
         {
             return;
         }
 
-        UpdateIndicatorType( actor, (ALife::EInfluenceType)i );
+        UpdateIndicatorType(actor, (ALife::EInfluenceType)i);
     }
 }
 
-void CUIHudStatesWnd::UpdateSatiety(CActor* actor) 
+void CUIHudStatesWnd::UpdateSatiety(CActor* actor)
 {
     float satiety = actor->conditions().GetSatiety();
     float satiety_critical = actor->conditions().SatietyCritical();
@@ -1893,11 +1893,11 @@ void CUIHudStatesWnd::UpdateSatiety(CActor* actor)
         {
             m_ind_starvation->SetTextureColor(color_rgba(0, 255, 0, 255));
         }
-        else if (satiety_koef > -0.5f) 
+        else if (satiety_koef > -0.5f)
         {
             m_ind_starvation->SetTextureColor(color_rgba(255, 255, 0, 255));
         }
-        else 
+        else
         {
             m_ind_starvation->SetTextureColor(color_rgba(255, 0, 0, 255));
         }
@@ -1906,108 +1906,108 @@ void CUIHudStatesWnd::UpdateSatiety(CActor* actor)
 
 void CUIHudStatesWnd::UpdateThirst(CActor* actor)
 {
-	const static bool EnableThirst = EngineExternal()[EEngineExternalGame::EnableThirst];
+    const static bool EnableThirst = EngineExternal()[EEngineExternalGame::EnableThirst];
     if (!EnableThirst)
     {
-		return;
+        return;
     }
 
-	float thirst = actor->conditions().GetThirst();
-	float thirst_critical = actor->conditions().ThirstCritical();
-	float thirst_koef = (thirst - thirst_critical) / (thirst >= thirst_critical ? 1 - thirst_critical : thirst_critical);
+    float thirst = actor->conditions().GetThirst();
+    float thirst_critical = actor->conditions().ThirstCritical();
+    float thirst_koef = (thirst - thirst_critical) / (thirst >= thirst_critical ? 1 - thirst_critical : thirst_critical);
 
-	if (m_ind_thirst && thirst_koef > 0.5)
-	{
-		m_ind_thirst->SetTextureColor(color_rgba(255, 255, 255, 255));
-	}
-	else if (m_ind_thirst)
-	{
-		if (thirst_koef > 0.0f)
-		{
-			m_ind_thirst->SetTextureColor(color_rgba(0, 255, 0, 255));
-		}
-		else if (thirst_koef > -0.5f)
-		{
-			m_ind_thirst->SetTextureColor(color_rgba(255, 255, 0, 255));
-		}
-		else
-		{
-			m_ind_thirst->SetTextureColor(color_rgba(255, 0, 0, 255));
-		}
-	}
+    if (m_ind_thirst && thirst_koef > 0.5)
+    {
+        m_ind_thirst->SetTextureColor(color_rgba(255, 255, 255, 255));
+    }
+    else if (m_ind_thirst)
+    {
+        if (thirst_koef > 0.0f)
+        {
+            m_ind_thirst->SetTextureColor(color_rgba(0, 255, 0, 255));
+        }
+        else if (thirst_koef > -0.5f)
+        {
+            m_ind_thirst->SetTextureColor(color_rgba(255, 255, 0, 255));
+        }
+        else
+        {
+            m_ind_thirst->SetTextureColor(color_rgba(255, 0, 0, 255));
+        }
+    }
 }
 
 void CUIHudStatesWnd::UpdateSleepiness(CActor* actor)
 {
-	const static bool EnableSleepiness = EngineExternal()[EEngineExternalGame::EnableSleepiness];
-	if (!EnableSleepiness)
+    const static bool EnableSleepiness = EngineExternal()[EEngineExternalGame::EnableSleepiness];
+    if (!EnableSleepiness)
     {
-		return;
+        return;
     }
 
-	float sleepiness = actor->conditions().GetSleepiness();
-	float sleepiness_critical = actor->conditions().SleepinessCritical();
-	float sleepiness_koef = (sleepiness - sleepiness_critical) / (sleepiness >= sleepiness_critical ? 1 - sleepiness_critical : sleepiness_critical);
+    float sleepiness = actor->conditions().GetSleepiness();
+    float sleepiness_critical = actor->conditions().SleepinessCritical();
+    float sleepiness_koef = (sleepiness - sleepiness_critical) / (sleepiness >= sleepiness_critical ? 1 - sleepiness_critical : sleepiness_critical);
 
-	if (m_ind_sleepiness && sleepiness_koef > 0.5)
-	{
-		m_ind_sleepiness->SetTextureColor(color_rgba(255, 255, 255, 255));
-	}
-	else if (m_ind_sleepiness)
-	{
-		if (sleepiness_koef > 0.0f)
-		{
-			m_ind_sleepiness->SetTextureColor(color_rgba(0, 255, 0, 255));
-		}
-		else if (sleepiness_koef > -0.5f)
-		{
-			m_ind_sleepiness->SetTextureColor(color_rgba(255, 255, 0, 255));
-		}
-		else
-		{
-			m_ind_sleepiness->SetTextureColor(color_rgba(255, 0, 0, 255));
-		}
-	}
+    if (m_ind_sleepiness && sleepiness_koef > 0.5)
+    {
+        m_ind_sleepiness->SetTextureColor(color_rgba(255, 255, 255, 255));
+    }
+    else if (m_ind_sleepiness)
+    {
+        if (sleepiness_koef > 0.0f)
+        {
+            m_ind_sleepiness->SetTextureColor(color_rgba(0, 255, 0, 255));
+        }
+        else if (sleepiness_koef > -0.5f)
+        {
+            m_ind_sleepiness->SetTextureColor(color_rgba(255, 255, 0, 255));
+        }
+        else
+        {
+            m_ind_sleepiness->SetTextureColor(color_rgba(255, 0, 0, 255));
+        }
+    }
 }
 
 void CUIHudStatesWnd::UpdateIntoxication(CActor* actor)
 {
-	const static bool EnableMedIntoxication = EngineExternal()[EEngineExternalGame::EnableMedIntoxication];
-	if (!EnableMedIntoxication)
-	{
-		return;
-	}
+    const static bool EnableMedIntoxication = EngineExternal()[EEngineExternalGame::EnableMedIntoxication];
+    if (!EnableMedIntoxication)
+    {
+        return;
+    }
 
-	float intoxication = actor->conditions().GetIntoxication();
-	float intoxication_critical = actor->conditions().IntoxicationCritical();
-	float intoxication_koef = (intoxication - intoxication_critical) / (intoxication >= intoxication_critical ? 1 - intoxication_critical : intoxication_critical);
+    float intoxication = actor->conditions().GetIntoxication();
+    float intoxication_critical = actor->conditions().IntoxicationCritical();
+    float intoxication_koef = (intoxication - intoxication_critical) / (intoxication >= intoxication_critical ? 1 - intoxication_critical : intoxication_critical);
 
-	if (m_ind_intoxication && intoxication_koef > 0.5)
-	{
-		m_ind_intoxication->SetTextureColor(color_rgba(255, 255, 255, 255));
-	}
-	else if (m_ind_intoxication)
-	{
-		if (intoxication_koef > 0.0f)
-		{
-			m_ind_intoxication->SetTextureColor(color_rgba(0, 255, 0, 255));
-		}
-		else if (intoxication_koef > -0.5f)
-		{
-			m_ind_intoxication->SetTextureColor(color_rgba(255, 255, 0, 255));
-		}
-		else
-		{
-			m_ind_intoxication->SetTextureColor(color_rgba(255, 0, 0, 255));
-		}
-	}
+    if (m_ind_intoxication && intoxication_koef > 0.5)
+    {
+        m_ind_intoxication->SetTextureColor(color_rgba(255, 255, 255, 255));
+    }
+    else if (m_ind_intoxication)
+    {
+        if (intoxication_koef > 0.0f)
+        {
+            m_ind_intoxication->SetTextureColor(color_rgba(0, 255, 0, 255));
+        }
+        else if (intoxication_koef > -0.5f)
+        {
+            m_ind_intoxication->SetTextureColor(color_rgba(255, 255, 0, 255));
+        }
+        else
+        {
+            m_ind_intoxication->SetTextureColor(color_rgba(255, 0, 0, 255));
+        }
+    }
 }
 
-void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType type )
+void CUIHudStatesWnd::UpdateIndicatorType(CActor* actor, ALife::EInfluenceType type)
 {
-    if ( type < ALife::infl_rad || ALife::infl_psi < type )
+    if (type < ALife::infl_rad || ALife::infl_psi < type)
     {
-        VERIFY2( 0, "Failed EIndicatorType for CStatic!" );
+        VERIFY2(0, "Failed EIndicatorType for CStatic!");
         return;
     }
     if (!m_indik[type])
@@ -2015,10 +2015,10 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
         return;
     }
 
-    constexpr u32 c_white  = color_rgba( 255, 255, 255, 255 );
-    constexpr u32 c_green  = color_rgba( 0, 255, 0, 255 );
-    constexpr u32 c_yellow = color_rgba( 255, 255, 0, 255 );
-    constexpr u32 c_red    = color_rgba( 255, 0, 0, 255 );
+    constexpr u32 c_white = color_rgba(255, 255, 255, 255);
+    constexpr u32 c_green = color_rgba(0, 255, 0, 255);
+    constexpr u32 c_yellow = color_rgba(255, 255, 0, 255);
+    constexpr u32 c_red = color_rgba(255, 0, 0, 255);
 
     const char* texture = "";
     string256 str;
@@ -2030,14 +2030,14 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
         case ALife::infl_psi: texture = "ui_inGame2_triangle_Psy_"; break;
         default: NODEFAULT;
     }
-    float           hit_power = m_zone_cur_power[type];
-    ALife::EHitType hit_type  = m_zone_hit_type[type];
+    float hit_power = m_zone_cur_power[type];
+    ALife::EHitType hit_type = m_zone_hit_type[type];
 
     CCustomOutfit* outfit = actor->GetOutfit();
     CHelmet* helmet = actor->GetHelmet();
-    float protect = (outfit) ? outfit->GetDefHitTypeProtection( hit_type ) : 0.0f;
+    float protect = (outfit) ? outfit->GetDefHitTypeProtection(hit_type) : 0.0f;
     protect += (helmet) ? helmet->GetDefHitTypeProtection(hit_type) : 0.0f;
-    protect += actor->GetProtection_ArtefactsOnBelt( hit_type );
+    protect += actor->GetProtection_ArtefactsOnBelt(hit_type);
 
     CEntityCondition::BOOSTER_MAP& cur_booster_influences = actor->conditions().GetCurBoosterInfluences();
     CEntityCondition::BOOSTER_MAP::const_iterator it;
@@ -2097,9 +2097,9 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
     }
 
     m_indik[type]->Show(true);
-    if ( hit_power <= protect )
+    if (hit_power <= protect)
     {
-        SwitchLA( false, type );
+        SwitchLA(false, type);
         xr_sprintf(str, sizeof(str), "%s%s", texture, "green");
         texture = str;
 
@@ -2112,12 +2112,12 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
             m_indik[type]->SetTextureColor(c_green);
         }
 
-        actor->conditions().SetZoneDanger( 0.0f, type );
+        actor->conditions().SetZoneDanger(0.0f, type);
         return;
     }
-    if ( hit_power - protect < m_zone_threshold[type] )
+    if (hit_power - protect < m_zone_threshold[type])
     {
-        SwitchLA( false, type );
+        SwitchLA(false, type);
         xr_sprintf(str, sizeof(str), "%s%s", texture, "yellow");
         texture = str;
 
@@ -2130,10 +2130,10 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
             m_indik[type]->SetTextureColor(c_yellow);
         }
 
-        actor->conditions().SetZoneDanger( 0.0f, type );
+        actor->conditions().SetZoneDanger(0.0f, type);
         return;
     }
-    SwitchLA( true, type );
+    SwitchLA(true, type);
     xr_sprintf(str, sizeof(str), "%s%s", texture, "red");
     texture = str;
 
@@ -2150,29 +2150,29 @@ void CUIHudStatesWnd::UpdateIndicatorType( CActor* actor, ALife::EInfluenceType 
     actor->conditions().SetZoneDanger((hit_power-protect)/actor->conditions().GetZoneMaxPower(hit_type), type);
 }
 
-void CUIHudStatesWnd::SwitchLA( bool state, ALife::EInfluenceType type )
+void CUIHudStatesWnd::SwitchLA(bool state, ALife::EInfluenceType type)
 {
-    if ( state == m_cur_state_LA[type] || !m_indik[type])
+    if (state == m_cur_state_LA[type] || !m_indik[type])
     {
         return;
     }
 
-    if ( state )
+    if (state)
     {
-        m_indik[type]->SetColorAnimation( m_lanim_name.c_str(), LA_CYCLIC|LA_TEXTURECOLOR);
+        m_indik[type]->SetColorAnimation(m_lanim_name.c_str(), LA_CYCLIC|LA_TEXTURECOLOR);
         m_cur_state_LA[type] = true;
     }
     else
     {
-        m_indik[type]->SetColorAnimation( nullptr, 0);//off
+        m_indik[type]->SetColorAnimation(nullptr, 0);//off
         m_cur_state_LA[type] = false;
     }
 }
 
-float CUIHudStatesWnd::get_zone_cur_power( ALife::EHitType hit_type )
+float CUIHudStatesWnd::get_zone_cur_power(ALife::EHitType hit_type)
 {
-    ALife::EInfluenceType iz_type = get_indik_type( hit_type );
-    if ( iz_type == ALife::infl_max_count )
+    ALife::EInfluenceType iz_type = get_indik_type(hit_type);
+    if (iz_type == ALife::infl_max_count)
     {
         return 0.0f;
     }
@@ -2201,9 +2201,9 @@ void CUIHudStatesWnd::DrawZoneIndicators()
 void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
 {
     ALife::EInfluenceType type = (ALife::EInfluenceType)t;
-    if ( type < ALife::infl_rad || ALife::infl_psi < type )
+    if (type < ALife::infl_rad || ALife::infl_psi < type)
     {
-        VERIFY2( 0, "Failed EIndicatorType for CStatic!" );
+        VERIFY2(0, "Failed EIndicatorType for CStatic!");
         return;
     }
 
@@ -2223,14 +2223,14 @@ void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
         case ALife::infl_psi: texture = "ui_inGame2_triangle_Psy_"; break;
         default: NODEFAULT;
     }
-    float           hit_power = power;
-    ALife::EHitType hit_type  = m_zone_hit_type[type];
+    float hit_power = power;
+    ALife::EHitType hit_type = m_zone_hit_type[type];
 
     CCustomOutfit* outfit = actor->GetOutfit();
     CHelmet* helmet = actor->GetHelmet();
-    float protect = (outfit) ? outfit->GetDefHitTypeProtection( hit_type ) : 0.0f;
+    float protect = (outfit) ? outfit->GetDefHitTypeProtection(hit_type) : 0.0f;
     protect += (helmet) ? helmet->GetDefHitTypeProtection(hit_type) : 0.0f;
-    protect += actor->GetProtection_ArtefactsOnBelt( hit_type );
+    protect += actor->GetProtection_ArtefactsOnBelt(hit_type);
 
     CEntityCondition::BOOSTER_MAP cur_booster_influences = actor->conditions().GetCurBoosterInfluences();
     CEntityCondition::BOOSTER_MAP::const_iterator it;
@@ -2259,37 +2259,37 @@ void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
         }
     }
 
-    float max_power = actor->conditions().GetZoneMaxPower( hit_type );
+    float max_power = actor->conditions().GetZoneMaxPower(hit_type);
     protect = protect / max_power; // = 0..1
 
-    if ( hit_power < EPS )
+    if (hit_power < EPS)
     {
         m_indik[type]->Show(false);
-        actor->conditions().SetZoneDanger( 0.0f, type );
+        actor->conditions().SetZoneDanger(0.0f, type);
         return;
     }
 
     m_indik[type]->Show(true);
-    if ( hit_power < protect )
+    if (hit_power < protect)
     {
         xr_sprintf(str, sizeof(str), "%s%s", texture, "green");
         texture = str;
         m_indik[type]->InitTexture(texture);
-        actor->conditions().SetZoneDanger( 0.0f, type );
+        actor->conditions().SetZoneDanger(0.0f, type);
         return;
     }
-    if ( hit_power - protect < m_zone_threshold[type] )
+    if (hit_power - protect < m_zone_threshold[type])
     {
         xr_sprintf(str, sizeof(str), "%s%s", texture, "yellow");
         texture = str;
         m_indik[type]->InitTexture(texture);
-        actor->conditions().SetZoneDanger( 0.0f, type );
+        actor->conditions().SetZoneDanger(0.0f, type);
         return;
     }
     xr_sprintf(str, sizeof(str), "%s%s", texture, "red");
     texture = str;
     m_indik[type]->InitTexture(texture);
-    actor->conditions().SetZoneDanger( hit_power - protect, type );
+    actor->conditions().SetZoneDanger(hit_power - protect, type);
 }
 
 void CUIHudStatesWnd::EnableFakeIndicators(bool enable)

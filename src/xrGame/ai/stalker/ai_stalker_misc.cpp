@@ -31,182 +31,182 @@
 #include "../../visual_memory_manager.h"
 #include "../../agent_enemy_manager.h"
 
-const u32 TOLLS_INTERVAL					= 2000;
-const u32 GRENADE_INTERVAL					= 0*1000;
-const float FRIENDLY_GRENADE_ALARM_DIST		= 5.f;
-const u32 DANGER_INFINITE_INTERVAL			= 60000000;
-const float DANGER_EXPLOSIVE_DISTANCE		= 10.f;
+const u32 TOLLS_INTERVAL = 2000;
+const u32 GRENADE_INTERVAL = 0*1000;
+const float FRIENDLY_GRENADE_ALARM_DIST = 5.f;
+const u32 DANGER_INFINITE_INTERVAL = 60000000;
+const float DANGER_EXPLOSIVE_DISTANCE = 10.f;
 
-bool CAI_Stalker::useful		(const CItemManager *manager, const CGameObject *object) const
+bool CAI_Stalker::useful(const CItemManager *manager, const CGameObject *object) const
 {
-	CGameObject* GO = const_cast<CGameObject*>(object);
-	if (!GO) return false;
+    CGameObject* GO = const_cast<CGameObject*>(object);
+    if (!GO) return false;
 
-	const CExplosive *explosive = GO->cast_explosive();
+    const CExplosive *explosive = GO->cast_explosive();
 
-	if (explosive && GO->cast_inventory_item())
-		agent_manager().location().add	(new CDangerObjectLocation(object,Device.dwTimeGlobal,DANGER_INFINITE_INTERVAL,DANGER_EXPLOSIVE_DISTANCE));
+    if (explosive && GO->cast_inventory_item())
+        agent_manager().location().add(new CDangerObjectLocation(object,Device.dwTimeGlobal,DANGER_INFINITE_INTERVAL,DANGER_EXPLOSIVE_DISTANCE));
 
-	if (explosive && (explosive->CurrentParentID() != ALife::INVALID_OBJECT_ID))
-	{
-		agent_manager().explosive().register_explosive(explosive,object);
-		if(CObject* O = Level().Objects.net_Find(explosive->CurrentParentID()))
-		{
-			if (CEntityAlive* entity_alive = O->cast_entity_alive())
-				memory().danger().add(CDangerObject(entity_alive, object->Position(), Device.dwTimeGlobal, CDangerObject::eDangerTypeGrenade, CDangerObject::eDangerPerceiveTypeVisual, object));
-		}
-	}
+    if (explosive && (explosive->CurrentParentID() != ALife::INVALID_OBJECT_ID))
+    {
+        agent_manager().explosive().register_explosive(explosive,object);
+        if (CObject* O = Level().Objects.net_Find(explosive->CurrentParentID()))
+        {
+            if (CEntityAlive* entity_alive = O->cast_entity_alive())
+                memory().danger().add(CDangerObject(entity_alive, object->Position(), Device.dwTimeGlobal, CDangerObject::eDangerTypeGrenade, CDangerObject::eDangerPerceiveTypeVisual, object));
+        }
+    }
 
-	if (!memory().item().useful(object))
-		return			(false);
+    if (!memory().item().useful(object))
+        return (false);
 
-	CInventoryItem* inventory_item = GO->cast_inventory_item();
+    CInventoryItem* inventory_item = GO->cast_inventory_item();
 
-	if(GO->cast_missile())
-	{
-		const CBolt* bolt = GO->cast_bolt();
-		if (bolt)
-			return			(false);
-	}
+    if (GO->cast_missile())
+    {
+        const CBolt* bolt = GO->cast_bolt();
+        if (bolt)
+            return (false);
+    }
 
-	CInventory			*inventory_non_const = const_cast<CInventory*>(&inventory());
-	if (!inventory_non_const->CanTakeItem(inventory_item))
-		return			(false);
+    CInventory *inventory_non_const = const_cast<CInventory*>(&inventory());
+    if (!inventory_non_const->CanTakeItem(inventory_item))
+        return (false);
 
-	return				(true);
+    return (true);
 }
 
-float CAI_Stalker::evaluate		(const CItemManager *manager, const CGameObject *object) const
+float CAI_Stalker::evaluate(const CItemManager *manager, const CGameObject *object) const
 {
-	float				distance = Position().distance_to_sqr(object->Position());
-	distance			= !fis_zero(distance) ? distance : EPS_L;
-	return				(distance);
+    float distance = Position().distance_to_sqr(object->Position());
+    distance = !fis_zero(distance) ? distance : EPS_L;
+    return (distance);
 }
 
-bool CAI_Stalker::useful		(const CEnemyManager *manager, const CEntityAlive *object) const
+bool CAI_Stalker::useful(const CEnemyManager *manager, const CEntityAlive *object) const
 {
-	if (!agent_manager().enemy().useful_enemy(object,this))
-		return			(false);
+    if (!agent_manager().enemy().useful_enemy(object,this))
+        return (false);
 
-	return				(memory().enemy().useful(object));
+    return (memory().enemy().useful(object));
 }
 
-ALife::ERelationType CAI_Stalker::tfGetRelationType	(const CEntityAlive *tpEntityAlive) const
+ALife::ERelationType CAI_Stalker::tfGetRelationType(const CEntityAlive *tpEntityAlive) const
 {
-	CEntityAlive* EAO = const_cast<CEntityAlive*>(tpEntityAlive);
-	const CInventoryOwner* pOtherIO = EAO->cast_inventory_owner();	
-	ALife::ERelationType relation = ALife::eRelationTypeDummy;
-		
-	if(pOtherIO && !(const_cast<CEntityAlive*>(tpEntityAlive)->cast_base_monster()))
-		relation = RELATION_REGISTRY().GetRelationType(static_cast<const CInventoryOwner*>(this), pOtherIO);
-	
-	if(ALife::eRelationTypeDummy != relation)
-		return relation;
-	else
-		return inherited::tfGetRelationType(tpEntityAlive);
+    CEntityAlive* EAO = const_cast<CEntityAlive*>(tpEntityAlive);
+    const CInventoryOwner* pOtherIO = EAO->cast_inventory_owner();
+    ALife::ERelationType relation = ALife::eRelationTypeDummy;
+
+    if (pOtherIO && !(const_cast<CEntityAlive*>(tpEntityAlive)->cast_base_monster()))
+        relation = RELATION_REGISTRY().GetRelationType(static_cast<const CInventoryOwner*>(this), pOtherIO);
+
+    if (ALife::eRelationTypeDummy != relation)
+        return relation;
+    else
+        return inherited::tfGetRelationType(tpEntityAlive);
 }
 
-void CAI_Stalker::react_on_grenades		()
+void CAI_Stalker::react_on_grenades()
 {
-	CMemberOrder::CGrenadeReaction	&reaction = agent_manager().member().member(this).grenade_reaction();
-	if (!reaction.m_processing)
-		return;
+    CMemberOrder::CGrenadeReaction &reaction = agent_manager().member().member(this).grenade_reaction();
+    if (!reaction.m_processing)
+        return;
 
-	if (Device.dwTimeGlobal < reaction.m_time + GRENADE_INTERVAL)
-		return;
+    if (Device.dwTimeGlobal < reaction.m_time + GRENADE_INTERVAL)
+        return;
 
 //	u32							interval = AFTER_GRENADE_DESTROYED_INTERVAL;
-	CExplosive* cast_explosive = const_cast<CExplosive*>(reaction.m_grenade);
-	const CMissile				*missile = cast_explosive != nullptr ? cast_explosive->cast_missile() : nullptr;
+    CExplosive* cast_explosive = const_cast<CExplosive*>(reaction.m_grenade);
+    const CMissile *missile = cast_explosive != nullptr ? cast_explosive->cast_missile() : nullptr;
 //	if (missile && (missile->destroy_time() > Device.dwTimeGlobal))
 //		interval				= missile->destroy_time() - Device.dwTimeGlobal + AFTER_GRENADE_DESTROYED_INTERVAL;
 //	m_object->agent_manager().add_danger_location(reaction.m_game_object->Position(),Device.dwTimeGlobal,interval,GRENADE_RADIUS);
 
-	if (missile && agent_manager().member().group_behaviour()) {
+    if (missile && agent_manager().member().group_behaviour()) {
 //		Msg						("%6d : Stalker %s : grenade reaction",Device.dwTimeGlobal,*m_object->cName());
-		CObject* O = Level().Objects.net_Find(reaction.m_grenade->CurrentParentID());
-		if (!O || O->getDestroy()) return;
-		CEntityAlive			*initiator = O->cast_entity_alive();
+        CObject* O = Level().Objects.net_Find(reaction.m_grenade->CurrentParentID());
+        if (!O || O->getDestroy()) return;
+        CEntityAlive *initiator = O->cast_entity_alive();
 /*		VERIFY2					(
-			initiator,
-			make_string(
-				"grenade[%d][%s], parent[%d]",
-				missile->ID(),
-				missile->cName().c_str(),
-				reaction.m_grenade->CurrentParentID()
-			)
-		);
+            initiator,
+            make_string(
+                "grenade[%d][%s], parent[%d]",
+                missile->ID(),
+                missile->cName().c_str(),
+                reaction.m_grenade->CurrentParentID()
+            )
+        );
 */
-		if (initiator) {
-			if (is_relation_enemy(initiator))
-				sound().play		(StalkerSpace::eStalkerSoundGrenadeAlarm);
-			else
-				if (missile->Position().distance_to(Position()) < FRIENDLY_GRENADE_ALARM_DIST) {
-					u32 const time	= missile->destroy_time() >= Device.dwTimeGlobal ? u32(missile->destroy_time() - Device.dwTimeGlobal) : 0;
-					sound().play	( StalkerSpace::eStalkerSoundFriendlyGrenadeAlarm, time + 1500, time + 1000 );
-				}
-		}
-	}
+        if (initiator) {
+            if (is_relation_enemy(initiator))
+                sound().play(StalkerSpace::eStalkerSoundGrenadeAlarm);
+            else
+                if (missile->Position().distance_to(Position()) < FRIENDLY_GRENADE_ALARM_DIST) {
+                    u32 const time = missile->destroy_time() >= Device.dwTimeGlobal ? u32(missile->destroy_time() - Device.dwTimeGlobal) : 0;
+                    sound().play(StalkerSpace::eStalkerSoundFriendlyGrenadeAlarm, time + 1500, time + 1000);
+                }
+        }
+    }
 
-	reaction.clear				();
+    reaction.clear();
 }
 
-void CAI_Stalker::react_on_member_death	()
+void CAI_Stalker::react_on_member_death()
 {
-	CMemberOrder::CMemberDeathReaction	&reaction = agent_manager().member().member(this).member_death_reaction();
-	if (!reaction.m_processing)
-		return;
+    CMemberOrder::CMemberDeathReaction &reaction = agent_manager().member().member(this).member_death_reaction();
+    if (!reaction.m_processing)
+        return;
 
-	if (Device.dwTimeGlobal < reaction.m_time + TOLLS_INTERVAL)
-		return;
+    if (Device.dwTimeGlobal < reaction.m_time + TOLLS_INTERVAL)
+        return;
 
-	if (agent_manager().member().group_behaviour()) {
-		if (!reaction.m_member->g_Alive())
-			sound().play		( StalkerSpace::eStalkerSoundTolls, 3000, 2000 );
-		else
-			sound().play		( StalkerSpace::eStalkerSoundWounded, 3000, 2000 );
-	}
+    if (agent_manager().member().group_behaviour()) {
+        if (!reaction.m_member->g_Alive())
+            sound().play(StalkerSpace::eStalkerSoundTolls, 3000, 2000);
+        else
+            sound().play(StalkerSpace::eStalkerSoundWounded, 3000, 2000);
+    }
 
-	reaction.clear				();
+    reaction.clear();
 }
 
-void CAI_Stalker::process_enemies		()
+void CAI_Stalker::process_enemies()
 {
-	if (memory().enemy().selected())
-		return;
+    if (memory().enemy().selected())
+        return;
 
-	PROF_EVENT("process enumies");
+    PROF_EVENT("process enumies");
 
-	typedef CVisualMemoryManager::VISIBLES	VISIBLES;
+    typedef CVisualMemoryManager::VISIBLES VISIBLES;
 
-	u64				mask = memory().visual().mask();
-	VISIBLES::const_iterator	I = memory().visual().objects().begin();
-	VISIBLES::const_iterator	E = memory().visual().objects().end();
-	for ( ; I != E; ++I) {
-		if (!(*I).visible(mask))
-			continue;
-		CGameObject* GO = const_cast<CGameObject*>((*I).m_object);
-		const CAI_Stalker		*member = GO ? GO->cast_stalker() : NULL;
-		if (!member)
-			continue;
+    u64 mask = memory().visual().mask();
+    VISIBLES::const_iterator I = memory().visual().objects().begin();
+    VISIBLES::const_iterator E = memory().visual().objects().end();
+    for (; I != E; ++I) {
+        if (!(*I).visible(mask))
+            continue;
+        CGameObject* GO = const_cast<CGameObject*>((*I).m_object);
+        const CAI_Stalker *member = GO ? GO->cast_stalker() : NULL;
+        if (!member)
+            continue;
 
-		if (is_relation_enemy(member))
-			continue;
+        if (is_relation_enemy(member))
+            continue;
 
-		if (!member->g_Alive())
-			continue;
+        if (!member->g_Alive())
+            continue;
 
-		if (!member->memory().enemy().selected()) {
-			if (!memory().danger().selected() && member->memory().danger().selected())
-				memory().danger().add(*member->memory().danger().selected());
-			continue;
-		}
+        if (!member->memory().enemy().selected()) {
+            if (!memory().danger().selected() && member->memory().danger().selected())
+                memory().danger().add(*member->memory().danger().selected());
+            continue;
+        }
 
-		// Only transfer enemy if I can see member at this very moment!
-		if (!memory().visual().visible_now(member))
-			continue;
+        // Only transfer enemy if I can see member at this very moment!
+        if (!memory().visual().visible_now(member))
+            continue;
 
-		memory().make_object_visible_somewhen	(member->memory().enemy().selected());
-		break;
-	}
+        memory().make_object_visible_somewhen(member->memory().enemy().selected());
+        break;
+    }
 }

@@ -11,32 +11,32 @@ class CUIXml;
 
 namespace tinyxml2
 {
-	class XMLNode;
+    class XMLNode;
 }
 
 class UITeamHeader final : public CUIWindow
 {
 private:
-	typedef	CUIWindow									inherited;
-	
-	typedef associative_vector<shared_str, CUIStatic*>		FieldsStatics;
-	typedef associative_vector<shared_str, CUIStatic*>		ColumnsStatics;
-	typedef associative_vector<shared_str, STRING_VALUE>	TranslatedStrings;
-	
-	FieldsStatics				m_field_fillers;
-	ColumnsStatics				m_columns_statics;
-	TranslatedStrings			m_translated_strings;
+    typedef CUIWindow inherited;
 
-	UITeamState const * const	m_parent;
-	tinyxml2::XMLNode*					m_team_header_root;
+    typedef associative_vector<shared_str, CUIStatic*> FieldsStatics;
+    typedef associative_vector<shared_str, CUIStatic*> ColumnsStatics;
+    typedef associative_vector<shared_str, STRING_VALUE> TranslatedStrings;
 
-	void			InitColumnsStatics	(CUIXml& uiXml);
-	void			InitFieldsStatics	(CUIXml& uiXml);
+    FieldsStatics m_field_fillers;
+    ColumnsStatics m_columns_statics;
+    TranslatedStrings m_translated_strings;
+
+    UITeamState const * const m_parent;
+    tinyxml2::XMLNode* m_team_header_root;
+
+    void InitColumnsStatics(CUIXml& uiXml);
+    void InitFieldsStatics(CUIXml& uiXml);
 public:
-					UITeamHeader	(UITeamState const * const parent);
-	virtual ~UITeamHeader	() override;
-			void	Init			(CUIXml& uiXml, const char* path);
-	virtual void	Update			() override;
+                    UITeamHeader(UITeamState const * const parent);
+    virtual ~UITeamHeader() override;
+            void Init(CUIXml& uiXml, const char* path);
+    virtual void Update() override;
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 };

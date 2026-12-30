@@ -10,17 +10,17 @@ struct FSlideWindowItem;
 namespace XRay::Geom
 {
     using ChunkHeader = hdrLEVEL;
-    
+
     using VBCPTR = const VBContainerBase*;
     using IBCPTR = const IBContainerBase*;
     using SWICPTR = const SWIContainerBase*;
-    using BuffPtr =  const xr_vector<u8>*;
+    using BuffPtr = const xr_vector<u8>*;
 
     class XRCORE_API IFormat
     {
-    protected:        
+    protected:
         ChunkHeader Header = {};
-        
+
     public:
         IFormat();
         virtual ~IFormat() = default;
@@ -29,14 +29,14 @@ namespace XRay::Geom
         IFormat& operator=(const IFormat&) = delete;
         IFormat(IFormat&&) = default;
         IFormat& operator=(IFormat&&) = default;
-        
+
         virtual bool Write(xr_string_view FileName, xr_string_view Extension) = 0;
         virtual bool Read(xr_string_view FileName, xr_string_view Extension) = 0;
-        
+
         virtual void AddVBData(const VBContainerBase& data) = 0;
         virtual void AddIBData(const IBContainerBase& data) = 0;
         virtual void AddSWIData(const SWIContainerBase& data) = 0;
-        
+
         virtual void AddVBData(const xr_vector<u8>& data) = 0;
         virtual void AddIBData(const xr_vector<u8>& data) = 0;
         virtual void AddSWIData(const xr_vector<u8>& data) = 0;
@@ -48,18 +48,18 @@ namespace XRay::Geom
         virtual bool HasVBData() const = 0;
         virtual bool HasIBData() const = 0;
         virtual bool HasSWIData() const = 0;
-    
+
         ChunkHeader& GetHeader() {return Header;}
         const ChunkHeader& GetHeader() const {return Header;}
     };
 
     class XRCORE_API CGeomVanillaFormat : public IFormat
-    {        
+    {
         std::variant<std::monostate, VBCPTR, BuffPtr, IReader*> VB;
         std::variant<std::monostate, IBCPTR, BuffPtr, IReader*> IB;
         std::variant<std::monostate, SWICPTR, BuffPtr, IReader*> SWI;
         IReader* FileReader = nullptr;
-        
+
     public:
         ~CGeomVanillaFormat() override;
 
@@ -90,7 +90,7 @@ namespace XRay::Geom
         std::variant<std::monostate, SWICPTR, BuffPtr, CMultiReader*> SWI = {};
         xr_vector<IReader*> FileReader = {};
         size_t ChunksNum = 0;
-        
+
     public:
         CGeomVanillaChunkedFormat(size_t ChunksNum): ChunksNum(ChunksNum) {}
         ~CGeomVanillaChunkedFormat() override;
@@ -113,7 +113,7 @@ namespace XRay::Geom
        virtual bool HasVBData() const override;
        virtual bool HasIBData() const override;
        virtual bool HasSWIData() const override;
-        
+
     };
 
     XRCORE_API xr_unique_ptr<IFormat> Read(const char* Initial, xr_string_view Filename, xr_string_view Extension);

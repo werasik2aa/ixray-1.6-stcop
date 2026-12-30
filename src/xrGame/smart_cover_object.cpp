@@ -20,209 +20,209 @@
 #include "smart_cover_loophole.h"
 #include "../xrEngine/xr_collide_form.h"
 
-void smart_cover::object::Load			(const char* section)
+void smart_cover::object::Load(const char* section)
 {
-	inherited::Load					(section);
+    inherited::Load(section);
 
-	m_enter_min_enemy_distance		= pSettings->r_float(section, "enter_min_enemy_distance");
-	m_exit_min_enemy_distance		= pSettings->r_float(section, "exit_min_enemy_distance");
+    m_enter_min_enemy_distance = pSettings->r_float(section, "enter_min_enemy_distance");
+    m_exit_min_enemy_distance = pSettings->r_float(section, "exit_min_enemy_distance");
 }
 
 smart_cover::object::~object()
 {
-	if (CoverManager != nullptr && m_cover != nullptr)
-		CoverManager->RemoveSmartCover(m_cover);
-	m_cover = nullptr;
-	CoverManager = nullptr;
+    if (CoverManager != nullptr && m_cover != nullptr)
+        CoverManager->RemoveSmartCover(m_cover);
+    m_cover = nullptr;
+    CoverManager = nullptr;
 }
 
 void smart_cover::object::OnCoverCreated(CCoverManager* manager, smart_cover::cover const* cover) const
 {
-	CoverManager = manager;
-	m_cover = cover;
+    CoverManager = manager;
+    m_cover = cover;
 }
 
 void smart_cover::object::OnCoverDestroyed(CCoverManager* manager) const
 {
-	if (CoverManager != manager)
-		return;
-	m_cover = nullptr;
-	CoverManager = nullptr;
+    if (CoverManager != manager)
+        return;
+    m_cover = nullptr;
+    CoverManager = nullptr;
 }
 
-bool smart_cover::object::net_Spawn		(CSE_Abstract *server_entity)
+bool smart_cover::object::net_Spawn(CSE_Abstract *server_entity)
 {
-	CSE_SmartCover					*smart_cover = smart_cast<CSE_SmartCover*>(server_entity);
-	VERIFY							(smart_cover);
+    CSE_SmartCover *smart_cover = smart_cast<CSE_SmartCover*>(server_entity);
+    VERIFY(smart_cover);
 
-	if (!smart_cover->m_description.size())
-		Msg							("! smart cover %s has no description", smart_cover->name_replace());
+    if (!smart_cover->m_description.size())
+        Msg("! smart cover %s has no description", smart_cover->name_replace());
 
-	CCF_Shape						*shape = new CCF_Shape(this);
-	collidable.model				= shape;
+    CCF_Shape *shape = new CCF_Shape(this);
+    collidable.model = shape;
 
-	typedef CShapeData::ShapeVec	ShapeVec;
-	ShapeVec::iterator				I = smart_cover->shapes.begin();
-	ShapeVec::iterator				E = smart_cover->shapes.end();
-	for ( ; I != E; ++I) {
-		switch ((*I).type) {
-			case 0 : {
-				shape->add_sphere	((*I).data.sphere);
-				break;
-			}
-			case 1 : {
-				shape->add_box		((*I).data.box);
-				break;
-			}
-		}
-	}
+    typedef CShapeData::ShapeVec ShapeVec;
+    ShapeVec::iterator I = smart_cover->shapes.begin();
+    ShapeVec::iterator E = smart_cover->shapes.end();
+    for (; I != E; ++I) {
+        switch ((*I).type) {
+            case 0 : {
+                shape->add_sphere((*I).data.sphere);
+                break;
+            }
+            case 1 : {
+                shape->add_box((*I).data.box);
+                break;
+            }
+        }
+    }
 
-	shape->ComputeBounds			();
+    shape->ComputeBounds();
 
-	if (!inherited::net_Spawn(server_entity))
-		return (false);
+    if (!inherited::net_Spawn(server_entity))
+        return (false);
 
-	SpatialComponent->type &= ~ESPATIAL_TYPE::VISIBLEFORAI;
-	SpatialComponent->type |= ESPATIAL_TYPE::SMART_COVER;
+    SpatialComponent->type &= ~ESPATIAL_TYPE::VISIBLEFORAI;
+    SpatialComponent->type |= ESPATIAL_TYPE::SMART_COVER;
 
-	if (ai().get_alife() && smart_cover->m_description.size() && ai().get_level_graph() != nullptr && ai().level_graph().has_nodes() &&
-		ai().cover_manager().smart_covers_storage() != nullptr && ai().cover_manager().get_covers() != nullptr)
-	{
-		m_cover = ai().cover_manager().add_smart_cover(smart_cover->m_description.c_str(), *this, smart_cover->m_is_combat_cover, smart_cover->m_can_fire, smart_cover->m_available_loopholes);
-	}
-	else
-	{
-		m_cover = nullptr;
-		CoverManager = nullptr;
-	}
+    if (ai().get_alife() && smart_cover->m_description.size() && ai().get_level_graph() != nullptr && ai().level_graph().has_nodes() &&
+        ai().cover_manager().smart_covers_storage() != nullptr && ai().cover_manager().get_covers() != nullptr)
+    {
+        m_cover = ai().cover_manager().add_smart_cover(smart_cover->m_description.c_str(), *this, smart_cover->m_is_combat_cover, smart_cover->m_can_fire, smart_cover->m_available_loopholes);
+    }
+    else
+    {
+        m_cover = nullptr;
+        CoverManager = nullptr;
+    }
 
-	processing_deactivate			();
+    processing_deactivate();
 
-	setEnabled						(false);
-	setVisible						(false);
+    setEnabled(false);
+    setVisible(false);
 
-	return (true);
+    return (true);
 }
 
-void smart_cover::object::Center			(Fvector &result) const
+void smart_cover::object::Center(Fvector &result) const
 {
-	XFORM().transform_tiny			(result,CFORM()->getSphere().P);
+    XFORM().transform_tiny(result,CFORM()->getSphere().P);
 }
 
-float smart_cover::object::Radius		() const
+float smart_cover::object::Radius() const
 {
-	return							(CFORM()->getRadius());
+    return (CFORM()->getRadius());
 }
 
-void smart_cover::object::UpdateCL		()
+void smart_cover::object::UpdateCL()
 {
-	NODEFAULT;
+    NODEFAULT;
 }
 
-void smart_cover::object::shedule_Update	(u32 dt)
+void smart_cover::object::shedule_Update(u32 dt)
 {
-	NODEFAULT;
+    NODEFAULT;
 }
 
 #ifdef DEBUG
-void dbg_draw_frustum		(float FOV, float _FAR, float A, Fvector &P, Fvector &D, Fvector &U);
+void dbg_draw_frustum(float FOV, float _FAR, float A, Fvector &P, Fvector &D, Fvector &U);
 
-void smart_cover::object::OnRender		()
+void smart_cover::object::OnRender()
 {
-	return;
-	DRender->OnFrameEnd				();
-	Fvector							l_half; l_half.set(.5f, .5f, .5f);
-	Fmatrix							l_ball, l_box;
-	u32 Color = color_xrgb(0, 255, 0);
+    return;
+    DRender->OnFrameEnd();
+    Fvector l_half; l_half.set(.5f, .5f, .5f);
+    Fmatrix l_ball, l_box;
+    u32 Color = color_xrgb(0, 255, 0);
 
-	typedef xr_vector<CCF_Shape::shape_def>	Shapes;
-	Shapes							&l_shapes = ((CCF_Shape*)CFORM())->Shapes();
-	Shapes::iterator				l_pShape;
-	CDebugRenderer					&renderer = Level().debug_renderer();
-	for (l_pShape = l_shapes.begin(); l_shapes.end() != l_pShape; ++l_pShape) {
-		switch(l_pShape->type) {
-			case 0:	{
-				Fsphere				&l_sphere = l_pShape->data.sphere;
-				l_ball.scale		(l_sphere.R, l_sphere.R, l_sphere.R);
-				Fvector				l_p; XFORM().transform(l_p, l_sphere.P);
-				l_ball.translate_add(l_p);
-				renderer.draw_ellipse(l_ball, Color);
-				break;
-			}
-			case 1:	{
-				l_box.mul			(XFORM(), l_pShape->data.Box.box);
-				renderer.draw_obb	(l_box, l_half, Color);
-				break;
-			}
-		}
-	}
+    typedef xr_vector<CCF_Shape::shape_def> Shapes;
+    Shapes &l_shapes = ((CCF_Shape*)CFORM())->Shapes();
+    Shapes::iterator l_pShape;
+    CDebugRenderer &renderer = Level().debug_renderer();
+    for (l_pShape = l_shapes.begin(); l_shapes.end() != l_pShape; ++l_pShape) {
+        switch (l_pShape->type) {
+            case 0: {
+                Fsphere &l_sphere = l_pShape->data.sphere;
+                l_ball.scale(l_sphere.R, l_sphere.R, l_sphere.R);
+                Fvector l_p; XFORM().transform(l_p, l_sphere.P);
+                l_ball.translate_add(l_p);
+                renderer.draw_ellipse(l_ball, Color);
+                break;
+            }
+            case 1: {
+                l_box.mul(XFORM(), l_pShape->data.Box.box);
+                renderer.draw_obb(l_box, l_half, Color);
+                break;
+            }
+        }
+    }
 
-	if (!m_cover)
-		return;
-	
-	typedef smart_cover::description::Loopholes::const_iterator const_iterator;
-	const_iterator					I = m_cover->loopholes().begin();
-	const_iterator					E = m_cover->loopholes().end();
-	for ( ; I != E; ++I ) {
-		smart_cover::loophole		*loophole = *I;
-		Fvector						position = m_cover->fov_position(*loophole);
-		Fvector						direction = m_cover->fov_direction(*loophole);
-		Fvector						up = XFORM().j;
-		dbg_draw_frustum			(
-			loophole->fov()*180.f/PI,
-			loophole->range(),
-			1.f,
-			position,
-			direction,
-			up
-		);
-	}
+    if (!m_cover)
+        return;
+
+    typedef smart_cover::description::Loopholes::const_iterator const_iterator;
+    const_iterator I = m_cover->loopholes().begin();
+    const_iterator E = m_cover->loopholes().end();
+    for (; I != E; ++I) {
+        smart_cover::loophole *loophole = *I;
+        Fvector position = m_cover->fov_position(*loophole);
+        Fvector direction = m_cover->fov_direction(*loophole);
+        Fvector up = XFORM().j;
+        dbg_draw_frustum(
+            loophole->fov()*180.f/PI,
+            loophole->range(),
+            1.f,
+            position,
+            direction,
+            up
+        );
+    }
 }
 #endif // DEBUG
 
-bool smart_cover::object::inside			(Fvector const &position) const
+bool smart_cover::object::inside(Fvector const &position) const
 {
-	CCF_Shape						*shape = static_cast<CCF_Shape*>(collidable.model);
-	VERIFY							(shape);
+    CCF_Shape *shape = static_cast<CCF_Shape*>(collidable.model);
+    VERIFY(shape);
 
-	typedef xr_vector<CCF_Shape::shape_def>	Shapes;
-	Shapes::const_iterator			i = shape->shapes.begin();
-	Shapes::const_iterator			e = shape->shapes.end();
-	for ( ; i != e; ++i) {
-		switch ((*i).type) {
-			case 0 : {
-				if ((*i).data.sphere.P.distance_to(position) <= (*i).data.sphere.R)
-					return			(true);
+    typedef xr_vector<CCF_Shape::shape_def> Shapes;
+    Shapes::const_iterator i = shape->shapes.begin();
+    Shapes::const_iterator e = shape->shapes.end();
+    for (; i != e; ++i) {
+        switch ((*i).type) {
+            case 0 : {
+                if ((*i).data.sphere.P.distance_to(position) <= (*i).data.sphere.R)
+                    return (true);
 
-				continue;
-			}
-			case 1 : {
-				Fmatrix				matrix;
-				const Fmatrix		&box = (*i).data.Box.box;
-				matrix.mul_43		(XFORM(),box);
-				Fvector				A,B[8];
-				Fplane				plane;
-				A.set				(-.5f, -.5f, -.5f);	matrix.transform_tiny(B[0],A);
-				A.set				(-.5f, -.5f, +.5f);	matrix.transform_tiny(B[1],A);
-				A.set				(-.5f, +.5f, +.5f);	matrix.transform_tiny(B[2],A);
-				A.set				(-.5f, +.5f, -.5f);	matrix.transform_tiny(B[3],A);
-				A.set				(+.5f, +.5f, +.5f);	matrix.transform_tiny(B[4],A);
-				A.set				(+.5f, +.5f, -.5f);	matrix.transform_tiny(B[5],A);
-				A.set				(+.5f, -.5f, +.5f);	matrix.transform_tiny(B[6],A);
-				A.set				(+.5f, -.5f, -.5f);	matrix.transform_tiny(B[7],A);
+                continue;
+            }
+            case 1 : {
+                Fmatrix matrix;
+                const Fmatrix &box = (*i).data.Box.box;
+                matrix.mul_43(XFORM(),box);
+                Fvector A,B[8];
+                Fplane plane;
+                A.set(-.5f, -.5f, -.5f); matrix.transform_tiny(B[0],A);
+                A.set(-.5f, -.5f, +.5f); matrix.transform_tiny(B[1],A);
+                A.set(-.5f, +.5f, +.5f); matrix.transform_tiny(B[2],A);
+                A.set(-.5f, +.5f, -.5f); matrix.transform_tiny(B[3],A);
+                A.set(+.5f, +.5f, +.5f); matrix.transform_tiny(B[4],A);
+                A.set(+.5f, +.5f, -.5f); matrix.transform_tiny(B[5],A);
+                A.set(+.5f, -.5f, +.5f); matrix.transform_tiny(B[6],A);
+                A.set(+.5f, -.5f, -.5f); matrix.transform_tiny(B[7],A);
 
-				plane.build			(B[0],B[3],B[5]); if (plane.classify(position) <= 0.f) return (true);
-				plane.build			(B[1],B[2],B[3]); if (plane.classify(position) <= 0.f) return (true);
-				plane.build			(B[6],B[5],B[4]); if (plane.classify(position) <= 0.f) return (true);
-				plane.build			(B[4],B[2],B[1]); if (plane.classify(position) <= 0.f) return (true);
-				plane.build			(B[3],B[2],B[4]); if (plane.classify(position) <= 0.f) return (true);
-				plane.build			(B[1],B[0],B[6]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[0],B[3],B[5]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[1],B[2],B[3]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[6],B[5],B[4]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[4],B[2],B[1]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[3],B[2],B[4]); if (plane.classify(position) <= 0.f) return (true);
+                plane.build(B[1],B[0],B[6]); if (plane.classify(position) <= 0.f) return (true);
 
-				continue;
-			}
-			default : NODEFAULT;
-		}
-	}
+                continue;
+            }
+            default : NODEFAULT;
+        }
+    }
 
-	return							(false);
+    return (false);
 }

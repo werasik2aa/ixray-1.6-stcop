@@ -19,18 +19,18 @@ enum EWayType{
     wt_force_dword=u32(-1)
 };
 
-enum ERPpointType{		// [0..255]
-	rptActorSpawn		= 0,
-	rptArtefactSpawn	,
-    rptItemSpawn		,
+enum ERPpointType{ // [0..255]
+    rptActorSpawn = 0,
+    rptArtefactSpawn ,
+    rptItemSpawn ,
 };
 
-enum EEnvModUsedParams{	eViewDist 		=(1<<0),
-                        eFogColor 		=(1<<1),
-                        eFogDensity 	=(1<<2),
-                        eAmbientColor 	=(1<<3),
-                        eSkyColor 		=(1<<4),
-                        eHemiColor 		=(1<<5)
+enum EEnvModUsedParams{ eViewDist =(1<<0),
+                        eFogColor =(1<<1),
+                        eFogDensity =(1<<2),
+                        eAmbientColor =(1<<3),
+                        eSkyColor =(1<<4),
+                        eHemiColor =(1<<5)
 };
 
 extern ECORE_API xr_token rpoint_type[];
@@ -57,7 +57,7 @@ extern ECORE_API xr_token rpoint_game_type[];
 
 /*
 - chunk RPOINT_CHUNK
-	- chunk #0
+    - chunk #0
         vector3	(PPosition);
         vector3	(PRotation);
         u8		(team_id);
@@ -65,37 +65,37 @@ extern ECORE_API xr_token rpoint_game_type[];
         u16		(reserved)
     ...
     - chunk #n
-    
+
 - chunk WAY_PATH_CHUNK
-	- chunk #0
-    	chunk WAYOBJECT_CHUNK_VERSION
-        	word (version)
-		chunk WAYOBJECT_CHUNK_NAME
-        	stringZ (Name)
+    - chunk #0
+        chunk WAYOBJECT_CHUNK_VERSION
+            word (version)
+        chunk WAYOBJECT_CHUNK_NAME
+            stringZ (Name)
         chunk WAY_CHUNK_TYPE
-        	dword EWayType (type)
+            dword EWayType (type)
         chunk WAY_CHUNK_POINTS
             word (count)
             for (i=0; i<count; ++i){
-            	Fvector (pos)
+                Fvector (pos)
                 dword	(flags)
                 stringZ	(name)
             }
         chunk WAY_CHUNK_LINKS
             word (count)
             for (i=0; i<count; ++i){
-            	word 	(from)
-				word 	(to)
+                word 	(from)
+                word 	(to)
                 float	(probability)
             }
     ...
     - chunk #n
 - chunk WAY_JUMP_CHUNK
-	-//-
+    -//-
 - chunk WAY_TRAFFIC_CHUNK
-	-//-
+    -//-
 - chunk WAY_CUSTOM_CHUNK
-	-//-
+    -//-
 
 */
 //---------------------------------------------------------------------------

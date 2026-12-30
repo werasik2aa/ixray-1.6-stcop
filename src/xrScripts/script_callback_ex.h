@@ -13,16 +13,16 @@
 IC bool compare_safe(const luabind::object& o1, const luabind::object& o2)
 {
     if (o1.type() == LUA_TNIL && o2.type() == LUA_TNIL)
-        return						(true);
+        return (true);
 
-    return							(o1 == o2);
+    return (o1 == o2);
 }
 
 #if XRAY_EXCEPTIONS
 #	define process_error \
-		catch(luabind::error &e) {\
-			g_pScriptEngine->print_output(g_pScriptEngine->lua(),"",LUA_ERRRUN);\
-		}
+        catch(luabind::error &e) {\
+            g_pScriptEngine->print_output(g_pScriptEngine->lua(),"",LUA_ERRRUN);\
+        }
 #else
 #	define process_error
 #endif

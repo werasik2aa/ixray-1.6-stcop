@@ -14,14 +14,14 @@ class CAI_Stalker;
 
 class CStalkerGetDistancePlanner : public CActionPlannerActionScript<CAI_Stalker> {
 private:
-	typedef CActionPlannerActionScript<CAI_Stalker>	inherited;
+    typedef CActionPlannerActionScript<CAI_Stalker> inherited;
 
 private:
-			void	add_evaluators				();
-			void	add_actions					();
+            void add_evaluators();
+            void add_actions();
 
 public:
-					CStalkerGetDistancePlanner	(CAI_Stalker *object = 0, const char* action_name = "");
-	virtual ~CStalkerGetDistancePlanner	() override;
-	virtual void	setup						(CAI_Stalker *object, CPropertyStorage *storage) override;
+                    CStalkerGetDistancePlanner(CAI_Stalker *object = 0, const char* action_name = "");
+    virtual ~CStalkerGetDistancePlanner() override;
+    virtual void setup(CAI_Stalker *object, CPropertyStorage *storage) override;
 };

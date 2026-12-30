@@ -3,23 +3,23 @@
 class XRCORE_API CAppInfo
 {
 public:
-	SDL_Window* Window = nullptr;
+    SDL_Window* Window = nullptr;
 #ifdef IXR_WINDOWS
-	bool IsLaunchedViaWineOrProton = false;
+    bool IsLaunchedViaWineOrProton = false;
 #endif
 
-	ThreadID MainThread = NULL;
-	size_t MainThreadId = 0;
+    ThreadID MainThread = NULL;
+    size_t MainThreadId = 0;
 
 public:
-	void SetMainThread();
-	bool IsPrimaryThread() const noexcept;
+    void SetMainThread();
+    bool IsPrimaryThread() const noexcept;
 
-	void SetAsyncLoadThread(bool IsActive);
-	bool IsAsyncLoadThread() const noexcept;
+    void SetAsyncLoadThread(bool IsActive);
+    bool IsAsyncLoadThread() const noexcept;
 
 private:
-	std::atomic<size_t> AsyncLoadThreadId = 0;
+    std::atomic<size_t> AsyncLoadThreadId = 0;
 };
 
 extern XRCORE_API CAppInfo g_AppInfo;

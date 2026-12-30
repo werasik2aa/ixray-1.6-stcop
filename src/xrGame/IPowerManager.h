@@ -8,59 +8,59 @@
 #include "UICellItem.h"
 #include "PowerBank.h"
 
-class IPowerManager: 
-	public pureFrame
+class IPowerManager:
+    public pureFrame
 {
 private:
-	bool use_power_cells = false;
-	bool use_power_bank = false;
-	float power_drain_value = 0.f;
-	bool is_power_cell_installed = false;
-	CInventoryItem* selfObject = nullptr;
-	CObject* m_parent = nullptr;
-	ALife::_OBJECT_ID await_object_id = ALife::INVALID_OBJECT_ID;
-	xr_vector<xr_string> m_allowed_power_cells_sections;
-	bool is_enabled = false;
+    bool use_power_cells = false;
+    bool use_power_bank = false;
+    float power_drain_value = 0.f;
+    bool is_power_cell_installed = false;
+    CInventoryItem* selfObject = nullptr;
+    CObject* m_parent = nullptr;
+    ALife::_OBJECT_ID await_object_id = ALife::INVALID_OBJECT_ID;
+    xr_vector<xr_string> m_allowed_power_cells_sections;
+    bool is_enabled = false;
 
 public:
-	bool initialized = false;
-	PowerCellData m_power_cell;
-	IPowerManager();
-	~IPowerManager();
+    bool initialized = false;
+    PowerCellData m_power_cell;
+    IPowerManager();
+    ~IPowerManager();
 
-	void SetEnabled(bool enabled) { is_enabled = enabled; }
-	PowerBank* GetPowerBank();
+    void SetEnabled(bool enabled) { is_enabled = enabled; }
+    PowerBank* GetPowerBank();
 
-	void SetUsePowerCell(bool state) { use_power_cells = state; }
-	bool GetUsePowerCell() { return use_power_cells; }
+    void SetUsePowerCell(bool state) { use_power_cells = state; }
+    bool GetUsePowerCell() { return use_power_cells; }
 
-	void SetUsePowerBank(bool state) { use_power_bank = state; };
-	bool GetUsePowerBank() { return use_power_bank; }
+    void SetUsePowerBank(bool state) { use_power_bank = state; };
+    bool GetUsePowerBank() { return use_power_bank; }
 
-	CInventoryItem* GetSelfObject() { return selfObject; }
-	void SetSelfObject(CInventoryItem* item, CObject* parent) { selfObject = item; m_parent = parent; initialized = true; }
+    CInventoryItem* GetSelfObject() { return selfObject; }
+    void SetSelfObject(CInventoryItem* item, CObject* parent) { selfObject = item; m_parent = parent; initialized = true; }
 
-	float GetPowerDrainValue() { return power_drain_value; }
-	void SetPowerDrainValue(float value) { power_drain_value = value; }
+    float GetPowerDrainValue() { return power_drain_value; }
+    void SetPowerDrainValue(float value) { power_drain_value = value; }
 
-	bool IsPowerCellInstalled() { return is_power_cell_installed; }
+    bool IsPowerCellInstalled() { return is_power_cell_installed; }
 
-	bool IsAllow() { return GetUsePowerCell() || GetUsePowerBank(); }
-	bool IsPowerCellInWhiteList(shared_str power_cell_section);
+    bool IsAllow() { return GetUsePowerCell() || GetUsePowerBank(); }
+    bool IsPowerCellInWhiteList(shared_str power_cell_section);
 
-	float GetLeftPowerValue();
+    float GetLeftPowerValue();
 
-	void Load(const char* section, CInventoryItem* iitem);
+    void Load(const char* section, CInventoryItem* iitem);
 
-	virtual void OnFrame() override;
-	void DrainPower();
+    virtual void OnFrame() override;
+    void DrainPower();
 
-	void net_save(NET_Packet& output_packet);
-	void net_load(IReader& input_packet);
-	void net_serialize(ISaveObject& object);
+    void net_save(NET_Packet& output_packet);
+    void net_load(IReader& input_packet);
+    void net_serialize(ISaveObject& object);
 
-	bool IstallPowerCell(PowerCell* oPowerCell);
-	bool UnistallPowerCell();
-	bool OnPropertiesBoxForUsing(CUIPropertiesBox* m_UIPropertiesBox);
-	bool OnProcessPropertiesBoxClicked(CUIPropertiesBox* m_UIPropertiesBox);
+    bool IstallPowerCell(PowerCell* oPowerCell);
+    bool UnistallPowerCell();
+    bool OnPropertiesBoxForUsing(CUIPropertiesBox* m_UIPropertiesBox);
+    bool OnProcessPropertiesBoxClicked(CUIPropertiesBox* m_UIPropertiesBox);
 };

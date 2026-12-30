@@ -9,28 +9,28 @@ class CKinematics;
 class SkeletonBatch
 {
 public:
-	SkeletonBatch() = default;
-	// HACK: must be noexcept - R_dsgraph_structure holds this by value and overrides the noexcept
-	// HACK: destructors of IRender_interface/pureFrame on compilers that enforce the override (clang).
-	~SkeletonBatch() noexcept;
+    SkeletonBatch() = default;
+    // HACK: must be noexcept - R_dsgraph_structure holds this by value and overrides the noexcept
+    // HACK: destructors of IRender_interface/pureFrame on compilers that enforce the override (clang).
+    ~SkeletonBatch() noexcept;
 
-	SkeletonBatch(const SkeletonBatch&) = delete;
-	SkeletonBatch& operator=(const SkeletonBatch&) = delete;
+    SkeletonBatch(const SkeletonBatch&) = delete;
+    SkeletonBatch& operator=(const SkeletonBatch&) = delete;
 
-	// Ignores skeletons that are already calculated this frame or already added
-	void Add(CKinematics* Skeleton);
-	void Launch();
-	void Wait();
-
-private:
-	void Calculate();
-	void RunWorker();
+    // Ignores skeletons that are already calculated this frame or already added
+    void Add(CKinematics* Skeleton);
+    void Launch();
+    void Wait();
 
 private:
-	xr_vector<CKinematics*> Skeletons;
-	xr_atomic_u32 NextSkeleton = 0;
-	xr_task_group Tasks;
-	std::thread::id LaunchThread;
-	u32 Marker = 0;
-	bool Running = false;
+    void Calculate();
+    void RunWorker();
+
+private:
+    xr_vector<CKinematics*> Skeletons;
+    xr_atomic_u32 NextSkeleton = 0;
+    xr_task_group Tasks;
+    std::thread::id LaunchThread;
+    u32 Marker = 0;
+    bool Running = false;
 };

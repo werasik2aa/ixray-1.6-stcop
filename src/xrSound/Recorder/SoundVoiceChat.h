@@ -9,26 +9,26 @@ struct ALCcontext;
 #define VOICE_SAMPLE_RATE 24000
 #define VOICE_SAMPLES_PER_BUFFER 960
 
-class SoundVoiceChat : 
-	public ISoundVoiceChat
+class SoundVoiceChat :
+    public ISoundVoiceChat
 {
 public:
-	SoundVoiceChat();
-	~SoundVoiceChat();
+    SoundVoiceChat();
+    ~SoundVoiceChat();
 
-	ISoundRecorder* CreateRecorder(IVoicePacketSender* sender);
+    ISoundRecorder* CreateRecorder(IVoicePacketSender* sender);
 
-	IStreamPlayer* CreateStreamPlayer();
-	void DestroySoundPlayer(IStreamPlayer* player);
+    IStreamPlayer* CreateStreamPlayer();
+    void DestroySoundPlayer(IStreamPlayer* player);
 
-	void Update(const Fvector& P, const Fvector& D, const Fvector& N);
-
-private:
-	void Destroy();
+    void Update(const Fvector& P, const Fvector& D, const Fvector& N);
 
 private:
-	CSoundRecorderA* m_pRecorder = nullptr;
-	CVoicePacketsPacker* m_pVoicePacker = nullptr;
+    void Destroy();
 
-	xr_vector<IStreamPlayer*> m_players;
+private:
+    CSoundRecorderA* m_pRecorder = nullptr;
+    CVoicePacketsPacker* m_pVoicePacker = nullptr;
+
+    xr_vector<IStreamPlayer*> m_players;
 };

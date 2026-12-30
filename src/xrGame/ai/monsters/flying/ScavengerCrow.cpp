@@ -12,11 +12,11 @@ bool CScavengerCrow::net_Spawn(CSE_Abstract* data)
         return false;
     start_crow_behavior();
     if (!RestoreOfflineCrow()) return false;
-	EnsureAirMotion();
+    EnsureAirMotion();
     CCrowSharedMemory::Get().RegisterBird(ID());
-	OfflineSyncInterval = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_offline_sync_interval", .25f);
-	R_ASSERT2(_valid(OfflineSyncInterval) && OfflineSyncInterval >= .05f && OfflineSyncInterval <= 5.f, "Invalid crow offline sync interval");
-	OfflineSyncTick = float(ID() % 101u) * OfflineSyncInterval / 101.f;
+    OfflineSyncInterval = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_offline_sync_interval", .25f);
+    R_ASSERT2(_valid(OfflineSyncInterval) && OfflineSyncInterval >= .05f && OfflineSyncInterval <= 5.f, "Invalid crow offline sync interval");
+    OfflineSyncTick = float(ID() % 101u) * OfflineSyncInterval / 101.f;
     m_ground_pose_weight = flight().grounded() ? 1.f : 0.f;
     m_ground_pose_speed = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_fold_speed", 4.f);
     clamp(m_ground_pose_speed, .1f, 20.f);
@@ -34,8 +34,8 @@ bool CScavengerCrow::net_Spawn(CSE_Abstract* data)
     AnimationLodTick = float(ID() % 101u) * .2f / 101.f;
     NativeAnimationTick = 0.f;
     DetailedAnimation = true;
-	AnimationVisibleFrame = u32(-1);
-	AnimationWasVisible = false;
+    AnimationVisibleFrame = u32(-1);
+    AnimationWasVisible = false;
     DetailDistance = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_animation_detail_distance", 30.f);
     FocusDistance = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_animation_focus_distance", 100.f);
     FocusFraction = pSettings->read_if_exists<float>(cNameSect().c_str(), "crow_animation_focus_fraction", .3f);
@@ -184,11 +184,11 @@ bool CScavengerCrow::net_Spawn(CSE_Abstract* data)
         if (!bone.callback())
             bone.set_callback(bctCustom, ground_pose_callback, &pose);
     }
-	if (auto* Animated = Visual()->dcast_PKinematicsAnimated(); Animated && !Animated->GetUpdateTracksCalback())
-	{
-		VisibleTracksCallback.Owner = this;
-		Animated->SetUpdateTracksCalback(&VisibleTracksCallback);
-	}
+    if (auto* Animated = Visual()->dcast_PKinematicsAnimated(); Animated && !Animated->GetUpdateTracksCalback())
+    {
+        VisibleTracksCallback.Owner = this;
+        Animated->SetUpdateTracksCalback(&VisibleTracksCallback);
+    }
     skeleton->CalculateBones_Invalidate();
     return true;
 }
@@ -565,37 +565,37 @@ void CScavengerCrow::CacheGroundPose()
 
 bool CScavengerCrow::AnimationVisible() const
 {
-	return AnimationVisibleFrame != u32(-1) &&
-		(Device.dwFrame == AnimationVisibleFrame || Device.dwFrame - AnimationVisibleFrame == 1u);
+    return AnimationVisibleFrame != u32(-1) &&
+        (Device.dwFrame == AnimationVisibleFrame || Device.dwFrame - AnimationVisibleFrame == 1u);
 }
 
 bool CScavengerCrow::SVisibleTracksCallback::operator()(float Dt, IKinematicsAnimated& Skeleton)
 {
-	// Bone calculation precedes renderable_Render for some visual sizes.
-	// Main-view submission can therefore be the first visibility notification.
-	const bool WasVisible = Owner->AnimationVisible();
-	const bool MainView = !WasVisible && ::Render->phase == IRender_interface::PHASE_NORMAL &&
-		::Render->ViewBase.testSphere_dirty(Owner->SpatialComponent->sphere.P, Owner->SpatialComponent->sphere.R);
-	if (MainView)
-	{
-		Owner->AnimationVisibleFrame = Device.dwFrame;
-	}
-	if (MainView || WasVisible)
-	{
-		Skeleton.LL_UpdateTracks(std::min(.066f, std::max(0.f, Dt)), false, false);
-	}
-	// Consume elapsed time even while hidden; never replay an offscreen backlog.
-	return true;
+    // Bone calculation precedes renderable_Render for some visual sizes.
+    // Main-view submission can therefore be the first visibility notification.
+    const bool WasVisible = Owner->AnimationVisible();
+    const bool MainView = !WasVisible && ::Render->phase == IRender_interface::PHASE_NORMAL &&
+        ::Render->ViewBase.testSphere_dirty(Owner->SpatialComponent->sphere.P, Owner->SpatialComponent->sphere.R);
+    if (MainView)
+    {
+        Owner->AnimationVisibleFrame = Device.dwFrame;
+    }
+    if (MainView || WasVisible)
+    {
+        Skeleton.LL_UpdateTracks(std::min(.066f, std::max(0.f, Dt)), false, false);
+    }
+    // Consume elapsed time even while hidden; never replay an offscreen backlog.
+    return true;
 }
 
 void CScavengerCrow::renderable_Render()
 {
-	// Shadow/reflection submission must not wake animations outside the main view.
-	if (::Render->phase == IRender_interface::PHASE_NORMAL)
-	{
-		AnimationVisibleFrame = Device.dwFrame;
-	}
-	CFlyingMonster::renderable_Render();
+    // Shadow/reflection submission must not wake animations outside the main view.
+    if (::Render->phase == IRender_interface::PHASE_NORMAL)
+    {
+        AnimationVisibleFrame = Device.dwFrame;
+    }
+    CFlyingMonster::renderable_Render();
 }
 
 bool CScavengerCrow::UpdateAnimationLod(float Dt)
@@ -664,28 +664,28 @@ void CScavengerCrow::UpdateSimplePeck()
 
 void CScavengerCrow::update_flight_animation(float dt)
 {
-	// UpdateCL precedes rendering: reuse last frame's actual renderer acceptance.
-	const bool Visible = AnimationVisible();
-	if (!Visible)
-	{
-		// Feeding state depends on this scalar, not on evaluating an unseen skeleton.
-		const float Target = flight().landing_pose_weight(Position());
-		const float Step = std::max(0.f, dt) * (Target < m_ground_pose_weight ? WingOpenSpeed : m_ground_pose_speed);
-		m_ground_pose_weight += std::max(-Step, std::min(Step, Target - m_ground_pose_weight));
-		UpdateSimplePeck();
-		NativeAnimationTick = VisualPoseTick = 0.f;
-		AnimationWasVisible = false;
-		return;
-	}
-	const bool BecameVisible = !AnimationWasVisible;
-	AnimationWasVisible = true;
-	if (BecameVisible)
-	{
-		AnimationLodTick = .2f;
-		CachedGroundPose = false;
-		SetPoseOverwrite(false);
-	}
-	const bool LodChanged = UpdateAnimationLod(dt) || BecameVisible;
+    // UpdateCL precedes rendering: reuse last frame's actual renderer acceptance.
+    const bool Visible = AnimationVisible();
+    if (!Visible)
+    {
+        // Feeding state depends on this scalar, not on evaluating an unseen skeleton.
+        const float Target = flight().landing_pose_weight(Position());
+        const float Step = std::max(0.f, dt) * (Target < m_ground_pose_weight ? WingOpenSpeed : m_ground_pose_speed);
+        m_ground_pose_weight += std::max(-Step, std::min(Step, Target - m_ground_pose_weight));
+        UpdateSimplePeck();
+        NativeAnimationTick = VisualPoseTick = 0.f;
+        AnimationWasVisible = false;
+        return;
+    }
+    const bool BecameVisible = !AnimationWasVisible;
+    AnimationWasVisible = true;
+    if (BecameVisible)
+    {
+        AnimationLodTick = .2f;
+        CachedGroundPose = false;
+        SetPoseOverwrite(false);
+    }
+    const bool LodChanged = UpdateAnimationLod(dt) || BecameVisible;
     const float PoseTarget = flight().landing_pose_weight(Position());
     const bool Transition = std::abs(PoseTarget - m_ground_pose_weight) > EPS_S;
     const bool CanCache = flight().grounded() && m_ground_pose_weight >= 1.f && GroundHopWingWeight() <= EPS_S;
@@ -755,10 +755,10 @@ void CScavengerCrow::detach_ground_pose_callbacks()
 {
     if (!Visual())
         return;
-	if (auto* Animated = Visual()->dcast_PKinematicsAnimated(); Animated && Animated->GetUpdateTracksCalback() == &VisibleTracksCallback)
-	{
-		Animated->SetUpdateTracksCalback(nullptr);
-	}
+    if (auto* Animated = Visual()->dcast_PKinematicsAnimated(); Animated && Animated->GetUpdateTracksCalback() == &VisibleTracksCallback)
+    {
+        Animated->SetUpdateTracksCalback(nullptr);
+    }
     auto* skeleton = Visual()->dcast_PKinematics();
     if (!skeleton)
         return;
@@ -791,8 +791,8 @@ void CScavengerCrow::net_Relcase(CObject* Object)
 
 void CScavengerCrow::net_Destroy()
 {
-	// Capture the final online state before releasing its food and movement state.
-	SyncOfflineCrow();
+    // Capture the final online state before releasing its food and movement state.
+    SyncOfflineCrow();
     CCrowSharedMemory::Get().UnregisterBird(ID());
     stop_crow_behavior();
     detach_ground_pose_callbacks();

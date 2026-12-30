@@ -4,69 +4,69 @@
 #include "UIStatic.h"
 #include "../xrEngine/line_edit_control.h"
 
-class UI_API CUICustomEdit : 
-	public CUIStatic
+class UI_API CUICustomEdit :
+    public CUIStatic
 {
 private:
-	typedef			CUIStatic		inherited;
+    typedef CUIStatic inherited;
 
 public:
-					CUICustomEdit	();
-	virtual			~CUICustomEdit	();
+                    CUICustomEdit();
+    virtual ~CUICustomEdit();
 
-			void	Init			(u32 max_char_count, bool number_only_mode = false, bool read_mode = false, bool fn_mode = false );
-		
-	virtual void	InitCustomEdit	(Fvector2 pos, Fvector2 size);
-	virtual void	SendMessage		(CUIWindow* pWnd, s16 msg, void* pData = NULL);
+            void Init(u32 max_char_count, bool number_only_mode = false, bool read_mode = false, bool fn_mode = false);
 
-	virtual bool	OnMouseAction			(float x, float y, EUIMessages mouse_action);
-	virtual bool	OnKeyboardAction		(int dik, EUIMessages keyboard_action);
-	virtual bool	OnKeyboardHold	(int dik);
+    virtual void InitCustomEdit(Fvector2 pos, Fvector2 size);
+    virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData = NULL);
 
-	virtual void	OnFocusLost		();
-	virtual void	Update			();
-	virtual void	Draw			();
-	virtual void	Show			(bool status);
+    virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action);
+    virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action);
+    virtual bool OnKeyboardHold(int dik);
 
-			void	CaptureFocus	(bool bCapture);
-			void	SetNextFocusCapturer(CUICustomEdit* next_capturer) { m_next_focus_capturer = next_capturer; };
-	
-			void	ClearText		();
-	virtual	void	SetText			(const char* str);
-	virtual const char*	GetText			()	const;
+    virtual void OnFocusLost();
+    virtual void Update();
+    virtual void Draw();
+    virtual void Show(bool status);
 
-	virtual void	Enable			(bool status);
-			
-			void	SetPasswordMode	(bool mode = true);
-			void	SetPlaceholder	(const char* stId, bool blink = false);
+            void CaptureFocus(bool bCapture);
+            void SetNextFocusCapturer(CUICustomEdit* next_capturer) { m_next_focus_capturer = next_capturer; };
 
-	virtual CUIWindow* ui_cast_window() { return this; }
-	virtual CUIStatic* ui_cast_static() { return this; }
+            void ClearText();
+    virtual void SetText(const char* str);
+    virtual const char* GetText() const;
 
-protected:
-			void				Register_callbacks();
+    virtual void Enable(bool status);
 
-			void  	nothing();
-			void  	press_escape();
-			void  	press_commit();
-			void  	press_tab();
+            void SetPasswordMode(bool mode = true);
+            void SetPlaceholder(const char* stId, bool blink = false);
+
+    virtual CUIWindow* ui_cast_window() { return this; }
+    virtual CUIStatic* ui_cast_static() { return this; }
 
 protected:
-	typedef  xr_delegate<void()>		Callback;
+            void Register_callbacks();
 
-	enum								{ EDIT_BUF_SIZE = 256 };
-	text_editor::line_edit_control*		m_editor_control;
-	text_editor::line_edit_control&		ec();
-	text_editor::line_edit_control const &	ec() const;
-	
-	u32		m_last_key_state_time;
-	char	m_out_str[EDIT_BUF_SIZE];
-	float	m_dx_cur;
+            void nothing();
+            void press_escape();
+            void press_commit();
+            void press_tab();
 
-	bool	m_bInputFocus;
-	bool	m_force_update;
-	bool	m_read_mode;
+protected:
+    typedef xr_delegate<void()> Callback;
 
-	CUICustomEdit*	m_next_focus_capturer;
-	CUIStatic*		m_pPlaceholder;
+    enum { EDIT_BUF_SIZE = 256 };
+    text_editor::line_edit_control* m_editor_control;
+    text_editor::line_edit_control& ec();
+    text_editor::line_edit_control const & ec() const;
+
+    u32 m_last_key_state_time;
+    char m_out_str[EDIT_BUF_SIZE];
+    float m_dx_cur;
+
+    bool m_bInputFocus;
+    bool m_force_update;
+    bool m_read_mode;
+
+    CUICustomEdit* m_next_focus_capturer;
+    CUIStatic* m_pPlaceholder;
 };

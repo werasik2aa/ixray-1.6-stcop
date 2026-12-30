@@ -11,8 +11,8 @@
 #include "graph_engine_space.h"
 #include "../xrScripts/script_export_space.h"
 
-class CScriptWorldPropertyWrapper 
+class CScriptWorldPropertyWrapper
 {
 public:
-	DECLARE_SCRIPT_REGISTER_FUNCTION
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };

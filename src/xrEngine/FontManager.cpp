@@ -11,102 +11,102 @@ u32 TextureDimension = 2048u * 2u;
 
 CFontManager::CFontManager()
 {
-	PROF_EVENT("CFontManager::CFontManager");
-	g_FontManager = this;
+    PROF_EVENT("CFontManager::CFontManager");
+    g_FontManager = this;
 
-	CXml xml;
-	if (xml.Load(CONFIG_PATH, UI_PATH, "ascii_mappings\\controller_mapping.xml"))
-	{
-		const int count = xml.GetNodesNum("", 0, "mapping");
-		for (int i = 0; i < count; i++)
-		{
-			u16 id = xml.ReadAttribInt("mapping", i, "ascii");
-			GamepadButtonMappings[id] = xml.ReadAttrib("mapping", i, "texture_id");
-		}
-	}
-	Device.seqDeviceReset.Add(this, REG_PRIORITY_HIGH);
-	pFontDI = nullptr;
-	pFontMedium = nullptr;
-	pFontSystem = nullptr;
-	pFontSystem16 = nullptr;
-	pFontStat = nullptr;
+    CXml xml;
+    if (xml.Load(CONFIG_PATH, UI_PATH, "ascii_mappings\\controller_mapping.xml"))
+    {
+        const int count = xml.GetNodesNum("", 0, "mapping");
+        for (int i = 0; i < count; i++)
+        {
+            u16 id = xml.ReadAttribInt("mapping", i, "ascii");
+            GamepadButtonMappings[id] = xml.ReadAttrib("mapping", i, "texture_id");
+        }
+    }
+    Device.seqDeviceReset.Add(this, REG_PRIORITY_HIGH);
+    pFontDI = nullptr;
+    pFontMedium = nullptr;
+    pFontSystem = nullptr;
+    pFontSystem16 = nullptr;
+    pFontStat = nullptr;
 
-	TextureDimension = EngineExternal().GetFontAltasSize();
+    TextureDimension = EngineExternal().GetFontAltasSize();
 }
 
 CFontManager::~CFontManager()
 {
-	Device.seqDeviceReset.Remove(this);
+    Device.seqDeviceReset.Remove(this);
 
-	for (auto& fontPair : Fonts) 
-	{
-		xr_delete(fontPair.second);
-	}
-	Fonts.clear();
-	GamepadButtonMappings.clear();
+    for (auto& fontPair : Fonts)
+    {
+        xr_delete(fontPair.second);
+    }
+    Fonts.clear();
+    GamepadButtonMappings.clear();
 }
 
 void CFontManager::InitializeFonts()
 {
-	PROF_EVENT("InitializeFonts");
-	pFontDI = GetFont(FontConsoleName); //hud_font_di
-	pFontMedium = GetFont(FontMediumName);
-	pFontSystem = GetFont(FontSystemName);
-	pFontSystem16 = GetFont(FontSystem16Name);
-	pFontStat = GetFont(FontStatName);
+    PROF_EVENT("InitializeFonts");
+    pFontDI = GetFont(FontConsoleName); //hud_font_di
+    pFontMedium = GetFont(FontMediumName);
+    pFontSystem = GetFont(FontSystemName);
+    pFontSystem16 = GetFont(FontSystem16Name);
+    pFontStat = GetFont(FontStatName);
 }
 
 void CFontManager::Render()
 {
-	for (const auto& [FontName, Font] : Fonts)
-		Font->OnRender();
+    for (const auto& [FontName, Font] : Fonts)
+        Font->OnRender();
 }
 
 #if defined(IXRAY_UNIT_TEST)
 u32 CFontManager::PendingStringCountForTest() const
 {
-	u32 Result = 0;
-	for (const auto& [FontName, Font] : Fonts)
-		Result += Font->PendingStringCountForTest();
-	return Result;
+    u32 Result = 0;
+    for (const auto& [FontName, Font] : Fonts)
+        Result += Font->PendingStringCountForTest();
+    return Result;
 }
 #endif
 
 CGameFont* CFontManager::GetFont(const shared_str& name, u32 flags /*= 0*/)
 {
-	VERIFY2(!IGame_ObjectPool::IsParallelLoad(), "Primary-thread work in a parallel CObject::Load: queue it with IGame_ObjectPool::RunOnPrimaryThread");
-	auto FontIter = Fonts.find(name);
-	if (FontIter == Fonts.end())
-	{
-		CGameFont* NewFont = new CGameFont(name.c_str(), flags);
-		Fonts[name] = NewFont;
-		return NewFont;
-	}
+    VERIFY2(!IGame_ObjectPool::IsParallelLoad(), "Primary-thread work in a parallel CObject::Load: queue it with IGame_ObjectPool::RunOnPrimaryThread");
+    auto FontIter = Fonts.find(name);
+    if (FontIter == Fonts.end())
+    {
+        CGameFont* NewFont = new CGameFont(name.c_str(), flags);
+        Fonts[name] = NewFont;
+        return NewFont;
+    }
 
-	return FontIter->second;
+    return FontIter->second;
 }
 
 CGameFont* CFontManager::CloneFont(const shared_str& name)
 {
-	auto it = Fonts.find(name);
-	if (it != Fonts.end())
-	{
-		CGameFont* font = new CGameFont(name.c_str(), 0);
-		shared_str newName;
-		newName.printf("%s_cloned", name.c_str());
-		Fonts[newName] = font;
-		return font;
-	}
+    auto it = Fonts.find(name);
+    if (it != Fonts.end())
+    {
+        CGameFont* font = new CGameFont(name.c_str(), 0);
+        shared_str newName;
+        newName.printf("%s_cloned", name.c_str());
+        Fonts[newName] = font;
+        return font;
+    }
 
-	FATAL("Failed to clone font which wasn't initialized");
-	return nullptr;
+    FATAL("Failed to clone font which wasn't initialized");
+    return nullptr;
 }
 
 void CFontManager::OnDeviceReset()
 {
-	// Removed old fonts
-	for (auto& [Name, Font] : Fonts)
-		Font->ReInit();
+    // Removed old fonts
+    for (auto& [Name, Font] : Fonts)
+        Font->ReInit();
 
-	InitializeFonts();
+    InitializeFonts();
 }

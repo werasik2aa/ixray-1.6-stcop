@@ -16,9 +16,9 @@
 
 extern "C"
 {
-	#include "../3rd-party/lua/lua.h"
-	#include "../3rd-party/lua/lualib.h"
-	#include "../3rd-party/lua/lauxlib.h"
+    #include "../3rd-party/lua/lua.h"
+    #include "../3rd-party/lua/lualib.h"
+    #include "../3rd-party/lua/lauxlib.h"
 }
 
 // Lua-bind
@@ -32,9 +32,9 @@ extern "C"
 typedef lua_State CLuaVirtualMachine;
 
 struct SMemberCallback {
-	luabind::functor<void>	*m_lua_function;
-	luabind::object			*m_lua_object;
-	shared_str				m_method_name;
+    luabind::functor<void> *m_lua_function;
+    luabind::object *m_lua_object;
+    shared_str m_method_name;
 };
 
 #include "ai_script_lua_space.h"

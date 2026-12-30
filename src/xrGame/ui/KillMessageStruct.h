@@ -10,18 +10,18 @@
 #include "../../xrUI/ui_defs.h"
 
 struct PlayerInfo{
-    shared_str	m_name;
-	u32			m_color;
+    shared_str m_name;
+    u32 m_color;
 };
 
 struct IconInfo{
-	Frect		m_rect;
-	ui_shader	m_shader;
+    Frect m_rect;
+    ui_shader m_shader;
 };
 
 struct KillMessageStruct{
-	PlayerInfo	m_victim;
-	IconInfo	m_initiator;
-	PlayerInfo	m_killer;
-	IconInfo	m_ext_info;
+    PlayerInfo m_victim;
+    IconInfo m_initiator;
+    PlayerInfo m_killer;
+    IconInfo m_ext_info;
 };

@@ -2,46 +2,46 @@
 
 void CRenderTarget::phase_accumulator()
 {
-	// Targets
-	if (AccumulatorReady)
-	{
-		// normal operation - setup
-		u_setrt(rt_Accumulator, nullptr, nullptr, RDepth);
-	}
-	else
-	{
-		// initial setup
-		AccumulatorReady = true;
+    // Targets
+    if (AccumulatorReady)
+    {
+        // normal operation - setup
+        u_setrt(rt_Accumulator, nullptr, nullptr, RDepth);
+    }
+    else
+    {
+        // initial setup
+        AccumulatorReady = true;
 
-		// clear
-		u_setrt(rt_Accumulator, nullptr, nullptr, RDepth);
-		reset_light_marker();
-		GRHI->ClearTarget(rt_Accumulator->pRT);
+        // clear
+        u_setrt(rt_Accumulator, nullptr, nullptr, RDepth);
+        reset_light_marker();
+        GRHI->ClearTarget(rt_Accumulator->pRT);
 
-		// Stencil	- draw only where stencil >= 0x1
-		RCache.set_Stencil(true, D3DCMP_LESSEQUAL, 0x01, 0xff, 0x00);
-		GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
-		RCache.set_ColorWriteEnable();
-	}
+        // Stencil	- draw only where stencil >= 0x1
+        RCache.set_Stencil(true, D3DCMP_LESSEQUAL, 0x01, 0xff, 0x00);
+        GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
+        RCache.set_ColorWriteEnable();
+    }
 
-	// Restore viewport after shadow map rendering
-	RImplementation.rmNormal();
+    // Restore viewport after shadow map rendering
+    RImplementation.rmNormal();
 }
 
 void CRenderTarget::phase_vol_accumulator()
 {
-	if (!m_bHasActiveVolumetric)
-	{
-		m_bHasActiveVolumetric = true;
-		u_setrt(rt_Generic_2, nullptr, nullptr, RDepth);
-		GRHI->ClearTarget(rt_Generic_2->pRT);
-	}
-	else
-	{
-		u_setrt(rt_Generic_2, nullptr, nullptr, RDepth);
-	}
+    if (!m_bHasActiveVolumetric)
+    {
+        m_bHasActiveVolumetric = true;
+        u_setrt(rt_Generic_2, nullptr, nullptr, RDepth);
+        GRHI->ClearTarget(rt_Generic_2->pRT);
+    }
+    else
+    {
+        u_setrt(rt_Generic_2, nullptr, nullptr, RDepth);
+    }
 
-	RCache.set_Stencil(false);
-	GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
-	RCache.set_ColorWriteEnable();
+    RCache.set_Stencil(false);
+    GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
+    RCache.set_ColorWriteEnable();
 }

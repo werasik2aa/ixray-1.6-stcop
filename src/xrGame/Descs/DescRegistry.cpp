@@ -13,19 +13,19 @@
 
 void ClearDescRegistries()
 {
-	SHudDofDesc::Registry::Clear();
-	SHudDofDefaults::Registry::Clear();
-	SDofCameraDesc::Registry::Clear();
-	DofSettings::Clear();
-	SHudItemDesc::Registry::Clear();
-	SCustomDetectorDesc::Registry::Clear();
-	SEliteDetectorDesc::Registry::Clear();
-	SScientificDetectorDesc::Registry::Clear();
-	SCustomOutfitDesc::Registry::Clear();
-	SBottleItemDesc::Registry::Clear();
-	SEatableItemDesc::Registry::Clear();
-	SEatableEffectsDesc::Registry::Clear();
-	SInventoryItemDesc::Registry::Clear();
-	SArtefactDesc::Registry::Clear();
-	SAIStalker::Registry::Clear();
+    SHudDofDesc::Registry::Clear();
+    SHudDofDefaults::Registry::Clear();
+    SDofCameraDesc::Registry::Clear();
+    DofSettings::Clear();
+    SHudItemDesc::Registry::Clear();
+    SCustomDetectorDesc::Registry::Clear();
+    SEliteDetectorDesc::Registry::Clear();
+    SScientificDetectorDesc::Registry::Clear();
+    SCustomOutfitDesc::Registry::Clear();
+    SBottleItemDesc::Registry::Clear();
+    SEatableItemDesc::Registry::Clear();
+    SEatableEffectsDesc::Registry::Clear();
+    SInventoryItemDesc::Registry::Clear();
+    SArtefactDesc::Registry::Clear();
+    SAIStalker::Registry::Clear();
 }

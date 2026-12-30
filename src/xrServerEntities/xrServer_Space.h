@@ -25,27 +25,27 @@
 
 #define	SERVER_ENTITY_DECLARE_END \
 public:\
-	virtual void UPDATE_Read(NET_Packet& P); \
-	virtual void UPDATE_Write(NET_Packet& P); \
-	virtual void STATE_Read(NET_Packet& P, u16 size); \
-	virtual void STATE_Write(NET_Packet& P); \
-	virtual void STATE_Serialize(ISaveObject& Object) override; \
-	virtual void UPDATE_Serialize(ISaveObject& Object) override; \
-	SERVER_ENTITY_EDITOR_METHODS \
+    virtual void UPDATE_Read(NET_Packet& P); \
+    virtual void UPDATE_Write(NET_Packet& P); \
+    virtual void STATE_Read(NET_Packet& P, u16 size); \
+    virtual void STATE_Write(NET_Packet& P); \
+    virtual void STATE_Serialize(ISaveObject& Object) override; \
+    virtual void UPDATE_Serialize(ISaveObject& Object) override; \
+    SERVER_ENTITY_EDITOR_METHODS \
 };
 
-struct	SRotation
+struct SRotation
 {
-	float  yaw, pitch, roll;
-	SRotation() { yaw=pitch=roll=0; }
-	SRotation(float y, float p, float r) { yaw=y;pitch=p;roll=r; }
+    float yaw, pitch, roll;
+    SRotation() { yaw=pitch=roll=0; }
+    SRotation(float y, float p, float r) { yaw=y;pitch=p;roll=r; }
 };
 
 ISaveObject& operator<<(ISaveObject& Object, SRotation& Value);
 
 enum EPOType {
-	epotBox,
-	epotFixedChain,
+    epotBox,
+    epotFixedChain,
     epotFreeChain,
     epotSkeleton
 };
@@ -74,9 +74,9 @@ using FVECTOR_IT = FVECTOR_VECTOR::iterator;
 #endif
 
 #ifdef DECLARE_ENTITY_DESTROY
-template <class T> void	F_entity_Destroy	(T *&P)
+template <class T> void F_entity_Destroy(T *&P)
 {
-	xr_delete	(P);
+    xr_delete(P);
 };
 #endif
 

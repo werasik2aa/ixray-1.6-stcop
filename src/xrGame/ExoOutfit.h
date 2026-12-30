@@ -10,6 +10,6 @@
 class CExoOutfit final : public CCustomOutfit
 {
 public:
-	CExoOutfit() = default;
-	virtual ~CExoOutfit() override = default;
+    CExoOutfit() = default;
+    virtual ~CExoOutfit() override = default;
 };

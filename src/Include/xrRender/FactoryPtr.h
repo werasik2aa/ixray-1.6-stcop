@@ -4,43 +4,43 @@
 #include "../../xrCore/Kernel/xrAPI.h"
 
 #define FACTORY_PTR_DECL(Class)                             \
-	template <> void FactoryPtr<I##Class>::CreateObject();  \
-	template <> void FactoryPtr<I##Class>::DestroyObject(); 
+    template <> void FactoryPtr<I##Class>::CreateObject();  \
+    template <> void FactoryPtr<I##Class>::DestroyObject();
 
-template<class T> 
+template<class T>
 class FactoryPtr
 {
 public:
-	FactoryPtr() { CreateObject();}
-	~FactoryPtr() { DestroyObject();}
+    FactoryPtr() { CreateObject();}
+    ~FactoryPtr() { DestroyObject();}
 
-	FactoryPtr(const FactoryPtr<T> &_in)
-	{
-		CreateObject();
-		m_pObject->Copy(*_in.m_pObject);
-	}
+    FactoryPtr(const FactoryPtr<T> &_in)
+    {
+        CreateObject();
+        m_pObject->Copy(*_in.m_pObject);
+    }
 
-	FactoryPtr& operator=( const FactoryPtr &_in)
-	{
-		m_pObject->Copy(*_in.m_pObject);
-		return *this;
-	}
+    FactoryPtr& operator=(const FactoryPtr &_in)
+    {
+        m_pObject->Copy(*_in.m_pObject);
+        return *this;
+    }
 
-	T& operator*() const {return *m_pObject;}
-	T* operator->() const {return m_pObject;}
+    T& operator*() const {return *m_pObject;}
+    T* operator->() const {return m_pObject;}
 
-	// unspecified bool type
-	typedef T const * (FactoryPtr::*unspecified_bool_type) () const;
-	operator unspecified_bool_type () const	{return (!m_pObject ? 0 : &FactoryPtr::get);}
-	bool operator!	() const { return m_pObject == 0;}
+    // unspecified bool type
+    typedef T const * (FactoryPtr::*unspecified_bool_type) () const;
+    operator unspecified_bool_type() const {return (!m_pObject ? 0 : &FactoryPtr::get);}
+    bool operator! () const { return m_pObject == 0;}
 
 private:
-	void CreateObject();
-	void DestroyObject();
+    void CreateObject();
+    void DestroyObject();
 
-	T const* get() const { return m_pObject; }
+    T const* get() const { return m_pObject; }
 private:
-	T*					m_pObject;
+    T* m_pObject;
 };
 
 FACTORY_PTR_DECL(StatsRender)

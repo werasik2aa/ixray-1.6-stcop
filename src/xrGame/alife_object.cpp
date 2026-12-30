@@ -168,7 +168,7 @@ CSE_Abstract* CSE_ALifeObject::setAddonFlagsIsWeapon(CSE_Abstract* E, const char
     bool bScope = parseBoolParameterValue(spawnArgs, "scope");
     int scope_index = parseIntParameterValue(spawnArgs, "scope=", 0);
     float fScopeProb = parseFloatParameterValue(spawnArgs, "scope_prob=", 0.0f);
-    if ( bScope && (fScopeProb > 0.0f) && (fScopeProb < 1.0f) && (randF(1.f) >= fScopeProb) ) {
+    if (bScope && (fScopeProb > 0.0f) && (fScopeProb < 1.0f) && (randF(1.f) >= fScopeProb)) {
         bScope = false;
     }
 
@@ -221,7 +221,7 @@ void CSE_ALifeObject::spawnAmmoForWeapon(const char* wpnSection, CSE_Abstract* E
                 string128 tmp;
                 ammoSec = _GetItem(ammo_class, i, tmp);
 
-                if (i == i_ammo_type) 
+                if (i == i_ammo_type)
                 {
                     break;
                 }

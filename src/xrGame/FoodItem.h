@@ -7,8 +7,8 @@ XREFLECT(LuaExport, Bases="CGameObject", Constructible)
 class CFoodItem : public CEatableItemObject
 {
 public:
-	CFoodItem() = default;
-	virtual ~CFoodItem() override = default;
+    CFoodItem() = default;
+    virtual ~CFoodItem() override = default;
 
-	virtual CFoodItem* cast_food_item() override { return this; }
+    virtual CFoodItem* cast_food_item() override { return this; }
 };

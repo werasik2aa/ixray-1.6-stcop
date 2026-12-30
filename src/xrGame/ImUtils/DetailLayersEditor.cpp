@@ -4,8 +4,8 @@
 
 void RenderDetailLayersEditorWindow()
 {
-	if (!Engine.External.EditorStates[static_cast<u8>(EditorUI::Tools_DetailLayersEditor)])
-		return;
+    if (!Engine.External.EditorStates[static_cast<u8>(EditorUI::Tools_DetailLayersEditor)])
+        return;
 
-	Render->renderImGuiDebugWindow_DetailLayersEditor();
+    Render->renderImGuiDebugWindow_DetailLayersEditor();
 }

@@ -1,68 +1,68 @@
 #pragma once
 
 // refs
-struct	FSlideWindowItem;
+struct FSlideWindowItem;
 
 #include "../xrRender/IRender_Mesh.h"
 #include "FBasicVisual.h"
 
-class	FTreeVisual				:	public dxRender_Visual, public IRender_Mesh
+class FTreeVisual : public dxRender_Visual, public IRender_Mesh
 {
 private:
-	struct	_5color
-	{
-		Fvector					rgb;		// - all static lighting
-		float					hemi;		// - hemisphere
-		float					sun;		// - sun
-	};
+    struct _5color
+    {
+        Fvector rgb; // - all static lighting
+        float hemi; // - hemisphere
+        float sun; // - sun
+    };
 protected:
-	_5color						c_scale;
-	_5color						c_bias;
-	Fmatrix						xform;
+    _5color c_scale;
+    _5color c_bias;
+    Fmatrix xform;
 public:
-	virtual void Render			(float LOD		) override;									// LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
-	virtual void Load			(const char* N, IReader *data, u32 dwFlags) override;
-	virtual void Copy			(dxRender_Visual *pFrom	) override;
-	virtual void Release		() override;
+    virtual void Render(float LOD) override; // LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
+    virtual void Load(const char* N, IReader *data, u32 dwFlags) override;
+    virtual void Copy(dxRender_Visual *pFrom) override;
+    virtual void Release() override;
 
-	FTreeVisual(void);
-	virtual ~FTreeVisual(void) override;
+    FTreeVisual(void);
+    virtual ~FTreeVisual(void) override;
 };
 
-class FTreeVisual_ST :	public FTreeVisual
+class FTreeVisual_ST : public FTreeVisual
 {
-	typedef FTreeVisual inherited;
+    typedef FTreeVisual inherited;
 public:
-					FTreeVisual_ST	(void);
-	virtual ~FTreeVisual_ST	(void) override;
+                    FTreeVisual_ST(void);
+    virtual ~FTreeVisual_ST(void) override;
 
-	virtual void	Render			(float LOD		) override;									// LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
-	virtual void	Load			(const char* N, IReader *data, u32 dwFlags) override;
-	virtual void	Copy			(dxRender_Visual *pFrom	) override;
-	virtual void	Release			() override;
+    virtual void Render(float LOD) override; // LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
+    virtual void Load(const char* N, IReader *data, u32 dwFlags) override;
+    virtual void Copy(dxRender_Visual *pFrom) override;
+    virtual void Release() override;
 private:
-	FTreeVisual_ST				(const FTreeVisual_ST& other);
-	void	operator=			( const FTreeVisual_ST& other);
+    FTreeVisual_ST(const FTreeVisual_ST& other);
+    void operator= (const FTreeVisual_ST& other);
 };
 
-class FTreeVisual_PM :	public FTreeVisual
+class FTreeVisual_PM : public FTreeVisual
 {
-	typedef FTreeVisual inherited;
+    typedef FTreeVisual inherited;
 private:
-	FSlideWindowItem*	pSWI;
-	u32					last_lod;
+    FSlideWindowItem* pSWI;
+    u32 last_lod;
 public:
-					FTreeVisual_PM	(void);
-	virtual ~FTreeVisual_PM	(void) override;
+                    FTreeVisual_PM(void);
+    virtual ~FTreeVisual_PM(void) override;
 
-	virtual void	Render			(float LOD		) override;									// LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
-	virtual void	Load			(const char* N, IReader *data, u32 dwFlags) override;
-	virtual void	Copy			(dxRender_Visual *pFrom	) override;
-	virtual void	Release			() override;
+    virtual void Render(float LOD) override; // LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
+    virtual void Load(const char* N, IReader *data, u32 dwFlags) override;
+    virtual void Copy(dxRender_Visual *pFrom) override;
+    virtual void Release() override;
 private:
-	FTreeVisual_PM				(const FTreeVisual_PM& other);
-	void	operator=			( const FTreeVisual_PM& other);
+    FTreeVisual_PM(const FTreeVisual_PM& other);
+    void operator= (const FTreeVisual_PM& other);
 };
 
-constexpr int		FTreeVisual_tile	= 16;
-constexpr int		FTreeVisual_quant	= 32768/FTreeVisual_tile;
+constexpr int FTreeVisual_tile = 16;
+constexpr int FTreeVisual_quant = 32768/FTreeVisual_tile;

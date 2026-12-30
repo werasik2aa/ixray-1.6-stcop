@@ -30,14 +30,14 @@ using CEncyclopediaRegistry = CALifeAbstractRegistry<ALife::_OBJECT_ID, ARTICLE_
 class CALifeRegistryContainer
 {
 public:
-    CInfoPortionRegistry       m_info_portions;
-    CRelationRegistry          m_character_relations;
-    CGameNewsRegistry          m_game_news;
+    CInfoPortionRegistry m_info_portions;
+    CRelationRegistry m_character_relations;
+    CGameNewsRegistry m_game_news;
     CSpecificCharacterRegistry m_specific_characters;
-    CMapLocationRegistry       m_map_locations;
-    CGameTaskRegistry          m_game_tasks;
-    CActorStatisticRegistry    m_actor_statistics;
-    CEncyclopediaRegistry      m_encyclopedia_registry;
+    CMapLocationRegistry m_map_locations;
+    CGameTaskRegistry m_game_tasks;
+    CActorStatisticRegistry m_actor_statistics;
+    CEncyclopediaRegistry m_encyclopedia_registry;
 
     template <typename T>
     T& get();

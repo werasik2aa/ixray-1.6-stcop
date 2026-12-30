@@ -58,7 +58,7 @@ public:
     }
 
     // Clearance verifies the whole body, including each graph edge and final connection.
-	// At most seven clearance calls per budgeted expansion, including completion.
+    // At most seven clearance calls per budgeted expansion, including completion.
     template<class Clearance>
     Status step(unsigned budget, Clearance&& clear)
     {
@@ -79,7 +79,7 @@ public:
             const Point from = point(key);
             if (clear(from, m_goal))
             {
-				BuildCheckedPath(entry.node);
+                BuildCheckedPath(entry.node);
                 return m_status = Status::Found;
             }
             static constexpr int offsets[][3] = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
@@ -131,34 +131,34 @@ private:
         std::size_t node;
         bool operator<(const Entry& other) const { return score > other.score; }
     };
-	void BuildCheckedPath(std::size_t NodeIndex)
-	{
-		m_path.clear();
-		Key PreviousDirection{};
-		bool HasDirection = false;
-		while (m_nodes[NodeIndex].parent != no_parent)
-		{
-			const auto& Current = m_nodes[NodeIndex];
-			const auto& Parent = m_nodes[Current.parent];
-			const Key Direction{std::get<0>(Current.key) - std::get<0>(Parent.key),
-				std::get<1>(Current.key) - std::get<1>(Parent.key), std::get<2>(Current.key) - std::get<2>(Parent.key)};
-			// Consecutive steps along the same grid axis form a union of already
-			// checked edges. Preserve every corner; no clearance rescan is needed.
-			if (!HasDirection || Direction != PreviousDirection)
-			{
-				m_path.push_back(point(Current.key));
-			}
-			PreviousDirection = Direction;
-			HasDirection = true;
-			NodeIndex = Current.parent;
-		}
-		std::reverse(m_path.begin(), m_path.end());
-		if (m_path.empty() || m_path.back().x != m_goal.x || m_path.back().y != m_goal.y || m_path.back().z != m_goal.z)
-		{
-			// The final connection was checked by step() before reconstruction.
-			m_path.push_back(m_goal);
-		}
-	}
+    void BuildCheckedPath(std::size_t NodeIndex)
+    {
+        m_path.clear();
+        Key PreviousDirection{};
+        bool HasDirection = false;
+        while (m_nodes[NodeIndex].parent != no_parent)
+        {
+            const auto& Current = m_nodes[NodeIndex];
+            const auto& Parent = m_nodes[Current.parent];
+            const Key Direction{std::get<0>(Current.key) - std::get<0>(Parent.key),
+                std::get<1>(Current.key) - std::get<1>(Parent.key), std::get<2>(Current.key) - std::get<2>(Parent.key)};
+            // Consecutive steps along the same grid axis form a union of already
+            // checked edges. Preserve every corner; no clearance rescan is needed.
+            if (!HasDirection || Direction != PreviousDirection)
+            {
+                m_path.push_back(point(Current.key));
+            }
+            PreviousDirection = Direction;
+            HasDirection = true;
+            NodeIndex = Current.parent;
+        }
+        std::reverse(m_path.begin(), m_path.end());
+        if (m_path.empty() || m_path.back().x != m_goal.x || m_path.back().y != m_goal.y || m_path.back().z != m_goal.z)
+        {
+            // The final connection was checked by step() before reconstruction.
+            m_path.push_back(m_goal);
+        }
+    }
     Point point(const Key& key) const
     {
         return {m_origin.x + std::get<0>(key) * m_cell,

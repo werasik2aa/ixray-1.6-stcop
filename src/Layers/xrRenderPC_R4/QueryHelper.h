@@ -3,39 +3,39 @@
 #pragma once
 
 
-IC HRESULT CreateQuery ( ID3DQuery **ppQuery, D3DQUERYTYPE Type)
+IC HRESULT CreateQuery(ID3DQuery **ppQuery, D3DQUERYTYPE Type)
 {
-	D3D_QUERY_DESC	desc;
-	desc.MiscFlags = 0;
-	
-	switch (Type)
-	{
-	case D3DQUERYTYPE_OCCLUSION:
-		desc.Query = D3D_QUERY_OCCLUSION;
-		break;
-	default:
-		VERIFY(!"No default.");
-	}
+    D3D_QUERY_DESC desc;
+    desc.MiscFlags = 0;
 
-	return RDevice->CreateQuery( &desc, ppQuery);
+    switch (Type)
+    {
+    case D3DQUERYTYPE_OCCLUSION:
+        desc.Query = D3D_QUERY_OCCLUSION;
+        break;
+    default:
+        VERIFY(!"No default.");
+    }
+
+    return RDevice->CreateQuery(&desc, ppQuery);
 }
 
-IC HRESULT GetData( ID3DQuery *pQuery, void *pData, UINT DataSize, u32 Flags = 0)
+IC HRESULT GetData(ID3DQuery *pQuery, void *pData, UINT DataSize, u32 Flags = 0)
 {
-	//	Use D3Dxx_ASYNC_GETDATA_DONOTFLUSH for prevent flushing
-	return RContext->GetData(pQuery, pData, DataSize, Flags);
+    //	Use D3Dxx_ASYNC_GETDATA_DONOTFLUSH for prevent flushing
+    return RContext->GetData(pQuery, pData, DataSize, Flags);
 }
 
-IC HRESULT BeginQuery( ID3DQuery *pQuery)
+IC HRESULT BeginQuery(ID3DQuery *pQuery)
 {
-	RContext->Begin(pQuery);
-	return S_OK;
+    RContext->Begin(pQuery);
+    return S_OK;
 }
 
-IC HRESULT EndQuery( ID3DQuery *pQuery)
+IC HRESULT EndQuery(ID3DQuery *pQuery)
 {
-	RContext->End(pQuery);
-	return S_OK;
+    RContext->End(pQuery);
+    return S_OK;
 }
 
 

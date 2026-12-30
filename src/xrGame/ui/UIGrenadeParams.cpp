@@ -26,108 +26,108 @@ CUIGrenadeParams::~CUIGrenadeParams()
 
 void CUIGrenadeParams::InitFromXml(CUIXml& xml_doc)
 {
-	if (!xml_doc.NavigateToNode("grenade_params", 0))	
-		return;
+    if (!xml_doc.NavigateToNode("grenade_params", 0))
+        return;
 
-	m_bInitialized = true;
+    m_bInitialized = true;
 
-	CUIXmlInit::InitWindow			(xml_doc, "grenade_params", 0, this);
+    CUIXmlInit::InitWindow(xml_doc, "grenade_params", 0, this);
 
-	m_Prop_line						= UIHelper::CreateStatic(xml_doc, "grenade_params:prop_line", this);
+    m_Prop_line = UIHelper::CreateStatic(xml_doc, "grenade_params:prop_line", this);
 
-	m_iconBlastHit					= UIHelper::CreateStatic(xml_doc, "grenade_params:static_blast_hit", this);
-	m_iconBlastRadius				= UIHelper::CreateStatic(xml_doc, "grenade_params:static_blast_radius", this);
-	m_iconFragsCount				= UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_count", this);
-	m_iconFragsRadius				= UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_radius", this);
-	m_iconFragsHit					= UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_hit", this);
+    m_iconBlastHit = UIHelper::CreateStatic(xml_doc, "grenade_params:static_blast_hit", this);
+    m_iconBlastRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:static_blast_radius", this);
+    m_iconFragsCount = UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_count", this);
+    m_iconFragsRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_radius", this);
+    m_iconFragsHit = UIHelper::CreateStatic(xml_doc, "grenade_params:static_frags_hit", this);
 
-	m_captionBlastHit				= UIHelper::CreateStatic(xml_doc, "grenade_params:cap_blast_hit", this);
-	m_captionBlastRadius			= UIHelper::CreateStatic(xml_doc, "grenade_params:cap_blast_radius", this);
-	m_captionFragsCount				= UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_count", this);
-	m_captionFragsRadius			= UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_radius", this);
-	m_captionFragsHit				= UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_hit", this);
-	
-	m_textBlastHit					= UIHelper::CreateStatic(xml_doc, "grenade_params:value_blast_hit", this);
-	m_textBlastRadius				= UIHelper::CreateStatic(xml_doc, "grenade_params:value_blast_radius", this);
-	m_textFragsCount				= UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_count", this);
-	m_textFragsRadius				= UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_radius", this);
-	m_textFragsHit					= UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_hit", this);
-	initialized = true;
+    m_captionBlastHit = UIHelper::CreateStatic(xml_doc, "grenade_params:cap_blast_hit", this);
+    m_captionBlastRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:cap_blast_radius", this);
+    m_captionFragsCount = UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_count", this);
+    m_captionFragsRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_radius", this);
+    m_captionFragsHit = UIHelper::CreateStatic(xml_doc, "grenade_params:cap_frags_hit", this);
+
+    m_textBlastHit = UIHelper::CreateStatic(xml_doc, "grenade_params:value_blast_hit", this);
+    m_textBlastRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:value_blast_radius", this);
+    m_textFragsCount = UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_count", this);
+    m_textFragsRadius = UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_radius", this);
+    m_textFragsHit = UIHelper::CreateStatic(xml_doc, "grenade_params:value_frags_hit", this);
+    initialized = true;
 }
 
 void CUIGrenadeParams::SetInfo(CInventoryItem* slot_wpn, CInventoryItem& cur_wpn)
 {
-	if (!initialized)
-		return;
+    if (!initialized)
+        return;
 
-	const auto elementColorize = [&](CUIStatic* text, float first, float second)
-	{
-		constexpr u32 red_clr = color_argb(255, 210, 50, 50);
-		constexpr u32 green_clr = color_argb(255, 50, 255, 50);
+    const auto elementColorize = [&](CUIStatic* text, float first, float second)
+    {
+        constexpr u32 red_clr = color_argb(255, 210, 50, 50);
+        constexpr u32 green_clr = color_argb(255, 50, 255, 50);
 
-		if (first == second)
-			text->SetTextColor(color_rgba(124, 119, 115, 255));
-		else if (first < second)
-			text->SetTextColor(red_clr);
-		else
-			text->SetTextColor(green_clr);
-	};
+        if (first == second)
+            text->SetTextColor(color_rgba(124, 119, 115, 255));
+        else if (first < second)
+            text->SetTextColor(red_clr);
+        else
+            text->SetTextColor(green_clr);
+    };
 
-	CGrenade* grenade = cur_wpn.cast_grenade();
+    CGrenade* grenade = cur_wpn.cast_grenade();
 
-	float blastHit = grenade->GetBlastHit();
-	float blastHit_sl = blastHit;
+    float blastHit = grenade->GetBlastHit();
+    float blastHit_sl = blastHit;
 
-	float blastRadius = grenade->GetBlastRadius();
-	float blastRadius_sl = blastRadius;
+    float blastRadius = grenade->GetBlastRadius();
+    float blastRadius_sl = blastRadius;
 
-	int fragsCount = grenade->GetFragsCount();
-	int fragsCount_sl = fragsCount;
+    int fragsCount = grenade->GetFragsCount();
+    int fragsCount_sl = fragsCount;
 
-	float fragsRadius = grenade->GetFragsRadius();
-	float fragsRadius_sl = fragsRadius;
+    float fragsRadius = grenade->GetFragsRadius();
+    float fragsRadius_sl = fragsRadius;
 
-	float fragsHit = grenade->GetFragsHit();
-	float fragsHit_sl = fragsHit;
+    float fragsHit = grenade->GetFragsHit();
+    float fragsHit_sl = fragsHit;
 
-	if (slot_wpn)
-	{
-		CGrenade* slot_grenade = cur_wpn.cast_grenade();
-		if (slot_grenade)
-		{
-			blastHit_sl = slot_grenade->GetBlastHit();
-			blastRadius_sl = slot_grenade->GetBlastRadius();
-			fragsCount_sl = slot_grenade->GetFragsCount();
-			fragsRadius_sl = slot_grenade->GetFragsRadius();
-			fragsHit_sl = slot_grenade->GetFragsHit();
-		}
-	}
-	
-	elementColorize(m_textBlastHit, blastHit, blastHit_sl);
-	elementColorize(m_textBlastRadius, blastRadius, blastRadius_sl);
-	elementColorize(m_textFragsCount, (float)fragsCount, (float)fragsCount_sl);
-	elementColorize(m_textFragsRadius, fragsRadius, fragsRadius_sl);
-	elementColorize(m_textFragsHit, fragsHit, fragsHit_sl);
+    if (slot_wpn)
+    {
+        CGrenade* slot_grenade = cur_wpn.cast_grenade();
+        if (slot_grenade)
+        {
+            blastHit_sl = slot_grenade->GetBlastHit();
+            blastRadius_sl = slot_grenade->GetBlastRadius();
+            fragsCount_sl = slot_grenade->GetFragsCount();
+            fragsRadius_sl = slot_grenade->GetFragsRadius();
+            fragsHit_sl = slot_grenade->GetFragsHit();
+        }
+    }
 
-	string128 str;
-	xr_sprintf(str, sizeof(str), "%.1f", blastHit);
-	m_textBlastHit->SetText(str);
+    elementColorize(m_textBlastHit, blastHit, blastHit_sl);
+    elementColorize(m_textBlastRadius, blastRadius, blastRadius_sl);
+    elementColorize(m_textFragsCount, (float)fragsCount, (float)fragsCount_sl);
+    elementColorize(m_textFragsRadius, fragsRadius, fragsRadius_sl);
+    elementColorize(m_textFragsHit, fragsHit, fragsHit_sl);
 
-	xr_sprintf(str, sizeof(str), "%.1f %s", blastRadius, g_pStringTable->translate("st_m").c_str());
-	m_textBlastRadius->SetText(str);
+    string128 str;
+    xr_sprintf(str, sizeof(str), "%.1f", blastHit);
+    m_textBlastHit->SetText(str);
 
-	xr_sprintf(str, sizeof(str), "%d", fragsCount);
-	m_textFragsCount->SetText(str);
+    xr_sprintf(str, sizeof(str), "%.1f %s", blastRadius, g_pStringTable->translate("st_m").c_str());
+    m_textBlastRadius->SetText(str);
 
-	xr_sprintf(str, sizeof(str), "%.1f %s", fragsRadius, g_pStringTable->translate("st_m").c_str());
-	m_textFragsRadius->SetText(str);
+    xr_sprintf(str, sizeof(str), "%d", fragsCount);
+    m_textFragsCount->SetText(str);
 
-	xr_sprintf(str, sizeof(str), "%.1f", fragsHit);
-	m_textFragsHit->SetText(str);
+    xr_sprintf(str, sizeof(str), "%.1f %s", fragsRadius, g_pStringTable->translate("st_m").c_str());
+    m_textFragsRadius->SetText(str);
+
+    xr_sprintf(str, sizeof(str), "%.1f", fragsHit);
+    m_textFragsHit->SetText(str);
 }
 
 bool CUIGrenadeParams::Check(CInventoryItem& cur_wpn)
 {
-	CGrenade* grenade = cur_wpn.cast_grenade();
-	return m_bInitialized && grenade;
+    CGrenade* grenade = cur_wpn.cast_grenade();
+    return m_bInitialized && grenade;
 }

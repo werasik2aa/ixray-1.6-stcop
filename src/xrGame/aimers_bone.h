@@ -15,15 +15,15 @@ namespace aimers
 template <u32 bone_count>
 class bone final : public base
 {
-	using inherited = base;
+    using inherited = base;
 
 public:
-	bone(CGameObject* object, const char* animation_id, bool animation_start, Fvector const& target, pose_cache& cache, const char* (&bones)[bone_count]);
-	Fmatrix const& get_bone(u32 const& bone_id) const;
+    bone(CGameObject* object, const char* animation_id, bool animation_start, Fvector const& target, pose_cache& cache, const char* (&bones)[bone_count]);
+    Fmatrix const& get_bone(u32 const& bone_id) const;
 
 private:
-	Fmatrix m_result[bone_count] = {};
-	u16 m_bones_ids[bone_count] = {};
+    Fmatrix m_result[bone_count] = {};
+    u16 m_bones_ids[bone_count] = {};
 };
 
 }

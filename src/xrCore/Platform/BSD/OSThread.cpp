@@ -3,12 +3,12 @@
 
 u32 Platform::GetCoresCount()
 {
-	return sysconf(_SC_NPROCESSORS_ONLN);;
+    return sysconf(_SC_NPROCESSORS_ONLN);;
 }
 
 ThreadID Platform::GetCurrentThread()
 {
-	return pthread_self();
+    return pthread_self();
 }
 
 size_t Platform::GetThreadId(ThreadID ID)
@@ -18,6 +18,6 @@ size_t Platform::GetThreadId(ThreadID ID)
 
 void Platform::SetThreadName(const char* name)
 {
-	LockMonitor::NameThread(name);
+    LockMonitor::NameThread(name);
     pthread_setname_np(pthread_self(), name);
 }

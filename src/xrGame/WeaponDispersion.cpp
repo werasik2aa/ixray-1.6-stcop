@@ -1,5 +1,5 @@
 // WeaponDispersion.cpp: разбос при стрельбе
-// 
+//
 //////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
@@ -16,99 +16,99 @@
 //возвращает 1, если оружие в отличном состоянии и >1 если повреждено
 float CWeapon::GetConditionDispersionFactor() const
 {
-	return (1.f + fireDispersionConditionFactor*(1.f-GetCondition()));
+    return (1.f + fireDispersionConditionFactor*(1.f-GetCondition()));
 }
 
 float CWeapon::GetFireDispersion(bool with_cartridge, bool for_crosshair)
 {
-	if (!with_cartridge)
-	{
-		return GetFireDispersion(1.0f, for_crosshair);
-	}
+    if (!with_cartridge)
+    {
+        return GetFireDispersion(1.0f, for_crosshair);
+    }
 
-	if (m_bAmmoInChamber)
-	{
-		if (!m_chamber.empty())
-		{
-			m_fCurrentCartirdgeDisp = m_chamber.back().param_s.kDisp;
-		}
-	}
-	else
-	{
-		if (!m_magazine.empty())
-		{
-			m_fCurrentCartirdgeDisp = m_magazine.back().param_s.kDisp;
-		}
-	}
+    if (m_bAmmoInChamber)
+    {
+        if (!m_chamber.empty())
+        {
+            m_fCurrentCartirdgeDisp = m_chamber.back().param_s.kDisp;
+        }
+    }
+    else
+    {
+        if (!m_magazine.empty())
+        {
+            m_fCurrentCartirdgeDisp = m_magazine.back().param_s.kDisp;
+        }
+    }
 
-	return GetFireDispersion(m_fCurrentCartirdgeDisp, for_crosshair);
+    return GetFireDispersion(m_fCurrentCartirdgeDisp, for_crosshair);
 }
 
 float CWeapon::getFireDispersionConditionFactor(void) const
 {
-	return fireDispersionConditionFactor;
+    return fireDispersionConditionFactor;
 }
 
 void CWeapon::setFireDispersionConditionFactor(float value)
 {
-	fireDispersionConditionFactor = value;
+    fireDispersionConditionFactor = value;
 }
 
 float CWeapon::GetCrosshairInertion() const
 {
-	return m_crosshair_inertion * (*OwnerWeaponModifiers)[WeaponModifiers::eCrosshairInertionCoeff];
+    return m_crosshair_inertion * (*OwnerWeaponModifiers)[WeaponModifiers::eCrosshairInertionCoeff];
 }
 
 float CWeapon::GetBaseDispersion(float cartridge_k)
 {
-	const float Dispersion = fireDispersionBase * cur_silencer_koef.fire_dispersion * cartridge_k * GetConditionDispersionFactor();
-	return Dispersion * (*OwnerWeaponModifiers)[WeaponModifiers::eFireDispersionBaseCoeff];
+    const float Dispersion = fireDispersionBase * cur_silencer_koef.fire_dispersion * cartridge_k * GetConditionDispersionFactor();
+    return Dispersion * (*OwnerWeaponModifiers)[WeaponModifiers::eFireDispersionBaseCoeff];
 }
 
 //текущая дисперсия (в радианах) оружия с учетом используемого патрона
 float CWeapon::GetFireDispersion(float cartridge_k, bool for_crosshair)
 {
-	//учет базовой дисперсии, состояние оружия и влияение патрона
-	float fire_disp = GetBaseDispersion(cartridge_k);
+    //учет базовой дисперсии, состояние оружия и влияение патрона
+    float fire_disp = GetBaseDispersion(cartridge_k);
 
-	//вычислить дисперсию, вносимую самим стрелком
-	if (CObject* obj = H_Parent())
-	{
-		const CInventoryOwner* pOwner = obj->cast_inventory_owner();
-		float parent_disp = pOwner->GetWeaponAccuracy();
-		fire_disp += parent_disp;
-	}
+    //вычислить дисперсию, вносимую самим стрелком
+    if (CObject* obj = H_Parent())
+    {
+        const CInventoryOwner* pOwner = obj->cast_inventory_owner();
+        float parent_disp = pOwner->GetWeaponAccuracy();
+        fire_disp += parent_disp;
+    }
 
-	return fire_disp;
+    return fire_disp;
 }
 
 //////////////////////////////////////////////////////////////////////////
 // Для эффекта отдачи оружия
 void CWeapon::AddShotEffector()
 {
-	inventory_owner().on_weapon_shot_start(this);
+    inventory_owner().on_weapon_shot_start(this);
 }
 
 void CWeapon::RemoveShotEffector()
 {
-	if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
-	{
-		pInventoryOwner->on_weapon_shot_remove(this);
-	}
+    if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
+    {
+        pInventoryOwner->on_weapon_shot_remove(this);
+    }
 }
 
 void CWeapon::ClearShotEffector()
 {
-	if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
-	{
-		pInventoryOwner->on_weapon_hide(this);
-	}
+    if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
+    {
+        pInventoryOwner->on_weapon_hide(this);
+    }
 }
 
 void CWeapon::StopShotEffector()
 {
-	if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
-	{
-		pInventoryOwner->on_weapon_shot_stop();
-	}
+    if (CInventoryOwner* pInventoryOwner = H_Parent() != nullptr ? H_Parent()->cast_inventory_owner() : nullptr)
+    {
+        pInventoryOwner->on_weapon_shot_stop();
+    }
 }

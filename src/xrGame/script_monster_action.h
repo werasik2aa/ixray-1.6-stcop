@@ -16,33 +16,33 @@ class CScriptGameObject;
 
 XREFLECT(LuaExport, Name="act")
 class CScriptMonsterAction :
-	public CScriptAbstractAction 
+    public CScriptAbstractAction
 {
-public: 
-	MonsterSpace::EScriptMonsterGlobalAction	m_tAction;
-	CObject										*m_tObject;
+public:
+    MonsterSpace::EScriptMonsterGlobalAction m_tAction;
+    CObject *m_tObject;
 
 public:
-	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	()
-	{
-		m_tAction		= MonsterSpace::eGA_None;
-		m_bCompleted	= true;
-	}
-	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action)
-	{
-		m_tAction		= action;
-		m_bCompleted	= false;
-	}
-	XPROPERTY(LuaConstructor)
-	IC				CScriptMonsterAction	(MonsterSpace::EScriptMonsterGlobalAction action, CScriptGameObject *tObj)
-	{
-		m_tAction		= action;
-		m_bCompleted	= false;
-		SetObject		(tObj);
-	}
-	virtual ~CScriptMonsterAction	() override;
-			void	SetObject				(CScriptGameObject *tObj);
+    XPROPERTY(LuaConstructor)
+    IC CScriptMonsterAction()
+    {
+        m_tAction = MonsterSpace::eGA_None;
+        m_bCompleted = true;
+    }
+    XPROPERTY(LuaConstructor)
+    IC CScriptMonsterAction(MonsterSpace::EScriptMonsterGlobalAction action)
+    {
+        m_tAction = action;
+        m_bCompleted = false;
+    }
+    XPROPERTY(LuaConstructor)
+    IC CScriptMonsterAction(MonsterSpace::EScriptMonsterGlobalAction action, CScriptGameObject *tObj)
+    {
+        m_tAction = action;
+        m_bCompleted = false;
+        SetObject(tObj);
+    }
+    virtual ~CScriptMonsterAction() override;
+            void SetObject(CScriptGameObject *tObj);
 
 };

@@ -6,33 +6,33 @@
 // loses its last one, and is used for global teardown and the debug viewer.
 class XRCORE_API CComponentRegistry final
 {
-	friend class IComponentOwner;
+    friend class IComponentOwner;
 
 public:
-	CComponentRegistry() = default;
-	~CComponentRegistry();
+    CComponentRegistry() = default;
+    ~CComponentRegistry();
 
-	// Destroys the components of every registered owner.
-	void DestroyAll();
+    // Destroys the components of every registered owner.
+    void DestroyAll();
 
-	// Visits every owner that holds components, under the shared registry lock.
-	template <typename Fn>
-	void ForEachOwner(Fn&& Callback)
-	{
-		xrSRWLockGuard guard(RWMutex, true);
-		for (IComponentOwner* Owner : Owners)
-		{
-			Callback(*Owner);
-		}
-	}
-
-private:
-	void Register(IComponentOwner* Owner);
-	void Unregister(IComponentOwner* Owner);
+    // Visits every owner that holds components, under the shared registry lock.
+    template <typename Fn>
+    void ForEachOwner(Fn&& Callback)
+    {
+        xrSRWLockGuard guard(RWMutex, true);
+        for (IComponentOwner* Owner : Owners)
+        {
+            Callback(*Owner);
+        }
+    }
 
 private:
-	xrSRWLock RWMutex;
-	xr_hash_set<IComponentOwner*> Owners;
+    void Register(IComponentOwner* Owner);
+    void Unregister(IComponentOwner* Owner);
+
+private:
+    xrSRWLock RWMutex;
+    xr_hash_set<IComponentOwner*> Owners;
 };
 
 extern XRCORE_API CComponentRegistry* GComponentRegistry;

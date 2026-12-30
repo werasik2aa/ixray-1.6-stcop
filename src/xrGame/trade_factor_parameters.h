@@ -14,18 +14,18 @@
 class CTradeFactorParameters
 {
 public:
-	typedef associative_vector<shared_str,CTradeFactors>	FACTORS;
+    typedef associative_vector<shared_str,CTradeFactors> FACTORS;
 
 private:
-	FACTORS					m_factors;
+    FACTORS m_factors;
 
 public:
-	IC						CTradeFactorParameters	();
-	IC	void				clear					();
-	IC	void				enable					(const shared_str &section, const CTradeFactors &factors);
-	IC	bool				enabled					(const shared_str &section) const;
-	IC	void				remove					(const shared_str &section);
-	IC	const CTradeFactors	&factors				(const shared_str &section) const;
+    IC CTradeFactorParameters();
+    IC void clear();
+    IC void enable(const shared_str &section, const CTradeFactors &factors);
+    IC bool enabled(const shared_str &section) const;
+    IC void remove(const shared_str &section);
+    IC const CTradeFactors &factors(const shared_str &section) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -37,34 +37,34 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CTradeFactorParameters::CTradeFactorParameters			() = default;
+IC CTradeFactorParameters::CTradeFactorParameters() = default;
 
-IC	void CTradeFactorParameters::clear()
+IC void CTradeFactorParameters::clear()
 {
-	m_factors.clear();
+    m_factors.clear();
 }
 
-IC	void CTradeFactorParameters::enable(const shared_str &section, const CTradeFactors &factors)
+IC void CTradeFactorParameters::enable(const shared_str &section, const CTradeFactors &factors)
 {
-	FACTORS::const_iterator I = m_factors.find(section);
-	VERIFY(I == m_factors.end());
-	m_factors.insert(std::make_pair(section,factors));
+    FACTORS::const_iterator I = m_factors.find(section);
+    VERIFY(I == m_factors.end());
+    m_factors.insert(std::make_pair(section,factors));
 }
 
-IC	bool CTradeFactorParameters::enabled(const shared_str &section) const
+IC bool CTradeFactorParameters::enabled(const shared_str &section) const
 {
-	FACTORS::const_iterator	I = m_factors.find(section);
-	return I != m_factors.end();
+    FACTORS::const_iterator I = m_factors.find(section);
+    return I != m_factors.end();
 }
 
-IC	void CTradeFactorParameters::remove(const shared_str &section)
+IC void CTradeFactorParameters::remove(const shared_str &section)
 {
-	m_factors.erase(section);
+    m_factors.erase(section);
 }
 
-IC	const CTradeFactors &CTradeFactorParameters::factors	(const shared_str &section) const
+IC const CTradeFactors &CTradeFactorParameters::factors(const shared_str &section) const
 {
-	FACTORS::const_iterator I = m_factors.find(section);
-	VERIFY(I != m_factors.end());
-	return I->second;
+    FACTORS::const_iterator I = m_factors.find(section);
+    VERIFY(I != m_factors.end());
+    return I->second;
 }

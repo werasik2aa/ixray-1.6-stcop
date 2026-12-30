@@ -13,11 +13,11 @@ CWalmarkManager::CWalmarkManager()
 
 CWalmarkManager::~CWalmarkManager()
 {
-	Clear();
+    Clear();
 }
 void CWalmarkManager::Clear()
 {
-	m_wallmarks->clear();
+    m_wallmarks->clear();
 }
 
 void CWalmarkManager::PlaceWallmarks(const Fvector& start_pos)
@@ -48,13 +48,13 @@ void CWalmarkManager::PlaceWallmarks(const Fvector& start_pos, shared_str Sect)
 
     if (m_owner == nullptr)
     {
-	    return;
+        return;
     }
 
     StartWorkflow(Sect, true);
 }
 
-float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam, float& pfTParam, Fvector& closest, Fvector& dir);
+float Distance(const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam, float& pfTParam, Fvector& closest, Fvector& dir);
 
 void CWalmarkManager::StartWorkflow(const shared_str& sect, bool UseCamDir)
 {
@@ -66,53 +66,53 @@ void CWalmarkManager::StartWorkflow(const shared_str& sect, bool UseCamDir)
     XRC.box_options(0);
     XRC.box_query(Level().ObjectSpace, m_pos, Fvector().set(m_trace_dist, m_trace_dist, m_trace_dist));
 
-	u32 wm_count = 0;
-	for (auto& elem : XRC.r_vec())
-	{
-		if (wm_count >= max_wallmarks_count)
-		{
-			break;
-		}
+    u32 wm_count = 0;
+    for (auto& elem : XRC.r_vec())
+    {
+        if (wm_count >= max_wallmarks_count)
+        {
+            break;
+        }
 
-		Fvector end_point;
-		Fvector pdir;
-		float pfSParam;
-		float pfTParam;
+        Fvector end_point;
+        Fvector pdir;
+        float pfSParam;
+        float pfTParam;
 
-		Fvector _tri[3];
+        Fvector _tri[3];
 
-		auto& _t = elem.model->tris[elem.tris_id];
+        auto& _t = elem.model->tris[elem.tris_id];
 
-		elem.ModelWorldTransform.transform_tiny(_tri[0], elem.model->verts[_t.verts[0]]);
-		elem.ModelWorldTransform.transform_tiny(_tri[1], elem.model->verts[_t.verts[1]]);
-		elem.ModelWorldTransform.transform_tiny(_tri[2], elem.model->verts[_t.verts[2]]);
+        elem.ModelWorldTransform.transform_tiny(_tri[0], elem.model->verts[_t.verts[0]]);
+        elem.ModelWorldTransform.transform_tiny(_tri[1], elem.model->verts[_t.verts[1]]);
+        elem.ModelWorldTransform.transform_tiny(_tri[2], elem.model->verts[_t.verts[2]]);
 
-		float dist = Distance(m_pos, _tri, pfSParam, pfTParam, end_point, pdir);
-		float test = dist - EPS_L;
+        float dist = Distance(m_pos, _tri, pfSParam, pfTParam, end_point, pdir);
+        float test = dist - EPS_L;
 
-		if (test > 0.f)
-		{
-			if (Level().ObjectSpace.RayTest(m_pos, pdir, test, collide::rqtStatic, nullptr, m_owner))
-			{
-				continue;
-			}
-		}
-		if (fis_zero(pfSParam) || fis_zero(pfTParam) || fsimilar(pfSParam, 1.0f) || fsimilar(pfTParam, 1.0f))
-		{
-			continue;
-		}
+        if (test > 0.f)
+        {
+            if (Level().ObjectSpace.RayTest(m_pos, pdir, test, collide::rqtStatic, nullptr, m_owner))
+            {
+                continue;
+            }
+        }
+        if (fis_zero(pfSParam) || fis_zero(pfTParam) || fsimilar(pfSParam, 1.0f) || fsimilar(pfTParam, 1.0f))
+        {
+            continue;
+        }
 
-		if (dist <= m_trace_dist)
-		{
-			::Render->add_StaticWallmark(&*m_wallmarks, end_point, m_wallmark_size, _t, _tri, UseCamDir);
-			++wm_count;
-		}
-	}
+        if (dist <= m_trace_dist)
+        {
+            ::Render->add_StaticWallmark(&*m_wallmarks, end_point, m_wallmark_size, _t, _tri, UseCamDir);
+            ++wm_count;
+        }
+    }
 }
 
-void CWalmarkManager::Load (const char* section)
+void CWalmarkManager::Load(const char* section)
 {
-	//кровавые отметки на стенах
+    //кровавые отметки на стенах
     string256 tmp;
     const char* wallmarks_name = pSettings->r_string(section, "wallmarks");
     const int cnt = _GetItemCount(wallmarks_name);
@@ -120,21 +120,21 @@ void CWalmarkManager::Load (const char* section)
 
     for (int k = 0; k < cnt; ++k)
     {
-	    m_wallmarks->AppendMark(_GetItem(wallmarks_name, k, tmp));
+        m_wallmarks->AppendMark(_GetItem(wallmarks_name, k, tmp));
     }
 }
 
 
 
 
-float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam, float& pfTParam, Fvector& closest, Fvector& dir)
+float Distance(const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam, float& pfTParam, Fvector& closest, Fvector& dir)
 {
-	
-//.    Fvector kDiff = rkTri.Origin() - rkPoint;
-    Fvector kDiff;		kDiff.sub	( rkTri[0], rkPoint); //
 
-	Fvector Edge0; Edge0.sub(rkTri[1], rkTri[0]); //
-	Fvector Edge1; Edge1.sub(rkTri[2], rkTri[0]); //
+//.    Fvector kDiff = rkTri.Origin() - rkPoint;
+    Fvector kDiff; kDiff.sub(rkTri[0], rkPoint); //
+
+    Fvector Edge0; Edge0.sub(rkTri[1], rkTri[0]); //
+    Fvector Edge1; Edge1.sub(rkTri[2], rkTri[0]); //
 
 //.    float fA00 = rkTri.Edge0().SquaredLength();
     float fA00 = Edge0.square_magnitude();
@@ -149,7 +149,7 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
     float fB0 = kDiff.dotproduct(Edge0);
 
 //.	float fB1 = kDiff.Dot(rkTri.Edge1());
-	float fB1 = kDiff.dotproduct(Edge1);
+    float fB1 = kDiff.dotproduct(Edge1);
 
 //.    float fC = kDiff.SquaredLength();
     float fC = kDiff.square_magnitude();
@@ -160,16 +160,16 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
     float fT = fA01*fB0-fA00*fB1;
     float fSqrDist;
 
-    if ( fS + fT <= fDet )
+    if (fS + fT <= fDet)
     {
-        if ( fS < 0.0f )
+        if (fS < 0.0f)
         {
-            if ( fT < 0.0f )  // region 4
+            if (fT < 0.0f) // region 4
             {
-                if ( fB0 < 0.0f )
+                if (fB0 < 0.0f)
                 {
                     fT = 0.0f;
-                    if ( -fB0 >= fA00 )
+                    if (-fB0 >= fA00)
                     {
                         fS = 1.0f;
                         fSqrDist = fA00+2.0f*fB0+fC;
@@ -183,12 +183,12 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                 else
                 {
                     fS = 0.0f;
-                    if ( fB1 >= 0.0f )
+                    if (fB1 >= 0.0f)
                     {
                         fT = 0.0f;
                         fSqrDist = fC;
                     }
-                    else if ( -fB1 >= fA11 )
+                    else if (-fB1 >= fA11)
                     {
                         fT = 1.0f;
                         fSqrDist = fA11+2.0f*fB1+fC;
@@ -200,15 +200,15 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                     }
                 }
             }
-            else  // region 3
+            else // region 3
             {
                 fS = 0.0f;
-                if ( fB1 >= 0.0f )
+                if (fB1 >= 0.0f)
                 {
                     fT = 0.0f;
                     fSqrDist = fC;
                 }
-                else if ( -fB1 >= fA11 )
+                else if (-fB1 >= fA11)
                 {
                     fT = 1.0f;
                     fSqrDist = fA11+2.0f*fB1+fC;
@@ -220,15 +220,15 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                 }
             }
         }
-        else if ( fT < 0.0f )  // region 5
+        else if (fT < 0.0f) // region 5
         {
             fT = 0.0f;
-            if ( fB0 >= 0.0f )
+            if (fB0 >= 0.0f)
             {
                 fS = 0.0f;
                 fSqrDist = fC;
             }
-            else if ( -fB0 >= fA00 )
+            else if (-fB0 >= fA00)
             {
                 fS = 1.0f;
                 fSqrDist = fA00+2.0f*fB0+fC;
@@ -239,7 +239,7 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                 fSqrDist = fB0*fS+fC;
             }
         }
-        else  // region 0
+        else // region 0
         {
             // minimum at interior point
             float fInvDet = 1.0f/fDet;
@@ -253,15 +253,15 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
     {
         float fTmp0, fTmp1, fNumer, fDenom;
 
-        if ( fS < 0.0f )  // region 2
+        if (fS < 0.0f) // region 2
         {
             fTmp0 = fA01 + fB0;
             fTmp1 = fA11 + fB1;
-            if ( fTmp1 > fTmp0 )
+            if (fTmp1 > fTmp0)
             {
                 fNumer = fTmp1 - fTmp0;
                 fDenom = fA00-2.0f*fA01+fA11;
-                if ( fNumer >= fDenom )
+                if (fNumer >= fDenom)
                 {
                     fS = 1.0f;
                     fT = 0.0f;
@@ -278,12 +278,12 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
             else
             {
                 fS = 0.0f;
-                if ( fTmp1 <= 0.0f )
+                if (fTmp1 <= 0.0f)
                 {
                     fT = 1.0f;
                     fSqrDist = fA11+2.0f*fB1+fC;
                 }
-                else if ( fB1 >= 0.0f )
+                else if (fB1 >= 0.0f)
                 {
                     fT = 0.0f;
                     fSqrDist = fC;
@@ -295,15 +295,15 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                 }
             }
         }
-        else if ( fT < 0.0f )  // region 6
+        else if (fT < 0.0f) // region 6
         {
             fTmp0 = fA01 + fB1;
             fTmp1 = fA00 + fB0;
-            if ( fTmp1 > fTmp0 )
+            if (fTmp1 > fTmp0)
             {
                 fNumer = fTmp1 - fTmp0;
                 fDenom = fA00-2.0f*fA01+fA11;
-                if ( fNumer >= fDenom )
+                if (fNumer >= fDenom)
                 {
                     fT = 1.0f;
                     fS = 0.0f;
@@ -320,12 +320,12 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
             else
             {
                 fT = 0.0f;
-                if ( fTmp1 <= 0.0f )
+                if (fTmp1 <= 0.0f)
                 {
                     fS = 1.0f;
                     fSqrDist = fA00+2.0f*fB0+fC;
                 }
-                else if ( fB0 >= 0.0f )
+                else if (fB0 >= 0.0f)
                 {
                     fS = 0.0f;
                     fSqrDist = fC;
@@ -337,10 +337,10 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
                 }
             }
         }
-        else  // region 1
+        else // region 1
         {
             fNumer = fA11 + fB1 - fA01 - fB0;
-            if ( fNumer <= 0.0f )
+            if (fNumer <= 0.0f)
             {
                 fS = 0.0f;
                 fT = 1.0f;
@@ -349,7 +349,7 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
             else
             {
                 fDenom = fA00-2.0f*fA01+fA11;
-                if ( fNumer >= fDenom )
+                if (fNumer >= fDenom)
                 {
                     fS = 1.0f;
                     fT = 0.0f;
@@ -369,9 +369,9 @@ float Distance (const Fvector& rkPoint, const Fvector rkTri[3], float& pfSParam,
     pfSParam = fS;
     pfTParam = fT;
 
-	closest.mad			(rkTri[0], Edge0, fS).mad(Edge1, fT);
-	
-	dir.sub				(closest, rkPoint);
-	dir.normalize_safe	();
-    return _sqrt		(std::abs(fSqrDist));
+    closest.mad(rkTri[0], Edge0, fS).mad(Edge1, fT);
+
+    dir.sub(closest, rkPoint);
+    dir.normalize_safe();
+    return _sqrt(std::abs(fSqrDist));
 }

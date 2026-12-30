@@ -13,14 +13,14 @@
 
 bool CDangerExplosive::operator==(const ALife::_OBJECT_ID& object_id) const
 {
-	if (!m_grenade)
-	{
-		return false;
-	}
+    if (!m_grenade)
+    {
+        return false;
+    }
 
-	CExplosive* cast_explosive = const_cast<CExplosive*>(m_grenade);
-	const CGameObject* game_object = cast_explosive != nullptr ? cast_explosive->cast_game_object() : nullptr;
-	VERIFY(game_object);
+    CExplosive* cast_explosive = const_cast<CExplosive*>(m_grenade);
+    const CGameObject* game_object = cast_explosive != nullptr ? cast_explosive->cast_game_object() : nullptr;
+    VERIFY(game_object);
 
-	return game_object->ID() == object_id;
+    return game_object->ID() == object_id;
 }

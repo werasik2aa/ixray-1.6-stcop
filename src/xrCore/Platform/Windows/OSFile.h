@@ -36,7 +36,7 @@ namespace Platform
     {
         char BinPath[MAX_PATH];
         int bytes = GetModuleFileNameA(nullptr, BinPath, sizeof(BinPath));
-        if (bytes == 0) 
+        if (bytes == 0)
         {
             return {};
         }
@@ -47,18 +47,18 @@ namespace Platform
     {
         char ModuleName[MAX_PATH];
         int bytes = GetModuleFileNameA(nullptr, ModuleName, sizeof(ModuleName));
-        if (bytes == 0) 
+        if (bytes == 0)
         {
             return {};
         }
         return std::string(ModuleName);
     }
-	
-    IC std::string GetModuleNameForAddress(uintptr_t address) 
+
+    IC std::string GetModuleNameForAddress(uintptr_t address)
     {
         char formatBuff[MAX_PATH] = { 0 };
         HINSTANCE hModule = (HINSTANCE)SymGetModuleBase(GetCurrentProcess(), address);
-        if (hModule && GetModuleFileNameA(hModule, formatBuff, sizeof(formatBuff))) 
+        if (hModule && GetModuleFileNameA(hModule, formatBuff, sizeof(formatBuff)))
         {
             return std::string(formatBuff);
         }
@@ -74,7 +74,7 @@ namespace Platform
     {
         char UserName[UNLEN + 1];
         DWORD size = sizeof(UserName);
-        if (GetUserNameA(UserName, &size)) 
+        if (GetUserNameA(UserName, &size))
         {
             return std::string(UserName);
         }
@@ -85,15 +85,15 @@ namespace Platform
     {
         char CompName[MAX_COMPUTERNAME_LENGTH + 1];
         DWORD size = sizeof(CompName);
-        if (GetComputerNameA(CompName, &size)) 
+        if (GetComputerNameA(CompName, &size))
         {
             return std::string(CompName);
         }
         return {};
     }
 
-	bool OpenFileWnd(char* buffer, size_t sz_buf, FS_Path* P, int start_flt_ext, char flt[1024], const char* offset, bool bMulti);
-	//bool SaveFileWnd(char* buffer, size_t sz_buf, FS_Path* P, int start_flt_ext, char flt[1024], const char* offset);
+    bool OpenFileWnd(char* buffer, size_t sz_buf, FS_Path* P, int start_flt_ext, char flt[1024], const char* offset, bool bMulti);
+    //bool SaveFileWnd(char* buffer, size_t sz_buf, FS_Path* P, int start_flt_ext, char flt[1024], const char* offset);
 
     IC FileHandle CreateFile(const char* FilePath, bool SharedWrite)
     {

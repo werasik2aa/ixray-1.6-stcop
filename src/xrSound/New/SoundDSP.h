@@ -33,13 +33,13 @@
 // linear -> dB conversion
 inline double lin2dB(double lin)
 {
-	return log(lin) * 8.6858896380650365530225783783321;		// 20 / ln( 10 )
+    return log(lin) * 8.6858896380650365530225783783321; // 20 / ln( 10 )
 }
 
 // dB -> linear conversion
 inline double dB2lin(double dB)
 {
-	return exp(dB * 0.11512925464970228420089957273422);		// ln( 10 ) / 20
+    return exp(dB * 0.11512925464970228420089957273422); // ln( 10 ) / 20
 }
 
 void DSP_ResampleBuffer(float** input, float** output, float history[SND_CHANNEL_COUNT][SND_RESAMPLING_QUALITY+1], u32 input_frames, u32 output_frames); // requires +1 sample of tail

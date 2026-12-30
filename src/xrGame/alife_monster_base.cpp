@@ -17,7 +17,7 @@
 #include "specific_character.h"
 #include "alife_schedule_registry.h"
 
-void CSE_ALifeMonsterBase::on_spawn				()
+void CSE_ALifeMonsterBase::on_spawn()
 {
     inherited1::on_spawn();
 
@@ -33,13 +33,13 @@ void CSE_ALifeMonsterBase::on_spawn				()
     string128 buf;
     int count = _GetItemCount(item_sections);
 
-    for (int i = 0; i < count; ++i) 
+    for (int i = 0; i < count; ++i)
     {
         sections.push_back(_GetItem(item_sections, i, buf));
         probabilities.push_back(static_cast<float>(atof(_GetItem(item_probabilities, i, buf))));
     }
 
-    for (size_t i = 0; i < sections.size(); ++i) 
+    for (size_t i = 0; i < sections.size(); ++i)
     {
         float probability = randF();
 
@@ -50,24 +50,24 @@ void CSE_ALifeMonsterBase::on_spawn				()
     }
 }
 
-void CSE_ALifeMonsterBase::add_online			(const bool &update_registries)
+void CSE_ALifeMonsterBase::add_online(const bool &update_registries)
 {
-	CSE_ALifeDynamicObject* object = smart_cast<CSE_ALifeDynamicObject*>(this);
-	R_ASSERT(object);
-	if (!object)
-		return;
-	object->CSE_ALifeDynamicObject::add_online(update_registries);
-	if (update_registries)
-		brain().on_switch_online();
+    CSE_ALifeDynamicObject* object = smart_cast<CSE_ALifeDynamicObject*>(this);
+    R_ASSERT(object);
+    if (!object)
+        return;
+    object->CSE_ALifeDynamicObject::add_online(update_registries);
+    if (update_registries)
+        brain().on_switch_online();
 }
 
-void CSE_ALifeMonsterBase::add_offline			(const bool &update_registries)
+void CSE_ALifeMonsterBase::add_offline(const bool &update_registries)
 {
-	CSE_ALifeDynamicObject* object = smart_cast<CSE_ALifeDynamicObject*>(this);
-	R_ASSERT(object);
-	if (!object)
-		return;
-	object->CSE_ALifeDynamicObject::add_offline(update_registries);
-	if (update_registries)
-		brain().on_switch_offline();
+    CSE_ALifeDynamicObject* object = smart_cast<CSE_ALifeDynamicObject*>(this);
+    R_ASSERT(object);
+    if (!object)
+        return;
+    object->CSE_ALifeDynamicObject::add_offline(update_registries);
+    if (update_registries)
+        brain().on_switch_offline();
 }

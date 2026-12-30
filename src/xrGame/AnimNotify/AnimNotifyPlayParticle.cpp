@@ -20,6 +20,6 @@ void CAnimNotifyPlayParticle::Execute(IRenderVisual* visual, u16 bone_id)
     pos.set(Kinematics->LL_GetBoneInstance(bone_id).mTransform);
 
     auto NewParticles = Particles::Details::Create(m_particle_to_play.c_str());
-    NewParticles->SetXFORM			(pos);
+    NewParticles->SetXFORM(pos);
     NewParticles->Play(false);
 }

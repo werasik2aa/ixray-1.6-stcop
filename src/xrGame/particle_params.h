@@ -11,18 +11,18 @@
 #include "../xrScripts/script_export_space.h"
 
 XREFLECT(LuaExport, Name="particle_params")
-class CParticleParams 
+class CParticleParams
 {
 public:
-	Fvector			m_tParticlePosition;
-	Fvector			m_tParticleAngles;
-	Fvector			m_tParticleVelocity;
+    Fvector m_tParticlePosition;
+    Fvector m_tParticleAngles;
+    Fvector m_tParticleVelocity;
 
 public:
-	XPROPERTY(LuaConstructor)
-	IC				CParticleParams		(const Fvector &tPositionOffset = Fvector().set(0,0,0), const Fvector &tAnglesOffset = Fvector().set(0,0,0), const Fvector &tVelocity = Fvector().set(0,0,0));
-	virtual			~CParticleParams	();
-	IC		void	initialize			();
+    XPROPERTY(LuaConstructor)
+    IC CParticleParams(const Fvector &tPositionOffset = Fvector().set(0,0,0), const Fvector &tAnglesOffset = Fvector().set(0,0,0), const Fvector &tVelocity = Fvector().set(0,0,0));
+    virtual ~CParticleParams();
+    IC void initialize();
 
 };
 
@@ -35,13 +35,13 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CParticleParams::CParticleParams	(const Fvector &tPositionOffset, const Fvector &tAnglesOffset, const Fvector &tVelocity)
+IC CParticleParams::CParticleParams(const Fvector &tPositionOffset, const Fvector &tAnglesOffset, const Fvector &tVelocity)
 {
-	m_tParticlePosition	= tPositionOffset;
-	m_tParticleAngles	= tAnglesOffset;
-	m_tParticleVelocity	= tVelocity;
+    m_tParticlePosition = tPositionOffset;
+    m_tParticleAngles = tAnglesOffset;
+    m_tParticleVelocity = tVelocity;
 }
 
-IC	void CParticleParams::initialize	()
+IC void CParticleParams::initialize()
 {
 }

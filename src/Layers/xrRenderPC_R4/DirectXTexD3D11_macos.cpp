@@ -16,15 +16,15 @@ static constexpr HRESULT XrHresultNotSupported = static_cast<HRESULT>(0x80070032
 static constexpr HRESULT XrHresultUnexpected = static_cast<HRESULT>(0x8000FFFFL);
 
 HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
-    const Image*                                                      srcImages,
-    size_t                                                            nimages,
-    const TexMetadata&                                                metadata,
-    D3D11_USAGE                                                       usage,
-    unsigned int                                                      bindFlags,
-    unsigned int                                                      cpuAccessFlags,
-    unsigned int                                                      miscFlags,
-    CREATETEX_FLAGS                                                   flags,
-    ID3D11Resource**                                                  ppResource) noexcept
+    const Image* srcImages,
+    size_t nimages,
+    const TexMetadata& metadata,
+    D3D11_USAGE usage,
+    unsigned int bindFlags,
+    unsigned int cpuAccessFlags,
+    unsigned int miscFlags,
+    CREATETEX_FLAGS flags,
+    ID3D11Resource** ppResource) noexcept
 {
     if (!pDevice || !srcImages || !nimages || !ppResource)
         return E_INVALIDARG;
@@ -97,8 +97,8 @@ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
 
             assert(idx < (metadata.mipLevels * metadata.arraySize));
 
-            initData[idx].pSysMem          = img.pixels;
-            initData[idx].SysMemPitch      = static_cast<DWORD>(img.rowPitch);
+            initData[idx].pSysMem = img.pixels;
+            initData[idx].SysMemPitch = static_cast<DWORD>(img.rowPitch);
             initData[idx].SysMemSlicePitch = static_cast<DWORD>(img.slicePitch);
             ++idx;
 
@@ -128,8 +128,8 @@ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
 
                 assert(idx < (metadata.mipLevels * metadata.arraySize));
 
-                initData[idx].pSysMem          = img.pixels;
-                initData[idx].SysMemPitch      = static_cast<DWORD>(img.rowPitch);
+                initData[idx].pSysMem = img.pixels;
+                initData[idx].SysMemPitch = static_cast<DWORD>(img.rowPitch);
                 initData[idx].SysMemSlicePitch = static_cast<DWORD>(img.slicePitch);
                 ++idx;
             }
@@ -153,14 +153,14 @@ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
     {
     case TEX_DIMENSION_TEXTURE1D: {
         D3D11_TEXTURE1D_DESC desc = {};
-        desc.Width                = static_cast<UINT>(metadata.width);
-        desc.MipLevels            = static_cast<UINT>(metadata.mipLevels);
-        desc.ArraySize            = static_cast<UINT>(metadata.arraySize);
-        desc.Format               = format;
-        desc.Usage                = usage;
-        desc.BindFlags            = bindFlags;
-        desc.CPUAccessFlags       = cpuAccessFlags;
-        desc.MiscFlags            = miscFlags & ~static_cast<uint32_t>(D3D11_RESOURCE_MISC_TEXTURECUBE);
+        desc.Width = static_cast<UINT>(metadata.width);
+        desc.MipLevels = static_cast<UINT>(metadata.mipLevels);
+        desc.ArraySize = static_cast<UINT>(metadata.arraySize);
+        desc.Format = format;
+        desc.Usage = usage;
+        desc.BindFlags = bindFlags;
+        desc.CPUAccessFlags = cpuAccessFlags;
+        desc.MiscFlags = miscFlags & ~static_cast<uint32_t>(D3D11_RESOURCE_MISC_TEXTURECUBE);
 
         hr = pDevice->CreateTexture1D(&desc, initData.get(), reinterpret_cast<ID3D11Texture1D**>(ppResource));
     }
@@ -168,16 +168,16 @@ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
 
     case TEX_DIMENSION_TEXTURE2D: {
         D3D11_TEXTURE2D_DESC desc = {};
-        desc.Width                = static_cast<UINT>(metadata.width);
-        desc.Height               = static_cast<UINT>(metadata.height);
-        desc.MipLevels            = static_cast<UINT>(metadata.mipLevels);
-        desc.ArraySize            = static_cast<UINT>(metadata.arraySize);
-        desc.Format               = format;
-        desc.SampleDesc.Count     = 1;
-        desc.SampleDesc.Quality   = 0;
-        desc.Usage                = usage;
-        desc.BindFlags            = bindFlags;
-        desc.CPUAccessFlags       = cpuAccessFlags;
+        desc.Width = static_cast<UINT>(metadata.width);
+        desc.Height = static_cast<UINT>(metadata.height);
+        desc.MipLevels = static_cast<UINT>(metadata.mipLevels);
+        desc.ArraySize = static_cast<UINT>(metadata.arraySize);
+        desc.Format = format;
+        desc.SampleDesc.Count = 1;
+        desc.SampleDesc.Quality = 0;
+        desc.Usage = usage;
+        desc.BindFlags = bindFlags;
+        desc.CPUAccessFlags = cpuAccessFlags;
         if (metadata.IsCubemap())
             desc.MiscFlags = miscFlags | D3D11_RESOURCE_MISC_TEXTURECUBE;
         else
@@ -189,15 +189,15 @@ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
 
     case TEX_DIMENSION_TEXTURE3D: {
         D3D11_TEXTURE3D_DESC desc = {};
-        desc.Width                = static_cast<UINT>(metadata.width);
-        desc.Height               = static_cast<UINT>(metadata.height);
-        desc.Depth                = static_cast<UINT>(metadata.depth);
-        desc.MipLevels            = static_cast<UINT>(metadata.mipLevels);
-        desc.Format               = format;
-        desc.Usage                = usage;
-        desc.BindFlags            = bindFlags;
-        desc.CPUAccessFlags       = cpuAccessFlags;
-        desc.MiscFlags            = miscFlags & ~static_cast<uint32_t>(D3D11_RESOURCE_MISC_TEXTURECUBE);
+        desc.Width = static_cast<UINT>(metadata.width);
+        desc.Height = static_cast<UINT>(metadata.height);
+        desc.Depth = static_cast<UINT>(metadata.depth);
+        desc.MipLevels = static_cast<UINT>(metadata.mipLevels);
+        desc.Format = format;
+        desc.Usage = usage;
+        desc.BindFlags = bindFlags;
+        desc.CPUAccessFlags = cpuAccessFlags;
+        desc.MiscFlags = miscFlags & ~static_cast<uint32_t>(D3D11_RESOURCE_MISC_TEXTURECUBE);
 
         hr = pDevice->CreateTexture3D(&desc, initData.get(), reinterpret_cast<ID3D11Texture3D**>(ppResource));
     }

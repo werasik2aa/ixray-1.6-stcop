@@ -20,10 +20,10 @@ struct SXmlExpressionDelegate
 {
     static u32 IdGenerator;
 
-    u32             Id;
-    shared_str      Name;
-    void*           Func;
-    eVariableType   Type;
+    u32 Id;
+    shared_str Name;
+    void* Func;
+    eVariableType Type;
 
     SXmlExpressionDelegate(shared_str& InName, void* InFunc, eVariableType InType)
         : Name(InName), Func(InFunc), Type(InType)
@@ -34,7 +34,7 @@ struct SXmlExpressionDelegate
 
 struct ExpressionVarVariadic
 {
-    enum class EVariadicType 
+    enum class EVariadicType
     {
         eFloat,
         eInt,
@@ -46,11 +46,11 @@ struct ExpressionVarVariadic
 
     union
     {
-        float       Flt;
-        int         Int;
-        u32         UInt;
-        u64         LongInt = 0;
-        bool        Boolean;
+        float Flt;
+        int Int;
+        u32 UInt;
+        u64 LongInt = 0;
+        bool Boolean;
     };
 
     shared_str Str;
@@ -147,7 +147,7 @@ public:
     ~CExpression();
 
     CExpression(const CExpression& Other);
-	CExpression& operator=(const CExpression& Other);
+    CExpression& operator=(const CExpression& Other);
 
     CExpression(CExpression&& Other);
     CExpression& operator=(CExpression&& Other);
@@ -173,7 +173,7 @@ private:
 
     void SetCompileError(const char* reason) const;
     void FlushCompileError();
-    
+
     xr_string m_originalExpression;
     xr_vector<shared_str> m_expressionStrings;
     ExpressionData* m_expression;

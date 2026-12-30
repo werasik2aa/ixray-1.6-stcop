@@ -14,94 +14,94 @@
 #include "dynamic_obstacles_avoider.h"
 
 namespace doors {
-	class actor;
+    class actor;
 } // namespace doors
 
 class CRestrictedObjectObstacle;
 
 class stalker_movement_manager_obstacles : public stalker_movement_manager_base {
 private:
-	typedef stalker_movement_manager_base					inherited;
+    typedef stalker_movement_manager_base inherited;
 
 public:
-						stalker_movement_manager_obstacles	(CAI_Stalker *object);
-	virtual ~stalker_movement_manager_obstacles	() override;
-	virtual void				move_along_path				(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta) override;
-	virtual void				remove_links				(CObject *object) override;
-	virtual void				Load						( const char* section ) override;
-			float				is_going_through			( Fmatrix const& matrix, Fvector const& vector, float max_distance ) const;
-			void				on_death					( );
+                        stalker_movement_manager_obstacles(CAI_Stalker *object);
+    virtual ~stalker_movement_manager_obstacles() override;
+    virtual void move_along_path(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta) override;
+    virtual void remove_links(CObject *object) override;
+    virtual void Load(const char* section) override;
+            float is_going_through(Fmatrix const& matrix, Fvector const& vector, float max_distance) const;
+            void on_death();
 
 private:
-	using CMovementManager::move_along_path;
+    using CMovementManager::move_along_path;
 
 private:
-	typedef obstacles_query::AREA							AREA;
+    typedef obstacles_query::AREA AREA;
 
 private:
-	virtual CRestrictedObject	*create_restricted_object	() override;
+    virtual CRestrictedObject *create_restricted_object() override;
 
 public:
-	IC	CRestrictedObjectObstacle	&restricted_object		() const;
+    IC CRestrictedObjectObstacle &restricted_object() const;
 
 private:
-	IC		void				remove_query_objects		(const Fvector &position, const float &radius);
-			bool				apply_border				(const obstacles_query &query);
-			void				remove_border				(const obstacles_query &query);
-			void				move_along_path_no_changes	();
-			void				rebuild_path				();
-			bool				TryBuildDetour(const CAI_Stalker& Blocker);
-			void				RecoverBlockedPath(CPHMovementControl& MovementControl);
-			void				process_query_impl			();
-			void				process_query				(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta);
-			void				move_along_path_impl		(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta);
+    IC void remove_query_objects(const Fvector &position, const float &radius);
+            bool apply_border(const obstacles_query &query);
+            void remove_border(const obstacles_query &query);
+            void move_along_path_no_changes();
+            void rebuild_path();
+            bool TryBuildDetour(const CAI_Stalker& Blocker);
+            void RecoverBlockedPath(CPHMovementControl& MovementControl);
+            void process_query_impl();
+            void process_query(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta);
+            void move_along_path_impl(CPHMovementControl *movement_control, Fvector &dest_position, float time_delta);
 
 public:
-			bool				can_build_restricted_path	(const obstacles_query &query);
+            bool can_build_restricted_path(const obstacles_query &query);
 
 private:
-	typedef DetailPathManager::STravelPathPoint				STravelPathPoint;
+    typedef DetailPathManager::STravelPathPoint STravelPathPoint;
 
 private:
-			void				save_current_state			();
-			void				restore_current_state		();
-			bool				simulate_path_navigation	();
+            void save_current_state();
+            void restore_current_state();
+            bool simulate_path_navigation();
 
 public:
-	virtual const float			&prediction_speed			() const override;
+    virtual const float &prediction_speed() const override;
 #ifdef DEBUG_DRAW
-	inline	doors::actor const&	get_doors_actor				() const { return *m_doors_actor; }
+    inline doors::actor const& get_doors_actor() const { return *m_doors_actor; }
 #endif // #ifdef DEBUG
 
 #ifdef DEBUG
 private:
-	typedef CDetailPathManager::STravelPoint				STravelPoint;
-	typedef xr_vector<STravelPoint>							KEY_POINTS;
+    typedef CDetailPathManager::STravelPoint STravelPoint;
+    typedef xr_vector<STravelPoint> KEY_POINTS;
 
 private:
-	KEY_POINTS					m_detail_key_points;
+    KEY_POINTS m_detail_key_points;
 #endif // #ifdef DEBUG
 
-	bool						m_saved_state;
-	bool						m_failed_to_build_path;
-	xr_vector<u32>				m_level_path;
-	xr_vector<STravelPathPoint>	m_detail_path;
-	u32							m_detail_current_index;
-	u32							m_detail_last_patrol_point;
-	obstacles_query				m_saved_current_iteration;
-	const CGameObject*			m_last_query_object;
-	doors::actor*				m_doors_actor;
+    bool m_saved_state;
+    bool m_failed_to_build_path;
+    xr_vector<u32> m_level_path;
+    xr_vector<STravelPathPoint> m_detail_path;
+    u32 m_detail_current_index;
+    u32 m_detail_last_patrol_point;
+    obstacles_query m_saved_current_iteration;
+    const CGameObject* m_last_query_object;
+    doors::actor* m_doors_actor;
 
-	CRestrictedObjectObstacle	*m_restricted_object;
-	static_obstacles_avoider	m_static_obstacles;
-	dynamic_obstacles_avoider	m_dynamic_obstacles;
-	u32							m_last_dest_vertex_id;
-	u32							m_last_fail_time;
-	xr_vector<u32>				m_temp_path;
-	Fvector						ProgressPosition{};
-	u32							ProgressCheckTime = 0;
-	u32							LastPassageTime = 0;
-	ALife::_OBJECT_ID		LastDetourBlockerId = ALife::INVALID_OBJECT_ID;
+    CRestrictedObjectObstacle *m_restricted_object;
+    static_obstacles_avoider m_static_obstacles;
+    dynamic_obstacles_avoider m_dynamic_obstacles;
+    u32 m_last_dest_vertex_id;
+    u32 m_last_fail_time;
+    xr_vector<u32> m_temp_path;
+    Fvector ProgressPosition{};
+    u32 ProgressCheckTime = 0;
+    u32 LastPassageTime = 0;
+    ALife::_OBJECT_ID LastDetourBlockerId = ALife::INVALID_OBJECT_ID;
 }; // class stalker_movement_manager_obstacles
 
 ////////////////////////////////////////////////////////////////////////////
@@ -115,10 +115,10 @@ private:
 #ifndef STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED
 #define STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED
 
-IC	CRestrictedObjectObstacle &stalker_movement_manager_obstacles::restricted_object() const
+IC CRestrictedObjectObstacle &stalker_movement_manager_obstacles::restricted_object() const
 {
-	VERIFY	(m_restricted_object);
-	return	(*m_restricted_object);
+    VERIFY(m_restricted_object);
+    return (*m_restricted_object);
 }
 
 #endif // #ifndef STALKER_MOVEMENT_MANAGER_OBSTACLES_INLINE_H_INCLUDED

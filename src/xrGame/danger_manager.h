@@ -11,66 +11,66 @@
 #include "danger_object.h"
 
 namespace MemorySpace {
-	struct CVisibleObject;
-	struct CSoundObject;
-	struct CHitObject;
+    struct CVisibleObject;
+    struct CSoundObject;
+    struct CHitObject;
 };
 
-class CDangerManager  {
+class CDangerManager {
 public:
-	typedef xr_vector<CDangerObject>		OBJECTS;
-	typedef OBJECTS							DANGERS;
-	typedef xr_vector<ALife::_OBJECT_ID>	IGNORED;
+    typedef xr_vector<CDangerObject> OBJECTS;
+    typedef OBJECTS DANGERS;
+    typedef xr_vector<ALife::_OBJECT_ID> IGNORED;
 
 public:
-	typedef MemorySpace::CVisibleObject		CVisibleObject;
-	typedef MemorySpace::CSoundObject		CSoundObject;
-	typedef MemorySpace::CHitObject			CHitObject;
+    typedef MemorySpace::CVisibleObject CVisibleObject;
+    typedef MemorySpace::CSoundObject CSoundObject;
+    typedef MemorySpace::CHitObject CHitObject;
 
 private:
-	DANGERS				m_objects;
-	IGNORED				m_ignored;
-	ptrdiff_t			m_selected_index;
-	u32					m_time_line;
+    DANGERS m_objects;
+    IGNORED m_ignored;
+    ptrdiff_t m_selected_index;
+    u32 m_time_line;
 
 private:
-	CCreature		*m_object;
+    CCreature *m_object;
 
 public:
-	IC					CDangerManager		(CCreature *object);
-	virtual				~CDangerManager		();
-	virtual void		Load				(const char* section);
-	virtual void		reinit				();
-	virtual void		reload				(const char* section);
-	virtual void		update				();
-	virtual bool		useful				(const CDangerObject &object) const;
-	virtual bool		is_useful			(const CDangerObject &object) const;
-	virtual	float		evaluate			(const CDangerObject &object) const;
-	virtual	float		do_evaluate			(const CDangerObject &object) const;
-			void		remove_links		(const CObject *object);
+    IC CDangerManager(CCreature *object);
+    virtual ~CDangerManager();
+    virtual void Load(const char* section);
+    virtual void reinit();
+    virtual void reload(const char* section);
+    virtual void update();
+    virtual bool useful(const CDangerObject &object) const;
+    virtual bool is_useful(const CDangerObject &object) const;
+    virtual float evaluate(const CDangerObject &object) const;
+    virtual float do_evaluate(const CDangerObject &object) const;
+            void remove_links(const CObject *object);
 
-			void		remove				(const CDangerObject &object);
-	IC		void		reset				();
-
-public:
-			void		add					(const CVisibleObject &object);
-			void		add					(const CSoundObject &object);
-			void		add					(const CHitObject &object);
-			void		add					(const CDangerObject &object);
-			void		ignore				(const CGameObject *object);
+            void remove(const CDangerObject &object);
+    IC void reset();
 
 public:
-	IC		u32			time_line			() const;
-	IC		void		time_line			(u32 value);
+            void add(const CVisibleObject &object);
+            void add(const CSoundObject &object);
+            void add(const CHitObject &object);
+            void add(const CDangerObject &object);
+            void ignore(const CGameObject *object);
 
 public:
-	IC		const CDangerObject	*selected	() const;
-	IC		const OBJECTS		&objects	() const;
+    IC u32 time_line() const;
+    IC void time_line(u32 value);
 
 public:
-			void		save				(NET_Packet &packet) const;
-			void		load				(IReader &packet);
-			virtual void Serialize(ISaveObject& Object);
+    IC const CDangerObject *selected() const;
+    IC const OBJECTS &objects() const;
+
+public:
+            void save(NET_Packet &packet) const;
+            void load(IReader &packet);
+            virtual void Serialize(ISaveObject& Object);
 };
 
 ////////////////////////////////////////////////////////////////////////////
@@ -82,36 +82,36 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 
 
-IC	CDangerManager::CDangerManager							(CCreature *object)
+IC CDangerManager::CDangerManager(CCreature *object)
 {
-	VERIFY			(object);
-	m_object		= object;
+    VERIFY(object);
+    m_object = object;
 }
 
-IC	void CDangerManager::reset								()
+IC void CDangerManager::reset()
 {
-	m_objects.clear	();
-	m_selected_index = -1;
+    m_objects.clear();
+    m_selected_index = -1;
 }
 
-IC	const CDangerObject *CDangerManager::selected			() const
+IC const CDangerObject *CDangerManager::selected() const
 {
-	if (m_selected_index >= 0 && (size_t)m_selected_index < m_objects.size())
-		return			(&m_objects[m_selected_index]);
-	return			(nullptr);
+    if (m_selected_index >= 0 && (size_t)m_selected_index < m_objects.size())
+        return (&m_objects[m_selected_index]);
+    return (nullptr);
 }
 
-IC	const CDangerManager::OBJECTS &CDangerManager::objects	() const
+IC const CDangerManager::OBJECTS &CDangerManager::objects() const
 {
-	return			(m_objects);
+    return (m_objects);
 }
 
-IC	u32	CDangerManager::time_line							() const
+IC u32 CDangerManager::time_line() const
 {
-	return			(m_time_line);
+    return (m_time_line);
 }
 
-IC	void CDangerManager::time_line							(u32 value)
+IC void CDangerManager::time_line(u32 value)
 {
-	m_time_line		= value;
+    m_time_line = value;
 }

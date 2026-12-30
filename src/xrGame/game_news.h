@@ -7,28 +7,28 @@
 
 
 struct GAME_NEWS_DATA : public IPureSerializeObject<IReader,IWriter>
-{	
-	enum ENewsKind : u8
-	{
-		eNews = 0,
-		eTalk = 1
-	};
+{
+    enum ENewsKind : u8
+    {
+        eNews = 0,
+        eTalk = 1
+    };
 
-	ENewsKind m_type;
-						GAME_NEWS_DATA		();
+    ENewsKind m_type;
+                        GAME_NEWS_DATA();
 
-	virtual void		load				(IReader&) override;
-	virtual void		save				(IWriter&) override;
+    virtual void load(IReader&) override;
+    virtual void save(IWriter&) override;
 
 
-	shared_str			news_caption;
-	shared_str			news_text;
-	int					show_time;
+    shared_str news_caption;
+    shared_str news_text;
+    int show_time;
 
-	ALife::_TIME_ID		receive_time;
+    ALife::_TIME_ID receive_time;
 
-	shared_str			texture_name;
-	Frect				tex_rect;
+    shared_str texture_name;
+    Frect tex_rect;
 private:
 };
 

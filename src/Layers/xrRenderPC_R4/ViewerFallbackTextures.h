@@ -4,6 +4,6 @@ class CTexture;
 
 namespace ViewerFallbackTextures
 {
-	CTexture* EnsureGroundTexture();
-	CTexture* EnsureSkyTexture();
+    CTexture* EnsureGroundTexture();
+    CTexture* EnsureSkyTexture();
 }

@@ -9,21 +9,21 @@
 class dxStatGraphRender : public IStatGraphRender
 {
 public:
-	virtual void Copy(IStatGraphRender &_in) override;
+    virtual void Copy(IStatGraphRender &_in) override;
 
-	virtual void OnDeviceCreate() override;
-	virtual void OnDeviceDestroy() override;
-	virtual void OnRender(CStatGraph &owner) override;
+    virtual void OnDeviceCreate() override;
+    virtual void OnDeviceDestroy() override;
+    virtual void OnRender(CStatGraph &owner) override;
 
 private:
-	void RenderBack(CStatGraph &owner);
-	void RenderBars(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements);
-	void RenderBarLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements);
-	void RenderLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements );
-	void RenderMarkers(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::MarkersDeq* pmarkers );
+    void RenderBack(CStatGraph &owner);
+    void RenderBars(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements);
+    void RenderBarLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements);
+    void RenderLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements);
+    void RenderMarkers(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::MarkersDeq* pmarkers);
 private:
-	ref_geom 		hGeomTri;
-	ref_geom 		hGeomLine;
+    ref_geom hGeomTri;
+    ref_geom hGeomLine;
 };
 
 #endif	//	dxStatGraphRender_included

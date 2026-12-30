@@ -24,62 +24,62 @@ class CUIItemDropAmountWnd;
 class CUIInventoryWnd: public CUIActorMenuBase
 {
 private:
-	typedef CUIActorMenuBase inherited;
+    typedef CUIActorMenuBase inherited;
 public:
-							CUIInventoryWnd					();
-	virtual ~CUIInventoryWnd() override = default;
+                            CUIInventoryWnd();
+    virtual ~CUIInventoryWnd() override = default;
 
-	virtual void			Init							();
+    virtual void Init();
 
-	void					InitInventory					();
+    void InitInventory();
 
-	virtual void			SendMessage						(CUIWindow *pWnd, s16 msg, void *pData) override;
+    virtual void SendMessage(CUIWindow *pWnd, s16 msg, void *pData) override;
 
-	virtual CInventoryOwner* GetInventoryOwner			() override { return m_pInvOwner; }
+    virtual CInventoryOwner* GetInventoryOwner() override { return m_pInvOwner; }
 
-	virtual void			Update							() override;
+    virtual void Update() override;
 
-	virtual void			Show							(bool status) override;
+    virtual void Show(bool status) override;
 
-	virtual CUIDragDropListEx*	GetActorList				() override { return m_pUIBagList; }
-	virtual CUIDragDropListEx*	GetBeltList					() override { return m_pUIBeltList; }
-	virtual void				UpdateActor					() override;
+    virtual CUIDragDropListEx* GetActorList() override { return m_pUIBagList; }
+    virtual CUIDragDropListEx* GetBeltList() override { return m_pUIBeltList; }
+    virtual void UpdateActor() override;
 protected:
-	CUIStatic					UIBeltSlots;
-	CUIStatic					UIBack;
-	CUIStatic*					UIRankFrame;
-	CUIStatic*					UIRank;
+    CUIStatic UIBeltSlots;
+    CUIStatic UIBack;
+    CUIStatic* UIRankFrame;
+    CUIStatic* UIRank;
 
-	CUIStatic					UIBagWnd;
-	CUIStatic					UIMoneyWnd;
-	CUIStatic					UIDescrWnd;
-	CUIFrameWindow				UIPersonalWnd;
+    CUIStatic UIBagWnd;
+    CUIStatic UIMoneyWnd;
+    CUIStatic UIDescrWnd;
+    CUIFrameWindow UIPersonalWnd;
 
-	CUI3tButton*				UIExitButton;
+    CUI3tButton* UIExitButton;
 
-	CUIStatic					UIStaticBottom;
-	CUIStatic					UIStaticTime;
-	CUIStatic					UIStaticTimeString;
+    CUIStatic UIStaticBottom;
+    CUIStatic UIStaticTime;
+    CUIStatic UIStaticTimeString;
 
-	CUIStatic					UIStaticPersonal;
+    CUIStatic UIStaticPersonal;
 
-	CUIDragDropListEx*			m_pUIBagList;
-	CUIDragDropListEx*			m_pUIBeltList;
-	
-	CUIStatic					UIProgressBack;
-	CUIStatic					UIProgressBack_rank;
-	CUIProgressBar				UIProgressBarHealth;
-	CUIProgressBar				UIProgressBarPsyHealth;
-	CUIProgressBar				UIProgressBarRadiation;
-	CUIProgressBar				UIProgressBarRank;
+    CUIDragDropListEx* m_pUIBagList;
+    CUIDragDropListEx* m_pUIBeltList;
 
-	//информация о персонаже
-	CUIOutfitInfo				UIOutfitInfo;
+    CUIStatic UIProgressBack;
+    CUIStatic UIProgressBack_rank;
+    CUIProgressBar UIProgressBarHealth;
+    CUIProgressBar UIProgressBarPsyHealth;
+    CUIProgressBar UIProgressBarRadiation;
+    CUIProgressBar UIProgressBarRank;
 
-	CInventoryOwner*			m_pInvOwner;
+    //информация о персонаже
+    CUIOutfitInfo UIOutfitInfo;
 
-	virtual void				SetCurrentItem				(CUICellItem* itm) override;
+    CInventoryOwner* m_pInvOwner;
 
-	TIItemContainer				ruck_list;
-	u32							m_iCurrentActiveSlot;
+    virtual void SetCurrentItem(CUICellItem* itm) override;
+
+    TIItemContainer ruck_list;
+    u32 m_iCurrentActiveSlot;
 };

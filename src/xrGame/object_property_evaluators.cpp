@@ -19,46 +19,46 @@
 // CObjectPropertyEvaluatorState
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorState::CObjectPropertyEvaluatorState	(CWeapon *item, CAI_Stalker *owner, u32 state, bool equality) :
-	inherited		(item,owner),
-	m_state			(state),
-	m_equality		(equality)
+CObjectPropertyEvaluatorState::CObjectPropertyEvaluatorState(CWeapon *item, CAI_Stalker *owner, u32 state, bool equality) :
+    inherited(item,owner),
+    m_state(state),
+    m_equality(equality)
 {
 }
 
-bool CObjectPropertyEvaluatorState::evaluate	()
+bool CObjectPropertyEvaluatorState::evaluate()
 {
-	VERIFY			(m_item);
-	return			(bool((m_item->GetState() == m_state) == m_equality));
+    VERIFY(m_item);
+    return (bool((m_item->GetState() == m_state) == m_equality));
 }
 
 CObjectPropertyEvaluatorWeaponHidden::CObjectPropertyEvaluatorWeaponHidden(CWeapon *item, CAI_Stalker *owner):
-	inherited		(item,owner)
+    inherited(item,owner)
 {
 }
 
 bool CObjectPropertyEvaluatorWeaponHidden::evaluate()
 {
-	VERIFY(m_item);
+    VERIFY(m_item);
 
-	return ((m_item !=  m_item->m_pInventory->ActiveItem()) || (m_item->GetState() == CWeapon::eShowing));
+    return ((m_item != m_item->m_pInventory->ActiveItem()) || (m_item->GetState() == CWeapon::eShowing));
 }
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorAmmo
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorAmmo::CObjectPropertyEvaluatorAmmo	(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
-	inherited		(item,owner),
-	m_ammo_type		(ammo_type)
+CObjectPropertyEvaluatorAmmo::CObjectPropertyEvaluatorAmmo(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
+    inherited(item,owner),
+    m_ammo_type(ammo_type)
 {
 }
 
-bool CObjectPropertyEvaluatorAmmo::evaluate	()
+bool CObjectPropertyEvaluatorAmmo::evaluate()
 {
-	if (!m_ammo_type)
-		return !!m_item->GetSuitableAmmoTotal();
+    if (!m_ammo_type)
+        return !!m_item->GetSuitableAmmoTotal();
 
-	return false;
+    return false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,35 +66,35 @@ bool CObjectPropertyEvaluatorAmmo::evaluate	()
 //////////////////////////////////////////////////////////////////////////
 
 CObjectPropertyEvaluatorEmpty::CObjectPropertyEvaluatorEmpty(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
-	inherited		(item,owner),
-	m_ammo_type		(ammo_type)
+    inherited(item,owner),
+    m_ammo_type(ammo_type)
 {
 }
 
 bool CObjectPropertyEvaluatorEmpty::evaluate()
 {
-	if (!m_ammo_type)
-		return !m_item->GetAmmoElapsed();
+    if (!m_ammo_type)
+        return !m_item->GetAmmoElapsed();
 
-	return false;
+    return false;
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorFull
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorFull::CObjectPropertyEvaluatorFull	(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
-	inherited		(item,owner),
-	m_ammo_type		(ammo_type)
+CObjectPropertyEvaluatorFull::CObjectPropertyEvaluatorFull(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
+    inherited(item,owner),
+    m_ammo_type(ammo_type)
 {
 }
 
-bool CObjectPropertyEvaluatorFull::evaluate	()
+bool CObjectPropertyEvaluatorFull::evaluate()
 {
-	if (!m_ammo_type)
-		return		(bool(m_item->GetAmmoElapsed() == m_item->GetAmmoMagSize()));
-	else
-		return false;
+    if (!m_ammo_type)
+        return (bool(m_item->GetAmmoElapsed() == m_item->GetAmmoMagSize()));
+    else
+        return false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -102,17 +102,17 @@ bool CObjectPropertyEvaluatorFull::evaluate	()
 //////////////////////////////////////////////////////////////////////////
 
 CObjectPropertyEvaluatorReady::CObjectPropertyEvaluatorReady(CWeapon *item, CAI_Stalker *owner, u32 ammo_type) :
-	inherited		(item,owner),
-	m_ammo_type		(ammo_type)
+    inherited(item,owner),
+    m_ammo_type(ammo_type)
 {
 }
 
-bool CObjectPropertyEvaluatorReady::evaluate	()
+bool CObjectPropertyEvaluatorReady::evaluate()
 {
-	if (!m_ammo_type)
-		return (bool(!m_item->IsMisfire() && (m_item->GetAmmoElapsed() && (m_item->GetState() != CWeapon::eReload))));
+    if (!m_ammo_type)
+        return (bool(!m_item->IsMisfire() && (m_item->GetAmmoElapsed() && (m_item->GetState() != CWeapon::eReload))));
 
-	return false;
+    return false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -120,15 +120,15 @@ bool CObjectPropertyEvaluatorReady::evaluate	()
 //////////////////////////////////////////////////////////////////////////
 
 CObjectPropertyEvaluatorQueue::CObjectPropertyEvaluatorQueue(CWeapon *item, CAI_Stalker *owner, u32 type) :
-	inherited		(item,owner),
-	m_type			(type)
+    inherited(item,owner),
+    m_type(type)
 {
-	m_magazined		= item->cast_weapon_magazined();
+    m_magazined = item->cast_weapon_magazined();
 }
 
-bool CObjectPropertyEvaluatorQueue::evaluate	()
+bool CObjectPropertyEvaluatorQueue::evaluate()
 {
-	return			(!m_magazined ? true : !m_magazined->StopedAfterQueueFired());
+    return (!m_magazined ? true : !m_magazined->StopedAfterQueueFired());
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -137,83 +137,83 @@ bool CObjectPropertyEvaluatorQueue::evaluate	()
 
 CObjectPropertyEvaluatorNoItems::CObjectPropertyEvaluatorNoItems(CAI_Stalker *owner)
 {
-	m_object		= owner;
+    m_object = owner;
 }
 
-bool CObjectPropertyEvaluatorNoItems::evaluate	()
+bool CObjectPropertyEvaluatorNoItems::evaluate()
 {
-	PIItem I = object().inventory().ActiveItem();
-	if (!I)
-		return		(true);
-	
-	if (!I->cast_hud_item() || I->cast_hud_item()->IsHidden())
-		return		(true);
+    PIItem I = object().inventory().ActiveItem();
+    if (!I)
+        return (true);
 
-	if (I->cast_hud_item() && I->cast_hud_item()->IsShowing())
-		return		(true);
+    if (!I->cast_hud_item() || I->cast_hud_item()->IsHidden())
+        return (true);
 
-	return			(false);
+    if (I->cast_hud_item() && I->cast_hud_item()->IsShowing())
+        return (true);
+
+    return (false);
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorMissile
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorMissile::CObjectPropertyEvaluatorMissile	(CMissile *item, CAI_Stalker *owner, u32 state, bool equality) :
-	inherited		(item,owner),
-	m_state			(state),
-	m_equality		(equality)
+CObjectPropertyEvaluatorMissile::CObjectPropertyEvaluatorMissile(CMissile *item, CAI_Stalker *owner, u32 state, bool equality) :
+    inherited(item,owner),
+    m_state(state),
+    m_equality(equality)
 {
 }
 
-bool CObjectPropertyEvaluatorMissile::evaluate	()
+bool CObjectPropertyEvaluatorMissile::evaluate()
 {
-	VERIFY			(m_item);
-	return ((m_item->GetState() == m_state) == m_equality);
+    VERIFY(m_item);
+    return ((m_item->GetState() == m_state) == m_equality);
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorMissileStarted
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorMissileStarted::CObjectPropertyEvaluatorMissileStarted	(CMissile *item, CAI_Stalker *owner) :
-	inherited		(item,owner)
+CObjectPropertyEvaluatorMissileStarted::CObjectPropertyEvaluatorMissileStarted(CMissile *item, CAI_Stalker *owner) :
+    inherited(item,owner)
 {
 }
 
-bool CObjectPropertyEvaluatorMissileStarted::evaluate	()
+bool CObjectPropertyEvaluatorMissileStarted::evaluate()
 {
-	VERIFY			(m_item);
-	if (m_item->GetState() != CMissile::eThrow)
-		return		(false);
+    VERIFY(m_item);
+    if (m_item->GetState() != CMissile::eThrow)
+        return (false);
 
-	return			(true);
+    return (true);
 }
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorMissileHidden
 //////////////////////////////////////////////////////////////////////////
 
-CObjectPropertyEvaluatorMissileHidden::CObjectPropertyEvaluatorMissileHidden	(CMissile *item, CAI_Stalker *owner) :
-	inherited		(item,owner)
+CObjectPropertyEvaluatorMissileHidden::CObjectPropertyEvaluatorMissileHidden(CMissile *item, CAI_Stalker *owner) :
+    inherited(item,owner)
 {
 }
 
-bool CObjectPropertyEvaluatorMissileHidden::evaluate	()
+bool CObjectPropertyEvaluatorMissileHidden::evaluate()
 {
-	VERIFY			(m_item);
+    VERIFY(m_item);
 
-	if (!object().inventory().ActiveItem())
-		return		(true);
+    if (!object().inventory().ActiveItem())
+        return (true);
 
-	if (object().inventory().ActiveItem() != m_item)
-		return		(true);
+    if (object().inventory().ActiveItem() != m_item)
+        return (true);
 
-	if (m_item->GetState() == CMissile::eHidden)
-		return		(true);
+    if (m_item->GetState() == CMissile::eHidden)
+        return (true);
 
-	if (m_item->GetState() == CMissile::eShowing)
-		return		(true);
+    if (m_item->GetState() == CMissile::eShowing)
+        return (true);
 
-	return			(false);
+    return (false);
 }

@@ -26,10 +26,10 @@ namespace PS
 
         IC const char* getName() const {return m_Name.c_str();}
         RENDER_API void setName(const char* name);
-        
+
         RENDER_API void Save(IWriter& F);
         RENDER_API bool Load(IReader& F);
-        
+
         RENDER_API void Save2(CInifile& ini);
         RENDER_API bool Load2(CInifile& ini);
 
@@ -44,12 +44,12 @@ namespace PS
          *  Faster than externally calculate current time and search for value on time
          */
         RENDER_API virtual Fvector4 FastUpdateValue(size_t& CurrentIndex, float& CurrentTime, float dt, bool Loop, bool Reverse = false) override;
-        
+
         RENDER_API void Clone(CPACDef* source);
 #ifdef _EDITOR
-		void FillProp(const char* pref, PropItemVec& items, void* owner);
+        void FillProp(const char* pref, PropItemVec& items, void* owner);
         void OnEditClicked(ButtonValue* B, bool& bModif, bool&);
-		bool Validate(bool bMsg);
+        bool Validate(bool bMsg);
         // Reloads the curve in place from a Save stream (undo)
         bool Restore(IReader& F);
 

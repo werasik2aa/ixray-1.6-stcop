@@ -29,7 +29,7 @@ struct gpu_event_state
     ComPtr<ID3D11Query> end;
 };
 
-struct gpu_frame_state 
+struct gpu_frame_state
 {
     u32 counter;
     xr_vector<gpu_event_state> events;
@@ -111,11 +111,11 @@ void GPUEvents_BeginRendering()
 int GPUEvents_PushEvent(const char* name)
 {
     auto& curr_state = events_state.states[events_state.frame % 2];
-	if (curr_state.counter >= curr_state.events.size() || events_state.stack_idx + 1 >= MAX_STACK_COUNT)
-	{
-		return -1;
-	}
-	const u32 index = curr_state.counter;
+    if (curr_state.counter >= curr_state.events.size() || events_state.stack_idx + 1 >= MAX_STACK_COUNT)
+    {
+        return -1;
+    }
+    const u32 index = curr_state.counter;
     auto& event = curr_state.events[index];
 
     event.name = name;

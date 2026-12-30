@@ -17,177 +17,177 @@ class demo_info_loader;
 #include "../xrUI/ui_base.h"
 #include "DemoInfo.h"
 
-struct  Patch_Dawnload_Progress{
-	bool		IsInProgress;
-	float		Progress;
-	shared_str	Status;
-	shared_str	FileName;
+struct Patch_Dawnload_Progress{
+    bool IsInProgress;
+    float Progress;
+    shared_str Status;
+    shared_str FileName;
 
-	bool		GetInProgress	(){return IsInProgress;};
-	float		GetProgress		(){return Progress;};
-	const char*		GetStatus		(){return Status.c_str();};
-	const char*		GetFlieName		(){return FileName.c_str();};
+    bool GetInProgress(){return IsInProgress;};
+    float GetProgress(){return Progress;};
+    const char* GetStatus(){return Status.c_str();};
+    const char* GetFlieName(){return FileName.c_str();};
 };
 
 class CMainMenu :
-	public IMainMenu,
-	public IInputReceiver,
-	public pureRender,
-	public CDialogHolder,
-	public CUIWndCallback,
-	public CDeviceResetNotifier
+    public IMainMenu,
+    public IInputReceiver,
+    public pureRender,
+    public CDialogHolder,
+    public CUIWndCallback,
+    public CDeviceResetNotifier
 
 {
-	CUIDialogWnd*		m_startDialog;
-	
-
-	enum{
-		flRestoreConsole	= (1<<0),
-		flRestorePause		= (1<<1),
-		flRestorePauseStr	= (1<<2),
-		flActive			= (1<<3),
-		flNeedChangeCapture	= (1<<4),
-		flRestoreCursor		= (1<<5),
-		flGameSaveScreenshot= (1<<6),
-		flNeedVidRestart	= (1<<7),
-	};
-	Flags16			m_Flags;
-	string_path		m_screenshot_name;
-	u32				m_screenshotFrame;
-	void						ReadTextureInfo		();
+    CUIDialogWnd* m_startDialog;
 
 
-	xr_vector<CUIWindow*>				m_pp_draw_wnds;
+    enum{
+        flRestoreConsole = (1<<0),
+        flRestorePause = (1<<1),
+        flRestorePauseStr = (1<<2),
+        flActive = (1<<3),
+        flNeedChangeCapture = (1<<4),
+        flRestoreCursor = (1<<5),
+        flGameSaveScreenshot= (1<<6),
+        flNeedVidRestart = (1<<7),
+    };
+    Flags16 m_Flags;
+    string_path m_screenshot_name;
+    u32 m_screenshotFrame;
+    void ReadTextureInfo();
 
-	CGameSpy_Full*						m_pGameSpyFull;
 
-	demo_info_loader*					m_demo_info_loader;
+    xr_vector<CUIWindow*> m_pp_draw_wnds;
 
-	CGameFont* pCGameFont;
-	CGameFont* commiter_font;
+    CGameSpy_Full* m_pGameSpyFull;
+
+    demo_info_loader* m_demo_info_loader;
+
+    CGameFont* pCGameFont;
+    CGameFont* commiter_font;
 public:
-	enum	EErrorDlg 
-	{
-		ErrInvalidPassword,
-		ErrInvalidHost,
-		ErrSessionFull,
-		ErrServerReject,
-		ErrCDKeyInUse,
-		ErrCDKeyDisabled,
-		ErrCDKeyInvalid,
-		ErrDifferentVersion,
-		ErrGSServiceFailed,
-		ErrMasterServerConnectFailed,
-		NoNewPatch,
-		NewPatchFound,
-		PatchDownloadError,
-		PatchDownloadSuccess,
-		ConnectToMasterServer,
-		SessionTerminate,
-		LoadingError,
-		DownloadMPMap,
-		ErrMax,
-		ErrNoError = ErrMax,
-	};
+    enum EErrorDlg
+    {
+        ErrInvalidPassword,
+        ErrInvalidHost,
+        ErrSessionFull,
+        ErrServerReject,
+        ErrCDKeyInUse,
+        ErrCDKeyDisabled,
+        ErrCDKeyInvalid,
+        ErrDifferentVersion,
+        ErrGSServiceFailed,
+        ErrMasterServerConnectFailed,
+        NoNewPatch,
+        NewPatchFound,
+        PatchDownloadError,
+        PatchDownloadSuccess,
+        ConnectToMasterServer,
+        SessionTerminate,
+        LoadingError,
+        DownloadMPMap,
+        ErrMax,
+        ErrNoError = ErrMax,
+    };
 
-	Patch_Dawnload_Progress		m_sPDProgress;
-	Patch_Dawnload_Progress*	GetPatchProgress	() {return &m_sPDProgress;}
-	void						CancelDownload		();
-	
-	CGameSpy_Full*						GetGS			()	{return m_pGameSpyFull;};
+    Patch_Dawnload_Progress m_sPDProgress;
+    Patch_Dawnload_Progress* GetPatchProgress() {return &m_sPDProgress;}
+    void CancelDownload();
+
+    CGameSpy_Full* GetGS() {return m_pGameSpyFull;};
 protected:
-	EErrorDlg		m_NeedErrDialog;	
-	u32				m_start_time;
+    EErrorDlg m_NeedErrDialog;
+    u32 m_start_time;
 
-	shared_str		m_sPatchURL;
-	shared_str		m_sPatchFileName;
-	shared_str		m_downloaded_mp_map_url;
-	shared_str		m_player_name;
-	shared_str		m_cdkey;
-	
-	xr_vector<CUIMessageBoxEx*>	m_pMB_ErrDlgs;
-	bool			ReloadUI						();
+    shared_str m_sPatchURL;
+    shared_str m_sPatchFileName;
+    shared_str m_downloaded_mp_map_url;
+    shared_str m_player_name;
+    shared_str m_cdkey;
+
+    xr_vector<CUIMessageBoxEx*> m_pMB_ErrDlgs;
+    bool ReloadUI();
 public:
-	u32				m_deactivated_frame;
-	Fvector2		m_activatedScreenRatio;
-	virtual void	DestroyInternal					(bool bForce) override;
-					CMainMenu						();
-	virtual ~CMainMenu						() override;
+    u32 m_deactivated_frame;
+    Fvector2 m_activatedScreenRatio;
+    virtual void DestroyInternal(bool bForce) override;
+                    CMainMenu();
+    virtual ~CMainMenu() override;
 
-	virtual void	Activate						(bool bActive) override;
-	virtual bool	IsActive						() override;
-	virtual bool	CanSkipSceneRendering			() override;
+    virtual void Activate(bool bActive) override;
+    virtual bool IsActive() override;
+    virtual bool CanSkipSceneRendering() override;
 
-	virtual bool	IgnorePause						() override {return true;}
+    virtual bool IgnorePause() override {return true;}
 
 
-	virtual void	IR_OnMousePress					(int btn) override;
-	virtual void	IR_OnMouseRelease				(int btn) override;
-	virtual void	IR_OnMouseHold					(int btn) override;
-	virtual void	IR_OnMouseMove					(int x, int y) override;
-	virtual void	IR_OnMouseStop					(int x, int y) override;
-	virtual void	IR_OnMouseWheel					(int direction) override;
+    virtual void IR_OnMousePress(int btn) override;
+    virtual void IR_OnMouseRelease(int btn) override;
+    virtual void IR_OnMouseHold(int btn) override;
+    virtual void IR_OnMouseMove(int x, int y) override;
+    virtual void IR_OnMouseStop(int x, int y) override;
+    virtual void IR_OnMouseWheel(int direction) override;
 
-	virtual void	IR_OnKeyboardPress				(int dik) override;
-	virtual void	IR_OnKeyboardRelease			(int dik) override;
-	virtual void	IR_OnKeyboardHold				(int dik) override;
+    virtual void IR_OnKeyboardPress(int dik) override;
+    virtual void IR_OnKeyboardRelease(int dik) override;
+    virtual void IR_OnKeyboardHold(int dik) override;
 
-	virtual void	IR_GamepadKeyPress				(int id) override;
-	virtual void	IR_GamepadKeyHold				(int id) override;
-	virtual void	IR_GamepadUpdateStick			(int id, Fvector2 value) override;
-	virtual void	IR_OnGyroscopeMove				(Fvector3 value) override;
-	virtual void	IR_OnTouchpadMove				(Fvector2 value) override;
+    virtual void IR_GamepadKeyPress(int id) override;
+    virtual void IR_GamepadKeyHold(int id) override;
+    virtual void IR_GamepadUpdateStick(int id, Fvector2 value) override;
+    virtual void IR_OnGyroscopeMove(Fvector3 value) override;
+    virtual void IR_OnTouchpadMove(Fvector2 value) override;
 
-	bool			OnRenderPPUI_query				();
-	void			OnRenderPPUI_main				();
-	void			OnRenderPPUI_PP					();
+    bool OnRenderPPUI_query();
+    void OnRenderPPUI_main();
+    void OnRenderPPUI_PP();
 
-	virtual void			OnRender						() override;
-	virtual void	_BCL	OnFrame							(void) override;
+    virtual void OnRender() override;
+    virtual void _BCL OnFrame(void) override;
 
-	virtual bool	UseIndicators					() override {return false;}
+    virtual bool UseIndicators() override {return false;}
 
-	virtual CDialogHolder* GetDialogHolder() override { return this; }
-	CUIDialogWnd* GetWindow() const { return m_startDialog; }
-	void			OnDeviceCreate					();
+    virtual CDialogHolder* GetDialogHolder() override { return this; }
+    CUIDialogWnd* GetWindow() const { return m_startDialog; }
+    void OnDeviceCreate();
 
-	void			Screenshot						(IRender_interface::ScreenshotMode mode=IRender_interface::SM_NORMAL, const char* name = 0);
-	virtual void	RegisterPPDraw					(CUIWindow* w) override;
-	virtual void	UnregisterPPDraw				(CUIWindow* w) override;
+    void Screenshot(IRender_interface::ScreenshotMode mode=IRender_interface::SM_NORMAL, const char* name = 0);
+    virtual void RegisterPPDraw(CUIWindow* w) override;
+    virtual void UnregisterPPDraw(CUIWindow* w) override;
 
-	void			SetErrorDialog					(EErrorDlg ErrDlg);
-	EErrorDlg		GetErrorDialogType				() const { return m_NeedErrDialog; } ;
-	void			CheckForErrorDlg				();
-	void			SwitchToMultiplayerMenu			();
-	void			OnNewPatchFound					(const char* VersionName, const char* URL);
-	void			OnNoNewPatchFound				();
-	void  OnDownloadPatch					(CUIWindow*, void*);
-	void  OnConnectToMasterServerOkClicked(CUIWindow*, void*);
+    void SetErrorDialog(EErrorDlg ErrDlg);
+    EErrorDlg GetErrorDialogType() const { return m_NeedErrDialog; } ;
+    void CheckForErrorDlg();
+    void SwitchToMultiplayerMenu();
+    void OnNewPatchFound(const char* VersionName, const char* URL);
+    void OnNoNewPatchFound();
+    void OnDownloadPatch(CUIWindow*, void*);
+    void OnConnectToMasterServerOkClicked(CUIWindow*, void*);
 
-	void			Show_DownloadMPMap				(const char* text, const char* url);
-	void  OnDownloadMPMap_CopyURL			(CUIWindow*, void*);
-	void  OnDownloadMPMap					(CUIWindow*, void*);
+    void Show_DownloadMPMap(const char* text, const char* url);
+    void OnDownloadMPMap_CopyURL(CUIWindow*, void*);
+    void OnDownloadMPMap(CUIWindow*, void*);
 
-	void			OnSessionTerminate				(const char* reason);
-	void			OnLoadError						(const char* module);
-	void			OnDownloadPatchError			();
-	void			OnDownloadPatchSuccess			();
-	void			OnDownloadPatchProgress			(u64 bytesReceived, u64 totalSize);
-	void  OnRunDownloadedPatch			(CUIWindow*, void*);
-	void			Show_CTMS_Dialog				();
-	void			Hide_CTMS_Dialog				();
-	void			SetNeedVidRestart				();
-	virtual void	OnDeviceReset					() override;
-	const char*			GetGSVer						();
+    void OnSessionTerminate(const char* reason);
+    void OnLoadError(const char* module);
+    void OnDownloadPatchError();
+    void OnDownloadPatchSuccess();
+    void OnDownloadPatchProgress(u64 bytesReceived, u64 totalSize);
+    void OnRunDownloadedPatch(CUIWindow*, void*);
+    void Show_CTMS_Dialog();
+    void Hide_CTMS_Dialog();
+    void SetNeedVidRestart();
+    virtual void OnDeviceReset() override;
+    const char* GetGSVer();
 
-			bool	IsCDKeyIsValid					();
-			bool	ValidateCDKey					();
+            bool IsCDKeyIsValid();
+            bool ValidateCDKey();
 
-	const char*			GetPlayerName					();
-	const char*			GetCDKeyFromRegistry			();
-	
-	demo_info const *	GetDemoInfo					(const char* file_name);
-	virtual void ReloadLegend() override;
+    const char* GetPlayerName();
+    const char* GetCDKeyFromRegistry();
+
+    demo_info const * GetDemoInfo(const char* file_name);
+    virtual void ReloadLegend() override;
 };
 
-extern CMainMenu*	MainMenu();
+extern CMainMenu* MainMenu();

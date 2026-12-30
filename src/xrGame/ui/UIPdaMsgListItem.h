@@ -2,17 +2,17 @@
 #include "../../xrUI/Widgets/UIStatic.h"
 
 class CUIPdaMsgListItem final :
-	public CUIColorAnimConrollerContainer
+    public CUIColorAnimConrollerContainer
 {
-	typedef	CUIColorAnimConrollerContainer	inherited;
+    typedef CUIColorAnimConrollerContainer inherited;
 public:
-			void		InitPdaMsgListItem				(const Fvector2& size);
-	virtual void		SetFont							(CGameFont* pFont) override;
+            void InitPdaMsgListItem(const Fvector2& size);
+    virtual void SetFont(CGameFont* pFont) override;
 
-	virtual CUIWindow* ui_cast_window() override { return this; }
+    virtual CUIWindow* ui_cast_window() override { return this; }
 
-	CUIStatic			UIIcon;
-	CUIStatic			UITimeText;
-	CUIStatic*			UICaptionText;
-	CUIStatic			UIMsgText;
+    CUIStatic UIIcon;
+    CUIStatic UITimeText;
+    CUIStatic* UICaptionText;
+    CUIStatic UIMsgText;
 };

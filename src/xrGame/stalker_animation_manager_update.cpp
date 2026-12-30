@@ -15,272 +15,272 @@
 #include "Inventory.h"
 #include "../xrScripts/script_callback_ex.h"
 
-void CStalkerAnimationManager::play_delayed_callbacks	()
+void CStalkerAnimationManager::play_delayed_callbacks()
 {
-	if (m_call_script_callback) {
-		m_call_script_callback	= false;
-		object().callback		(GameObject::eScriptAnimation)	();
-		return;
-	}
+    if (m_call_script_callback) {
+        m_call_script_callback = false;
+        object().callback(GameObject::eScriptAnimation) ();
+        return;
+    }
 
-	if (m_call_global_callback) {
-		m_call_global_callback	= false;
-		if (m_global_callback)
-			m_global_callback	();
-		return;
-	}
+    if (m_call_global_callback) {
+        m_call_global_callback = false;
+        if (m_global_callback)
+            m_global_callback();
+        return;
+    }
 }
 
-IC	bool CStalkerAnimationManager::script_callback			() const
+IC bool CStalkerAnimationManager::script_callback() const
 {
-	if (script_animations().empty())
-		return				(false);
-	
-	return					(object().callback(GameObject::eScriptAnimation));
+    if (script_animations().empty())
+        return (false);
+
+    return (object().callback(GameObject::eScriptAnimation));
 }
 
-IC	bool CStalkerAnimationManager::need_update				() const
+IC bool CStalkerAnimationManager::need_update() const
 {
-	if (script_callback())
-		return				(true);
+    if (script_callback())
+        return (true);
 
-	return					(non_script_need_update());
+    return (non_script_need_update());
 }
 
-IC	void CStalkerAnimationManager::update_tracks			()
+IC void CStalkerAnimationManager::update_tracks()
 {
-	if (!need_update())
-		return;
+    if (!need_update())
+        return;
 
-	m_skeleton_animated->UpdateTracks	();
+    m_skeleton_animated->UpdateTracks();
 }
 
-IC	void CStalkerAnimationManager::play_script_impl()
+IC void CStalkerAnimationManager::play_script_impl()
 {
-	clear_unsafe_callbacks();
-	global().reset();
-	torso().reset();
-	legs().reset();
+    clear_unsafe_callbacks();
+    global().reset();
+    torso().reset();
+    legs().reset();
 
-	const CStalkerAnimationScript& selected = assign_script_animation();
-	MotionID motion = selected.animation();
+    const CStalkerAnimationScript& selected = assign_script_animation();
+    MotionID motion = selected.animation();
 
-	script().animation(selected.animation());
-	if (selected.use_movement_controller())
-	{
-		script().target_matrix(selected.transform(object()));
-		if (m_start_new_script_animation)
-		{
-			m_start_new_script_animation = false;
-			if (selected.has_transform() && object().animation_movement())
-			{
-				object().destroy_anim_mov_ctrl();
-			}
-		}
-	}
+    script().animation(selected.animation());
+    if (selected.use_movement_controller())
+    {
+        script().target_matrix(selected.transform(object()));
+        if (m_start_new_script_animation)
+        {
+            m_start_new_script_animation = false;
+            if (selected.has_transform() && object().animation_movement())
+            {
+                object().destroy_anim_mov_ctrl();
+            }
+        }
+    }
 
-	script().play
-	(
-		m_skeleton_animated,
-		script_play_callback,
-		selected.use_movement_controller(),
-		selected.local_animation(),
-		false,
-		m_script_bone_part_mask
-	);
+    script().play
+    (
+        m_skeleton_animated,
+        script_play_callback,
+        selected.use_movement_controller(),
+        selected.local_animation(),
+        false,
+        m_script_bone_part_mask
+    );
 
-	if (script().m_just_started)
-	{
-		Fmatrix matrix = script().m_target_matrix_impl;
-		object().OnAnimationChangeScript(m_script_bone_part_mask, motion, false, selected.use_movement_controller(), selected.local_animation(), &matrix);
-	}
+    if (script().m_just_started)
+    {
+        Fmatrix matrix = script().m_target_matrix_impl;
+        object().OnAnimationChangeScript(m_script_bone_part_mask, motion, false, selected.use_movement_controller(), selected.local_animation(), &matrix);
+    }
 
-	play_head_animation();
+    play_head_animation();
 
 
-	if (head().m_just_started)
-	{
-		object().OnAnimationChangeHead(motion, true, true, false, false);
-	}
+    if (head().m_just_started)
+    {
+        object().OnAnimationChangeHead(motion, true, true, false, false);
+    }
 }
 
-bool CStalkerAnimationManager::play_script					()
+bool CStalkerAnimationManager::play_script()
 {
-	if (script_animations().empty()) {
-		m_start_new_script_animation	= false;
-		script().reset		();
-		return				(false);
-	}
+    if (script_animations().empty()) {
+        m_start_new_script_animation = false;
+        script().reset();
+        return (false);
+    }
 
-	play_script_impl		();
+    play_script_impl();
 
-	return					(true);
+    return (true);
 }
 
-IC	void CStalkerAnimationManager::play_global_impl(const MotionID& animation, bool const& animation_movement_controller)
+IC void CStalkerAnimationManager::play_global_impl(const MotionID& animation, bool const& animation_movement_controller)
 {
-	torso().reset();
-	legs().reset();
+    torso().reset();
+    legs().reset();
 
-	global().animation(animation);
-	global().play
-	(
-		m_skeleton_animated,
-		global_play_callback,
-		animation_movement_controller,
-		true,
-		false,
-		m_script_bone_part_mask,
-		true
-	);
+    global().animation(animation);
+    global().play
+    (
+        m_skeleton_animated,
+        global_play_callback,
+        animation_movement_controller,
+        true,
+        false,
+        m_script_bone_part_mask,
+        true
+    );
 
-	if (global().m_just_started)
-	{
-		object().OnAnimationChangeGlobal(m_script_bone_part_mask, (MotionID)animation, false, animation_movement_controller, true, 0);
-	}
+    if (global().m_just_started)
+    {
+        object().OnAnimationChangeGlobal(m_script_bone_part_mask, (MotionID)animation, false, animation_movement_controller, true, 0);
+    }
 
-	if (m_global_modifier)
-	{
-		m_global_modifier(global().blend());
-	}
+    if (m_global_modifier)
+    {
+        m_global_modifier(global().blend());
+    }
 
-	play_head_animation();
+    play_head_animation();
 
-	if (head().m_just_started)
-	{
-		object().OnAnimationChangeHead(animation, true, true, false, false);
-	}
+    if (head().m_just_started)
+    {
+        object().OnAnimationChangeHead(animation, true, true, false, false);
+    }
 }
 
 bool CStalkerAnimationManager::play_global()
 {
-	bool animation_movement_controller = false;
-	const MotionID &global_animation = assign_global_animation(animation_movement_controller);
-	if (!global_animation)
-	{
-		clear_unsafe_callbacks();
-		global().reset();
-		return (false);
-	}
+    bool animation_movement_controller = false;
+    const MotionID &global_animation = assign_global_animation(animation_movement_controller);
+    if (!global_animation)
+    {
+        clear_unsafe_callbacks();
+        global().reset();
+        return (false);
+    }
 
-	play_global_impl(global_animation, animation_movement_controller);
+    play_global_impl(global_animation, animation_movement_controller);
 
-	return (true);
+    return (true);
 }
 
-IC	void CStalkerAnimationManager::play_head_animation()
+IC void CStalkerAnimationManager::play_head_animation()
 {
-	const MotionID Motion = assign_head_animation();
-	if (!Motion.valid())
-	{
-		head().reset();
-		return;
-	}
-	head().animation(Motion);
-	head().play(m_skeleton_animated, head_play_callback, false, false);
+    const MotionID Motion = assign_head_animation();
+    if (!Motion.valid())
+    {
+        head().reset();
+        return;
+    }
+    head().animation(Motion);
+    head().play(m_skeleton_animated, head_play_callback, false, false);
 }
 
-IC	void CStalkerAnimationManager::play_head()
+IC void CStalkerAnimationManager::play_head()
 {
-	play_head_animation();
+    play_head_animation();
 
-	if (head().m_just_started)
-		object().OnAnimationChangeHead(assign_head_animation(), true, true, false, false);
+    if (head().m_just_started)
+        object().OnAnimationChangeHead(assign_head_animation(), true, true, false, false);
 }
 
-IC	void CStalkerAnimationManager::play_torso()
+IC void CStalkerAnimationManager::play_torso()
 {
-	torso().animation(assign_torso_animation());
-	torso().play(m_skeleton_animated, torso_play_callback, false, false);
+    torso().animation(assign_torso_animation());
+    torso().play(m_skeleton_animated, torso_play_callback, false, false);
 
-	if (torso().m_just_started)
-		object().OnAnimationChangeTorso(assign_torso_animation(), true, true, false, false);
+    if (torso().m_just_started)
+        object().OnAnimationChangeTorso(assign_torso_animation(), true, true, false, false);
 }
 
 void CStalkerAnimationManager::play_legs()
 {
-	float speed = 0.f;
-	bool first_time = !legs().animation();
-	bool result = legs().animation(assign_legs_animation());
+    float speed = 0.f;
+    bool first_time = !legs().animation();
+    bool result = legs().animation(assign_legs_animation());
 
-	if (!first_time && !result && legs().blend())
-	{
-		float amount = legs().blend()->blendAmount;
-		m_previous_speed = (m_target_speed - m_previous_speed) * amount + m_previous_speed;
-	}
+    if (!first_time && !result && legs().blend())
+    {
+        float amount = legs().blend()->blendAmount;
+        m_previous_speed = (m_target_speed - m_previous_speed) * amount + m_previous_speed;
+    }
 
-	legs().play(m_skeleton_animated, legs_play_callback, false, false, !fis_zero(m_target_speed));
+    legs().play(m_skeleton_animated, legs_play_callback, false, false, !fis_zero(m_target_speed));
 
-	if (legs().m_just_started)
-		object().OnAnimationChangeLegs(assign_legs_animation(), true, !fis_zero(m_target_speed), true, false);
+    if (legs().m_just_started)
+        object().OnAnimationChangeLegs(assign_legs_animation(), true, !fis_zero(m_target_speed), true, false);
 
-	if (result && legs().blend()) 
-	{
-		float amount = legs().blend()->blendAmount;
-		speed = (m_target_speed - m_previous_speed) * amount + m_previous_speed;
-	}
+    if (result && legs().blend())
+    {
+        float amount = legs().blend()->blendAmount;
+        speed = (m_target_speed - m_previous_speed) * amount + m_previous_speed;
+    }
 
-	if (fis_zero(speed))
-		return;
+    if (fis_zero(speed))
+        return;
 
-	if (!legs().blend())
-		return;
+    if (!legs().blend())
+        return;
 
-	object().movement().setup_speed_from_animation(speed);
+    object().movement().setup_speed_from_animation(speed);
 }
 
-void CStalkerAnimationManager::update_impl					()
+void CStalkerAnimationManager::update_impl()
 {
-	if (!object().g_Alive() || m_skeleton_animated == nullptr || m_data_storage == nullptr)
-		return;
+    if (!object().g_Alive() || m_skeleton_animated == nullptr || m_data_storage == nullptr)
+        return;
 
-	update_tracks			();
-	play_delayed_callbacks	();
+    update_tracks();
+    play_delayed_callbacks();
 
-	if (play_script())
-	{
-		IsGlobalOrScriptPlaying = true;
-		return;
-	}
+    if (play_script())
+    {
+        IsGlobalOrScriptPlaying = true;
+        return;
+    }
 
-	if (play_global())
-	{
-		IsGlobalOrScriptPlaying = true;
-		return;
-	}
+    if (play_global())
+    {
+        IsGlobalOrScriptPlaying = true;
+        return;
+    }
 
-	IsGlobalOrScriptPlaying = false;
+    IsGlobalOrScriptPlaying = false;
 
-	play_head				();
-	play_torso				();
-	play_legs				();
+    play_head();
+    play_torso();
+    play_legs();
 
-	torso().synchronize		(m_skeleton_animated,m_legs);
+    torso().synchronize(m_skeleton_animated,m_legs);
 }
 
-void CStalkerAnimationManager::update						()
+void CStalkerAnimationManager::update()
 {
-	PROF_EVENT("stalker/client_update/animations")
-	try {
-		update_impl			();
-	}
-	catch(...) {
+    PROF_EVENT("stalker/client_update/animations")
+    try {
+        update_impl();
+    }
+    catch (...) {
 
-		Msg("! error in stalker [%s], profile [%s] with visual [%s]",
-			object().cNameSect().c_str(), 
-			object().cast_inventory_owner()->CharacterInfo().GetSpecificCharacterId().c_str(),
-			object().cNameVisual().c_str());
+        Msg("! error in stalker [%s], profile [%s] with visual [%s]",
+            object().cNameSect().c_str(),
+            object().cast_inventory_owner()->CharacterInfo().GetSpecificCharacterId().c_str(),
+            object().cNameVisual().c_str());
 
-		for (auto& invItem : m_object->cast_inventory_owner()->m_inventory->m_all)
-		{
-			Msg("# Inventory item: [%s] - %s", invItem->m_section_id.c_str(), invItem->m_name.c_str());
-		}
+        for (auto& invItem : m_object->cast_inventory_owner()->m_inventory->m_all)
+        {
+            Msg("# Inventory item: [%s] - %s", invItem->m_section_id.c_str(), invItem->m_name.c_str());
+        }
 
-		// Prevent game from crashing
-		global().reset();
-		head().reset();
-		torso().reset();
-		legs().reset();
-		return;
-	}
+        // Prevent game from crashing
+        global().reset();
+        head().reset();
+        torso().reset();
+        legs().reset();
+        return;
+    }
 }

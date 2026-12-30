@@ -9,14 +9,14 @@ struct AnimClip;
 
 struct AnimationClip
 {
-	shared_str Name;
-	bool IsFx = false;
+    shared_str Name;
+    bool IsFx = false;
 };
 
 struct AnimationSource
 {
-	shared_str Id;
-	xr_vector<AnimationClip> Clips;
+    shared_str Id;
+    xr_vector<AnimationClip> Clips;
 };
 }
 

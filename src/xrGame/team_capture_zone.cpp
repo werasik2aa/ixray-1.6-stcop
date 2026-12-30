@@ -17,7 +17,7 @@
 
 CTeamCaptureZone::CTeamCaptureZone()
 {
-	
+
 }
 
 CTeamCaptureZone::~CTeamCaptureZone()
@@ -26,184 +26,184 @@ CTeamCaptureZone::~CTeamCaptureZone()
 
 void CTeamCaptureZone::reinit()
 {
-	inherited::reinit();
+    inherited::reinit();
 }
 
 void CTeamCaptureZone::Center(Fvector& C) const
 {
-	XFORM().transform_tiny(C, CFORM()->getSphere().P);
+    XFORM().transform_tiny(C, CFORM()->getSphere().P);
 }
 
 float CTeamCaptureZone::Radius() const
 {
-	return						(CFORM()->getRadius());
+    return (CFORM()->getRadius());
 }
 
 bool CTeamCaptureZone::net_Spawn(CSE_Abstract* DC)
 {
-	CCF_Shape* l_pShape = new CCF_Shape (this);
-	collidable.model = l_pShape;
+    CCF_Shape* l_pShape = new CCF_Shape(this);
+    collidable.model = l_pShape;
 #if 0
-	CSE_Abstract* l_tpAbstract = (CSE_Abstract*)(DC);
-	CSE_ALifeTeamCaptureZone* l_tpALifeScriptZone = smart_cast<CSE_ALifeTeamCaptureZone*>(l_tpAbstract);
-	R_ASSERT(l_tpALifeScriptZone);
+    CSE_Abstract* l_tpAbstract = (CSE_Abstract*)(DC);
+    CSE_ALifeTeamCaptureZone* l_tpALifeScriptZone = smart_cast<CSE_ALifeTeamCaptureZone*>(l_tpAbstract);
+    R_ASSERT(l_tpALifeScriptZone);
 
-	feel_touch.clear();
+    feel_touch.clear();
 
-	for (u32 i = 0; i < l_tpALifeScriptZone->shapes.size(); ++i) {
-		CSE_Shape::shape_def& S = l_tpALifeScriptZone->shapes[i];
-		switch (S.type) {
-		case 0: {
-			l_pShape->add_sphere(S.data.sphere);
-			break;
-		}
-		case 1: {
-			l_pShape->add_box(S.data.box);
-			break;
-		}
-		}
-	}
+    for (u32 i = 0; i < l_tpALifeScriptZone->shapes.size(); ++i) {
+        CSE_Shape::shape_def& S = l_tpALifeScriptZone->shapes[i];
+        switch (S.type) {
+        case 0: {
+            l_pShape->add_sphere(S.data.sphere);
+            break;
+        }
+        case 1: {
+            l_pShape->add_box(S.data.box);
+            break;
+        }
+        }
+    }
 
-	m_Team = l_tpALifeScriptZone->m_team;
+    m_Team = l_tpALifeScriptZone->m_team;
 
-	bool						bOk = inherited::net_Spawn(DC);
-	if (bOk) {
-		l_pShape->ComputeBounds();
-		Fvector					P;
-		XFORM().transform_tiny(P, CFORM()->getSphere().P);
-		setEnabled(false);
-	}
+    bool bOk = inherited::net_Spawn(DC);
+    if (bOk) {
+        l_pShape->ComputeBounds();
+        Fvector P;
+        XFORM().transform_tiny(P, CFORM()->getSphere().P);
+        setEnabled(false);
+    }
 
-	if (GameID() != eGameIDSingle && !g_dedicated_server)
-	{
-		char BaseMapLocation[1024];
-		xr_sprintf(BaseMapLocation, "mp_team_base_%d_location", m_Team);
-		(Level().MapManager().AddMapLocation(BaseMapLocation, ID()))->EnablePointer();
+    if (GameID() != eGameIDSingle && !g_dedicated_server)
+    {
+        char BaseMapLocation[1024];
+        xr_sprintf(BaseMapLocation, "mp_team_base_%d_location", m_Team);
+        (Level().MapManager().AddMapLocation(BaseMapLocation, ID()))->EnablePointer();
 
-	};
+    };
 
-	return (bOk);
+    return (bOk);
 #else
 #	pragma todo(FX to Vodka: NET Online code)
-	return false;
+    return false;
 #endif
 }
 
 void CTeamCaptureZone::net_Destroy()
 {
-	if (!g_dedicated_server)
-		Level().MapManager().OnObjectDestroyNotify(ID());
+    if (!g_dedicated_server)
+        Level().MapManager().OnObjectDestroyNotify(ID());
 
-	inherited::net_Destroy();
+    inherited::net_Destroy();
 };
 
 void CTeamCaptureZone::shedule_Update(u32 dt)
 {
-	inherited::shedule_Update(dt);
+    inherited::shedule_Update(dt);
 
-	const Fsphere& s = CFORM()->getSphere();
-	Fvector						P;
-	XFORM().transform_tiny(P, s.P);
-	feel_touch_update(P, s.R);
+    const Fsphere& s = CFORM()->getSphere();
+    Fvector P;
+    XFORM().transform_tiny(P, s.P);
+    feel_touch_update(P, s.R);
 
-	capture_Update(dt);
+    capture_Update(dt);
 }
 
 void CTeamCaptureZone::capture_Update(u32 dt) {
-	if (v_actor.empty()) {
-		if (m_Capture > 0.0f)
-		{
-			m_Capture = fmaxf(m_Capture - dt * 0.0001f, 0.0f);
-		}
-		else if (m_Capture < 0.0f) {
-			m_Capture = fminf(m_Capture + dt * 0.0001f, 0.0f);
-		}
-		return;
-	}
+    if (v_actor.empty()) {
+        if (m_Capture > 0.0f)
+        {
+            m_Capture = fmaxf(m_Capture - dt * 0.0001f, 0.0f);
+        }
+        else if (m_Capture < 0.0f) {
+            m_Capture = fminf(m_Capture + dt * 0.0001f, 0.0f);
+        }
+        return;
+    }
 
-	m_Conflict = false;
+    m_Conflict = false;
 
-	for (CObject* actor : v_actor)
-	{
-		game_PlayerState* ps = Game().GetPlayerByGameID(actor->ID());
-		if (m_CapturedTeam == u8(-1))
-		{
-			m_CapturedTeam = ps->team;
-		}
-		else if (m_CapturedTeam != ps->team)
-		{
-			m_Conflict = true;
-		}
-	}
+    for (CObject* actor : v_actor)
+    {
+        game_PlayerState* ps = Game().GetPlayerByGameID(actor->ID());
+        if (m_CapturedTeam == u8(-1))
+        {
+            m_CapturedTeam = ps->team;
+        }
+        else if (m_CapturedTeam != ps->team)
+        {
+            m_Conflict = true;
+        }
+    }
 
-	if (m_Conflict || m_CapturedTeam == u8(-1) || m_CapturedTeam == m_Team)
-	{
-		return;
-	}
+    if (m_Conflict || m_CapturedTeam == u8(-1) || m_CapturedTeam == m_Team)
+    {
+        return;
+    }
 
-	if (m_CapturingTeam == m_CapturedTeam)
-	{
-		m_Capture += dt * (0.0002f * v_actor.size());
-	}
-	else
-	{
-		m_Capture -= dt * 0.0002f;
-	}
-	m_CapturingTeam = m_CapturedTeam;
+    if (m_CapturingTeam == m_CapturedTeam)
+    {
+        m_Capture += dt * (0.0002f * v_actor.size());
+    }
+    else
+    {
+        m_Capture -= dt * 0.0002f;
+    }
+    m_CapturingTeam = m_CapturedTeam;
 
-	if (m_Capture >= 1.0f)
-	{
-		update_Capture(m_CapturedTeam);
-	}
+    if (m_Capture >= 1.0f)
+    {
+        update_Capture(m_CapturedTeam);
+    }
 }
 
 void CTeamCaptureZone::update_Capture(u8 team)
 {
-	/*
-	m_Team = m_CapturedTeam;
-	m_Capture = 0.0f;
-	m_CapturingTeam = -1;
-	
-	NET_Packet P;
-	u_EventGen(P, GE_GAME_EVENT, ID());
-	P.w_u16(GAME_EVENT_TEAM_POINT_CAPTURED);
-	P.w_u8(m_Team);
-	u_EventSend(P, net_flags(true, true));
-	*/
+    /*
+    m_Team = m_CapturedTeam;
+    m_Capture = 0.0f;
+    m_CapturingTeam = -1;
+
+    NET_Packet P;
+    u_EventGen(P, GE_GAME_EVENT, ID());
+    P.w_u16(GAME_EVENT_TEAM_POINT_CAPTURED);
+    P.w_u8(m_Team);
+    u_EventSend(P, net_flags(true, true));
+    */
 }
 
 void CTeamCaptureZone::feel_touch_new(CObject* tpObject)
 {
-	if (OnServer() && tpObject->cast_actor() != nullptr)
-	{
-		v_actor.push_back(tpObject);
-	};
+    if (OnServer() && tpObject->cast_actor() != nullptr)
+    {
+        v_actor.push_back(tpObject);
+    };
 }
 
 void CTeamCaptureZone::feel_touch_delete(CObject* tpObject)
 {
-	if (OnServer() && tpObject->cast_actor() != nullptr)
-	{
-		if (!v_actor.empty())
-		{
-			size_t i = 0;
-			for (CObject* actor : v_actor)
-			{
-				if (actor->ID() == tpObject->ID())
-				{
-					v_actor.erase(v_actor.begin() + i);
-				}
-				i++;
-			}
-		}
+    if (OnServer() && tpObject->cast_actor() != nullptr)
+    {
+        if (!v_actor.empty())
+        {
+            size_t i = 0;
+            for (CObject* actor : v_actor)
+            {
+                if (actor->ID() == tpObject->ID())
+                {
+                    v_actor.erase(v_actor.begin() + i);
+                }
+                i++;
+            }
+        }
 
-	};
+    };
 }
 
 bool CTeamCaptureZone::feel_touch_contact(CObject* O)
 {
-	CActor* pActor = O->cast_actor();
-	if (!pActor) return (false);
-	return ((CCF_Shape*)CFORM())->Contact(O);
+    CActor* pActor = O->cast_actor();
+    if (!pActor) return (false);
+    return ((CCF_Shape*)CFORM())->Contact(O);
 }
 

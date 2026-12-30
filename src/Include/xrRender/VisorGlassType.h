@@ -2,6 +2,6 @@
 
 enum class VisorGlassType : u8
 {
-	Flat,
-	Curved
+    Flat,
+    Curved
 };

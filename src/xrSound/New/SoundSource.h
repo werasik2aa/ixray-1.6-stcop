@@ -40,16 +40,16 @@
 
 struct SoundSourceState
 {
-	sound_source_desc Desc = {};
-	OggVorbis_File File = {};
-	IReader* Reader = nullptr;
-	u8* Data = nullptr;
-	u32 CacheLines[SND_CACHE_ENTRY_COUNT] = {};
-	// OggVorbis_File is not thread safe: serializes the decode thread and on-the-fly decode in the render thread
-	xrCriticalSection DecodeLock;
-	bool IsReady = false;
-	bool IsLoading = false;
-	u64 IdleTimestamp = 0;
+    sound_source_desc Desc = {};
+    OggVorbis_File File = {};
+    IReader* Reader = nullptr;
+    u8* Data = nullptr;
+    u32 CacheLines[SND_CACHE_ENTRY_COUNT] = {};
+    // OggVorbis_File is not thread safe: serializes the decode thread and on-the-fly decode in the render thread
+    xrCriticalSection DecodeLock;
+    bool IsReady = false;
+    bool IsLoading = false;
+    u64 IdleTimestamp = 0;
 };
 
 extern xrSRWLock g_SoundSourceLock;
@@ -57,12 +57,12 @@ extern sound_stats g_SoundStats;
 
 IC u64 Snd_GetTimestamp()
 {
-	return std::chrono::high_resolution_clock::now().time_since_epoch().count();
+    return std::chrono::high_resolution_clock::now().time_since_epoch().count();
 }
 
 IC u32 Snd_Milliseconds()
 {
-	return (u32)(Snd_GetTimestamp() / 1000000);
+    return (u32)(Snd_GetTimestamp() / 1000000);
 }
 
 void Snd_InitSources();

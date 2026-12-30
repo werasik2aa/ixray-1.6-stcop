@@ -15,19 +15,19 @@ class CStalkerSoundData;
 
 class CStalkerSoundDataVisitor : public CSound_UserDataVisitor {
 private:
-	CAI_Stalker			*m_object;
+    CAI_Stalker *m_object;
 
 public:
-	IC					CStalkerSoundDataVisitor	(CAI_Stalker *object)
-	{
-		VERIFY		(object);
-		m_object	=object;
-	}
-	virtual ~CStalkerSoundDataVisitor	() override;
-	virtual void		visit						(CStalkerSoundData *data) override;
-	IC		CAI_Stalker	&object						() const
-	{
-		VERIFY		(m_object);
-		return		(*m_object);
-	}
+    IC CStalkerSoundDataVisitor(CAI_Stalker *object)
+    {
+        VERIFY(object);
+        m_object =object;
+    }
+    virtual ~CStalkerSoundDataVisitor() override;
+    virtual void visit(CStalkerSoundData *data) override;
+    IC CAI_Stalker &object() const
+    {
+        VERIFY(m_object);
+        return (*m_object);
+    }
 };
