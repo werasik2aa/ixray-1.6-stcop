@@ -43,7 +43,7 @@ bool smart_cover::transitions::action::applicable() const
 
     R_ASSERT2
     (
-        ai().script_engine().functor(m_precondition_functor.c_str(),functor),
+        ai().script_engine().functor(m_precondition_functor.c_str(), functor, true),
         make_string<const char*>("failed to get [%s]", m_precondition_functor.c_str())
     );
 
