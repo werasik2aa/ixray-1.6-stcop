@@ -84,7 +84,7 @@ void RenderSearchManagerWindow()
 
         auto teleport_to = [](const Fvector& position)
         {
-            CActor* actor = Level().CurrentEntity() ? Level().CurrentEntity()->cast_actor() : nullptr;
+            CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
             if (!actor)
                 return;
 

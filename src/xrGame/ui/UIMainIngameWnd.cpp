@@ -749,7 +749,7 @@ void CUIMainIngameWnd::DrawNavigationHud()
 
 void CUIMainIngameWnd::Draw()
 {
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
 
     // show IO icon
     bool IOActive = (FS.dwOpenCounter>0);
@@ -823,7 +823,7 @@ void CUIMainIngameWnd::SetMPChatLog(CUIWindow* pChat, CUIWindow* pLog){
 
 void CUIMainIngameWnd::Update()
 {
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
 
     // NavigationHud owns the compass tick (SetActiveTarget + Update) before the generic child walk.
     if (pActor)
@@ -1010,7 +1010,7 @@ void CUIMainIngameWnd::Update()
 
 void CUIMainIngameWnd::RenderQuickInfos()
 {
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!pActor)
     {
         return;
@@ -1497,7 +1497,7 @@ void CUIMainIngameWnd::UpdateZoneMap()
 
 void CUIMainIngameWnd::UpdateMainIndicators()
 {
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!pActor)
     {
         return;
@@ -1864,7 +1864,7 @@ void CUIMainIngameWnd::UpdateQuickSlots()
     if (m_QuickSlotText4)
         m_QuickSlotText4->SetTextST(tmp);
 
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!pActor)
     {
         return;
@@ -1990,7 +1990,7 @@ void CUIMainIngameWnd::UpdateQuickSlots()
 
 void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
 {
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!pActor)
     {
         return;

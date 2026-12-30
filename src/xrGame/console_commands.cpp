@@ -1009,7 +1009,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        CActor* A = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* A = smart_cast<CActor*>(Level().CurrentEntity());
         if (A)
             A->DumpInfo();
     }
@@ -1025,7 +1025,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        CActor* A = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* A = smart_cast<CActor*>(Level().CurrentEntity());
         if (A)
             A->DumpTasks();
     }
@@ -2171,7 +2171,7 @@ public:
             return;
         }
 
-        if (CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr)
+        if (CActor* actor = smart_cast<CActor*>(Level().CurrentEntity()))
         {
             actor->OnReceiveInfo(info_id);
         }
@@ -2188,7 +2188,7 @@ public:
             return;
         }
 
-        if (CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr)
+        if (CActor* actor = smart_cast<CActor*>(Level().CurrentEntity()))
         {
             actor->OnDisableInfo(info_id);
         }
@@ -2214,7 +2214,7 @@ public:
             return;
         }
 
-        if (CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr)
+        if (CActor* actor = smart_cast<CActor*>(Level().CurrentEntity()))
         {
             actor->set_money(actor->get_money() + m, true);
         }
@@ -2341,7 +2341,7 @@ public:
 
         if (IsGameTypeSingle())
         {
-            CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+            CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
             if (actor == nullptr)
             {
                 return;
@@ -2475,7 +2475,7 @@ public:
             return;
         }
 
-        CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
         if (actor == nullptr)
         {
             return;
@@ -2851,7 +2851,7 @@ public:
             return;
         }
 
-        CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
         if (actor == nullptr)
         {
             return;
@@ -3328,7 +3328,7 @@ public:
             return;
         }
 
-        CActor* CurrentActor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* CurrentActor = smart_cast<CActor*>(Level().CurrentEntity());
         if (CurrentActor == nullptr)
         {
             return;

@@ -527,7 +527,7 @@ void CUIMotionIcon::UpdateStatusGlow()
     }
     else
     {
-        CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
         if (actor)
         {
             const float zoneDanger = clampr(actor->conditions().GetZoneDanger(), 0.0f, 1.0f);
@@ -664,7 +664,7 @@ bool CUIMotionIcon::IsContextuallyNeeded() const
             return true;
         }
 
-        CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
         if (actor)
         {
             if (actor->conditions().GetZoneDanger() > _statusAnomalyThreshold)

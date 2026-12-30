@@ -634,7 +634,7 @@ void CUIHudStatesWnd::Load_section_type(ALife::EInfluenceType type, const char* 
 
 void CUIHudStatesWnd::Update()
 {
-    CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!actor)
     {
         return;
@@ -1700,7 +1700,7 @@ void CUIHudStatesWnd::UpdateZones()
     //float actor_radia = m_actor->conditions().GetRadiation() * m_actor_radia_factor;
     //m_radia_hit = _max( m_zone_cur_power[it_rad], actor_radia );
 
-    CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!actor)
     {
         return;
@@ -2181,7 +2181,7 @@ float CUIHudStatesWnd::get_zone_cur_power(ALife::EHitType hit_type)
 
 void CUIHudStatesWnd::DrawZoneIndicators()
 {
-    CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!actor)
     {
         return;
@@ -2207,7 +2207,7 @@ void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
         return;
     }
 
-    CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!actor)
     {
         return;

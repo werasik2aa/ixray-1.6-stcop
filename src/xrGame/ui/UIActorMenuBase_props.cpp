@@ -1057,7 +1057,7 @@ void CUIActorMenuBase::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
             break;
         }
 
-        CActor* actor = Level().CurrentEntity() ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
         if (actor == nullptr) {
             break;
         }

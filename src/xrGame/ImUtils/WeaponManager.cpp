@@ -1622,7 +1622,7 @@ void RenderWeaponManagerWindow()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, kGeneralAlphaLevelForImGuiWindows));
     if (ImGui::Begin("Weapon Manager", &Engine.External.EditorStates[static_cast<u8>(EditorUI::Game_WeaponManager)]))
     {
-        CActor* pActor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+        CActor* pActor = smart_cast<CActor*>(Level().CurrentEntity());
         if (CInventoryItem* pItem = pActor != nullptr ? pActor->inventory().ActiveItem() : nullptr)
         {
             draw_item(pItem);

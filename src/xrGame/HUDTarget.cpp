@@ -321,7 +321,7 @@ void CHUDTarget::Render()
 
     VERIFY(g_bRendering);
 
-    CActor* Actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+    CActor* Actor = smart_cast<CActor*>(Level().CurrentEntity());
 
     if (!Actor)
     {

@@ -63,7 +63,7 @@ CActor *g_debug_actor = 0;
 
 void try_change_current_entity()
 {
-    CActor *actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+    CActor *actor = smart_cast<CActor*>(Level().CurrentEntity());
     VERIFY(actor);
     g_debug_actor = actor;
 

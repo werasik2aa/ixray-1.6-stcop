@@ -224,7 +224,7 @@ void RenderParallelPass(CLevel* level)
 
     const SViewerState& state = session->GetState();
     Device.fASPECT = float(state.ViewportWidth) / float(std::max(1u, state.ViewportHeight));
-    CActor* viewActor = state.HasActor && level->CurrentViewEntity() != nullptr ? level->CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* viewActor = state.HasActor ? smart_cast<CActor*>(level->CurrentViewEntity()) : nullptr;
     if (viewActor != nullptr)
     {
         viewActor->Cameras().ApplyDevice(Device.fViewportNear);

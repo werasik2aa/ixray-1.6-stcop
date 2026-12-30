@@ -70,7 +70,7 @@ CActor* Actor()
         //VERIFY(g_actor);
         return g_actor;
     }
-    CActor* pActor = (g_pGameLevel && Level().CurrentControlEntity()) ? Level().CurrentControlEntity()->cast_actor() : nullptr;
+    CActor* pActor = g_pGameLevel ? smart_cast<CActor*>(Level().CurrentControlEntity()) : nullptr;
     if (pActor) {
         return pActor;
     }

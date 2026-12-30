@@ -432,7 +432,7 @@ void CExplosive::Explode()
 #endif
     //////////////////////////////////////////////////////////////////////////
     // Explode Effector	//////////////
-    CActor* pActor = Level().CurrentEntity() ? Level().CurrentEntity()->cast_actor() : NULL;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentEntity());
     if (pActor && !m_bDisableEffector)
     {
         float dist_to_actor = pActor->Position().distance_to(pos);

@@ -2403,7 +2403,7 @@ void player_hud::update(const Fmatrix& world_cam_trans)
         trans.c.add(cam_trans.c, turn_offset);
     }
 
-    CActor* actor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentEntity());
     const Fmatrix trans_turn = trans;
     if (actor != nullptr)
     {

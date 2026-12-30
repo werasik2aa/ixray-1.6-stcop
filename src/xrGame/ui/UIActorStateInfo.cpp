@@ -1115,7 +1115,7 @@ void ui_actor_state_wnd::UpdateHitZone()
 
     if (m_state[stt_main])
     {
-        CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+        CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
         float detectRadZonePower = std::max(actor->conditions().m_fRadiationZonePower, wnd->m_radia_hit * 10);
         m_state[stt_main]->set_arrow(detectRadZonePower);
     }

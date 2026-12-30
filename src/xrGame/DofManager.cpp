@@ -676,7 +676,7 @@ const SDofCameraDesc* CDofManager::GetCameraProfile(EDofEvent Event, const SHudD
 
 const SDofCameraDesc* CDofManager::SelectCameraProfile()
 {
-    CActor* Actor = g_pGameLevel && Level().bReady && Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* Actor = g_pGameLevel && Level().bReady ? smart_cast<CActor*>(Level().CurrentViewEntity()) : nullptr;
     if (!Actor || !Actor->g_Alive() || !Actor->HUDview())
     {
         return HasEffector ? GetCameraProfile(EDofEvent::Effector) : nullptr;
@@ -791,7 +791,7 @@ const SDofCameraDesc* CDofManager::SelectCameraProfile()
 
 bool CDofManager::SelectRequest(SHudDofRequest& Request)
 {
-    CActor* Actor = g_pGameLevel && Level().bReady && Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* Actor = g_pGameLevel && Level().bReady ? smart_cast<CActor*>(Level().CurrentViewEntity()) : nullptr;
     if (!Actor || !Actor->g_Alive() || !Actor->HUDview())
     {
         return false;
@@ -1009,7 +1009,7 @@ void CDofManager::Update(float Delta)
     ActiveEvent = EDofEvent::Count;
     ActiveProfile = nullptr;
     ActiveBinding = nullptr;
-    CActor* Actor = g_pGameLevel && Level().bReady && Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* Actor = g_pGameLevel && Level().bReady ? smart_cast<CActor*>(Level().CurrentViewEntity()) : nullptr;
     if (Actor)
     {
         CInventoryItem* Item = Actor->inventory().ActiveItem();

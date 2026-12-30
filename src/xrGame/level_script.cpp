@@ -167,7 +167,7 @@ bool actor_in_restrictor(LPCSTR name)
         return false;
     }
 
-    CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* actor = smart_cast<CActor*>(Level().CurrentViewEntity());
     if (!actor)
     {
         return false;

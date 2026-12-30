@@ -389,7 +389,7 @@ void CUINavigationHudController::SyncNavigationVisibility()
 {
     const bool showNav = psHUD_Flags.test(HUD_MINIMAP);
     const static bool noHUDonMaster = EngineExternal()[EEngineExternalUI::DisableHudRenderingOnMaster];
-    CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    CActor* pActor = smart_cast<CActor*>(Level().CurrentViewEntity());
     const bool renderHUD = noHUDonMaster
         ? (g_SingleGameDifficulty < egdVeteran ||
             (pActor && pActor->GetHelmet() && !fis_zero(pActor->GetHelmet()->m_fShowNearestEnemiesDistance)))

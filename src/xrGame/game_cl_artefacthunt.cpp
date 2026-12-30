@@ -527,7 +527,7 @@ bool game_cl_ArtefactHunt::CanCallBuyMenu()
         return false;
     };*/
 
-    CActor* pCurActor = Level().CurrentEntity() != nullptr ? Level().CurrentEntity()->cast_actor() : nullptr;
+    CActor* pCurActor = smart_cast<CActor*>(Level().CurrentEntity());
     if (!pCurActor || !pCurActor->g_Alive()) return false;
 
     return true;
