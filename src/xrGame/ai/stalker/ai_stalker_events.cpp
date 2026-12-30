@@ -72,7 +72,7 @@ void CAI_Stalker::OnEvent		(NET_Packet& P, u16 type)
 				{
 					NET_Packet P_;
 					u_EventGen(P_, GE_OWNERSHIP_REJECT, ID());
-					P_ << O->ID();
+					P_.w_object_id(O->ID());
 					u_EventSend(P_);
 				}
 

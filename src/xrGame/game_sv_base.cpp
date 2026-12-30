@@ -608,7 +608,7 @@ void game_sv_GameState::u_EventGen(NET_Packet& P, u16 type, ALife::_OBJECT_ID de
 	P.w_begin	(M_EVENT);
 	P.w_u32		(Level().timeServer());//Device.TimerAsync());
 	P.w_u16		(type);
-	P << dest;
+	P.w_object_id(dest);
 }
 
 void game_sv_GameState::u_EventSend(NET_Packet& P, u32 dwFlags)

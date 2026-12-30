@@ -199,7 +199,7 @@ void CAI_Trader::OnEvent(NET_Packet& P, u16 type)
 		{
 			NET_Packet P_;
 			u_EventGen(P_, GE_OWNERSHIP_REJECT, ID());
-			P_ << Obj->ID();
+			P_.w_object_id(Obj->ID());
 			u_EventSend(P_);
 		}
 		break;

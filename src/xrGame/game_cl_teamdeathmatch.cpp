@@ -142,7 +142,7 @@ void game_cl_TeamDeathmatch::TranslateGameMessage	(u32 msg, NET_Packet& P)
 		{
 			ALife::_OBJECT_ID PlayerID;
 			u16 OldTeam, NewTeam;
-			P >> PlayerID;
+			PlayerID = P.r_object_id();
 			P.r_u16 (OldTeam);
 			P.r_u16 (NewTeam);
 

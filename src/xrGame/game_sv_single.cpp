@@ -324,7 +324,7 @@ void game_sv_Single::add_restriction			(NET_Packet &packet, ALife::_OBJECT_ID id
 		return;
 
 	ALife::_OBJECT_ID		restriction_id;
-	packet >> restriction_id;
+	restriction_id = packet.r_object_id();
 
 	RestrictionSpace::ERestrictorTypes	restriction_type;
 	packet.r				(&restriction_type,sizeof(restriction_type));
@@ -338,7 +338,7 @@ void game_sv_Single::remove_restriction			(NET_Packet &packet, ALife::_OBJECT_ID
 		return;
 
 	ALife::_OBJECT_ID		restriction_id;
-	packet >> restriction_id;
+	restriction_id = packet.r_object_id();
 
 	RestrictionSpace::ERestrictorTypes	restriction_type;
 	packet.r				(&restriction_type,sizeof(restriction_type));

@@ -368,7 +368,7 @@ void	game_sv_mp::KillPlayer				(ClientID id_who, ALife::_OBJECT_ID GameID)
 	// Kill Player on all clients
 	NET_Packet			P;
 	u_EventGen(P, GE_DIE, PlayerID);
-	P << PlayerID;
+	P.w_object_id(PlayerID);
 	P.w_clientID		(id_who);
 
 	u_EventSend(P, net_flags(true, true, false, true));

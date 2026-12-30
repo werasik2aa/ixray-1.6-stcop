@@ -1526,7 +1526,7 @@ bool	game_sv_Deathmatch::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 						Level().Send(P,net_flags(true,true));
 						//-----------------------------------------------------
 						u_EventGen				(P,GE_OWNERSHIP_TAKE,eid_who);
-						P << eid_what;
+						P.w_object_id(eid_what);
 						Level().Send(P,net_flags(true,true));
 						//-----------------------------------------------------						
 					}
