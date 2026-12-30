@@ -89,30 +89,30 @@ void CMonsterSquad::Idle_AssignAction(ENTITY_VEC &members)
             switch (cur_type) {
                 case 0: // front
                     entity = front.back(); front.pop_back();
-                    for (u32 i=0; i<back.size(); i++) if (back[i] == entity) {back[i] = back.back(); back.pop_back(); break;}
-                    for (u32 i=0; i<right.size(); i++) if (right[i] == entity) {right[i] = right.back(); right.pop_back(); break;}
-                    for (u32 i=0; i<left.size(); i++) if (left[i] == entity) {left[i] = left.back(); left.pop_back(); break;}
+                    std::erase(back, entity);
+                    std::erase(right, entity);
+                    std::erase(left, entity);
                     command.position.mad(front_pos, random_dir, random_r);
                     break;
                 case 1: // back
                     entity = back.back(); back.pop_back();
-                    for (u32 i=0; i<front.size(); i++) if (front[i] == entity) {front[i] = front.back(); front.pop_back(); break;}
-                    for (u32 i=0; i<right.size(); i++) if (right[i] == entity) {right[i] = right.back(); right.pop_back(); break;}
-                    for (u32 i=0; i<left.size(); i++) if (left[i] == entity) {left[i] = left.back(); left.pop_back(); break;}
+                    std::erase(front, entity);
+                    std::erase(right, entity);
+                    std::erase(left, entity);
                     command.position.mad(back_pos, random_dir, random_r);
                     break;
                 case 2: // left
                     entity = left.back(); left.pop_back();
-                    for (u32 i=0; i<front.size(); i++) if (front[i] == entity) {front[i] = front.back(); front.pop_back(); break;}
-                    for (u32 i=0; i<right.size(); i++) if (right[i] == entity) {right[i] = right.back(); right.pop_back(); break;}
-                    for (u32 i=0; i<back.size(); i++) if (back[i] == entity) {back[i] = back.back(); back.pop_back(); break;}
+                    std::erase(front, entity);
+                    std::erase(right, entity);
+                    std::erase(back, entity);
                     command.position.mad(left_pos, random_dir, random_r);
                     break;
                 case 3: // right
                     entity = right.back(); right.pop_back();
-                    for (u32 i=0; i<front.size(); i++) if (front[i] == entity) {front[i] = front.back(); front.pop_back(); break;}
-                    for (u32 i=0; i<left.size(); i++) if (left[i] == entity) {left[i] = left.back(); left.pop_back(); break;}
-                    for (u32 i=0; i<back.size(); i++) if (back[i] == entity) {back[i] = back.back(); back.pop_back(); break;}
+                    std::erase(front, entity);
+                    std::erase(left, entity);
+                    std::erase(back, entity);
                     command.position.mad(right_pos, random_dir, random_r);
                     break;
                 default:
