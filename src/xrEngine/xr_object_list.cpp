@@ -111,8 +111,9 @@ void CObjectList::SingleUpdate(CObject* O)
         return;
     }
 
-    if (O->H_Parent())
-        SingleUpdate(O->H_Parent());
+    CObject* parent = O->H_Parent();
+    if (parent && parent->dwFrame_UpdateCL != Device.dwFrame)
+        SingleUpdate(parent);
 
     Device.Statistic->UpdateClient_updated ++;
     O->dwFrame_UpdateCL = Device.dwFrame;
