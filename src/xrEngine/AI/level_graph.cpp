@@ -193,95 +193,50 @@ u32 ILevelGraph::SearchNearestVertex(u32 VertexID, const Fvector& TargetPosition
 {
 	if (!valid_vertex_id(VertexID))
 		return u32(-1);
+
 	thread_local xr_vector<std::pair<float, u32>> TempPriorityNode;
-	thread_local xr_map<u32, u32> TempCameFrom;
 	thread_local xr_map<u32, float> TempCostSoFar;
-	float DistanceXZ = header().cell_size();
-
-	float BestDistanceToTarget = flt_max;
-
 	TempPriorityNode.clear();
-	TempCameFrom.clear();
 	TempCostSoFar.clear();
+	TempPriorityNode.emplace_back(0.f, VertexID);
+	TempCostSoFar.emplace(VertexID, 0.f);
 
-	u32 FromID = VertexID;
+	const float DistanceXZ = header().cell_size();
+	const int MaxRangeSqr = iFloor(_sqr(Range) / _sqr(DistanceXZ) + .5f);
+	u32 x0, y0;
+	unpack_xz(vertex(VertexID), x0, y0);
+	float BestDistanceToTarget = flt_max;
 	u32 BestResult = VertexID;
-
-	u32 x0,y0;
-	unpack_xz(vertex(VertexID),x0,y0);
-	
-	int MaxRangeSqr = iFloor(_sqr(Range)/ _sqr(DistanceXZ) + .5f);
-
-	TempPriorityNode.push_back({0.f, FromID});
-	TempCameFrom.insert({FromID, FromID});
-	TempCostSoFar.insert( {FromID, 0.f });
-
-	auto CalcCostLambda = [DistanceXZ](CVertex* Node1,CVertex* Node2)
-	{
-		return DistanceXZ;
-	};
-
-	auto IsAccessible = [this,x0,y0,MaxRangeSqr](u32 NodeID)
-	{
-		if(!is_accessible(NodeID))
-		{
-			return false;
-		}
-		int x4,y4;
-		unpack_xz(vertex(NodeID),x4,y4);
-		return (static_cast<u32>(_sqr(x0 - x4) + _sqr(y0 - y4)) <= MaxRangeSqr);
-	};
 
 	while (!TempPriorityNode.empty())
 	{
-		u32 CurrentNodeID = TempPriorityNode.back().second;
+		const u32 CurrentNodeID = TempPriorityNode.back().second;
 		TempPriorityNode.pop_back();
-
+		const float current_distance = TargetPosition.distance_to_xz_sqr(vertex_position(CurrentNodeID));
+		if (current_distance < BestDistanceToTarget)
 		{
-			float current_distance = TargetPosition.distance_to_xz_sqr(vertex_position(CurrentNodeID));
-			if (current_distance < BestDistanceToTarget) 
-			{
-				BestDistanceToTarget	= current_distance;
-				BestResult = CurrentNodeID;
-			}
+			BestDistanceToTarget = current_distance;
+			BestResult = CurrentNodeID;
 		}
-		
-		CVertex* Node = vertex(CurrentNodeID);
-		for (s32 NeighborIndex = 0; NeighborIndex < 4; NeighborIndex++)
+
+		const float NewCost = TempCostSoFar.at(CurrentNodeID) + DistanceXZ;
+		const CVertex* Node = vertex(CurrentNodeID);
+		for (s32 NeighborIndex = 0; NeighborIndex < 4; ++NeighborIndex)
 		{
-			u32 NeighborID = Node->link(NeighborIndex);
-			if (!IsAccessible(NeighborID)) continue;
+			const u32 NeighborID = Node->link(NeighborIndex);
+			if (!is_accessible(NeighborID))
+				continue;
+			int x4, y4;
+			unpack_xz(vertex(NeighborID), x4, y4);
+			if (static_cast<u32>(_sqr(x0 - x4) + _sqr(y0 - y4)) > MaxRangeSqr)
+				continue;
 
-
-			CVertex* Neighbor = vertex(NeighborID);
-			float NewCost = TempCostSoFar[CurrentNodeID] + CalcCostLambda(Node, Neighbor);
-			auto TempCostSoFarIterator = TempCostSoFar.find(NeighborID);
-			if ((TempCostSoFarIterator != TempCostSoFar.end() &&TempCostSoFarIterator->second > NewCost)|| (TempCostSoFarIterator == TempCostSoFar.end()))
-			{
-
-				if(TempCostSoFarIterator != TempCostSoFar.end())
-				{
-					TempCostSoFarIterator->second = NewCost; 
-				}
-				else
-				{
-					TempCostSoFar.insert({NeighborID,NewCost});
-				}
-
-				float  priority = NewCost;
-				TempPriorityNode.insert(std::upper_bound(TempPriorityNode.begin(),TempPriorityNode.end(),std::pair<float, u32>{priority,NeighborID},[](const std::pair<float, u32>& Left, const std::pair<float, u32>& Right) {return Left.first > Right.first; }),{priority,NeighborID});
-
-				
-				auto TempCameFromIterator = TempCameFrom.find(NeighborID);
-				if(TempCameFromIterator!=TempCameFrom.end())
-				{
-					TempCameFromIterator->second = CurrentNodeID; 
-				}
-				else
-				{
-					TempCameFrom.insert({NeighborID,CurrentNodeID});
-				}
-			}
+			auto [cost, inserted] = TempCostSoFar.try_emplace(NeighborID, NewCost);
+			if (!inserted && !(cost->second > NewCost))
+				continue;
+			cost->second = NewCost;
+			TempPriorityNode.insert(std::upper_bound(TempPriorityNode.begin(), TempPriorityNode.end(), std::pair<float, u32>{NewCost, NeighborID},
+				[](const auto& left, const auto& right) { return left.first > right.first; }), {NewCost, NeighborID});
 		}
 	}
 	return BestResult;

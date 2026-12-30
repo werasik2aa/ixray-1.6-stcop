@@ -318,7 +318,7 @@ void CGameSpawnConstructor::process_actor			(const char* start_level_name)
 	const CGameGraph::SLevel		&level = game_graph().header().level(start_level_name);
 	GameGraph::_GRAPH_ID				dest = GameGraph::_GRAPH_ID(-1);
 	u32 Result;
-	bool							failed = game_graph().SearchNearestVertex(m_actor->m_tGraphID,level.id(),Result);
+	bool							failed = !game_graph().SearchNearestVertex(m_actor->m_tGraphID,level.id(),Result);
 	if (failed) {
 		Msg							("! Cannot build path via game graph from the current level to the level %s!",start_level_name);
 		float						min_dist = flt_max;
@@ -333,7 +333,7 @@ void CGameSpawnConstructor::process_actor			(const char* start_level_name)
 				}
 			}
 		}
-		if (!game_graph().vertex(dest)) {
+		if (!game_graph().valid_vertex_id(dest)) {
 			Msg						("! There is no game vertices on the level %s, cannot jump to the specified level",start_level_name);
 			return;
 		}

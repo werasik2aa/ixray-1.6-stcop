@@ -175,89 +175,42 @@ bool IGameGraph::Search(u32 start_vertex_id, u32 dest_vertex_id, xr_vector<u32>&
 
 bool IGameGraph::SearchNearestVertex(u32 start_vertex_id, u8 LevelID, u32& Result) const
 {
-	auto IsAccessible = [this](u32 VertexID)
-	{
-		if(!accessible(VertexID))
-		{
-			return false;
-		}
-
-		return true;
-	};
-
-	auto CalcCost = [](const CVertex* Node1,const CVertex* Node2, const CEdge* Edge)
-	{
-		return Edge->distance();
-	};
-
-	thread_local	xr_vector<std::pair<float, u32>>	TempPriorityNode;
-	thread_local	xr_map<u32, u32>					TempCameFrom;
-	thread_local	xr_map<u32, float>					TempCostSoFar;
-
-	TempPriorityNode.clear();
-	TempCameFrom.clear();
-	TempCostSoFar.clear();
-
-	u32 FromID = start_vertex_id;
-	if (!valid_vertex_id(FromID))
+	if (!valid_vertex_id(start_vertex_id))
 		return false;
-		
-	TempPriorityNode.push_back({0.f, FromID});
-	TempCameFrom.insert({FromID, FromID});
-	TempCostSoFar.insert( {FromID, 0.f });
 
-	
+	thread_local xr_vector<std::pair<float, u32>> TempPriorityNode;
+	thread_local xr_map<u32, float> TempCostSoFar;
+	TempPriorityNode.clear();
+	TempCostSoFar.clear();
+	TempPriorityNode.emplace_back(0.f, start_vertex_id);
+	TempCostSoFar.emplace(start_vertex_id, 0.f);
+
 	while (!TempPriorityNode.empty())
 	{
-		u32 CurrentNodeID = TempPriorityNode.back().second;
+		const u32 CurrentNodeID = TempPriorityNode.back().second;
 		TempPriorityNode.pop_back();
-
-		if(vertex(CurrentNodeID)->level_id() == LevelID)
+		if (vertex(CurrentNodeID)->level_id() == LevelID)
 		{
 			Result = CurrentNodeID;
 			return true;
 		}
-		
-		const CVertex* Node = vertex(CurrentNodeID);
 
-		const_iterator	i,e;
-		begin		(CurrentNodeID,i,e);
-
-		for (; i != e; i++)
+		const float CurrentCost = TempCostSoFar.at(CurrentNodeID);
+		const_iterator i, e;
+		begin(CurrentNodeID, i, e);
+		for (; i != e; ++i)
 		{
-			u32 NeighborID = i->vertex_id();
-			if (!IsAccessible(NeighborID)) continue;
+			const u32 NeighborID = i->vertex_id();
+			if (!accessible(NeighborID))
+				continue;
 
-
-			const CVertex* Neighbor = vertex(NeighborID);
-			float NewCost = TempCostSoFar[CurrentNodeID] + CalcCost(Node, Neighbor,i);
-			auto TempCostSoFarIterator = TempCostSoFar.find(NeighborID);
-			if ((TempCostSoFarIterator != TempCostSoFar.end() &&TempCostSoFarIterator->second > NewCost)|| (TempCostSoFarIterator == TempCostSoFar.end()))
-			{
-;
-				if(TempCostSoFarIterator!=TempCostSoFar.end())
-				{
-					TempCostSoFarIterator->second = NewCost; 
-				}
-				else
-				{
-					TempCostSoFar.insert({NeighborID,NewCost});
-				}
-
-				float  priority = NewCost;
-				TempPriorityNode.insert(std::upper_bound(TempPriorityNode.begin(),TempPriorityNode.end(),std::pair<float, u32>{priority,NeighborID},[](const std::pair<float, u32>& Left, const std::pair<float, u32>& Right) {return Left.first > Right.first; }),{priority,NeighborID});
-
-				
-				auto TempCameFromIterator = TempCameFrom.find(NeighborID);
-				if(TempCameFromIterator!=TempCameFrom.end())
-				{
-					TempCameFromIterator->second = CurrentNodeID; 
-				}
-				else
-				{
-					TempCameFrom.insert({NeighborID,CurrentNodeID});
-				}
-			}
+			const float NewCost = CurrentCost + i->distance();
+			auto [cost, inserted] = TempCostSoFar.try_emplace(NeighborID, NewCost);
+			if (!inserted && !(cost->second > NewCost))
+				continue;
+			cost->second = NewCost;
+			TempPriorityNode.insert(std::upper_bound(TempPriorityNode.begin(), TempPriorityNode.end(), std::pair<float, u32>{NewCost, NeighborID},
+				[](const auto& left, const auto& right) { return left.first > right.first; }), {NewCost, NeighborID});
 		}
 	}
 	return false;
