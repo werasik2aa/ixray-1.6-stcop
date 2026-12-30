@@ -988,22 +988,24 @@ void CHudItem::StopCurrentAnimWithoutCallback()
 
 bool CHudItem::GetHUDmode()
 {
-    if (m_object && m_object->H_Parent()) {
-        CActor* A = m_object->H_Parent()->cast_actor();
-        return (A && A->HUDview());
-    }
+    if (!m_object)
+        return false;
 
-    return false;
+    const CActor* actor = smart_cast<CActor*>(m_object->H_Parent());
+    return actor && actor->HUDview();
 }
 
 bool CHudItem::GetHUDSoundMode()
 {
-    if (m_object && m_object->H_Parent()) {
-        CActor* A = m_object->H_Parent()->cast_actor();
-        return (A && A->HUDview()) || HudItemData();
-    }
+    if (!m_object)
+        return false;
 
-    return false;
+    CObject* parent = m_object->H_Parent();
+    if (!parent)
+        return false;
+
+    const CActor* actor = parent->cast_actor();
+    return (actor && actor->HUDview()) || HudItemData();
 }
 
 void CHudItem::PlayAnimIdle()

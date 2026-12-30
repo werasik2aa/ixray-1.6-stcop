@@ -3293,7 +3293,8 @@ shared_str CWeaponMagazined::SetCurrentStateAnimation(const shared_str& first_na
 {
     shared_str anim = first_name;
 
-    if (H_Parent() && H_Parent() == Level().CurrentControlEntity())
+    CObject* parent = H_Parent();
+    if (parent && parent == Level().CurrentControlEntity())
     {
         bool empty = m_bAmmoInChamber ? iAmmoChamberElapsed == 0 : AmmoElapsed.MagazineElapsed == 0;
 
@@ -3330,12 +3331,10 @@ shared_str CWeaponMagazined::SetCurrentStateAnimation(const shared_str& first_na
             AddSuffixName(anim, "_first");
         }
 
-        if (const CActor* pActor = Level().CurrentControlEntity()->cast_actor())
+        const CActor* actor = parent->cast_actor();
+        if (actor && actor->IsSafemode())
         {
-            if (pActor->IsSafemode())
-            {
-                AddSuffixName(anim, "_safemode");
-            }
+            AddSuffixName(anim, "_safemode");
         }
 
         if (IsScopeAttachable() && !IsScopeAttached())

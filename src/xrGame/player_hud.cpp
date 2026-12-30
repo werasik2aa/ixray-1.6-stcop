@@ -30,14 +30,12 @@ float CalcMotionSpeed(const shared_str& anim_name)
     {
         return 2.0f;
     }
-    else if (CActor* Actor = (smart_cast<CActor*>(Level().CurrentControlEntity())); Actor && Actor->HudAnimator()->TargetAnimator())
+    CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
+    if (actor && actor->HudAnimator() && actor->HudAnimator()->TargetAnimator())
     {
         return AnimatorHideSpeedFactor;
     }
-    else
-    {
-        return 1.0f;
-    }
+    return 1.0f;
 }
 
 player_hud_motion* player_hud_motion_container::find_motion(const shared_str& name)
@@ -46,7 +44,7 @@ player_hud_motion* player_hud_motion_container::find_motion(const shared_str& na
     xr_vector<player_hud_motion>::iterator it_e = m_anims.end();
     for (; it != it_e; ++it)
     {
-        const shared_str& s = (true) ? (*it).m_alias_name : (*it).m_base_name;
+        const shared_str& s = it->m_alias_name;
         if (s == name)
         {
             return &(*it);

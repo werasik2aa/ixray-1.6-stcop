@@ -1138,12 +1138,10 @@ shared_str CWeaponMagazinedWGrenade::SetCurrentStateAnimation(const shared_str& 
             AddSuffixName(anim, "_empty", end_suffix);
         }
 
-        if (const CActor* pActor = smart_cast<CActor*>(parent))
+        const CActor* actor = parent->cast_actor();
+        if (actor && actor->IsSafemode())
         {
-            if (pActor->IsSafemode())
-            {
-                AddSuffixName(anim, "_safemode", end_suffix);
-            }
+            AddSuffixName(anim, "_safemode", end_suffix);
         }
 
         AddSuffixName(anim, end_suffix);
