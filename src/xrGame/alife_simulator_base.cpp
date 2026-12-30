@@ -374,16 +374,13 @@ void CALifeSimulatorBase::release	(CSE_Abstract *abstract, bool alife_query)
 	CSE_ALifeDynamicObject			*object = objects().object(abstract->ID);
 	VERIFY							(object);
 
-	if (!object->children.empty()) {
-		for(auto ID : object->children)
-		{
-			CSE_ALifeDynamicObject	*child = objects().object(ID,true);
-			if (!child)
-			{
-				continue;
-			}
-			release(child,alife_query);
-		}
+	while (!object->children.empty())
+	{
+		const ALife::_OBJECT_ID child_id = object->children.back();
+		CSE_ALifeDynamicObject* child = objects().object(child_id, true);
+		if (child && child->ID_Parent == object->ID)
+			release(child, alife_query);
+		std::erase(object->children, child_id);
 	}
 
 	unregister_object				(object,alife_query);

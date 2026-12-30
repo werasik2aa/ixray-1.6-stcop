@@ -25,25 +25,6 @@
 
 using namespace ALife;
 
-struct remove_non_savable_predicate {
-	xrServer			*m_server;
-
-	IC		 remove_non_savable_predicate(xrServer *server)
-	{
-		VERIFY			(server);
-		m_server		= server;
-	}
-
-	IC	bool operator()	(const ALife::_OBJECT_ID &id) const
-	{
-		CSE_Abstract	*object = m_server->game->get_entity_from_eid(id);
-		VERIFY			(object);
-		CSE_ALifeObject	*alife_object = object->cast_alife_object();
-		VERIFY			(alife_object);
-		return			(!alife_object->can_save());
-	}
-};
-
 CALifeSwitchManager::~CALifeSwitchManager	()
 {
 }
@@ -56,13 +37,16 @@ void CALifeSwitchManager::add_online(CSE_ALifeDynamicObject *object, bool update
 	object->m_bOnline				= true;
 
 	NET_Packet						tNetPacket;
-	CSE_Abstract					*l_tpAbstract = smart_cast<CSE_Abstract*>(object);
-	server().entity_Destroy			(l_tpAbstract);
 	object->s_flags.bor				(M_SPAWN_UPDATE);
 	ClientID						clientID;
 	clientID.set					(server().GetServerClient() ? server().GetServerClient()->ID.value() : 0);
-	server().Process_spawn			(tNetPacket,clientID,false,l_tpAbstract);
-	object->s_flags.band				(u16(-1) ^ M_SPAWN_UPDATE);
+	const bool spawned = server().Process_spawn(tNetPacket, clientID, false, object, true) != nullptr;
+	object->s_flags.set(M_SPAWN_UPDATE, false);
+	if (!spawned)
+	{
+		object->m_bOnline = false;
+		return;
+	}
 	//R_ASSERT3						(!object->used_ai_locations() || ai().level_graph().valid_vertex_id(object->m_tNodeID),"Invalid vertex for object ",object->name_replace());
 
 #ifdef DEBUG
@@ -73,74 +57,11 @@ void CALifeSwitchManager::add_online(CSE_ALifeDynamicObject *object, bool update
 	object->add_online				(update_registries);
 }
 
-void CALifeSwitchManager::CollectChildrenTree(CSE_ALifeDynamicObject* Object)
-{
-	auto& children = SavedChildrenTreeData[Object->ID];
-	children.clear();
-	children.reserve(Object->children.size());
-	for (const ALife::_OBJECT_ID ChildID : Object->children)
-	{
-		CSE_ALifeDynamicObject* child = ai().get_alife()->objects().object(ChildID, true);
-		if (child == nullptr)
-		{
-			CSE_Abstract* ServerChild = server().ID_to_entity(ChildID);
-
-			if (ServerChild && smart_cast<CSE_Temporary*>(ServerChild))
-			{
-				continue;
-			}
-			if (CSE_ALifeDynamicObject* DynamicChild = ServerChild ? ServerChild->cast_alife_dynamic_object() : nullptr; DynamicChild && !DynamicChild->can_save())
-			{
-				continue;
-			}
-			string512 Info;
-			xr_sprintf(Info, "child [%u][%s][%s] (on server: %s), parent [%u][%s][%s]", ChildID, ServerChild ? ServerChild->name_replace() : "-", ServerChild ? ServerChild->s_name.c_str() : "-", ServerChild ? "yes" : "no", Object->ID, Object->name_replace(), Object->s_name.c_str());
-			R_ASSERT3(false, "ALife: missing child while taking object offline", Info);
-		}
-		children.push_back(ChildID);
-		CollectChildrenTree(child);
-	}
-}
-
-const ALife::OBJECT_VECTOR* CALifeSwitchManager::SavedChildren(const ALife::_OBJECT_ID Id) const
-{
-	const auto It = SavedChildrenTreeData.find(Id);
-	return It != SavedChildrenTreeData.end() ? &It->second : nullptr;
-}
-
-void CALifeSwitchManager::remove_online(CSE_ALifeDynamicObject *object, bool update_registries)
+void CALifeSwitchManager::remove_online(CSE_ALifeDynamicObject* object, bool update_registries)
 {
 	PROF_EVENT("ALife/remove_online");
-	object->m_bOnline			= false;
-	
-	SavedChildrenTreeData.clear();
-	CollectChildrenTree			(object);
-	m_saved_chidren = SavedChildrenTreeData.at(object->ID); 
-	CSE_ALifeTraderAbstract		*inventory_owner = object->cast_trader_abstract();
-	if (inventory_owner) {
-		m_saved_chidren.erase	(
-			std::remove_if(
-				m_saved_chidren.begin(),
-				m_saved_chidren.end(),
-				remove_non_savable_predicate(&server())
-			),
-			m_saved_chidren.end()
-		);
-	}
-
-	server().Perform_destroy	(object,net_flags(true,true));
-	VERIFY						(object->children.empty());
-
-	_OBJECT_ID					object_id = object->ID;
-	object->ID					= server().PerformIDgen(object_id);
-
-#ifdef DEBUG
-	if (psAI_Flags.test(aiALife))
-		Msg						("[LSS] Destroying object [%s][%s][%d]",object->name_replace(),*object->s_name,object->ID);
-#endif
-
-	object->add_offline			(m_saved_chidren,update_registries);
-	SavedChildrenTreeData.clear();
+	server().Perform_destroy(object, net_flags(true, true), true);
+	object->add_offline(update_registries);
 }
 
 void CALifeSwitchManager::switch_online(CSE_ALifeDynamicObject *object)

@@ -23,7 +23,7 @@ public:
 	void STATE_Serialize(ISaveObject& Object) override;
 #ifdef XRGAME_EXPORTS
 	void update() override;
-	void add_offline(const xr_vector<ALife::_OBJECT_ID>& SavedChildren, const bool& UpdateRegistries) override;
+	void add_offline(const bool& UpdateRegistries) override;
 #endif
 
 private:

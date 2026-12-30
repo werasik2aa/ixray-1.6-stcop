@@ -1260,7 +1260,7 @@ CSE_Abstract* xrServer::entity_Create(const char* name)
 	return F_entity_Create(name);
 }
 
-void xrServer::entity_Destroy(CSE_Abstract*& P)
+void xrServer::entity_Destroy(CSE_Abstract*& P, bool release_id)
 {
 #ifdef DEBUG
 	if (dbg_net_Draw_Flags.test(dbg_destroy))
@@ -1270,7 +1270,8 @@ void xrServer::entity_Destroy(CSE_Abstract*& P)
 #endif
 	R_ASSERT(P);
 	entities.erase(P->ID);
-	FreeID(P->ID, Device.TimerAsync());
+	if (release_id)
+		FreeID(P->ID, Device.TimerAsync());
 
 	if (P->owner && P->owner->owner == P)
 	{
@@ -1936,31 +1937,79 @@ void xrServer::Process_event_activate(NET_Packet& P, const ClientID sender, cons
 	return;
 }
 
-void xrServer::Perform_destroy(CSE_Abstract* object, u32 mode)
+void xrServer::Perform_destroy(CSE_Abstract* object, u32 mode, bool keep_alife)
 {
 	R_ASSERT(object);
-	R_ASSERT(object->ID_Parent == ALife::INVALID_OBJECT_ID);
+	R_ASSERT(keep_alife || object->ID_Parent == ALife::INVALID_OBJECT_ID);
+	CALifeSimulator* alife = keep_alife ? ai().get_alife() : nullptr;
+	R_ASSERT(!keep_alife || (alife && object->m_bALifeControl));
 
-	while (!object->children.empty())
+	// Removing a live representation must not sever ALife ownership.
+	for (size_t i = object->children.size(); i != 0; )
 	{
-		CSE_Abstract* child = game->get_entity_from_eid(object->children.back());
-		// Если дочерний объект не найден, то мы уже фиг получим инфу о нём, но хотя бы есть инфа о родителе 
-		if (I_ASSERT_M(child, "Attempt to destroy non-existant child with ID [%d] in object [%s] (ID [%d])", object->children.back(), object->name(), object->ID))
+		--i;
+		const ALife::_OBJECT_ID child_id = object->children[i];
+		CSE_Abstract* child = ID_to_entity(child_id);
+		if (!child || child->ID_Parent != object->ID)
+		{
+			if (alife && !child)
+			{
+				CSE_ALifeDynamicObject* saved = alife->objects().object(child_id, true);
+				if (saved && saved->ID_Parent == object->ID && !saved->m_bOnline)
+				{
+					if (!saved->can_save())
+						alife->release(saved);
+					continue;
+				}
+			}
+			Msg("! Removing stale child [%u] from parent [%u] during destroy", child_id, object->ID);
+			object->children.erase(object->children.begin() + i);
+			continue;
+		}
+
+		CSE_ALifeDynamicObject* saved = alife && child->m_bALifeControl ? alife->objects().object(child_id, true) : nullptr;
+		if (saved == child)
+		{
+			Perform_destroy(child, mode, true);
+			if (!saved->can_save())
+				alife->release(saved);
+		}
+		else
 		{
 			Perform_reject(child, object, 2 * NET_Latency);
 			Perform_destroy(child, mode);
 		}
 	}
 
-	auto object_id = object->ID;
-	entity_Destroy(object);
+	const ALife::_OBJECT_ID object_id = object->ID;
+	const ALife::_OBJECT_ID parent_id = object->ID_Parent;
+	entity_Destroy(object, !keep_alife);
 	LevelSpawnIds.erase(object_id);
+	if (keep_alife)
+	{
+		CSE_ALifeDynamicObject* saved = object->cast_alife_dynamic_object();
+		R_ASSERT(saved);
+		saved->m_bOnline = false;
+		if (parent_id != ALife::INVALID_OBJECT_ID)
+			saved->clear_client_data();
+	}
 
 	NET_Packet P;
 	P.w_begin(M_EVENT);
 	P.w_u32(Device.dwTimeGlobal - 2 * NET_Latency);
-	P.w_u16(GE_DESTROY);
-	P << object_id;
+	if (keep_alife && parent_id != ALife::INVALID_OBJECT_ID)
+	{
+		// Clients still detach their live inventory item before destroying it.
+		P.w_u16(GE_DESTROY_REJECT);
+		P.w_object_id(parent_id);
+		P.w_object_id(object_id);
+		P.w_u8(1);
+	}
+	else
+	{
+		P.w_u16(GE_DESTROY);
+		P.w_object_id(object_id);
+	}
 	SendBroadcast(BroadcastCID, P, mode);
 }
 
@@ -3391,7 +3440,8 @@ void xrServer::Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, A
 		while (!e_dest->children.empty())
 		{
 			const ALife::_OBJECT_ID ChildID = *e_dest->children.begin();
-			if (!game->get_entity_from_eid(ChildID))
+			const CSE_Abstract* child = ID_to_entity(ChildID);
+			if (!child || child->ID_Parent != e_dest->ID)
 			{
 				// Stale child id left after a prior destroy; drop it so the loop cannot spin forever.
 				e_dest->children.erase(e_dest->children.begin());
@@ -3601,30 +3651,11 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
 		return false;
 	}
 
-	if (ALife::INVALID_OBJECT_ID == e_entity->ID_Parent)
-	{
-#ifndef MASTER_GOLD
-		Msg("! ERROR: can't detach independant object. entity[%s][%d], parent[%s][%d], section[%s]",
-			e_entity->name_replace(),
-			id_entity,
-			e_parent->name_replace(),
-			id_parent,
-			e_entity->s_name.c_str());
-#endif // #ifndef MASTER_GOLD
-		g_pScriptEngine->print_stack();
-		return (false);
-	}
-
-	// Rebuild parentness
 	if (e_entity->ID_Parent != id_parent)
 	{
-		Msg("! ERROR: e_entity->ID_Parent = [%d]  parent = [%d][%s]  entity_id = [%d]  frame = [%d]",
-			e_entity->ID_Parent,
-			id_parent,
-			e_parent->name_replace(),
-			id_entity,
-			Device.dwFrame);
-		// it can't be !!!
+		Msg("! Removing stale child [%u] from parent [%u]; current parent is [%u]", id_entity, id_parent, e_entity->ID_Parent);
+		C.erase(c);
+		return false;
 	}
 
 	game->OnDetach(id_parent, id_entity);

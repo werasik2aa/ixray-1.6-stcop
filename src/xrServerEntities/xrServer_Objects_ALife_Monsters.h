@@ -86,7 +86,7 @@ virtual ~CSE_ALifeTraderAbstract	() override;
 
 #ifdef XRGAME_EXPORTS
 	virtual	void					add_online					(const bool &update_registries);
-	virtual	void					add_offline					(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries);
+	virtual	void					add_offline					(const bool &update_registries);
 #if 0//def DEBUG
 			bool					check_inventory_consistency	();
 #endif
@@ -109,7 +109,7 @@ virtual const CSE_Abstract		*base					() const override;
 			u32						dwfGetItemCost			(CSE_ALifeInventoryItem *tpALifeInventoryItem);
 virtual void					spawn_supplies			() override;
 virtual void					add_online				(const bool &update_registries) override;
-virtual void					add_offline				(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries) override;
+virtual void					add_offline				(const bool &update_registries) override;
 #endif
 #ifndef MASTER_GOLD
 virtual bool					match_configuration		() const override;
@@ -293,7 +293,7 @@ virtual CSE_ALifeDynamicObject	*tpfGetBestDetector		() override;
 	virtual	void					vfDetachAll				(bool					bFictitious = false) {};
 			void					vfCheckForPopulationChanges();
 virtual void					add_online				(const bool &update_registries) override;
-virtual void					add_offline				(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries) override;
+virtual void					add_offline				(const bool &update_registries) override;
 virtual void					on_register				() override;
 virtual void					on_unregister			() override;
 virtual Fvector					draw_level_position		() const override;
@@ -346,7 +346,7 @@ virtual bool					can_save				()const override {return true;}
 #ifdef XRGAME_EXPORTS
 virtual void					spawn_supplies			() override;
 virtual void					add_online				(const bool &update_registries) override;
-virtual void					add_offline				(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries) override;
+virtual void					add_offline				(const bool &update_registries) override;
 #endif
 #ifndef MASTER_GOLD
 virtual bool					match_configuration		() const override;
@@ -469,7 +469,7 @@ virtual void SyncWrite(NET_Packet& Packet) override;
 #ifdef XRGAME_EXPORTS
 virtual void					on_spawn				() override;
 virtual void					add_online				(const bool &update_registries) override;
-virtual void					add_offline				(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries) override;
+virtual void					add_offline				(const bool &update_registries) override;
 #endif // XRGAME_EXPORTS
 virtual bool Net_Relevant() override;
 SERVER_ENTITY_DECLARE_END
@@ -515,7 +515,7 @@ virtual void					spawn_supplies			() override;
 virtual void					on_register				() override;
 virtual void					on_unregister			() override;
 virtual void					add_online				(const bool &update_registries) override;
-virtual void					add_offline				(const xr_vector<ALife::_OBJECT_ID> &saved_children, const bool &update_registries) override;
+virtual void					add_offline				(const bool &update_registries) override;
 #endif
 
 private:

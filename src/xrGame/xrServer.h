@@ -210,7 +210,7 @@ public:
 	void					Perform_connect_spawn	(CSE_Abstract* E, xrClientData* to, NET_Packet& P);
 	void					Perform_transfer		(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
 	void					Perform_reject			(CSE_Abstract* what, CSE_Abstract* from, int delta);
-	void					Perform_destroy			(CSE_Abstract* tpSE_Abstract, u32 mode);
+	void					Perform_destroy			(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);
 
 	CSE_Abstract*			Process_spawn			(NET_Packet& P, ClientID sender, bool bSpawnWithClientsMainEntityAsParent=false, CSE_Abstract* tpExistedEntity=0, bool idReserved=false);
 	void					Process_update			(NET_Packet& P, ClientID sender);
@@ -276,7 +276,7 @@ public:
 
 	// utilities
 	CSE_Abstract*			entity_Create		(const char* name);
-	void					entity_Destroy		(CSE_Abstract *&P);
+	void					entity_Destroy		(CSE_Abstract *&P, bool release_id = true);
 	u32						GetEntitiesNum		()			{ return (u32)entities.size(); };
 	CSE_Abstract*			GetEntity			(u32 Num);
 	u32 const				GetLastUpdatesSize	() const { return m_last_updates_size; };

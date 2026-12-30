@@ -57,9 +57,9 @@ void CSE_ALifeScavengerCrow::STATE_Serialize(ISaveObject& Object)
 #include "../xrEngine/Environment.h"
 #include "clsid_game.h"
 
-void CSE_ALifeScavengerCrow::add_offline(const xr_vector<ALife::_OBJECT_ID>& SavedChildren, const bool& UpdateRegistries)
+void CSE_ALifeScavengerCrow::add_offline(const bool& UpdateRegistries)
 {
-	CSE_ALifeMonsterBase::add_offline(SavedChildren, UpdateRegistries);
+	CSE_ALifeMonsterBase::add_offline(UpdateRegistries);
 	State.NeedsPlacement=true;
 }
 
