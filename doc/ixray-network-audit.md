@@ -1,0 +1,130 @@
+# IX-Ray STCoP — сетевой аудит и план исправлений
+
+Снимок: `cleanup` / `842c3ce39`; эталон AT-Monolith `origin/clean_sync` / `4473278d820c6185f62e5a88d16ccce4499e3f55`. Сравнение локальных исходников, 30.12.2026. Это живой список: пункты уточняются по мере проверки, не считаются исправленными до завершения задачи.
+
+## Границы
+
+- Исправляем текущую реализацию IX-Ray, а не заменяем весь движок на AT. Оригинальная одиночная игра, FreeMP, DM, TDM, CTA, Artefact Hunt, dedicated, Viewer и остальные существующие режимы сохраняются.
+- Общие действия и проверки принадлежат `game_sv_GameState` / game_sv_base или уже существующему общему классу; особенная логика — в режиме. Не дублируем классы, не плодим обёртки.
+- Сначала согласование аудита. Затем отдельная законченная задача = локальный коммит, без push. Однотипные переносы файлов не дробить ради количества файлов. Сборка и runtime-тесты только по согласованию.
+- SDK/third-party/tests и рендер AT не переносить. Совместимость Linux/Windows, исходных ресурсов и сохранений проверять отдельно. Не обещать совместимость сетевого wire-формата старого ЗП: миграция ID уже меняет протокол.
+- Аутентификация, пароль, проверка доступа/владения и целостность пакетов не удаляются только ради меньшего числа пакетов. Различаем ненужные повторения и необходимые проверки.
+
+## 1. P0 — разделение xrServer без изменения поведения
+
+**Наблюдение:** `src/xrGame/xrServer.cpp` — 4232 строки, от транспортной авторизации до обновлений и ownership. В AT основное подключение 251 строка в xrServer_Connect.cpp, отключение 60 в xrServer_Disconnect.cpp; имеются отдельные process_event, ownership/reject/destroy, process_spawn/process_update, transfer, SLS и game export.
+
+- Вынести реализацию подключения/отключения в `xrServer_Connect.cpp` и `xrServer_Disconnect.cpp` по назначению, сохранив декларации и внешние вызовы. Не переносить реализацию AT на этом механическом этапе.
+- Отдельно определить границы process_event, spawn, update и save; переносить группы по смыслу, без нового слоя диспетчеров. Проверить CMake, Linux case-sensitive пути и исходные списки проектов.
+- Проверить diff с учётом перемещённых тел и порядок статической инициализации, include-зависимости, owner-level context.
+- Приёмка: ни один режим и обработчик не потерян, одинаковые пакеты и семантика до/после.
+
+## 2. P0 — подключение, игрок и полный spawn
+
+**IX:** xrServer.cpp:2166–2254 — Perform_connect_spawn с parent-first и защитой циклов (уже исправлено на cleanup); SendConnectionData обходит только entities. xrServer.cpp:2257–2288 — OnCL_Connected сначала Export_game_type/Perform_game_export/SendConnectionData, затем OnPlayerConnect для MP/RemoteTransport. game_sv_single.cpp:37–118,230–239 — PendingRemotePlayers, повторный OnPlayerConnect из Update, присвоение host actor, отдельное создание remote actor по позиции host и имени session client.
+
+**AT:** xrServer_Connect.cpp:21–112,230–251 — OnPlayerConnect перед batch spawn; M_SV_SPAWNS, 32-bit chunks, SPECIAL_Write, offline-флаг, обход ALife registry + children, config finished. game_sv_single.cpp:127–200,314–359 — GetPlayer/SpawnPlayer, переподключение, OnPlayerConnectFinished.
+
+- Разделить привязку существующего host actor, создание нового клиента, повторное подключение и отправку мира; сохранить штатные виртуальные OnPlayerConnect/Finished других режимов.
+- Взять семантику parent-first из обеих реализаций, не возвращать CollectChildrenTree. AT вставляет ID в seen до обработки родителя и не проверяет результат; текущая IX защита потерянного/циклического родителя полезна. Не копировать рекурсивную lambda/временные флаги ради внешнего сходства.
+- Связывать identity игрока с существующим actor при reconnect, а не дублировать actor/ALife. Проверить OnDisconnect, ownership, online/offline, ожидающие клиенты и сохранение инвентаря. Сохранить Viewer `RunInContext` и различие remote-SP/обычного SP.
+- Определить последовательность: handshake → game type / player state → actor ready → parent-first world → config finished / client ready → initial task/info/map state. Проверить реальный протокол и условия готовности каждого режима, не переносить строку-в-строку.
+- Поддержать более крупные записи через проверенные границы chunks, совместить Spawn/State/Update/Sync с `ALife::_OBJECT_ID`, `r/w_object_id`; сохранить AdvancedSerialization и актуальные поля IX.
+- Приёмка: чистый SP, host+client, поздний join, reconnect, разные режимы, порядок parent→child, offline записи и отсутствие повторного actor/child.
+
+## 3. P0 — handshake / время
+
+**IX:** xrServer.cpp:2059–2125,2347–2423 — M_SECURE_KEY_SYNC, SecureSendTo, build auth, server access и digest; Level_network_messages.cpp:288,394 — парные клиентские обработчики. BaseClient / SteamNetClient — отдельная legacy time synchronization. В AT xrServer_Connect.cpp:114–142 — более прямое подключение, но прямо исключены external identity/build-auth challenge.
+
+- Нарисовать фактическую цепочку сообщений, ready/verified/accepted состояний, количество round trips и дубли; не принимать «32 прохода» за уже измеренный факт.
+- Проверка пароля, доступа, версии и отправителя остаётся. Если старый протокол нужен для штатных режимов, оставить; если имеются эквивалентные гарантии и доказано дублирование, убрать только лишние проходы целиком с обеих сторон.
+- syncSamples, thread_sync, Sleep/polling и перенос времени из clean_sync — отдельная задача; RTT Steam не является смещением часов. Не привязывать CoP к обязательному Steam.
+- Приёмка: локальный SP, LAN, удалённый client, dedicated, неверный пароль/версия, отмена соединения/timeout/reconnect.
+
+## 4. P0 — действия инвентаря / OnEvent и владение
+
+**Подтверждённое расхождение:** IX Inventory.cpp:959–974 — SendActionEvent проверяет лишь тип владельца; AT Inventory.cpp:594–607 — дополнительно CurrentControlEntity. IX xrServer.cpp:2999–3010 — GE_INV_ACTION ставит net_Ready и пересылает событие хосту даже без проверки CL->owner == receiver; AT xrServer_process_event.cpp:272–277 проверяет owner, accepted и ready.
+
+- Отправка только из локально управляемого инвентаря, приём сервером от проверенного владельца; корректно разделить локальный input, исполнение авторитетного события и remote отображение. Событие не должно запускать себя повторно.
+- IX Actor_Events.cpp:178–203 передаёт action через IR_OnKeyboardPress/Release(get_action_dik(...)), а AT :190–215 напрямую передаёт cmd. Проверить действующую сигнатуру клавиш IX и не ошибиться между DIK и EGameActions; проверить CMD_START/STOP и сохранение seeds.
+- Inventory.cpp:1107–1131 — отложенная SendActionEvent после скрытия детектора, проверить реального владельца на момент завершения callback и отсутствие устаревшего inventory/двойной отправки. Отдельно пройти смену слота/пояс/рюкзак/быструю ячейку (Actor_Events.cpp:219–253), drop/use/eat; Eat/ClientEat сохраняются как разные роли.
+- Общий обработчик владения должен проверять тип существующего объекта и связь с actor/owner. UI/HUD остаются локальными (уже есть MPFutWerasik cleanup). Не заменять серверные проверки клиентским IsMyCamera.
+- Приёмка: два игрока, разные инвентари, смена слота и быстрый карман, задержка анимации, смена владельца, disconnect, отсутствие эха/неправомерной команды. Проверить остальные режимы.
+
+## 5. P0 — SwitchState / OnStateSwitch / OnEvent
+
+**IX:** HudItem.cpp:184–253 — SwitchState на сервере немедленно вызывает OnStateSwitch и отправляет событие; OnEvent вызывает OnStateSwitch только на клиенте; IX расширяет payload при eReload и содержит overlay. CustomDevice.cpp:286–297 — отдельная ветка перехода. **AT:** HudItem.cpp:146–195 — SwitchState ставит NextState и отправляет событие; OnEvent применяет переход, OnStateSwitch получает oldState, удалённый предмет синхронизирует NextState.
+
+- Проследить каждый override и caller SwitchState / OnStateSwitch / OnEvent; выбрать один авторитетный момент применения перехода и исключить повторный вызов/потерю transition. Не удалять overlay, дополнительные IX анимации/детекторы и полезные механизмы.
+- Отделить состояние объекта от отображения локального HUD. Синхронно обновлять необходимые state/next/old и фазу, не плодить специальные события, если штатная net_Export/Import уже переносит необходимое состояние. GE_WPN_UPDATE_AMMO уже отложен до проверки всей схемы, не удалять вслепую.
+- Приёмка: повторное получение одного события, переходы show/hide/idle, interrupted animation, предмет в рюкзаке/у NPC/удалённого игрока, dedicated, смена владельца; нет двойного callback или зависших next state.
+
+## 6. P0 — update / ALife / net_sync
+
+**IX:** Level_network.cpp:233–290 — клиент посылает текущий объект (или holder) через M_CL_UPDATE, хост Objects.net_Export через M_UPDATE. xrServer.cpp:334–386 — MakeUpdatePackets фильтрует entities по owner/net_Ready/Net_Relevant, использует 8-bit chunk и ещё один `tmpPacket << Test.ID`; SyncWrite только FreeMP. xrServer.cpp:3853–3895 — Process_update: только local sender, UPDATE_Read + SyncRead для FreeMP; сравнение размера после чтения. Offline registry в обычном потоке не отправляется.
+
+**AT:** Level_network.cpp:196–275 — M_CL_UPDATE_1OBJECT, M_CL_UPDATE_OBJECTS, отдельно M_SV_UPDATE_OBJECTS через ALife каждые 10 с; alife_simulator_base2.cpp:136–186 — net_Export/Import чанк с ID/секцией/UPDATE; Level_network_messages.cpp:156–172 — разбор; script_game_object3.cpp:1141 — net_Sync отправляет M_SAVE_PACKET_OBJECTS, net_Mirror + net_Save.
+- Перенести идею: отдельная адресная online-репликация и зеркало offline ALife. Не копировать обход `object(start)` до map.size(): после u32 миграции ID разрежены, размер реестра не диапазон ID. Итерировать настоящий registry; планировать курсор так, чтобы при удалениях/добавлениях не зависать и не терять объекты.
+- Проверить CObjectList::net_Export/Import и CSE::Net_Relevant, CGameObject::net_Relevant; разделить фильтр отправитель/получатель, актор/holder, server ownership. Не отправлять все offline на каждый кадр. Учитывать поздний join и смены online/offline.
+- Сверить UPDATE_Write/Read, SPECIAL_* AT vs текущие Sync*, Spawn, State и размеры. В IX 8-bit chunk потенциально узок: проверять границы до чтения, а не после и не молча усекать. При переносе пересмотреть pack/chunk и парные reader/writer целиком.
+- net_Sync — точечная синхронизация уже изменённого объекта, не ещё один постоянный loop; проверить net_Mirror / net_Save, client import, сжатие, доверенный sender, lifecycle и offline. Не менять Lua скрипты сейчас; API биндинг только при необходимости согласованного переноса.
+- Приёмка: ID выше 65535 и дырки в диапазоне, online/offline, отсутствие объекта, обновления разного размера, invalid packet, сохранение/загрузка, позднее подключение, отсутствие повторных объектов и лишней нагрузки.
+
+## 7. P1 — game_sv_single / game_sv_base
+
+- За основу логики взять компактный AT OnPlayerConnect/GetPlayer/SpawnPlayer/OnPlayerConnectFinished, не переносить чужие class-specific типы вслепую. В IX уже есть ALife spawn_item_online и RemoteTransport; использовать существующие средства, сохранить все нужные OnCreate/OnTouch/OnDetach.
+- Изучить общие для режимов операции в game_sv_base.cpp/.h, не выносить SP-specific ALife в общий слой. Не убирать FreeMP/DM/TDM/CTA/ArtefactHunt, scripted MP, spectator. Убрать PendingRemotePlayers только при доказанной корректной последовательности readiness.
+- Отдельно проверить видимость локального и удалённого actor, event dispatch, game time и OnPlayerDisconnect. Сохранить уже исправленные MPFutWerasik-коммиты.
+
+## 8. P1 — квесты / GameTask
+
+**IX:** GameTask.cpp:355,369,701–715 и GametaskManager.cpp:97–107,187–285 — state по objective, активная цель, save/load; сетевого net_Export/Import нет. **AT:** GameTask.cpp:149–160,334–375, GametaskManager.cpp:376–420 — net_Sync при изменениях + full snapshot/merge по ID; game_sv_single.cpp:314–359 отправляет snapshot, info portions и map points после подключения.
+
+- Перенести принципы full snapshot на join и изменения по событию, расширив схему до структуры IX (несколько objectives, состояние каждой, timers, map locations, active/read если нужно). Не заменить богатую исходную COP модель плоским AT CGameTask.
+- Сервер авторитетен над завершением/выдачей/провалом. Клиент воспроизводит отображение без повторного выполнения наград и Lua эффектов; не дублировать map markers и квесты при импорте. Не копировать raw GiveGameTaskToActor из AT без проверки side effects.
+- Ограничить количество/размер записей, обработать удаление и повторный импорт, client before level ready. Связать с info portions и map manager по необходимости, не переносить всю UI логику AT.
+- Приёмка: новый квест, изменение нескольких objectives, поздний join, reconnect, fail/complete, карта/PDA, одна награда, сохранение совместимости SP.
+
+## 9. P1 — автомобиль (отдельный системный аудит, не wholesale revert)
+
+**IX:** 41 tracked file в Vehicles/Car. Car.cpp:118–124 — CARS/CAMS/CAST сохраняемые блоки; CarNetwork.cpp:237–496 — SyncRead/SyncWrite, :497–505 net_Export/Import только inherited; :509–649 отдельные seat/state reports каждые 200 мс. CarNetwork.cpp:650–668 — ручное копирование runtime → CSE в SP. CSE_ALifeCar::SyncRead/Write (xrServer_Objects_ALife.cpp:2198–2278). CarCameras.cpp:167 IsLocalDriver; CarInput.cpp многочисленные IsMyCar/owner checks. **AT:** Car.cpp:524–572+ net_Export/Import — другая схема, не drop-in.
+
+- Выявить дубли state replication и владельца между CCar/CSE/seat messages/actor/holder; выбрать единственный источник каждой категории. Отличать сетевого владельца, реального водителя, пассажира и текущую камеру. H_Parent/Owner/H_Driver использовать по их фактическому контракту, не приравнивать пассажира к водителю.
+- Сопоставить каждый Car*.cpp/.h с соответствующим AT файлом, включая двери, физику, сохранения, seat/holder, UI interaction. Оставить полезное: dashboard, detector, камеры, пассажиры, двери, визуальное взаимодействие, совместимые расширения (после проверки). Не переносить AT-only функции без нужды.
+- Решить, что можно убрать после перехода на новый net_Export/Import, но не ломать IX сохранения и FreeMP из-за распаковки старых блоков.
+- Приёмка: посадка/выход, водитель и пассажир разных клиентов, поздний join, смена владельца, отключение водителя, сохранение/загрузка, локальный UI не обновляется чужой машиной.
+
+## 10. P0/P1 — CActorMP и границы переноса (уточнение 20:06)
+
+- Более свежий ориентир сетевой логики: локальная `clean_sync_mt` (AT-Monolith, `c81292063ffa61e7738aaa80eb46637fc612ab10`), на 55 коммитов впереди локального remote-tracking `origin/clean_sync_mt` (`dc2dd2764b73f16295eda23898be200e5f2f70c4`). Сравнивать с исходной `clean_sync`, не переносить MT пачкой. HUD из MT не брать вообще.
+- Текущая IX реализация `CActorMP`: `actor_mp_client.cpp/.h` (OnEvent, Die, use_booster, fill_state, net_Relevant, net_Export/Import и process_packet), связанные `actor_mp_server`, `actor_mp_state`; `object_factory_register.cpp:239–241` регистрирует actor для обычного и MP режима. FreeMP и configs_dumper также используют CActorMP. Не оставлять два конкурирующих класса.
+- Заменить существующую реализацию CActorMP на адаптированную AT `ActorMP.cpp/.h`, `ActorMP_Network.cpp`, сохранив обязательные для других режимов контракты/связанные вызовы. Не удалять режимы и CSE без проверки фактических ссылок и различий протокола.
+- Порядок существующих полей **IX-Ray net_Export/net_Import не менять**, в том числе базового CActor (`Actor_Network.cpp:83,251,274,375`) и прочих объектов. Не копировать расположение полей AT вместо IX, не вводить net_Mirror как компенсацию несовместимого порядка. Если добавляется новая репликация, согласовать sender/receiver и отдельно обеспечить совместимость. Не менять уже рабочие форматы без отдельного решения.
+- В AT MT CActor::net_Export (`Actor_Network.cpp:131`) по условию OnServer отправляет ai_location и m_entity_condition; net_Import на :199. Проверить какие именно данные нужны IX для авторитетного состояния удалённого актёра; использовать существующую IX condition, не переносить BHS (body health system), аддоновые эффекты/поля Anomaly и зависимую от них логику. Сетевое поведение CActorMP отделить от обычного игрока и локального HUD, сохранив текущий HUD.
+- Приёмка: обычный CActor в SP и CActorMP в соответствующих MP режимах, host/client/reconnect, удалённое управление, состояние и существующий порядок сериализации, отсутствие второго CActorMP и ссылок на удалённые реализации. Не импортировать исходники HUD/аддонов.
+
+## 11. P1 — синхронизация диалогов / упрощение
+
+**IX:** штатная цепочка `actor_communication.cpp:226` StartTalk → `CUITalkWnd::AskQuestion/SayPhrase` (ui/UITalkWnd.cpp:391,422) → `CPhraseDialogManager::InitDialog/SayPhrase` (PhraseDialogManager.cpp:53,71) → `CPhraseDialog::SayPhrase` / Lua action и precondition (PhraseDialog.cpp:107,126). Отдельные GE_DIALOG_* или M_COOP_DIALOG в текущем IX не обнаружены.
+
+**AT clean_sync_mt:** xrServer_process_event.cpp:26–120,271+ (dialog_actor_scope, StartPlayerDialog/ProcessPlayerDialog, OPEN/SELECT/CLOSE); PhraseDialogManager.cpp:136–281 (net_Stop/Import/Export, m_net_dialog, m_net_choices, m_net_answers, revision); UI TalkWnd.cpp:269,301,342–356 + Level_network_messages.cpp:465 (ответ M_COOP_DIALOG).
+- Не переносить весь MT UI: сохранить IX TalkWnd и штатный SP маршрут, адаптировать только получение списка реплик, передачу выбора и отображение принятого сервером результата.
+- Одна авторитетная машина диалога на действительного actor/NPC через существующий CPhraseDialogManager. Сервер проверяет отправителя, партнёра, активную сессию, допустимую реплику и актуальность выбора. Условия, произнесение и Lua effects выполняются один раз, не параллельно на клиенте и хосте.
+- В MT net_Export не просто пишет данные: продвигает dummy-реплики, закрывает завершённый диалог, увеличивает revision, пересобирает choices и очищает answers. Разнести действие с изменением состояния и отправку готового результата по существующим методам; повторная сериализация не должна выполнять действие заново. Не создавать второй PhraseDialogManager/копию графа. Устранить дубли существующих проверок и промежуточные копии там, где не нужны; оставить список разрешённых вариантов/revision или эквивалентную проверку против повторной/устаревшей команды, в том числе после повторного открытия того же NPC.
+- По возможности убрать временную подмену `db.actor` / talk partners; явно использовать действительного говорящего в action/precondition. Но сначала проверить исходные CoP Lua callbacks: принимать raw замену actor context нельзя, если она меняет поведение сценария. Не переносить аддоновые Lua-скрипты из Anomaly.
+- GE_DIALOG_OPEN/SELECT/CLOSE + один надёжный адресный ответ по факту изменения состояния достаточно как исходная модель; не синхронизировать каждое обновление UI/кадр, не слать произвольные Lua-вызовы. Проверить и при необходимости сохранить server-init диалоги, disable_break, finalizer, текст динамических реплик, эксклюзивность разговора, корректное завершение/очистку при уничтожении/выходе.
+- Приёмка: два игрока у разных и одного NPC, правильные участники Lua callback, одна выдача квеста/награды, устаревший/повторный выбор, закрытие/открытие, гибель/отключение, совместимость исходного SP и текущего IX UI.
+
+## Порядок / журнал
+
+| Задача | Статус |
+|---|---|
+| Первичное сопоставление IX ↔ AT, границы работ | Выполнено (статический аудит) |
+| 1. Механическое разделение xrServer | Ожидает согласования |
+| 2–3. Подключение / handshake / identity | Аудит начат, изменения не сделаны |
+| 4–5. Действия / ownership / state | Найдены расхождения, изменения не сделаны |
+| 6. ALife и пакеты | Найдены расхождения, изменения не сделаны |
+| 7–8. Single / quest sync | Перенос подготовить после согласования |
+| 9. Car | Первичная карта цепочек; пофайловый аудит впереди |
+
+Предыдущие связанные решения и MPFutWerasik коммиты: `doc/ixray-cleanup-audit.md`. Не считать этот документ доказательством runtime-багов без проверки игры; найденные расхождения — конкретные места для исправления/подтверждения. Ни код, ни сборка, ни push на этом этапе не выполнялись.
