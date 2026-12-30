@@ -57,12 +57,12 @@ void move_item_from_to (ALife::_OBJECT_ID from_id, ALife::_OBJECT_ID to_id, ALif
 {
 	NET_Packet P;
 	CGameObject::u_EventGen					(P, GE_TRADE_SELL, from_id);
-	P << what_id;
+	P.w_object_id(what_id);
 	CGameObject::u_EventSend				(P);
 
 	//другому инвентарю - взять вещь 
 	CGameObject::u_EventGen					(P, GE_TRADE_BUY, to_id);
-	P << what_id;
+	P.w_object_id(what_id);
 	CGameObject::u_EventSend				(P);
 }
 
@@ -2767,7 +2767,7 @@ void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
 		NET_Packet P;
 		CGameObject::u_EventGen(P, GE_GAME_EVENT, item->object().ID());
 		P.w_u16(GAME_EVENT_MP_REPAIR);
-		P << item->object().ID();
+		P.w_object_id(item->object().ID());
 		P.w_s32(cost);
 		CGameObject::u_EventSend(P);
 		return;

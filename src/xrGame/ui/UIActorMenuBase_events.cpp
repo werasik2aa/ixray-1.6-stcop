@@ -107,7 +107,7 @@ void CUIActorMenuBase::SendEvent_Item2Slot(PIItem pItem, ALife::_OBJECT_ID recip
 
 	NET_Packet						P;
 	CGameObject::u_EventGen			(P, GEG_PLAYER_ITEM2SLOT, pItem->object().H_Parent()->ID());
-	P << pItem->object().ID();
+	P.w_object_id(pItem->object().ID());
 	P.w_u16							(slot_id);
 	CGameObject::u_EventSend		(P);
 	clear_highlight_lists			();
@@ -128,7 +128,7 @@ void CUIActorMenuBase::SendEvent_Item2Belt(PIItem pItem, ALife::_OBJECT_ID recip
 
 	NET_Packet						P;
 	CGameObject::u_EventGen			(P, GEG_PLAYER_ITEM2BELT, pItem->object().H_Parent()->ID());
-	P << pItem->object().ID();
+	P.w_object_id(pItem->object().ID());
 	CGameObject::u_EventSend		(P);
 	clear_highlight_lists			();
 
@@ -148,7 +148,7 @@ void CUIActorMenuBase::SendEvent_Item2Ruck(PIItem pItem, ALife::_OBJECT_ID recip
 
 	NET_Packet						P;
 	CGameObject::u_EventGen			(P, GEG_PLAYER_ITEM2RUCK, pItem->object().H_Parent()->ID());
-	P << pItem->object().ID();
+	P.w_object_id(pItem->object().ID());
 	CGameObject::u_EventSend		(P);
 	clear_highlight_lists			();
 
@@ -168,7 +168,7 @@ void CUIActorMenuBase::SendEvent_Item_Eat(PIItem pItem, ALife::_OBJECT_ID recipi
 
 	NET_Packet						P;
 	CGameObject::u_EventGen			(P, GEG_PLAYER_ITEM_EAT, recipient);
-	P << pItem->object().ID();
+	P.w_object_id(pItem->object().ID());
 	CGameObject::u_EventSend		(P);
 	clear_highlight_lists			();
 };
@@ -181,7 +181,7 @@ void CUIActorMenuBase::SendEvent_Item_Drop(PIItem pItem, ALife::_OBJECT_ID recip
 	//pItem->SetDropManual			(true);
 	NET_Packet					P;
 	pItem->object().u_EventGen	(P,GE_OWNERSHIP_REJECT,pItem->parent_id());
-	P << pItem->object().ID();
+	P.w_object_id(pItem->object().ID());
 	pItem->object().u_EventSend	(P);
 	PlaySnd						(eDropItem);
 	clear_highlight_lists			();
@@ -482,8 +482,8 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
 	pPlayer->u_EventGen(P, GE_GAME_EVENT, pPlayer->ID());
 	P.w_u16(GAME_EVENT_MP_TRADE);
 	P.w_u8(bBuying);								// Set as buying
-	P << pTrade->pThis.inv_owner->object_id();	// NPC ID
-	P << pPlayer->ID();							// Actor ID
+	P.w_object_id(pTrade->pThis.inv_owner->object_id());	// NPC ID
+	P.w_object_id(pPlayer->ID());							// Actor ID
 
 	u32 totalPrice = 0;
 	if (bBuying)
@@ -509,7 +509,7 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
 
 		for (PIItem Itm : items_to_destroy)
 		{
-			P << Itm->object_id();		// Item ID
+			P.w_object_id(Itm->object_id());		// Item ID
 			P.w_float(Itm->GetCondition());	// Item condition (for correct price calculation)
 		}
 	}
@@ -534,7 +534,7 @@ void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDrop
 
 		for (auto&[ID, Count] : sellMap)
 		{
-			P << ID;  // Item ID
+			P.w_object_id(ID);  // Item ID
 			P.w_u16(Count); // Count
 		}
 	}
@@ -550,7 +550,7 @@ void CUIActorMenuBase::AttachAddon(PIItem item_to_upgrade)
 	{
 		NET_Packet								P;
 		CGameObject::u_EventGen					(P, GE_ADDON_ATTACH, item_to_upgrade->object().ID());
-		P << CurrentIItem()->object().ID();
+		P.w_object_id(CurrentIItem()->object().ID());
 		CGameObject::u_EventSend				(P);
 	};
 
