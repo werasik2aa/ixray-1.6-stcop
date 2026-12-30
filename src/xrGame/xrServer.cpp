@@ -111,7 +111,6 @@ xrServer::~xrServer()
 
 CSE_Abstract* xrServer::ID_to_entity(ALife::_OBJECT_ID ID)
 {
-	// #pragma todo("??? to all : ID_to_entity - must be replaced to 'game->entity_from_eid()'")	
 	if (ALife::INVALID_OBJECT_ID==ID)
 	{
 		return nullptr;
@@ -1881,8 +1880,8 @@ void xrServer::OnProcessClientMapData(NET_Packet& P, ClientID const& clientID)
 void xrServer::Process_event_activate(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message)
 {
 	// Parse message
-	CSE_Abstract* e_parent = game->get_entity_from_eid(id_parent);
-	CSE_Abstract* e_entity = game->get_entity_from_eid(id_entity);
+	CSE_Abstract* e_parent = ID_to_entity(id_parent);
+	CSE_Abstract* e_entity = ID_to_entity(id_entity);
 
 #ifndef MASTER_GOLD
 	Msg("---Artefact activate (parent = %d) (item = %d)", id_parent, id_entity);
@@ -2717,7 +2716,7 @@ bool xrServer::UnloadSpawnResource()
 			continue;
 		if (entity->ID_Parent != ALife::INVALID_OBJECT_ID)
 		{
-			if (CSE_Abstract* parent = game->get_entity_from_eid(entity->ID_Parent))
+			if (CSE_Abstract* parent = ID_to_entity(entity->ID_Parent))
 				Perform_reject(entity, parent, 2 * NET_Latency);
 		}
 		if (entity->ID_Parent == ALife::INVALID_OBJECT_ID)
@@ -2938,7 +2937,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 	P.r_u16(type);
 	P >> destination;
 
-	CSE_Abstract* receiver = game->get_entity_from_eid(destination);
+	CSE_Abstract* receiver = ID_to_entity(destination);
 	if (receiver)
 	{
 		R_ASSERT(receiver->owner);
@@ -3052,7 +3051,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 			ALife::_OBJECT_ID id_entity;
 			P >> id_entity;
 			CSE_Abstract* e_parent = receiver;							   // ��� �������� (��� ����� ����)
-			CSE_Abstract* e_entity = game->get_entity_from_eid(id_entity); // ��� ������
+			CSE_Abstract* e_entity = ID_to_entity(id_entity); // ��� ������
 			if (!e_entity)
 			{
 				break;
@@ -3144,7 +3143,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 			}
 #endif // #ifndef MASTER_GOLD
 
-			CSE_Abstract* e_src = game->get_entity_from_eid(id_src); // ��� ����
+			CSE_Abstract* e_src = ID_to_entity(id_src); // ��� ����
 			if (!e_src)
 			{
 				xrClientData* C = (xrClientData*)game->get_client(id_src);
@@ -3366,7 +3365,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 xr_string xrServer::ent_name_safe(ALife::_OBJECT_ID eid)
 {
 	string1024 buff;
-	CSE_Abstract* e_dest = game->get_entity_from_eid(eid);
+	CSE_Abstract* e_dest = ID_to_entity(eid);
 	if (e_dest)
 	{
 		xr_sprintf(buff, "[%d][%s:%s]", eid, e_dest->name(), e_dest->name_replace());
@@ -3391,7 +3390,7 @@ void xrServer::Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, A
 	}
 #endif
 
-	CSE_Abstract* e_dest = game->get_entity_from_eid(id_dest);
+	CSE_Abstract* e_dest = ID_to_entity(id_dest);
 	if (!e_dest)
 	{
 #ifndef MASTER_GOLD
@@ -3534,8 +3533,8 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time,
 
 	ALife::_OBJECT_ID id_parent = ID, id_entity;
 	P >> id_entity;
-	CSE_Abstract* e_parent = game->get_entity_from_eid(id_parent);
-	CSE_Abstract* e_entity = game->get_entity_from_eid(id_entity);
+	CSE_Abstract* e_parent = ID_to_entity(id_parent);
+	CSE_Abstract* e_entity = ID_to_entity(id_entity);
 
 	if (!e_parent)
 	{
@@ -3600,8 +3599,8 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time,
 bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message)
 {
 	// Parse message
-	CSE_Abstract* e_parent = game->get_entity_from_eid(id_parent);
-	CSE_Abstract* e_entity = game->get_entity_from_eid(id_entity);
+	CSE_Abstract* e_parent = ID_to_entity(id_parent);
+	CSE_Abstract* e_entity = ID_to_entity(id_entity);
 
 	// A client object can outlive its server entity for a few frames (the destroy event waits in the event budget):
 	// not a bug, the reject is dropped
@@ -3609,7 +3608,7 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
 	{
 		Msg("! ERROR on rejecting: entity not found. parent_id = [%d], entity_id = [%d], frame = [%d].", id_parent, id_entity, Device.dwFrame);
 		// Keep parent.children consistent when the child was already destroyed elsewhere.
-		if (CSE_Abstract* Parent = game->get_entity_from_eid(id_parent))
+		if (CSE_Abstract* Parent = ID_to_entity(id_parent))
 		{
 			if (auto Child = std::find(Parent->children.begin(), Parent->children.end(), id_entity); Child != Parent->children.end())
 			{

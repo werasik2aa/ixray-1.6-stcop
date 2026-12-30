@@ -904,7 +904,7 @@ void game_sv_ArtefactHunt::OnCreate(ALife::_OBJECT_ID id_who)
 {
 	inherited::OnCreate(id_who);
 
-	CSE_Abstract	*pEntity	= get_entity_from_eid(id_who);
+	CSE_Abstract	*pEntity	= m_server->ID_to_entity(id_who);
 	if (!pEntity) return;
 	CSE_ALifeItemArtefact* pIArtefact	=	smart_cast<CSE_ALifeItemArtefact*> (pEntity);
 	if (pIArtefact)
@@ -1041,7 +1041,7 @@ bool				game_sv_ArtefactHunt::Artefact_MissCheck	()
 	
 	if (m_dwArtefactID != 0)
 	{
-		CSE_Abstract*		E	= get_entity_from_eid	(m_dwArtefactID);
+		CSE_Abstract*		E	= m_server->ID_to_entity	(m_dwArtefactID);
 		if (!E) 
 		{
 			Artefact_PrepareForSpawn();

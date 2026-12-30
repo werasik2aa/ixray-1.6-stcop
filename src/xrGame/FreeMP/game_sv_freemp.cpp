@@ -417,7 +417,7 @@ void game_sv_freemp::OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJ
 
 	if (actor->g_Alive())
 	{
-		CSE_Abstract* e_entity = server().game->get_entity_from_eid(actor->ID());
+		CSE_Abstract* e_entity = server().ID_to_entity(actor->ID());
 		Level().Server->entity_Destroy(e_entity);
 		inherited::OnPlayerDisconnect(id_who, Name, GameID);
 	}

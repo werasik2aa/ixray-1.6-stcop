@@ -630,7 +630,7 @@ bool game_sv_TeamDeathmatch::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *item)
 
 			while (!item->children.empty())
 			{
-				CSE_Abstract *e_child_item = get_entity_from_eid(item->children.back());
+				CSE_Abstract *e_child_item = m_server->ID_to_entity(item->children.back());
 				if (e_child_item)
 				{
 					if (!OnTouch(actor->ID, e_child_item->ID, false))
@@ -685,7 +685,7 @@ void game_sv_TeamDeathmatch::OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *item
 
 		for (auto ItemID : actor->children)
 		{
-			CSE_Abstract* e_item		= get_entity_from_eid(ItemID);
+			CSE_Abstract* e_item		= m_server->ID_to_entity(ItemID);
 
 			R_ASSERT(e_item->ID_Parent == actor->ID);
 			

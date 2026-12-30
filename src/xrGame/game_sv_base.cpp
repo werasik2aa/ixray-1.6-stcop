@@ -72,7 +72,7 @@ ALife::_OBJECT_ID					game_sv_GameState::get_id_2_eid				(ClientID id)
 
 game_PlayerState*	game_sv_GameState::get_eid (ALife::_OBJECT_ID id) //if exist
 {
-	CSE_Abstract* entity = get_entity_from_eid(id);
+	CSE_Abstract* entity = m_server->ID_to_entity(id);
 
 	if (entity && entity->owner && entity->owner->ps && (entity->owner->ps->GameID == id)){
 		return entity->owner->ps;
@@ -100,7 +100,7 @@ game_PlayerState*	game_sv_GameState::get_eid (ALife::_OBJECT_ID id) //if exist
 
 void* game_sv_GameState::get_client (ALife::_OBJECT_ID id) //if exist
 {
-	CSE_Abstract* entity = get_entity_from_eid(id);
+	CSE_Abstract* entity = m_server->ID_to_entity(id);
 	if (entity && entity->owner && entity->owner->ps && entity->owner->ps->GameID == id)
 		return entity->owner;
 	struct client_searcher
@@ -117,11 +117,6 @@ void* game_sv_GameState::get_client (ALife::_OBJECT_ID id) //if exist
 	client_searcher searcher_predicate;
 	searcher_predicate.binded_id = id;
 	return m_server->FindClient(searcher_predicate);
-}
-
-CSE_Abstract*		game_sv_GameState::get_entity_from_eid		(ALife::_OBJECT_ID id)
-{
-	return				m_server->ID_to_entity(id);
 }
 
 // Utilities
@@ -709,8 +704,8 @@ void game_sv_GameState::switch_distance (NET_Packet &net_packet, ClientID sender
 
 void game_sv_GameState::OnHit (ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
-	CSE_Abstract*		e_hitter		= get_entity_from_eid	(id_hitter	);
-	CSE_Abstract*		e_hitted		= get_entity_from_eid	(id_hitted	);
+	CSE_Abstract*		e_hitter		= m_server->ID_to_entity	(id_hitter	);
+	CSE_Abstract*		e_hitted		= m_server->ID_to_entity	(id_hitted	);
 	if (!e_hitter || !e_hitted) return;
 
 //	CSE_ALifeCreatureActor*		a_hitter		= smart_cast <CSE_ALifeCreatureActor*> (e_hitter);
@@ -751,7 +746,7 @@ void game_sv_GameState::OnEvent (NET_Packet &tNetPacket, u16 type, u32 time, Cli
 		{
 			ALife::_OBJECT_ID id_dest, id_src;
 			tNetPacket >> id_dest >> id_src;
-			CSE_Abstract* e_src = get_entity_from_eid(id_src);
+			CSE_Abstract* e_src = m_server->ID_to_entity(id_src);
 
 			if(!e_src)  // && !IsGameTypeSingle() added by andy because of Phantom does not have server entity
 			{

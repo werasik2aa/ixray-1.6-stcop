@@ -88,7 +88,7 @@ void	game_sv_mp::Update	()
 		
 		auto CorpseID = m_CorpseList[i];
 		
-		CSE_Abstract* pCorpseObj = get_entity_from_eid(CorpseID);
+		CSE_Abstract* pCorpseObj = m_server->ID_to_entity(CorpseID);
 		
 		if (!pCorpseObj)
 		{
@@ -707,7 +707,7 @@ void game_sv_mp::SpawnPlayer(ClientID id, const char* N)
 
 void game_sv_mp::AllowDeadBodyRemove(ClientID id, ALife::_OBJECT_ID GameID)
 {
-	CSE_Abstract* pSObject = get_entity_from_eid(GameID);
+	CSE_Abstract* pSObject = m_server->ID_to_entity(GameID);
 
 	if (pSObject)
 		pSObject->owner = (xrClientData*)m_server->GetServerClient();
@@ -744,7 +744,7 @@ void game_sv_mp::OnPlayerDisconnect		(ClientID id_who, LPSTR Name, ALife::_OBJEC
 	
 	AllowDeadBodyRemove			(id_who, GameID);
 	
-	CSE_Abstract* pSObject = get_entity_from_eid(GameID);
+	CSE_Abstract* pSObject = m_server->ID_to_entity(GameID);
 	if (pSObject)
 		m_CorpseList.push_back(GameID);
 
@@ -1540,7 +1540,7 @@ void game_sv_mp::OnPlayerKilled(NET_Packet P)
 #endif
 	
 
-	CSE_Abstract* pWeaponA = get_entity_from_eid(WeaponID);
+	CSE_Abstract* pWeaponA = m_server->ID_to_entity(WeaponID);
 
 	OnPlayerKillPlayer(ps_killer, ps_killed, KillType, SpecialKill, pWeaponA);
 	if (KillType == KT_BLEEDING)
@@ -1958,7 +1958,7 @@ void game_sv_mp::RejectGameItem(CSE_Abstract* entity)
 			return;
 	}
 
-	CSE_Abstract* e_parent = get_entity_from_eid(entity->ID_Parent);
+	CSE_Abstract* e_parent = m_server->ID_to_entity(entity->ID_Parent);
 	if (!e_parent)
 	{
 		Msg("! ERROR (RejectGameItem): parent not found. entity_id = [%d], parent_id = [%d]", entity->ID, entity->ID_Parent);

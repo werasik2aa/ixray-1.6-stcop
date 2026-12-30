@@ -1258,7 +1258,7 @@ public:
 			return;
 		}
 
-		CSE_ALifeCar* OldCar = smart_cast<CSE_ALifeCar*>(Game->get_entity_from_eid(Car->ID()));
+		CSE_ALifeCar* OldCar = smart_cast<CSE_ALifeCar*>(Level().Server->ID_to_entity(Car->ID()));
 		if (OldCar == nullptr)
 		{
 			return;
@@ -1277,7 +1277,7 @@ public:
 
 		// ClientReceive may have replaced the entity, so fetch it again before
 		// taking the snapshot that the new server object will inherit.
-		OldCar = smart_cast<CSE_ALifeCar*>(Game->get_entity_from_eid(Car->ID()));
+		OldCar = smart_cast<CSE_ALifeCar*>(Level().Server->ID_to_entity(Car->ID()));
 		if (OldCar == nullptr)
 		{
 			return;

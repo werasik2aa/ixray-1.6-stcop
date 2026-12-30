@@ -17,7 +17,6 @@ public:
 
 	const char*				type_name				() const override { return "single";};
 	void				Create					(shared_str& options) override;
-//	virtual		CSE_Abstract*		get_entity_from_eid		(u16 id);
 
 
 	void				OnCreate				(ALife::_OBJECT_ID id_who) override;

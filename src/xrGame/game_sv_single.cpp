@@ -117,26 +117,12 @@ void game_sv_Single::OnPlayerConnect(ClientID id_who)
 	Msg("* Remote single-player client %u received actor %u (client %u, owner %u)", id_who.value(), entity->ID, client->ID.value(), client->owner != nullptr ? client->owner->ID : ALife::INVALID_OBJECT_ID);
 }
 
-/**
-CSE_Abstract*		game_sv_Single::get_entity_from_eid		(u16 id)
-{
-	if (!ai().get_alife())
-		return			(inherited::get_entity_from_eid(id));
-
-	CSE_Abstract		*object = ai().alife().objects().object(id,true);
-	if (!object)
-		return			(inherited::get_entity_from_eid(id));
-
-	return				(object);
-}
-/**/
-
 void	game_sv_Single::OnCreate		(ALife::_OBJECT_ID id_who)
 {
 	if (!ai().get_alife())
 		return;
 
-	CSE_Abstract			*e_who			= get_entity_from_eid(id_who);
+	CSE_Abstract			*e_who			= m_server->ID_to_entity(id_who);
 	VERIFY					(e_who);
 	if (!e_who->m_bALifeControl)
 		return;
@@ -170,8 +156,8 @@ void	game_sv_Single::OnCreate		(ALife::_OBJECT_ID id_who)
 
 bool	game_sv_Single::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
 {
-	CSE_Abstract*		e_who	= get_entity_from_eid(eid_who);		VERIFY(e_who	);
-	CSE_Abstract*		e_what	= get_entity_from_eid(eid_what);	VERIFY(e_what	);
+	CSE_Abstract*		e_who	= m_server->ID_to_entity(eid_who);		VERIFY(e_who	);
+	CSE_Abstract*		e_what	= m_server->ID_to_entity(eid_what);	VERIFY(e_what	);
 
 	if (ai().get_alife() && ai().alife().graph().has_level()) {
 		CSE_ALifeInventoryItem	*l_tpALifeInventoryItem	= smart_cast<CSE_ALifeInventoryItem*>	(e_what);
@@ -199,8 +185,8 @@ void game_sv_Single::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_w
 {
 	if (ai().get_alife() && ai().alife().graph().has_level())
 	{
-		CSE_Abstract*		e_who	= get_entity_from_eid(eid_who);		VERIFY(e_who	);
-		CSE_Abstract*		e_what	= get_entity_from_eid(eid_what);	VERIFY(e_what	);
+		CSE_Abstract*		e_who	= m_server->ID_to_entity(eid_who);		VERIFY(e_who	);
+		CSE_Abstract*		e_what	= m_server->ID_to_entity(eid_what);	VERIFY(e_what	);
 
 		CSE_ALifeInventoryItem *l_tpALifeInventoryItem = smart_cast<CSE_ALifeInventoryItem*>(e_what);
 		if (!l_tpALifeInventoryItem)

@@ -31,7 +31,7 @@ CSE_ALifeTraderAbstract* ch_info_get_from_id (ALife::_OBJECT_ID id)
 	xrServer* server = Level().RemoteServerEndpoint();
 	if (server == nullptr || server->game == nullptr)
 		return nullptr;
-	return smart_cast<CSE_ALifeTraderAbstract*>(server->game->get_entity_from_eid(id));
+	return smart_cast<CSE_ALifeTraderAbstract*>(server->ID_to_entity(id));
 }
 
 CUICharacterInfo::CUICharacterInfo()

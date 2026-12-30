@@ -1472,8 +1472,8 @@ void game_sv_CaptureTheArtefact::OnGiveBonus(KILL_RES KillResult, game_PlayerSta
 // copy past :(
 void	game_sv_CaptureTheArtefact::OnPlayerHitPlayer		(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
-	CSE_Abstract*		e_hitter		= get_entity_from_eid	(id_hitter	);
-	CSE_Abstract*		e_hitted		= get_entity_from_eid	(id_hitted	);
+	CSE_Abstract*		e_hitter		= m_server->ID_to_entity	(id_hitter	);
+	CSE_Abstract*		e_hitted		= m_server->ID_to_entity	(id_hitted	);
 
 	if (!e_hitter || !e_hitted) return;
 	if (!smart_cast<CSE_ALifeCreatureActor*>(e_hitted)) return;
@@ -1742,7 +1742,7 @@ bool game_sv_CaptureTheArtefact::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *i
 
 			while (!item->children.empty())
 			{
-				CSE_Abstract *e_child_item = get_entity_from_eid(item->children.back());
+				CSE_Abstract *e_child_item = m_server->ID_to_entity(item->children.back());
 				if (e_child_item)
 				{
 					if (!OnTouch(actor->ID, e_child_item->ID, false))
@@ -1917,7 +1917,7 @@ void game_sv_CaptureTheArtefact::OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *
 			it != it_e; ++it)
 		{
 			auto ItemID					= *it;
-			CSE_Abstract* e_item		= get_entity_from_eid(ItemID);
+			CSE_Abstract* e_item		= m_server->ID_to_entity(ItemID);
 
 			R_ASSERT(e_item->ID_Parent == actor->ID);
 			
@@ -2453,7 +2453,7 @@ void game_sv_CaptureTheArtefact::OnDestroyObject(ALife::_OBJECT_ID eid_who)
 void game_sv_CaptureTheArtefact::OnPostCreate(ALife::_OBJECT_ID id_who)
 {
 	inherited::OnPostCreate(id_who);
-	CSE_Abstract*			entity = get_entity_from_eid(id_who);
+	CSE_Abstract*			entity = m_server->ID_to_entity(id_who);
 	if (!entity)
 		return;
 

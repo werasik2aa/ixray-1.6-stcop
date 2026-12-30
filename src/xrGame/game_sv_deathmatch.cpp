@@ -890,7 +890,7 @@ void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, PIItem pItem, xr_vector
 			}
 			if (OldAddons != NewAddons)
 			{
-				CSE_Abstract* finded_entity = get_entity_from_eid(pWeapon->ID());
+				CSE_Abstract* finded_entity = m_server->ID_to_entity(pWeapon->ID());
 				CSE_ALifeItemWeapon* pSWeapon = finded_entity != nullptr ? finded_entity->cast_item_weapon() : nullptr;
 				if (pSWeapon)
 				{
@@ -917,7 +917,7 @@ void	game_sv_Deathmatch::OnPlayerBuyFinished		(ClientID id_who, NET_Packet& P)
 {
 	game_PlayerState* ps = get_id(id_who);
 	VERIFY2(ps, make_string<const char*>("player state not found (ClientID = 0x%08x)", id_who.value()));
-	CSE_ALifeCreatureActor* e_Actor	= smart_cast<CSE_ALifeCreatureActor*>(get_entity_from_eid(ps->GameID));
+	CSE_ALifeCreatureActor* e_Actor	= smart_cast<CSE_ALifeCreatureActor*>(m_server->ID_to_entity(ps->GameID));
 	VERIFY2(e_Actor || ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD),
 		make_string<const char*>("server entity of actor not found (GameID = 0x%08x)", ps->GameID));
 	
@@ -1094,8 +1094,8 @@ void	game_sv_Deathmatch::OnPlayerHitPlayer_Case	(game_PlayerState* ps_hitter, ga
 
 void	game_sv_Deathmatch::OnPlayerHitPlayer		(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
-	CSE_Abstract*		e_hitter		= get_entity_from_eid	(id_hitter	);
-	CSE_Abstract*		e_hitted		= get_entity_from_eid	(id_hitted	);
+	CSE_Abstract*		e_hitter		= m_server->ID_to_entity	(id_hitter	);
+	CSE_Abstract*		e_hitted		= m_server->ID_to_entity	(id_hitted	);
 
 	if (!e_hitter || !e_hitted) return;
 	if (!smart_cast<CSE_ALifeCreatureActor*>(e_hitted)) return;
@@ -1207,7 +1207,7 @@ void game_sv_Deathmatch::OnDestroyObject			(ALife::_OBJECT_ID eid_who)
 		else i++;
 	};
 
-	CSE_Abstract* entity = get_entity_from_eid(eid_who);
+	CSE_Abstract* entity = m_server->ID_to_entity(eid_who);
 	if (entity && entity->owner->ps->GameID == eid_who)
 	{
 		xrClientData* xrCData = entity->owner;
@@ -1573,7 +1573,7 @@ bool	game_sv_Deathmatch::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 
 					while (!e_what->children.empty())
 					{
-						CSE_Abstract		*e_child_item = get_entity_from_eid(e_what->children.back());
+						CSE_Abstract		*e_child_item = m_server->ID_to_entity(e_what->children.back());
 						if (e_child_item)
 						{
 							if (!OnTouch(eid_who, e_child_item->ID, false))
@@ -1624,8 +1624,8 @@ bool	game_sv_Deathmatch::OnTouch			(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
 
 void game_sv_Deathmatch::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {	
-	CSE_Abstract*		e_parent	= get_entity_from_eid	(eid_who);
-	CSE_Abstract*		e_entity	= get_entity_from_eid	(eid_what);
+	CSE_Abstract*		e_parent	= m_server->ID_to_entity	(eid_who);
+	CSE_Abstract*		e_entity	= m_server->ID_to_entity	(eid_what);
 	CSE_ActorMP*		actor		= e_parent ? smart_cast<CSE_ActorMP*>(e_parent) : nullptr;
 	
 	if (e_entity->m_tClassID == CLSID_OBJECT_PLAYERS_BAG && actor)
@@ -1640,7 +1640,7 @@ void game_sv_Deathmatch::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID e
 
 		for (auto ItemID : e_parent->children)
 		{
-			CSE_Abstract* e_item		= get_entity_from_eid(ItemID);
+			CSE_Abstract* e_item		= m_server->ID_to_entity(ItemID);
 
 			R_ASSERT(e_item->ID_Parent == e_parent->ID);
 			
@@ -1913,7 +1913,7 @@ void game_sv_Deathmatch::OnPostCreate(ALife::_OBJECT_ID eid_who)
 {
 	inherited::OnPostCreate(eid_who);
 
-	CSE_Abstract	*pEntity	= get_entity_from_eid(eid_who);
+	CSE_Abstract	*pEntity	= m_server->ID_to_entity(eid_who);
 	if (!pEntity) return;
 	
 	CSE_ALifeAnomalyZone* pCustomZone	=	smart_cast<CSE_ALifeAnomalyZone*> (pEntity);
