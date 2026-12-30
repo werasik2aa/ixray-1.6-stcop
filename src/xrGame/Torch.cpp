@@ -137,14 +137,12 @@ void CTorch::Switch(bool light_on)
 
     m_switched_on = light_on;
 
-    if (can_use_dynamic_lights())
+    if (!light_on)
     {
-        light_render->set_active(light_on);
-        light_omni->set_decor_object(H_Parent());
-        light_omni->set_active(light_on);
+        light_render->set_active(false);
+        light_omni->set_active(false);
+        glow_render->set_active(false);
     }
-
-    glow_render->set_active(light_on);
 
     if (*light_trace_bone)
     {
@@ -245,18 +243,15 @@ void CTorch::UpdateCL()
 
     IPowerManager::SetEnabled(m_switched_on);
 
-    if (!m_switched_on)
-    {
-        return;
-    }
-
-    if (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0)
-    {
+    if (m_switched_on && IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0)
         Switch();
-    }
+
+    if (!m_switched_on)
+        return;
 
     CBoneInstance& BI = PKinematics(Visual())->LL_GetBoneInstance(guid_bone);
     Fmatrix M;
+    const bool dynamicLights = can_use_dynamic_lights();
 
     if (H_Parent())
     {
@@ -383,15 +378,12 @@ void CTorch::UpdateCL()
         }
         else
         {
-            if (can_use_dynamic_lights())
+            if (dynamicLights)
             {
                 light_render->set_position(M.c);
                 light_render->set_rotation(M.k, M.i);
 
-                Fvector offset = M.c;
-                offset.mad(M.i, OMNI_OFFSET.x);
-                offset.mad(M.j, OMNI_OFFSET.y);
-                offset.mad(M.k, OMNI_OFFSET.z);
+                light_omni->set_decor_object(H_Parent());
                 light_omni->set_position(M.c);
                 light_omni->set_rotation(M.k, M.i);
             }
@@ -399,6 +391,10 @@ void CTorch::UpdateCL()
             glow_render->set_position(M.c);
             glow_render->set_direction(M.k);
         }
+
+        light_render->set_active(dynamicLights);
+        light_omni->set_active(dynamicLights);
+        glow_render->set_active(true);
     }
     else
     {
@@ -430,12 +426,12 @@ void CTorch::UpdateCL()
     }
 
     const Fvector ProbePosition = H_Parent() != nullptr ? H_Parent()->Position() : Position();
-    Beam.UpdateLight(can_use_dynamic_lights() ? light_render._get() : nullptr, ProbePosition, HasAnimatedColor ? &AnimatedColor : nullptr, Device.fTimeDelta);
+    Beam.UpdateLight(dynamicLights ? light_render._get() : nullptr, ProbePosition, HasAnimatedColor ? &AnimatedColor : nullptr, Device.fTimeDelta);
 
     const float Interference = Beam.GetInterference();
     Fcolor OmniFinal = HasAnimatedColor ? AnimatedColor : OmniColor;
     OmniFinal.mul_rgb(Interference);
-    if (can_use_dynamic_lights())
+    if (dynamicLights)
     {
         light_omni->set_color(OmniFinal);
     }
