@@ -229,6 +229,10 @@ void CCharacterPhysicsSupport::SpawnInitPhysics(CSE_Abstract* e)
     // ph_world inside the ODE character glue.
     if (physics_world() == nullptr)
         return;
+
+    CSE_PHSkeleton* po = smart_cast<CSE_PHSkeleton*>(e);
+    VERIFY(po);
+
     if (m_EntityAlife.g_Alive())
     {
 #ifdef DEBUG
@@ -243,6 +247,11 @@ void CCharacterPhysicsSupport::SpawnInitPhysics(CSE_Abstract* e)
 #endif
         VERIFY(pSettings);
 
+        if (m_eType == etStalker && IsGameTypeSingle() && po->_flags.test(CSE_PHSkeleton::flSavedData) &&
+            po->saved_bones.bones.empty() && m_EntityAlife.PHGetSyncItemsNumber() == 0)
+        {
+            CPHSkeleton::RestoreNetState(po);
+        }
 
         SpawnCharacterCreate();
 
@@ -257,9 +266,6 @@ void CCharacterPhysicsSupport::SpawnInitPhysics(CSE_Abstract* e)
     {
         ActivateShell(nullptr);
     }
-
-    CSE_PHSkeleton *po = smart_cast<CSE_PHSkeleton*>(e);
-    VERIFY(po);
 
     PHNETSTATE_VECTOR& saved_bones=po->saved_bones.bones;
     if (po->_flags.test(CSE_PHSkeleton::flSavedData) &&
