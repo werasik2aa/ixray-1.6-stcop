@@ -82,7 +82,8 @@ void CStateBloodsuckerPredatorLiteAbstract::finalize()
 	if (m_freezed)	object->predator_unfreeze	();
 
 	if (m_target_node != u32(-1)) 
-		monster_squad().get_squad(object)->unlock_cover(m_target_node);
+		if (CMonsterSquad* squad = monster_squad().get_squad(object))
+			squad->unlock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -93,7 +94,8 @@ void CStateBloodsuckerPredatorLiteAbstract::critical_finalize()
 	if (m_freezed)	object->predator_unfreeze	();
 
 	if (m_target_node != u32(-1)) 
-		monster_squad().get_squad(object)->unlock_cover(m_target_node);
+		if (CMonsterSquad* squad = monster_squad().get_squad(object))
+			squad->unlock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -197,7 +199,8 @@ TEMPLATE_SPECIALIZATION
 void CStateBloodsuckerPredatorLiteAbstract::select_camp_point()
 {
 	if (m_target_node != u32(-1)) 
-		monster_squad().get_squad(object)->unlock_cover(m_target_node);
+		if (CMonsterSquad* squad = monster_squad().get_squad(object))
+			squad->unlock_cover(m_target_node);
 	
 	m_target_node = u32(-1);
 	if (object->Home->has_home()) {
@@ -217,7 +220,8 @@ void CStateBloodsuckerPredatorLiteAbstract::select_camp_point()
 	if (m_target_node == u32(-1)) 
 		m_target_node = object->ai_location().level_vertex_id();
 
-	monster_squad().get_squad(object)->lock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(object))
+		squad->lock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION

@@ -382,8 +382,8 @@ void CMonsterEnemyMemory::update()
 				bool const self_is_dog	=	!!smart_cast<const CAI_Dog*>(monster);
 				if ( self_is_dog )
 				{
-					CMonsterSquad* const squad	=	monster_squad().get_squad(monster);
-					squad->set_home_in_danger	();
+					if (CMonsterSquad* squad = monster_squad().get_squad(monster))
+						squad->set_home_in_danger	();
 				}
 			}
 		}
@@ -413,8 +413,8 @@ void CMonsterEnemyMemory::update()
 					bool const self_is_dog	=	!!smart_cast<const CAI_Dog*>(monster);
 					if ( self_is_dog )
 					{
-						CMonsterSquad* const squad	=	monster_squad().get_squad(monster);
-						squad->set_home_in_danger	();
+						if (CMonsterSquad* squad = monster_squad().get_squad(monster))
+							squad->set_home_in_danger	();
 					}
 				}
 			}

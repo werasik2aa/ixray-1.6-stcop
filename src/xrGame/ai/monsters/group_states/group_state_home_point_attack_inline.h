@@ -57,8 +57,8 @@ TEMPLATE_SPECIALIZATION
 void CStateGroupAttackMoveToHomePointAbstract::finalize()
 {
 	inherited::finalize();
-	CMonsterSquad* squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 	m_last_tick_enemy_inaccessible	=	0;
 	m_first_tick_enemy_inaccessible	=	0;
 }
@@ -68,8 +68,8 @@ void CStateGroupAttackMoveToHomePointAbstract::critical_finalize()
 {
 	inherited::critical_finalize();
 
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 	m_last_tick_enemy_inaccessible	=	0;
 	m_first_tick_enemy_inaccessible	=	0;
 }
@@ -216,8 +216,8 @@ void CStateGroupAttackMoveToHomePointAbstract::setup_substates()
 			m_skip_camp		= true;
 		}
 		
-		CMonsterSquad *squad = monster_squad().get_squad(this->object);
-		squad->lock_cover(m_target_node);
+		if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+			squad->lock_cover(m_target_node);
 		
 		SStateDataMoveToPointEx data;
 

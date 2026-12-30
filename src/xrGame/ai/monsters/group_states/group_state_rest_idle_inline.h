@@ -51,16 +51,16 @@ void CStateGroupRestIdleAbstract::initialize()
 	
 	m_move_type = 0;
 
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->lock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->lock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
 void CStateGroupRestIdleAbstract::finalize()
 {
 	inherited::finalize();
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -68,8 +68,8 @@ void CStateGroupRestIdleAbstract::critical_finalize()
 {
 	inherited::critical_finalize();
 
-	CMonsterSquad *squad = monster_squad().get_squad(this->object);
-	squad->unlock_cover(m_target_node);
+	if (CMonsterSquad* squad = monster_squad().get_squad(this->object))
+		squad->unlock_cover(m_target_node);
 }
 
 

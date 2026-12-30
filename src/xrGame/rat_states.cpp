@@ -187,7 +187,7 @@ void rat_state_attack_melee::execute	()
 	CMonsterSquad *squad	= monster_squad().get_squad(object().cast_entity());
 
 	if (squad && 
-		((squad->GetLeader() != object().cast_entity() && !squad->GetLeader()->g_Alive()) ||
+		(!squad->GetLeader() || (squad->GetLeader() != object().cast_entity() && !squad->GetLeader()->g_Alive()) ||
 		squad->get_index(object().cast_entity()) == u8(-1))
 		) squad->SetLeader(object().cast_entity());
 

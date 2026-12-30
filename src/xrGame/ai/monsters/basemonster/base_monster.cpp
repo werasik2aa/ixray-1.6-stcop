@@ -646,7 +646,8 @@ void CBaseMonster::set_state_sound(u32 type, bool once)
 			m_sv_snd_sync_sound = (u8)MonsterSound::eMonsterSoundAttackHit;
 		} else {
 			// get count of monsters in squad
-			u8 objects_count = monster_squad().get_squad(this)->get_count(this, 20.f);
+			CMonsterSquad* squad = monster_squad().get_squad(this);
+			u8 objects_count = squad ? squad->get_count(this, 20.f) : 0;
 
 			// include myself
 			objects_count++;

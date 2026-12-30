@@ -64,7 +64,7 @@ void CStateGroupAttackAbstract::initialize()
 		if ( squad->get_index(this->object) == u8(-1) )
 		{
 			squad->SetLeader(this->object);
-			monster_squad().get_squad(this->object)->set_squad_index(this->object->EnemyMan.get_enemy());
+			squad->set_squad_index(this->object->EnemyMan.get_enemy());
 		}
 
 		squad->UpdateGoal(this->object, goal);

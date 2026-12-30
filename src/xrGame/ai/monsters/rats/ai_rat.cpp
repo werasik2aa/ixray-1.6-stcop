@@ -434,9 +434,11 @@ void CAI_Rat::CreateSkeleton(){
 
 void CAI_Rat::shedule_Update(u32 dt)
 {
-	if (!monster_squad().get_squad(this)->GetLeader() || !monster_squad().get_squad(this)->GetLeader()->g_Alive())
+	if (CMonsterSquad* squad = monster_squad().get_squad(this))
 	{
-		monster_squad().get_squad(this)->SetLeader(this);
+		CEntity* leader = squad->GetLeader();
+		if (!leader || !leader->g_Alive())
+			squad->SetLeader(this);
 	}
 	inherited::shedule_Update	(dt);
 }
@@ -446,7 +448,7 @@ void CAI_Rat::UpdateCL			()
 
 	///////////////////////////////////////////////////////////////////////////////////////
 #ifdef _DEBUG
-	if (monster_squad().get_squad(this)->GetLeader() == this) {
+	if (CMonsterSquad* squad = monster_squad().get_squad(this); squad && squad->GetLeader() == this) {
 
 		if (m_walk_on_way && m_path) draw_way();
 
@@ -464,7 +466,7 @@ void CAI_Rat::UpdateCL			()
 		CMonsterSquad *squad	= monster_squad().get_squad(this);
 
 		if (squad && 
-			((squad->GetLeader() != this && !squad->GetLeader()->g_Alive()) ||
+			(!squad->GetLeader() || (squad->GetLeader() != this && !squad->GetLeader()->g_Alive()) ||
 			squad->get_index(this) == u8(-1))
 			) squad->SetLeader(this);
 

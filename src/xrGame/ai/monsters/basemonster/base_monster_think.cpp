@@ -524,7 +524,9 @@ void CBaseMonster::post_fsm_update()
 
 void CBaseMonster::squad_notify()
 {
-	CMonsterSquad	*squad = monster_squad().get_squad(this);
+	CMonsterSquad* squad = monster_squad().get_squad(this);
+	if (!squad)
+		return;
 	SMemberGoal		goal;
 
 	EMonsterState state = StateMan->get_state_type();

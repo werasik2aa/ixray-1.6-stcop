@@ -94,13 +94,12 @@ void CStateManagerDog::execute()
 			state_id = eStatePanic;
 		} else if ( atack )
 		{
-			CMonsterSquad* squad_ = monster_squad().get_squad(object);
 			switch ( object->EnemyMan.get_danger_type() ) 
 			{
 				case eStrong: state_id = eStatePanic;  break;
 				case eWeak:   state_id = eStateAttack; break;
 			}
-			if ( state_id == eStatePanic && squad_->squad_alife_count() > 2 )
+			if ( state_id == eStatePanic && squad && squad->squad_alife_count() > 2 )
 			{
 				state_id = eStateAttack;
 			}
