@@ -26,6 +26,7 @@ vision_client::vision_client(CEntity *object, const u32 &update_interval) :
     m_visual = new CVisualMemoryManager(this);
 
     m_state = 0;
+    m_time_stamp = Device.dwTimeGlobal;
 
     shedule.t_min = update_interval;
     shedule.t_max = shedule.t_min;
@@ -128,6 +129,7 @@ float vision_client::feel_vision_mtl_transp(const collide::rq_result& result)
 
 void vision_client::reinit()
 {
+    m_time_stamp = Device.dwTimeGlobal;
     visual().reinit();
 }
 

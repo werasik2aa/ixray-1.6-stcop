@@ -678,6 +678,7 @@ bool CCreature::net_Spawn(CSE_Abstract* DC)
     }
 
     // Eyes
+    eye_pp_timestamp = Level().timeServer();
     eye_bone = PKinematics(Visual())->LL_BoneID(pSettings->r_string(cNameSect(),"bone_head"));
 
     // weapons
