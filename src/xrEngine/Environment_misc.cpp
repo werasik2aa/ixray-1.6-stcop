@@ -1054,6 +1054,9 @@ void CEnvironment::load()
 
 void CEnvironment::unload()
 {
+    SetRemoteWeather(false);
+    m_wfx_start_cycle = nullptr;
+    m_wfx_start_desc[0] = m_wfx_start_desc[1] = nullptr;
     Held[0] = Held[1] = Shown[0] = Shown[1] = nullptr;
     EnvsMapIt _I,_E;
     // clear weathers

@@ -5,6 +5,7 @@
 #include "../xrScripts/script_export_space.h"
 #include <luabind/functor.hpp>
 
+class NET_Packet;
 class CGameTaskManager;
 class CMapLocation;
 class CGameTask;
@@ -102,6 +103,8 @@ public:
     void save(IWriter& stream) override;
     void load(IReader& stream) override;
     virtual void serialize(ISaveObject& Object);
+    void net_Export(NET_Packet& P) const;
+    void net_Import(NET_Packet& P);
 
 private:
     void SendInfo(const xr_vector<shared_str>&);
@@ -187,6 +190,8 @@ public:
     void serialize(ISaveObject& Object) override;
 
     void ChangeStateCallback() override;
+    void net_Export(NET_Packet& P) const;
+    void net_Import(NET_Packet& P);
 
     u16 ActiveObjectiveIdx() const;
     SGameTaskObjective& ActiveObjective() { return Objective(m_active_objective); }

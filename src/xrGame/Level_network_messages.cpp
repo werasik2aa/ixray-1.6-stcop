@@ -13,6 +13,8 @@
 #include "alife_simulator.h"
 #include "ScriptsSubsystems/StoryID/StoryIDManager.h"
 #include "alife_registry_wrappers.h"
+#include "map_manager.h"
+#include "GametaskManager.h"
 #include "saved_game_wrapper.h"
 #include "level_graph.h"
 #include "file_transfer.h"
@@ -232,6 +234,14 @@ void CLevel::ClientReceive()
         case M_SV_STORY_IDS:
             if (OnClient() && ai().get_alife() && EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
                 CScriptStoryIDManager::GetInstance().net_Import(P);
+            break;
+        case M_SV_MAP_LOCATIONS:
+            if (OnClient() && game_configured && ai().get_alife())
+                MapManager().net_Import(P);
+            break;
+        case M_SV_GAME_TASKS:
+            if (OnClient() && game_configured && ai().get_alife())
+                GameTaskManager()->net_Import(P);
             break;
         case M_SERVER_INFO_PORTIONS:
         {

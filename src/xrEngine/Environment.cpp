@@ -236,8 +236,202 @@ CEnvironment::~CEnvironment()
     destroy_mixer();
 }
 
+void CEnvironment::SetRemoteWeather(bool remote)
+{
+    m_remote_weather = remote;
+    if (!remote)
+    {
+        std::lock_guard lock(m_network_weather_mutex);
+        m_network_weather_snapshot.clear();
+        m_network_weather_time = 0;
+    }
+}
+
+void CEnvironment::SetCurrentEnvs(CEnvDescriptor* first, CEnvDescriptor* second)
+{
+    if (Current[0] && Current[0] != first && Current[0] != second)
+        Current[0]->on_device_destroy();
+    if (Current[1] && Current[1] != Current[0] && Current[1] != first && Current[1] != second)
+        Current[1]->on_device_destroy();
+    if (first != Current[0] && first != Current[1])
+        first->on_device_create();
+    if (second != first && second != Current[0] && second != Current[1])
+        second->on_device_create();
+
+    Current[0] = first;
+    Current[1] = second;
+}
+
+void CEnvironment::UpdateNetworkWeather()
+{
+    if (!CurrentWeather || !Current[0] || !Current[1] || !CurrentCycleName.size())
+        return;
+
+    const u32 now = Device.dwTimeGlobal;
+    if (m_network_weather_time && now - m_network_weather_time < 250)
+        return;
+    m_network_weather_time = now;
+
+    NET_Packet packet;
+    packet.write_start();
+    packet.w_u8(1);
+    packet.w_stringZ(CurrentCycleName);
+    packet.w_stringZ(bWFX ? CurrentWeatherName.c_str() : "");
+    packet.w_float(bWFX ? wfx_time : 0.f);
+
+    auto write_frame = [&](const CEnvDescriptor* frame)
+    {
+        for (const auto& [name, descriptors] : WeatherCycles)
+        {
+            if (std::find(descriptors.begin(), descriptors.end(), frame) != descriptors.end())
+            {
+                packet.w_stringZ(name);
+                packet.w_stringZ(frame->m_identifier);
+                return;
+            }
+        }
+        packet.w_stringZ("");
+        packet.w_stringZ("");
+    };
+
+    if (bWFX)
+    {
+        packet.w_stringZ(m_wfx_start_cycle);
+        packet.w_float(m_wfx_start_time);
+        packet.w_float(m_wfx_start_factor);
+        packet.w_float(m_wfx_start_remaining);
+        write_frame(m_wfx_start_desc[0]);
+        write_frame(m_wfx_start_desc[1]);
+        packet.w_u32(static_cast<u32>(CurrentWeather->size()));
+        for (const CEnvDescriptor* frame : Current)
+        {
+            const auto it = std::find(CurrentWeather->begin(), CurrentWeather->end(), frame);
+            packet.w_u32(static_cast<u32>(it - CurrentWeather->begin()));
+        }
+    }
+    else
+    {
+        write_frame(Current[0]);
+        write_frame(Current[1]);
+    }
+
+    std::lock_guard lock(m_network_weather_mutex);
+    m_network_weather_snapshot.assign(packet.B.data.data(), packet.B.data.data() + packet.B.data.size());
+}
+
+void CEnvironment::net_Export(NET_Packet& P) const
+{
+    std::lock_guard lock(m_network_weather_mutex);
+    if (m_network_weather_snapshot.empty())
+        P.w_u8(0);
+    else
+        P.w(m_network_weather_snapshot.data(), static_cast<u32>(m_network_weather_snapshot.size()));
+}
+
+bool CEnvironment::net_Import(NET_Packet& P, float game_time, float time_factor)
+{
+    if (P.r_eof() || !P.r_u8())
+        return false;
+
+    auto read_string = [&](shared_str& value)
+    {
+        if (P.r_eof())
+            return false;
+        const char* begin = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        const char* end = static_cast<const char*>(memchr(begin, 0, P.r_elapsed()));
+        if (!end || end - begin >= 4096)
+            return false;
+        P.r_stringZ(value);
+        return true;
+    };
+    auto read_frame = [&]() -> CEnvDescriptor*
+    {
+        shared_str name, identifier;
+        if (!read_string(name) || !read_string(identifier))
+            return nullptr;
+        const auto it = WeatherCycles.find(name);
+        if (it != WeatherCycles.end())
+            for (CEnvDescriptor* frame : it->second)
+                if (frame->m_identifier == identifier)
+                    return frame;
+        return nullptr;
+    };
+
+    shared_str cycle, effect;
+    if (!read_string(cycle) || !read_string(effect) || P.r_elapsed() < sizeof(float))
+        return false;
+    const float remaining = P.r_float();
+    const auto weather = WeatherCycles.find(cycle);
+    if (weather == WeatherCycles.end() || weather->second.empty() ||
+        !_valid(game_time) || !_valid(time_factor) || !_valid(remaining))
+        return false;
+
+    if (effect.size())
+    {
+        // Replaying the original native FX start also restores its copied transition frames.
+        shared_str start_cycle;
+        if (!read_string(start_cycle) || P.r_elapsed() < 3 * sizeof(float))
+            return false;
+        const float start_time = P.r_float();
+        const float start_factor = P.r_float();
+        const float start_remaining = P.r_float();
+        CEnvDescriptor* first = read_frame();
+        CEnvDescriptor* second = read_frame();
+        if (!first || !second || P.r_elapsed() < 3 * sizeof(u32))
+            return false;
+        const u32 count = P.r_u32();
+        const u32 index0 = P.r_u32(), index1 = P.r_u32();
+        const auto fx = WeatherFXs.find(effect);
+        if (WeatherCycles.find(start_cycle) == WeatherCycles.end() ||
+            fx == WeatherFXs.end() || count < 3 || fx->second.size() != count ||
+            index0 >= count || index1 >= count || !_valid(start_time) ||
+            !_valid(start_factor) || !_valid(start_remaining))
+            return false;
+
+        m_remote_weather = false;
+        const bool same_effect = bWFX && CurrentWeatherName == effect &&
+            m_wfx_start_cycle == start_cycle && m_wfx_start_time == start_time &&
+            m_wfx_start_factor == start_factor && m_wfx_start_remaining == start_remaining &&
+            m_wfx_start_desc[0] == first && m_wfx_start_desc[1] == second;
+        if (!same_effect)
+        {
+            if (bWFX)
+                StopWFX();
+            fGameTime = start_time;
+            fTimeFactor = start_factor;
+            SetWeather(start_cycle, false);
+            SetCurrentEnvs(first, second);
+            if (!StartWeatherFXFromTime(effect, start_remaining))
+                return false;
+        }
+        SetWeather(cycle, false);
+        wfx_time = remaining;
+        SetCurrentEnvs(CurrentWeather->at(index0), CurrentWeather->at(index1));
+    }
+    else
+    {
+        CEnvDescriptor* first = read_frame();
+        CEnvDescriptor* second = read_frame();
+        if (!first || !second)
+            return false;
+        m_remote_weather = false;
+        if (bWFX)
+            StopWFX();
+        SetWeather(cycle, false);
+        SetCurrentEnvs(first, second);
+    }
+
+    fGameTime = game_time;
+    fTimeFactor = time_factor;
+    m_remote_weather = true;
+    return true;
+}
+
 void CEnvironment::Invalidate()
 {
+    if (m_remote_weather && Current[0] && Current[1])
+        return;
+
     bWFX = false;
     Current[0] = 0;
     Current[1] = 0;
@@ -270,12 +464,13 @@ float CEnvironment::TimeWeight(float val, float min_t, float max_t)
 
 void CEnvironment::ChangeGameTime(float game_time)
 {
-    fGameTime = NormalizeTime(fGameTime + game_time);
+    if (!m_remote_weather)
+        fGameTime = NormalizeTime(fGameTime + game_time);
 }
 
 void CEnvironment::SetGameTime(float game_time, float time_factor)
 {
-    if (m_paused && g_pGameLevel != nullptr)
+    if (m_paused && g_pGameLevel != nullptr && (!m_remote_weather))
     {
         g_pGameLevel->SetEnvironmentGameTimeFactor(iFloor(fGameTime * 1000.f), fTimeFactor);
         return;
@@ -309,6 +504,9 @@ float CEnvironment::NormalizeTime(float tm)
 
 void CEnvironment::SetWeather(shared_str name, bool forced)
 {
+    if (m_remote_weather)
+        return;
+
     if (name.size())
     {
         EnvsMapIt it = WeatherCycles.find(name);
@@ -341,11 +539,17 @@ void CEnvironment::SetWeather(shared_str name, bool forced)
 
 bool CEnvironment::SetWeatherFX(shared_str name)
 {
-    if (bWFX) return false;
+    if (bWFX || (m_remote_weather))
+        return false;
     if (name.size()){
         EnvsMapIt it = WeatherFXs.find(name);
         R_ASSERT3(it!=WeatherFXs.end(),"Invalid weather effect name.",*name);
         EnvVec* PrevWeather = CurrentWeather; VERIFY(PrevWeather);
+        m_wfx_start_cycle = CurrentWeatherName;
+        m_wfx_start_desc[0] = Current[0];
+        m_wfx_start_desc[1] = Current[1];
+        m_wfx_start_time = fGameTime;
+        m_wfx_start_factor = fTimeFactor;
         CurrentWeather = &it->second;
         CurrentWeatherName = it->first;
 
@@ -376,6 +580,7 @@ bool CEnvironment::SetWeatherFX(shared_str name)
         SelectEnv(PrevWeather,WFX_end_desc[1],WFX_end_desc[0]->exec_time+0.5f);
         CT->copy(*WFX_end_desc[0]);CT->exec_time = NormalizeTime(CE->exec_time+rewind_tm);
         wfx_time = TimeDiff(fGameTime,CT->exec_time);
+        m_wfx_start_remaining = wfx_time;
         bWFX = true;
 
         // sort wfx envs
@@ -396,9 +601,11 @@ bool CEnvironment::StartWeatherFXFromTime(shared_str name, float time) {
         return false;
     }
 
+    m_wfx_start_remaining = time;
     for (EnvIt it=CurrentWeather->begin(); it!=CurrentWeather->end(); it++) {
         (*it)->exec_time = NormalizeTime((*it)->exec_time - wfx_time + time);
     }
+    std::sort(CurrentWeather->begin(), CurrentWeather->end(), sort_env_pred);
 
     wfx_time = time;
     return true;
@@ -406,6 +613,9 @@ bool CEnvironment::StartWeatherFXFromTime(shared_str name, float time) {
 
 void CEnvironment::StopWFX()
 {
+    if (m_remote_weather)
+        return;
+
     VERIFY(CurrentCycleName.size());
     bWFX = false;
     SetWeather(CurrentCycleName,false);
@@ -493,9 +703,12 @@ void CEnvironment::SelectEnvs(float gt)
 
 void CEnvironment::lerp(float& current_weight)
 {
-    if (bWFX&&(wfx_time<=0.f)) StopWFX();
-
-    SelectEnvs(fGameTime);
+    if (!m_remote_weather)
+    {
+        if (bWFX && wfx_time <= 0.f)
+            StopWFX();
+        SelectEnvs(fGameTime);
+    }
     if (Device.IsEditorMode() && (!Current[0] || !Current[1]))
     {
         return;

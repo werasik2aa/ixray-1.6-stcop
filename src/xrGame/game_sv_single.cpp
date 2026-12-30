@@ -15,6 +15,8 @@
 #include "../xrEngine/Engine.h"
 #include "ui/UILoadingScreen.h"
 #include "Level.h"
+#include "map_manager.h"
+#include "GametaskManager.h"
 
 game_sv_Single::game_sv_Single()
 {
@@ -308,6 +310,18 @@ void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
             }
         }
         server().SendTo(id_who, P, net_flags(true, true));
+
+        P.w_begin(M_SV_MAP_LOCATIONS);
+        if (Level().MapManager().net_Export(P))
+            server().SendTo(id_who, P, net_flags(true, true));
+        else
+            Msg("! Map location snapshot exceeds packet limit");
+
+        P.w_begin(M_SV_GAME_TASKS);
+        if (Level().GameTaskManager()->net_Export(P))
+            server().SendTo(id_who, P, net_flags(true, true));
+        else
+            Msg("! Game task snapshot exceeds packet limit");
     }
 
     signal_Syncronize();

@@ -156,6 +156,7 @@ CMapManager::~CMapManager()
 
 void CMapManager::ResetStorage()
 {
+    m_net_snapshot.clear();
     m_locations.store(nullptr, std::memory_order_release);
 }
 
@@ -587,6 +588,133 @@ void CMapManager::GetMapLocations(const shared_str& spot_type, ALife::_OBJECT_ID
     {
         res.push_back(it->location);
         it = std::find_if(++it, Locations().end(), key);
+    }
+}
+
+bool CMapManager::net_Export(NET_Packet& P, bool onlyChanged)
+{
+    xrCriticalSectionGuard guard(UpdateCS);
+    P.w_u32(Device.dwTimeGlobal);
+    // Ignore the clock sample when comparing snapshots: marker expiry itself stays constant.
+    const u32 start = P.w_tell();
+    const auto& locations = Locations();
+    const auto shared = [](const SLocationKey& key)
+    {
+        return key.location && !key.location->IsLocalOnly() &&
+            !smart_cast<CRelationMapLocation*>(key.location);
+    };
+
+    P.w_u32(u32(std::count_if(locations.begin(), locations.end(), shared)));
+    for (const auto& key : locations)
+    {
+        if (!shared(key))
+            continue;
+        P.w_stringZ(key.spot_type);
+        P.w_object_id(key.object_id);
+        key.location->net_Export(P);
+        if (P.w_tell() > NET_PacketSizeLimit - 32)
+            return false;
+    }
+
+    if (onlyChanged)
+    {
+        const u8* data = P.B.data.data() + start;
+        const size_t size = P.B.data.size() - start;
+        if (m_net_snapshot.size() == size && !memcmp(m_net_snapshot.data(), data, size))
+            return false;
+        m_net_snapshot.assign(data, data + size);
+    }
+    return true;
+}
+
+void CMapManager::net_Import(NET_Packet& P)
+{
+    xrCriticalSectionGuard guard(UpdateCS);
+    if (P.r_elapsed() < sizeof(u32) * 2)
+        return;
+    const u32 serverTime = P.r_u32();
+    const u32 count = P.r_u32();
+    if (count > P.r_elapsed() / 27)
+        return;
+
+    const u8* cursor = P.B.data.data() + P.r_tell();
+    const u8* end = P.B.data.data() + P.B.data.size();
+    const auto skipString = [&]()
+    {
+        const auto* terminator = static_cast<const u8*>(memchr(cursor, 0, end - cursor));
+        if (!terminator)
+            return false;
+        cursor = terminator + 1;
+        return true;
+    };
+    for (u32 i = 0; i < count; ++i)
+    {
+        if (!skipString() || end - cursor < sizeof(ALife::_OBJECT_ID))
+            return;
+        cursor += sizeof(ALife::_OBJECT_ID);
+        if (!skipString() || !skipString() || end - cursor < 20)
+            return;
+        cursor += 20;
+    }
+    if (cursor != end)
+        return;
+
+    auto& locations = Locations();
+    xr_vector<CMapLocation*> received;
+    received.reserve(count);
+    for (u32 i = 0; i < count; ++i)
+    {
+        shared_str spot;
+        P.r_stringZ(spot);
+        const ALife::_OBJECT_ID id = P.r_object_id();
+
+        const u32 record = P.r_tell();
+        shared_str hint, owner;
+        P.r_stringZ(hint);
+        P.r_stringZ(owner);
+        P.r_seek(record);
+
+        CMapLocation* location = nullptr;
+        for (const auto& key : locations)
+        {
+            if (key.spot_type == spot && key.object_id == id && key.location &&
+                key.location->m_owner_task_id == owner && !key.location->IsLocalOnly() &&
+                !smart_cast<CRelationMapLocation*>(key.location) &&
+                std::find(received.begin(), received.end(), key.location) == received.end())
+            {
+                location = key.location;
+                break;
+            }
+        }
+        if (!location)
+        {
+            if (!CMapLocation::CanLoadSpot(spot.c_str()))
+            {
+                P.r_stringZ(hint);
+                P.r_stringZ(owner);
+                P.r_advance(20);
+                continue;
+            }
+            location = new CMapLocation(spot.c_str(), id);
+            locations.emplace_back(spot, id).location = location;
+            ApplySpotFilterOnAdd(*location);
+        }
+        location->net_Import(P, serverTime);
+        received.push_back(location);
+    }
+
+    for (auto it = locations.begin(); it != locations.end();)
+    {
+        CMapLocation* location = it->location;
+        if (location && location->m_net_shared &&
+            std::find(received.begin(), received.end(), location) == received.end())
+        {
+            Level().GameTaskManager()->MapLocationRelcase(location);
+            Destroy(location);
+            it = locations.erase(it);
+        }
+        else
+            ++it;
     }
 }
 

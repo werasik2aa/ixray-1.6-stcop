@@ -4,6 +4,7 @@
 #include "object_interfaces.h"
 #include <atomic>
 
+class NET_Packet;
 class CGameTaskWrapper;
 class CGameTask;
 class CMapLocation;
@@ -19,6 +20,7 @@ class CGameTaskManager
     };
     Flags8 m_flags;
     u32 m_actual_frame;
+    xr_vector<u8> m_net_snapshot;
 protected:
     void UpdateActiveTask();
 public:
@@ -39,6 +41,8 @@ public:
     void SetTaskState(CGameTask* t, ETaskState state, u16 objective_id = ROOT_TASK_OBJECTIVE);
 
     void UpdateTasks();
+    bool net_Export(NET_Packet& P, bool onlyChanged = false);
+    void net_Import(NET_Packet& P);
 
     CGameTask* ActiveTask(ETaskType type = eTaskTypeStoryline);
     SGameTaskObjective* ActiveObjective();

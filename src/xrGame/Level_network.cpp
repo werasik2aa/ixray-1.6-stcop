@@ -26,6 +26,8 @@
 #include "ui/UIPdaWnd.h"
 #include "Actor.h"
 #include "holder_custom.h"
+#include "map_manager.h"
+#include "GametaskManager.h"
 #include "ai/monsters/ai_monster_squad_manager.h"
 
 #include "../xrPhysics/PhysicsCommon.h"
@@ -107,6 +109,17 @@ void CLevel::UpdateSVCL()
             P.w_begin(M_GTIME_UPDATE);
             Server->game->net_Export_GameTime(P);
             Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+
+            if (ai().get_alife())
+            {
+                P.w_begin(M_SV_MAP_LOCATIONS);
+                if (MapManager().net_Export(P, true))
+                    Server->SendBroadcast(host->ID, P, net_flags(true, true));
+
+                P.w_begin(M_SV_GAME_TASKS);
+                if (GameTaskManager()->net_Export(P, true))
+                    Server->SendBroadcast(host->ID, P, net_flags(true, true));
+            }
         }
 
         if (server_time - m_lastALifeUpdate >= 10000)

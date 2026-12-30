@@ -79,7 +79,7 @@ IGame_Actor* CLevel::GetActorInterface() const
 void CActor::net_Export(NET_Packet& P) // export to server
 {
     // Relay the owner's latest pose, not the host's already interpolated pose.
-    const net_update* owner_update = OnServer() && g_Alive() && !m_holder &&
+    const net_update* owner_update = IsGameTypeSingle() && OnServer() && g_Alive() && !m_holder &&
         this != Level().CurrentControlEntity() && !NET.empty() ? &NET.back() : nullptr;
     // CSE_ALifeCreatureAbstract
     u8 flags = 0;
@@ -589,7 +589,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     if (m_bOutBorder)character_physics_support()->movement()->setOutBorder();
     r_torso_tgt_roll = 0;
 
-    r_model_yaw = E->o_torso.yaw;
+    r_model_yaw = E->o_model;
     r_torso.yaw = E->o_torso.yaw;
     r_torso.pitch = E->o_torso.pitch;
     r_torso.roll = 0.0f;//E->o_Angle.z;
@@ -597,6 +597,20 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     unaffected_r_torso.yaw = r_torso.yaw;
     unaffected_r_torso.pitch= r_torso.pitch;
     unaffected_r_torso.roll = r_torso.roll;
+
+    NET.clear();
+    NET_A.clear();
+    NET_Time = 0;
+    NET_Last.dwTimeStamp = Level().timeServer();
+    NET_Last.p_pos = Position();
+    NET_Last.o_model = r_model_yaw;
+    NET_Last.o_torso = r_torso;
+    NET_Last.mstate = mstate_real;
+    NET_Last.fHealth = GetfHealth();
+    NET_Last.weapon = inventory().GetActiveSlot();
+    NET_Last.p_accel.set(0.f, 0.f, 0.f);
+    NET_Last.p_velocity.set(0.f, 0.f, 0.f);
+    m_u16NumBones = 0;
 
     cam_Active()->Set(-E->o_torso.yaw,
         (cam_active != eacFirstEye) ? E->o_torso.pitch : cameras[eacFirstEye]->pitch,
@@ -706,7 +720,8 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
         Level().MapManager().AddMapLocation("actor_location",ID());
         Level().MapManager().AddMapLocation("actor_location_p",ID());
 
-        m_statistic_manager = new CActorStatisticMgr();
+        if (this == Actor())
+            m_statistic_manager = new CActorStatisticMgr();
     }
 
     SpatialComponent->type |= ESPATIAL_TYPE::ACTOR;

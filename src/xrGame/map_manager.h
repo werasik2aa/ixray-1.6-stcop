@@ -23,11 +23,14 @@ class CMapManager
     std::atomic<Locations*> m_locations;
     xr_vector<CMapLocation*> m_deffered_destroy_queue;
     ALife::_OBJECT_ID m_activeUserNavigationLocationId;
+    xr_vector<u8> m_net_snapshot;
 public:
 
                             CMapManager();
                             ~CMapManager();
     void Update();
+    bool net_Export(NET_Packet& P, bool onlyChanged = false);
+    void net_Import(NET_Packet& P);
     /*ICF */Locations& Locations();//{return *m_locations;}
     CMapLocation* AddMapLocation(const shared_str& spot_type, ALife::_OBJECT_ID id);
     CMapLocation* AddRelationLocation(CInventoryOwner* pInvOwner);

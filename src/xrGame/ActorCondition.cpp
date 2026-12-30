@@ -247,7 +247,7 @@ void CActorCondition::UpdateCondition()
         return;
 
     // FX: Хак для кат-сцен (GODMODE_RT)
-    if (!psActorFlags.test(AF_GOD_MODE))
+    if (m_object != Actor() || !psActorFlags.test(AF_GOD_MODE))
     {
         Alcohol.Current += Alcohol.Variability * m_fDeltaTime;
         clamp(Alcohol.Current, 0.0f, 1.0f);
@@ -258,7 +258,7 @@ void CActorCondition::UpdateCondition()
         UpdateBoosters();
     }
 
-    if (GodMode())
+    if (m_object == Actor() && GodMode())
     {
         SetPower(1.f);
         return;
@@ -568,7 +568,7 @@ void CActorCondition::UpdateSatiety()
     }
 
     float satiety_health_koef = (Satiety.Current - Satiety.Critical) / (Satiety.Current >= Satiety.Critical ? 1 - Satiety.Critical : Satiety.Critical);
-    if (CanBeHarmed() && !psActorFlags.test(AF_DISABLE_CONDITION_TEST))
+    if (CanBeHarmed() && (m_object != Actor() || !psActorFlags.test(AF_DISABLE_CONDITION_TEST)))
     {
         m_fDeltaHealth += Satiety.HealthBoost * satiety_health_koef * m_fDeltaTime;
         m_fDeltaPower += (Satiety.PowerBoost + m_fBoostPowerRestore) * Satiety.Current * m_fDeltaTime;
@@ -588,7 +588,7 @@ void CActorCondition::UpdateThirst()
     }
 
     float thirst_health_koef = (Thirst.Current - Thirst.Critical) / (Thirst.Current >= Thirst.Critical ? 1 - Thirst.Critical : Thirst.Critical);
-    if (CanBeHarmed() && !psActorFlags.test(AF_DISABLE_CONDITION_TEST))
+    if (CanBeHarmed() && (m_object != Actor() || !psActorFlags.test(AF_DISABLE_CONDITION_TEST)))
     {
         m_fDeltaHealth += Thirst.HealthBoost * thirst_health_koef * m_fDeltaTime;
         m_fDeltaPower += Thirst.PowerBoost * Thirst.Current * m_fDeltaTime;
@@ -608,7 +608,7 @@ void CActorCondition::UpdateSleepiness()
     }
 
     float SleepinessHealthKoef = ((1.f - Sleepiness.Current) - Sleepiness.Critical) / (Sleepiness.Current < Sleepiness.Critical ? 1 - Sleepiness.Critical : Sleepiness.Critical);
-    if (CanBeHarmed() && !psActorFlags.test(AF_DISABLE_CONDITION_TEST))
+    if (CanBeHarmed() && (m_object != Actor() || !psActorFlags.test(AF_DISABLE_CONDITION_TEST)))
     {
         m_fDeltaHealth += Sleepiness.HealthBoost * SleepinessHealthKoef * m_fDeltaTime;
         m_fDeltaPower += Sleepiness.PowerBoost * (1.f - Sleepiness.Current) * m_fDeltaTime;
@@ -627,7 +627,7 @@ void CActorCondition::UpdateIntoxication()
     clamp(Intoxication.Current, 0.0f, 1.0f);
 
     const float I = Intoxication.Current;
-    if (CanBeHarmed() && !psActorFlags.test(AF_DISABLE_CONDITION_TEST) && I > 0.0f)
+    if (CanBeHarmed() && (m_object != Actor() || !psActorFlags.test(AF_DISABLE_CONDITION_TEST)) && I > 0.0f)
     {
         // Stamina drains with intoxication level from the first dose.
         m_fDeltaPower += Intoxication.PowerBoost * I * m_fDeltaTime;
@@ -702,7 +702,7 @@ float CActorCondition::GetMedicineEfficiencyFactor(const shared_str& sect) const
 
 CWound* CActorCondition::ConditionHit(SHit* pHDS)
 {
-    if (GodMode()) return nullptr;
+    if (m_object == Actor() && GodMode()) return nullptr;
     return inherited::ConditionHit(pHDS);
 }
 
@@ -746,7 +746,7 @@ bool CActorCondition::IsCantWalk() const
 
 bool CActorCondition::IsCantWalkWeight()
 {
-    if (IsGameTypeSingle() && !GodMode())
+    if (IsGameTypeSingle() && (m_object != Actor() || !GodMode()))
     {
         float max_w = m_object->MaxWalkWeight();
         const SInventoryVolumePenalty volumePenalty = CInventoryVolumeSystem::Get().GetPenalty(object());

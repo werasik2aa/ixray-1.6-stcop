@@ -12,6 +12,8 @@ enum class ECompassSpotKind : u8
     Npc
 };
 
+class NET_Packet;
+class CMapManager;
 class CMapSpot;
 class CMiniMapSpot;
 class CMapSpotPointer;
@@ -37,7 +39,10 @@ enum ELocationFlags
     eShowOnCompass = (1 << 9),
 };
 
+    friend class CMapManager;
+
 protected:
+    bool m_net_shared = false;
     shared_str m_type;
     flags32 m_flags;
     shared_str m_hint;
@@ -152,6 +157,11 @@ virtual void destroy() override;
     Fvector GetLastPosition() {return m_position_global;}
     bool Serializable() const {return !!m_flags.test(eSerailizable);}
     void SetSerializable(bool b) {m_flags.set(eSerailizable,b);}
+
+    static bool CanLoadSpot(const char* type);
+    bool IsLocalOnly() const;
+    void net_Export(NET_Packet& P) const;
+    void net_Import(NET_Packet& P, u32 serverTime);
 
     virtual void save(IWriter &stream);
     virtual void load(IReader &stream);

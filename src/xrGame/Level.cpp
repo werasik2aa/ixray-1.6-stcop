@@ -993,7 +993,10 @@ void CLevel::OnFrame()
 #endif
     if (game)
     {
-        g_pGamePersistent->Environment().SetGameTime(GetEnvironmentGameDayTimeSec(), game->GetEnvironmentGameTimeFactor());
+        CEnvironment& environment = g_pGamePersistent->Environment();
+        environment.SetGameTime(GetEnvironmentGameDayTimeSec(), game->GetEnvironmentGameTimeFactor());
+        if (OnServer() && !LevelDesc.Parallel)
+            environment.UpdateNetworkWeather();
     }
 
     // update static sounds & gc

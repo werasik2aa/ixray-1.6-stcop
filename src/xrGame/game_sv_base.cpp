@@ -5,6 +5,7 @@
 #include "../xrScripts/script_engine.h"
 #include "../xrScripts/script_engine_space.h"
 #include "Level.h"
+#include "GamePersistent.h"
 #include "xrServer.h"
 #include "ai_space.h"
 #include "game_sv_event_queue.h"
@@ -313,6 +314,10 @@ void game_sv_GameState::net_Export_GameTime(NET_Packet& P)
     //Syncronize EnvironmentGameTime
     P.w_u64(GetEnvironmentGameTime());
     P.w_float(GetEnvironmentGameTimeFactor());
+    if (g_pGamePersistent)
+        g_pGamePersistent->Environment().net_Export(P);
+    else
+        P.w_u8(0);
 //#endif
 }
 

@@ -109,6 +109,8 @@ void CLevel::net_Stop()
     }
 
     PlacementSession.reset();
+    if (!LevelDesc.Parallel && g_pGamePersistent)
+        g_pGamePersistent->Environment().SetRemoteWeather(false);
     bReady = false;
     if (g_hud != nullptr)
         g_hud->OnDisconnected();

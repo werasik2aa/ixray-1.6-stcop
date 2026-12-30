@@ -1,10 +1,13 @@
 #ifndef EnvironmentH
 #define EnvironmentH
 
+#include <mutex>
+
 // refs
 class ENGINE_API IRender_Visual;
 class XRCORE_API CInifile;
 class ENGINE_API CEnvironment;
+class NET_Packet;
 
 // refs - effects
 class ENGINE_API CEnvironment;
@@ -295,6 +298,19 @@ private:
     void calculate_dynamic_sun_dir(float Time);
     void HoldOverride(CEnvDescriptor* E0, CEnvDescriptor* E1);
     void ApplyOverride();
+
+    bool m_remote_weather = false;
+    mutable std::mutex m_network_weather_mutex;
+    xr_vector<u8> m_network_weather_snapshot;
+    u32 m_network_weather_time = 0;
+
+    shared_str m_wfx_start_cycle;
+    CEnvDescriptor* m_wfx_start_desc[2] = {};
+    float m_wfx_start_time = 0.f;
+    float m_wfx_start_factor = 0.f;
+    float m_wfx_start_remaining = 0.f;
+
+    void SetCurrentEnvs(CEnvDescriptor* first, CEnvDescriptor* second);
 public:
     void SetEnvDesc(const char* weather_section, CEnvDescriptor*& e);
 
@@ -356,6 +372,10 @@ public:
     CEnvAmbient* AppendEnvAmb(const shared_str& sect, CInifile * pIni = nullptr);
 
     void Invalidate();
+    void SetRemoteWeather(bool remote);
+    void UpdateNetworkWeather();
+    void net_Export(NET_Packet& P) const;
+    bool net_Import(NET_Packet& P, float game_time, float time_factor);
 public:
                             CEnvironment(bool SharedRenderer = false);
 

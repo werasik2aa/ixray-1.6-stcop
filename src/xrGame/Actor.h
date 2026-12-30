@@ -842,7 +842,7 @@ protected:
     Fvector NET_SavedAccel;
     net_update NET_Last;
     bool NET_WasInterpolating; // previous update was by interpolation or by extrapolation
-    u32 NET_Time; // server time of last update
+    u32 NET_Time; // local time when movement interpolation starts
 
     //---------------------------------------------
     void net_Import_Base(NET_Packet& P);

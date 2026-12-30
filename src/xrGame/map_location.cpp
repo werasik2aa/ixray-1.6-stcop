@@ -161,8 +161,11 @@ void CMapLocation::InitUserSpot(const shared_str& level_name, const Fvector& pos
 
 CUIXml* g_uiSpotXml = nullptr;
 
-void CMapLocation::LoadSpot(const char* type, bool bReload)
+bool CMapLocation::CanLoadSpot(const char* type)
 {
+    if (!type || !*type || xr_strlen(type) >= sizeof(string512))
+        return false;
+
     if (!g_uiSpotXml)
     {
         g_uiSpotXml = new CUIXml();
@@ -179,12 +182,17 @@ void CMapLocation::LoadSpot(const char* type, bool bReload)
         g_uiSpotXml->Load(CONFIG_PATH, UI_PATH, spotXmlName.c_str());
     }
 
+    return g_uiSpotXml->NavigateToNode(type, 0) != nullptr;
+}
+
+void CMapLocation::LoadSpot(const char* type, bool bReload)
+{
+    R_ASSERT3(CanLoadSpot(type), "XML node not found in file map_spots.xml", type);
     XML_NODE* node = nullptr;
     string512 path_base, path;
     xr_strcpy(path_base,type);
     m_compass_spot_color = 0;
     m_compassShadowOverridden = false;
-    R_ASSERT3(g_uiSpotXml->NavigateToNode(path_base,0), "XML node not found in file map_spots.xml", path_base);
     const char* s = g_uiSpotXml->ReadAttrib(path_base, 0, "hint", "no hint");
     SetHint(s);
 
@@ -479,6 +487,8 @@ Fvector2 CMapLocation::CalcPosition()
             m_position_global = owner->draw_level_position();
             pos.set(m_position_global.x, m_position_global.z);
         }
+        else if (m_net_shared)
+            return m_cached.m_Position;
     }
     else
     {
@@ -563,7 +573,10 @@ bool CMapLocation::Update() //returns actual
 
     CObject* pObject = Level().Objects.net_Find(m_objectID);
 
-    if (m_owner_se_object || (!IsGameTypeSingle() && pObject))
+    if (m_net_shared && ai().get_alife())
+        m_owner_se_object = ai().alife().objects().object(m_objectID, true);
+
+    if (m_owner_se_object || ((!IsGameTypeSingle() || m_net_shared) && pObject))
     {
         m_cached.m_Actuality = true;
         if (IsGameTypeSingle())
@@ -571,7 +584,7 @@ bool CMapLocation::Update() //returns actual
 
         CalcPosition();
     }
-    else if (IsUserDefined())
+    else if (IsUserDefined() || m_net_shared)
         m_cached.m_Actuality = true;
     else
         m_cached.m_Actuality = false;
@@ -857,6 +870,43 @@ void CMapLocation::UpdateLevelMap(CUICustomMap* map)
     }
 }
 
+
+bool CMapLocation::IsLocalOnly() const
+{
+    return IsUserDefined() || m_flags.test(ePosToActor) || m_type == "actor_location" ||
+        m_type == "actor_location_p" || m_type == "mp_self_location";
+}
+
+void CMapLocation::net_Export(NET_Packet& P) const
+{
+    P.w_stringZ(m_hint);
+    P.w_stringZ(m_owner_task_id);
+    P.w_u32(m_flags.flags & ~u32(ePointerEnabled | eSpotEnabled));
+    P.w_s32(m_ttl);
+    P.w_u32(m_flags.test(eTTL) ? m_actual_time : 0);
+    P.w_u64(m_complex_spot ? m_complex_spot->GetTimerFinish() : 0);
+}
+
+void CMapLocation::net_Import(NET_Packet& P, u32 serverTime)
+{
+    P.r_stringZ(m_hint);
+    P.r_stringZ(m_owner_task_id);
+    const bool pointer = m_flags.test(ePointerEnabled);
+    const bool spot = m_flags.test(eSpotEnabled);
+    m_flags.flags = P.r_u32();
+    m_flags.set(ePointerEnabled, pointer);
+    m_flags.set(eSpotEnabled, spot);
+    m_flags.set(eUserDefined, false);
+    m_ttl = P.r_s32();
+    const u32 expiry = P.r_u32();
+    const s32 remaining = s32(expiry - serverTime);
+    m_actual_time = m_flags.test(eTTL) && remaining > 0 ? Device.dwTimeGlobal + u32(remaining) : Device.dwTimeGlobal;
+    const u64 timer = P.r_u64();
+    if (m_complex_spot)
+        m_complex_spot->SetTimerFinish(timer);
+    m_net_shared = true;
+    m_cached.m_updatedFrame = u32(-1);
+}
 
 void CMapLocation::save(IWriter &stream)
 {

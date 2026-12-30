@@ -61,6 +61,7 @@ CGameTaskManager::~CGameTaskManager()
 
 void CGameTaskManager::ResetStorage()
 {
+    m_net_snapshot.clear();
     m_gametasks.store(nullptr, std::memory_order_release);
 }
 
@@ -97,6 +98,9 @@ CGameTask* CGameTaskManager::HasGameTask(const shared_str& id, bool only_inproce
 CGameTask* CGameTaskManager::GiveGameTaskToActor(const shared_str& id,
     u32 timeToComplete, bool bCheckExisting /*= true*/, u32 timer_ttl /*= 0*/)
 {
+    if (OnClient())
+        return HasGameTask(id, false);
+
     if (bCheckExisting && HasGameTask(id, false))
         return nullptr;
     CGameTask* t = new CGameTask(id);
@@ -106,6 +110,14 @@ CGameTask* CGameTaskManager::GiveGameTaskToActor(const shared_str& id,
 
 CGameTask* CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplete, bool bCheckExisting, u32 timer_ttl)
 {
+    if (OnClient())
+    {
+        CGameTask* existing = HasGameTask(t->m_ID, false);
+        if (t != existing)
+            delete t;
+        return existing;
+    }
+
     t->CommitScriptHelperContents();
     if (/* bCheckExisting &&*/ HasGameTask(t->m_ID, true))
     {
@@ -145,6 +157,7 @@ CGameTask* CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplet
         if (obj->m_map_object_id!=ALife::INVALID_OBJECT_ID && obj->m_map_location.size() && obj->m_def_location_enabled)
         {
             CMapLocation* ml = Level().MapManager().AddMapLocation(obj->m_map_location, obj->m_map_object_id);
+            ml->m_owner_task_id = t->m_ID;
             if (obj->m_map_hint.size())
                 ml->SetHint(obj->m_map_hint);
             ml->DisablePointer();
@@ -186,6 +199,9 @@ void CGameTaskManager::test_groid()
 
 void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objective_id /*= ROOT_TASK_OBJECTIVE*/)
 {
+    if (OnClient())
+        return;
+
     PROF_EVENT("CGameTaskManager::SetTaskState");
     m_flags.set(eChanged, true);
 
@@ -295,6 +311,7 @@ void CGameTaskManager::UpdateTasks()
         return;
 
 
+    if (OnServer())
     {
         typedef buffer_vector<SGameTaskKey> Tasks;
         Tasks tasks(
@@ -374,13 +391,14 @@ void CGameTaskManager::UpdateActiveTask()
                     continue;
 
                 //1-st enable hidden locations
-                if ((!obj.m_def_location_enabled) &&
+                if (OnServer() && (!obj.m_def_location_enabled) &&
                     (obj.GetTaskState() == eTaskStateInProgress) &&
                     (activeTask->Objective(i - 1).GetTaskState() == eTaskStateCompleted))
                 {
                     if (obj.m_map_object_id != ALife::INVALID_OBJECT_ID && *obj.m_map_location)
                     {
                         CMapLocation* ml = Level().MapManager().AddMapLocation(obj.m_map_location, obj.m_map_object_id);
+                        ml->m_owner_task_id = activeTask->m_ID;
                         if (obj.m_map_hint.size())
                             ml->SetHint(obj.m_map_hint);
                         ml->DisablePointer();
@@ -477,13 +495,25 @@ CUIMapWnd* GetMapWnd();
 
 void CGameTaskManager::MapLocationRelcase(CMapLocation* ml)
 {
+    if (!ml)
+        return;
+
     CUIMapWnd* mwnd = GetMapWnd();
     if (mwnd)
         mwnd->MapLocationRelcase(ml);
 
-    CGameTask* gt = HasGameTask(ml, false);
-    if (gt)
-        gt->RemoveMapLocations(true);
+    for (const auto& key : GetGameTasks())
+    {
+        CGameTask* task = key.getGameTask();
+        if (!task)
+            continue;
+        for (u16 i = 0; i < task->GetObjectivesCount(); ++i)
+        {
+            auto& objective = task->Objective(i);
+            if (objective.m_linked_map_location == ml || objective.LinkedMapLocation() == ml)
+                objective.RemoveMapLocations(true);
+        }
+    }
 }
 
 CGameTask* CGameTaskManager::HasGameTask(const CMapLocation* ml, bool only_inprocess)
@@ -591,6 +621,120 @@ constexpr const char* sTaskTypes[] =
     "TaskTypeAdditional",
     "TaskTypeInsignificant",
 };
+
+bool CGameTaskManager::net_Export(NET_Packet& P, bool onlyChanged)
+{
+    xrCriticalSectionGuard guard(Level().MapManager().UpdateCS);
+    const u32 start = P.w_tell();
+    const auto& tasks = GetGameTasks();
+    const u32 count = u32(std::count_if(tasks.begin(), tasks.end(),
+        [](const SGameTaskKey& key) { return key.getGameTask() != nullptr; }));
+    P.w_u32(count);
+    for (const auto& key : tasks)
+    {
+        if (!key.getGameTask())
+            continue;
+        key.getGameTask()->net_Export(P);
+        if (P.w_tell() > NET_PacketSizeLimit - 32)
+            return false;
+    }
+
+    if (onlyChanged)
+    {
+        const u8* data = P.B.data.data() + start;
+        const size_t size = P.B.data.size() - start;
+        if (m_net_snapshot.size() == size && !memcmp(m_net_snapshot.data(), data, size))
+            return false;
+        m_net_snapshot.assign(data, data + size);
+    }
+    return true;
+}
+
+void CGameTaskManager::net_Import(NET_Packet& P)
+{
+    xrCriticalSectionGuard guard(Level().MapManager().UpdateCS);
+    if (P.r_elapsed() < sizeof(u32))
+        return;
+    const u32 count = P.r_u32();
+    if (count > P.r_elapsed() / 64)
+        return;
+
+    const u8* cursor = P.B.data.data() + P.r_tell();
+    const u8* end = P.B.data.data() + P.B.data.size();
+    const auto skipString = [&]()
+    {
+        const auto* terminator = static_cast<const u8*>(memchr(cursor, 0, end - cursor));
+        if (!terminator)
+            return false;
+        cursor = terminator + 1;
+        return true;
+    };
+    const auto skip = [&](size_t size)
+    {
+        if (size > size_t(end - cursor))
+            return false;
+        cursor += size;
+        return true;
+    };
+    const auto skipObjective = [&]()
+    {
+        for (int i = 0; i < 6; ++i)
+            if (!skipString())
+                return false;
+        return skip(16) && skipString() && skip(41);
+    };
+    for (u32 i = 0; i < count; ++i)
+    {
+        if (!skipString() || !skip(sizeof(u32)) || !skipObjective() || !skip(sizeof(u16)))
+            return;
+        u16 objectives;
+        memcpy(&objectives, cursor - sizeof(objectives), sizeof(objectives));
+        for (u16 j = 0; j < objectives; ++j)
+            if (!skipObjective())
+                return;
+    }
+    if (cursor != end)
+        return;
+
+    auto& tasks = GetGameTasks();
+    // A task ID may occur several times; reuse each existing instance at most once.
+    vGameTasks imported;
+    imported.reserve(count);
+    for (u32 i = 0; i < count; ++i)
+    {
+        shared_str id;
+        P.r_stringZ(id);
+        auto it = std::find_if(tasks.begin(), tasks.end(), [&id](const SGameTaskKey& key)
+        {
+            return key.getGameTask() && key.task_id == id;
+        });
+
+        CGameTask* task;
+        if (it != tasks.end())
+        {
+            task = it->getGameTask();
+            tasks.erase(it);
+        }
+        else
+        {
+            task = new CGameTask();
+            task->m_ID = id;
+        }
+
+        task->net_Import(P);
+        imported.emplace_back(id).setGameTask(task);
+    }
+    for (auto& key : tasks)
+        key.destroy();
+    tasks.swap(imported);
+
+    m_flags.set(eChanged, true);
+    if (CurrentGameUI())
+    {
+        CurrentGameUI()->UpdatePda();
+        CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::quests);
+    }
+}
 
 void CGameTaskManager::DumpTasks()
 {

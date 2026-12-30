@@ -42,6 +42,8 @@ string64 PacketName[] = {
     "M_GTIME_UPDATE",
     "M_SERVER_INFO_PORTIONS",
     "M_SV_STORY_IDS",
+    "M_SV_MAP_LOCATIONS",
+    "M_SV_GAME_TASKS",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

@@ -63,8 +63,11 @@ void game_cl_GameState::net_import_GameTime(NET_Packet& P)
 
     u64 OldTime = Level().GetEnvironmentGameTime();
     Level().SetEnvironmentGameTimeFactor(GameEnvironmentTime,EnvironmentTimeFactor);
+    CEnvironment& environment = GamePersistent().Environment();
+    if (OnClient() && environment.net_Import(P, Level().GetEnvironmentGameDayTimeSec(), EnvironmentTimeFactor))
+        return;
     if (OldTime > GameEnvironmentTime)
-        GamePersistent().Environment().Invalidate();
+        environment.Invalidate();
 }
 
 struct not_exsiting_clients_deleter

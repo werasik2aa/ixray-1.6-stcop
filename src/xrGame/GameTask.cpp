@@ -80,6 +80,7 @@ SGameTaskObjective::SGameTaskObjective()
     m_TimeToComplete = 0;
     m_timer_finish = 0;
     m_article_id = nullptr;
+    m_icon_rect.set(0.f, 0.f, 0.f, 0.f);
 }
 
 SGameTaskObjective::SGameTaskObjective(CGameTask* parent, u16 idx)
@@ -96,6 +97,7 @@ SGameTaskObjective::SGameTaskObjective(CGameTask* parent, u16 idx)
     m_TimeToComplete = 0;
     m_timer_finish = 0;
     m_article_id = nullptr;
+    m_icon_rect.set(0.f, 0.f, 0.f, 0.f);
 }
 
 CGameTask::CGameTask()
@@ -308,6 +310,9 @@ void CGameTask::Load(const shared_str& id)
 
 void SGameTaskObjective::SetTaskState(ETaskState state)
 {
+    if (OnClient())
+        return;
+
     m_task_state = state;
     if ((m_task_state == eTaskStateFail) || (m_task_state == eTaskStateCompleted))
     {
@@ -503,6 +508,9 @@ void SGameTaskObjective::RemoveMapLocations(bool notify)
 
 void SGameTaskObjective::ChangeMapLocation(const char* new_map_location, ALife::_OBJECT_ID new_map_object_id)
 {
+    if (OnClient())
+        return;
+
     RemoveMapLocations(false);
 
     m_map_location = new_map_location;
@@ -621,6 +629,83 @@ void SGameTaskObjective::SendInfo(const xr_vector<shared_str>& v)
     for (;it!=v.end();++it)
         Actor()->TransferInfo((*it),true);
 
+}
+
+void SGameTaskObjective::net_Export(NET_Packet& P) const
+{
+    P.w_stringZ(m_Title);
+    P.w_stringZ(m_Description);
+    P.w_stringZ(m_map_hint);
+    P.w_stringZ(m_icon_texture_name);
+    P.w_stringZ(m_article_id);
+    P.w_stringZ(m_article_key);
+    P.w_float(m_icon_rect.lt.x);
+    P.w_float(m_icon_rect.lt.y);
+    P.w_float(m_icon_rect.rb.x);
+    P.w_float(m_icon_rect.rb.y);
+    P.w_stringZ(m_map_location);
+    P.w_object_id(m_map_object_id);
+    P.w_bool(m_def_location_enabled);
+    P.w_u16(m_task_state);
+    P.w_u16(m_task_type);
+    P.w_u64(m_ReceiveTime);
+    P.w_u64(m_FinishTime);
+    P.w_u64(m_TimeToComplete);
+    P.w_u64(m_timer_finish);
+}
+
+void SGameTaskObjective::net_Import(NET_Packet& P)
+{
+    m_linked_map_location = nullptr;
+    P.r_stringZ(m_Title);
+    P.r_stringZ(m_Description);
+    P.r_stringZ(m_map_hint);
+    P.r_stringZ(m_icon_texture_name);
+    P.r_stringZ(m_article_id);
+    P.r_stringZ(m_article_key);
+    m_icon_rect.lt.x = P.r_float();
+    m_icon_rect.lt.y = P.r_float();
+    m_icon_rect.rb.x = P.r_float();
+    m_icon_rect.rb.y = P.r_float();
+    P.r_stringZ(m_map_location);
+    m_map_object_id = P.r_object_id();
+    m_def_location_enabled = P.r_bool();
+    m_task_state = ETaskState(P.r_u16());
+    m_task_type = ETaskType(P.r_u16());
+    m_ReceiveTime = P.r_u64();
+    m_FinishTime = P.r_u64();
+    m_TimeToComplete = P.r_u64();
+    m_timer_finish = P.r_u64();
+    if (m_task_state == eTaskStateInProgress)
+        CreateMapLocation(true);
+}
+
+void CGameTask::net_Export(NET_Packet& P) const
+{
+    P.w_stringZ(m_ID);
+    P.w_u32(m_priority);
+    SGameTaskObjective::net_Export(P);
+    P.w_u16(GetObjectivesCount(true));
+    for (const auto& objective : m_Objectives)
+        objective.net_Export(P);
+}
+
+void CGameTask::net_Import(NET_Packet& P)
+{
+    m_priority = P.r_u32();
+    SGameTaskObjective::net_Import(P);
+    const u16 count = P.r_u16();
+    R_ASSERT(count <= P.r_elapsed() / 64);
+    m_Objectives.resize(count);
+    for (u16 i = 0; i < count; ++i)
+    {
+        auto& objective = m_Objectives[i];
+        objective.m_parent = this;
+        objective.m_idx = i + 1;
+        objective.net_Import(P);
+    }
+    if (m_active_objective > count)
+        m_active_objective = ROOT_TASK_OBJECTIVE;
 }
 
 void SGameTaskObjective::save(IWriter& stream)
@@ -918,7 +1003,19 @@ CMapLocation* SGameTaskObjective::LinkedMapLocation()
     if (m_map_location.size() == 0)
         return nullptr;
 
-    return Level().MapManager().GetMapLocation(m_map_location, m_map_object_id);
+    if (m_linked_map_location)
+        return m_linked_map_location;
+
+    xr_vector<CMapLocation*> locations;
+    Level().MapManager().GetMapLocations(m_map_location, m_map_object_id, locations);
+    for (CMapLocation* location : locations)
+        if (m_parent && location->m_owner_task_id == m_parent->m_ID)
+            return location;
+
+    if (locations.size() == 1 && !locations.front()->m_owner_task_id.size())
+        return locations.front();
+
+    return OnServer() && !locations.empty() ? locations.front() : nullptr;
 }
 
 ISaveObject& operator<<(ISaveObject& Object, SGameTaskKey& Data)
