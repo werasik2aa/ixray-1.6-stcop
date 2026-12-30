@@ -324,9 +324,9 @@ struct CRestrictionPredicate {
     }
 };
 
-void CRestrictedObject::add_restrictions(const xr_vector<ALife::_OBJECT_ID> &out_restrictions, const xr_vector<ALife::_OBJECT_ID> &in_restrictions)
+void CRestrictedObject::add_restrictions(const xr_vector<ALife::_OBJECT_ID> &out_ids, const xr_vector<ALife::_OBJECT_ID> &in_ids)
 {
-    if (out_restrictions.empty() && in_restrictions.empty())
+    if (out_ids.empty() && in_ids.empty())
         return;
 
     PROF_EVENT("Restricted Object/Add Restrictions");
@@ -334,17 +334,17 @@ void CRestrictedObject::add_restrictions(const xr_vector<ALife::_OBJECT_ID> &out
     string4096 temp_out_restrictions;
     string4096 temp_in_restrictions;
 
-    construct_restriction_string<CRestrictionPredicate<true>,true>(temp_out_restrictions,sizeof(temp_out_restrictions),out_restrictions,this->out_restrictions(),CRestrictionPredicate<true>(RestrictionSpace::eRestrictorTypeOut));
-    construct_restriction_string<CRestrictionPredicate<true>,true>(temp_in_restrictions,sizeof(temp_in_restrictions),in_restrictions,this->in_restrictions(),CRestrictionPredicate<true>(RestrictionSpace::eRestrictorTypeIn));
+    construct_restriction_string<CRestrictionPredicate<true>,true>(temp_out_restrictions,sizeof(temp_out_restrictions),out_ids,out_restrictions(),CRestrictionPredicate<true>(RestrictionSpace::eRestrictorTypeOut));
+    construct_restriction_string<CRestrictionPredicate<true>,true>(temp_in_restrictions,sizeof(temp_in_restrictions),in_ids,in_restrictions(),CRestrictionPredicate<true>(RestrictionSpace::eRestrictorTypeIn));
 
     Level().space_restriction_manager().add_restrictions(object().ID(),temp_out_restrictions,temp_in_restrictions);
 
     actual(false);
 }
 
-void CRestrictedObject::remove_restrictions(const xr_vector<ALife::_OBJECT_ID> &out_restrictions, const xr_vector<ALife::_OBJECT_ID> &in_restrictions)
+void CRestrictedObject::remove_restrictions(const xr_vector<ALife::_OBJECT_ID> &out_ids, const xr_vector<ALife::_OBJECT_ID> &in_ids)
 {
-    if (out_restrictions.empty() && in_restrictions.empty())
+    if (out_ids.empty() && in_ids.empty())
         return;
 
     PROF_EVENT("Restricted Object/Remove Restrictions");
@@ -352,8 +352,8 @@ void CRestrictedObject::remove_restrictions(const xr_vector<ALife::_OBJECT_ID> &
     string4096 temp_out_restrictions;
     string4096 temp_in_restrictions;
 
-    construct_restriction_string<CRestrictionPredicate<false>,false>(temp_out_restrictions,sizeof(temp_out_restrictions),out_restrictions,this->out_restrictions(),CRestrictionPredicate<false>(RestrictionSpace::eRestrictorTypeOut));
-    construct_restriction_string<CRestrictionPredicate<false>,false>(temp_in_restrictions,sizeof(temp_in_restrictions),in_restrictions,this->in_restrictions(),CRestrictionPredicate<false>(RestrictionSpace::eRestrictorTypeIn));
+    construct_restriction_string<CRestrictionPredicate<false>,false>(temp_out_restrictions,sizeof(temp_out_restrictions),out_ids,out_restrictions(),CRestrictionPredicate<false>(RestrictionSpace::eRestrictorTypeOut));
+    construct_restriction_string<CRestrictionPredicate<false>,false>(temp_in_restrictions,sizeof(temp_in_restrictions),in_ids,in_restrictions(),CRestrictionPredicate<false>(RestrictionSpace::eRestrictorTypeIn));
 
     Level().space_restriction_manager().remove_restrictions(object().ID(),temp_out_restrictions,temp_in_restrictions);
 
