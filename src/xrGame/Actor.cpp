@@ -271,6 +271,7 @@ CActor::CActor() : CEntityAlive(),current_ik_cam_shift(0)
 
 CActor::~CActor()
 {
+	set_input_external_handler(nullptr);
 	Device.seqFrame.Remove(this);
 
 	xr_delete				(m_location_manager);

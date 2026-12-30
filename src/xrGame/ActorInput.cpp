@@ -2075,8 +2075,12 @@ void CActor::set_input_external_handler(CActorInputHandler *handler)
 	if (handler)
 		IR_OnKeyboardRelease	(get_binded_action(kWPN_FIRE));
 
-	// set handler
-	m_input_external_handler	= handler;
+	// Keep both sides of the binding in sync.
+	if (m_input_external_handler)
+		m_input_external_handler->m_actor = nullptr;
+	m_input_external_handler = handler;
+	if (handler)
+		handler->m_actor = this;
 }
 
 void CActor::StartNVPPE()

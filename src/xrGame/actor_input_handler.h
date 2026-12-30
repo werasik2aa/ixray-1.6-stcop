@@ -3,7 +3,9 @@
 class CActor;
 
 class CActorInputHandler {
+	friend class CActor;
 public:
+	virtual ~CActorInputHandler();
 	virtual void	reinit				();
 	
 	virtual void	install				();
@@ -14,5 +16,5 @@ public:
 	virtual	float	mouse_scale_factor	(){return 1.f;}
 
 protected:
-	CActor			*m_actor;
+	CActor			*m_actor = nullptr;
 };

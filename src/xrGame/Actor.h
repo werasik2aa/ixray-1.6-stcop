@@ -953,7 +953,7 @@ public:
 	IC		void			lock_accel_for						(u32 time){m_time_lock_accel = Device.dwTimeGlobal + time;}
 
 private:	
-	CActorInputHandler		*m_input_external_handler;
+	CActorInputHandler		*m_input_external_handler = nullptr;
 	u32						m_time_lock_accel;
 
 	/////////////////////////////////////////
