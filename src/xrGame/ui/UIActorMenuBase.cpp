@@ -363,7 +363,7 @@ bool CUIActorMenuBase::CanMoveToPartner(CInventoryItem* pItem)
     if (m_isCanMoveToPartner)
     {
         luabind::functor<bool> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onCanMoveToPartner, funct), "failed to get OnCanMoveToPartner functor");
+        R_ASSERT2(ai().script_engine().functor(m_onCanMoveToPartner, funct, true), "failed to get OnCanMoveToPartner functor");
 
         if (funct(GetPartner()->cast_game_object()->lua_game_object(), pItem->object().lua_game_object(), r1, r2, itmWeight, partner_inv_weight, partner_max_weight) == false)
             return false;
@@ -382,7 +382,7 @@ bool CUIActorMenuBase::CanUpgradeItem(CInventoryItem* item)
 
     luabind::functor<bool> funct;
     R_ASSERT2(
-        ai().script_engine().functor("inventory_upgrades.can_upgrade_item", funct),
+        ai().script_engine().functor("inventory_upgrades.can_upgrade_item", funct, true),
         make_string<const char*>("Failed to get functor <inventory_upgrades.can_upgrade_item>, item = %s, mechanic = %s", item_name, partner)
         );
 
@@ -2741,7 +2741,7 @@ void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
     {
         const char* item_name = item->m_section_id.c_str();
         luabind::functor<int> funct;
-        R_ASSERT2(ai().script_engine().functor("inventory_upgrades.how_much_repair", funct), make_string<const char*>("Failed to get functor <inventory_upgrades.how_much_repair>, item = %s", item_name));
+        R_ASSERT2(ai().script_engine().functor("inventory_upgrades.how_much_repair", funct, true), make_string<const char*>("Failed to get functor <inventory_upgrades.how_much_repair>, item = %s", item_name));
         int cost = funct(item_name, item->GetCondition());
         NET_Packet P;
         CGameObject::u_EventGen(P, GE_GAME_EVENT, item->object().ID());
@@ -2767,14 +2767,14 @@ void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
 
     luabind::functor<bool> funct;
     R_ASSERT2(
-        ai().script_engine().functor("inventory_upgrades.can_repair_item", funct),
+        ai().script_engine().functor("inventory_upgrades.can_repair_item", funct, true),
         make_string<const char*>("Failed to get functor <inventory_upgrades.can_repair_item>, item = %s", item_name)
     );
     bool can_repair = funct(item_name, item->GetCondition(), partner);
 
     luabind::functor<const char*> funct2;
     R_ASSERT2(
-        ai().script_engine().functor("inventory_upgrades.question_repair_item", funct2),
+        ai().script_engine().functor("inventory_upgrades.question_repair_item", funct2, true),
         make_string<const char*>("Failed to get functor <inventory_upgrades.question_repair_item>, item = %s", item_name)
     );
     const char* question = funct2(item_name, item->GetCondition(), can_repair, partner);
@@ -2874,7 +2874,7 @@ void CUIActorMenuBase::RepairEffect_CurItem()
     const char* item_name = item->m_section_id.c_str();
 
     luabind::functor<void> funct;
-    R_ASSERT(ai().script_engine().functor("inventory_upgrades.effect_repair_item", funct));
+    R_ASSERT(ai().script_engine().functor("inventory_upgrades.effect_repair_item", funct, true));
     funct(item_name, item->GetCondition());
 
     item->SetCondition(1.0f);

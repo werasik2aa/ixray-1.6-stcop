@@ -856,7 +856,7 @@ void CUIActorMenuBase::DonateCurrentItem(CUICellItem* cell_item)
     luabind::functor<bool> funct;
 
     R_ASSERT2(
-        ai().script_engine().functor(m_onDonateCurrentItem, funct),
+        ai().script_engine().functor(m_onDonateCurrentItem, funct, true),
         make_string<const char*>("Failed to get functor <onDonateCurrentItem>, item = %s", item->m_section_id.c_str())
     );
 
@@ -1082,7 +1082,7 @@ bool CUIActorMenuBase::IsAllowTakeFromInvBox(CUICellItem* itm)
     if (GetInvBox())
     {
         luabind::functor<bool> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanTakeItem, funct), make_string<const char*>("failed to get %s functor", m_onInvBoxCanTakeItem));
+        R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanTakeItem, funct, true), make_string<const char*>("failed to get %s functor", m_onInvBoxCanTakeItem));
 
         if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((CInventoryItem*)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
         {
@@ -1287,7 +1287,7 @@ bool CUIActorMenuBase::IsAllowPlaceToInvBox(CUICellItem* itm)
     if (GetInvBox())
     {
         luabind::functor<bool> funct;
-        R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanPlaceItem, funct), make_string<const char*>("failed to get %s functor", m_onInvBoxCanPlaceItem));
+        R_ASSERT2(ai().script_engine().functor(m_onInvBoxCanPlaceItem, funct, true), make_string<const char*>("failed to get %s functor", m_onInvBoxCanPlaceItem));
 
         if (funct(GetInvBox()->cast_game_object()->lua_game_object(), ((CInventoryItem*)itm->m_pData)->cast_game_object()->lua_game_object()) == false)
         {
@@ -1492,7 +1492,7 @@ bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
         {
 
             luabind::functor<bool> funct;
-            R_ASSERT2(ai().script_engine().functor(m_onCanMoveToPartner, funct), "failed to get OnCanMoveToPartner functor");
+            R_ASSERT2(ai().script_engine().functor(m_onCanMoveToPartner, funct, true), "failed to get OnCanMoveToPartner functor");
             float itmWeight = quest_item->m_pInventory ? quest_item->m_pInventory->CalcItemWeight(quest_item) : quest_item->Weight();
             float partner_inv_weight = GetPartner()->inventory().CalcTotalWeight();
             float partner_max_weight = GetPartner()->MaxCarryWeight();
@@ -1508,7 +1508,7 @@ bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
         if (m_isCanTake)
         {
             luabind::functor<bool> funct;
-            R_ASSERT2(ai().script_engine().functor(m_onCanTake, funct), "failed to get OnCanTake functor");
+            R_ASSERT2(ai().script_engine().functor(m_onCanTake, funct, true), "failed to get OnCanTake functor");
 
             if (funct(GetInvBox()->cast_game_object()->lua_game_object(), quest_item->cast_game_object()->lua_game_object()) == false)
             {

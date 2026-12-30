@@ -183,7 +183,7 @@ void CUIActorMenu::TryDisassembleItem(CUIWindow* w, void* d)
     if (m_isCanDisassembleItem)
     {
         R_ASSERT2(
-            ai().script_engine().functor(m_onCanDisassembleItem, funct),
+            ai().script_engine().functor(m_onCanDisassembleItem, funct, true),
             make_string<const char*>("Failed to get functor OnCanDisassembleItem, item = %s", item->m_section_id.c_str())
         );
     }
@@ -200,7 +200,7 @@ void CUIActorMenu::TryDisassembleItem(CUIWindow* w, void* d)
     if (m_isQuestionDisassembleItem)
     {
         R_ASSERT2(
-            ai().script_engine().functor(m_onQuestionDisassembleItem, funct2),
+            ai().script_engine().functor(m_onQuestionDisassembleItem, funct2, true),
             make_string<const char*>("Failed to get functor OnQuestionDisassembleItem, item = %s", item->m_section_id.c_str())
         );
     }
@@ -233,7 +233,7 @@ void CUIActorMenu::PerformDisassemble()
     if (m_isEffectDisassemble)
     {
         R_ASSERT2(
-            ai().script_engine().functor(m_onEffectDisassemble, funct),
+            ai().script_engine().functor(m_onEffectDisassemble, funct, true),
             make_string<const char*>("Failed to get functor <onEffectDisassemble>, item = %s", item->m_section_id.c_str())
         );
     }
@@ -268,7 +268,7 @@ void CUIActorMenu::CurModeToScript()
 {
     int mode = (int)m_currMenuMode;
     luabind::functor<void> funct;
-    R_ASSERT(ai().script_engine().functor("actor_menu.actor_menu_mode", funct));
+    R_ASSERT(ai().script_engine().functor("actor_menu.actor_menu_mode", funct, true));
     funct(mode);
 }
 

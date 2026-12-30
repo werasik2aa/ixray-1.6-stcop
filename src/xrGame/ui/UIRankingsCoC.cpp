@@ -51,28 +51,28 @@ void CUIRankingsCoC::Update()
         return;
 
     luabind::functor<bool> functorCanShow;
-    if (ai().script_engine().functor("pda.coc_rankings_can_show", functorCanShow))
+    if (ai().script_engine().functor("pda.coc_rankings_can_show", functorCanShow, true))
     {
         if (functorCanShow(m_index))
         {
             if (!ParentHasMe())
             {
                 luabind::functor<const char*> functorSetName;
-                if (ai().script_engine().functor("pda.coc_rankings_set_name", functorSetName))
+                if (ai().script_engine().functor("pda.coc_rankings_set_name", functorSetName, true))
                     SetName(functorSetName(m_index));
 
                 luabind::functor<const char*> functorSetDescription;
-                if (ai().script_engine().functor("pda.coc_rankings_set_description", functorSetDescription))
+                if (ai().script_engine().functor("pda.coc_rankings_set_description", functorSetDescription, true))
                     SetDescription(functorSetDescription(m_index));
 
 
                 luabind::functor<const char*> functorSetHint;
-                if (ai().script_engine().functor("pda.coc_rankings_set_hint", functorSetHint))
+                if (ai().script_engine().functor("pda.coc_rankings_set_hint", functorSetHint, true))
                     SetHint(functorSetHint(m_index));
 
 
                 luabind::functor<const char*> functorSetIcon;
-                if (ai().script_engine().functor("pda.coc_rankings_set_icon", functorSetIcon))
+                if (ai().script_engine().functor("pda.coc_rankings_set_icon", functorSetIcon, true))
                     SetIcon(functorSetIcon(m_index));
 
                 /*

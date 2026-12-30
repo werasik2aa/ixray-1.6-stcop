@@ -415,7 +415,7 @@ void CUIStalkerRankingInfoItem::SetHintText()
     const char* hint = "";
 
     luabind::functor<const char*> functorSetHint;
-    if (ai().script_engine().functor("pda.coc_rankings_set_hint", functorSetHint))
+    if (ai().script_engine().functor("pda.coc_rankings_set_hint", functorSetHint, true))
         hint = functorSetHint(m_humanID);
 
     set_hint_text(hint);

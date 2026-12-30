@@ -685,7 +685,7 @@ void InventoryUtilities::SendInfoToLuaScripts(shared_str info)
     {
         int mode = 10; // now Menu is Talk Dialog (show)
         luabind::functor<void> funct;
-        if (!ai().script_engine().functor("pda.actor_menu_mode", funct))
+        if (!ai().script_engine().functor("pda.actor_menu_mode", funct, true))
             return;
         funct(mode);
     }
@@ -693,7 +693,7 @@ void InventoryUtilities::SendInfoToLuaScripts(shared_str info)
     {
         int mode = 11; // Talk Dialog hide
         luabind::functor<void> funct;
-        if (!ai().script_engine().functor("pda.actor_menu_mode", funct))
+        if (!ai().script_engine().functor("pda.actor_menu_mode", funct, true))
             return;
         funct(mode);
     }

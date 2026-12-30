@@ -469,7 +469,7 @@ void CUIAchievements::Update()
 
     luabind::functor<bool> f;
 
-    if (ai().script_engine().functor(m_functor_str, f) && f())
+    if (ai().script_engine().functor(m_functor_str, f, true) && f())
     {
         if (!ParentHasMe())
         {

@@ -361,28 +361,28 @@ void CUIPdaContactItem::SetHintText()
 
     bool cocFunctorsExist = false;
     luabind::functor<const char*> functorGetStalkersKilled;
-    if (ai().script_engine().functor("pda.coc_contacts_get_stalkers_killed", functorGetStalkersKilled))
+    if (ai().script_engine().functor("pda.coc_contacts_get_stalkers_killed", functorGetStalkersKilled, true))
     {
         stalkersKilled = functorGetStalkersKilled(UIInfo->OwnerID());
         cocFunctorsExist = true;
     }
 
     luabind::functor<const char*> functorGetMutantsKilled;
-    if (ai().script_engine().functor("pda.coc_contacts_get_mutants_killed", functorGetMutantsKilled))
+    if (ai().script_engine().functor("pda.coc_contacts_get_mutants_killed", functorGetMutantsKilled, true))
     {
         mutantsKilled = functorGetMutantsKilled(UIInfo->OwnerID());
         cocFunctorsExist = true;
     }
 
     luabind::functor<const char*> functorGetArtsFound;
-    if (ai().script_engine().functor("pda.coc_contacts_get_arts_found", functorGetArtsFound))
+    if (ai().script_engine().functor("pda.coc_contacts_get_arts_found", functorGetArtsFound, true))
     {
         artsFound = functorGetArtsFound(UIInfo->OwnerID());
         cocFunctorsExist = true;
     }
 
     luabind::functor<const char*> functorGetItemsSold;
-    if (ai().script_engine().functor("pda.coc_contacts_get_items_sold", functorGetItemsSold))
+    if (ai().script_engine().functor("pda.coc_contacts_get_items_sold", functorGetItemsSold, true))
     {
         itemsSold = functorGetItemsSold(UIInfo->OwnerID());
         cocFunctorsExist = true;

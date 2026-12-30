@@ -13,7 +13,7 @@ public:
     static bool TryCall(const char* functorName, TValue& value)
     {
         luabind::functor<TValue> functor;
-        if (!ai().script_engine().functor(functorName, functor))
+        if (!ai().script_engine().functor(functorName, functor, true))
         {
             return false;
         }
@@ -26,7 +26,7 @@ public:
     static bool TryCall(const char* functorName, TArg0 arg0, TValue& value)
     {
         luabind::functor<TValue> functor;
-        if (!ai().script_engine().functor(functorName, functor))
+        if (!ai().script_engine().functor(functorName, functor, true))
         {
             return false;
         }

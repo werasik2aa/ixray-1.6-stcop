@@ -93,7 +93,7 @@ bool CUIActorMenuBase::OnItemDrop(CUICellItem* itm)
             if (m_isItemDropped)
             {
                 luabind::functor<bool> funct1;
-                R_ASSERT2(ai().script_engine().functor(m_onItemDropped, funct1), "failed to get OnItemDropped functor");
+                R_ASSERT2(ai().script_engine().functor(m_onItemDropped, funct1, true), "failed to get OnItemDropped functor");
                 if (funct1(GO1 ? GO1->lua_game_object() : (0), GO2 ? GO2->lua_game_object() : (0), (int)t_old, (int)t_new) == false)
                 {
                     return false;
@@ -226,7 +226,7 @@ bool CUIActorMenuBase::OnItemDrop(CUICellItem* itm)
         if (m_isItemDropped)
         {
             luabind::functor<bool> funct1;
-            R_ASSERT2(ai().script_engine().functor(m_onItemDropped, funct1), "failed to get OnItemDropped functor");
+            R_ASSERT2(ai().script_engine().functor(m_onItemDropped, funct1, true), "failed to get OnItemDropped functor");
             if (funct1(GO1 ? GO1->lua_game_object() : (0), GO2 ? GO2->lua_game_object() : (0), (int)t_old, (int)t_new) == false)
             {
                 return false;
@@ -332,7 +332,7 @@ bool CUIActorMenuBase::OnItemFocusLost(CUICellItem* itm)
     if (m_isItemFocusLost)
     {
         luabind::functor<bool> funct1;
-        if (ai().script_engine().functor(m_onItemFocusLost, funct1))
+        if (ai().script_engine().functor(m_onItemFocusLost, funct1, true))
         {
             CInventoryItem* _iitem = (itm != nullptr && itm->HasValidInventoryBinding())
                 ? (CInventoryItem*)itm->m_pData
@@ -442,7 +442,7 @@ bool CUIActorMenuBase::OnItemFocusReceive(CUICellItem* itm)
     if (m_isItemFocusReceive)
     {
         luabind::functor<bool> funct1;
-        R_ASSERT2(ai().script_engine().functor(m_onItemFocusReceive, funct1), "failed to get OnItemFocusReceive functor");
+        R_ASSERT2(ai().script_engine().functor(m_onItemFocusReceive, funct1, true), "failed to get OnItemFocusReceive functor");
         CInventoryItem* _iitem = (CInventoryItem*)itm->m_pData;
 
         CGameObject* GO = _iitem ? _iitem->cast_game_object() : nullptr;

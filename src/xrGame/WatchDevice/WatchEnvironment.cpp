@@ -278,7 +278,7 @@ public:
 
         luabind::functor<float> SurgeSecondsFunction;
         luabind::functor<float> SurgeProgressFunction;
-        if (!ai().script_engine().functor(WatchDetail::SurgeSecondsFunction, SurgeSecondsFunction) || !ai().script_engine().functor(WatchDetail::SurgeProgressFunction, SurgeProgressFunction))
+        if (!ai().script_engine().functor(WatchDetail::SurgeSecondsFunction, SurgeSecondsFunction, true) || !ai().script_engine().functor(WatchDetail::SurgeProgressFunction, SurgeProgressFunction, true))
         {
             if (!SurgeBridgeMissing)
             {

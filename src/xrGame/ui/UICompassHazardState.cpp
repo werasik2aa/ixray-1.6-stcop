@@ -82,7 +82,7 @@ bool CUICompassHazardState::IsEmissionActive()
         return false;
     }
     luabind::functor<bool> Check;
-    if (!ai().script_engine().functor(EmissionFunction.c_str(), Check))
+    if (!ai().script_engine().functor(EmissionFunction.c_str(), Check, true))
     {
         return false;
     }

@@ -307,7 +307,7 @@ bool CUIInventoryUpgradeWnd::CheckEnableDisassembleButton(CInventoryItem& inv_it
 
     luabind::functor<bool> funct;
 
-    R_ASSERT2(ai().script_engine().functor("inventory_upgrades.gunsl_need_disassemble_button", funct), make_string<const char*>("Failed to get functor <inventory_upgrades.gunsl_need_disassemble_button>, item = %s", item_name));
+    R_ASSERT2(ai().script_engine().functor("inventory_upgrades.gunsl_need_disassemble_button", funct, true), make_string<const char*>("Failed to get functor <inventory_upgrades.gunsl_need_disassemble_button>, item = %s", item_name));
 
     return funct(item_name, condition);
 }
@@ -455,7 +455,7 @@ void CUIInventoryUpgradeWnd::OnMesBoxYes()
         {
             //Alundaio: tell script that item has been upgraded
             luabind::functor<void> funct;
-            ai().script_engine().functor("inventory_upgrades.effect_upgrade_item", funct);
+            ai().script_engine().functor("inventory_upgrades.effect_upgrade_item", funct, true);
             if (funct)
             {
                 CGameObject* GO = m_inv_item->cast_game_object();

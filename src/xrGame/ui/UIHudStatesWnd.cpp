@@ -1838,7 +1838,7 @@ void CUIHudStatesWnd::UpdateZones()
             if (m_isZoneTouch)
             {
                 luabind::functor<bool> funct;
-                R_ASSERT2(ai().script_engine().functor(m_onZoneTouch, funct), "Not found callback: OnZoneTouch");
+                R_ASSERT2(ai().script_engine().functor(m_onZoneTouch, funct, true), "Not found callback: OnZoneTouch");
                 UseTochSound = funct(pZone->lua_game_object());
             }
 
