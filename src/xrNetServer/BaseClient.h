@@ -24,7 +24,7 @@ public:
 		table[write++] = value;
 		if (write == syncQueueSize)	write = 0;
 
-		if (count <= syncQueueSize)	count++;
+		if (count < syncQueueSize)	count++;
 	}
 	IC u32*		begin() { return table; }
 	IC u32*		end() { return table + count; }
