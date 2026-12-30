@@ -50,7 +50,7 @@ bool CScopeView::Prepare()
     const float Scale = Resolution.Update(Continuous && CanScale ? ps_r4_scope_target_ms : 0.0f, Device.fTimeDeltaContinual * 1000.0f);
     HistoryValid = Continuous && Scale == Camera.GetScale();
     Camera.Build(Device.ScopeView.GetFOV(), LensRect, Scale);
-    Device.ScopeView.PublishViewProjection(Camera.GetViewProjection(), Device.dwFrame);
+    Device.ScopeView.SetViewProjection(Camera.GetViewProjection(), Device.dwFrame);
 
     const float HudClip = Device.ScopeView.GetHudClip();
     HudNear = HudClip > 0.0f ? Lens.Depth().value_or(-HudClip) + HudClip : 0.0f;

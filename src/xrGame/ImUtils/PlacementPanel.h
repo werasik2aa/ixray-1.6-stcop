@@ -11,7 +11,7 @@ class Panel final : public IImGuiModal
 {
 public:
     ~Panel() override { Close(); }
-    bool Publish(const luabind::object& Data, bool Passive = false);
+    bool SetContent(const luabind::object& Data, bool Passive = false);
     const char* Poll();
     void Dismiss();
     void DrawModal() override;

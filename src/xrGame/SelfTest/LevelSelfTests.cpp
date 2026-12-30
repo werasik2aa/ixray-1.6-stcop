@@ -213,7 +213,7 @@ SELFTEST(scope_view_frame_lifetime, false)
     Fmatrix Transform;
     Transform.identity();
     State.SetHudTransform(Transform, Frame);
-    State.PublishViewProjection(Transform, Frame);
+    State.SetViewProjection(Transform, Frame);
     SELFTEST_CHECK(State.GetHudTransform(Frame) && State.GetViewProjection(Frame), "Missing current transforms");
     SELFTEST_CHECK(!State.IsViewRequested(Frame + 1) && State.GetBlur(Frame + 1) == 0.0f, "Request survived an idle frame");
 

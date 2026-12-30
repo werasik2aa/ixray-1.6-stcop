@@ -39,7 +39,7 @@ public:
 
     const Fmatrix* GetHudTransform(u32 Frame) const { return IsViewRequested(Frame) && HudFrame == Frame ? &HudTransform : nullptr; }
 
-    void PublishViewProjection(const Fmatrix& Transform, u32 Frame)
+    void SetViewProjection(const Fmatrix& Transform, u32 Frame)
     {
         ViewProjection = Transform;
         ViewProjectionFrame = Frame;

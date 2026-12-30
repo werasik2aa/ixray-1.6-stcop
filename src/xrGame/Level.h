@@ -85,7 +85,7 @@ public:
     {
         std::erase_if(Cars, [Id](const Entry& Item) { return Item.Id == Id; });
     }
-    void Publish(CLevel& Owner);
+    void RecordCounters(CLevel& Owner);
 };
 #endif
 struct SShellManager;

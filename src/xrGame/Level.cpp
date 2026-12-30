@@ -880,7 +880,7 @@ void CLevel::OnFrame()
     // Inherited update
     inherited::OnFrame();
 #ifdef IXRAY_TRACE
-    CarTrace.Publish(*this);
+    CarTrace.RecordCounters(*this);
 #endif
 
     // Grass trample: stamp marks for dynamic objects near the actor

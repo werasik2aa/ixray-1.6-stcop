@@ -414,7 +414,7 @@ static bool Move(CScriptGameObject* Client, const Fvector& Position, const Fvect
 }
 static bool ShowPanel(const luabind::object& Data)
 {
-    return Available() && !OwnerToken() && Current().Browser.Publish(Data);
+    return Available() && !OwnerToken() && Current().Browser.SetContent(Data);
 }
 static xr_shared_ptr<Panel> Menu;
 static bool ShowMenu(const luabind::object& Data)
@@ -427,7 +427,7 @@ static bool ShowMenu(const luabind::object& Data)
     {
         Menu = xr_make_shared<Panel>();
     }
-    return Menu->Publish(Data);
+    return Menu->SetContent(Data);
 }
 static const char* PollMenu()
 {
@@ -443,7 +443,7 @@ static void CloseMenu()
 }
 static bool ShowOverlay(const luabind::object& Data)
 {
-    return Available() && Current().Browser.Publish(Data, true);
+    return Available() && Current().Browser.SetContent(Data, true);
 }
 static const char* PollPanel()
 {

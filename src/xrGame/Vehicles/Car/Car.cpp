@@ -813,7 +813,7 @@ void CCar::ApplyBoneBindOverrides(IKinematics* K, CInifile* Ini)
 }
 
 #ifdef IXRAY_TRACE
-void CarTraceStats::Publish(CLevel& Owner)
+void CarTraceStats::RecordCounters(CLevel& Owner)
 {
     if (!g_TraceRecorder.HasChannel(Trace::ChannelCpu))
     {

@@ -383,7 +383,7 @@ static float NumberField(const luabind::object& Object, const char* Field)
 
 #endif
 // Copy all values before rendering. No Lua or world access in the draw callback.
-bool Panel::Publish(const luabind::object& Data, bool Passive)
+bool Panel::SetContent(const luabind::object& Data, bool Passive)
 {
 #if defined(DEBUG_DRAW) && defined(IXR_WINDOWS)
     if (Data.type() != LUA_TTABLE)
