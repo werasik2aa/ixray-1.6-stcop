@@ -60,8 +60,8 @@ namespace GameGraph
 			return				(m_guid);
 		}
 
-		IC void load					(IReader *reader);
-		IC void save					(IWriter *writer);
+		ENGINE_API void load					(IReader *reader);
+		ENGINE_API void save					(IWriter *writer);
 
 		friend class CGameGraph;
 	};
@@ -128,8 +128,8 @@ namespace GameGraph
 		IC	const SLevel			&level				(const _LEVEL_ID &id) const;
 		IC	const SLevel			&level				(const char* level_name) const;
 		IC	const SLevel			*level				(const char* level_name, bool) const;
-		IC	void					load				(IReader *reader);
-		IC	void					save				(IWriter *reader);
+		ENGINE_API void					load				(IReader *reader);
+		ENGINE_API void					save				(IWriter *reader);
 		
 		IC bool level_exist(const _LEVEL_ID& id) const;
 		IC bool level_exist(const char* level_name) const;

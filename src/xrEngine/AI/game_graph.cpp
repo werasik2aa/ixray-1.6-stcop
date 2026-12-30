@@ -215,3 +215,56 @@ bool IGameGraph::SearchNearestVertex(u32 start_vertex_id, u8 LevelID, u32& Resul
 	}
 	return false;
 }
+
+void GameGraph::SLevel::load									(IReader *reader)
+{
+	reader->r_stringZ			(m_name);
+	reader->r_fvector3			(m_offset);
+	reader->r					(&m_id,sizeof(m_id));
+	reader->r_stringZ			(m_section);
+	reader->r					(&m_guid,sizeof(m_guid));
+}
+
+void GameGraph::SLevel::save									(IWriter *writer)
+{
+	writer->w_stringZ			(m_name);
+	writer->w_fvector3			(m_offset);
+	writer->w					(&m_id,sizeof(m_id));
+	writer->w_stringZ			(m_section);
+	writer->w					(&m_guid,sizeof(m_guid));
+}
+
+void GameGraph::CHeader::load									(IReader *reader)
+{
+	reader->r					(&m_version,			sizeof(m_version));
+	reader->r					(&m_vertex_count,		sizeof(m_vertex_count));
+	reader->r					(&m_edge_count,			sizeof(m_edge_count));
+	reader->r					(&m_death_point_count,	sizeof(m_death_point_count));
+	reader->r					(&m_guid,				sizeof(m_guid));
+
+	u32							level_count = reader->r_u8();
+
+	m_levels.clear				();
+	for (u32 i=0; i<level_count; ++i) {
+		SLevel					l_tLevel;
+		l_tLevel.load			(reader);
+		m_levels.insert			({l_tLevel.id(),l_tLevel});
+	}
+}
+
+void GameGraph::CHeader::save									(IWriter *writer)
+{
+	writer->w					(&m_version,			sizeof(m_version));
+	writer->w					(&m_vertex_count,		sizeof(m_vertex_count));
+	writer->w					(&m_edge_count,			sizeof(m_edge_count));
+	writer->w					(&m_death_point_count,	sizeof(m_death_point_count));
+	writer->w					(&m_guid,				sizeof(m_guid));
+
+	VERIFY						(m_levels.size() < u32((1) << (8*sizeof(u8))));
+	writer->w_u8				((u8)m_levels.size());
+
+	LEVEL_MAP::iterator			I = m_levels.begin();
+	LEVEL_MAP::iterator			E = m_levels.end();
+	for ( ; I != E; ++I)
+		(*I).second.save		(writer);
+}
