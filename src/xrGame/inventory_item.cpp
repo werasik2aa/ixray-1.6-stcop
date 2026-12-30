@@ -78,6 +78,10 @@ CInventoryItem::CInventoryItem()
 
 CInventoryItem::~CInventoryItem()
 {
+#ifdef DEBUG_DRAW
+	if (m_debug_render_registered)
+		Device.seqRender.Remove(this);
+#endif
 	delete_data(m_net_updateData);
 
 	if (m_hud_model)
@@ -439,20 +443,16 @@ static void UpdateHudModel(IKinematics* model)
 
 void CInventoryItem::UpdateCL()
 {
-#ifdef DEBUG
-	if (bDebug)
+#ifdef DEBUG_DRAW
+	const bool debugRender = bDebug && dbg_net_Draw_Flags.test(dbg_draw_invitem);
+	if (debugRender != m_debug_render_registered)
 	{
-		if (dbg_net_Draw_Flags.test(dbg_draw_invitem))
-		{
-			Device.seqRender.Remove(this);
+		if (debugRender)
 			Device.seqRender.Add(this);
-		}
 		else
-		{
 			Device.seqRender.Remove(this);
-		}
+		m_debug_render_registered = debugRender;
 	}
-
 #endif
 	if (!IsGameTypeSingle())
 	{
@@ -1169,6 +1169,13 @@ bool CInventoryItem::net_Spawn(CSE_Abstract* DC)
 
 void CInventoryItem::net_Destroy()
 {
+#ifdef DEBUG_DRAW
+	if (m_debug_render_registered)
+	{
+		Device.seqRender.Remove(this);
+		m_debug_render_registered = false;
+	}
+#endif
 	if (m_pInventory)
 	{
 		if (g_pGameLevel != nullptr && Level().IsWorldTeardown())

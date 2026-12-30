@@ -93,6 +93,9 @@ class CInventoryItem :
 private:
 	using inherited = CAttachableItem;
 	friend class CScriptGameObject;
+#ifdef DEBUG_DRAW
+	bool m_debug_render_registered = false;
+#endif
 protected:
 	XPROPERTY(LuaEnum, Name="EIIFlags")
 	enum EIIFlags {
