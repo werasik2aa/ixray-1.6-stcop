@@ -64,26 +64,7 @@
 #include "ai/monsters/controller/controller_psy_hit.h"
 #include "ui/UIGameTutorial.h"
 
-namespace
-{
-bool IsMedkitSection(const shared_str& section)
-{
-	// TODO: Хардкод, не хорошо!
-	return section == "medkit"
-		|| section == "medkit_army"
-		|| section == "medkit_scientic";
-}
 
-bool IsActorHelpWoundedMedkitSection(const shared_str& section)
-{
-	return IsMedkitSection(section);
-}
-
-bool StalkerNeedsMedkitHelp(CAI_Stalker& stalker)
-{
-	return stalker.g_Alive() && (stalker.wounded() || stalker.critically_wounded());
-}
-} // namespace
 
 u16 old_slot = 0;
 bool need_restore_detector = false;
@@ -101,10 +82,7 @@ extern float cammera_into_collision_shift ;
 string32		ACTOR_DEFS::g_quick_use_slots[4]={0, 0, 0, 0};
 //skeleton
 
-namespace
-{
 constexpr float maxActorStatDistanceStepMeters = 100.0f;
-}
 
 
 
@@ -1452,12 +1430,12 @@ void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventory
 		return;
 	}
 
-	if (!StalkerNeedsMedkitHelp(*targetStalker))
+	if (!targetStalker->g_Alive() || (!targetStalker->wounded() && !targetStalker->critically_wounded()))
 	{
 		return;
 	}
 
-	if (!IsActorHelpWoundedMedkitSection(item->object().cNameSect()))
+	if (item->object().CLS_ID != CLSID_IITEM_MEDKIT)
 	{
 		return;
 	}
