@@ -813,16 +813,6 @@ void CCar::ApplyBoneBindOverrides(IKinematics* K, CInifile* Ini)
 }
 
 #ifdef IXRAY_TRACE
-void CarTraceStats::Register(ALife::_OBJECT_ID Id)
-{
-	Cars.push_back({ Id });
-}
-
-void CarTraceStats::Unregister(ALife::_OBJECT_ID Id)
-{
-	std::erase_if(Cars, [Id](const Entry& Item) { return Item.Id == Id; });
-}
-
 void CarTraceStats::Publish(CLevel& Owner)
 {
 	if (!g_TraceRecorder.HasChannel(Trace::ChannelCpu))

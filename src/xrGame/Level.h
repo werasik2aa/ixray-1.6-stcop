@@ -80,8 +80,11 @@ public:
 	xr_atomic_u32 OtherBoxes = 0;
 	xr_atomic_u32 OtherRays = 0;
 
-	void Register(ALife::_OBJECT_ID Id);
-	void Unregister(ALife::_OBJECT_ID Id);
+	void Register(ALife::_OBJECT_ID Id) { Cars.push_back({ Id }); }
+	void Unregister(ALife::_OBJECT_ID Id)
+	{
+		std::erase_if(Cars, [Id](const Entry& Item) { return Item.Id == Id; });
+	}
 	void Publish(CLevel& Owner);
 };
 #endif
