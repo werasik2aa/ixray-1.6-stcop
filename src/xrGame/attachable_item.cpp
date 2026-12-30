@@ -232,7 +232,7 @@ void attach_adjust_mode_keyb(int dik)
             ATT_ITEM_ROT_CURR -= ATT_ITEM_ROT_STEP;
         }
     }break;
-    };
+    }
 }
 
 void attach_draw_adjust_mode()

@@ -83,7 +83,7 @@ private:
 
 public:
                                 CPHWorld() ;
-    virtual ~CPHWorld() override {} ;
+    virtual ~CPHWorld() override {}
 
 IC bool Exist() {return b_exist ;}
     void Create(bool mt, CObjectSpace * os, CObjectList *lo);

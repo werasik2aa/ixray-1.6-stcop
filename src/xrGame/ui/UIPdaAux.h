@@ -23,4 +23,4 @@ namespace pda_section{
         journal =diary|(1<<3),
 
     };
-};
+}

@@ -48,11 +48,11 @@ private:
     Fvector2 m_lim_x_rot, m_lim_y_rot; //in bone space
     bool m_bAllowWeapon;
 protected:
-    virtual bool IsHudModeNow(){return false;};
+    virtual bool IsHudModeNow(){return false;}
 
 //HolderCustom
 public:
-    virtual bool Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos) override {return !Owner();};
+    virtual bool Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos) override {return !Owner();}
     virtual void OnMouseMove(int x, int y) override;
     virtual void OnGamepadAxisMove(int id, Fvector2 value) override;
     virtual void OnGamepadKeyPress(int id) override;
@@ -61,7 +61,7 @@ public:
     virtual void OnKeyboardRelease(int dik) override;
     virtual void OnKeyboardHold(int dik) override;
     virtual void OnGyroscopeMove(Fvector3 value) override;
-    virtual CInventory* GetInventory() override {return nullptr;};
+    virtual CInventory* GetInventory() override {return nullptr;}
     virtual void cam_Update(float dt, float fov=90.0f) override;
 
     virtual void renderable_Render() override;
@@ -71,11 +71,11 @@ public:
 
     virtual bool attach_Actor(CGameObject* actor) override;
     virtual void detach_Actor() override;
-    virtual bool allowWeapon() const override {return m_bAllowWeapon;};
-    virtual bool HUDView() const override {return true;};
-    virtual Fvector ExitPosition() override { return m_exit_position; };
+    virtual bool allowWeapon() const override {return m_bAllowWeapon;}
+    virtual bool HUDView() const override {return true;}
+    virtual Fvector ExitPosition() override { return m_exit_position; }
 
-    virtual CCameraBase* Camera() override {return camera;};
+    virtual CCameraBase* Camera() override {return camera;}
 
     virtual void Action(u16 id, u32 flags) override;
     virtual void SetParam(int id, Fvector2 val) override;

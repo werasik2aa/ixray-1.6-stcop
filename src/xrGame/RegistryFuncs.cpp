@@ -54,7 +54,7 @@ bool ReadRegistryValue(const char* rKeyName, DWORD rKeyType, void* value)
     memcpy(value, rBuf, KeyValueSize);
 #endif
     return true;
-};
+}
 
 bool WriteRegistryValue(const char* rKeyName, DWORD rKeyType, const void* value)
 {
@@ -107,7 +107,7 @@ bool WriteRegistryValue(const char* rKeyName, DWORD rKeyType, const void* value)
     if (hKey) RegCloseKey(hKey);
 #endif
     return true;
-};
+}
 
 bool ReadRegistry_StrValue(const char* rKeyName, char* value)
 {

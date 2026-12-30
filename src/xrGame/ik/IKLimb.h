@@ -18,7 +18,7 @@ class CObject;
 class motion_marks;
 class ik_goal_matrix;
 
-namespace extrapolation { class points; };
+namespace extrapolation { class points; }
 class CIKLimb {
 private:
 //			friend		class	ik_limb_state;

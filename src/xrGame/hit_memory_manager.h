@@ -16,7 +16,7 @@
 
 namespace MemorySpace {
     struct CHitObject;
-};
+}
 
 class CEntityAlive;
 class CCreature;

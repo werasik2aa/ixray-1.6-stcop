@@ -97,7 +97,7 @@ void CUIMpAdminMenu::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
             R_ASSERT(m_pActiveDialog);
             m_pActiveDialog->SendMessage(pWnd, msg, pData);
         }
-    };
+    }
 }
 bool CUIMpAdminMenu::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {

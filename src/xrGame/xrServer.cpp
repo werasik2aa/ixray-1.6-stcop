@@ -155,7 +155,7 @@ IClient* xrServer::client_Find_Get(ClientID ID)
     net_players.AddNewClient(newCL);
 
     return newCL;
-};
+}
 
 u32 g_sv_Client_Reconnect_Time = 3;
 
@@ -181,7 +181,7 @@ void xrServer::client_Destroy(IClient* C)
             P.w_u16(GE_DESTROY);
             P.w_object_id(pS->ID);
             SendBroadcast(C->ID, P, net_flags(true, true));
-        };
+        }
 
         DelayedPacket pp;
         pp.SenderID = alife_client->ID;
@@ -1292,7 +1292,7 @@ void xrServer::Server_Client_Check(IClient* CL)
         if (!CL->flags.bConnected)
         {
             SV_Client = nullptr;
-        };
+        }
         return;
     }
 
@@ -1385,7 +1385,7 @@ void xrServer::OnChatMessage(NET_Packet* P, xrClientData* CL)
     mesenger.m_sender_ps = CL->ps;
     mesenger.m_packet = P;
     ForEachClientDoSender(mesenger);
-};
+}
 
 void xrServer::OnVoiceMessage(NET_Packet& P, ClientID sender)
 {
@@ -1455,7 +1455,7 @@ void xrServer::OnVoiceMessage(NET_Packet& P, ClientID sender)
     tmp_functor.m_voiceDistanceSqr = voiceDistanceSqr;
 
     ForEachClientDo(tmp_functor);
-};
+}
 
 #ifdef DEBUG
 
@@ -1553,7 +1553,7 @@ void xrServer::ProceedDelayedPackets()
         m_aDelayedPackets.pop_front();
     }
     DelayedPackestCS.Leave();
-};
+}
 
 void xrServer::AddDelayedPacket(NET_Packet& Packet, ClientID Sender)
 {
@@ -2321,7 +2321,7 @@ void xrServer::SendConnectResult(IClient* CL, u8 res, u8 res1, char* ResultStr)
 
         return;
     }
-};
+}
 
 void xrServer::SendProfileCreationError(IClient* CL, char const* reason)
 {
@@ -2353,7 +2353,7 @@ void xrServer::Check_GameSpy_CDKey_Success(IClient* CL)
     }
     //-------------------------------------------------------------
     RequestClientDigest(CL);
-};
+}
 
 bool g_SV_Disable_Auth_Check = false;
 
@@ -2942,7 +2942,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
     {
         R_ASSERT(receiver->owner);
         receiver->OnEvent(P, type, timestamp, sender);
-    };
+    }
 
     switch (type)
     {
@@ -3080,7 +3080,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             {
                 P.B.data.resize(P.B.data.size()-4);
                 P.w_u32(sender.value());
-            };
+            }
             game->AddDelayedEvent(P, GAME_EVENT_ON_HIT, 0, ClientID());
         }
         break;
@@ -3151,7 +3151,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 {
                     e_src = C->owner;
                 }
-            };
+            }
             VERIFY(e_src);
             if (!e_src)
             {
@@ -3439,13 +3439,13 @@ void xrServer::Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, A
 
             pEventPack->w_u8(u8(tmpP.B.data.size()));
             pEventPack->w(tmpP.B.data.data(), tmpP.B.data.size());
-        };
+        }
 
         game->u_EventGen(tmpP, GE_DESTROY, id_dest);
 
         pEventPack->w_u8(u8(tmpP.B.data.size()));
         pEventPack->w(tmpP.B.data.data(), tmpP.B.data.size());
-    };
+    }
 
     if (nullptr == pEPack && nullptr != pEventPack)
     {
@@ -3557,7 +3557,7 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time,
     if (alife_entity && !alife_entity->g_Alive() && !IsGameTypeSingleCompatible())
     {
         return;
-    };
+    }
 
     // Game allows ownership of entity
     if (game->OnTouch(id_parent, id_entity, bForced))

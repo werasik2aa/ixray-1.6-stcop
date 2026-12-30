@@ -16,7 +16,7 @@
 game_sv_Single::game_sv_Single()
 {
     m_type = eGameIDSingle;
-};
+}
 
 game_sv_Single::~game_sv_Single()
 {

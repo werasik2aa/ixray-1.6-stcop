@@ -92,7 +92,7 @@ void player_hud_motion_container::load(IKinematicsAnimated* model, const shared_
             }
             xr_string str = res.substr(5);
             res = "anm_" + str;
-        };
+        }
 
         if (strstr(data.first.c_str(), "anm_bp_") == data.first.c_str())
         {

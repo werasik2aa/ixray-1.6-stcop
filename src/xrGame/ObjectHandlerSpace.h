@@ -99,4 +99,4 @@ namespace ObjectHandlerSpace {
         eWorldOperatorNoItemsIdle = u32((u16(-1) << 16) | eWorldOperatorIdle),
         eWorldOperatorDummy = u32(-1),
     };
-};
+}

@@ -336,7 +336,7 @@ public:
     virtual DLL_Pure *_construct() override;
 
 public:
-    virtual CGameObject* cast_game_object() override {return this;};
+    virtual CGameObject* cast_game_object() override {return this;}
     virtual CInventoryItem* cast_inventory_item() override {return this;}
     virtual CAttachableItem* cast_attachable_item() override {return this;}
     virtual CEatableItem* cast_eatable_item() override {return this;}
@@ -346,7 +346,7 @@ public:
     virtual CCreature* cast_creature() override {return this;}
     virtual CScriptEntity* cast_script_entity() override {return this;}
     virtual CWeapon* cast_weapon() override {return NULL;}
-    virtual CAI_Rat *dcast_Rat() {return this;};
+    virtual CAI_Rat *dcast_Rat() {return this;}
 
 public:
     virtual bool renderable_ShadowReceive() override;
@@ -398,7 +398,7 @@ public:
     virtual const SRotation Orientation() const override
     {
         return (inherited::Orientation());
-    };
+    }
 public:
     virtual void make_Interpolation() override;
     virtual void PH_B_CrPr() override; // actions & operations before physic correction-prediction steps

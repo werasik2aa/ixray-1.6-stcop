@@ -79,10 +79,10 @@ void CAI_Dog::Load(const char* section)
 
 
     if (pSettings->line_exist(section,"min_move_dist")) {
-        min_move_dist = pSettings->r_u32(section,"min_move_dist");;
+        min_move_dist = pSettings->r_u32(section,"min_move_dist");
     }
     if (pSettings->line_exist(section,"max_move_dist")) {
-        max_move_dist = pSettings->r_u32(section,"max_move_dist");;
+        max_move_dist = pSettings->r_u32(section,"max_move_dist");
     }
     if (max_move_dist < min_move_dist)
     {

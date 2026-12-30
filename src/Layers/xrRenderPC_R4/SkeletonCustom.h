@@ -252,7 +252,7 @@ protected:
     virtual CBoneData* CreateBoneData(u16 ID){return new CBoneData(ID);}
     virtual void IBoneInstances_Create();
     virtual void IBoneInstances_Destroy();
-    void Visibility_Invalidate() { Update_Visibility=true; };
+    void Visibility_Invalidate() { Update_Visibility=true; }
     void Visibility_Update() ;
 
     void LL_Validate();

@@ -45,7 +45,7 @@ public:
                     CUIStaticItem();
     IC void SetSize(const Fvector2& sz) {vSize.set(sz); uFlags.set(flValidSize, true); }
     void SetTextureRect(const Frect& r) {TextureRect = r; uFlags.set(flValidTextureRect,true);}
-    const Frect& GetTextureRect() const {return TextureRect;};
+    const Frect& GetTextureRect() const {return TextureRect;}
 
     IC Fvector2 GetSize() {return vSize;}
 

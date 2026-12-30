@@ -110,7 +110,7 @@ void CBlender_Particle::Compile(CBlender_Compile& C)
                 case 3: C.r_Pass("particle", "particle", FALSE, TRUE, FALSE, TRUE, D3DBLEND_DESTCOLOR, D3DBLEND_ZERO, TRUE, 0); break; // MUL
                 case 4: C.r_Pass("particle", "particle", FALSE, TRUE, FALSE, TRUE, D3DBLEND_DESTCOLOR, D3DBLEND_SRCCOLOR, TRUE, 0); break; // MUL_2X
                 case 5: C.r_Pass("particle", "particle_add", FALSE, TRUE, FALSE, TRUE, D3DBLEND_SRCALPHA, D3DBLEND_ONE, TRUE, 0); break; // ALPHA-ADD
-            };
+            }
 
             C.r_dx10Texture("s_base", C.L_textures[0]);
             C.r_dx10Texture("s_position", "$user$position");
@@ -122,5 +122,5 @@ void CBlender_Particle::Compile(CBlender_Compile& C)
             C.r_End();
             break;
         }
-    };
+    }
 }

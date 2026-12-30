@@ -120,7 +120,7 @@ virtual void load(NET_Packet &tNetPacket) override;
 
                                     CSE_Abstract(const char* caSection);
 virtual ~CSE_Abstract() override;
-    virtual void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender){};
+    virtual void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender){}
 #if !defined(XRGAME_EXPORTS)
     virtual void FillProps(const char* pref, PropItemVec &items);
     virtual void FillProp(const char* pref, PropItemVec &items);
@@ -128,10 +128,10 @@ virtual ~CSE_Abstract() override;
     virtual void on_render(CDUInterface* du, ISE_AbstractLEOwner* owner_, bool bSelected, const Fmatrix& parent,int priority, bool strictB2F){}
     virtual visual_data* visual_collection() const { return 0; }
     virtual u32 visual_collection_size() const { return 0; }
-    virtual void set_additional_info(void* info) {};
+    virtual void set_additional_info(void* info) {}
 #endif
 #endif
-    virtual bool Net_Relevant(){return false;}; // !!!! WARNING!!!
+    virtual bool Net_Relevant(){return false;} // !!!! WARNING!!!
     //
 virtual void Spawn_Write(NET_Packet &tNetPacket, bool bLocal) override;
 virtual bool Spawn_Read(NET_Packet &tNetPacket) override;
@@ -142,8 +142,8 @@ virtual const char* name_replace() const override;
 virtual void set_name(const char* s) override
     {
         s_name = s;
-    };
-virtual void set_name_replace(const char* s) override {xr_free(s_name_replace); s_name_replace = xr_strdup(s);};
+    }
+virtual void set_name_replace(const char* s) override {xr_free(s_name_replace); s_name_replace = xr_strdup(s);}
 virtual Fvector& position() override;
 virtual Fvector& angle() override;
 virtual Flags16& flags() override;
@@ -188,8 +188,8 @@ virtual bool validate() override;
     virtual CSE_ALifeItemPDA *cast_item_pda() {return nullptr;}
 
     // For new sync system
-    virtual void SyncRead(NET_Packet& Packet) {};
-    virtual void SyncWrite(NET_Packet& Packet) {};
+    virtual void SyncRead(NET_Packet& Packet) {}
+    virtual void SyncWrite(NET_Packet& Packet) {}
 };
 
 #pragma warning(pop)

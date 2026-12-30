@@ -38,7 +38,7 @@ BulletData::BulletData(shared_str FName, shared_str WName, SBullet* pBullet)
     HitRefCount = 0;
     HitResponds = 0;
     Removed = false;
-};
+}
 
 u32 const HitData::net_packet_size = (3*2*sizeof(float) + 1 + 2 + 1 + 1);
 void HitData::net_save(NET_Packet* P, victims_table const & vt, bone_table const & bt)
@@ -50,7 +50,7 @@ void HitData::net_save(NET_Packet* P, victims_table const & vt, bone_table const
     P->w_s16(BoneID);
     P->w_u8(Deadly ? 1 : 0);
     P->w_u8(count);
-};
+}
 void HitData::net_load(NET_Packet* P, victims_table const & vt, bone_table const & bt)
 {
     P->r_vec3(Pos0);
@@ -61,7 +61,7 @@ void HitData::net_load(NET_Packet* P, victims_table const & vt, bone_table const
     Deadly = !!P->r_u8();
     count = P->r_u8();
     Completed = true;
-};
+}
 
 Weapon_Statistic::Weapon_Statistic(const char* Name)
 {
@@ -77,7 +77,7 @@ Weapon_Statistic::Weapon_Statistic(const char* Name)
     m_bleed_kills = 0;
 
     ZeroMemory(m_Basket, sizeof(m_Basket));
-};
+}
 
 Weapon_Statistic::~Weapon_Statistic() = default;
 
@@ -91,7 +91,7 @@ void Weapon_Statistic::net_save(NET_Packet* P, victims_table const & vt, bone_ta
         victims_table const & vtable;
         bone_table const & btable;
 
-        CompleteFilter& operator=(CompleteFilter & copy) { return *this; }; //C4512
+        CompleteFilter& operator=(CompleteFilter & copy) { return *this; } //C4512
     public:
 
 
@@ -101,7 +101,7 @@ void Weapon_Statistic::net_save(NET_Packet* P, victims_table const & vt, bone_ta
             vtable(vt),
             btable(bt)
         {
-        };
+        }
         bool operator()(HitData & hit)
         {
             if (hit.Completed)
@@ -134,7 +134,7 @@ void Weapon_Statistic::net_save(NET_Packet* P, victims_table const & vt, bone_ta
         m_Hits.end()
     );
     P->w_seek(hit_count_position, &complete_hits, sizeof(complete_hits));
-};
+}
 
 void Weapon_Statistic::net_load(NET_Packet* P, victims_table const & vt, bone_table const & bt)
 {
@@ -151,7 +151,7 @@ void Weapon_Statistic::net_load(NET_Packet* P, victims_table const & vt, bone_ta
         NewHit.net_load(P, vt, bt);
         m_Hits.push_back(NewHit);
     }
-};
+}
 
 u32 const victims_table::header_count_size = sizeof(u8);
 u8 victims_table::get_id_by_name(shared_str const & player_name) const
@@ -217,7 +217,7 @@ u32 const bone_table::header_count_size = sizeof(u16);
 class bone_id_searcher
 {
     s16 const & id;
-    bone_id_searcher& operator=(bone_id_searcher& copy) { return *this; };
+    bone_id_searcher& operator=(bone_id_searcher& copy) { return *this; }
 public:
     bone_id_searcher(s16 const & id_to_search) : id(id_to_search) {}
     bool operator()(bone_table::bone_table_t::value_type const & item)
@@ -242,7 +242,7 @@ bool bone_table::add_bone(shared_str const & bone_name, s16 bone_id)
     class bone_name_searcher
     {
         shared_str const & name;
-        bone_name_searcher& operator=(bone_name_searcher& copy) { return *this; };
+        bone_name_searcher& operator=(bone_name_searcher& copy) { return *this; }
     public:
         bone_name_searcher(shared_str const & name_to_search) : name(name_to_search) {}
         bool operator()(bone_table::bone_table_t::value_type const & item)
@@ -306,12 +306,12 @@ Player_Statistic::Player_Statistic(const char* Name)
     ZeroMemory(m_dwNumRespawned, sizeof(m_dwNumRespawned));
     ZeroMemory(m_dwArtefacts, sizeof(m_dwArtefacts));
     ZeroMemory(m_dwSpecialKills, sizeof(m_dwSpecialKills));
-};
+}
 
 Player_Statistic::~Player_Statistic()
 {
     aWeaponStats.clear();
-};
+}
 
 u32 Player_Statistic::create_victims_table(victims_table & victims_table)
 {
@@ -376,7 +376,7 @@ void Player_Statistic::net_save(NET_Packet* P)
         P->w_stringZ(WS.WName);
         WS.net_save(P, vict_table, bone_table);
     }
-};
+}
 
 void Player_Statistic::net_load(NET_Packet* P)
 {
@@ -402,14 +402,14 @@ void Player_Statistic::net_load(NET_Packet* P)
         R_ASSERT(tmp_wst_it != aWeaponStats.end());
         tmp_wst_it->net_load(P, vict_table, bone_table);
     }
-};
+}
 
 WeaponUsageStatistic::WeaponUsageStatistic()
 {
     Clear();
     m_dwUpdateTimeDelta = 30000; //30 seconds
     m_bCollectStatistic = false;
-};
+}
 
 void WeaponUsageStatistic::Clear()
 {
@@ -425,12 +425,12 @@ void WeaponUsageStatistic::Clear()
 
     m_dwLastUpdateTime = Level().timeServer();
     mFileName[0] = 0;
-};
+}
 
 WeaponUsageStatistic::~WeaponUsageStatistic()
 {
     m_dwLastRequestSenderID = 0;
-};
+}
 
 bool WeaponUsageStatistic::GetPlayer(const char* PlayerName, PLAYERS_STATS_it& pPlayerI)
 {
@@ -452,9 +452,9 @@ PLAYERS_STATS_it WeaponUsageStatistic::FindPlayer(const char* PlayerName)
 #endif // #ifdef DEBUG
         aPlayersStatistic.push_back(Player_Statistic(PlayerName));
         pPlayerI = aPlayersStatistic.end()-1;
-    };
+    }
     return pPlayerI;
-};
+}
 
 void WeaponUsageStatistic::ChangePlayerName(const char* from, const char* to)
 {
@@ -478,7 +478,7 @@ WEAPON_STATS_it Player_Statistic::FindPlayersWeapon(const char* WeaponName)
 #endif // #ifdef DEBUG
     }
     return pWeaponI;
-};
+}
 
 bool WeaponUsageStatistic::FindBullet(u32 BulletID, ABULLETS_it& Bullet_It)
 {
@@ -492,7 +492,7 @@ bool Weapon_Statistic::FindHit(u32 BulletID, HITS_VEC_it& Hit_it)
     Hit_it = std::find(m_Hits.begin(), m_Hits.end(),BulletID);
     if (Hit_it == m_Hits.end() || (*Hit_it) != BulletID) return false;
     return true;
-};
+}
 
 void WeaponUsageStatistic::RemoveBullet(ABULLETS_it& Bullet_it)
 {
@@ -505,7 +505,7 @@ void WeaponUsageStatistic::RemoveBullet(ABULLETS_it& Bullet_it)
     if (WeaponIt->FindHit(Bullet_it->Bullet.m_dwID, HitIt))
     {
         HitIt->Completed = true;
-    };
+    }
     //-------------------------------------------------------------
     *Bullet_it = ActiveBullets.back();
     ActiveBullets.pop_back();
@@ -524,7 +524,7 @@ void WeaponUsageStatistic::OnWeaponBought(game_PlayerState* ps, const char* Weap
     if (ps->money_for_round > 500)
     {
         BasketPos = (ps->money_for_round-1)/1000 + 1;
-    };
+    }
     u8 team_index = ConvertToTeamIndex(ps->team);
     u8 bascet_pos = static_cast<u8>(BasketPos);
     if ((team_index >= STAT_TEAM_COUNT) ||
@@ -533,7 +533,7 @@ void WeaponUsageStatistic::OnWeaponBought(game_PlayerState* ps, const char* Weap
         return;
     }
     WeaponIt->m_Basket[team_index][bascet_pos]++;
-};
+}
 
 void WeaponUsageStatistic::OnBullet_Fire(SBullet* pBullet, const CCartridge& cartridge)
 {
@@ -595,7 +595,7 @@ void WeaponUsageStatistic::OnBullet_Hit(SBullet* pBullet, ALife::_OBJECT_ID Targ
         NewHit.count = 1;
         //---------------------------
         WeaponIt->add_hit(NewHit);
-    };
+    }
 
 }
 
@@ -621,13 +621,13 @@ void WeaponUsageStatistic::OnBullet_Check_Request(SHit* pHDS)
     {
         m_Requests.push_back(Bullet_Check_Array(SenderID));
         pSenderI = m_Requests.end()-1;
-    };
+    }
 
     (*pSenderI).Requests.push_back(Bullet_Check_Request(BulletID, BoneID));
     m_dwLastRequestSenderID = SenderID;
 
 //	HitChecksReceived++;
-};
+}
 
 void WeaponUsageStatistic::OnBullet_Check_Result(bool Result)
 {
@@ -649,7 +649,7 @@ void WeaponUsageStatistic::OnBullet_Check_Result(bool Result)
         }
         m_dwLastRequestSenderID = 0;
     }
-};
+}
 
 void WeaponUsageStatistic::Send_Check_Respond()
 {
@@ -684,7 +684,7 @@ void WeaponUsageStatistic::Send_Check_Respond()
                 else
                 {
                     *(pSFalse++) = curBChR.BulletID;
-                };
+                }
                 *(BChA_Request.Requests.begin() + j) = BChA_Request.Requests.back();
                 BChA_Request.Requests.pop_back();
             }
@@ -719,7 +719,7 @@ void WeaponUsageStatistic::On_Check_Respond(NET_Packet* P)
         {
             Msg("! Warning: No bullet found! ID[%d]", BulletID);
             continue;
-        };
+        }
         BulletIt->HitResponds++;
         RemoveBullet(BulletIt);
     }
@@ -732,7 +732,7 @@ void WeaponUsageStatistic::On_Check_Respond(NET_Packet* P)
         {
             Msg("! Warning: No bullet found! ID[%d]", BulletID);
             continue;
-        };
+        }
         BulletIt->HitResponds++;
 
         //---------------------------------------------------------------
@@ -755,7 +755,7 @@ void WeaponUsageStatistic::On_Check_Respond(NET_Packet* P)
         //---------------------------------------------------------------
         RemoveBullet(BulletIt);
     }
-};
+}
 
 void WeaponUsageStatistic::OnPlayerBringArtefact(game_PlayerState* ps)
 {
@@ -784,7 +784,7 @@ void WeaponUsageStatistic::OnPlayerAddMoney(game_PlayerState* ps, s32 MoneyAmoun
     if (!ps || MoneyAmount<=0) return;
     Player_Statistic& PlayerStat = *(FindPlayer(ps->getName()));
     PlayerStat.m_dwCurMoneyRoundDelta += MoneyAmount;
-};
+}
 
 void WeaponUsageStatistic::OnPlayerKillPlayer(game_PlayerState* ps, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType)
 {
@@ -804,7 +804,7 @@ void WeaponUsageStatistic::OnPlayerKillPlayer(game_PlayerState* ps, KILL_TYPE Ki
             PlayerStat.m_dwSpecialKills[2]++;break;
     case SKT_EYESHOT:
             PlayerStat.m_dwSpecialKills[3]++;break;
-    };
+    }
 }
 
 void WeaponUsageStatistic::OnExplosionKill(game_PlayerState* ps, const SHit& hit)
@@ -911,7 +911,7 @@ void WeaponUsageStatistic::OnPlayerKilled(game_PlayerState* ps)
     Player_Statistic& PlayerStat = *(FindPlayer(ps->getName()));
     PlayerStat.m_dwTotalMoneyRound[team] += PlayerStat.m_dwCurMoneyRoundDelta;
     m_dwTotalPlayersMoneyRound[team] += PlayerStat.m_dwCurMoneyRoundDelta;
-};
+}
 
 void WeaponUsageStatistic::SVUpdateAliveTimes()
 {
@@ -921,7 +921,7 @@ void WeaponUsageStatistic::SVUpdateAliveTimes()
     class alive_time_updator
     {
         WeaponUsageStatistic & owner;
-        alive_time_updator& operator=(alive_time_updator& copy) { return *this; };
+        alive_time_updator& operator=(alive_time_updator& copy) { return *this; }
     public:
         alive_time_updator(WeaponUsageStatistic & stats_owner) :
             owner(stats_owner)
@@ -977,7 +977,7 @@ void WeaponUsageStatistic::Update()
         P.w_u32(Level().timeServer());
         Level().Send(P);
     }
-};
+}
 
 void WeaponUsageStatistic::OnUpdateRequest(NET_Packet*)
 {
@@ -998,7 +998,7 @@ void WeaponUsageStatistic::OnUpdateRequest(NET_Packet*)
     PS.net_save(&P);
     //-------------------------------------------------
     Level().Send(P);
-};
+}
 
 void WeaponUsageStatistic::OnUpdateRespond(NET_Packet* P, shared_str const & sender_digest, u32 sender_pid)
 {
@@ -1013,7 +1013,7 @@ void WeaponUsageStatistic::OnUpdateRespond(NET_Packet* P, shared_str const & sen
     PS.PID = sender_pid;
     Msg("--- CL: On Update Respond from [%s]", PName.c_str());
     PS.net_load(P);
-};
+}
 
 void WeaponUsageStatistic::SetCollectData(bool Collect)
 {

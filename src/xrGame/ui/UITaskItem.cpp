@@ -258,7 +258,7 @@ void CUITaskSubItem::UpdateColor()
         break;
     default:
         NODEFAULT;
-    };
+    }
 }
 
 void CUITaskSubItem::Update()

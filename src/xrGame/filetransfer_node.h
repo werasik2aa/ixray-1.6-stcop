@@ -12,8 +12,8 @@ public:
     file_reader(const file_reader&) = delete;
     file_reader& operator= (const file_reader&) = delete;
 
-                    file_reader() {};
-    virtual ~file_reader() {};
+                    file_reader() {}
+    virtual ~file_reader() {}
 
     virtual bool make_data_packet(NET_Packet & packet, u32 chunk_size) = 0;
     virtual bool is_first_packet() = 0;
@@ -116,7 +116,7 @@ public:
     //inline	shared_str const &	get_file_name	() { return m_file_name; };
     bool opened() const;
     //inline	IReader*			get_reader		() { return m_reader; };
-    inline u32 const get_chunk_size() const { return m_chunk_size; };
+    inline u32 const get_chunk_size() const { return m_chunk_size; }
 }; //class filetransfer_node
 
 } //namespace file_transfer

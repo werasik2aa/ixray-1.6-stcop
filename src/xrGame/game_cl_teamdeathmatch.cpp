@@ -37,7 +37,7 @@ const shared_str game_cl_TeamDeathmatch::GetTeamMenu(s16 team)
         break;
     default:
         NODEFAULT;
-    };
+    }
 #ifdef DEBUG
     return nullptr;
 #endif// DEBUG
@@ -108,7 +108,7 @@ void game_cl_TeamDeathmatch::net_import_state(NET_Packet& P)
                 if (Level().CurrentViewEntity())
                     PlaySndMessage(ID_TEAMS_EQUAL);
         }
-    };
+    }
 }
 void game_cl_TeamDeathmatch::TranslateGameMessage(u32 msg, NET_Packet& P)
 {
@@ -164,7 +164,7 @@ void game_cl_TeamDeathmatch::TranslateGameMessage(u32 msg, NET_Packet& P)
 
     default:
         inherited::TranslateGameMessage(msg,P);
-    };
+    }
 }
 
 void game_cl_TeamDeathmatch::SetGameUI(CUIGameCustom* uigame)
@@ -172,7 +172,7 @@ void game_cl_TeamDeathmatch::SetGameUI(CUIGameCustom* uigame)
     inherited::SetGameUI(uigame);
     m_game_ui = smart_cast<CUIGameTDM*>(uigame);
     R_ASSERT(m_game_ui);
-};
+}
 
 CUIGameCustom* game_cl_TeamDeathmatch::createGameUI()
 {
@@ -215,7 +215,7 @@ void game_cl_TeamDeathmatch::OnMapInfoAccept()
     if (CanCallTeamSelectMenu())
         m_game_ui->m_pUITeamSelectWnd->ShowDialog(true);
 //.		m_game_ui->StartStopMenu(m_game_ui->m_pUITeamSelectWnd, true);
-};
+}
 
 void game_cl_TeamDeathmatch::OnTeamMenuBack()
 {
@@ -223,7 +223,7 @@ void game_cl_TeamDeathmatch::OnTeamMenuBack()
     {
         m_game_ui->StartStopMenu(m_game_ui->m_pMapDesc, true);
     }
-};
+}
 
 void game_cl_TeamDeathmatch::OnTeamMenu_Cancel()
 {
@@ -240,14 +240,14 @@ void game_cl_TeamDeathmatch::OnTeamMenu_Cancel()
         }
     }
     m_bMenuCalledFromReady = false;
-};
+}
 
 void game_cl_TeamDeathmatch::OnSkinMenuBack()
 {
     if (CanCallTeamSelectMenu())
         m_game_ui->m_pUITeamSelectWnd->ShowDialog(true);
 //.		m_game_ui->StartStopMenu(m_game_ui->m_pUITeamSelectWnd, true);
-};
+}
 
 void game_cl_TeamDeathmatch::OnSpectatorSelect()
 {
@@ -285,7 +285,7 @@ void game_cl_TeamDeathmatch::OnTeamSelect(int Team)
         l_pPlayer->u_EventSend(P);
         //-----------------------------------------------------------------
         m_bSkinSelected = false;
-    };
+    }
     //-----------------------------------------------------------------
     m_bTeamSelected = true;
     //---------------------------
@@ -293,7 +293,7 @@ void game_cl_TeamDeathmatch::OnTeamSelect(int Team)
 //	{
 //		OnKeyboardPress(kJUMP);
 //	}
-};
+}
 //-----------------------------------------------------------------
 void game_cl_TeamDeathmatch::SetCurrentBuyMenu()
 {
@@ -313,9 +313,9 @@ void game_cl_TeamDeathmatch::SetCurrentBuyMenu()
         {
             LoadTeamDefaultPresetItems(GetTeamMenu(team_index), pCurBuyMenu, &PresetItemsTeam2);
             pCurPresetItems = &PresetItemsTeam2;
-        };
+        }
         LoadDefItemsForRank(pCurBuyMenu);
-    };
+    }
 
     if (!pCurBuyMenu) return;
 
@@ -325,7 +325,7 @@ void game_cl_TeamDeathmatch::SetCurrentBuyMenu()
     else
         pCurBuyMenu->IgnoreMoneyAndRank(false);
     //-----------------------------------
-};
+}
 
 void game_cl_TeamDeathmatch::SetCurrentSkinMenu()
 {
@@ -347,7 +347,7 @@ void game_cl_TeamDeathmatch::SetCurrentSkinMenu()
 
     xr_delete(pCurSkinMenu);
     pCurSkinMenu = InitSkinMenu(new_team);
-};
+}
 
 bool game_cl_TeamDeathmatch::CanBeReady()
 {
@@ -366,7 +366,7 @@ bool game_cl_TeamDeathmatch::CanBeReady()
     }
 
     return inherited::CanBeReady();
-};
+}
 
 char* game_cl_TeamDeathmatch::getTeamSection(int Team)
 {
@@ -382,8 +382,8 @@ char* game_cl_TeamDeathmatch::getTeamSection(int Team)
         }break;
     default:
         return nullptr;
-    };
-};
+    }
+}
 
 #include "../xrEngine/string_table.h"
 #include "ui/TeamInfo.h"
@@ -441,8 +441,8 @@ void game_cl_TeamDeathmatch::shedule_Update(u32 dt)
                     {
                         if (!m_bTeamSelected)
                             m_game_ui->SetPressJumpMsgCaption("mp_press_jump2select_team");
-                    };
-                };
+                    }
+                }
                 SetScore();
 
                 if (local_player->testFlag(GAME_PLAYER_FLAG_ONBASE) &&
@@ -461,12 +461,12 @@ void game_cl_TeamDeathmatch::shedule_Update(u32 dt)
                 {
                     m_bBuyEnabled = true;
                 }
-            };
+            }
         }break;
     default:
         {
         }break;
-    };
+    }
 
 }
 
@@ -481,7 +481,7 @@ void game_cl_TeamDeathmatch::SetScore()
                 m_game_ui->SetScoreCaption(teams[0].score, teams[1].score);
         }
     }
-};
+}
 
 bool game_cl_TeamDeathmatch::OnKeyboardPress(int key)
 {
@@ -492,7 +492,7 @@ bool game_cl_TeamDeathmatch::OnKeyboardPress(int key)
             m_game_ui->m_pUITeamSelectWnd->ShowDialog(true);
 
         return true;
-    };
+    }
 
     return false;
 }
@@ -501,12 +501,12 @@ bool game_cl_TeamDeathmatch::IsEnemy(game_PlayerState* ps)
 {
     if (!local_player) return false;
     return local_player->team != ps->team;
-};
+}
 
 bool game_cl_TeamDeathmatch::IsEnemy(CEntityAlive* ea1, CEntityAlive* ea2)
 {
     return (ea1->g_Team() != ea2->g_Team());
-};
+}
 
 #define PLAYER_NAME_COLOR 0xff40ff40
 
@@ -550,9 +550,9 @@ void game_cl_TeamDeathmatch::OnRender()
                 Fvector IPos = pTS->IndicatorPos;
                 IPos.y += dup;
                 pActor->RenderIndicator(IPos, pTS->Indicator_r1, pTS->Indicator_r2, pTS->IndicatorShader);
-            };
+            }
         }
-    };
+    }
     inherited::OnRender();
 }
 
@@ -586,7 +586,7 @@ bool game_cl_TeamDeathmatch::CanCallBuyMenu()
         return false;
 
     return m_bBuyEnabled;
-};
+}
 
 bool game_cl_TeamDeathmatch::CanCallSkinMenu()
 {
@@ -596,7 +596,7 @@ bool game_cl_TeamDeathmatch::CanCallSkinMenu()
     if (!m_bTeamSelected) return false;
 
     return inherited::CanCallSkinMenu();
-};
+}
 
 bool game_cl_TeamDeathmatch::CanCallInventoryMenu()
 {
@@ -605,7 +605,7 @@ bool game_cl_TeamDeathmatch::CanCallInventoryMenu()
         return false;
 
     return inherited::CanCallInventoryMenu();
-};
+}
 
 bool game_cl_TeamDeathmatch::CanCallTeamSelectMenu()
 {
@@ -618,15 +618,15 @@ bool game_cl_TeamDeathmatch::CanCallTeamSelectMenu()
     if (pCurBuyMenu && pCurBuyMenu->IsShown())
     {
         return false;
-    };
+    }
     if (pCurSkinMenu && pCurSkinMenu->IsShown())
     {
         return false;
-    };
+    }
 
     m_game_ui->m_pUITeamSelectWnd->SetCurTeam(ModifyTeam(local_player->team));
     return true;
-};
+}
 
 #define FRIEND_LOCATION	"mp_friend_location"
 
@@ -645,7 +645,7 @@ void game_cl_TeamDeathmatch::UpdateMapLocations()
             {
                 Level().MapManager().RemoveMapLocation(FRIEND_LOCATION, id);
                 continue;
-            };
+            }
 
             CObject* pObject = Level().Objects.net_Find(id);
             if (pObject == nullptr || pObject->cast_actor() == nullptr) continue;
@@ -654,16 +654,16 @@ void game_cl_TeamDeathmatch::UpdateMapLocations()
                 if (Level().MapManager().HasMapLocation(FRIEND_LOCATION, id))
                 {
                     Level().MapManager().RemoveMapLocation(FRIEND_LOCATION, id);
-                };
+                }
                 continue;
-            };
+            }
             if (!Level().MapManager().HasMapLocation(FRIEND_LOCATION, id))
             {
                 (Level().MapManager().AddMapLocation(FRIEND_LOCATION, id))->EnablePointer();
             }
         }
-    };
-};
+    }
+}
 
 void game_cl_TeamDeathmatch::LoadSndMessages()
 {
@@ -683,13 +683,13 @@ void game_cl_TeamDeathmatch::LoadSndMessages()
     LoadSndMessage("tdm_snd_messages", "team2_rank2", ID_TEAM2_RANK_2);
     LoadSndMessage("tdm_snd_messages", "team2_rank3", ID_TEAM2_RANK_3);
     LoadSndMessage("tdm_snd_messages", "team2_rank4", ID_TEAM2_RANK_4);
-};
+}
 
 void game_cl_TeamDeathmatch::OnSwitchPhase_InProgress()
 {
     HideBuyMenu();
     if (!m_bSkinSelected) m_bTeamSelected = false;
-};
+}
 
 void game_cl_TeamDeathmatch::OnSwitchPhase(u32 old_phase, u32 new_phase)
 {
@@ -709,7 +709,7 @@ void game_cl_TeamDeathmatch::OnSwitchPhase(u32 old_phase, u32 new_phase)
     default:
         {
         }break;
-    };
+    }
 }
 
 void game_cl_TeamDeathmatch::OnTeamChanged()
@@ -717,7 +717,7 @@ void game_cl_TeamDeathmatch::OnTeamChanged()
     xr_delete(pCurBuyMenu);
     SetCurrentBuyMenu();
     inherited::OnTeamChanged();
-};
+}
 
 void game_cl_TeamDeathmatch::PlayRankChangesSndMessage()
 {
@@ -735,7 +735,7 @@ void game_cl_TeamDeathmatch::PlayRankChangesSndMessage()
             break;
         }
     }
-};
+}
 
 void game_cl_TeamDeathmatch::OnGameMenuRespond_ChangeTeam(NET_Packet& P)
 {
@@ -754,7 +754,7 @@ void game_cl_TeamDeathmatch::OnGameMenuRespond_ChangeTeam(NET_Packet& P)
             pCurSkinMenu->ShowDialog(true);
 //.			m_game_ui->StartStopMenu(pCurSkinMenu, true);
     }
-};
+}
 
 bool game_cl_TeamDeathmatch::IsPlayerInTeam(game_PlayerState* ps, ETeam team)
 {

@@ -33,8 +33,8 @@ public:
     int width,height;
     void *data;
 public:
-    TGAdesc() { data = nullptr; };
-    ~TGAdesc() {};
+    TGAdesc() { data = nullptr; }
+    ~TGAdesc() {}
 
     void maketga(IWriter &fs);
 //	void maketga( int hf );

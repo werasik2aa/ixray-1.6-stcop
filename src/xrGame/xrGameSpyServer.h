@@ -70,7 +70,7 @@ public:
     int GetPlayersCount();
     void OnCDKey_Validation(int LocalID, int res, char* errormsg);
     void OnCDKey_ReValidation(int LocalID, int hint, char* challenge);
-    CGameSpy_QR2* QR2() {return &m_QR2;} ;
+    CGameSpy_QR2* QR2() {return &m_QR2;}
 
     CGameSpy_GCD_Server* GCD_Server() { return &m_GCDServer; }
 
@@ -79,7 +79,7 @@ public:
 
     virtual void Assign_ServerType(string512& res) override;
     virtual void GetServerInfo(CServerInfo* si) override;
-            bool IsPublicServer() const { return m_iReportToMasterServer != 0; };
+            bool IsPublicServer() const { return m_iReportToMasterServer != 0; }
 
 public:
     xrGameSpyServer();
@@ -93,6 +93,6 @@ public:
     virtual IClient* client_Create() override;
 
     virtual u32 OnMessage(NET_Packet& P, ClientID/*DPNID*/ sender) override; // Non-Zero means broadcasting with "flags" as returned
-    virtual void OnError_Add(qr2_error_t error) {};
+    virtual void OnError_Add(qr2_error_t error) {}
 };
 

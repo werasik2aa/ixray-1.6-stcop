@@ -18,9 +18,9 @@ public:
                     CUIButtonHint();
     virtual ~CUIButtonHint();
     CUIWindow* Owner() {return m_ownerWnd;}
-    void Discard() {m_ownerWnd=NULL;};
+    void Discard() {m_ownerWnd=NULL;}
     void OnRender();
-    void Draw_() {m_enabledOnFrame = true;};
+    void Draw_() {m_enabledOnFrame = true;}
     void SetHintText(CUIWindow* w, const char* text);
     void SetTextStyle(CGameFont* font, u32 color);
 

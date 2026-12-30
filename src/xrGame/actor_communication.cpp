@@ -63,7 +63,7 @@ void CActor::AddEncyclopediaArticle(const CInfoPortion* info_portion) const
             case ARTICLE_DATA::eTaskArticle: p = pda_section::quests;
                 break;
             default: NODEFAULT;
-            };
+            }
             CurrentGameUI()->PdaMenu()->PdaContentsChanged(p);
         }
 

@@ -64,7 +64,7 @@ void CHelicopter::reinit(){
     m_movement.reinit();
     m_body.reinit();
     m_enemy.reinit();
-};
+}
 
 
 void CHelicopter::Load(const char* section)
@@ -333,7 +333,7 @@ void CHelicopter::MoveStep()
             m_movement.curLinearSpeed = 0.0f;
         }
 
-    };
+    }
 
     if (m_body.b_looking_at_point){
         Fvector desired_dir;

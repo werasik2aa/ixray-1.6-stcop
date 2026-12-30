@@ -42,7 +42,7 @@ public:
             void AddDontHasInfo(const char* str);
             void AddGiveInfo(const char* str);
             void AddDisableInfo(const char* str);
-            void SetScriptText(const char* str) {m_sScriptTextFunc = str;};
+            void SetScriptText(const char* str) {m_sScriptTextFunc = str;}
             const char* GetScriptText(const char* str_to_translate, const CGameObject* pSpeakerGO1, const CGameObject* pSpeakerGO2, const char* dialog_id, const char* phrase_id);
 protected:
     //загрузка содержани€ последовательности тагов в контейнер строк

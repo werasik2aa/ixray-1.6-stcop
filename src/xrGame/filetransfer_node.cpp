@@ -10,7 +10,7 @@ using namespace file_transfer;
 disk_file_reader::disk_file_reader(shared_str const & file_name)
 {
     m_reader = FS.r_open(file_name.c_str());
-};
+}
 
 disk_file_reader::~disk_file_reader()
 {
@@ -27,7 +27,7 @@ bool disk_file_reader::make_data_packet(NET_Packet& packet, u32 chunk_size)
         m_reader->advance(size_to_write);
     }
     return m_reader->eof();
-};
+}
 
 bool disk_file_reader::is_first_packet()
 {
@@ -100,7 +100,7 @@ buffers_vector_reader::buffers_vector_reader(buffer_vector<mutable_buffer_t>* bu
         m_buffers.push_back(*i);
     }
     accumulate_size();
-};
+}
 
 buffers_vector_reader::~buffers_vector_reader()
 {

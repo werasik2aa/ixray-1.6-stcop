@@ -20,8 +20,8 @@ public:
     virtual bool UseSKin() const { return false; }
     virtual void SetSkin(CSE_Abstract* E, u16 Team, u16 ID) override;
 
-    virtual const char* type_name() const override { return "freemp"; };
-    void net_Relcase(CObject* O) {};
+    virtual const char* type_name() const override { return "freemp"; }
+    void net_Relcase(CObject* O) {}
 
     void AddMoneyToPlayer(game_PlayerState* ps, s32 amount);
     void SpawnItemToActor(ALife::_OBJECT_ID actorId, const char* name);

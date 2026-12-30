@@ -117,7 +117,7 @@ void demoplay_control::activate_filer(EAction const action, shared_str const & p
         {
             FATAL("unknown action to filter");
         }
-    }; //switch (action)
+    } //switch (action)
 }
 void demoplay_control::deactivate_filter()
 {
@@ -154,7 +154,7 @@ void demoplay_control::deactivate_filter()
         {
             FATAL("unknown action to remove filter");
         }
-    }; //switch (action)
+    } //switch (action)
 }
 void demoplay_control::process_action()
 {

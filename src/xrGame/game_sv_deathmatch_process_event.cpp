@@ -29,7 +29,7 @@ void game_sv_Deathmatch::OnEvent(NET_Packet &P, u16 type, u32 time, ClientID sen
 
     default:
         inherited::OnEvent(P, type, time, sender);
-    };//switch
+    }//switch
 }
 
 

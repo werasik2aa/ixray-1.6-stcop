@@ -679,7 +679,7 @@ void CRenderDevice::Pause(bool bOn, bool bTimer, bool bSound, const char* reason
 bool CRenderDevice::Paused()
 {
     return g_pauseMngr.Paused();
-};
+}
 
 void CRenderDevice::OnWM_Activate(bool active, bool minimized)
 {

@@ -46,7 +46,7 @@ game_cl_Deathmatch::game_cl_Deathmatch()
 
     PresetItemsTeam0.clear();
     PlayerDefItems.clear();
-    pCurPresetItems = nullptr;;
+    pCurPresetItems = nullptr;
 
     pCurSkinMenu = nullptr;
 
@@ -87,7 +87,7 @@ void game_cl_Deathmatch::SetGameUI(CUIGameCustom* uigame)
     inherited::SetGameUI(uigame);
     m_game_ui = smart_cast<CUIGameDM*>(uigame);
     R_ASSERT(m_game_ui);
-};
+}
 
 CUIGameCustom* game_cl_Deathmatch::createGameUI()
 {
@@ -163,38 +163,38 @@ IBuyWnd* game_cl_Deathmatch::InitBuyMenu(const shared_str& BasePriceSection, s16
     if (Team == -1)
     {
         Team = local_player->team;
-    };
+    }
 
     cl_TeamStruct *pTeamSect = &TeamList[ModifyTeam(Team)];
 
     IBuyWnd* pMenu = new BUY_WND_TYPE();
     pMenu->Init(pTeamSect->caSection, BasePriceSection);
     return pMenu;
-};
+}
 
 CUISkinSelectorWnd* game_cl_Deathmatch::InitSkinMenu(s16 Team)
 {
     if (Team == -1)
     {
         Team = local_player->team;
-    };
+    }
 
     cl_TeamStruct *pTeamSect = &TeamList[ModifyTeam(Team)];
 
     CUISkinSelectorWnd* pMenu = new CUISkinSelectorWnd((char*)pTeamSect->caSection.c_str(), Team);
     return pMenu;
-};
+}
 
 void game_cl_Deathmatch::OnMapInfoAccept()
 {
     if (CanCallSkinMenu())
         pCurSkinMenu->ShowDialog(true);
-};
+}
 
 void game_cl_Deathmatch::OnSkinMenuBack()
 {
     m_game_ui->m_pMapDesc->ShowDialog(true);
-};
+}
 
 void game_cl_Deathmatch::OnSkinMenu_Ok()
 {
@@ -215,7 +215,7 @@ void game_cl_Deathmatch::OnSkinMenu_Ok()
     //-----------------------------------------------------------------
     m_bSkinSelected = true;
 
-};
+}
 
 void game_cl_Deathmatch::OnSkinMenu_Cancel()
 {
@@ -228,7 +228,7 @@ void game_cl_Deathmatch::OnSkinMenu_Cancel()
         }
     }
     m_bMenuCalledFromReady = false;
-};
+}
 
 bool game_cl_Deathmatch::CanCallBuyMenu()
 {
@@ -240,19 +240,19 @@ bool game_cl_Deathmatch::CanCallBuyMenu()
     if (Level().CurrentEntity() != nullptr && Level().CurrentEntity()->cast_spectator() == nullptr)
     {
         return false;
-    };
+    }
     if (!m_bSkinSelected || m_bSpectatorSelected) return false;
     if (pCurSkinMenu && pCurSkinMenu->IsShown())
     {
         return false;
-    };
+    }
     if (m_game_ui)
     {
         if (m_game_ui->GetActiveInventoryWindow())
         return false;
     }
     return m_bBuyEnabled;
-};
+}
 
 bool game_cl_Deathmatch::CanCallSkinMenu()
 {
@@ -265,13 +265,13 @@ bool game_cl_Deathmatch::CanCallSkinMenu()
     if (pCurBuyMenu && pCurBuyMenu->IsShown())
     {
         return false;
-    };
+    }
     SetCurrentSkinMenu();
     if (!pCurSkinMenu) return false;
     if (!pCurSkinMenu->IsShown())
         pCurSkinMenu->SetCurSkin(local_player->skin);
     return true;
-};
+}
 
 bool game_cl_Deathmatch::CanCallInventoryMenu()
 {
@@ -283,13 +283,13 @@ bool game_cl_Deathmatch::CanCallInventoryMenu()
     if (pCurSkinMenu && pCurSkinMenu->IsShown())
     {
         return false;
-    };
+    }
     if (local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
     {
         return false;
     }
     return true;
-};
+}
 
 
 void game_cl_Deathmatch::SetCurrentBuyMenu()
@@ -309,12 +309,12 @@ void game_cl_Deathmatch::SetCurrentBuyMenu()
     else pCurBuyMenu->IgnoreMoneyAndRank(false);
     //-----------------------------------
     if (!local_player) return;
-};
+}
 
 void game_cl_Deathmatch::ClearBuyMenu()
 {
     if (!pCurBuyMenu) return;
-};
+}
 
 bool game_cl_Deathmatch::CanBeReady()
 {
@@ -339,7 +339,7 @@ bool game_cl_Deathmatch::CanBeReady()
             pCurSkinMenu->ShowDialog(true);
 
         return false;
-    };
+    }
 
     if (pCurBuyMenu)
     {
@@ -358,10 +358,10 @@ bool game_cl_Deathmatch::CanBeReady()
         m_bMenuCalledFromReady = false;
         OnBuyMenu_Ok();
         return true;
-    };
+    }
 
     return true;
-};
+}
 
 bool game_cl_Deathmatch::NeedToSendReady_Actor(int key, game_PlayerState* ps)
 {
@@ -384,17 +384,17 @@ void game_cl_Deathmatch::OnSpectatorSelect()
     m_bMenuCalledFromReady = false;
     m_bSkinSelected = false;
     inherited::OnSpectatorSelect();
-};
+}
 
 
 char* game_cl_Deathmatch::getTeamSection(int Team)
 {
     return (char*) "deathmatch_team0";
-};
+}
 
 void game_cl_Deathmatch::Check_Invincible_Players()
 {
-};
+}
 
 void game_cl_Deathmatch::ConvertTime2String(string64* str, u32 Time)
 {
@@ -407,7 +407,7 @@ void game_cl_Deathmatch::ConvertTime2String(string64* str, u32 Time)
     u32 RSecs = Time / 1000;
 
     xr_sprintf(*str,"%02d:%02d:%02d", RHour, RMinutes, RSecs);
-};
+}
 
 int game_cl_Deathmatch::GetPlayersPlace(game_PlayerState* ps)
 {
@@ -464,7 +464,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
         m_game_ui->SetPressBuyMsgCaption(nullptr);
         m_game_ui->SetForceRespawnTimeCaption(nullptr);
         m_game_ui->SetWarmUpCaption(nullptr);
-    };
+    }
 //	if (CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd)
 //		CurrentGameUI()->UIMainIngameWnd->ZoneCounter().SetText("");
 
@@ -493,7 +493,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
                 {
                     m_game_ui->SetTimeMsgCaption("00:00:00");
                 }
-            };
+            }
             game_PlayerState* lookat_player = Game().lookat_player();
             if (local_player && !local_player->IsSkip())
             {
@@ -504,7 +504,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
                         m_game_ui->m_pMapDesc->ShowDialog(true);
 
                     GetActiveVoting();
-                };
+                }
 
                 if (lookat_player)
                 {
@@ -541,7 +541,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
                             _itoa(dwCurTimeRemains, S, 10);
                             xr_strconcat(tmpStr, *g_pStringTable->translate("mp_ready"), "...", S);
                         }
-                    };
+                    }
 
                     m_game_ui->SetWarmUpCaption(tmpStr);
                 }
@@ -561,8 +561,8 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
 
                         if (CanCallBuyMenu())
                             m_game_ui->SetPressBuyMsgCaption("mp_press_to_buy");
-                    };
-                };
+                    }
+                }
 
                 if (Level().CurrentControlEntity() && (CurrentGameUI()->GameIndicatorsShown()))
                 {
@@ -594,7 +594,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
 
                     xr_sprintf(VoteTimeResStr, g_pStringTable->translate("mp_timeleft").c_str(), MinitsLeft, SecsLeft, float(NumAgreed)/players.size());
                     m_game_ui->SetVoteTimeResultMsg(VoteTimeResStr);
-                };
+                }
 
                 if (local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD) &&
                         m_u32ForceRespawn &&
@@ -607,7 +607,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
                     xr_sprintf(FullS, "%s : %s", *g_pStringTable->translate("mp_time2respawn"), S);
 
                     m_game_ui->SetForceRespawnTimeCaption(FullS);
-                };
+                }
 
 
                 if (Level().CurrentViewEntity())
@@ -620,7 +620,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
                     if (ps && m_game_ui)
                         m_game_ui->SetFraglimit(ps->frags(), m_s32FragLimit);
                 }
-            };
+            }
         }break;
     case GAME_PHASE_PENDING:
         {
@@ -643,7 +643,7 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
             m_game_ui->UpdateTeamPanels();
             m_game_ui->ShowPlayersList(true);
         }break;
-    };
+    }
 
     //-----------------------------------------
     if (!CanCallBuyMenu()) HideBuyMenu();
@@ -686,7 +686,7 @@ void game_cl_Deathmatch::SetScore()
         if (ps&&m_game_ui)
             m_game_ui->SetFraglimit(ps->frags(), m_s32FragLimit);
     }
-};
+}
 
 bool game_cl_Deathmatch::OnKeyboardPress(int key)
 {
@@ -710,11 +710,11 @@ bool game_cl_Deathmatch::OnKeyboardPress(int key)
         if (is_actor)
         {
             b_need_to_send_ready = NeedToSendReady_Actor(key, ps);
-        };
+        }
         if (is_spectator)
         {
             b_need_to_send_ready = NeedToSendReady_Spectator(key, ps);
-        };
+        }
         if (b_need_to_send_ready)
         {
             CGameObject* GO = curr->cast_game_object();
@@ -728,14 +728,14 @@ bool game_cl_Deathmatch::OnKeyboardPress(int key)
         {
             return false;
         }
-    };
+    }
 
     if (kSCORES == key && Phase() == GAME_PHASE_INPROGRESS)
     {
         if (m_game_ui)
                 m_game_ui->ShowFragList(true);
         return true;
-    };
+    }
 
     if (kINVENTORY == key)
     {
@@ -780,10 +780,10 @@ bool game_cl_Deathmatch::OnKeyboardPress(int key)
 //				LoadDefItemsForRank(pCurBuyMenu);
                 ShowBuyMenu();
             }
-        };
+        }
 
         return true;
-    };
+    }
 
     if (kSKIN == key)
     {
@@ -798,7 +798,7 @@ bool game_cl_Deathmatch::OnKeyboardPress(int key)
             }
         }
         return true;
-    };
+    }
 
 /*
     if( kMAP == key)
@@ -827,9 +827,9 @@ bool game_cl_Deathmatch::OnKeyboardRelease(int key)
         if (m_game_ui)
         {
             m_game_ui->ShowFragList(false);
-        };
+        }
         return true;
-    };
+    }
     return false;
 }
 
@@ -919,8 +919,8 @@ void game_cl_Deathmatch::OnVoteStart(NET_Packet& P)
         if (!m_pVoteRespondWindow)
             m_pVoteRespondWindow = new CUIVote();
         m_pVoteRespondWindow->SetVoting(VoteStr);
-    };
-};
+    }
+}
 
 void game_cl_Deathmatch::OnVoteStop(NET_Packet& P)
 {
@@ -930,7 +930,7 @@ void game_cl_Deathmatch::OnVoteStop(NET_Packet& P)
         m_game_ui->SetVoteMessage(nullptr);
         m_game_ui->SetVoteTimeResultMsg(nullptr);
     }
-};
+}
 
 void game_cl_Deathmatch::OnVoteEnd(NET_Packet& P)
 {
@@ -940,7 +940,7 @@ void game_cl_Deathmatch::OnVoteEnd(NET_Packet& P)
         m_game_ui->SetVoteMessage(nullptr);
         m_game_ui->SetVoteTimeResultMsg(nullptr);
     }
-};
+}
 
 void game_cl_Deathmatch::GetMapEntities(xr_vector<SZoneMapEntityData>& dst)
 {}
@@ -953,7 +953,7 @@ bool game_cl_Deathmatch::IsEnemy(game_PlayerState* ps)
 bool game_cl_Deathmatch::IsEnemy(CEntityAlive* ea1, CEntityAlive* ea2)
 {
     return true;
-};
+}
 
 void game_cl_Deathmatch::OnRender()
 {
@@ -978,7 +978,7 @@ void game_cl_Deathmatch::OnRender()
             VERIFY(pActor);
             pActor->RenderIndicator(pTS->IndicatorPos, pTS->Indicator_r1, pTS->Indicator_r2, pTS->InvincibleShader);
         }
-    };
+    }
 }
 
 IC bool DM_Compare_Players(game_PlayerState* p1, game_PlayerState* p2)
@@ -1017,7 +1017,7 @@ void game_cl_Deathmatch::OnSpawn(CObject* pObj)
     {
         if (xr_strlen(Actor_Spawn_Effect))
             PlayParticleEffect(Actor_Spawn_Effect.c_str(), pObj->Position());
-    };
+    }
     if (pObj->cast_weapon() != nullptr)
     {
         if (pObj->H_Parent())
@@ -1045,13 +1045,13 @@ void game_cl_Deathmatch::LoadSndMessages()
     LoadSndMessage("dm_snd_messages", "countdown_3", ID_COUNTDOWN_3);
     LoadSndMessage("dm_snd_messages", "countdown_2", ID_COUNTDOWN_2);
     LoadSndMessage("dm_snd_messages", "countdown_1", ID_COUNTDOWN_1);
-};
+}
 
 void game_cl_Deathmatch::OnSwitchPhase_InProgress()
 {
     HideBuyMenu();
     LoadTeamDefaultPresetItems(GetTeamMenu(0), pCurBuyMenu, &PresetItemsTeam0);
-};
+}
 
 void game_cl_Deathmatch::OnSwitchPhase(u32 old_phase, u32 new_phase)
 {
@@ -1082,7 +1082,7 @@ void game_cl_Deathmatch::OnSwitchPhase(u32 old_phase, u32 new_phase)
     default:
         {
         }break;
-    };
+    }
 }
 
 void game_cl_Deathmatch::OnGameRoundStarted()
@@ -1125,7 +1125,7 @@ void game_cl_Deathmatch::OnRankChanged(u8 OldRank)
     ChangeItemsCosts(pCurBuyMenu);
     //---------------------------------------------
     PlayRankChangesSndMessage();
-};
+}
 
 void game_cl_Deathmatch::PlayRankChangesSndMessage()
 {
@@ -1148,13 +1148,13 @@ void game_cl_Deathmatch::OnTeamChanged()
     if (pCurBuyMenu) pCurBuyMenu->SetRank(local_player->rank);
     LoadDefItemsForRank(pCurBuyMenu);
     ChangeItemsCosts(pCurBuyMenu);
-};
+}
 
 void game_cl_Deathmatch::LoadPlayerDefItems(char* TeamName, IBuyWnd* pBuyMenu)
 {
     if (!local_player) return;
     LoadTeamDefaultPresetItems(TeamName, pBuyMenu, &PlayerDefItems);
-};
+}
 
 void game_cl_Deathmatch::OnGameMenuRespond_ChangeSkin(NET_Packet& P)
 {
@@ -1177,7 +1177,7 @@ void game_cl_Deathmatch::OnGameMenuRespond_ChangeSkin(NET_Packet& P)
     {
         OnKeyboardPress(kJUMP);
     }
-};
+}
 
 void game_cl_Deathmatch::OnPlayerFlagsChanged(game_PlayerState* ps)
 {
@@ -1203,7 +1203,7 @@ void game_cl_Deathmatch::OnPlayerFlagsChanged(game_PlayerState* ps)
     if (!pActor) return;
 
     pActor->conditions().SetCanBeHarmedState(!ps->testFlag(GAME_PLAYER_FLAG_INVINCIBLE));
-};
+}
 
 void game_cl_Deathmatch::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT_ID ID_what)
 {
@@ -1211,7 +1211,7 @@ void game_cl_Deathmatch::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJEC
     u_EventGen(P, GE_OWNERSHIP_TAKE_MP_FORCED, ID_who);
     P.w_object_id(ID_what);
     u_EventSend(P);
-};
+}
 
 const shared_str game_cl_Deathmatch::GetTeamMenu(s16 team)
 {
@@ -1243,7 +1243,7 @@ void game_cl_Deathmatch::ShowBuyMenu()
         const preset_items& _p = pCurBuyMenu->GetPreset(_preset_idx_last);
         if (_p.size() != 0) pCurBuyMenu->TryUsePreset(_preset_idx_last);
     }
-};
+}
 
 void game_cl_Deathmatch::HideBuyMenu()
 {

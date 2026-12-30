@@ -27,7 +27,7 @@ struct Rank_Struct
         ZeroMemory(m_iTerms, sizeof(m_iTerms));
         m_iBonusMoney = 0;
         m_aRankDiff_ExpBonus.clear();
-    };
+    }
 };
 
 class game_sv_mp : public game_sv_GameState
@@ -61,8 +61,8 @@ protected:
     virtual void LoadRanks();
     virtual bool Player_Check_Rank(game_PlayerState* ps);
     virtual void Player_Rank_Up(game_PlayerState* ps);
-    virtual bool Player_RankUp_Allowed() {return m_bRankUp_Allowed;};
-    virtual void Set_RankUp_Allowed(bool RUA) {m_bRankUp_Allowed = RUA;};
+    virtual bool Player_RankUp_Allowed() {return m_bRankUp_Allowed;}
+    virtual void Set_RankUp_Allowed(bool RUA) {m_bRankUp_Allowed = RUA;}
 
     virtual void UpdatePlayersMoney();
     virtual void DestroyAllPlayerItems(ClientID id_who); //except rukzak and artefact :)
@@ -79,7 +79,7 @@ protected:
                 bool GetPosAngleFromActor(ClientID id, Fvector& Pos, Fvector &Angle);
                 void AllowDeadBodyRemove(ClientID id, ALife::_OBJECT_ID GameID);
                 void SpawnWeapon4Actor(ALife::_OBJECT_ID actorId, const char* N, u8 Addons, game_PlayerState::PLAYER_ITEMS_LIST & playerItems);
-    virtual bool CanChargeFreeAmmo(char const * ammo_section) { return false; };
+    virtual bool CanChargeFreeAmmo(char const * ammo_section) { return false; }
                 //void				SpawnWeaponForActor		(u16 actorId,  const char* N, bool isScope, bool isGrenadeLauncher, bool isSilencer);
                 void SetCanOpenBuyMenu(ClientID id);
 
@@ -104,7 +104,7 @@ protected:
                 // send to all clients new states of health.
                 void RenewAllActorsHealth();
 
-                virtual void FillDeathActorRejectItems(CSE_ActorMP *actor, xr_vector<CSE_Abstract*> & to_reject) {};
+                virtual void FillDeathActorRejectItems(CSE_ActorMP *actor, xr_vector<CSE_Abstract*> & to_reject) {}
 
 
 public:
@@ -113,11 +113,11 @@ public:
     void Create(shared_str &options) override;
     void OnPlayerConnect(ClientID id_who) override;
     void OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID) override;
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) override {return true;}; // true=allow ownership, false=denied
-    void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override {};
-    virtual void OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA){};
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) override {return true;} // true=allow ownership, false=denied
+    void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override {}
+    virtual void OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA){}
     virtual void OnPlayerKilled(NET_Packet P);
-    virtual bool CheckTeams() { return false; };
+    virtual bool CheckTeams() { return false; }
     virtual void OnPlayerHitted(NET_Packet P);
     void OnPlayerEnteredGame(ClientID id_who) override;
 
@@ -132,8 +132,8 @@ public:
 
     void OnVoteStart(const char* VoteCommand, ClientID sender) override;
                 void SendActiveVotingTo(ClientID const & receiver);
-    bool IsVotingActive() override { return m_bVotingActive; };
-    void SetVotingActive(bool Active) override { m_bVotingActive = Active; };
+    bool IsVotingActive() override { return m_bVotingActive; }
+    void SetVotingActive(bool Active) override { m_bVotingActive = Active; }
     virtual void UpdateVote();
     virtual void OnVoteYes(ClientID sender);
     virtual void OnVoteNo(ClientID sender);
@@ -144,14 +144,14 @@ public:
     virtual void OnPlayerGameMenu(NET_Packet& P, ClientID sender);
 
     virtual void OnPlayerSelectSpectator(NET_Packet& P, ClientID sender);
-    virtual void OnPlayerSelectTeam(NET_Packet& P, ClientID sender) {};
-    virtual void OnPlayerSelectSkin(NET_Packet& P, ClientID sender) {};
-    virtual void OnPlayerBuySpawn(ClientID sender) {};
+    virtual void OnPlayerSelectTeam(NET_Packet& P, ClientID sender) {}
+    virtual void OnPlayerSelectSkin(NET_Packet& P, ClientID sender) {}
+    virtual void OnPlayerBuySpawn(ClientID sender) {}
 
     void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;
     void Update() override;
                 void KillPlayer(ClientID id_who, ALife::_OBJECT_ID GameID);
-    bool CanHaveFriendlyFire() override {return true;};
+    bool CanHaveFriendlyFire() override {return true;}
 
     virtual void ClearPlayerState(game_PlayerState* ps);
     virtual void ClearPlayerItems(game_PlayerState* ps);
@@ -161,11 +161,11 @@ public:
     void ConsoleCommands_Create() override;
     void ConsoleCommands_Clear() override;
 
-    virtual u32 GetTeamCount() {return (u32)TeamList.size();};
+    virtual u32 GetTeamCount() {return (u32)TeamList.size();}
                 TeamStruct* GetTeamData(u32 Team);
 
-    virtual u8 GetSpectatorModes() {return m_u8SpectatorModes;};
-    virtual u32 GetNumTeams() {return 0;};
+    virtual u8 GetSpectatorModes() {return m_u8SpectatorModes;}
+    virtual u32 GetNumTeams() {return 0;}
 
     void DumpOnlineStatistic() override;
                 void DestroyGameItem(CSE_Abstract* entity);
@@ -203,8 +203,8 @@ protected:
                 bool CheckPlayerMapName(ClientID const & clientID, NET_Packet & P);
                 void ReconnectPlayer(ClientID const & clientID);
 
-    virtual void OnPlayerOpenBuyMenu(xrClientData const * pclient) {}; //this method invokes only if player dead
-    virtual void OnPlayerCloseBuyMenu(xrClientData const * pclient) {}; //if client state buyMenuPlayerReadyToSpawn respawn player
+    virtual void OnPlayerOpenBuyMenu(xrClientData const * pclient) {} //this method invokes only if player dead
+    virtual void OnPlayerCloseBuyMenu(xrClientData const * pclient) {} //if client state buyMenuPlayerReadyToSpawn respawn player
 
                 s32 ExcludeBanTimeFromVoteStr(char const * vote_string, char* new_vote_str, u32 new_vote_str_size);
 public:

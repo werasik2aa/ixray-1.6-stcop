@@ -99,8 +99,8 @@ public:
     bool TryResizeItem(CUICellItem* Item, const Ivector2& Size);
     const Ivector2& CellsCapacity();
             void SetCellsCapacity(const Ivector2 c);
-            void SetStartCellsCapacity(const Ivector2 c){m_orig_cell_capacity=c;SetCellsCapacity(c);};
-            void ResetCellsCapacity(){VERIFY(ItemsCount()==0);SetCellsCapacity(m_orig_cell_capacity);};
+            void SetStartCellsCapacity(const Ivector2 c){m_orig_cell_capacity=c;SetCellsCapacity(c);}
+            void ResetCellsCapacity(){VERIFY(ItemsCount()==0);SetCellsCapacity(m_orig_cell_capacity);}
      const Ivector2& CellSize();
             void SetCellSize(const Ivector2 new_sz);
     const Ivector2& CellsSpacing();
@@ -108,7 +108,7 @@ public:
             void SetCellsVertAlignment(xr_string alignment);
             void SetCellsHorizAlignment(xr_string alignment);
 
-    const Ivector2 GetVirtualCellsAlignment() {return m_virtual_cells_alignment;};
+    const Ivector2 GetVirtualCellsAlignment() {return m_virtual_cells_alignment;}
 
             int ScrollPos();
             void ReinitScroll();
@@ -127,8 +127,8 @@ public:
             bool GetVirtualCells();
             void SetVirtualCells(bool b);
 
-            bool GetConditionProgBarVisibility() {return m_bConditionProgBarVisible;};
-            void SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;};
+            bool GetConditionProgBarVisibility() {return m_bConditionProgBarVisible;}
+            void SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;}
 public:
             // items management
             virtual void SetItem(CUICellItem* itm); //auto
@@ -152,7 +152,7 @@ public:
             void clear_select_armament();
             Ivector2 PickCell(const Fvector2& abs_pos);
             CUICell& GetCellAt(const Ivector2& pos);
-            CUICellContainer* GetContainer() { return m_container; }; //Alundaio
+            CUICellContainer* GetContainer() { return m_container; } //Alundaio
             CUICellItem* GetSelectedItem(){ return m_selected_item; }
             void ClearSelectedItem() { m_selected_item = nullptr; }
             void DeselectSelected();

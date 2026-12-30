@@ -11,5 +11,5 @@ namespace RestrictionSpace
         eRestrictorTypeIn = u8(4),
         eRestrictorTypeOut = u8(5),
     };
-};
+}
 

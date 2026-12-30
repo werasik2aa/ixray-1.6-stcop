@@ -28,10 +28,10 @@ public:
     LPCSTR GetChunkName() const { return _chunkName.c_str(); }
     u16 GetArrStackSize() const { return _currentArrayStack.size(); }
 
-    virtual ISaveable* GetCurrentElement() override { return nullptr; };
-    virtual void Next() override {};
-    virtual void AddVariable(ISaveable* data) override {};
-    virtual u64 GetSize() override { return 0; };
+    virtual ISaveable* GetCurrentElement() override { return nullptr; }
+    virtual void Next() override {}
+    virtual void AddVariable(ISaveable* data) override {}
+    virtual u64 GetSize() override { return 0; }
     virtual void Clear() override;
 
     bool ContainsSubchunk(shared_str subchunkName);

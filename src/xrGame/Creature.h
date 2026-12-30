@@ -16,7 +16,7 @@
 
 namespace MonsterSpace {
     struct SBoneRotation;
-};
+}
 
 class CMotionDef;
 class IKinematicsAnimated;
@@ -162,7 +162,7 @@ public:
     virtual void OnHUDDraw(CCustomHUD* hud) override;
 #endif
 
-    virtual bool bfExecMovement(){return(false);};
+    virtual bool bfExecMovement(){return(false);}
 
 
     IC bool angle_lerp_bounds(float &a, float b, float c, float d);

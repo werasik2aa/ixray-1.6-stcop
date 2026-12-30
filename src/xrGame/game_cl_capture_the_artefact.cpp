@@ -204,7 +204,7 @@ void game_cl_CaptureTheArtefact::shedule_Update(u32 dt)
         default:
             {
             }break;
-    };
+    }
     m_captions_manager.ShowCaptions();
 }
 
@@ -956,7 +956,7 @@ bool game_cl_CaptureTheArtefact::OnKeyboardPress(int key)
                     }
 
                 }break;
-        };
+        }
     }
     return false;
 }
@@ -970,9 +970,9 @@ bool game_cl_CaptureTheArtefact::OnKeyboardRelease(int key)
         if (m_game_ui && (Phase() == GAME_PHASE_INPROGRESS))
         {
             m_game_ui->ShowTeamPanels(false);
-        };
+        }
         return true;
-    };
+    }
     return false;
 }
 
@@ -986,7 +986,7 @@ bool game_cl_CaptureTheArtefact::CanCallTeamSelectMenu()
     if (m_game_ui->IsTeamSelectShown())
     {
         return false;
-    };
+    }
 
     /*if (pCurBuyMenu && pCurBuyMenu->IsShown())
     {
@@ -999,7 +999,7 @@ bool game_cl_CaptureTheArtefact::CanCallTeamSelectMenu()
 
     m_game_ui->m_pUITeamSelectWnd->SetCurTeam(ModifyTeam(local_player->team));*/
     return true;
-};
+}
 
 bool game_cl_CaptureTheArtefact::CanBeReady()
 {
@@ -1068,7 +1068,7 @@ void game_cl_CaptureTheArtefact::OnBuySpawnMenu_Ok()
     go->u_EventGen(packet, GE_GAME_EVENT, go->ID());
     packet.w_u16(GAME_EVENT_PLAYER_BUY_SPAWN);
     go->u_EventSend(packet);
-};
+}
 
 
 void game_cl_CaptureTheArtefact::OnSpectatorSelect()
@@ -1331,7 +1331,7 @@ void game_cl_CaptureTheArtefact::UpdateVotingTime(u32 current_time)
         xr_sprintf(VoteTimeResStr, g_pStringTable->translate("mp_timeleft").c_str(), MinitsLeft, SecsLeft, float(NumAgreed)/players.size());
         if (m_game_ui)
             m_game_ui->SetVoteTimeResultMsg(VoteTimeResStr);
-    };
+    }
 }
 
 void game_cl_CaptureTheArtefact::OnVoteStop(NET_Packet& P)
@@ -1396,7 +1396,7 @@ void game_cl_CaptureTheArtefact::OnTeamSelect(int Team)
         u_EventSend(P);
         //-----------------------------------------------------------------
         m_bSkinSelected = false;
-    };
+    }
     //-----------------------------------------------------------------
     m_bTeamSelected = true;
 }
@@ -1552,9 +1552,9 @@ void game_cl_CaptureTheArtefact::OnRender()
             {
                 IPos.y += dup;
                 pActor->RenderIndicator(IPos, pTS->Indicator_r1, pTS->Indicator_r2, pTS->IndicatorShader);
-            };
+            }
         }
-    };
+    }
     inherited::OnRender();
 }
 
@@ -1594,7 +1594,7 @@ char* game_cl_CaptureTheArtefact::getTeamSection(int Team)
         }break;
     default:
         NODEFAULT;
-    };
+    }
 #ifdef DEBUG
     return nullptr;
 #endif

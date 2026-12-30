@@ -32,7 +32,7 @@ class UI_API UIHelper
 {
 public:
     UIHelper() {};
-    ~UIHelper() {};
+    ~UIHelper() {}
 
     static CUIStatic* CreateStatic(CUIXml& xml, const char* ui_path, CUIWindow* parent, bool critical = true, int node_index = 0);
     static CUI3dStatic* Create3dStatic(CUIXml& xml, const char* ui_path, CUIWindow* parent, bool critical = true, int node_index = 0);

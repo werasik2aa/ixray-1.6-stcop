@@ -79,6 +79,6 @@ void CBottleItem::Hit(SHit* pHDS)
             NET_Packet P;
             u_EventGen(P,GE_GRENADE_EXPLODE,ID());
             u_EventSend(P);
-        };
+        }
     }
 }

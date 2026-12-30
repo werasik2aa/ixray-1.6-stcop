@@ -99,7 +99,7 @@ void CUINewsWnd::AddNewsItem(GAME_NEWS_DATA& news_data)
             _itm->Setup(news_data);
             itm = _itm;
         }break;
-    };
+    }
     UIScrollWnd->AddWindow(itm, true);
 }
 

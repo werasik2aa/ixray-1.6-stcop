@@ -904,7 +904,7 @@ CMemoryManager *CCreature::create_memory_manager()
 const SRotation CCreature::Orientation() const
 {
     return (movement().m_body.current);
-};
+}
 
 const MonsterSpace::SBoneRotation &CCreature::head_orientation() const
 {

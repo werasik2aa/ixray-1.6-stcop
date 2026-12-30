@@ -31,5 +31,5 @@ struct GameTypeChooser
     void SaveStream(IWriter&);
     void SaveLTX(CInifile& ini, const char* sect_name);
     void SetDefaults() {m_GameType.one();}
-    bool MatchType(const u16 t) const {return (t==eGameIDNoGame) || !!m_GameType.test(t);};
+    bool MatchType(const u16 t) const {return (t==eGameIDNoGame) || !!m_GameType.test(t);}
 };

@@ -229,8 +229,8 @@ void CPHWorld::OnRender()
 static struct sempty_update_callback:
 public IPHWorldUpdateCallbck
 {
-    virtual void update_step() override {};
-    virtual void phys_shell_relcase(CPhysicsShell* sh) override {};
+    virtual void update_step() override {}
+    virtual void phys_shell_relcase(CPhysicsShell* sh) override {}
 } empty_update_callback;
 
 CPHWorld::CPHWorld() :

@@ -23,7 +23,7 @@ s16 game_cl_Deathmatch::GetBuyMenuItemIndex(u8 Addons, u8 ItemID)
 {
     s16 ID = (s16(Addons) << 0x08) | s16(ItemID);
     return ID;
-};
+}
 
 void game_cl_Deathmatch::OnBuyMenu_Ok()
 {
@@ -112,7 +112,7 @@ void game_cl_Deathmatch::OnBuyMenu_Ok()
         OnKeyboardPress(kJUMP);
     }
     set_buy_menu_not_ready();
-};
+}
 
 void game_cl_Deathmatch::OnBuyMenu_DefaultItems()
 {
@@ -127,7 +127,7 @@ void game_cl_Deathmatch::OnBuyMenu_DefaultItems()
     };
 */ //---------------------------------------------------------
     SetBuyMenuItems(&PlayerDefItems, true);
-};
+}
 
 void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
 {
@@ -260,12 +260,12 @@ void game_cl_Deathmatch::SetBuyMenuItems(PRESET_ITEMS* pItems, bool OnlyPreset)
             pCurBuyMenu->ItemToSlot(pCurBuyMenu->GetWeaponNameByIndex(0, PIT.ItemID), PIT.SlotID);
         };
         //---------------------------------------------------------
-    };
+    }
     pCurBuyMenu->SetMoneyAmount(P->money_for_round);
     pCurBuyMenu->SetupPlayerItemsEnd();
 
     pCurBuyMenu->CheckBuyAvailabilityInSlots();
-};
+}
 
 void game_cl_Deathmatch::CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetItems, bool OnlyPreset)
 {
@@ -323,7 +323,7 @@ void game_cl_Deathmatch::CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetI
                         pCurBuyMenu->AddonToSlot(CSE_ALifeItemWeapon::eWeaponAddonScope, pWeapon->BaseSlot(), false);
                 }
             }
-        };
+        }
 
         if (pWeapon->IsGrenadeLauncherAttachable())
         {
@@ -341,7 +341,7 @@ void game_cl_Deathmatch::CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetI
                         pCurBuyMenu->AddonToSlot(CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher, pWeapon->BaseSlot(), false);
                 }
             }
-        };
+        }
 
         if (pWeapon->IsSilencerAttachable())
         {
@@ -359,9 +359,9 @@ void game_cl_Deathmatch::CheckItem(CInventoryItem* pItem, PRESET_ITEMS* pPresetI
                         pCurBuyMenu->AddonToSlot(CSE_ALifeItemWeapon::eWeaponAddonSilencer, pWeapon->BaseSlot(), false);
                 }
             }
-        };
-    };
-};
+        }
+    }
+}
 
 void game_cl_Deathmatch::LoadTeamDefaultPresetItems(const shared_str& caSection, IBuyWnd* pBuyMenu, PRESET_ITEMS* pPresetItems)
 {
@@ -388,7 +388,7 @@ void game_cl_Deathmatch::LoadTeamDefaultPresetItems(const shared_str& caSection,
         s16 ID = GetBuyMenuItemIndex(0, ItemID);
         pPresetItems->push_back(ID);
     };
-};
+}
 
 void game_cl_Deathmatch::LoadDefItemsForRank(IBuyWnd* pBuyMenu)
 {
@@ -486,12 +486,12 @@ void game_cl_Deathmatch::LoadDefItemsForRank(IBuyWnd* pBuyMenu)
     };
     //---------------------------------------------------------
     pCurBuyMenu->SetupDefaultItemsEnd();
-};
+}
 
 void game_cl_Deathmatch::ChangeItemsCosts(IBuyWnd* pBuyMenu)
 {
     if (!pBuyMenu) return;
-};
+}
 
 void game_cl_Deathmatch::OnMoneyChanged()
 {

@@ -54,7 +54,7 @@ namespace MemorySpace {
     struct CSoundObject;
     struct CHitObject;
     struct CNotYetVisibleObject;
-};
+}
 
 class CGameObject;
 class CScriptHit;
@@ -312,7 +312,7 @@ public:
             void GiveGameNews(const char* caption, const char* news, const char* texture_name, int delay, int show_time);
             void GiveGameNews(const char* caption, const char* news, const char* texture_name, int delay, int show_time, int type);
 
-            void AddIconedTalkMessage_old(const char* text, const char* texture_name, const char* templ_name) {};
+            void AddIconedTalkMessage_old(const char* text, const char* texture_name, const char* templ_name) {}
             void AddIconedTalkMessage(const char* text, const char* texture_name, Frect tex_rect, const char* templ_name);
             void AddIconedTalkMessage(const char* caption, const char* text, const char* texture_name, const char* templ_name);
             //предикаты наличия/отсутствия порции информации у персонажа

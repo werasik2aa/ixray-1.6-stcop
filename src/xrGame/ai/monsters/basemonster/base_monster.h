@@ -74,7 +74,7 @@ namespace monster_interpolation {
         SRotation o_torso;
         u32 dwTimeStamp = 0;
     };
-};
+}
 
 class CBaseMonster : public CCreature, public CStepManager, public CInventoryOwner
 {
@@ -134,7 +134,7 @@ public:
 
     virtual bool HasCustomSyncFlag() const { return false; }
     virtual u8 GetCustomSyncFlag() const { return 0; }
-    virtual void ProcessCustomSyncFlag_CL(u8 flags) {};
+    virtual void ProcessCustomSyncFlag_CL(u8 flags) {}
 
     //save/load server serialization
     virtual void save(NET_Packet &output_packet) override {inherited::save(output_packet);}

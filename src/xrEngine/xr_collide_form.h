@@ -107,8 +107,8 @@ public:
     const Fsphere& getSphere() const { return bv_sphere; }
     const ECollisionFormType Type() const { return m_type; }
 
-    virtual CCF_Skeleton* cast_cff_skeleton() { return nullptr; };
-    virtual CCF_Shape* cast_shape() { return nullptr; };
+    virtual CCF_Skeleton* cast_cff_skeleton() { return nullptr; }
+    virtual CCF_Shape* cast_shape() { return nullptr; }
 };
 
 class ENGINE_API CCF_Skeleton : public ICollisionForm
@@ -181,14 +181,14 @@ public:
         Fsphere sphere = {};
         BoxData Box;
 
-        shape_data() : Box() {};
+        shape_data() : Box() {}
     };
     struct shape_def
     {
         int type;
         shape_data data;
 
-        shape_def() : type(0), data() {};
+        shape_def() : type(0), data() {}
     };
     xr_vector<shape_def> shapes;
 public:
@@ -203,7 +203,7 @@ public:
     bool Contact(CObject* O);
     xr_vector<shape_def>& Shapes(){return shapes;}
 
-    virtual CCF_Shape* cast_shape() override { return this; };
+    virtual CCF_Shape* cast_shape() override { return this; }
 };
 
 #endif //__XR_COLLIDE_FORM_H__

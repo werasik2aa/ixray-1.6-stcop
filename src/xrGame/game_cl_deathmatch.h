@@ -43,14 +43,14 @@ public :
         u8 SlotID;
         u8 ItemID;
         s16 BigID;
-        PresetItem(u8 Slot, u8 Item) { set(Slot, Item); };
-        PresetItem(s16 Big) { set(Big); };
+        PresetItem(u8 Slot, u8 Item) { set(Slot, Item); }
+        PresetItem(s16 Big) { set(Big); }
         bool operator == (const s16& ID)
         {
             return (BigID) == (ID);
         }
         void set(s16 Big) { SlotID = u8((Big>>0x08) & 0x00ff); ItemID = u8(Big & 0x00ff); BigID = Big;}
-        void set(u8 Slot, u8 Item) { SlotID = Slot; ItemID = Item; BigID = (s16(SlotID) << 0x08) | s16(ItemID); };
+        void set(u8 Slot, u8 Item) { SlotID = Slot; ItemID = Item; BigID = (s16(SlotID) << 0x08) | s16(ItemID); }
     };
 
     using PRESET_ITEMS = xr_vector<PresetItem>;
@@ -127,8 +127,8 @@ public:
 
     virtual void OnGameMenuRespond_ChangeSkin(NET_Packet& P) override;
 
-    virtual CUIDialogWnd* GetBuyWnd() { return (CUIDialogWnd*) pCurBuyMenu; };
-    virtual CUIDialogWnd* GetSkinWnd() { return (CUIDialogWnd*) pCurSkinMenu; };
+    virtual CUIDialogWnd* GetBuyWnd() { return (CUIDialogWnd*) pCurBuyMenu; }
+    virtual CUIDialogWnd* GetSkinWnd() { return (CUIDialogWnd*) pCurSkinMenu; }
 
     virtual void OnVoteStart(NET_Packet& P) override;
     virtual void OnVoteStop(NET_Packet& P) override;
@@ -151,7 +151,7 @@ public:
 
     virtual void OnSwitchPhase_InProgress() override;
 
-    virtual u8 GetTeamCount() override { return 1; };
+    virtual u8 GetTeamCount() override { return 1; }
 
     virtual void OnPlayerFlagsChanged(game_PlayerState* ps) override;
     virtual void SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT_ID ID_what) override;

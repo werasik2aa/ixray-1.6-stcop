@@ -17,7 +17,7 @@
 
 namespace MemorySpace {
     struct CSoundObject;
-};
+}
 
 class CCreature;
 class CAI_Stalker;

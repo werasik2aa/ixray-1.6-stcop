@@ -64,7 +64,7 @@ public:
 
 
     virtual void SpawnInitPhysics(CSE_Abstract *D) override;
-    virtual CPhysicsShellHolder* PPhysicsShellHolder() override {return PhysicsShellHolder();};
+    virtual CPhysicsShellHolder* PPhysicsShellHolder() override {return PhysicsShellHolder();}
     virtual void CopySpawnInit() override;
     virtual void net_Save(NET_Packet& P) override;
     virtual bool net_SaveRelevant() override;

@@ -181,7 +181,7 @@ void CUITalkWnd::UpdateQuestions()
             if (!m_pCurrentDialog->PhraseList().empty() && m_pCurrentDialog->allIsDummy()){
                 CPhrase* phrase = m_pCurrentDialog->PhraseList()[Random.randI(m_pCurrentDialog->PhraseList().size())];
                 SayPhrase(phrase->GetID());
-            };
+            }
 
             //выбор доступных фраз из активного диалога
             if (m_pCurrentDialog && !m_pCurrentDialog->allIsDummy())

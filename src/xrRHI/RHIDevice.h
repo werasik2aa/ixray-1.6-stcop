@@ -63,5 +63,5 @@ public:
     virtual void SetRenderTargets(u32 NumViews, IRHIRenderTargetView* const* ppRenderTargetViews, IRHIUnorderedAccessView* const* ppRenderUAViews) = 0;
     virtual void SetDSV(IRHIDepthStencilView* pDepthStencilView) = 0;
 
-    virtual void EvictManagedResources() {};
+    virtual void EvictManagedResources() {}
 };

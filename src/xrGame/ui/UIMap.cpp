@@ -152,7 +152,7 @@ Fvector2 CUICustomMap::ConvertRealToLocal(const Fvector2& src, bool for_drawing)
         rotation_(res.x, res.y, GetHeading(), res.x, res.y, for_drawing?UI().get_current_kx():1.0f);
 
         res.add(heading_pivot);
-    };
+    }
     return res;
 }
 

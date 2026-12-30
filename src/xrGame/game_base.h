@@ -178,10 +178,10 @@ public:
                 u16 Phase() const {return m_phase;};
                 s32 Round() const {return m_round;};
                 u32 StartTime() const {return m_start_time;};
-    virtual void Create(shared_str& options) {};
+    virtual void Create(shared_str& options) {}
     virtual const char* type_name() const {return "base game";};
     virtual void switch_Phase(u32 new_phase);
-    virtual void OnSwitchPhase(u32 old_phase, u32 new_phase) {};
+    virtual void OnSwitchPhase(u32 old_phase, u32 new_phase) {}
 //for scripting enhancement
     static CLASS_ID getCLASS_ID(const char* game_type_name, bool bServer);
     virtual game_PlayerState* createPlayerState(NET_Packet* account_info) {return new game_PlayerState(account_info); };

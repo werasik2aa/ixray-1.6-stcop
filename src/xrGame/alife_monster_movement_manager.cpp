@@ -62,7 +62,7 @@ void CALifeMonsterMovementManager::update()
             break;
         };
         default : NODEFAULT;
-    };
+    }
 }
 
 void CALifeMonsterMovementManager::on_switch_online()

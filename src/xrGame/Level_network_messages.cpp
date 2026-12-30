@@ -371,7 +371,7 @@ void CLevel::ClientReceive()
                     }
                     m_caServerOptions = NewServerOptions;
                     MakeReconnect();
-                };
+                }
             }break;
         case M_CHANGE_SELF_NAME:
             {

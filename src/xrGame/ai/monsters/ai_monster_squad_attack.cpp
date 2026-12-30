@@ -74,7 +74,7 @@ struct sort_predicate {
     {
         return (pE1->Position().distance_to(enemy->Position()) >
             pE2->Position().distance_to(enemy->Position()));
-    };
+    }
 };
 
 void CMonsterSquad::set_rat_squad_index(const CEntity *m_enemy)

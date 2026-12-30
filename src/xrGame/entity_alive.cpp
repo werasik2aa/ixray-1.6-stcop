@@ -619,7 +619,7 @@ ALife::ERelationType CEntityAlive::tfGetRelationType(const CEntityAlive *tpEntit
 
         default: return(ALife::eRelationTypeDummy); break;
     }
-};
+}
 
 bool CEntityAlive::is_relation_enemy(const CEntityAlive *tpEntityAlive) const
 {

@@ -128,7 +128,7 @@ CSE_Abstract* item_respawn_manager::make_respawn_entity(shared_str const & secti
         }
 
         pWeapon->m_addon_flags.assign(addons);
-    };
+    }
     return temp_entity;
 }
 

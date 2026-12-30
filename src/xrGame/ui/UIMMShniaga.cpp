@@ -180,7 +180,7 @@ void CUIMMShniaga::SetPage(enum_page_id page_id, const char* xml_file, const cha
         {
             lst = &m_buttons_new;
         }break;
-    };//switch (page_id)
+    }//switch (page_id)
     delete_data(*lst);
 
     CUIXml tmp_xml;
@@ -200,7 +200,7 @@ void CUIMMShniaga::ShowPage(enum_page_id page_id)
         {
             ShowNewGame();
         }break;
-    };//switch (page_id)
+    }//switch (page_id)
 }
 
 

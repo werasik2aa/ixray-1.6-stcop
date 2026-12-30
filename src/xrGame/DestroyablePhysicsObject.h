@@ -34,7 +34,7 @@ public:
     virtual void shedule_Update(u32 dt) override;
     virtual bool CanRemoveObject() override;
     virtual void OnChangeVisual() override;
-    virtual bool HasChildPart() { return !!(child_part || m_fHealth <= 0.f); };
+    virtual bool HasChildPart() { return !!(child_part || m_fHealth <= 0.f); }
 protected:
     void Destroy();
 

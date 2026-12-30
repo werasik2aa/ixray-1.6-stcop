@@ -86,7 +86,7 @@ bool CUIButton::OnMouseAction(float x, float y, EUIMessages mouse_action)
                 SetButtonState(BUTTON_NORMAL);
             }
         }break;
-    };
+    }
     return false;
 }
 

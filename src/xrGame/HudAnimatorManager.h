@@ -91,7 +91,7 @@ public:
     virtual bool InputKeyRelease(int cmd) { return false; }
     virtual bool InputKeyHold(int cmd) { return false; }
 
-    virtual void UpdateHudAdditonal(Fmatrix&) {};
+    virtual void UpdateHudAdditonal(Fmatrix&) {}
 
     bool NeedMovementBlend() { return m_bBlendMovement; }
 

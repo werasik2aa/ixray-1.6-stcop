@@ -9,8 +9,8 @@ public:
     xr_vector<D3D11_INPUT_ELEMENT_DESC> DX11Descriptors;
 
 public:
-    DX11ShaderDeclaration(const RHIInputElementDesc* DescList, size_t DescCount) : IRHIShaderDeclaration(DescList, DescCount) {};
-    virtual ~DX11ShaderDeclaration() {};
+    DX11ShaderDeclaration(const RHIInputElementDesc* DescList, size_t DescCount) : IRHIShaderDeclaration(DescList, DescCount) {}
+    virtual ~DX11ShaderDeclaration() {}
     virtual void GenerateLayerDescriptors(void* Signature) override;
     virtual void ApplyLayout() override;
 

@@ -16,16 +16,16 @@ public:
         inherited() {};
 
     CFilePath(const xr_string& Str) :
-        inherited(Str.c_str()) {};
+        inherited(Str.c_str()) {}
 
     CFilePath(const char* Str) :
-        inherited(Str) {};
+        inherited(Str) {}
 
     CFilePath(const std::filesystem::directory_entry& Str) :
-        inherited(Str.path()) {};
+        inherited(Str.path()) {}
 
     CFilePath(const std::filesystem::path& Str) :
-        inherited(Str) {};
+        inherited(Str) {}
 
     [[nodiscard]] xr_string xstring() const;
     [[nodiscard]] xr_string xfilename() const;

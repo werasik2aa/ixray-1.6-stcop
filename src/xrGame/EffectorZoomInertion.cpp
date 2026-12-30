@@ -33,7 +33,7 @@ void CEffectorZoomInertion::LoadParams(const char* Section, const char* Prefix)
     m_fZoomAimingDispK = pSettings->read_if_exists<float>(Section, xr_strconcat(full_name, Prefix, "zoom_aim_disp_k"), pSettings->r_float(EFFECTOR_ZOOM_SECTION, "zoom_aim_disp_k"));
     m_fZoomAimingSpeedK = pSettings->read_if_exists<float>(Section, xr_strconcat(full_name, Prefix, "zoom_aim_speed_k"), pSettings->r_float(EFFECTOR_ZOOM_SECTION, "zoom_aim_speed_k"));
     m_dwDeltaTime = pSettings->read_if_exists<u32>(Section, xr_strconcat(full_name, Prefix, "delta_time"), pSettings->r_u32(EFFECTOR_ZOOM_SECTION, "delta_time"));
-};
+}
 
 void CEffectorZoomInertion::Load()
 {
@@ -58,7 +58,7 @@ void CEffectorZoomInertion::Init(CWeaponMagazined* pWeapon)
     if (!pWeapon) return;
 
     LoadParams(*pWeapon->cNameSect(), "ezi_");
-};
+}
 
 void CEffectorZoomInertion::SetParams(float disp)
 {
@@ -88,7 +88,7 @@ void CEffectorZoomInertion::CalcNextPoint()
     m_vTargetPoint.y = m_Random.randF(-half_disp_radius,half_disp_radius);
 
     m_vTargetVel.sub(m_vTargetPoint, m_vLastPoint);
-};
+}
 
 bool CEffectorZoomInertion::ProcessCam(SCamEffectorInfo& info)
 {

@@ -112,7 +112,7 @@ void CUIMessageBox::InitMessageBox(const char* box_template)
     }else
         if (0==_stricmp(_type,"info")){
             m_eMessageBoxStyle = MESSAGEBOX_INFO;
-        };
+        }
 
 
     switch (m_eMessageBoxStyle){
@@ -274,7 +274,7 @@ void CUIMessageBox::InitMessageBox(const char* box_template)
 //				m_UIEditURL->read_only
             }
         }break;
-    };
+    }
 }
 
 
@@ -303,7 +303,7 @@ void CUIMessageBox::OnYesOk()
     case MESSAGEBOX_QUIT_GAME:
         SendMessageToTarget(MESSAGE_BOX_QUIT_GAME_CLICKED);
         break;
-    };
+    }
 }
 
 void CUIMessageBox::OnNo()
@@ -369,8 +369,8 @@ void CUIMessageBox::SendMessage(CUIWindow *pWnd, s16 msg, void *pData)
                 SendMessageToTarget(MESSAGE_BOX_COPY_CLICKED);
             }
             break;
-        };
-    };
+        }
+    }
     inherited::SendMessage(pWnd, msg, pData);
 }
 

@@ -55,15 +55,15 @@ public:
 
     virtual void PushPoint(float x, float y, float z, u32 C, float u, float v) = 0;
 
-    virtual void** StartPrimitive(u32 iMaxVerts, ePrimitiveType primType, ePointType pointType) { return nullptr; };
+    virtual void** StartPrimitive(u32 iMaxVerts, ePrimitiveType primType, ePointType pointType) { return nullptr; }
 
     virtual void FlushPrimitive() = 0;
 
     virtual const char* UpdateShaderName(const char* tex_name, const char* sh_name) = 0;
 
     virtual void CacheSetXformWorld(const Fmatrix& M) = 0;
-    virtual void CacheSetProject(const Fmatrix& M){};
-    virtual void CacheSetView(const Fmatrix& M){};
+    virtual void CacheSetProject(const Fmatrix& M){}
+    virtual void CacheSetView(const Fmatrix& M){}
 
     virtual void CacheSetCullMode(ERHI_CULLMODE) = 0;
 

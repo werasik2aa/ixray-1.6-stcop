@@ -2,4 +2,4 @@
 namespace HitImmunity
 {
     using HitTypeSVec = FixedVector<float, ALife::eHitTypeMax>;
-};
+}

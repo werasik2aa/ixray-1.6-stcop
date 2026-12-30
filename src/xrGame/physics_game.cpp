@@ -58,7 +58,7 @@ public:
 
         ps->UpdateParent(pos, zero_vel_);
         GamePersistent().ps_needtoplay.push_back(ps);
-    };
+    }
     virtual bool obsolete() const override { return false; }
 };
 
@@ -147,7 +147,7 @@ public:
         // добавить отметку на материале
         ::Render->add_StaticWallmark(pWallmarkShader,pos,
             0.09f, *T, verts);
-    };
+    }
     virtual bool obsolete() const override { return false; }
 };
 

@@ -450,9 +450,9 @@ private:
     void SetNoclipSpeedScale(float scale);
 
     void SetZoomRndSeed(s32 Seed = 0);
-    s32 GetZoomRndSeed() const { return m_ZoomRndSeed; };
+    s32 GetZoomRndSeed() const { return m_ZoomRndSeed; }
     void SetShotRndSeed(s32 Seed = 0);
-    s32 GetShotRndSeed() const { return m_ShotRndSeed; };
+    s32 GetShotRndSeed() const { return m_ShotRndSeed; }
 
     CHudAnimatorManager* HudAnimator() const { return m_hud_animator; }
     bool HasPdaHud() const;
@@ -573,8 +573,8 @@ public:
     static void _BCL VehicleChestCallback(CBoneInstance*);
     static void _BCL VehicleArmCallback(CBoneInstance*);
 
-    const SRotation Orientation() const override { return r_torso; };
-    SRotation &Orientation() { return r_torso; };
+    const SRotation Orientation() const override { return r_torso; }
+    SRotation &Orientation() { return r_torso; }
 
     void g_SetAnimation(u32 mstate_rl);
     void g_SetSprintAnimation(u32 mstate_rl,MotionID &head,MotionID &torso,MotionID &legs);
@@ -590,7 +590,7 @@ public:
     IC void SetSafemodeStatus(bool status) { m_bIsSafemode = status; }
 
 public:
-    bool HasCameraEffector() const { return m_pActorEffector != nullptr; };
+    bool HasCameraEffector() const { return m_pActorEffector != nullptr; }
     CActorCameraManager& Cameras() const
     {VERIFY(HasCameraEffector()); return *m_pActorEffector;}
 
@@ -705,8 +705,8 @@ public:
     bool CanRun();
     void StopAnyMove() override;
 
-    bool AnyAction() const {return (mstate_real & mcAnyAction) != 0;};
-    bool AnyMove() const {return (mstate_real & mcAnyMove) != 0;};
+    bool AnyAction() const {return (mstate_real & mcAnyAction) != 0;}
+    bool AnyMove() const {return (mstate_real & mcAnyMove) != 0;}
 
     bool is_jump();
 public:
@@ -734,7 +734,7 @@ public:
     Fvector CamPivot;
 
 public:
-    Fvector GetMovementSpeed() const {return NET_SavedAccel;};
+    Fvector GetMovementSpeed() const {return NET_SavedAccel;}
     //////////////////////////////////////////////////////////////////////////
     // User input/output
     //////////////////////////////////////////////////////////////////////////
@@ -930,9 +930,9 @@ public:
         return (true);
     }
 
-    virtual shared_str GetDefaultVisualOutfit() const {return m_DefaultVisualOutfit;};
-    virtual void SetDefaultVisualOutfit(shared_str DefaultOutfit) {m_DefaultVisualOutfit = DefaultOutfit;};
-    virtual void UpdateAnimation() { g_SetAnimation(mstate_real); };
+    virtual shared_str GetDefaultVisualOutfit() const {return m_DefaultVisualOutfit;}
+    virtual void SetDefaultVisualOutfit(shared_str DefaultOutfit) {m_DefaultVisualOutfit = DefaultOutfit;}
+    virtual void UpdateAnimation() { g_SetAnimation(mstate_real); }
 
     virtual void ChangeVisual(shared_str NewVisual);
     void OnChangeVisual() override;
@@ -1095,10 +1095,10 @@ public:
 
 public:
     void On_SetEntity() override;
-    void On_LostEntity() override {};
+    void On_LostEntity() override {}
 
-            void DisableHitMarks(bool disable) {m_disabled_hitmarks = disable;};
-            bool DisableHitMarks() const {return m_disabled_hitmarks;};
+            void DisableHitMarks(bool disable) {m_disabled_hitmarks = disable;}
+            bool DisableHitMarks() const {return m_disabled_hitmarks;}
 
             XPROPERTY(LuaCallable)
             void set_inventory_disabled(bool is_disabled) { m_inventory_disabled = is_disabled; }

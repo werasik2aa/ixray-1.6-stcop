@@ -248,10 +248,10 @@ void CActorMP::postprocess_packet(net_update_A& N_A)
         {
             NET_A.push_back(N_A);
             if (NET_A.size() > 5) NET_A.pop_front();
-        };
+        }
 
         if (!NET_A.empty()) m_bInterpolate = true;
-    };
+    }
 
     Level().AddObject_To_Objects4CrPr(this);
     CrPr_SetActivated(false);
@@ -269,7 +269,7 @@ void CActorMP::process_packet(net_update& N)
     if (g_Alive()) {
         setVisible((bool)!HUDview());
         setEnabled(true);
-    };
+    }
 
     if (!NET.empty() && (N.dwTimeStamp == NET.back().dwTimeStamp)) {
         NET.back() = N;

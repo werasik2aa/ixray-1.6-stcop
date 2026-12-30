@@ -37,7 +37,7 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
                     CurrentGameUI()->OnInventoryAction(pIItem, GE_OWNERSHIP_TAKE);
                 }
             }
-        };
+        }
     }break;
 
     case GE_TRADE_SELL:
@@ -74,7 +74,7 @@ void CInventoryBox::OnEvent(NET_Packet& P, u16 type)
             Actor()->callback(GameObject::eInvBoxItemTake)(lua_game_object(), GO->lua_game_object());
         }
     }break;
-    };
+    }
 }
 
 void CInventoryBox::UpdateCL()

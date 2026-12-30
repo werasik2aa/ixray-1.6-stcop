@@ -334,7 +334,7 @@ void IReader::r(void *p, intptr_t cnt)
         FS.dwOpenCounter ++ ;
     }
 #endif
-};
+}
 
 IC bool is_term(char a)
 {

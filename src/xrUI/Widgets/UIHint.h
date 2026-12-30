@@ -23,7 +23,7 @@ private:
 
 public:
                     UIHint();
-    virtual ~UIHint() {};
+    virtual ~UIHint() {}
 
     IC void set_visible(bool status = true) { m_visible = status; }
     IC bool is_visible() const { return m_visible; }
@@ -58,7 +58,7 @@ class UI_API UIHintWindow : public CUIWindow
 
 public:
                     UIHintWindow();
-    virtual ~UIHintWindow() {};
+    virtual ~UIHintWindow() {}
 
     virtual void Update();
     virtual void OnFocusReceive();

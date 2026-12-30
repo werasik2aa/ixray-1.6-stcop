@@ -182,16 +182,16 @@ public:
     virtual bool GetClientAddress(ClientID ID, ip_address& Address, DWORD* pPort = NULL) { return true; }
 
     // extended functionality
-    virtual bool OnCL_QueryHost() { return true; };
-    virtual u32 OnMessage(NET_Packet& P, ClientID sender) { return 0; }; // Non-Zero means broadcasting with "flags" as returned
+    virtual bool OnCL_QueryHost() { return true; }
+    virtual u32 OnMessage(NET_Packet& P, ClientID sender) { return 0; } // Non-Zero means broadcasting with "flags" as returned
 
     virtual IClient* client_Create() { return nullptr; } // create client info
     virtual void client_Destroy(IClient* C) {} // destroy client info
 
 
     virtual bool Check_ServerAccess(IClient* CL, string512& reason) { return true; }
-    virtual void Assign_ServerType(string512& res) {};
-    virtual void GetServerInfo(CServerInfo* si) {};
+    virtual void Assign_ServerType(string512& res) {}
+    virtual void GetServerInfo(CServerInfo* si) {}
 
 
     template<typename SearchPredicate>

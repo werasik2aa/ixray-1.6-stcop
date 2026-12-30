@@ -96,7 +96,7 @@ struct net_input
     bool operator < (const u32 Time)
     {
         return m_dwTimeStamp < Time;
-    };
+    }
 };
 
 //------------------------------

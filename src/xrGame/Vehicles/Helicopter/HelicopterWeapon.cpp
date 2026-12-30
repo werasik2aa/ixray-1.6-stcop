@@ -130,7 +130,7 @@ void CHelicopter::OnShot()
 
         enemy_pos.add(disp_dir);
         fire_dir.sub(enemy_pos,fire_pos).normalize_safe();
-    };
+    }
 
     FireBullet(fire_pos, fire_dir, fireDispersionBase, m_CurrentAmmo, ID(), ID(), OnServer());
 
@@ -189,7 +189,7 @@ void CHelicopter::UpdateWeapons()
         UpdateMGunDir();
     }else{
         m_tgt_rot.set(0.0f,0.0f);
-    };
+    }
 
     // lerp angle
     angle_lerp(m_cur_rot.x, m_tgt_rot.x, PI, Device.fTimeDelta);

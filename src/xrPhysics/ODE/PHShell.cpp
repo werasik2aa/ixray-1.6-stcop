@@ -1645,7 +1645,7 @@ void CPHShell::RegisterToCLGroup(CGID g)
 bool CPHShell::IsGroupObject()
 {
     return CPHCollideValidator::IsGroupObject(*this);
-};
+}
 
 void CPHShell::SetIgnoreStatic()
 {

@@ -115,7 +115,7 @@ public:
     void r_CullMode(D3DCULL Mode);
 
     void r_dx10Texture(const char* ResourceName, const char* texture);
-    void r_dx10Texture(const char* ResourceName, shared_str texture) { return r_dx10Texture(ResourceName, texture.c_str());};
+    void r_dx10Texture(const char* ResourceName, shared_str texture) { return r_dx10Texture(ResourceName, texture.c_str());}
     u32 r_dx10Sampler(const char* ResourceName);
     void r_Matrix(const char* name);
     void r_End(bool clear = true);

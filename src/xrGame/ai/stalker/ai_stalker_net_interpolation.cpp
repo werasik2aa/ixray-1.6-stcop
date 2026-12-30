@@ -93,13 +93,13 @@ void CAI_Stalker::make_Interpolation()
             character_physics_support()->movement()->SetPosition(ResPosition); // we need it ?
             character_physics_support()->movement()->SetVelocity(SpeedVector);
 
-        };
+        }
     }
     else
     {
         m_bInInterpolation = false;
-    };
-};
+    }
+}
 
 void CAI_Stalker::CalculateInterpolationParams()
 {
@@ -161,7 +161,7 @@ void CAI_Stalker::CalculateInterpolationParams()
         else
         {
             HP1.sub(LastState.position, LastState.previous_position);
-        };
+        }
         HP1.mul(1.0f / fixed_step);
         SP1.add(HP1, SP0);
     }
@@ -218,9 +218,9 @@ void CAI_Stalker::CalculateInterpolationParams()
                 HP2.normalize();
                 HP2.mul(TotalLen / 3);
                 SP2.sub(SP3, HP2);
-            };
+            }
         }
-    };
+    }
     /////////////////////////////////////////////////////////////////////////////
     for (u32 i = 0; i < 3; i++)
     {
@@ -268,7 +268,7 @@ void CAI_Stalker::postprocess_packet(stalker_interpolation::net_update_A& N_A)
         {
             NET_A.pop_front();
         }
-    };
+    }
 
     m_bInterpolate = !NET_A.empty();
 
@@ -335,8 +335,8 @@ void CAI_Stalker::PH_B_CrPr()
                     PHUnFreeze();
                     pSyncObj->set_State(N_A.State);
                     Position().set(IStart.Pos);
-                };
-            };
+                }
+            }
     }
     else
     {
@@ -361,7 +361,7 @@ void CAI_Stalker::PH_I_CrPr()
         pSyncObj = PHGetSyncItem(0);
         if (!pSyncObj) return;
         pSyncObj->get_State(RecalculatedState);
-    };
+    }
 }
 
 void CAI_Stalker::PH_A_CrPr()

@@ -55,7 +55,7 @@ extern XRCORE_API xrMemory Memory;
 template <class T>
 IC T* xr_alloc(size_t count) { return (T*)Memory.mem_alloc(count*sizeof(T), IXR_MEMORY_CATEGORY(nullptr)); }
 template <class T>
-IC void xr_free(T* &P) { if (P) { Memory.mem_free((void*)P); P=NULL; }; }
+IC void xr_free(T* &P) { if (P) { Memory.mem_free((void*)P); P=NULL; } }
 IC void* xr_malloc(size_t size) { return Memory.mem_alloc(size, IXR_MEMORY_CATEGORY(nullptr)); }
 IC void* xr_realloc(void* P, size_t size) { return Memory.mem_realloc(P, size, IXR_MEMORY_CATEGORY(nullptr)); }
 

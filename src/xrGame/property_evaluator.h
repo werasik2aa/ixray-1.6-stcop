@@ -38,7 +38,7 @@ public:
     virtual void Load(const char* section);
     virtual bool evaluate();
 
-    virtual void Serialize(ISaveObject& Object) {};
+    virtual void Serialize(ISaveObject& Object) {}
 
     DECLARE_SCRIPT_REGISTER_FUNCTION
 };

@@ -152,10 +152,10 @@ public:
             bool SwitchSecondaryTab(bool Next);
             bool HandleLayerAction(EGameActions Action, int Dik);
 
-            void SetActiveDialog(CUIWindow* pUI) { m_pActiveDialog = pUI; };
-            CUIWindow* GetActiveDialog() {return m_pActiveDialog;};
-            const char* GetActiveSection() {return m_sActiveSection.c_str();};
-            CUITabControl* GetTabControl() {return UITabControl;};
+            void SetActiveDialog(CUIWindow* pUI) { m_pActiveDialog = pUI; }
+            CUIWindow* GetActiveDialog() {return m_pActiveDialog;}
+            const char* GetActiveSection() {return m_sActiveSection.c_str();}
+            CUITabControl* GetTabControl() {return UITabControl;}
 
     virtual void HideDialog() override;
 
@@ -164,7 +164,7 @@ public:
             void OpenTaskJournal();
             void ShowRecordOnMap(const shared_str& level, const Fvector& position);
             void TrackRecord(const shared_str& level, const Fvector& position, const char* hint);
-            void SetActiveSubdialog_script(const char* section) { SetActiveSubdialog((const shared_str&)section); };
+            void SetActiveSubdialog_script(const char* section) { SetActiveSubdialog((const shared_str&)section); }
     virtual bool StopAnyMove() override;
             void PdaContentsChanged(pda_section::part type);
 

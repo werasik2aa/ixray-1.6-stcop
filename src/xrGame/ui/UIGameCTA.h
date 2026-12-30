@@ -69,14 +69,14 @@ private:
         u8 SlotID;
         u8 ItemID;
         s16 BigID;
-        PresetItem(u8 Slot, u8 Item) { set(Slot, Item); };
-        PresetItem(s16 Big) { set(Big); };
+        PresetItem(u8 Slot, u8 Item) { set(Slot, Item); }
+        PresetItem(s16 Big) { set(Big); }
         bool operator == (const s16& ID)
         {
             return (BigID) == (ID);
         }
         void set(s16 Big) { SlotID = u8((Big>>0x08) & 0x00ff); ItemID = u8(Big & 0x00ff); BigID = Big;}
-        void set(u8 Slot, u8 Item) { SlotID = Slot; ItemID = Item; BigID = (s16(SlotID) << 0x08) | s16(ItemID); };
+        void set(u8 Slot, u8 Item) { SlotID = Slot; ItemID = Item; BigID = (s16(SlotID) << 0x08) | s16(ItemID); }
     };
 
     using PRESET_ITEMS = xr_vector<PresetItem>;
@@ -131,7 +131,7 @@ public:
             void HideBuyMenu();
             BuyMenuItemPair GetBuyMenuItem(shared_str const & itemSectionName);
             void GetPurchaseItems(BuyMenuItemsCollection & dest, s32 & moneyDif);
-            IBuyWnd* GetBuyWnd() const { return m_pCurBuyMenu; };
+            IBuyWnd* GetBuyWnd() const { return m_pCurBuyMenu; }
 
             void ReInitPlayerDefItems();
 

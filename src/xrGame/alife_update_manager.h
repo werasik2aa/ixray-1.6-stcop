@@ -63,10 +63,10 @@ protected:
 public:
                         CALifeUpdateManager(xrServer *server, const char* section);
     virtual ~CALifeUpdateManager() override;
-    virtual shared_str shedule_Name() const override { return shared_str("alife_simulator"); };
+    virtual shared_str shedule_Name() const override { return shared_str("alife_simulator"); }
     virtual float shedule_Scale() override;
     virtual void shedule_Update(u32 dt) override;
-    virtual bool shedule_Needed() override {return true;};
+    virtual bool shedule_Needed() override {return true;}
             void update_switch();
             void update_scheduled(bool init_ef = true);
             void load(const char* game_name = 0, bool no_assert = false, bool new_only = false);

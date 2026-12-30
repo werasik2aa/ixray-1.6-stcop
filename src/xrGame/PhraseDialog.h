@@ -132,7 +132,7 @@ protected:
     void AddPhrase(CUIXml* pXml, XML_NODE* phrase_node, const shared_str& phrase_id, const shared_str& prev_phrase_id);
 public:
     CPhrase* AddPhrase(const char* text, const shared_str& phrase_id, const shared_str& prev_phrase_id, int goodwil_level);
-    CPhrase* AddPhrase_script(const char* text, const char* phrase_id, const char* prev_phrase_id, int goodwil_level){return AddPhrase(text, phrase_id, prev_phrase_id, goodwil_level);};
+    CPhrase* AddPhrase_script(const char* text, const char* phrase_id, const char* prev_phrase_id, int goodwil_level){return AddPhrase(text, phrase_id, prev_phrase_id, goodwil_level);}
     void SetCaption(const char* str);
     void SetPriority(int val);
     CPhrase* GetPhrase(const shared_str& phrase_id);

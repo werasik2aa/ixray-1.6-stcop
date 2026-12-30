@@ -51,15 +51,15 @@ void CGlow::set_position(const Fvector& P) {
     if (position.similar(P)) return;
     position.set(P);
     spatial_move();
-};
+}
 void CGlow::set_direction(const Fvector& D) {
     direction.normalize_safe(D);
-};
+}
 void CGlow::set_radius(float R) {
     if (fsimilar(radius,R)) return;
     radius = R;
     spatial_move();
-};
+}
 void CGlow::set_texture(LPCSTR name) {
     shader.create("effects\\glow",name);
 }

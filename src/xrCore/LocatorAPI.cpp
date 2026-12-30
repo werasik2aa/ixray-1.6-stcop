@@ -316,7 +316,7 @@ IReader* open_chunk(FileHandle ptr, u32 ID, const char* archiveName, u32 archive
     }
 
     return nullptr;
-};
+}
 
 void CLocatorAPI::LoadArchive(archive& A, const char* entrypoint)
 {
@@ -941,7 +941,7 @@ void CLocatorAPI::_initialize(u32 flags, const char* target_folder, const char* 
         }
         r_close(pFSltx);
         R_ASSERT(path_exist("$app_data_root$"));
-    };
+    }
 
     const auto RegisterDefaultAlias = [this](const char* Alias, const char* Root, const char* Add)
     {

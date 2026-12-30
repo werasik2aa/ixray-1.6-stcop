@@ -2793,7 +2793,7 @@ bool CWeaponMagazined::Action(u16 cmd, u32 flags)
                 ChangeFireMode(cmd);
             }
             return true;
-        };
+        }
     }break;
     case kTACTICALTORCH:
     {
@@ -3735,7 +3735,7 @@ void CWeaponMagazined::ChangeFireMode(u16 cmd)
     {
         SetQueueSize(GetCurrentFireMode());
     }
-};
+}
 
 void CWeaponMagazined::SwitchGaussScreen()
 {
@@ -3765,12 +3765,12 @@ void CWeaponMagazined::OnH_A_Chield()
     SetQueueSize(H_Parent() && H_Parent()->cast_actor() ? GetCurrentFireMode() : -1);
     StopShooting();
     inherited::OnH_A_Chield();
-};
+}
 
 float CWeaponMagazined::GetWeaponDeterioration()
 {
     return (m_iShotNum == 1) ? conditionDecreasePerShot : conditionDecreasePerQueueShot;
-};
+}
 
 void CWeaponMagazined::save(NET_Packet &output_packet)
 {

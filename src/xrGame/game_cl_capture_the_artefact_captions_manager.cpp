@@ -139,7 +139,7 @@ void CTAGameClCaptionsManager::ShowCaptions()
             ShowScoreCaptions();
             break;
         };
-    };
+    }
 }
 
 void CTAGameClCaptionsManager::CanCallBuySpawn(bool can_call)
@@ -177,7 +177,7 @@ void CTAGameClCaptionsManager::ConvertTime2String(string64 & str, u32 time)
     time %= 60000;
     u32 RSecs = time / 1000;
     xr_sprintf(str, sizeof(str), "%02d:%02d:%02d", RHour, RMinutes, RSecs);
-};
+}
 
 u32 CTAGameClCaptionsManager::SetWarmupTime(u32 current_warmup_time, u32 current_time)
 {
@@ -213,7 +213,7 @@ u32 CTAGameClCaptionsManager::SetWarmupTime(u32 current_warmup_time, u32 current
             _itoa(dwCurTimeRemains, time_str, 10);
             xr_strconcat(warmup_message, *g_pStringTable->translate("mp_ready"), "...", time_str);
         }
-    };
+    }
     return ret_value;
 }
 

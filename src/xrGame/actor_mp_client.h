@@ -29,7 +29,7 @@ public:
     virtual void OnEvent(NET_Packet &packet, u16 type) override;
     virtual void Die(CObject *killer) override;
     virtual void DumpActiveParams(shared_str const & section_name, CInifile & dst_ini) const override;
-    virtual shared_str const GetAnticheatSectionName() const override { return "mp_actor"; };
+    virtual shared_str const GetAnticheatSectionName() const override { return "mp_actor"; }
     virtual void On_SetEntity() override;
     virtual void On_LostEntity() override;
 protected:

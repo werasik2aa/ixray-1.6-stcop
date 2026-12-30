@@ -161,7 +161,7 @@ void CGrenade::State(u8 state)
             PlaySound("sndCheckout", Position());
         }
     }break;
-    };
+    }
     inherited::State(state);
 }
 
@@ -375,7 +375,7 @@ void CGrenade::DeactivateItem()
             }
         }
         Throw();
-    };
+    }
 
     inherited::DeactivateItem();
 }

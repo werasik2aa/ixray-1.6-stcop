@@ -57,7 +57,7 @@ private:
 
 public:
     CWeaponShotEffector();
-    virtual ~CWeaponShotEffector() {};
+    virtual ~CWeaponShotEffector() {}
 
     void SetCustomRecoil(const CameraRecoil& custom_recoil) {
         current_recoil = custom_recoil;
@@ -69,7 +69,7 @@ public:
     IC bool IsActive() { return m_actived; }
     IC void StopShoting() { m_shot_end = true; }
     IC bool IsSingleShot() { return m_single_shot; }
-    void SetSingleShoot(bool Single) { m_single_shot = Single; };
+    void SetSingleShoot(bool Single) { m_single_shot = Single; }
 
     void Update();
 
@@ -102,7 +102,7 @@ public:
     virtual ~CCameraShotEffector() override;
 
     virtual bool ProcessCam(SCamEffectorInfo& info) override;
-    virtual void SetActor(CActor* pActor) { m_pActor = pActor; };
+    virtual void SetActor(CActor* pActor) { m_pActor = pActor; }
 
     virtual CCameraShotEffector* cast_effector_shot() { return this; }
     ALife::_OBJECT_ID m_WeaponID;

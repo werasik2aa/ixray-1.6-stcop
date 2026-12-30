@@ -258,7 +258,7 @@ protected:
     void RenderQuickInfos();
 
 public:
-    CUICarPanel& CarPanel() { return UICarPanel; };
+    CUICarPanel& CarPanel() { return UICarPanel; }
     CUIMotionIcon* MotionIcon() { return UIMotionIcon; }
     void OnConnected();
     void reset_ui();

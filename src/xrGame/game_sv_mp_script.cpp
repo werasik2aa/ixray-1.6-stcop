@@ -75,14 +75,14 @@ void game_sv_mp_script::SpawnPlayer(ClientID id, const char* N, const char* Skin
         {
             AllowDeadBodyRemove(id, pOldActor->ID);
             m_CorpseList.push_back(pOldOwner->ID);
-        };
+        }
         if (pOldSpectator)
         {
             pOldSpectator->owner = (xrClientData*)m_server->GetServerClient();
             NET_Packet P;
             u_EventGen(P,GE_DESTROY,pOldSpectator->ID);
             Level().Send(P,net_flags(true,true));
-        };
+        }
     }
 
     // Spawn
@@ -121,7 +121,7 @@ void game_sv_mp_script::SpawnPlayer(ClientID id, const char* N, const char* Skin
                 E->o_Angle.set(Angle);
                 E->o_Position.set(Pos);
             }
-        };
+        }
 
     Msg("* %s respawned as %s", get_name_id(id), (0 == pA) ? "spectator" : "actor");
     spawn_end(E,id);
@@ -141,20 +141,20 @@ void game_sv_mp_script::switch_Phase(u32 new_phase)
 void game_sv_mp_script::net_Export_State(NET_Packet& P, ClientID id_to)
 {
     inherited::net_Export_State(P,id_to);
-};
+}
 
 void game_sv_mp_script::OnEvent(NET_Packet &P, u16 type, u32 time, ClientID sender)
 {
     inherited::OnEvent(P,type,time,sender);
-};
+}
 void game_sv_mp_script::OnPlayerConnect(ClientID id_who)
 {
     inherited::OnPlayerConnect(id_who);
-};
+}
 void game_sv_mp_script::OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID)
 {
     inherited::OnPlayerDisconnect(id_who, Name, GameID);
-};
+}
 
 
 

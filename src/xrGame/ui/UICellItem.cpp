@@ -249,7 +249,7 @@ void CUICellItem::Draw()
     inherited::Draw();
     if (m_custom_draw)
         m_custom_draw->OnDraw(this);
-};
+}
 
 void AplyFilterIcon(const shared_str& sect_name, CUIStatic* _static, float width, float height)
 {
@@ -648,7 +648,7 @@ bool CUICellItem::OnMouseAction(float x, float y, EUIMessages mouse_action)
 
     m_mouse_selected_item = nullptr;
     return false;
-};
+}
 
 bool g_Adjust3dIcon = false;
 float g_Adjust3dIconValue = 0.1f;

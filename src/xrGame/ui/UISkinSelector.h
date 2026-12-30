@@ -30,7 +30,7 @@ public:
             void SetCurSkin(int skin);
 
     int GetActiveIndex();
-    s16 GetTeam() {return m_team;};
+    s16 GetTeam() {return m_team;}
     virtual void Update() override;
 
     virtual CUIWindow* ui_cast_window() override { return this; }

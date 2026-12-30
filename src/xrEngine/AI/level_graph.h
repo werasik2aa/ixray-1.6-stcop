@@ -27,7 +27,7 @@ namespace LevelGraph
         eLineIntersectionIntersect = u32(1),
         eLineIntersectionEqual = u32(2)
     };
-};
+}
 
 class CCoverPoint;
 

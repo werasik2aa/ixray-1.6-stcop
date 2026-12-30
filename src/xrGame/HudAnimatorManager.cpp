@@ -626,7 +626,7 @@ void CHudStateAnimator::OnStateSwitch(u8 state)
         PlayAnimDeviceSwitch();
         break;
     }
-    };
+    }
 
     if (state != eIdle && state != eSprintStart && state != eSprintEnd)
     {

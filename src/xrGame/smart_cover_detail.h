@@ -32,7 +32,7 @@ namespace smart_cover {
         Fvector parse_fvector(luabind::object const &table, const char* identifier);
         bool parse_fvector(luabind::object const &table, const char* identifier, Fvector& output);
 
-    }; //namespace detail
+    } //namespace detail
 
 } //namespace smart_cover
 

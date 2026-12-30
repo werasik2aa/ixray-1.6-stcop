@@ -80,4 +80,4 @@ void split_received_to_buffers(u8* data_ptr,
     }
 }
 
-}; //namespace file_transfer
+} //namespace file_transfer

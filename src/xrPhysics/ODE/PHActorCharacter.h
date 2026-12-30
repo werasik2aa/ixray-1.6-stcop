@@ -17,7 +17,7 @@ struct SPHCharacterRestrictor
     ~SPHCharacterRestrictor()
     {
         Destroy();
-    };
+    }
     CPHCharacter* m_character;
 
     dGeomID m_restrictor;

@@ -10,11 +10,11 @@ class CUIDMStatisticWnd:public CUIStatsWnd
 
 protected:
     bool SetItemData(Weapon_Statistic* pWS, CUIStatsListItem *pItem);
-    virtual u32 GetItemCount() {return UIStatsList.GetItemsCount();};
+    virtual u32 GetItemCount() {return UIStatsList.GetItemsCount();}
     virtual CUIStatsListItem* GetItem(int index)
     {
         return (smart_cast<CUIStatsListItem*> (UIStatsList.GetItem(index)));
-    };
+    }
 public:
     CUIDMStatisticWnd();
     virtual ~CUIDMStatisticWnd() override;

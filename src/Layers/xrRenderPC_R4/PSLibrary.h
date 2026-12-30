@@ -101,7 +101,7 @@ public:
     RENDER_API virtual void particles_group_next(PS::CPGDef const* const*& iterator) const override;
     RENDER_API virtual shared_str const& particles_group_id(PS::CPGDef const& particles_group) const override;
     virtual bool HasParticle(const char* Name) const override;
-    virtual xr_vector<shared_str> const& vec_all_particles() const override {return m_all_ps;};
+    virtual xr_vector<shared_str> const& vec_all_particles() const override {return m_all_ps;}
 };
 
 #define PS_LIB_SIGN 			"PS_LIB"

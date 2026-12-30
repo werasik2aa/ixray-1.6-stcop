@@ -314,7 +314,7 @@ void CUICustomEdit::Enable(bool status)
 
 // =======================================================
 
-void CUICustomEdit::nothing() {};
+void CUICustomEdit::nothing() {}
 
 void CUICustomEdit::press_escape()
 {

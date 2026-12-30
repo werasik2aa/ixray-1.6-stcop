@@ -108,7 +108,7 @@ public:
     shared_str m_message_str;
 
     CChangeLevelWnd();
-    virtual ~CChangeLevelWnd() override {};
+    virtual ~CChangeLevelWnd() override {}
     virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData) override;
     virtual bool WorkInPause()const override { return true; }
     virtual void Show(bool status) override;
@@ -157,7 +157,7 @@ public:
 
     bool HasShownDialogs();
 
-    virtual void Init(int stage) {};
+    virtual void Init(int stage) {}
 
     virtual void Render();
     virtual void _BCL OnFrame() override;
@@ -185,9 +185,9 @@ public:
             bool ShowRadialMenuWeapon();
             void HideRadialMenuWeapon();
 
-    virtual void ShowGameIndicators(bool b) override {m_bShowGameIndicators = b;};
-    virtual bool GameIndicatorsShown() const override {return m_bShowGameIndicators;};
-    virtual CDialogHolder* GetDialogHolder() override { return this; };
+    virtual void ShowGameIndicators(bool b) override {m_bShowGameIndicators = b;}
+    virtual bool GameIndicatorsShown() const override {return m_bShowGameIndicators;}
+    virtual CDialogHolder* GetDialogHolder() override { return this; }
     void ShowCrosshair(bool b) {psHUD_Flags.set(HUD_CROSSHAIR_RT, b);}
     bool CrosshairShown() {return !!psHUD_Flags.test(HUD_CROSSHAIR_RT);}
 
@@ -212,9 +212,9 @@ public:
 
     void CommonMessageOut(const char* text);
 
-    virtual void ChangeTotalMoneyIndicator(const char* newMoneyString) {};
-    virtual void DisplayMoneyChange(const char* deltaMoney) {};
-    virtual void DisplayMoneyBonus(KillMessageStruct* bonus) {};
+    virtual void ChangeTotalMoneyIndicator(const char* newMoneyString) {}
+    virtual void DisplayMoneyChange(const char* deltaMoney) {}
+    virtual void DisplayMoneyBonus(KillMessageStruct* bonus) {}
 
     virtual void UnLoad();
     void Load();

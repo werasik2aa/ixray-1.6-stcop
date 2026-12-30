@@ -134,7 +134,7 @@ bool CTeleWhirlwindObject::destroy_object(const Fvector dir, float val)
             xr_vector<shared_str>::iterator e = D->m_destroyed_obj_visual_names.end();
             for (; e != i; i++)
                 params.telekinesis->cast_telekinesis_telewhirlwind()->add_impact(dir, val * 10.f);
-        };
+        }
 
         u16 root = (smart_cast<IKinematics*>(params.object->Visual()))->LL_GetBoneRoot();
         TParticlesPlayer* PPlayer = params.object->GetOrCreateComponent<TParticlesPlayer>();

@@ -53,7 +53,7 @@ public:
             void CreateConsoleCommand(xr_string& command, const char* player_name, const char* player_pass, const char* server_psw);
 
             int Get_gs_index() {return m_srv_info.info.Index;}
-            LIST_SRV_ITEM* GetInfo() {return &m_srv_info;};
+            LIST_SRV_ITEM* GetInfo() {return &m_srv_info;}
 
     virtual CUIWindow* ui_cast_window() override { return this; }
     virtual CUIListBoxItem* ui_cast_list_box_item() override { return this; }

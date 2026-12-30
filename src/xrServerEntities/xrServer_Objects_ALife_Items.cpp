@@ -347,7 +347,7 @@ void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
 #ifdef XRGAME_EXPORTS
     m_last_update_time = Device.dwTimeGlobal;
 #endif // XRGAME_EXPORTS
-};
+}
 
 void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
 {
@@ -355,7 +355,7 @@ void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
     inherited2::UPDATE_Read(tNetPacket);
 
     m_physics_disabled = false;
-};
+}
 
 void CSE_ALifeItem::STATE_Serialize(ISaveObject& Object)
 {
@@ -1715,12 +1715,12 @@ void CSE_ALifeItemBolt::STATE_Read(NET_Packet &tNetPacket, u16 size)
 void CSE_ALifeItemBolt::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeItemBolt::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifeItemBolt::STATE_Serialize(ISaveObject& Object)
 {
@@ -1787,12 +1787,12 @@ void CSE_ALifeItemsNotSave::STATE_Read(NET_Packet& tNetPacket, u16 size)
 void CSE_ALifeItemsNotSave::UPDATE_Write(NET_Packet& tNetPacket)
 {
     inherited::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeItemsNotSave::UPDATE_Read(NET_Packet& tNetPacket)
 {
     inherited::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifeItemsNotSave::STATE_Serialize(ISaveObject& Object)
 {

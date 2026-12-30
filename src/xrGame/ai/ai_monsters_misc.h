@@ -14,7 +14,7 @@ class CEntityAlive;
 
 namespace GroupHierarchyHolder {
     typedef xr_vector<CEntity*> MEMBER_REGISTRY;
-};
+}
 
 #define WRITE_LOG
 

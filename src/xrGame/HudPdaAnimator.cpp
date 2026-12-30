@@ -521,7 +521,7 @@ bool CHudPdaAnimator::InputKeyPress(int cmd)
                 return true;
             }
         }break;
-    };
+    }
 
     return false;
 }

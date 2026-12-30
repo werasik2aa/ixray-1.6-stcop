@@ -8,6 +8,6 @@ namespace
 
     template <typename Functor>
     using xr_delegate = fastdelegate::FastDelegate<Functor>;
-};
+}
 
 #define xr_make_delegate fastdelegate::MakeDelegate

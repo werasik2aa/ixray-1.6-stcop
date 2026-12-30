@@ -238,7 +238,7 @@ void CUIZoneMap::SetHeading(float angle)
 {
     m_activeMap->SetHeading(angle);
     m_compass.SetHeading(angle);
-};
+}
 
 void CUIZoneMap::UpdateRadar(Fvector pos)
 {

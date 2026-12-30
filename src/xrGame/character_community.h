@@ -32,10 +32,10 @@ public:
     virtual ~CHARACTER_COMMUNITY() override;
 
     void set(shared_str);
-    void set(s32 index) {m_current_index = index;};
+    void set(s32 index) {m_current_index = index;}
 
     shared_str id() const;
-    s32 index() const {return m_current_index;};
+    s32 index() const {return m_current_index;}
     u8 team() const;
 
 private:

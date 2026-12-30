@@ -56,7 +56,7 @@ void SStatSectionData::save(IWriter &stream)
 {
     save_data(data, stream);
     save_data(key, stream);
-};
+}
 
 void SStatSectionData::load(IReader &stream)
 {
@@ -93,7 +93,7 @@ void SStatSectionData::load(IReader &stream)
         load_data(tmp2, stream);// old total_points
     }else
         load_data(key, stream);
-};
+}
 
 SStatDetailBData& SStatSectionData::GetData(const shared_str& key_)
 {

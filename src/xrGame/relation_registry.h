@@ -111,7 +111,7 @@ public:
         shared_str spot_names[ALife::eRelationTypeLast+1];
         const shared_str& GetSpotName(ALife::ERelationType& type){
                                     if (type<ALife::eRelationTypeLast)return spot_names[type];
-                                    else return spot_names[ALife::eRelationTypeLast];};
+                                    else return spot_names[ALife::eRelationTypeLast];}
     };
     //зарегистрировать драку (реакция на Hit в EntityAlive)
     void FightRegister(ALife::_OBJECT_ID attacker, ALife::_OBJECT_ID defender, ALife::ERelationType defender_to_attacker, float hit_amount);

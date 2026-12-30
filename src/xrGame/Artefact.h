@@ -75,10 +75,10 @@ public:
     float m_fJumpSpeed;
     float m_fWalkAccel;
 
-    const char* PS_bone() {return m_sParticlesBone.c_str(); };
+    const char* PS_bone() {return m_sParticlesBone.c_str(); }
     bool has_detector_visibling;
 protected:
-    virtual void UpdateCLChild() {};
+    virtual void UpdateCLChild() {}
     virtual void CreateArtefactActivation();
 
     SArtefactActivation* m_activationObj;
@@ -109,7 +109,7 @@ public:
     virtual void StopLights();
 
     virtual void PhDataUpdate(float step) override;
-    virtual void PhTune(float step) override {};
+    virtual void PhTune(float step) override {}
 
     float AdditionalInventoryWeight() const {return ArtefactDesc().m_additional_weight;}
 
@@ -155,7 +155,7 @@ public:
         //processing_deactivate		();
     }
 
-    virtual void Serialize(ISaveObject& Object) override { inherited::Serialize(Object); };
+    virtual void Serialize(ISaveObject& Object) override { inherited::Serialize(Object); }
 };
 
 struct SArtefactDetectorsSupport

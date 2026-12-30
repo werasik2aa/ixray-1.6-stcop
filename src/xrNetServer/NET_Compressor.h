@@ -21,7 +21,7 @@ class XRNETSERVER_API NET_Compressor
 
         SCompressorStats()
             : total_uncompressed_bytes(0), total_compressed_bytes(0) {}
-        SStatPacket* get(u32 size) { return &(m_packets[size]); };
+        SStatPacket* get(u32 size) { return &(m_packets[size]); }
     } m_stats;
 
 public:

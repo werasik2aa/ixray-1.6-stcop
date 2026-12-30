@@ -336,7 +336,7 @@ void CEntityCondition::UpdateCondition()
     {
         CriticalHealth = true;
         m_object->OnCriticalWoundHealthLoss();
-    };
+    }
     //-----------------------------------------
     UpdatePower();
     UpdateRadiation();
@@ -345,7 +345,7 @@ void CEntityCondition::UpdateCondition()
     {
         CriticalHealth = true;
         m_object->OnCriticalRadiationHealthLoss();
-    };
+    }
     //-----------------------------------------
     UpdatePsyHealth();
 

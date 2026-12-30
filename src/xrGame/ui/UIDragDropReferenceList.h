@@ -22,7 +22,7 @@ public:
     virtual CUICellItem* RemoveItem(CUICellItem* itm, bool force_root) override;
 
     void Initialize();
-    CUICellContainer* GetContainer() {return m_container;};
+    CUICellContainer* GetContainer() {return m_container;}
     void LoadItemTexture(const char* section, Ivector2 cell_pos);
     void ReloadReferences(CInventoryOwner* pActor);
 

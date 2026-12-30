@@ -9,11 +9,11 @@
 
 CMPPlayersBag::CMPPlayersBag()
 {
-};
+}
 
 CMPPlayersBag::~CMPPlayersBag()
 {
-};
+}
 
 void CMPPlayersBag::OnEvent(NET_Packet& P, u16 type)
 {

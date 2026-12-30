@@ -89,8 +89,8 @@ void CRadioactiveZone::feel_touch_new(CObject* O)
         {
             CreateHit(O->ID(), ID(), zero_vel, 0.0f, BI_NONE, zero_vel, 0.0f, m_eHitTypeBlowout);
         }
-    };
-};
+    }
+}
 
 bool CRadioactiveZone::feel_touch_contact(CObject* O)
 {
@@ -140,7 +140,7 @@ void CRadioactiveZone::UpdateWorkload(u32 dt)
 
                 info.object->OnEvent(l_P, HS.PACKET_TYPE);
                 //=====================================
-            };
+            }
         }
     }
     inherited::UpdateWorkload(dt);

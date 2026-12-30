@@ -1230,4 +1230,4 @@ CDB::MODEL* R_dsgraph_structure::GetHOMModel()
 xr_vector<u32>* R_dsgraph_structure::GetHOMInvaltids()
 {
     return RImplementation.HOM.get_invaltids();
-};
+}

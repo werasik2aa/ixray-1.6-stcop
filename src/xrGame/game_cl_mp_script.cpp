@@ -55,7 +55,7 @@ void game_cl_mp_script::shedule_Update(u32 dt)
 game_cl_mp_script::game_cl_mp_script()
 :inherited()
 {
-};
+}
 
 CScriptGameObject* game_cl_mp_script::GetObjectByGameID(ALife::_OBJECT_ID id)
 {

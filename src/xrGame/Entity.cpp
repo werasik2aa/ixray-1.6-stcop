@@ -209,7 +209,7 @@ bool CEntity::net_Spawn(CSE_Abstract* DC)
     if (!g_Alive())
     {
         m_level_death_time = Device.dwTimeGlobal;
-        m_game_death_time = E->m_game_death_time;;
+        m_game_death_time = E->m_game_death_time;
     }
 
     if (!inherited::net_Spawn(DC))
@@ -308,7 +308,7 @@ void CEntity::KillEntity(ALife::_OBJECT_ID whoID, bool bypass_actor_check /*AVO:
         if (OnServer())
             u_EventSend(P, net_flags(true, true, false, true));
     }
-};
+}
 
 void CEntity::reinit()
 {

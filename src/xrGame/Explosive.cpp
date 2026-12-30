@@ -607,7 +607,7 @@ void CExplosive::HideExplosive()
         phshell->DisableCollision();
     }
     m_bAlreadyHidden = true;
-};
+}
 
 void CExplosive::OnEvent(NET_Packet& P, u16 type)
 {

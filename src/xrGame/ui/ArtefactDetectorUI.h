@@ -14,7 +14,7 @@ class CUIArtefactDetectorBase
 {
 public:
     virtual ~CUIArtefactDetectorBase() = default;
-    virtual void update() {};
+    virtual void update() {}
 };
 
 class CUIDetectorWave : public CUIFrameLineWnd

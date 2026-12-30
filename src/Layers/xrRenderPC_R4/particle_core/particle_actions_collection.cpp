@@ -2610,7 +2610,7 @@ void PATurbulence::Execute(ParticleHolder* effect, const float dt, float& tm_max
     if (noise_start) {
         noise_start = 0;
         noise3Init();
-    };
+    }
 
     Fvector pV;
     Fvector vX;

@@ -39,7 +39,7 @@ public:
     u32 GetSize() { return mSize;}
 
     _VertexStream();
-    ~_VertexStream() { Destroy(); };
+    ~_VertexStream() { Destroy(); }
 };
 
 class RENDER_API _IndexStream

@@ -7,7 +7,7 @@
 CGameSpy_GCD_Client::CGameSpy_GCD_Client()
 {
     LoadGameSpy();
-};
+}
 
 CGameSpy_GCD_Client::~CGameSpy_GCD_Client()
 {

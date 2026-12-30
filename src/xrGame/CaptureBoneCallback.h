@@ -11,5 +11,5 @@ struct CPHCaptureBoneCallback :
     virtual bool operator() (CPhysicsElement* e) override
     {
         return (*this) (e->m_SelfID);
-    };
+    }
 };

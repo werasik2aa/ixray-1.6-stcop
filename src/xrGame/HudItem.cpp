@@ -353,7 +353,7 @@ void CHudItem::OnStateSwitch(u8 S)
         }
         break;
     }
-    };
+    }
 
     if (S != eIdle && S != eSprintStart && S != eSprintEnd)
     {
@@ -396,7 +396,7 @@ void CHudItem::OnAnimationEnd(u8 state)
         SwitchState(eIdle);
         break;
     }
-    };
+    }
 }
 
 void CHudItem::PlayAnimBore()

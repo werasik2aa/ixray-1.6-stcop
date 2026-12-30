@@ -650,7 +650,7 @@ void CWeaponMagazinedWGrenade::state_Fire(float dt)
                 LaunchGrenadeCorrect(d);
             }
         }
-    };
+    }
 
     if (H_Parent() && H_Parent()->cast_actor() && H_Parent()->cast_actor()->ControlledTimeRemains > 0)
     {
@@ -1076,7 +1076,7 @@ void CWeaponMagazinedWGrenade::OnAttachmentDec(CInventoryItem* item)
 bool CWeaponMagazinedWGrenade::UseScopeTexture()
 {
     return inherited::UseScopeTexture() && !m_bGrenadeMode;
-};
+}
 
 float CWeaponMagazinedWGrenade::CurrentZoomFactor()
 {

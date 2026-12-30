@@ -349,7 +349,7 @@ void CUIWeaponCellItem::Draw()
 
     if (m_upgrade && m_upgrade->IsShown())
         m_upgrade->Draw();
-};
+}
 
 void CUIWeaponCellItem::Update()
 {

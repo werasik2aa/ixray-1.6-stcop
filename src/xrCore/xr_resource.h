@@ -9,7 +9,7 @@ public:
     enum {RF_REGISTERED=1<<0 };
 public:
     xr_atomic_u32 dwReference = 0;
-    xr_resource() {};
+    xr_resource() {}
     virtual ~xr_resource() = default;
 };
 

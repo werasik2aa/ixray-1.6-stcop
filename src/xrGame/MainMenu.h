@@ -23,10 +23,10 @@ struct Patch_Dawnload_Progress{
     shared_str Status;
     shared_str FileName;
 
-    bool GetInProgress(){return IsInProgress;};
-    float GetProgress(){return Progress;};
-    const char* GetStatus(){return Status.c_str();};
-    const char* GetFlieName(){return FileName.c_str();};
+    bool GetInProgress(){return IsInProgress;}
+    float GetProgress(){return Progress;}
+    const char* GetStatus(){return Status.c_str();}
+    const char* GetFlieName(){return FileName.c_str();}
 };
 
 class CMainMenu :
@@ -94,7 +94,7 @@ public:
     Patch_Dawnload_Progress* GetPatchProgress() {return &m_sPDProgress;}
     void CancelDownload();
 
-    CGameSpy_Full* GetGS() {return m_pGameSpyFull;};
+    CGameSpy_Full* GetGS() {return m_pGameSpyFull;}
 protected:
     EErrorDlg m_NeedErrDialog;
     u32 m_start_time;
@@ -156,7 +156,7 @@ public:
     virtual void UnregisterPPDraw(CUIWindow* w) override;
 
     void SetErrorDialog(EErrorDlg ErrDlg);
-    EErrorDlg GetErrorDialogType() const { return m_NeedErrDialog; } ;
+    EErrorDlg GetErrorDialogType() const { return m_NeedErrDialog; }
     void CheckForErrorDlg();
     void SwitchToMultiplayerMenu();
     void OnNewPatchFound(const char* VersionName, const char* URL);

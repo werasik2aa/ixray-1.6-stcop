@@ -16,7 +16,7 @@ struct delete_predicate_by_time {
         if (left.Expire <= expire_time)
             return true;
         return false;
-    };
+    }
 };
 struct objects_ptrs_equal {
     bool operator() (Feel::Touch::DenyTouch const & left, CObject const * const right) const

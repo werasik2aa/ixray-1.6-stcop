@@ -171,7 +171,7 @@ void CPostprocessAnimator::SetDesiredFactor(float f, float sp)
     m_factor_speed=sp;
     VERIFY(_valid(m_factor));
     VERIFY(_valid(m_dest_factor));
-};
+}
 
 void CPostprocessAnimator::SetCurrentFactor(float f)
 {
@@ -179,7 +179,7 @@ void CPostprocessAnimator::SetCurrentFactor(float f)
     m_dest_factor=f;
     VERIFY(_valid(m_factor));
     VERIFY(_valid(m_dest_factor));
-};
+}
 
 #ifndef _PP_EDITOR_
 bool CPostprocessAnimator::Process(SPPInfo &PPInfo)

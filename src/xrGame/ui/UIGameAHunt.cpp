@@ -87,7 +87,7 @@ void CUIGameAHunt::Init(int stage)
         if (m_pReinforcementInidcator)
             m_window->AttachChild(m_pReinforcementInidcator);
     }
-};
+}
 
 void CUIGameAHunt::UnLoad()
 {

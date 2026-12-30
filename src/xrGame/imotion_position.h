@@ -35,7 +35,7 @@ virtual void move_update() override;
             float collide_animation(float dt, IKinematicsAnimated& k);
             float move(float dt, IKinematicsAnimated& k);
             void disable_update(bool v);
-virtual void collide() override {};
+virtual void collide() override {}
 virtual void state_end() override;
 virtual void state_start() override;
 

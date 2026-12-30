@@ -108,8 +108,8 @@ public:
                                             receiving_state_callback_t & rstate_callback);
     void stop_receive_file(ClientID const & from_client);
 
-    inline bool is_transfer_active() const { return m_transfering ? true : false; };
-    inline bool is_receiving_active(ClientID const & from_client) const { return m_receivers.find(from_client) != m_receivers.end(); };
+    inline bool is_transfer_active() const { return m_transfering ? true : false; }
+    inline bool is_receiving_active(ClientID const & from_client) const { return m_receivers.find(from_client) != m_receivers.end(); }
 };
 
 }; //namespace file_transfer

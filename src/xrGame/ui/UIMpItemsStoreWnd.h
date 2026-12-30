@@ -40,11 +40,11 @@ public:
 
     void Init(CUIXml& xml, const char* path);
     void InitItemsInGroup(const shared_str& sect, item* =NULL);
-    const item& GetRoot() {VERIFY(m_root); return *m_root;};
-    void Reset() {VERIFY(m_root); m_current_level = m_root;};
+    const item& GetRoot() {VERIFY(m_root); return *m_root;}
+    void Reset() {VERIFY(m_root); m_current_level = m_root;}
     IC bool CurrentIsRoot() {return m_current_level == m_root;}
 
-    const item& CurrentLevel() {VERIFY(m_current_level); return *m_current_level;};
+    const item& CurrentLevel() {VERIFY(m_current_level); return *m_current_level;}
     bool MoveUp();
     bool MoveDown(const shared_str& name);
     item* FindItem(const shared_str& name_sect, item* recurse_from=NULL);

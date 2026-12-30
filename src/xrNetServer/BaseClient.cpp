@@ -78,7 +78,7 @@ void BaseClient::ParseConnectionOptions(const char* options, ClientConnectionOpt
         if (strchr(portstr, '/')) *strchr(portstr, '/') = 0;
         out.sv_port = atol(portstr);
         clamp(out.sv_port, int(START_PORT), int(END_PORT));
-    };
+    }
 
     // CLIENT PORT
     out.bClPortWasSet = false;
@@ -91,7 +91,7 @@ void BaseClient::ParseConnectionOptions(const char* options, ClientConnectionOpt
         out.cl_port = atol(portstr);
         clamp(out.cl_port, int(START_PORT), int(END_PORT));
         out.bClPortWasSet = true;
-    };
+    }
 }
 
 bool BaseClient::Connect(const char* options)
@@ -361,7 +361,7 @@ bool BaseClient::net_HasBandwidth()
         {
             net_Statistic.dwTimesBlocked++;
             return false;
-        };
+        }
 
         UpdateStatistic();
 

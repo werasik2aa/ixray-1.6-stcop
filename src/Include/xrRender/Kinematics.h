@@ -40,8 +40,8 @@ public:
 
     virtual bool PickBone(const Fmatrix &parent_xform, pick_result &r, float dist, const Fvector& start, const Fvector& dir, u16 bone_id) = 0;
     virtual void EnumBoneVertices(SEnumVerticesCallback &C, u16 bone_id = u16(-1)) = 0;
-    virtual void EnumBoneVertices(xr_vector<Fvector>& m_vec, u16 bone_id = u16(-1)) {};
-    virtual void EnumBoneVertices(buffer_vector<Fvector>& m_vec, u16 bone_id = u16(-1)) {};
+    virtual void EnumBoneVertices(xr_vector<Fvector>& m_vec, u16 bone_id = u16(-1)) {}
+    virtual void EnumBoneVertices(buffer_vector<Fvector>& m_vec, u16 bone_id = u16(-1)) {}
 
     virtual u32 GetFacesCount(u16 bone_id = u16(-1)) { return 0; }
     // Low level interface
@@ -64,17 +64,17 @@ virtual const IBoneData& _BCL GetBoneData(u16 bone_id) const = 0;
     virtual ICF Fmatrix& _BCL LL_GetTransform(u16 bone_id) = 0;
     virtual ICF const Fmatrix& _BCL LL_GetTransform(u16 bone_id) const = 0;
 
-    virtual ICF void _BCL LL_GetBoneLocalPosition(u16 bone_id, Fvector& result) {};
-    virtual ICF void _BCL LL_GetBoneLocalTransform(u16 bone_id, Fmatrix& result) {};
-    virtual ICF void _BCL LL_GetBoneWorldPosition(u16 bone_id, const Fmatrix& xform, Fvector& result) {};
-    virtual ICF void _BCL LL_GetBoneWorldTransform(u16 bone_id, const Fmatrix& xform, Fmatrix& result) {};
-    virtual ICF void _BCL CalculateBBox(bool bforce = true) {};
+    virtual ICF void _BCL LL_GetBoneLocalPosition(u16 bone_id, Fvector& result) {}
+    virtual ICF void _BCL LL_GetBoneLocalTransform(u16 bone_id, Fmatrix& result) {}
+    virtual ICF void _BCL LL_GetBoneWorldPosition(u16 bone_id, const Fmatrix& xform, Fvector& result) {}
+    virtual ICF void _BCL LL_GetBoneWorldTransform(u16 bone_id, const Fmatrix& xform, Fmatrix& result) {}
+    virtual ICF void _BCL CalculateBBox(bool bforce = true) {}
 
     virtual ICF Fmatrix& LL_GetTransform_R(u16 bone_id) = 0;
     virtual Fobb& LL_GetBox(u16 bone_id) = 0;
     virtual const Fbox& _BCL GetBox()const = 0;
     virtual void LL_GetBindTransform(xr_vector<Fmatrix>& matrices) = 0;
-    virtual void LL_GetBindTransform(buffer_vector<Fmatrix>& matrices) {};
+    virtual void LL_GetBindTransform(buffer_vector<Fmatrix>& matrices) {}
     virtual int LL_GetBoneGroups(xr_vector<xr_vector<u16> >& groups) = 0;
 
     virtual u16 _BCL LL_GetBoneRoot() = 0;
@@ -86,23 +86,23 @@ virtual const IBoneData& _BCL GetBoneData(u16 bone_id) const = 0;
     virtual void LL_SetBonesVisible(VisMask mask) = 0;
     virtual void LL_SetBonesVisibleAll() = 0;
 
-    virtual void LL_SetSimpleBoneVisible(u16 bone_id, bool val){};
-    virtual bool LL_GetSimpleBoneVisible(u16 bone_id){return false;};
+    virtual void LL_SetSimpleBoneVisible(u16 bone_id, bool val){}
+    virtual bool LL_GetSimpleBoneVisible(u16 bone_id){return false;}
 
     virtual void BonesHistory_Invalidate() = 0;
 
-    virtual void LL_SetShader(LPCSTR sh_name) {};
-    virtual void LL_RestoreShader() {};
-    virtual void LL_SetShader(u16 bone_id, LPCSTR sh_name) {};
-    virtual void LL_RestoreShader(u16 bone_id) {};
+    virtual void LL_SetShader(LPCSTR sh_name) {}
+    virtual void LL_RestoreShader() {}
+    virtual void LL_SetShader(u16 bone_id, LPCSTR sh_name) {}
+    virtual void LL_RestoreShader(u16 bone_id) {}
 
-    virtual void LL_SetTexture(LPCSTR tex_name) {};
-    virtual void LL_RestoreTexture() {};
-    virtual void LL_SetTexture(u16 bone_id, LPCSTR tex_name) {};
-    virtual void LL_RestoreTexture(u16 bone_id) {};
-    virtual void LL_SetTexture(const shared_str& source_name, LPCSTR tex_name) {};
+    virtual void LL_SetTexture(LPCSTR tex_name) {}
+    virtual void LL_RestoreTexture() {}
+    virtual void LL_SetTexture(u16 bone_id, LPCSTR tex_name) {}
+    virtual void LL_RestoreTexture(u16 bone_id) {}
+    virtual void LL_SetTexture(const shared_str& source_name, LPCSTR tex_name) {}
 
-    virtual xr_vector<IRenderVisual*>& LL_GetChilds() { static xr_vector<IRenderVisual*> childs; return childs; };
+    virtual xr_vector<IRenderVisual*>& LL_GetChilds() { static xr_vector<IRenderVisual*> childs; return childs; }
     // Main functionality
     virtual void CalculateBones(bool bForceExact = false) = 0; // Recalculate skeleton
     virtual void CalculateBones_Invalidate() = 0;
@@ -118,7 +118,7 @@ virtual const IBoneData& _BCL GetBoneData(u16 bone_id) const = 0;
     //void*								Update_Callback_Param;
     virtual IRenderVisual* _BCL dcast_RenderVisual() = 0;
     virtual IKinematicsAnimated* dcast_PKinematicsAnimated() = 0;
-    virtual void ReloadUserData() {};
+    virtual void ReloadUserData() {}
     // debug
 #ifdef DEBUG_DRAW
     virtual void DebugRender(Fmatrix& XFORM) = 0;

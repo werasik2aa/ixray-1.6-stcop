@@ -8,7 +8,7 @@ class cl_dt_scaler : public RHIShaderConstant::Setup {
 public:
     float scale;
 
-    cl_dt_scaler(float s) : scale(s) {};
+    cl_dt_scaler(float s) : scale(s) {}
 
     virtual void setup(RHIShaderConstant* C) override
     {

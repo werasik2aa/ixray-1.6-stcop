@@ -162,7 +162,7 @@ void CALifeMonsterPatrolPathManager::actualize()
         case PatrolPathManager::ePatrolStartTypeNext :
             // we advisedly do not process this case since it is far-fetched
         default : NODEFAULT;
-    };
+    }
 
     if (m_current_vertex_index >= path().vertices().size() || path().vertex(m_current_vertex_index) == nullptr)
     {
@@ -222,7 +222,7 @@ void CALifeMonsterPatrolPathManager::navigate()
                 return;
             };
             default : NODEFAULT;
-        };
+        }
         return;
     }
 

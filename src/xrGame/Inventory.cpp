@@ -404,7 +404,7 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
 #endif
             break;
         }
-    };
+    }
 
     if (pIItem->CurrPlace() == eItemPlaceUndefined)
     {
@@ -474,7 +474,7 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
                 current_ui->OnInventoryAction(pIItem, GE_OWNERSHIP_TAKE);
             }
         }
-    };
+    }
 }
 
 bool CInventory::DropItem(CGameObject* pObj, bool just_before_destroy, bool dont_create_shell)
@@ -551,7 +551,7 @@ bool CInventory::DropItem(CGameObject* pObj, bool just_before_destroy, bool dont
     }break;
     default:
         NODEFAULT;
-    };
+    }
 
     TIItemContainer::iterator it = std::find(m_all.begin(), m_all.end(), pIItem);
     if (it != m_all.end())
@@ -581,7 +581,7 @@ bool CInventory::DropItem(CGameObject* pObj, bool just_before_destroy, bool dont
             {
                 current_ui->OnInventoryAction(pIItem, GE_OWNERSHIP_REJECT);
             }
-        };
+        }
 
         pObj->H_SetParent(0, dont_create_shell);
     }
@@ -970,7 +970,7 @@ void CInventory::SendActionEvent(u16 cmd, u32 flags)
     P.w_s32(pActor->GetZoomRndSeed());
     P.w_s32(pActor->GetShotRndSeed());
     pActor->u_EventSend(P, net_flags(true, true, false, true));
-};
+}
 
 bool CInventory::Action(u16 cmd, u32 flags)
 {
@@ -988,8 +988,8 @@ bool CInventory::Action(u16 cmd, u32 flags)
         {
             pActor->SetZoomRndSeed();
         }break;
-        };
-    };
+        }
+    }
 
     if (g_pGameLevel && OnClient() && pActor)
     {
@@ -2031,7 +2031,7 @@ void CInventory::Items_SetCurrentEntityHud(bool current_entity)
             pWeapon->UpdateAddonsVisibility();
         }
     }
-};
+}
 
 void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
 {

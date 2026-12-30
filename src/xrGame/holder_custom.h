@@ -18,7 +18,7 @@ public:
     bool m_bExitLocked;
                             CHolderCustom() { m_owner = nullptr; m_bEnterLocked = false; m_bExitLocked = false; }
     virtual ~CHolderCustom() {;}
-    virtual void UpdateEx(float fov){}; //called by owner
+    virtual void UpdateEx(float fov){} //called by owner
 
     CGameObject* Owner(){return m_owner;}
     CActor* OwnerActor() const;
@@ -29,7 +29,7 @@ public:
 
             bool Engaged() {return m_owner!= nullptr;}
     virtual void OnMouseMove(int x, int y) = 0;
-    virtual void OnMouseWheel(int direction) {};
+    virtual void OnMouseWheel(int direction) {}
     virtual void OnGamepadAxisMove(int id, Fvector2 value) = 0;
     virtual void OnGamepadKeyPress(int id) = 0;
     virtual void OnGamepadKeyRelease(int id) = 0;
@@ -58,9 +58,9 @@ public:
     virtual Fvector ExitPosition() = 0;
     virtual Fvector ExitVelocity() {return Fvector().set(0,0,0);}
     virtual CCameraBase* Camera() = 0;
-    virtual void Action(u16 id, u32 flags) {};
-    virtual void SetParam(int id, Fvector2 val) {};
-    virtual void SetParam(int id, Fvector val) {};
+    virtual void Action(u16 id, u32 flags) {}
+    virtual void SetParam(int id, Fvector2 val) {}
+    virtual void SetParam(int id, Fvector val) {}
 
     shared_str m_sUseAction;
     DECLARE_SCRIPT_REGISTER_FUNCTION

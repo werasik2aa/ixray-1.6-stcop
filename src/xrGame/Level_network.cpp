@@ -222,7 +222,7 @@ void CLevel::ClientSend()
     if (IsGameTypeSingle() || OnClient())
     {
         if (!net_HasBandwidth()) return;
-    };
+    }
 
     NET_Packet P;
     u32 start = 0;
@@ -263,7 +263,7 @@ void CLevel::ClientSend()
                 }
             }
         }
-    };
+    }
     if (m_file_transfer)
     {
         m_file_transfer->update_transfer();
@@ -512,7 +512,7 @@ bool CLevel::Connect2Server(const char* options)
         OnConnectRejected();
         Disconnect();
         return false ;
-    };
+    }
 
 
     if (UseDirectConnection() || LevelDesc.RemoteTransport)
@@ -535,7 +535,7 @@ bool CLevel::Connect2Server(const char* options)
     //Send		(P, net_flags(true, true, true, true));
     //---------------------------------------------------------------------------
     return true;
-};
+}
 
 void CLevel::OnBuildVersionChallenge()
 {
@@ -549,7 +549,7 @@ void CLevel::OnBuildVersionChallenge()
 #endif //#ifdef DEBUG
     P.w_u64(auth);
     SecureSend(P, net_flags(true, true, true, true));
-};
+}
 
 void CLevel::OnConnectResult(NET_Packet* P)
 {
@@ -609,7 +609,7 @@ void CLevel::OnConnectResult(NET_Packet* P)
                 }
             }
         }
-    };
+    }
     m_sConnectResult = ResultStr;
     if (IsDemoSave() && result)
     {
@@ -618,7 +618,7 @@ void CLevel::OnConnectResult(NET_Packet* P)
         P->r_stringZ(server_options);
         StartSaveDemo(server_options);
     }
-};
+}
 
 void CLevel::ClearAllObjects()
 {
@@ -687,20 +687,20 @@ void CLevel::ClearAllObjects()
 #endif
     };
     ProcessGameEvents();
-};
+}
 
 void CLevel::OnInvalidHost()
 {
     IPureClient::OnInvalidHost();
     if (MainMenu()->GetErrorDialogType() == CMainMenu::ErrNoError)
         MainMenu()->SetErrorDialog(CMainMenu::ErrInvalidHost);
-};
+}
 
 void CLevel::OnInvalidPassword()
 {
     IPureClient::OnInvalidPassword();
     MainMenu()->SetErrorDialog(CMainMenu::ErrInvalidPassword);
-};
+}
 
 void CLevel::OnSessionFull()
 {

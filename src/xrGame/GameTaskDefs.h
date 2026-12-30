@@ -32,8 +32,8 @@ struct SGameTaskKey : public IPureSerializeObject<IReader,IWriter>,public IPureD
 {
     shared_str task_id;
 
-    SGameTaskKey(const shared_str& t_id):task_id(t_id),game_task(NULL) {};
-    SGameTaskKey():task_id(NULL),game_task(NULL) {};
+    SGameTaskKey(const shared_str& t_id):task_id(t_id),game_task(NULL) {}
+    SGameTaskKey():task_id(NULL),game_task(NULL) {}
 
 
     virtual void save(IWriter &stream) override;
@@ -62,7 +62,7 @@ struct CGameTaskRegistry : public CALifeAbstractRegistry<u16, vGameTasks>
         {
             save_data(taskId, stream);
         }
-    };
+    }
 
     virtual void load(IReader &stream) override
     {
@@ -71,5 +71,5 @@ struct CGameTaskRegistry : public CALifeAbstractRegistry<u16, vGameTasks>
         {
             load_data(taskId, stream);
         }
-    };
+    }
 };

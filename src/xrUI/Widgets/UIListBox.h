@@ -28,7 +28,7 @@ public:
     float GetItemHeight();
     float GetLongestLength();
 
-    virtual void SetSelected(CUIWindow* w) {CUIScrollView::SetSelected(w);};
+    virtual void SetSelected(CUIWindow* w) {CUIScrollView::SetSelected(w);}
         u32 GetSelectedIDX();
         void SetSelectedIDX(u32 idx);
         void SetSelectedTAG(u32 tag_val);

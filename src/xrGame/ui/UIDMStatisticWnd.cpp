@@ -16,11 +16,11 @@ CUIDMStatisticWnd::CUIDMStatisticWnd() :
     SetHeaderColumnText(3, "Kills");
 
     Show(true);
-};
+}
 
 CUIDMStatisticWnd::~CUIDMStatisticWnd()
 {
-};
+}
 
 bool CUIDMStatisticWnd::SetItemData(Weapon_Statistic* pWS, CUIStatsListItem *pItem)
 {
@@ -36,7 +36,7 @@ bool CUIDMStatisticWnd::SetItemData(Weapon_Statistic* pWS, CUIStatsListItem *pIt
     xr_sprintf(Text, "%d", pWS->m_dwKillsScored); pItem->FieldsVector[3]->SetText(Text);
 
     return true;
-};
+}
 
 void CUIDMStatisticWnd::Update()
 {
@@ -52,7 +52,7 @@ void CUIDMStatisticWnd::Update()
             RemoveItem(0);
         }
         return;
-    };
+    }
     Player_Statistic* pPS = &(*pPlayerI);
     //-----------------------------------------
     while (pPS->aWeaponStats.size() < GetItemCount())
@@ -75,7 +75,7 @@ void CUIDMStatisticWnd::Update()
         pItem->FieldsVector[1]->SetText(NULL);
         pItem->FieldsVector[2]->SetText(NULL);
     };
-};
+}
 
 void CUIDMStatisticWnd::Draw()
 {

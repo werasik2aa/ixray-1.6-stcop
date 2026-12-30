@@ -34,7 +34,7 @@ CGameFont::EGradientMode GetTextGradientMode() {return m_eTextGradientMode;}
 
             void SetTextComplexMode(bool mode = true);
             void SetPasswordMode(bool mode = true);
-            bool IsPasswordMode() {return !!uFlags.test(flPasswordMode);};
+            bool IsPasswordMode() {return !!uFlags.test(flPasswordMode);}
 
             void SetColoringMode(bool mode);
             void SetCutWordsMode(bool mode);

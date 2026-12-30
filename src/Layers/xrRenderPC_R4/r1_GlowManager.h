@@ -41,7 +41,7 @@ public:
     virtual void set_color(float r, float g, float b) override;
     virtual void spatial_move() override;
 
-    virtual CGlow* dcast_CGlow() override { return this; };
+    virtual CGlow* dcast_CGlow() override { return this; }
 };
 
 #define MAX_GlowsPerFrame	64

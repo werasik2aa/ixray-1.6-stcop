@@ -54,16 +54,16 @@ public:
     void sub(const xrTime& other);
 
     XPROPERTY(LuaCallable, Name="add")
-    void add_script(xrTime* other){add(*other);};
+    void add_script(xrTime* other){add(*other);}
     XPROPERTY(LuaCallable, Name="sub")
-    void sub_script(xrTime* other){sub(*other);};
+    void sub_script(xrTime* other){sub(*other);}
     XPROPERTY(LuaCallable, Name="diffSec")
     float diffSec_script(xrTime* other)
     {
         if (!other)g_pScriptEngine->print_stack();
 
         return diffSec(*other);
-    };
+    }
 
     XPROPERTY(LuaCallable)
     void setHMS(int h, int m, int s);

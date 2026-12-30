@@ -44,15 +44,15 @@ public :
     virtual void PlayRankChangesSndMessage() override;
     virtual void OnTeamMenu_Cancel() override;
 
-    virtual void Set_ShowPlayerNames(bool Show) {m_bShowPlayersNames = Show;};
-    virtual bool Get_ShowPlayerNames() {return m_bShowPlayersNames;};
-    virtual s16 ModifyTeam(s16 Team) override {return (Team != -1) ? Team-1 : Team;};
-    virtual bool Get_ShowPlayerNamesEnabled() {return m_bFriendlyNames;};
+    virtual void Set_ShowPlayerNames(bool Show) {m_bShowPlayersNames = Show;}
+    virtual bool Get_ShowPlayerNames() {return m_bShowPlayersNames;}
+    virtual s16 ModifyTeam(s16 Team) override {return (Team != -1) ? Team-1 : Team;}
+    virtual bool Get_ShowPlayerNamesEnabled() {return m_bFriendlyNames;}
 
     virtual bool IsPlayerInTeam(game_PlayerState* ps, ETeam team) override;
     virtual const char* GetGameScore(string32& score_dest) override;
-    s32 GetGreenTeamScore() const { return teams[0].score; };
-    s32 GetBlueTeamScore() const { return teams[1].score; };
+    s32 GetGreenTeamScore() const { return teams[0].score; }
+    s32 GetBlueTeamScore() const { return teams[1].score; }
 //from UIGameTDM
 protected:
     virtual const shared_str GetBaseCostSect() override {return "teamdeathmatch_base_cost";}
@@ -81,7 +81,7 @@ protected:
     virtual void SetScore() override;
     virtual void OnSwitchPhase_InProgress() override;
 
-    virtual u8 GetTeamCount() override { return 2; };
+    virtual u8 GetTeamCount() override { return 2; }
     virtual void OnConnected() override;
 
     virtual game_cl_mp* cast_game_cl_mp() override { return this; }

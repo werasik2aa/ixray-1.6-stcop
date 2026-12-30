@@ -15,7 +15,7 @@
 CUIMultiTextStatic::CUIMultiTextStatic()
 {
     m_vPhrases.clear();
-};
+}
 
 CUIMultiTextStatic::~CUIMultiTextStatic()
 {

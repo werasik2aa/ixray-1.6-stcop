@@ -258,7 +258,7 @@ void CHolderEntityObject::OnKeyboardPress(int dik)
     {
     case kWPN_FIRE:
         break;
-    };
+    }
 }
 
 void CHolderEntityObject::OnGamepadKeyPress(int id)
@@ -269,7 +269,7 @@ void CHolderEntityObject::OnGamepadKeyPress(int id)
     {
     case kWPN_FIRE:
         break;
-    };
+    }
 }
 
 void CHolderEntityObject::OnKeyboardRelease(int dik)
@@ -279,7 +279,7 @@ void CHolderEntityObject::OnKeyboardRelease(int dik)
     {
     case kWPN_FIRE:
         break;
-    };
+    }
 }
 
 void CHolderEntityObject::OnGamepadKeyRelease(int id)

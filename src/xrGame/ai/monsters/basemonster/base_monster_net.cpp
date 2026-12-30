@@ -332,7 +332,7 @@ void CBaseMonster::postprocess_packet(monster_interpolation::net_update_A& N_A) 
         if (NET_A.size() > 5) {
             NET_A.pop_front();
         }
-    };
+    }
 
     if (!NET_A.empty()) {
         m_bInterpolate = true;
@@ -393,8 +393,8 @@ void CBaseMonster::PH_B_CrPr() {
                 PHUnFreeze();
                 pSyncObj->set_State(N_A.State);
                 Position().set(IStart.Pos);
-            };
-        };
+            }
+        }
     }
     else {
         CrPr_SetActivated(true);
@@ -421,7 +421,7 @@ void CBaseMonster::PH_I_CrPr() {
         }
 
         pSyncObj->get_State(RecalculatedState);
-    };
+    }
 }
 
 void CBaseMonster::PH_A_CrPr() {
@@ -492,7 +492,7 @@ void CBaseMonster::CalculateInterpolationParams()
         }
         else {
             HP1.sub(LastState.position, LastState.previous_position);
-        };
+        }
         HP1.mul(1.0f / fixed_step);
         SP1.add(HP1, SP0);
     }
@@ -540,9 +540,9 @@ void CBaseMonster::CalculateInterpolationParams()
                 HP2.normalize();
                 HP2.mul(TotalLen / 3);
                 SP2.sub(SP3, HP2);
-            };
+            }
         }
-    };
+    }
 
     for (u32 i = 0; i < 3; i++) {
         SCoeff[i][0] = SP3[i] - 3 * SP2[i] + 3 * SP1[i] - SP0[i];
@@ -638,9 +638,9 @@ void CBaseMonster::make_Interpolation() {
             Position().set(ResPosition);
             character_physics_support()->movement()->SetPosition(ResPosition); // we need it ?
             character_physics_support()->movement()->SetVelocity(SpeedVector);
-        };
+        }
     }
     else {
         m_bInInterpolation = false;
-    };
-};
+    }
+}

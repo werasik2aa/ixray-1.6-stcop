@@ -26,7 +26,7 @@ public:
 public:
     associative_vector_compare_predicate() = default;
     associative_vector_compare_predicate(const _compare_predicate_type& compare_predicate)
-        : inherited(compare_predicate) {};
+        : inherited(compare_predicate) {}
 
     bool operator()(const _key_type& lhs, const _key_type& rhs) const
     {

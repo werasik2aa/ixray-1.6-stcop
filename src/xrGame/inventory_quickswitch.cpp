@@ -22,7 +22,7 @@ public:
         m_ignore_ammo(ignore_ammo)
     {
         m_best_fit = nullptr;
-    };
+    }
 
     next_weapon_searcher(next_weapon_searcher const& copy) :
         m_prior_group(copy.m_prior_group),
@@ -32,7 +32,7 @@ public:
         m_except_set(copy.m_except_set),
         m_ignore_ammo(copy.m_ignore_ammo)
     {
-    };
+    }
 
     void operator() (CInventoryItem* const& item)
     {
@@ -87,7 +87,7 @@ public:
             m_best_fit_ammo_elapsed = tmp_weapon->GetAmmoElapsed();
             return;
         }
-    };
+    }
 private:
     next_weapon_searcher& operator = (next_weapon_searcher const& copy) = delete;
     priority_group& m_prior_group;
@@ -133,7 +133,7 @@ CInventoryItem* CInventory::GetNextItemInActiveSlot(u8 const priority_value, boo
     }
 
     return GetNextItemInActiveSlot(next_priority_group, ignore_ammo);
-};
+}
 
 bool CInventory::ActivateNextItemInActiveSlot()
 {

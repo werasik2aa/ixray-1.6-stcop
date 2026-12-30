@@ -49,7 +49,7 @@ void init_game_globals()
         CEncyclopediaArticle::InitInternal();
         CPhraseDialog::InitInternal();
         InventoryUtilities::CreateShaders();
-    };
+    }
     CCharacterInfo::InitInternal();
     CSpecificCharacter::InitInternal();
     CHARACTER_COMMUNITY::InitInternal();

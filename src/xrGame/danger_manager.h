@@ -14,7 +14,7 @@ namespace MemorySpace {
     struct CVisibleObject;
     struct CSoundObject;
     struct CHitObject;
-};
+}
 
 class CDangerManager {
 public:

@@ -61,7 +61,7 @@ string128 ErrMsgBoxTemplate [] = {
 
 extern bool b_shniaganeed_pp;
 
-CMainMenu* MainMenu() {return (CMainMenu*)g_pGamePersistent->m_pMainMenu; };
+CMainMenu* MainMenu() {return (CMainMenu*)g_pGamePersistent->m_pMainMenu; }
 //----------------------------------------------------------------------------------
 #define INIT_MSGBOX(_box, _template)	{ _box = new CUIMessageBoxEx(); _box->InitMessageBox(_template);}
 //----------------------------------------------------------------------------------
@@ -258,7 +258,7 @@ void CMainMenu::Activate(bool bActivate)
 
             }
             Device.seqRender.Add(g_pGameLevel);
-        };
+        }
         if (m_Flags.test(flRestoreConsole))
             Console->Show();
 
@@ -326,14 +326,14 @@ void CMainMenu::IR_OnMousePress(int btn)
     if (!IsActive()) return;
 
     IR_OnKeyboardPress(mouse_button_2_keys[btn]);
-};
+}
 
 void CMainMenu::IR_OnMouseRelease(int btn)
 {
     if (!IsActive()) return;
 
     IR_OnKeyboardRelease(mouse_button_2_keys[btn]);
-};
+}
 
 void CMainMenu::IR_OnMouseHold(int btn)
 {
@@ -341,17 +341,17 @@ void CMainMenu::IR_OnMouseHold(int btn)
 
     IR_OnKeyboardHold(mouse_button_2_keys[btn]);
 
-};
+}
 
 void CMainMenu::IR_OnMouseMove(int x, int y)
 {
     if (!IsActive()) return;
     CDialogHolder::IR_UIOnMouseMove(x, y);
-};
+}
 
 void CMainMenu::IR_OnMouseStop(int x, int y)
 {
-};
+}
 
 void CMainMenu::IR_OnMouseWheel(int direction)
 {
@@ -381,21 +381,21 @@ void CMainMenu::IR_OnKeyboardPress(int dik)
     }
 
     CDialogHolder::IR_UIOnKeyboardPress(dik);
-};
+}
 
 void CMainMenu::IR_OnKeyboardRelease(int dik)
 {
     if (!IsActive()) return;
 
     CDialogHolder::IR_UIOnKeyboardRelease(dik);
-};
+}
 
 void CMainMenu::IR_OnKeyboardHold(int dik)
 {
     if (!IsActive()) return;
 
     CDialogHolder::IR_UIOnKeyboardHold(dik);
-};
+}
 
 void CMainMenu::IR_GamepadKeyPress(int id)
 {
@@ -428,7 +428,7 @@ void CMainMenu::IR_OnGyroscopeMove(Fvector3 value)
         return;
     }
     CDialogHolder::IR_UIOnGyroscopeMove(value);
-};
+}
 
 void CMainMenu::IR_OnTouchpadMove(Fvector2 value)
 {
@@ -437,7 +437,7 @@ void CMainMenu::IR_OnTouchpadMove(Fvector2 value)
         return;
     }
     CDialogHolder::IR_UIOnTouchpadMove(value);
-};
+}
 
 bool CMainMenu::OnRenderPPUI_query()
 {
@@ -535,7 +535,7 @@ void CMainMenu::OnFrame()
         {
             Device.seqFrame.Remove(g_pGameLevel);
             Device.seqRender.Remove(g_pGameLevel);
-        };
+        }
 
         if (m_Flags.test(flRestoreConsole))
             Console->Show();
@@ -574,7 +574,7 @@ void CMainMenu::Screenshot(IRender_interface::ScreenshotMode mode, const char* n
         if (g_pGameLevel && !g_pGameLevel->IsParallel() && m_Flags.test(flActive)){
             Device.seqFrame.Add(g_pGameLevel);
             Device.seqRender.Add(g_pGameLevel);
-        };
+        }
         m_screenshotFrame = Device.dwFrame+1;
         m_Flags.set(flRestoreConsole, Console->bVisible);
         Console->Hide();
@@ -602,19 +602,19 @@ void CMainMenu::UnregisterPPDraw(CUIWindow* w)
 void CMainMenu::SetErrorDialog(EErrorDlg ErrDlg)
 {
     m_NeedErrDialog = ErrDlg;
-};
+}
 
 void CMainMenu::CheckForErrorDlg()
 {
     if (m_NeedErrDialog == ErrNoError) return;
     m_pMB_ErrDlgs[m_NeedErrDialog]->ShowDialog(false);
     m_NeedErrDialog = ErrNoError;
-};
+}
 
 void CMainMenu::SwitchToMultiplayerMenu()
 {
     m_startDialog->Dispatch(2,1);
-};
+}
 
 void CMainMenu::DestroyInternal(bool bForce)
 {
@@ -664,7 +664,7 @@ void CMainMenu::OnNewPatchFound(const char* VersionName, const char* URL)
     Register(m_pMB_ErrDlgs[NewPatchFound]);
     m_pMB_ErrDlgs[NewPatchFound]->AddCallbackStr("button_yes", MESSAGE_BOX_YES_CLICKED, CUIWndCallback::void_function(this, &CMainMenu::OnDownloadPatch));
     m_pMB_ErrDlgs[NewPatchFound]->ShowDialog(false);
-};
+}
 
 void CMainMenu::OnNoNewPatchFound()
 {
@@ -711,7 +711,7 @@ void CMainMenu::OnDownloadPatchError()
 {
     m_sPDProgress.IsInProgress = false;
     m_pMB_ErrDlgs[PatchDownloadError]->ShowDialog(false);
-};
+}
 
 void CMainMenu::OnDownloadPatchSuccess()
 {
@@ -755,7 +755,7 @@ void CMainMenu::OnLoadError(const char* module)
 void CMainMenu::OnDownloadPatchProgress(u64 bytesReceived, u64 totalSize)
 {
     m_sPDProgress.Progress = (float(bytesReceived)/float(totalSize))*100.0f;
-};
+}
 
 extern ENGINE_API string512 g_sLaunchOnExit_app;
 extern ENGINE_API string512 g_sLaunchOnExit_params;
@@ -931,4 +931,4 @@ demo_info const * CMainMenu::GetDemoInfo(const char* file_name)
 void CMainMenu::ReloadLegend()
 {
     m_startDialog->Dispatch(1, 1);
-};
+}

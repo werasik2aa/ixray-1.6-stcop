@@ -49,7 +49,7 @@ void game_cl_mp::PlaySndMessage(u32 ID)
     {
         R_ASSERT2(0, "No such sound!!!");
         return;
-    };
+    }
     SND_Message* SndMsg = *it;
 
 //	if (Level().timeServer()<pSndMgs->pSound._handle()->length_ms() + pSndMgs->LastStarted) return;
@@ -74,7 +74,7 @@ void game_cl_mp::PlaySndMessage(u32 ID)
             if (Delay > MaxDelay)
             {
                 MaxDelay = Delay;
-            };
+            }
         }
     }
 #ifdef DEBUG

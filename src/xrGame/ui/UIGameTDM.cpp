@@ -122,7 +122,7 @@ bool CUIGameTDM::IR_UIOnKeyboardPress(int dik)
                 else
                     m_game->Set_ShowPlayerNames(true);
                 return true;
-            };
+            }
         }break;
     }
     return inherited::IR_UIOnKeyboardPress(dik);
@@ -138,7 +138,7 @@ bool CUIGameTDM::IR_UIOnKeyboardRelease(int dik)
                     if (!m_game->Get_ShowPlayerNamesEnabled())
                         m_game->Set_ShowPlayerNames(false);
                     return true;
-                };
+                }
             }break;
     }
 

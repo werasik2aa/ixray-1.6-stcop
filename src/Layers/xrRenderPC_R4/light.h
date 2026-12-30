@@ -138,16 +138,16 @@ public:
         flags.HasBeamParams = true;
     }
     virtual void set_hud_mode(bool b) override {flags.bHudMode=b;}
-    virtual bool get_hud_mode() override {return flags.bHudMode;};
+    virtual bool get_hud_mode() override {return flags.bHudMode;}
 
     virtual void set_occq_mode(bool b) override {flags.bOccq=b;}
-    virtual bool get_occq_mode() override {return flags.bOccq;};
+    virtual bool get_occq_mode() override {return flags.bOccq;}
 
-    virtual void set_ignore_object(CObject* O) override {ignore_object=O;};
-    virtual CObject* get_ignore_object() override {return ignore_object;};
+    virtual void set_ignore_object(CObject* O) override {ignore_object=O;}
+    virtual CObject* get_ignore_object() override {return ignore_object;}
 
-    virtual void set_decor_object(CObject* O, int index = 0) override {decor_object[index] = O; };
-    virtual CObject* get_decor_object(int index = 0) override {return decor_object[index];};
+    virtual void set_decor_object(CObject* O, int index = 0) override {decor_object[index] = O; }
+    virtual CObject* get_decor_object(int index = 0) override {return decor_object[index];}
 
     virtual void spatial_move() override;
     virtual Fvector spatial_sector_point() override;

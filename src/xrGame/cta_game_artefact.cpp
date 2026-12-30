@@ -153,7 +153,7 @@ bool CtaGameArtefact::CanTake() const
         return false;
 
     return true;
-};
+}
 
 /*void CtaGameArtefact::Interpolate()
 {

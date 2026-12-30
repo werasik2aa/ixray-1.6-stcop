@@ -65,7 +65,7 @@ void CTextConsole::CreateConsoleWnd()
         0, hInstance, 0L);
     //---------------------------------------------------------------------------
     R_ASSERT2(m_hConsoleWnd, "Unable to Create TextConsole Window!");
-};
+}
 //-------------------------------------------------------------------------------------------
 LRESULT CALLBACK TextConsole_LogWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void CTextConsole::CreateLogWnd()

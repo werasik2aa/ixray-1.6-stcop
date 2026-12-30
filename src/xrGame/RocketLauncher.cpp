@@ -90,7 +90,7 @@ void CRocketLauncher::DetachRocket(ALife::_OBJECT_ID rocket_id, bool bLaunch)
         (*It)->m_bLaunched = bLaunch;
         (*It)->H_SetParent(nullptr);
         m_rockets.erase(It);
-    };
+    }
 
     if (It_l != m_launched_rockets.end())
     {

@@ -262,7 +262,7 @@ void CUIScrollView::RecalcSize()
             pad_size.y += m_vertInterval;
             pad_size.x = std::max(pad_size.x, (*it)->GetWndSize().x);
         }
-    };
+    }
 
     m_pad->SetWndSize(pad_size);
 
@@ -502,7 +502,7 @@ bool CUIScrollView::OnMouseAction(float x, float y, EUIMessages mouse_action)
             res = true;
         }
         break;
-    };
+    }
     if (prev_pos != m_VScrollBar->GetScrollPos())
     {
         m_visible_rgn.set(-1, -1);

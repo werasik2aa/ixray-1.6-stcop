@@ -95,10 +95,10 @@ public:
                 }break;
             default:
                 NODEFAULT;
-        };
+        }
     }
                 void MoveWndDelta(float dx, float dy) {m_wndPos.x+=dx;m_wndPos.y+=dy;}
-                void MoveWndDelta(const Fvector2& d) {MoveWndDelta(d.x, d.y); };
+                void MoveWndDelta(const Fvector2& d) {MoveWndDelta(d.x, d.y); }
                 // supposed to be a place for init attribs or nested nodes of xml where svg is defined (aka filename with format like <svg>image.svg</svg> or <xml_node svg="image.svg"/>)
                 virtual void InitSVG(CUIXml& xml_doc, const char* path, int index) {
                     R_ASSERT(!"provide implementation");
@@ -121,7 +121,7 @@ protected:
 public:
                             CUISelectable() :m_bSelected(false){}
     bool GetSelected() const {return m_bSelected;}
-    virtual void SetSelected(bool b) {m_bSelected = b;};
+    virtual void SetSelected(bool b) {m_bSelected = b;}
 
     virtual CUISelectable* ui_cast_selectable() { return this; }
 };

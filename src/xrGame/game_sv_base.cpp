@@ -224,7 +224,7 @@ struct player_exporter
         to_client = to;
         p_to_send = P;
         to_ps = to_playerstate;
-    };
+    }
     void count_players(IClient* client)
     {
         xrClientData* tmp_client = static_cast<xrClientData*>(client);
@@ -302,9 +302,9 @@ void game_sv_GameState::net_Export_Update(NET_Packet& P, ClientID id_to, ClientI
         P.w_clientID(id);
         A->net_Export(P);
         A->flags__ = bk_flags;
-    };
+    }
     net_Export_GameTime(P);
-};
+}
 
 void game_sv_GameState::net_Export_GameTime(NET_Packet& P)
 {
@@ -317,7 +317,7 @@ void game_sv_GameState::net_Export_GameTime(NET_Packet& P)
     P.w_u64(GetEnvironmentGameTime());
     P.w_float(GetEnvironmentGameTimeFactor());
 //#endif
-};
+}
 
 
 void game_sv_GameState::OnPlayerConnect(ClientID /**id_who/**/)
@@ -380,9 +380,9 @@ void game_sv_GameState::Create(shared_str &options)
                             )
                         {
                             continue;
-                        };
+                        }
                     }
-                };
+                }
                 switch (type)
                 {
                 case rptActorSpawn:
@@ -403,7 +403,7 @@ void game_sv_GameState::Create(shared_str &options)
                     {
                         m_item_respawner.add_new_rpoint(rp_profile, R);
                     }
-                };
+                }
             };
             O->close();
         }
@@ -451,7 +451,7 @@ void game_sv_GameState::Create(shared_str &options)
         {
             Console->ExecuteScript(svcfg_name);
         }
-    };
+    }
     //---------------------------------------------------------------------
     ReadOptions(options);
 }
@@ -474,16 +474,16 @@ void game_sv_GameState::ReadOptions(shared_str &options)
         if (g_sv_base_iVotingEnabled == 1)
             g_sv_base_iVotingEnabled = 0x00ff;
     }
-};
+}
 //-----------------------------------------------------------
 static bool g_bConsoleCommandsCreated_SV_Base = false;
 void game_sv_GameState::ConsoleCommands_Create()
 {
-};
+}
 
 void game_sv_GameState::ConsoleCommands_Clear()
 {
-};
+}
 
 void game_sv_GameState::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
 {
@@ -538,7 +538,7 @@ void game_sv_GameState::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
             {
                 rp[i].TimeToUnfreeze = 0;
             };
-        };
+        }
         rpoint = ::Random.randI((int)rp.size());
     }
     //-----------------------------------------------------------
@@ -549,7 +549,7 @@ void game_sv_GameState::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
     if (!tpSpectator)
     {
         r.TimeToUnfreeze = Level().timeServer() + g_sv_base_dwRPointFreezeTime;
-    };
+    }
     E->o_Position.set(r.P);
     E->o_Angle.set(r.A);
 }
@@ -557,7 +557,7 @@ void game_sv_GameState::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
 bool game_sv_GameState::IsPointFreezed(RPoint* rp)
 {
     return rp->TimeToUnfreeze > Level().timeServer();
-};
+}
 
 void game_sv_GameState::SetPointFreezed(RPoint* rp)
 {
@@ -601,7 +601,7 @@ CSE_Abstract* game_sv_GameState::spawn_end(CSE_Abstract* E, ClientID id)
 void game_sv_GameState::GenerateGameMessage(NET_Packet &P)
 {
     P.w_begin(M_GAMEMESSAGE);
-};
+}
 
 void game_sv_GameState::u_EventGen(NET_Packet& P, u16 type, ALife::_OBJECT_ID dest)
 {
@@ -715,7 +715,7 @@ void game_sv_GameState::OnHit(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_
     {
         OnPlayerHitPlayer(id_hitter, id_hitted, P);
         return;
-    };
+    }
 }
 
 void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender)
@@ -803,7 +803,7 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             string16 tmp = {};
             R_ASSERT3(Device.IsEditorMode(), "Game Event not implemented!!!", _itoa(type, tmp, 10));
         };
-    };
+    }
 }
 
 bool game_sv_GameState::CheckNewPlayer(xrClientData* CL)
@@ -898,7 +898,7 @@ public:
                         ret_val = true;
                     ge->P.r_seek(tmp_pos);
                 } break;
-        };
+        }
         return ret_val;
     }
     bool PredicateForAll(GameEvent* const ge)
@@ -973,7 +973,7 @@ RPoint game_sv_GameState::getRP(u16 team_idx, u32 rp_idx)
     return rpoints[team_idx][rp_idx];
     else
         return RPoint();
-};
+}
 
 void game_sv_GameState::teleport_object(NET_Packet &packet, ALife::_OBJECT_ID id)
 {
@@ -1002,7 +1002,7 @@ void game_sv_GameState::MapRotation_AddMap(const char* MapName, const char* MapV
         m_bMapRotation = true;
     else
         m_bMapRotation = false;
-};
+}
 
 void game_sv_GameState::MapRotation_ListMaps()
 {
@@ -1022,7 +1022,7 @@ void game_sv_GameState::MapRotation_ListMaps()
             Msg("  %d. %s (%s)", i+1, g_pStringTable->translate(R.map_name).c_str(), R.map_name.c_str());
     }
     Msg("- --------------------------------");
-};
+}
 
 void game_sv_GameState::OnRoundStart()
 {
@@ -1071,7 +1071,7 @@ void game_sv_GameState::SaveMapList()
         m_pMapRotation_List.pop_front();
     };
     FS.w_close(fs);
-};
+}
 
 shared_str game_sv_GameState::level_name(const shared_str &server_options) const
 {
@@ -1201,12 +1201,12 @@ void game_sv_GameState::OnRender()
         };
 
     }*/
-};
+}
 #endif
 //  [7/5/2005]
 
-bool game_sv_GameState::IsVotingEnabled() {return g_sv_base_iVotingEnabled != 0;};
-bool game_sv_GameState::IsVotingEnabled(u16 flag) {return (g_sv_base_iVotingEnabled&flag) != 0;};
+bool game_sv_GameState::IsVotingEnabled() {return g_sv_base_iVotingEnabled != 0;}
+bool game_sv_GameState::IsVotingEnabled(u16 flag) {return (g_sv_base_iVotingEnabled&flag) != 0;}
 
 class NameSearcherPredicate
 {

@@ -35,9 +35,9 @@ public:
     virtual void CacheSetXformWorld(const Fmatrix& M) override;
     virtual void CacheSetCullMode(ERHI_CULLMODE) override;
 
-    virtual void zb_enable(u32 val) override {};
+    virtual void zb_enable(u32 val) override {}
 
-    virtual Irect GetScissor() const override { return Irect(); };
+    virtual Irect GetScissor() const override { return Irect(); }
 private:
 };
 

@@ -374,7 +374,7 @@ void CMissile::State(u8 state)
             {
                 setVisible(false);
                 setEnabled(false);
-            };
+            }
 
             SetPending(false);
         }

@@ -31,7 +31,7 @@ public:
     virtual void feel_touch_delete(CObject* O) override;
     virtual bool feel_touch_contact(CObject* O) override;
 
-    virtual u8 GetZoneTeam() { return m_Team; };
+    virtual u8 GetZoneTeam() { return m_Team; }
 
     virtual CTeamBaseZone* cast_team_base_zone() override { return this; }
 

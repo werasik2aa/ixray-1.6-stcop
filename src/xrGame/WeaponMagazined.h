@@ -205,8 +205,8 @@ public:
     virtual void OnZoomOut() override;
             void ChangeFireMode(u16 cmd);
             void SwitchGaussScreen();
-            bool HasFireModes() { return m_aFireModes.size() > 1; };
-    virtual int GetCurrentFireMode() override { return m_aFireModes[m_iCurFireMode]; };
+            bool HasFireModes() { return m_aFireModes.size() > 1; }
+    virtual int GetCurrentFireMode() override { return m_aFireModes[m_iCurFireMode]; }
 
     virtual void save(NET_Packet &output_packet) override;
     virtual void load(IReader &input_packet) override;

@@ -31,8 +31,8 @@ public:
     virtual bool IsColorAnimationPresent() = 0;
     virtual void ResetColorAnimation() = 0;
     virtual void SetColorAnimation(const char* lanim, u8 const& flags, float delay=0.0f) = 0;
-    virtual void ColorAnimationSetTextureColor(u32 color, bool only_alpha) {};
-    virtual void ColorAnimationSetTextColor(u32 color, bool only_alpha) {};
+    virtual void ColorAnimationSetTextureColor(u32 color, bool only_alpha) {}
+    virtual void ColorAnimationSetTextColor(u32 color, bool only_alpha) {}
 };
 
 class UI_API CUILightAnimColorConrollerImpl :

@@ -122,17 +122,17 @@ struct StalkerMotionData
     {
         torso = data.id;
         torso_IDX = data.IDX;
-    };
+    }
     void SetLegs(Motions_NUM& data)
     {
         legs = data.id;
         legs_IDX = data.IDX;
-    };
+    }
     void SetHead(Motions_NUM& data)
     {
         head = data.id;
         head_IDX = data.IDX;
-    };
+    }
     void SetScript(Motions_NUM& data)
     {
         script = data.id;
@@ -140,7 +140,7 @@ struct StalkerMotionData
         script_IDX = data.IDX;
         ScriptAnimCtrl = data.AnimationCtrl;
         ScriptMatrix = data.motion_matrix;
-    };
+    }
 
     void SetGlobal(Motions_NUM& data)
     {
@@ -155,17 +155,17 @@ struct StalkerMotionData
     {
         data.id = torso ;
         data.IDX = torso_IDX;
-    };
+    }
     void GetLegs(Motions_NUM& data)
     {
         data.id = legs;
         data.IDX = legs_IDX;
-    };
+    }
     void GetHead(Motions_NUM& data)
     {
         data.id = head;
         data.IDX = head_IDX;
-    };
+    }
     void GetScript(Motions_NUM& data)
     {
         data.id = script;
@@ -173,14 +173,14 @@ struct StalkerMotionData
         data.boneID = ScriptBone;
         data.AnimationCtrl = ScriptAnimCtrl;
         data.motion_matrix = ScriptMatrix;
-    };
+    }
     void GetGlobal(Motions_NUM& data)
     {
         data.id = global;
         data.IDX = global_IDX;
         data.boneID = GlobalBone;
         data.AnimationCtrl = GlobalAnimCtrl;
-    };
+    }
 
     // CPP
     void Serialize(NET_Packet& packet);

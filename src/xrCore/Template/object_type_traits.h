@@ -23,7 +23,7 @@ namespace object_type_traits
         struct yes {char a[1];};
         struct no {char a[2];};
         template <typename T> struct other{};
-    };
+    }
 
     template <template <typename _1> class T1, typename T2>
     struct is_base_and_derived_or_same_from_template
@@ -50,4 +50,4 @@ namespace object_type_traits
     template <typename T>
     inline constexpr bool is_stl_container_v = is_stl_container<T>::value;
 
-};
+}

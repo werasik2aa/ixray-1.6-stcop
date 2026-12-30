@@ -13,7 +13,7 @@ struct ENGINE_API VisMask final
 
     IC VisMask() { _visimask.zero(); _visimask_ex.zero(); }
     IC VisMask(const VisMask& _second) { _visimask.flags = _second._visimask.flags; _visimask_ex.flags = _second._visimask_ex.flags; }
-    IC VisMask(u64 _low, u64 _high) { _visimask.assign(_low); _visimask_ex.assign(_high); };
+    IC VisMask(u64 _low, u64 _high) { _visimask.assign(_low); _visimask_ex.assign(_high); }
 
     IC bool operator!= (const VisMask& _second) const noexcept
     {

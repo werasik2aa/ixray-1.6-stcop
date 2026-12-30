@@ -34,7 +34,7 @@ public:
     void SetUsePowerCell(bool state) { use_power_cells = state; }
     bool GetUsePowerCell() { return use_power_cells; }
 
-    void SetUsePowerBank(bool state) { use_power_bank = state; };
+    void SetUsePowerBank(bool state) { use_power_bank = state; }
     bool GetUsePowerBank() { return use_power_bank; }
 
     CInventoryItem* GetSelfObject() { return selfObject; }

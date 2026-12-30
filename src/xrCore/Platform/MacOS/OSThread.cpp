@@ -3,7 +3,7 @@
 
 u32 Platform::GetCoresCount()
 {
-    return sysconf(_SC_NPROCESSORS_ONLN);;
+    return sysconf(_SC_NPROCESSORS_ONLN);
 }
 
 ThreadID Platform::GetCurrentThread()

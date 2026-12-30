@@ -17,8 +17,8 @@ struct BulletData
     bool Removed;
 
     SBullet Bullet;
-    bool operator == (u32 BulletID) {return BulletID == Bullet.m_dwID;};
-    bool operator != (u32 BulletID) {return BulletID != Bullet.m_dwID;};
+    bool operator == (u32 BulletID) {return BulletID == Bullet.m_dwID;}
+    bool operator != (u32 BulletID) {return BulletID != Bullet.m_dwID;}
 
     BulletData(shared_str FName, shared_str WName, SBullet* pBullet);
 };
@@ -31,7 +31,7 @@ struct victims_table
     static u32 const header_count_size;
     typedef buffer_vector<shared_str> victims_table_t;
     victims_table_t & m_data;
-    victims_table(victims_table_t & storage) : m_data(storage) {};
+    victims_table(victims_table_t & storage) : m_data(storage) {}
     victims_table& operator = (victims_table const & other) {m_data=other.m_data; return *this;}
     u8 get_id_by_name(shared_str const & player_name) const;
     shared_str get_name_by_id(u8 id) const;
@@ -45,7 +45,7 @@ struct bone_table
     static u32 const header_count_size;
     typedef buffer_vector<std::pair<shared_str, s16> > bone_table_t;
     bone_table_t & m_data;
-    bone_table(bone_table_t & storage) : m_data(storage) {};
+    bone_table(bone_table_t & storage) : m_data(storage) {}
     bone_table& operator = (bone_table const & other) {m_data=other.m_data; return *this;}
     shared_str get_name_by_id(s16 id) const;
     bool add_bone(shared_str const & bone_name, s16 bone_id);
@@ -76,8 +76,8 @@ struct HitData
     void net_load(NET_Packet* P, victims_table const & vt, bone_table const & bt);
     static const u32 net_packet_size;
 
-    bool operator == (u32 ID) {return ID == BulletID;};
-    bool operator != (u32 ID) {return ID != BulletID;};
+    bool operator == (u32 ID) {return ID == BulletID;}
+    bool operator != (u32 ID) {return ID != BulletID;}
     //-----------------------------------------------------------
     void Write(FILE* pFile);
     void WriteLtx(CInifile& ini, const char* sect, const char* perfix);
@@ -172,8 +172,8 @@ struct Bullet_Check_Request
     s16 BoneID;
     bool Result;
     bool Processed;
-    Bullet_Check_Request() : BulletID(0), Result(false) {};
-    Bullet_Check_Request(u32 ID, s16 BID) : BulletID(ID), BoneID(BID), Result(false), Processed(false) {};
+    Bullet_Check_Request() : BulletID(0), Result(false) {}
+    Bullet_Check_Request(u32 ID, s16 BID) : BulletID(ID), BoneID(BID), Result(false), Processed(false) {}
 };
 
 using BChR = xr_vector<Bullet_Check_Request>;
@@ -189,8 +189,8 @@ struct Bullet_Check_Array
 
     bool operator == (u32 ID){return ID == SenderID;}
     bool operator != (u32 ID){return ID != SenderID;}
-    Bullet_Check_Array(u32 ID) : SenderID(ID) {Requests.clear(); NumTrue = 0; NumFalse = 0;};
-    ~Bullet_Check_Array() {Requests.clear();};
+    Bullet_Check_Array(u32 ID) : SenderID(ID) {Requests.clear(); NumTrue = 0; NumFalse = 0;}
+    ~Bullet_Check_Array() {Requests.clear();}
 };
 
 using BChA = xr_vector<Bullet_Check_Array>;
@@ -200,7 +200,7 @@ struct WeaponUsageStatistic final
 {
 
     bool m_bCollectStatistic;
-    bool CollectData() {return m_bCollectStatistic;};
+    bool CollectData() {return m_bCollectStatistic;}
     void SetCollectData(bool Collect);
     //-----------------------------------------------
     ABULLETS ActiveBullets;

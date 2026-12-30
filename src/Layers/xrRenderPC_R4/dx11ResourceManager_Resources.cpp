@@ -68,7 +68,7 @@ ref_state CResourceManager::_CreateState(SimulatorStates& state_code)
     // Search equal state-code
     for (u32 it=0; it<v_states.size(); it++)
     {
-        SState* C = v_states[it];;
+        SState* C = v_states[it];
         SimulatorStates& base = C->state_code;
         if (ResourceLifetime::IsAlive(C) && base.equal(state_code) && ResourceLifetime::TryAcquire(C, Result))
         {

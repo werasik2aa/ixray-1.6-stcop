@@ -360,5 +360,5 @@ void clientdata_proxy::upload_file_callback(file_transfer::sending_status_t stat
         {
             Msg("* upload file to admin [%u] complete !", m_admin_id.value());
         }break;
-    };
+    }
 }

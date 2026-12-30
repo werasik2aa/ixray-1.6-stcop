@@ -13,6 +13,6 @@ public:
     NET_Packet* Create(const NET_Packet& _other);
     NET_Packet* Retreive();
     void Release();
-    inline void Lock() { cs.Enter(); };
-    inline void Unlock() { cs.Leave(); };
+    inline void Lock() { cs.Enter(); }
+    inline void Unlock() { cs.Leave(); }
 };

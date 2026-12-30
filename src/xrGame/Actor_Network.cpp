@@ -76,7 +76,7 @@ CActor* Actor()
     }
 
     return g_actor;
-};
+}
 
 //--------------------------------------------------------------------
 //--------------------------------------------------------------------
@@ -203,7 +203,7 @@ static void UpdateLimits(Fvector &p, Fvector& min, Fvector& max)
             UpdateLimits(p, min, max);
         }
     }
-};
+}
 
 void CActor::net_ExportDeadBody(NET_Packet &P)
 {
@@ -246,7 +246,7 @@ void CActor::net_ExportDeadBody(NET_Packet &P)
         px.add(state.position);
         w_vec_q8(P,px,min,max);
     };
-};
+}
 
 void CActor::net_Import(NET_Packet& P) // import from server
 {
@@ -321,7 +321,7 @@ void CActor::net_Import_Base(NET_Packet& P)
     if (OnClient())
     {
         SetfRadiation(fRRadiation);
-    };
+    }
 
     u8 ActiveSlot = P.r_u8();
 
@@ -365,7 +365,7 @@ void CActor::net_Import_Base_proceed()
             setVisible(!HUDview());
         }
         setEnabled(true);
-    };
+    }
     //---------------------------------------------
 
     if (Remote())
@@ -444,22 +444,22 @@ void CActor::net_Import_Physic(NET_Packet& P)
                 VERIFY(valid_pos(N_A.State.position,ph_boundaries()));
                 NET_A.push_back(N_A);
                 if (NET_A.size()>5) NET_A.pop_front();
-            };
+            }
 
             if (!NET_A.empty()) m_bInterpolate = true;
-        };
+        }
     }
     //-----------------------------------------------
     net_Import_Physic_proceed();
     //-----------------------------------------------
-};
+}
 
 void CActor::net_Import_Physic_proceed()
 {
     Level().AddObject_To_Objects4CrPr(this);
     CrPr_SetActivated(false);
     CrPr_SetActivationStep(0);
-};
+}
 
 bool CActor::net_Spawn(CSE_Abstract* DC)
 {
@@ -472,7 +472,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     {
         m_pPhysicsShell->Deactivate();
         xr_delete(m_pPhysicsShell);
-    };
+    }
 
     //force actor to be local on server client
     CSE_Abstract* e = DC;
@@ -712,7 +712,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     if (Level().IsDemoPlay() && OnClient())
     {
         setLocal(false);
-    };
+    }
     return true;
 }
 
@@ -752,7 +752,7 @@ void CActor::net_Destroy()
     if (m_pPhysicsShell) {
         m_pPhysicsShell->Deactivate();
         xr_delete<CPhysicsShell>(m_pPhysicsShell);
-    };
+    }
     m_pPhysics_support->in_NetDestroy();
 
     DestroyComponent<TSndShockEffector>();
@@ -847,8 +847,8 @@ bool CActor::net_Relevant() // relevant for export to server
     else
     {
         return Local() & g_Alive();
-    };
-};
+    }
+}
 
 //������� ��� ���
 void CActor::Center(Fvector& C) const
@@ -1006,7 +1006,7 @@ void CActor::OnChangeVisual()
     // The new visual has fresh bone instances and animation data. If the actor
     // is currently sitting in a car, reinstall the vehicle callbacks and idles.
     ReapplyVehicleVisual();
-};
+}
 
 void CActor::ChangeVisual(shared_str NewVisual)
 {
@@ -1021,7 +1021,7 @@ void CActor::ChangeVisual(shared_str NewVisual)
     g_SetAnimation(mstate_real);
     Visual()->dcast_PKinematics()->CalculateBones_Invalidate();
     Visual()->dcast_PKinematics()->CalculateBones(true);
-};
+}
 
 void ACTOR_DEFS::net_update::lerp(ACTOR_DEFS::net_update& A, ACTOR_DEFS::net_update& B, float f)
 {
@@ -1102,8 +1102,8 @@ void CActor::PH_B_CrPr() // actions & operations before physic correction-predic
 
                 g_Physics(N.p_accel, 0.0f, 0.0f);
                 Position().set(IStart.Pos);
-            };
-        };
+            }
+        }
     }
     else
     {
@@ -1127,8 +1127,8 @@ void CActor::PH_B_CrPr() // actions & operations before physic correction-predic
             //---------------------------------------
             PHGetSyncItem(i)->set_State(state);
         };
-    };
-};
+    }
+}
 
 
 void CActor::PH_I_CrPr() // actions & operations between two phisic prediction steps
@@ -1145,8 +1145,8 @@ void CActor::PH_I_CrPr() // actions & operations between two phisic prediction s
         ////////////////////////////////////
         pSyncObj->get_State(RecalculatedState);
         ////////////////////////////////////
-    };
-};
+    }
+}
 
 void CActor::PH_A_CrPr()
 {
@@ -1169,7 +1169,7 @@ void CActor::PH_A_CrPr()
     ////////////////////////////////////
     mstate_wishful = mstate_real = NET_Last.mstate;
     CalculateInterpolationParams();
-};
+}
 
 void CActor::CalculateInterpolationParams()
 {
@@ -1238,7 +1238,7 @@ void CActor::CalculateInterpolationParams()
         else
         {
             HP1.sub(LastState.position, LastState.previous_position);
-        };
+        }
         HP1.mul(1.0f/fixed_step);
         SP1.add(HP1, SP0);
     }
@@ -1317,9 +1317,9 @@ void CActor::CalculateInterpolationParams()
                 HP2.normalize();
                 HP2.mul(TotalLen/3);
                 SP2.sub(SP3, HP2);
-            };
+            }
         }
-    };
+    }
     /////////////////////////////////////////////////////////////////////////////
     for (u32 i =0; i<3; i++)
     {
@@ -1415,12 +1415,12 @@ void CActor::make_Interpolation()
             character_physics_support()->movement()->SetPosition(ResPosition);
             character_physics_support()->movement()->SetVelocity(SpeedVector);
             cam_Active()->Set(-unaffected_r_torso.yaw,unaffected_r_torso.pitch, 0);//, unaffected_r_torso.roll);
-        };
+        }
     }
     else
     {
         m_bInInterpolation = false;
-    };
+    }
 
 #ifdef DEBUG
     if (getVisible() && g_Alive() && mstate_real)
@@ -1430,7 +1430,7 @@ void CActor::make_Interpolation()
         LastPosL.push_back(IPosL); while (LastPosL.size()>g_cl_InterpolationMaxPoints) LastPosL.pop_front();
     };
 #endif
-};
+}
 /*
 void		CActor::UpdatePosStack	( u32 Time0, u32 Time1 )
 {
@@ -1705,7 +1705,7 @@ void dbg_draw_piramid(Fvector pos, Fvector dir, float size, float xdir, u32 colo
         Level().debug_renderer().draw_line(t, p1, p4, color);
         Level().debug_renderer().draw_line(t, p2, p4, color);
         Level().debug_renderer().draw_line(t, p3, p4, color);
-    };
+    }
 };
 
 void CActor::OnRender_Network()
@@ -1726,7 +1726,7 @@ void CActor::OnRender_Network()
             Fvector bd = m_AutoPickUp_AABB;
 
             Level().debug_renderer().draw_aabb(bc, bd.x, bd.y, bd.z, color_rgba(0, 255, 0, 255));
-        };
+        }
 
         IKinematics* V = PKinematics(Visual());
         if (dbg_net_Draw_Flags.test(dbg_draw_actor_alive) && V)
@@ -1773,11 +1773,11 @@ void CActor::OnRender_Network()
                                 l_ball.translate_add(I->s_sphere.P);
                                 Level().debug_renderer().draw_ellipse(l_ball, color_rgba(0, 255, 0, 255));
                             }break;
-                        };
+                        }
                     };
                 }
-            };
-        };
+            }
+        }
 
         if (!(dbg_net_Draw_Flags.is_any(dbg_draw_actor_dead))) return;
 
@@ -1822,7 +1822,7 @@ void CActor::OnRender_Network()
             if (i!=0)
             {
                 Level().debug_renderer().draw_line(*pM, *ppoint0, *ppoint1, cColor);
-            };
+            }
             point0S.set(point1S);
             point0H.set(point1H);
             point0L.set(point1L);
@@ -1864,7 +1864,7 @@ void CActor::OnRender_Network()
                 Level().debug_renderer().draw_aabb(Pos2, size/5, size/5, size/5, sColor);
                 Pos1 = *It;
             };
-        };
+        }
 
         Fvector PH, PS;
         PH.set(IPosH); PH.y += 1;
@@ -1889,7 +1889,7 @@ void CActor::OnRender_Network()
                 BoneMatrix.mul(XFORM(), BoneMatrixRes);
                 Level().debug_renderer().draw_obb(BoneMatrix, BoneOBB.m_halfsize, color_rgba(0, 255, 0, 255));
             };
-        };
+        }
 
         if (!m_States.empty())
         {
@@ -2000,7 +2000,7 @@ void CActor::OnRender_Network()
 
                 Level().debug_renderer().draw_aabb(LC, LS.x, LS.y, LS.z, color_rgba(255, 128, 128, 255));
                 //-----------------------------------------------------------------
-            };
+            }
         }
     }
 };
@@ -2043,7 +2043,7 @@ void CActor::SetHitInfo(CObject* who, CObject* weapon, s16 element, Fvector Pos,
     m_bWasHitted = true;
     m_vLastHitDir = Dir;
     m_vLastHitPos = Pos;
-};
+}
 
 void CActor::OnHitHealthLoss(float NewHealth)
 {
@@ -2065,7 +2065,7 @@ void CActor::OnHitHealthLoss(float NewHealth)
         P.w_float(m_fLastHealth - fNewHealth);
         u_EventSend(P);
     }
-};
+}
 
 
 void CActor::OnCriticalHitHealthLoss()
@@ -2135,10 +2135,10 @@ void CActor::OnCriticalHitHealthLoss()
                 {
                     SpecialHit = SKT_HEADSHOT;
                     break;
-                };
+                }
             }
-        };
-    };
+        }
+    }
     //-------------------------------
     if (m_bWasBackStabbed) SpecialHit = SKT_BACKSTAB;
     //-------------------------------
@@ -2154,7 +2154,7 @@ void CActor::OnCriticalHitHealthLoss()
     //-------------------------------------------
     if (!IsGameTypeSingle())
         Game().m_WeaponUsageStatistic->OnBullet_Check_Result(true);
-};
+}
 
 void CActor::OnPlayHeadShotParticle(NET_Packet P)
 {
@@ -2173,7 +2173,7 @@ void CActor::OnPlayHeadShotParticle(NET_Packet P)
 
     ps->UpdateParent(pos,Fvector().set(0.f,0.f,0.f));
     GamePersistent().ps_needtoplay.push_back(ps);
-};
+}
 
 void CActor::OnCriticalWoundHealthLoss()
 {
@@ -2191,7 +2191,7 @@ void CActor::OnCriticalWoundHealthLoss()
     P.w_object_id((m_iLastHittingWeaponID && m_iLastHitterID != m_iLastHittingWeaponID) ? m_iLastHittingWeaponID : 0);
     P.w_u8(SKT_NONE);
     u_EventSend(P);
-};
+}
 
 void CActor::OnCriticalRadiationHealthLoss()
 {
@@ -2208,7 +2208,7 @@ void CActor::OnCriticalRadiationHealthLoss()
     P.w_object_id(ID);
     P.w_u8(SKT_NONE);
     u_EventSend(P);
-};
+}
 
 bool CActor::Check_for_BackStab_Bone(u16 element)
 {
@@ -2234,7 +2234,7 @@ bool CActor::InventoryAllowSprint()
         return false;
 
     return true;
-};
+}
 
 bool CActor::BonePassBullet(u16 boneID)
 {

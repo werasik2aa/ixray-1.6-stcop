@@ -152,4 +152,4 @@ namespace R_dsgraph
 
     using mapLOD_T = FixedMAP<float,_LodItem,render_allocator>;
     using mapLOD_Node = mapLOD_T::TNode;
-};
+}

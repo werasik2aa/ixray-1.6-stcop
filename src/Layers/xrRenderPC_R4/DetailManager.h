@@ -277,5 +277,5 @@ public:
     void cache_Alloc();
     void cache_Free();
 
-    virtual ~CDetailManager() {};
+    virtual ~CDetailManager() {}
 };

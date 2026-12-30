@@ -55,7 +55,7 @@ namespace MemorySpace {
     struct CVisibleObject;
     struct CSoundObject;
     struct CHitObject;
-};
+}
 
 void CScriptGameObject::IterateFeelTouch(const luabind::functor<bool>& functor)
 {

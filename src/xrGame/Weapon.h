@@ -97,7 +97,7 @@ public:
 
     virtual void UpdateCL() override;
     virtual void shedule_Update(u32 dt) override;
-    virtual bool register_schedule() const override {return false;};
+    virtual bool register_schedule() const override {return false;}
     virtual void renderable_Render() override;
     virtual void OnAttachmentInc(CInventoryItem* item) override;
     virtual void OnAttachmentDec(CInventoryItem* item) override;
@@ -232,7 +232,7 @@ public:
     bool CheckForMisfire();
 
 
-    bool AutoSpawnAmmo() const { return m_bAutoSpawnAmmo; };
+    bool AutoSpawnAmmo() const { return m_bAutoSpawnAmmo; }
     bool IsTriStateReload() const { return m_bTriStateReload;}
     EWeaponSubStates GetReloadState() const { return (EWeaponSubStates)m_sub_state;}
     u8 m_sub_state = eSubstateReloadBegin;
@@ -442,7 +442,7 @@ public:
 
     IC void ForceUpdateAmmo() { m_BriefInfo_CalcFrame = 0; }
 
-    u8 GetAddonsState() const {return m_flagsAddOnState;};
+    u8 GetAddonsState() const {return m_flagsAddOnState;}
     void SetAddonsState(u8 st) {m_flagsAddOnState=st;}//dont use!!! for buy menu only!!!
 
     bool NeedBlockSprint() const;
@@ -868,7 +868,7 @@ protected:
 
 
     // обработка визуализации выстрела
-    virtual void OnShot(){};
+    virtual void OnShot(){}
     virtual void AddShotEffector();
     virtual void RemoveShotEffector();
     virtual void ClearShotEffector();
@@ -923,8 +923,8 @@ protected:
     float conditionDecreasePerShot; //увеличение изношености при одиночном выстреле
 
 public:
-    float GetMisfireStartCondition() const {return misfireStartCondition;};
-    float GetMisfireEndCondition() const {return misfireEndCondition;};
+    float GetMisfireStartCondition() const {return misfireStartCondition;}
+    float GetMisfireEndCondition() const {return misfireEndCondition;}
 
 protected:
     struct SPDM
@@ -975,19 +975,19 @@ public:
                                                     xr_map<ALife::_OBJECT_ID, u16>* ammos_to_sync = nullptr);
     bool SwitchAmmoType(u32 flags);
 
-    virtual float Get_PDM_Base() const { return m_pdm.m_fPDM_disp_base ; };
+    virtual float Get_PDM_Base() const { return m_pdm.m_fPDM_disp_base ; }
     void Set_PDM_Base(float value);
-    virtual float Get_PDM_Vel_F() const { return m_pdm.m_fPDM_disp_vel_factor ; };
+    virtual float Get_PDM_Vel_F() const { return m_pdm.m_fPDM_disp_vel_factor ; }
     void Set_PDM_Vel_F(float value);
-    virtual float Get_PDM_Accel_F() const { return m_pdm.m_fPDM_disp_accel_factor ; };
+    virtual float Get_PDM_Accel_F() const { return m_pdm.m_fPDM_disp_accel_factor ; }
     void Set_PDM_Accel_F(float value);
-    virtual float Get_PDM_Crouch() const { return m_pdm.m_fPDM_disp_crouch ; };
+    virtual float Get_PDM_Crouch() const { return m_pdm.m_fPDM_disp_crouch ; }
     void Set_PDM_Crouch(float value);
-    virtual float Get_PDM_Crouch_NA() const { return m_pdm.m_fPDM_disp_crouch_no_acc ; };
+    virtual float Get_PDM_Crouch_NA() const { return m_pdm.m_fPDM_disp_crouch_no_acc ; }
     void Set_PDM_Crouch_NA(float value);
     virtual float GetCrosshairInertion() const;
     void setCrosshairInertion(float value);
-            float GetFirstBulletDisp() const { return m_first_bullet_controller.get_fire_dispertion(); };
+            float GetFirstBulletDisp() const { return m_first_bullet_controller.get_fire_dispertion(); }
 
     virtual void UnloadChamber(bool spawn_ammo = true);
     virtual void LoadChamber();
@@ -1076,10 +1076,10 @@ public:
     virtual u32 ef_main_weapon_type() const override;
     virtual u32 ef_weapon_type() const override;
 
-    virtual void set_ef_main_weapon_type(u32 type){ m_ef_main_weapon_type = type; };
-    virtual void set_ef_weapon_type(u32 type){ m_ef_weapon_type = type; };
-    virtual void SetAmmoType(u8 type) { AmmoType.MagazineType = type; };
-    u8 GetAmmoType() { return AmmoType.MagazineType; };
+    virtual void set_ef_main_weapon_type(u32 type){ m_ef_main_weapon_type = type; }
+    virtual void set_ef_weapon_type(u32 type){ m_ef_weapon_type = type; }
+    virtual void SetAmmoType(u8 type) { AmmoType.MagazineType = type; }
+    u8 GetAmmoType() { return AmmoType.MagazineType; }
 
 protected:
     // This is because when scope is attached we can't ask scope for these params
@@ -1125,7 +1125,7 @@ public:
     //bool					m_bRememberActorNVisnStatus; //оно тут в омп висело но я не знаю где используется. оставил что бы не запутаться
 
     virtual void DumpActiveParams(shared_str const & section_name, CInifile & dst_ini) const override;
-    virtual shared_str const GetAnticheatSectionName() const override { return cNameSect(); };
+    virtual shared_str const GetAnticheatSectionName() const override { return cNameSect(); }
 
     bool bUseAltScope{};
     bool bScopeIsHasTexture{};

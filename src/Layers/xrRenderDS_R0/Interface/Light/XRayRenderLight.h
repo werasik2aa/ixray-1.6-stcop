@@ -5,15 +5,15 @@ class CDS0_RenderLight :
     vis_data visimask;
     bool LightActive = false;
 public:
-    virtual void set_type(LT type) override {};
-    virtual void set_active(bool value) override { LightActive = value; };
+    virtual void set_type(LT type) override {}
+    virtual void set_active(bool value) override { LightActive = value; }
     virtual bool get_active() override { return LightActive; }
-    virtual void set_shadow(bool) override {};
-    virtual void set_volumetric(bool) override {};
-    virtual void set_volumetric_quality(float) override {};
+    virtual void set_shadow(bool) override {}
+    virtual void set_volumetric(bool) override {}
+    virtual void set_volumetric_quality(float) override {}
     virtual void set_volumetric_intensity(float) override {}
     virtual void set_volumetric_distance(float) override {}
-    virtual void set_indirect(bool) override {};
+    virtual void set_indirect(bool) override {}
     virtual void set_position(const Fvector& P) override {}
     virtual void set_rotation(const Fvector& D, const Fvector& R) override {}
     virtual void set_cone(float angle) override {}

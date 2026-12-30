@@ -9,7 +9,7 @@ CRayPick::CRayPick()
     range = 0;
     flags = collide::rq_target::rqtNone;
     ignore = nullptr;
-};
+}
 
 CRayPick::CRayPick(const Fvector& P, const Fvector& D, float R, collide::rq_target F, CScriptGameObject* I)
 {

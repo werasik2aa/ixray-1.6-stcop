@@ -90,7 +90,7 @@ public:
     virtual const char* GetScriptControlName() const;
     virtual bool CheckObjectVisibility(const CGameObject *tpObject);
     virtual bool CheckTypeVisibility(const char* section_name);
-    virtual bool CheckIfCompleted() const {return false;};
+    virtual bool CheckIfCompleted() const {return false;}
     virtual CScriptEntityAction *GetCurrentAction();
     virtual void AddAction(const CScriptEntityAction*tpEntityAction, bool bHighPriority = false);
     virtual void ProcessScripts();

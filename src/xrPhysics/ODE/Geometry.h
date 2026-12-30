@@ -180,7 +180,7 @@ public:
     virtual float volume() override;
     virtual float radius() override;
     virtual void get_Extensions(const Fvector& axis,float center_prg,float& lo_ext, float& hi_ext)const override;
-    virtual void get_max_area_dir_bt(Fvector& dir) override {};
+    virtual void get_max_area_dir_bt(Fvector& dir) override {}
     virtual void get_mass(dMass& m) override;//unit dencity mass;
     virtual const Fvector& local_center() override;
     virtual void get_local_form(Fmatrix& form) override;
@@ -202,7 +202,7 @@ public:
     virtual float volume() override;
     virtual float radius() override;
     virtual void get_Extensions(const Fvector& axis,float center_prg,float& lo_ext, float& hi_ext)const override;
-    virtual void get_max_area_dir_bt(Fvector& dir) override {};
+    virtual void get_max_area_dir_bt(Fvector& dir) override {}
     virtual const Fvector& local_center() override;
     virtual void get_mass(dMass& m) override;//unit dencity mass;
     virtual void get_local_form(Fmatrix& form) override;

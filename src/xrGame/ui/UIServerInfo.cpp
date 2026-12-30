@@ -179,6 +179,6 @@ bool CUIServerInfo::OnKeyboardAction(int dik, EUIMessages keyboard_action)
                 OnNextBtnClick(nullptr, 0);
                 return true;
             }break;
-    };//switch (dik)
+    }//switch (dik)
     return false;
 }

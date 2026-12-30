@@ -78,12 +78,12 @@ public:
     virtual ESaveVariableType GetVariableType() override { return ESaveVariableType::t_invalid; }
     //virtual bool IsArray() override { return false; }
 
-    virtual ISaveable* GetCurrentElement() override { return nullptr; };
-    virtual void Next() override {};
-    virtual void AddVariable(ISaveable* data) override {};
-    virtual u64 GetSize() override { return 0; };
-    virtual void Clear() override {};
-    virtual void ResetRead() override {};
+    virtual ISaveable* GetCurrentElement() override { return nullptr; }
+    virtual void Next() override {}
+    virtual void AddVariable(ISaveable* data) override {}
+    virtual u64 GetSize() override { return 0; }
+    virtual void Clear() override {}
+    virtual void ResetRead() override {}
 };
 
 class XRCORE_API CSaveVariableArray :

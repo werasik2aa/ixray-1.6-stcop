@@ -46,7 +46,7 @@ void dxStatGraphRender::OnRender(CStatGraph &owner)
             {
                 //				TriElem += it->elements.size()*4;
             }break;
-        };
+        }
     };
 
     u32 dwOffsetTri = 0, dwOffsetLine = 0,dwCount;
@@ -65,13 +65,13 @@ void dxStatGraphRender::OnRender(CStatGraph &owner)
             switch (it->style)
             {
             case CStatGraph::stBar: RenderBars(owner, &pv_Tri, &(it->elements)); break;
-            };
+            }
         };
         dwCount = u32(pv_Tri-pv_Tri_start);
         RCache.Vertex.Unlock(dwCount,hGeomTri->vb_stride);
         RCache.set_Geometry(hGeomTri);
         RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST,dwOffsetTri,0, dwCount, 0, dwCount/2);
-    };
+    }
 
     if (LineElem)
     {
@@ -84,14 +84,14 @@ void dxStatGraphRender::OnRender(CStatGraph &owner)
             {
             case CStatGraph::stCurve: RenderLines(owner, &pv_Line, &(it->elements)); break;
             case CStatGraph::stBarLine: RenderBarLines(owner, &pv_Line, &(it->elements)); break;
-            };
+            }
         };
 
         dwCount = u32(pv_Line-pv_Line_start);
         RCache.Vertex.Unlock(dwCount,hGeomLine->vb_stride);
         RCache.set_Geometry(hGeomLine);
         RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::LINE_LIST,dwOffsetLine,dwCount/2);
-    };
+    }
 
     if (!owner.m_Markers.empty())
     {
@@ -209,7 +209,7 @@ void dxStatGraphRender::RenderBars(CStatGraph &owner, FVF::TL0uv** ppv, CStatGra
             (*ppv)->set(X,Y1,it->color); (*ppv)++;
             (*ppv)->set(X+column_width,Y0,it->color); (*ppv)++;
             (*ppv)->set(X+column_width,Y1,it->color); (*ppv)++;
-        };
+        }
     };
 }
 
@@ -229,7 +229,7 @@ void dxStatGraphRender::RenderLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGr
         float Y1 = base_y-it->data*elem_factor;
         (*ppv)->set(X1,Y1,it->color); (*ppv)++;
     }
-};
+}
 
 void dxStatGraphRender::RenderBarLines(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::ElementsDeq* pelements)
 {
@@ -250,7 +250,7 @@ void dxStatGraphRender::RenderBarLines(CStatGraph &owner, FVF::TL0uv** ppv, CSta
         X1 += elem_offs;
         (*ppv)->set(X1,Y1,it->color); (*ppv)++;
     }
-};
+}
 
 void dxStatGraphRender::RenderMarkers(CStatGraph &owner, FVF::TL0uv** ppv, CStatGraph::MarkersDeq* pmarkers)
 {

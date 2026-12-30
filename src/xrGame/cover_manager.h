@@ -17,13 +17,13 @@ class ILevelGraph;
 
 namespace LevelGraph {
     class CVertex;
-};
+}
 
 namespace smart_cover {
     class cover;
     class storage;
     class object;
-};
+}
 
 class CCoverManager {
 public:

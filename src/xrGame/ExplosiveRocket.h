@@ -51,7 +51,7 @@ public:
     virtual void Hit(SHit* pHDS) override
     {
         inherited::Hit(pHDS);
-    };
+    }
 
 public:
     virtual bool UsedAI_Locations() override { return inherited::UsedAI_Locations(); }

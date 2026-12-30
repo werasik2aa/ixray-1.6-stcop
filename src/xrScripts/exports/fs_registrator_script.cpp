@@ -36,7 +36,7 @@ public :
                 FS_file_list(xr_vector<LPSTR>* p):m_p(p) { }
     u32 Size() { return (u32)m_p->size();}
     const char* GetAt(u32 idx) { return m_p->at(idx);}
-    void Free() { FS.file_list_close(m_p);};
+    void Free() { FS.file_list_close(m_p);}
 };
 
 struct FS_item

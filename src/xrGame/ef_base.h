@@ -28,11 +28,11 @@ public:
         m_storage = storage;
         VERIFY(m_storage);
         m_caName[0] = 0;
-    };
+    }
 
     virtual ~CBaseFunction()
     {
-    };
+    }
 
     IC CEF_Storage &ef_storage() const
     {

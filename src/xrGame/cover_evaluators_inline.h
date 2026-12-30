@@ -155,7 +155,7 @@ IC CCoverEvaluatorAngle::CCoverEvaluatorAngle(CRestrictedObject *object) : inher
 {
     m_direction.set(flt_max,flt_max,flt_max);
     m_best_direction.set(flt_max,flt_max,flt_max);
-    m_best_alpha = flt_max;;
+    m_best_alpha = flt_max;
     m_level_vertex_id = u32(-1);
 }
 
@@ -203,5 +203,5 @@ IC CCoverEvaluatorAmbush::CCoverEvaluatorAmbush(CRestrictedObject *object) :
 {
     m_my_position.set(flt_max,flt_max,flt_max);
     m_enemy_position.set(flt_max,flt_max,flt_max);
-    m_min_enemy_distance = flt_max;;
+    m_min_enemy_distance = flt_max;
 }

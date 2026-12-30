@@ -16,11 +16,11 @@ template <typename _1, typename _2> class intrusive_ptr;
 
 namespace RestrictionSpace {
     struct CTimeIntrusiveBase;
-};
+}
 
 namespace SpaceRestrictionHolder {
     typedef intrusive_ptr<CSpaceRestrictionBridge,RestrictionSpace::CTimeIntrusiveBase> CBaseRestrictionPtr;
-};
+}
 
 class CSpaceRestrictionHolder {
 public:

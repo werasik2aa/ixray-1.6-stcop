@@ -25,19 +25,19 @@ public:
     virtual u32 GetColorWriteEnable() { return 0xF; }
     virtual void SetCullMode(ERHI_CULLMODE mode) = 0;
     virtual void UnmapConstants() = 0;
-    virtual void BindAlphaRefCallback(const BindAlphaCallbackDecl& Callback) {};
+    virtual void BindAlphaRefCallback(const BindAlphaCallbackDecl& Callback) {}
 
-    virtual void SetRasterizerState(void* NewState) {};
-    virtual void SetDepthStencilState(void* NewState) {};
-    virtual void SetBlendState(void* NewState) {};
-    virtual void SetStencilRef(u32 NewStencilRef) {};
+    virtual void SetRasterizerState(void* NewState) {}
+    virtual void SetDepthStencilState(void* NewState) {}
+    virtual void SetBlendState(void* NewState) {}
+    virtual void SetStencilRef(u32 NewStencilRef) {}
     virtual void SetAlphaRef(u32 NewAlphaRef) = 0;
-    virtual void* GetCache(ERHI_STATE_CACHE_TYPE Type, void* Desc) { return nullptr; };
-    virtual void OverrideScissoring(bool Override = true, bool Value = true) {};
+    virtual void* GetCache(ERHI_STATE_CACHE_TYPE Type, void* Desc) { return nullptr; }
+    virtual void OverrideScissoring(bool Override = true, bool Value = true) {}
     // Fill mode kept over the rasterizer states of the shaders (D3DFILLMODE values)
-    virtual void OverrideFillMode(bool Override, u32 Mode) {};
+    virtual void OverrideFillMode(bool Override, u32 Mode) {}
 
-    virtual void SetRenderState(u32, u32){};
+    virtual void SetRenderState(u32, u32){}
 
     ERHI_CULLMODE GetCullMode() const { return CacheCullMode; }
 

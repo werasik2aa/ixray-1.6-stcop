@@ -35,8 +35,8 @@ public:
     void _initialize(bool dedicated);
     void _destroy();
 
-    crashhandler* get_crashhandler() { return handler; };
-    void set_crashhandler(crashhandler* _handler) { handler=_handler; };
+    crashhandler* get_crashhandler() { return handler; }
+    void set_crashhandler(crashhandler* _handler) { handler=_handler; }
 
     on_dialog* get_on_dialog() { return m_on_dialog; }
     void set_on_dialog(on_dialog* on_dialog) { m_on_dialog = on_dialog; }

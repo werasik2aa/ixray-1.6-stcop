@@ -62,7 +62,7 @@ namespace steering_behaviour { class manager; }
 
 namespace DetailPathManager {
     struct STravelPathPoint;
-};
+}
 
 class CLevelPathBuilder;
 class CDetailPathBuilder;

@@ -54,7 +54,7 @@ public:
     u32 ActiveContactsNum() { return (u32)m_active_contacts.size(); }
     xr_vector<CObject*> ActiveContacts() { return m_active_contacts; }
     void PlayScriptFunction();
-    bool CanPlayScriptFunction() { if (!xr_strcmp(m_functor_str, "")) return false; return true; };
+    bool CanPlayScriptFunction() { if (!xr_strcmp(m_functor_str, "")) return false; return true; }
 
 
     virtual void save(NET_Packet& output_packet) override;

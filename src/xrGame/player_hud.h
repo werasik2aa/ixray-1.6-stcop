@@ -803,10 +803,10 @@ public:
     void RemoveHudItem(const shared_str& sect);
     void attach_item(CHudItem* item);
     bool allow_activation(CHudItem* item);
-    attachable_hud_item* attached_item(u16 item_idx) {return m_attached_items[item_idx];};
+    attachable_hud_item* attached_item(u16 item_idx) {return m_attached_items[item_idx];}
     void detach_item_idx(u16 idx);
     void detach_item(CHudItem* item);
-    void detach_all_items(){m_attached_items[0]=NULL; m_attached_items[1]=NULL;};
+    void detach_all_items(){m_attached_items[0]=NULL; m_attached_items[1]=NULL;}
 
     void calc_transform(u16 attach_slot_idx, const Fmatrix& offset, Fmatrix& result, bool forceLegacyTransform = false);
     void tune(Fvector values);
@@ -815,12 +815,12 @@ public:
     void OnMovementChanged(ACTOR_DEFS::EMoveCommand cmd) ;
     void RestoreHandBlends(const char* ignored_part);
 
-    void ResetBlockedPartID(){m_blocked_part_idx=u16(-1); };
+    void ResetBlockedPartID(){m_blocked_part_idx=u16(-1); }
     void SetBlockedPartID(u16 val){m_blocked_part_idx = val; }
-    void SetHandsVisible(bool val){m_bhands_visible=val;};
-    bool GetHandsVisible(){return m_bhands_visible;};
+    void SetHandsVisible(bool val){m_bhands_visible=val;}
+    bool GetHandsVisible(){return m_bhands_visible;}
 
-    Fmatrix& GetTransform(){return m_transform;};
+    Fmatrix& GetTransform(){return m_transform;}
 
     Fvector ToWorld(const Fvector& Position) const { return Fvector().add(Position, CameraOrigin); }
     Fmatrix ToWorld(const Fmatrix& Transform) const { Fmatrix Result = Transform; Result.c.add(CameraOrigin); return Result; }

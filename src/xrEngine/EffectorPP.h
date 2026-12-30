@@ -17,7 +17,7 @@ public:
 
 public:
                         CEffectorPP(EEffectorPPType type, f32 lifeTime, bool free_on_remove=true);
-                        CEffectorPP():bFreeOnRemove(true),fLifeTime(0.0f),bOverlap(true){};
+                        CEffectorPP():bFreeOnRemove(true),fLifeTime(0.0f),bOverlap(true){}
     virtual ~CEffectorPP() override;
 
     virtual bool Process(SPPInfo &PPInfo);
@@ -25,7 +25,7 @@ public:
     IC EEffectorPPType Type() const {return eType;}
     IC bool FreeOnRemove() const {return bFreeOnRemove;}
     IC void SetType(EEffectorPPType t) {eType=t;}
-    virtual void Stop(float speed) {fLifeTime=0.0f;};
+    virtual void Stop(float speed) {fLifeTime=0.0f;}
     virtual float GetRealLifeTime() const { return fLifeTime; }
     virtual float GetLifeTimeRemaining() const { return fLifeTime; }
     virtual bool IsCyclic() const { return false; }

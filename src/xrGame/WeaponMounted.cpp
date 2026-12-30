@@ -192,7 +192,7 @@ void CWeaponMounted::OnKeyboardPress(int dik)
     case kWPN_FIRE:
         FireStart();
         break;
-    };
+    }
 
 }
 void CWeaponMounted::OnKeyboardRelease(int dik)
@@ -203,7 +203,7 @@ void CWeaponMounted::OnKeyboardRelease(int dik)
     case kWPN_FIRE:
         FireEnd();
         break;
-    };
+    }
 }
 void CWeaponMounted::OnKeyboardHold(int dik)
 {

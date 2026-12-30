@@ -1235,7 +1235,7 @@ void CInventoryItem::net_Import(NET_Packet& P)
         object().processing_activate();
         m_activated = true;
     }
-};
+}
 
 void CInventoryItem::net_Export(NET_Packet& P)
 {
@@ -1287,7 +1287,7 @@ void CInventoryItem::net_Export(NET_Packet& P)
     State.net_Export(P, num_items.mask);
 
     P.w_u8(!!object().PPhysicsShell() && object().PPhysicsShell()->isEnabled()); //not freezed
-};
+}
 
 void CInventoryItem::save(NET_Packet& packet)
 {
@@ -1377,14 +1377,14 @@ void CInventoryItem::Serialize(ISaveObject& Object)
 
 ///////////////////////////////////////////////
 void CInventoryItem::PH_B_CrPr()
-{};
+{}
 
 void CInventoryItem::PH_I_CrPr() // actions & operations between two phisic prediction steps
-{};
+{}
 
 #ifdef DEBUG
 void CInventoryItem::PH_Ch_CrPr()
-{};
+{}
 #endif
 
 void CInventoryItem::PH_A_CrPr()
@@ -1433,7 +1433,7 @@ void CInventoryItem::PH_A_CrPr()
         object().PPhysicsShell()->get_ElementByStoreOrder(0)->Fix();
         object().PPhysicsShell()->SetIgnoreStatic();
     }
-};
+}
 
 
 void CInventoryItem::Interpolate()
@@ -1543,7 +1543,7 @@ void CInventoryItem::activate_physic_shell()
     {
         on_activate_physic_shell();
         return;
-    };
+    }
 
     UpdateXForm();
 
@@ -1640,7 +1640,7 @@ void CInventoryItem::OnRender()
         Fmatrix M = object().XFORM();
         M.c.add(bc);
         Level().debug_renderer().draw_obb(M, bd, color_rgba(0, 0, 255, 255));
-    };
+    }
 }
 #endif
 
@@ -1747,7 +1747,7 @@ Irect CInventoryItem::GetUpgrIconRect() const
 bool CInventoryItem::IsNecessaryItem(CInventoryItem* item)
 {
     return IsNecessaryItem(item->object().cNameSect());
-};
+}
 
 bool CInventoryItem::IsInvalid() const
 {

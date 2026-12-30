@@ -141,7 +141,7 @@ void game_cl_freemp::TranslateGameMessage(u32 msg, NET_Packet& P)
     }break;
     default:
         inherited::TranslateGameMessage(msg, P);
-    };
+    }
 }
 
 bool game_cl_freemp::OnKeyboardPress(int key)

@@ -14,7 +14,7 @@ public:
 
     void PrepareToSaveDemo();
     void SaveDemoInfo();
-    inline demo_info* GetDemoInfo() const { return m_demo_info; };
+    inline demo_info* GetDemoInfo() const { return m_demo_info; }
     bool PrepareToPlayDemo(shared_str const & file_name);
 
     void StartPlayDemo();
@@ -30,11 +30,11 @@ public:
 
 
     //virtual	NET_Packet*		net_msg_Retreive		();
-    bool IsDemoPlay() {return (!m_DemoSave && m_DemoPlay);};
-    bool IsDemoSave() {return (m_DemoSave && !m_DemoPlay);};
-    inline bool IsDemoPlayStarted() {return (IsDemoPlay() && m_DemoPlayStarted); };
-    inline bool IsDemoPlayFinished() {return m_DemoPlayStoped; };
-    inline bool IsDemoSaveStarted() {return (IsDemoSave() && m_DemoSaveStarted); };
+    bool IsDemoPlay() {return (!m_DemoSave && m_DemoPlay);}
+    bool IsDemoSave() {return (m_DemoSave && !m_DemoPlay);}
+    inline bool IsDemoPlayStarted() {return (IsDemoPlay() && m_DemoPlayStarted); }
+    inline bool IsDemoPlayFinished() {return m_DemoPlayStoped; }
+    inline bool IsDemoSaveStarted() {return (IsDemoSave() && m_DemoSaveStarted); }
 
 #pragma pack(push, 1)
     struct DemoHeader

@@ -320,26 +320,26 @@ virtual const IObjectPhysicsCollision *physics_collision() { return 0; }
     virtual void UpdateCL(); // Called each frame, so no need for dt
     virtual bool net_Spawn(CSE_Abstract* data);
     virtual void net_Destroy();
-    virtual void net_Export(NET_Packet& P) {}; // export to server
-    virtual void net_Import(NET_Packet& P) {}; // import from server
+    virtual void net_Export(NET_Packet& P) {} // export to server
+    virtual void net_Import(NET_Packet& P) {} // import from server
 
-    virtual void SyncRead(NET_Packet& Packet) {};
-    virtual void SyncWrite(NET_Packet& Packet) {};
+    virtual void SyncRead(NET_Packet& Packet) {}
+    virtual void SyncWrite(NET_Packet& Packet) {}
 
-    virtual void net_ImportInput(NET_Packet& P) {};
+    virtual void net_ImportInput(NET_Packet& P) {}
     virtual bool net_Relevant() { return false; }; // relevant for export to server
     virtual void net_MigrateInactive(NET_Packet& P) { Props.net_Local = false; };
     virtual void net_MigrateActive(NET_Packet& P) { Props.net_Local = true; };
-    virtual void net_Relcase(CObject* O) { }; // destroy all links to another objects
-    virtual void net_AfterSpawn(CSE_Abstract* data){};
+    virtual void net_Relcase(CObject* O) { } // destroy all links to another objects
+    virtual void net_AfterSpawn(CSE_Abstract* data){}
 
     // Position stack
     IC u32 ps_Size() const { return PositionStack.size(); }
     virtual SavedPosition ps_Element(u32 ID) const;
-    virtual void ForceTransform(const Fmatrix& m) {};
+    virtual void ForceTransform(const Fmatrix& m) {}
 
     // HUD
-    virtual void OnHUDDraw(CCustomHUD* hud) {};
+    virtual void OnHUDDraw(CCustomHUD* hud) {}
 
     // Active/non active
     virtual void OnH_B_Chield(); // before
@@ -347,8 +347,8 @@ virtual const IObjectPhysicsCollision *physics_collision() { return 0; }
     virtual void OnH_A_Chield(); // after
     virtual void OnH_A_Independent();
 
-    virtual void On_SetEntity() {};
-    virtual void On_LostEntity() {};
+    virtual void On_SetEntity() {}
+    virtual void On_LostEntity() {}
     virtual class IInputReceiver* GetIIR() {return nullptr;}
 public:
     virtual bool register_schedule() const {return true;}

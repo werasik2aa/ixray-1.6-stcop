@@ -35,7 +35,7 @@ public:
             void SetText(const char* text);
 
             void SetListLength(int length);
-            void SetVertScroll(bool bVScroll = true){m_list_box.SetFixedScrollBar(bVScroll);};
+            void SetVertScroll(bool bVScroll = true){m_list_box.SetFixedScrollBar(bVScroll);}
     CUIListBoxItem* AddItem_(const char* str, int _data);
             void InitComboBox(Fvector2 pos, float width);
             void SetItemIDX(int idx);
@@ -81,8 +81,8 @@ public:
             void OnListItemSelect();
             void ShowList(bool bShow);
             bool IsListShown() { return m_list_frame.IsShown(); }
-    void SetTextColor(u32 color) {m_textColor[0] = color;};
-    void SetTextColorD(u32 color) {m_textColor[1] = color;};
+    void SetTextColor(u32 color) {m_textColor[0] = color;}
+    void SetTextColorD(u32 color) {m_textColor[1] = color;}
 
 protected:
     DECLARE_SCRIPT_REGISTER_FUNCTION

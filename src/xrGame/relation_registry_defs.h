@@ -15,8 +15,8 @@ struct SRelation
 
     SRelation();
     ~SRelation();
-    s32 Goodwill() const {return m_iGoodwill;};
-    void SetGoodwill(s32 new_goodwill) {m_iGoodwill = new_goodwill;};
+    s32 Goodwill() const {return m_iGoodwill;}
+    void SetGoodwill(s32 new_goodwill) {m_iGoodwill = new_goodwill;}
 private:
     //благосклонность
     s32 m_iGoodwill;

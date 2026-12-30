@@ -7,7 +7,7 @@
 #include "../../xrEngine/GameMtlLib.h"
 namespace ALife {
     enum EHitType;
-};
+}
 #ifdef DEBUG
 #include "debug_output.h"
 #endif
@@ -155,13 +155,13 @@ private:
     virtual const Fvector& HitPos()const override {return m_collision_damage_info.HitPos();}
     ALife::_OBJECT_ID DamageInitiatorID()const override;
     virtual CObject *DamageInitiator()const override;
-    virtual ALife::EHitType HitType()const override {return m_collision_damage_info.m_hit_type; };
+    virtual ALife::EHitType HitType()const override {return m_collision_damage_info.m_hit_type; }
     virtual void SetInitiated() override;
     virtual bool IsInitiated()const override;
     virtual bool GetAndResetInitiated() override;
-    virtual void SetHitType(ALife::EHitType type) override { m_collision_damage_info.m_hit_type = type; };
+    virtual void SetHitType(ALife::EHitType type) override { m_collision_damage_info.m_hit_type = type; }
     virtual ICollisionHitCallback *HitCallback()const override;
-    virtual void Reinit() override {m_collision_damage_info.Reinit();};
+    virtual void Reinit() override {m_collision_damage_info.Reinit();}
 public:
     //Creating
     virtual void Create(dVector3 sizes) override;
@@ -185,7 +185,7 @@ public:
     virtual void SwitchOFFInitContact() override;
     virtual void SwitchInInitContact() override;
     virtual void SetAcceleration(Fvector accel) override;
-    virtual Fvector GetAcceleration() override { return m_acceleration; };
+    virtual Fvector GetAcceleration() override { return m_acceleration; }
     virtual void SetCamDir(const Fvector& cam_dir) override;
     virtual const Fvector& CamDir()const override {return m_cam_dir;}
     virtual void SetMaterial(u16 material) override;
@@ -194,7 +194,7 @@ public:
     virtual void GetSmothedVelocity(Fvector& vvel) override;
     virtual void SetVelocity(Fvector vel) override;
     virtual void SetAirControlFactor(float factor) override {m_air_control_factor=factor;}
-    virtual void SetElevator(IClimableObject* climable) override {m_elevator_state.SetElevator(climable);};
+    virtual void SetElevator(IClimableObject* climable) override {m_elevator_state.SetElevator(climable);}
     virtual CElevatorState *ElevatorState() override;
     virtual void SetCollisionDamageFactor(float f) override {m_collision_damage_factor=f;}
     virtual void GetPosition(Fvector& vpos) override;
@@ -215,12 +215,12 @@ public:
     virtual bool JumpState() override
     {
                                                                                 return b_jumping||b_jump;
-                                                                                    };
+                                                                                    }
     virtual const Fvector& ControlAccel()const override {return m_acceleration;}
     virtual bool TouchRestrictor(ERestrictionType rttype) override;
     virtual float &FrictionFactor() override {return m_friction_factor;}
     virtual void SetMas(dReal mass) override;
-    virtual float Mass() override {return m_mass;};
+    virtual float Mass() override {return m_mass;}
     virtual void SetPhysicsRefObject(IPhysicsShellHolder* ref_object) override;
     virtual void SetNonInteractive(bool v) override;
     virtual void SetExternalPush(bool v) override

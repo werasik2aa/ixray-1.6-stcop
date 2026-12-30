@@ -395,7 +395,7 @@ public:
         float dist3 = enemy_pos.distance_to(monster_pos);
 
         return ((dist1 < dist3) && (dist2 > dist3));
-    };
+    }
 };
 
 class best_object_predicate2

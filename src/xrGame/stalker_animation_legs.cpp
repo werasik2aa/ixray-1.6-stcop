@@ -174,7 +174,7 @@ MotionID CStalkerAnimationManager::legs_move_animation()
     float yaw,pitch;
     object().sight().GetDirectionAngles(yaw,pitch);
 
-    yaw = angle_normalize_signed(-yaw);;
+    yaw = angle_normalize_signed(-yaw);
     legs_process_direction(yaw);
 
     float body_current = movement.body_orientation().current.yaw;

@@ -222,7 +222,7 @@ void CUIGameDM::Init(int stage)
         m_window->AttachChild(m_pFragLimitIndicator);
 
     }
-};
+}
 
 void CUIGameDM::UnLoad()
 {
@@ -365,7 +365,7 @@ void CUIGameDM::SetVoteMessage(const char* str)
         m_voteStatusWnd->Show(true);
         m_voteStatusWnd->SetVoteMsg(str);
     }
-};
+}
 
 void CUIGameDM::SetVoteTimeResultMsg(const char* str)
 {
@@ -404,7 +404,7 @@ void CUIGameDM::ChangeTotalMoneyIndicator(const char* newMoneyString)
 void CUIGameDM::SetRank(s16 team, u8 rank)
 {
     m_pRankIndicator->SetRank(u8(m_game->ModifyTeam(team)), rank);
-};
+}
 
 void CUIGameDM::SetFraglimit(int local_frags, int fraglimit)
 {

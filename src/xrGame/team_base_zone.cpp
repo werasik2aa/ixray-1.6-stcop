@@ -86,7 +86,7 @@ bool CTeamBaseZone::net_Spawn(CSE_Abstract* DC)
         xr_sprintf(BaseMapLocation, "mp_team_base_%d_location", m_Team);
         (Level().MapManager().AddMapLocation(BaseMapLocation,ID()))->EnablePointer();
 
-    };
+    }
 
     return (bOk);
 }
@@ -97,7 +97,7 @@ void CTeamBaseZone::net_Destroy()
         Level().MapManager().OnObjectDestroyNotify(ID());
 
     inherited::net_Destroy();
-};
+}
 
 void CTeamBaseZone::shedule_Update(u32 dt)
 {
@@ -120,7 +120,7 @@ void CTeamBaseZone::feel_touch_new(CObject *tpObject)
         P_.w_object_id(tpObject->ID());
         P_.w_u8(GetZoneTeam());
         u_EventSend(P_,net_flags(true,true));
-    };
+    }
 }
 
 void CTeamBaseZone::feel_touch_delete(CObject *tpObject)
@@ -133,7 +133,7 @@ void CTeamBaseZone::feel_touch_delete(CObject *tpObject)
         P_.w_object_id(tpObject->ID());
         P_.w_u8(GetZoneTeam());
         u_EventSend(P_,net_flags(true,true));
-    };
+    }
 }
 
 bool CTeamBaseZone::feel_touch_contact(CObject* O)

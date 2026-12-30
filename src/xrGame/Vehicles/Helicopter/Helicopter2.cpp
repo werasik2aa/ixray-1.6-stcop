@@ -240,7 +240,7 @@ void CHelicopter::Hit(SHit* pHDS)
         if (bDebug)
             Msg("----Helicopter::Hit(). health=%f", GetfHealth());
 #endif
-    };
+    }
 
     if (pHDS->who && pHDS->who->cast_actor())
         callback(GameObject::eHelicopterOnHit)(pHDS->damage(), pHDS->impulse, pHDS->hit_type, pHDS->who->ID());
@@ -354,7 +354,7 @@ void SHeliEnemy::Update()
             }break;
         default:
             NODEFAULT;
-    };
+    }
 }
 
 void SHeliEnemy::save(NET_Packet &output_packet)

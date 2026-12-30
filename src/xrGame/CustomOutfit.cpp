@@ -167,7 +167,7 @@ void CCustomOutfit::ApplySkinModel(CActor* pActor, bool bDress, bool bHUDOnly)
             if (DefVisual.size())
             {
                 pActor->ChangeVisual(DefVisual);
-            };
+            }
         }
 
         if (pActor == Level().CurrentViewEntity())

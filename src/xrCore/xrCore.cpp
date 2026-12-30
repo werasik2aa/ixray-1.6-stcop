@@ -46,7 +46,7 @@ XRCORE_API bool ignore_error_window = false;
 namespace CPU
 {
     extern void Detect();
-};
+}
 
 static u32 init_counter = 0;
 

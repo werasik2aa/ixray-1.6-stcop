@@ -67,7 +67,7 @@ void game_cl_mp::AddMessageMenu(const char* menu_section, const char* snd_path, 
         //-----------------------------------------------
     };
     //-----------------------------------------------
-};
+}
 
 void game_cl_mp::LoadMessagesMenu(const char* menus_section)
 {
@@ -85,7 +85,7 @@ void game_cl_mp::LoadMessagesMenu(const char* menus_section)
         shared_str menu_section = pSettings->r_string(menus_section, *LineName);
         AddMessageMenu(*menu_section, *Sounds_Path, *Team_Prefix);
     }
-};
+}
 
 void game_cl_mp::DestroyMessagesMenus()
 {
@@ -110,7 +110,7 @@ void game_cl_mp::DestroyMessagesMenus()
             }
         }
     }
-};
+}
 
 void game_cl_mp::OnMessageSelected(CUISpeechMenu* pMenu, u8 PhraseID)
 {
@@ -132,7 +132,7 @@ void game_cl_mp::OnMessageSelected(CUISpeechMenu* pMenu, u8 PhraseID)
     P.w_u8(PhraseID);
     P.w_u8(VariantID);
     u_EventSend(P);
-};
+}
 
 #define FRIEND_RADION_LOCATION	"mp_friend_radio_location"
 
@@ -188,9 +188,9 @@ void game_cl_mp::OnSpeechMessage(NET_Packet& P)
         if (pObj)
         {
             pMSound->mSound_Voice.play_at_pos(pObj, pObj->Position());
-        };
-    };
-};
+        }
+    }
+}
 
 void game_cl_mp::HideMessageMenus()
 {
@@ -201,4 +201,4 @@ void game_cl_mp::HideMessageMenus()
         if (pMenu->m_pSpeechMenu->IsShown())
             pMenu->m_pSpeechMenu->HideDialog();
     };
-};
+}

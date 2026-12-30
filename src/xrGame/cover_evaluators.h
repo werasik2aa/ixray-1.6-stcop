@@ -21,7 +21,7 @@ class CAI_Stalker;
 namespace smart_cover{
     class cover;
     class loophole;
-};
+}
 
 class CCoverEvaluatorBase
 {

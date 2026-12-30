@@ -104,8 +104,8 @@ protected:
 public:
     virtual void Load(const char* section);
     virtual void LoadSounds(const char* section);
-    virtual bool net_Spawn(CSE_Abstract* DC) {return true;};
-    virtual void net_Destroy() {};
+    virtual bool net_Spawn(CSE_Abstract* DC) {return true;}
+    virtual void net_Destroy() {}
     virtual void OnEvent(NET_Packet& P, u16 type);
 
     virtual void OnH_A_Chield();
@@ -130,8 +130,8 @@ public:
     virtual bool ActivateItem();
     virtual void DeactivateItem();
     virtual bool SendDeactivateItem(bool Force);
-    virtual void OnActiveItem() {};
-    virtual void OnHiddenItem() {};
+    virtual void OnActiveItem() {}
+    virtual void OnHiddenItem() {}
     virtual void SendHiddenItem(); //same as OnHiddenItem but for client... (sends message to a server)...
     virtual void OnMoveToRuck(const SInvItemPlace& prev);
 
@@ -181,8 +181,8 @@ public:
     XPROPERTY(LuaCallable)
     virtual bool HudAnimationExist(const shared_str& anim_name, bool only_for_actor = true);
     virtual void on_b_hud_detach();
-    virtual void render_hud_mode() {};
-    virtual bool need_renderable() {return true;};
+    virtual void render_hud_mode() {}
+    virtual bool need_renderable() {return true;}
     virtual bool IsHudHeld() const {return false;}
     // A device mounted in a vehicle supplies its own world transform and is drawn
     // by the holder instead of the first-person HUD.
@@ -434,7 +434,7 @@ public:
     InertionData& CurrentInertionData() { return m_current_inertion;}
 
     virtual void on_renderable_Render() = 0;
-    virtual void debug_draw_firedeps() {};
+    virtual void debug_draw_firedeps() {}
 
     virtual CHudItem* cast_hud_item() { return this; }
     virtual CCustomDetector* cast_custom_detector() { return nullptr; }

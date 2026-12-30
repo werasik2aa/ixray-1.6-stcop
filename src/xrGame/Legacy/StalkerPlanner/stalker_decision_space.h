@@ -225,4 +225,4 @@ namespace StalkerDecisionSpace {
         eSightActionTypeWatchEnemy,
         eSightActionTypeDummy = u32(-1),
     };
-};
+}

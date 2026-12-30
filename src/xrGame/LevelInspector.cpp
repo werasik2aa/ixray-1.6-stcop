@@ -2795,7 +2795,7 @@ void LevelInspector::DrawSkeleton(IKinematics* pKinematics, const Fmatrix& xform
                     {
                         append_sphere(elem.s_sphere, color_rgba(0, 255, 0, 255), color_rgba(0, 255, 0, 20));
                     }break;
-                    };
+                    }
                 };
             }
         }

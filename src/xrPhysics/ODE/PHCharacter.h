@@ -119,7 +119,7 @@ const u16 &LastMaterialIDX()const override {return *p_lastMaterialIDX;}
 
 virtual void SetHitType(ALife::EHitType type) =0;
 virtual bool TouchRestrictor(ERestrictionType rttype) =0;
-virtual void SetElevator(IClimableObject* climable) {};
+virtual void SetElevator(IClimableObject* climable) {}
 virtual void SetMaterial(u16 material) =0 ;
 virtual void SetMaximumVelocity(dReal /**vel/**/) {} //!!
 virtual dReal GetMaximumVelocity() {return 0;}
@@ -167,7 +167,7 @@ virtual void SetCollisionDamageFactor(float f) =0 ;
 virtual float Mass() =0 ;
 virtual void SetPhysicsRefObject(IPhysicsShellHolder* ref_object) =0 ;
 virtual void SetNonInteractive(bool v) =0 ;
-virtual void SetRestrictorRadius(ERestrictionType rtype,float r) override {};
+virtual void SetRestrictorRadius(ERestrictionType rtype,float r) override {}
 virtual IPhysicsShellHolder* PhysicsRefObject() {return m_phys_ref_object;}
 
 //AICharacter
@@ -186,9 +186,9 @@ virtual void cv2bone_Xfrom(const Fquaternion& q,const Fvector& pos, Fmatrix& xfo
 virtual const Fvector& ControlAccel()const =0;
 virtual float &FrictionFactor() =0;
 virtual void CutVelocity(float l_limit,float a_limit) override;
-virtual u16 get_elements_number() override {return 1;};
+virtual u16 get_elements_number() override {return 1;}
 virtual CPHSynchronize *get_element_sync(u16 element) override
-{VERIFY(element==0);return static_cast<CPHSynchronize*>(this);};
+{VERIFY(element==0);return static_cast<CPHSynchronize*>(this);}
 virtual CElevatorState *ElevatorState() =0;
 public:
 virtual void Freeze() =0;//{ Freeze();		}
@@ -210,7 +210,7 @@ virtual void get_xform(Fmatrix& form) const { form.set(XFORM()); }
 virtual bool collide_fluids() const { return true ; }
 public:
 virtual void update_last_material() =0;
-virtual void NetRelcase(IPhysicsShellHolder* O) {};
+virtual void NetRelcase(IPhysicsShellHolder* O) {}
 public:
             CPHCharacter(void) ;
 virtual ~CPHCharacter(void) override;

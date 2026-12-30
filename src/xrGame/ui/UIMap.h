@@ -56,15 +56,15 @@ public:
             void SetLocked(bool b) {m_flags.set(eLocked,b);}
     bool IsRounded() { return m_flags.test(eRounded); }
     void SetRounded(bool b) { m_flags.set(eRounded, b); }
-            void SetPointerDistance(float d) {m_pointer_dist=d;};
-            float GetPointerDistance() {return m_pointer_dist;};
+            void SetPointerDistance(float d) {m_pointer_dist=d;}
+            float GetPointerDistance() {return m_pointer_dist;}
 
     virtual CUIWindow* ui_cast_window() override { return this; }
     virtual CUIStatic* ui_cast_static() override { return this; }
 
 protected:
     virtual void Init_internal(const shared_str& name, CInifile& pLtx, const shared_str& sect_name, const char* sh_name);
-    virtual void UpdateSpots() {};
+    virtual void UpdateSpots() {}
 };
 
 

@@ -130,7 +130,7 @@ ICF bool pick_bone(IKinematics::pick_result& r, float dist, const Fvector& S, co
         {
             r.normal.mknormal(r.tri[0], r.tri[1], r.tri[2]);
             return true;
-        };
+        }
     }
     return false;
 }

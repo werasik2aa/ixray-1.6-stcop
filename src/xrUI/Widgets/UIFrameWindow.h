@@ -11,7 +11,7 @@ class UI_API CUIFrameWindow: public CUIWindow,
 public:
                     CUIFrameWindow();
 
-    virtual void SetTextureRect(const Frect& r) {};
+    virtual void SetTextureRect(const Frect& r) {}
     virtual const Frect& GetTextureRect() const {return m_tex_rect[fmBK];}
     virtual void SetWndSize(const Fvector2& size);
 
@@ -22,7 +22,7 @@ public:
     virtual bool InitTextureEx(const char* texture, const char* shader, bool fatal = true);
 
     virtual void SetStretchTexture(bool stretch) {}
-    virtual bool GetStretchTexture() {return false;};
+    virtual bool GetStretchTexture() {return false;}
 
     virtual void Draw();
 
@@ -31,7 +31,7 @@ public:
 
     //текст заголовка
     CUIStatic* UITitleText;
-    CUIStatic* GetTitleStatic() {return UITitleText;};
+    CUIStatic* GetTitleStatic() {return UITitleText;}
 protected:
     bool m_bTextureVisible;
 

@@ -18,7 +18,7 @@ class CFrustum;
 namespace Opcode
 {
     class AABBNoLeafNode;
-};
+}
 
 class CDB_Model;
 class CObjectSpace;
@@ -281,7 +281,7 @@ namespace CDB
         u32 VPack(const Fvector& V);
     public:
         ICF CollectorPacked() = default;
-        ICF CollectorPacked(const Fbox& bb, int apx_vertices = 5000, int apx_faces = 5000) { Create(bb, apx_vertices, apx_faces); };
+        ICF CollectorPacked(const Fbox& bb, int apx_vertices = 5000, int apx_faces = 5000) { Create(bb, apx_vertices, apx_faces); }
         ICF void Create(const Fbox& bb, int apx_vertices = 5000, int apx_faces = 5000)
         {
             HDIM_X = 1024;

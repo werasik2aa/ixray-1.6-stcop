@@ -14,14 +14,14 @@ class CUIItemStateDisplay;
 class ICustomDrawCellItem
 {
 public:
-    virtual ~ICustomDrawCellItem() {};
+    virtual ~ICustomDrawCellItem() {}
     virtual void OnDraw(CUICellItem* cell) = 0;
 };
 
 class ICustomDrawDragItem
 {
 public:
-    virtual ~ICustomDrawDragItem() {};
+    virtual ~ICustomDrawDragItem() {}
     virtual void OnDraw(CUIDragItem* drag_item) = 0;
 };
 
@@ -74,12 +74,12 @@ public:
     virtual void Draw() override;
     virtual void Update() override;
                 void UpdateCustomMarksAndText();
-    virtual void OnAfterChild(CUIDragDropListEx* parent_list) {};
+    virtual void OnAfterChild(CUIDragDropListEx* parent_list) {}
 
                 u32 ChildsCount();
                 void PushChild(CUICellItem*);
                 CUICellItem* PopChild(CUICellItem*);
-                CUICellItem* Child(u32 idx) {return m_childs[idx];};
+                CUICellItem* Child(u32 idx) {return m_childs[idx];}
                 bool HasChild(CUICellItem* item);
     virtual bool EqualTo(CUICellItem* itm);
     IC const Ivector2& GetGridSize() {return m_grid_size;}; //size in grid
@@ -105,7 +105,7 @@ public:
     virtual CUIWindow* ui_cast_window() override { return this; }
     virtual CUIStatic* ui_cast_static() override { return this; }
     virtual CUICellItem* ui_cast_cell_item() override { return this; }
-    CUIXml& GetXml() { return uiXml;};
+    CUIXml& GetXml() { return uiXml;}
 public:
     static CUICellItem* m_mouse_selected_item;
                 void* m_pData;

@@ -74,7 +74,7 @@ void WeaponUsageStatistic::SaveData()
     default:
         return;
         break;
-    };
+    }
 
     auto now = std::chrono::system_clock::now();
     auto time = std::chrono::system_clock::to_time_t(now);
@@ -105,7 +105,7 @@ void WeaponUsageStatistic::SaveData()
     Write(SFile);
     //---------------------------------------------------------
     fclose(SFile);
-};
+}
 
 void WeaponUsageStatistic::Write(FILE* pFile)
 {
@@ -183,7 +183,7 @@ void Player_Statistic::Write(FILE* pFile)
         Weapon_Statistic& WS = aWeaponStats[i];
         WS.Write(pFile);
     }
-};
+}
 
 void Weapon_Statistic::WriteLtx(CInifile& ini, const char* sect)
 {
@@ -243,7 +243,7 @@ void Weapon_Statistic::WriteLtx(CInifile& ini, const char* sect)
         }
         ++hit_number;
     };
-};
+}
 
 
 void Weapon_Statistic::Write(FILE* pFile)
@@ -273,7 +273,7 @@ void Weapon_Statistic::Write(FILE* pFile)
         if (!Hit.Completed) continue;
         Hit.Write(pFile);
     };
-};
+}
 
 #define ARCHIVE_HIT_RADIUS 0.5f
 //this method searches hit in last 30 hits (magazine size) - optimization
@@ -313,7 +313,7 @@ void HitData::WriteLtx(CInifile& ini, const char* sect, const char* prefix)
     ini.w_string(sect, xr_strconcat(buff, prefix ,"TargetName"),TargetName.c_str());
 
     ini.w_string(sect, xr_strconcat(buff, prefix ,"BoneName"),BoneName.c_str());
-};
+}
 
 
 void HitData::Write(FILE* pFile)
@@ -333,4 +333,4 @@ void HitData::Write(FILE* pFile)
 
     fwrite(*TargetName, xr_strlen(TargetName)+1, 1, pFile);
     fwrite(*BoneName, xr_strlen(BoneName)+1, 1, pFile);
-};
+}

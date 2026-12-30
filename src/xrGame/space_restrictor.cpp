@@ -346,7 +346,7 @@ void CSpaceRestrictor::OnRender()
                 case CAnomalyZone::eZoneStateBlowout: xr_strcpy(str,"BLOWOUT"); break;
                 case CAnomalyZone::eZoneStateAccumulate: xr_strcpy(str,"ACCUMULATE"); break;
                 case CAnomalyZone::eZoneStateDisabled: xr_strcpy(str,"DISABLED"); break;
-            };
+            }
             UI().Font().pFontMedium->OutNext(str);
         }
     }

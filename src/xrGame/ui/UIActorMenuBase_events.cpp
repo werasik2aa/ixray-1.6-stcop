@@ -113,7 +113,7 @@ void CUIActorMenuBase::SendEvent_Item2Slot(CInventoryItem* pItem, ALife::_OBJECT
     clear_highlight_lists();
 
     PlaySnd(eItemToSlot);
-};
+}
 
 void CUIActorMenuBase::SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
@@ -133,7 +133,7 @@ void CUIActorMenuBase::SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT
     clear_highlight_lists();
 
     PlaySnd(eItemToBelt);
-};
+}
 
 void CUIActorMenuBase::SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
@@ -153,7 +153,7 @@ void CUIActorMenuBase::SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT
     clear_highlight_lists();
 
     PlaySnd(eItemToRuck);
-};
+}
 
 void CUIActorMenuBase::SendEvent_Item_Eat(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
@@ -171,7 +171,7 @@ void CUIActorMenuBase::SendEvent_Item_Eat(CInventoryItem* pItem, ALife::_OBJECT_
     P.w_object_id(pItem->object().ID());
     CGameObject::u_EventSend(P);
     clear_highlight_lists();
-};
+}
 
 void CUIActorMenuBase::SendEvent_Item_Drop(CInventoryItem* pItem, ALife::_OBJECT_ID recipient)
 {
@@ -552,7 +552,7 @@ void CUIActorMenuBase::AttachAddon(CInventoryItem* item_to_upgrade)
         CGameObject::u_EventGen(P, GE_ADDON_ATTACH, item_to_upgrade->object().ID());
         P.w_object_id(CurrentIItem()->object().ID());
         CGameObject::u_EventSend(P);
-    };
+    }
 
     item_to_upgrade->Attach(CurrentIItem());
 

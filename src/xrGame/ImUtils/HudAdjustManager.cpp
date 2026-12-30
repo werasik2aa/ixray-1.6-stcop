@@ -1013,7 +1013,7 @@ static void HudAdjustDrawItemSettings(attachable_hud_item* item)
                 position = pSettings->read_if_exists<Fvector3>(item->m_sect_name, val_name, zero_vel);
                 break;
             }
-            };
+            }
         }
 
         if (ImGui::BeginTable("Data##HUDP", 1))

@@ -264,7 +264,7 @@ void CCar::OnKeyboardPress(int cmd)
                     if ((*CWPB)->IsActive())
                         (*CWPB)->SetGunCircle();
             }break;
-    };
+    }
     auto CWPB = m_car_weapons.begin();
     for (;CWPB!=m_car_weapons.end();++CWPB)
         if ((*CWPB)->IsActive() && !(*CWPB)->CombinedInput())
@@ -300,7 +300,7 @@ void CCar::OnKeyboardPress(int cmd)
         case kNIGHT_VISION: Actor()->SwitchNightVision();break;
         case kDETECTOR: ToggleDetectorInCar(); break;
         case kUSE: break;
-    };
+    }
 
     if (OnClient() && Owner())
     {
@@ -337,7 +337,7 @@ void CCar::OnKeyboardRelease(int cmd)
                 if ((*CWPB)->IsActive())
                     (*CWPB)->Action(CCarTurret::eWpnFire, 0);
         }break;
-    };
+    }
 
     if (OnClient() && Owner())
     {
@@ -948,7 +948,7 @@ void CCar::OnGamepadKeyPress(int id)
         break;
     case kTORCH: ToggleLights(); break;
     case kUSE: break;
-    };
+    }
 
     if (OnClient() && Owner())
     {
@@ -975,7 +975,7 @@ void CCar::OnGamepadKeyRelease(int id)
     case kBOOST: b_nitro_engage = false; break;
     case kSIGNAL: m_car_sound->Horn(false); break;
     case kBRAKE: ReleaseBreaks(); break;
-    };
+    }
 
     if (OnClient() && Owner())
     {

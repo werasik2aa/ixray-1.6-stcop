@@ -13,7 +13,7 @@ public:
             first_bullet_controller();
             void load(shared_str const & section);
             bool is_bullet_first(float actor_linear_velocity) const;
-    inline float get_fire_dispertion() const {return m_fire_dispertion;};
+    inline float get_fire_dispertion() const {return m_fire_dispertion;}
             void make_shot();
 }; //class first_bullet_controller
 

@@ -378,7 +378,7 @@ void CLevel::IR_OnKeyboardPress(int key)
         functor();
         }
     }break;
-    };
+    }
 
     if (!bReady || !b_ui_exist) return;
 
@@ -479,7 +479,7 @@ void CLevel::IR_OnKeyboardPress(int key)
             {
                 Msg("For this game type Demo Record is disabled.");
 ///				return;
-            };
+            }
             if (!pInput->iGetAsyncKeyState(SDL_SCANCODE_LSHIFT))
             {
                 Console->Hide();
@@ -599,7 +599,7 @@ void CLevel::IR_OnKeyboardPress(int key)
                 {
                     Engine.Sheduler.Unregister(tpObject);
                     Engine.Sheduler.Register(tpObject, true);
-                };
+                }
                 Engine.Sheduler.Unregister(*I);
                 Engine.Sheduler.Register(*I, true);
 
@@ -828,8 +828,8 @@ void CLevel::IR_OnActivate()
                 {
                     IR_OnKeyboardPress(i);
                 }break;
-            };
-        };
+            }
+        }
     }
 }
 
@@ -924,7 +924,7 @@ void CLevel::IR_GamepadKeyPress(int id)
         }
         break;
     }
-    };
+    }
 
     if (!bReady || !b_ui_exist) return;
 

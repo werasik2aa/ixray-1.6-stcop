@@ -16,5 +16,5 @@ namespace MovementManager {
         ePathTypeNoPath,
         ePathTypeDummy = u32(-1),
     };
-};
+}
 

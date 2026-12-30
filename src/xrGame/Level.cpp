@@ -554,7 +554,7 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
         Game().OnDestroy(GD);
         GD->OnEvent(P,GE_DESTROY);
     }
-};
+}
 
 int ps_events_time_budget_ms = 12;
 
@@ -1469,7 +1469,7 @@ void CLevel::make_NetCorrectionPrediction()
     {
         Msg("!!!TOO MANY PHYSICS STEPS FOR CORRECTION PREDICTION = %d !!!",m_dwNumSteps);
         m_dwNumSteps = 10;
-    };
+    }
 //////////////////////////////////////////////////////////////////////////////////
     physics_world()->Freeze();
 
@@ -1526,7 +1526,7 @@ void CLevel::make_NetCorrectionPrediction()
             if (!pObj) continue;
             pObj->PH_A_CrPr();
         };
-    };
+    }
     physics_world()->UnFreeze();
 
     physics_world()->StepsNum() = NumPhSteps;
@@ -1535,12 +1535,12 @@ void CLevel::make_NetCorrectionPrediction()
 
     pObjects4CrPr.clear();
     pActors4CrPr.clear();
-};
+}
 
 u32 CLevel::GetInterpolationSteps()
 {
     return InterpSteps;
-};
+}
 
 void CLevel::UpdateDeltaUpd(u32 LastTime)
 {
@@ -1557,14 +1557,14 @@ void CLevel::UpdateDeltaUpd(u32 LastTime)
         {
             InterpSteps = iCeil(Interpolation / fixed_step);
         }
-};
+}
 
 void CLevel::ReculcInterpolationSteps()
 {
     InterpSteps = iFloor(float(m_dwDeltaUpdate) / (fixed_step*1000));
     if (InterpSteps > 60) InterpSteps = 60;
     if (InterpSteps < 3) InterpSteps = 3;
-};
+}
 
 bool CLevel::InterpolationDisabled()
 {
@@ -1580,7 +1580,7 @@ void CLevel::SetNumCrSteps(u32 NumSteps)
     {
         VERIFY(0);
     }
-};
+}
 
 ALife::_TIME_ID CLevel::GetStartGameTime()
 {

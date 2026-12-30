@@ -197,7 +197,7 @@ bool game_sv_mp::SpawnItem(const char* section, ALife::_OBJECT_ID parent)
     spawn_end(pE, parent);
 
     return true;
-};
+}
 
 
 bool game_sv_mp::SpawnItemToPos(const char* section, Fvector3 position)
@@ -249,7 +249,7 @@ bool game_sv_mp::SpawnItemToPos(const char* section, Fvector3 position)
     }
 
     return true;
-};
+}
 
 
 
@@ -281,7 +281,7 @@ void game_sv_mp::OnRoundEnd()
         {
             event_queue = eq;
             server_client = sc;
-        };
+        }
         void operator()(IClient* client)
         {
             if (client != server_client)
@@ -346,7 +346,7 @@ void game_sv_mp::KillPlayer(ClientID id_who, ALife::_OBJECT_ID GameID)
         OnPlayerKillPlayer(xrCData->ps, xrCData->ps, KT_HIT, SKT_NONE, nullptr);
         if (xrCData->ps)
             xrCData->ps->m_bClearRun = false;
-    };
+    }
     //-------------------------------------------------------
     CActor* pActor = pObject->cast_actor();
     if (pActor)
@@ -377,7 +377,7 @@ void game_sv_mp::KillPlayer(ClientID id_who, ALife::_OBJECT_ID GameID)
     signal_Syncronize();
     //-------------------------------------------------------
 
-};
+}
 
 
 void game_sv_mp::OnEvent(NET_Packet &P, u16 type, u32 time, ClientID sender)
@@ -496,7 +496,7 @@ void game_sv_mp::OnEvent(NET_Packet &P, u16 type, u32 time, ClientID sender)
         }break;
     default:
         inherited::OnEvent(P, type, time, sender);
-    };//switch
+    }//switch
 
 }
 
@@ -563,7 +563,7 @@ void game_sv_mp::Create(shared_str &options)
     {
         g_sv_mp_save_proxy_screenshots = true;
     }
-};
+}
 
 u8 game_sv_mp::SpectatorModes_Pack()
 {
@@ -584,7 +584,7 @@ void game_sv_mp::SpectatorModes_UnPack(u8 SpectrModesPacked)
     g_sv_mp_bSpectator_LookAt = (SpectrModesPacked & (1<<CSpectator::eacLookAt)) != 0;
     g_sv_mp_bSpectator_FreeLook = (SpectrModesPacked & (1<<CSpectator::eacFreeLook)) != 0;
     g_sv_mp_bSpectator_TeamCamera = (SpectrModesPacked & (1<<CSpectator::eacMaxCam)) != 0;
-};
+}
 
 void game_sv_mp::net_Export_State(NET_Packet& P, ClientID id_to)
 {
@@ -593,7 +593,7 @@ void game_sv_mp::net_Export_State(NET_Packet& P, ClientID id_to)
     m_u8SpectatorModes = SpectatorModes_Pack();
 
     P.w_u8(m_u8SpectatorModes);
-};
+}
 
 void game_sv_mp::RespawnPlayer(ClientID id_who, bool NoSpectator)
 {
@@ -615,7 +615,7 @@ void game_sv_mp::RespawnPlayer(ClientID id_who, bool NoSpectator)
         //------------------------------------------------------------
         m_CorpseList.push_back(pOwner->ID);
         //------------------------------------------------------------
-    };
+    }
 
     if (pA && !NoSpectator && !owner_is_server_actor)
     {
@@ -629,7 +629,7 @@ void game_sv_mp::RespawnPlayer(ClientID id_who, bool NoSpectator)
         if (pOwner->owner != m_server->GetServerClient())
         {
             pOwner->owner = (xrClientData*)m_server->GetServerClient();
-        };
+        }
         //------------------------------------------------------------
         //remove spectator entity
         if (pS)
@@ -638,14 +638,14 @@ void game_sv_mp::RespawnPlayer(ClientID id_who, bool NoSpectator)
             u_EventGen(P,GE_DESTROY,pS->ID);
             //		pObject->u_EventSend		(P);
             Level().Send(P,net_flags(true,true));
-        };
+        }
         //------------------------------------------------------------
         SpawnPlayer(id_who, "mp_actor");
         //------------------------------------------------------------
 //		SpawnWeaponsForActor(xrCData->owner, ps);
         //------------------------------------------------------------
-    };
-};
+    }
+}
 
 
 void game_sv_mp::SpawnPlayer(ClientID id, const char* N)
@@ -678,7 +678,7 @@ void game_sv_mp::SpawnPlayer(ClientID id, const char* N)
         if (!ps_who->RespawnTime)
         {
             OnPlayerEnteredGame(id);
-        };
+        }
         ps_who->RespawnTime = Device.dwTimeGlobal;
 
         Game().m_WeaponUsageStatistic->OnPlayerSpawned(ps_who);
@@ -694,7 +694,7 @@ void game_sv_mp::SpawnPlayer(ClientID id, const char* N)
                 E->o_Angle.set(Angle);
                 E->o_Position.set(Pos);
             }
-        };
+        }
 
     E = spawn_end(E, id);
 
@@ -722,9 +722,9 @@ void game_sv_mp::AllowDeadBodyRemove(ClientID id, ALife::_OBJECT_ID GameID)
         {
             pActor->set_death_time();
             pActor->m_bAllowDeathRemove = true;
-        };
-    };
-};
+        }
+    }
+}
 
 void game_sv_mp::OnPlayerConnect(ClientID id_who)
 {
@@ -777,14 +777,14 @@ void game_sv_mp::SetSkin(CSE_Abstract* E, u16 Team, u16 ID)
     else
     {
         R_ASSERT2(0,"Skin not loaded");
-    };
+    }
     xr_strcat(SkinName, ".ogf");
     Msg("* Skin - %s", SkinName);
     int len = xr_strlen(SkinName);
     R_ASSERT2(len < 64, "Skin Name is too LONG!!!");
     pV->set_visual(SkinName);
     //-------------------------------------------
-};
+}
 
 #include "../xrEngine/CameraBase.h"
 
@@ -809,7 +809,7 @@ bool game_sv_mp::GetPosAngleFromActor(ClientID id, Fvector& Pos, Fvector &Angle)
     Angle.set(-pActor->cam_Active()->pitch, -pActor->cam_Active()->yaw, -pActor->cam_Active()->roll);
     Pos.set(pActor->cam_Active()->vPosition);
     return true;
-};
+}
 
 TeamStruct* game_sv_mp::GetTeamData(u32 Team)
 {
@@ -821,7 +821,7 @@ TeamStruct* game_sv_mp::GetTeamData(u32 Team)
         return nullptr;
 
     return &(TeamList[Team]);
-};
+}
 
 /*void	game_sv_mp::SpawnWeaponForActor		(u16 actorId,  const char* N, bool isScope, bool isGrenadeLauncher, bool isSilencer)
 {
@@ -998,12 +998,12 @@ void game_sv_mp::SpawnWeapon4Actor(ALife::_OBJECT_ID actorId, const char* N, u8 
     {
         pWeapon->m_addon_flags.assign(Addons);
         SetAmmoForWeapon(pWeapon, Addons, playerItems, ammo_diff);
-    };
+    }
     /////////////////////////////////////////////////////////////////////////////////
 
     spawn_end(E,m_server->GetServerClient()->ID);
     SpawnAmmoDifference(actorId, ammo_diff);
-};
+}
 
 void game_sv_mp::OnDestroyObject(ALife::_OBJECT_ID eid_who)
 {
@@ -1011,7 +1011,7 @@ void game_sv_mp::OnDestroyObject(ALife::_OBJECT_ID eid_who)
     if (it != m_CorpseList.end())
     {
         m_CorpseList.erase(it);
-    };
+    }
     /*
     for (u32 i=0; i<m_CorpseList.size();)
     {
@@ -1022,7 +1022,7 @@ void game_sv_mp::OnDestroyObject(ALife::_OBJECT_ID eid_who)
         else i++;
     };
     */
-};
+}
 
 bool game_sv_mp::OnNextMap()
 {
@@ -1044,7 +1044,7 @@ bool game_sv_mp::OnNextMap()
     xr_sprintf(Command, "sv_changelevel %s %s", R.map_name.c_str(), R.map_ver.c_str());
     Console->Execute(Command);
     return true;
-};
+}
 
 void game_sv_mp::OnPrevMap()
 {
@@ -1063,7 +1063,7 @@ void game_sv_mp::OnPrevMap()
     string1024 Command;
     xr_sprintf(Command, "sv_changelevel %s %s", R.map_name.c_str(), R.map_ver.c_str());
     Console->Execute(Command);
-};
+}
 
 struct _votecommands {
     const char* name;
@@ -1145,14 +1145,14 @@ void game_sv_mp::OnVoteStart(const char* VoteCommand, ClientID sender)
             if (!IsVotingEnabled(votecommands[i].flag))
                 return;
             break;
-        };
+        }
         i++;
     };
     if (!m_bVotingReal && CommandName[0] != '$')
     {
         Msg("Unknown Vote Command - %s", CommandName);
         return;
-    };
+    }
 
     //-----------------------------------------------------------------------------
     SetVotingActive(true);
@@ -1231,7 +1231,7 @@ void game_sv_mp::OnVoteStart(const char* VoteCommand, ClientID sender)
     else
     {
         m_pVoteCommand.printf("%s", VoteCommand+1);
-    };
+    }
 
     struct vote_status_setter
     {
@@ -1274,7 +1274,7 @@ void game_sv_mp::OnVoteStart(const char* VoteCommand, ClientID sender)
     P.w_u32(u32(g_sv_mp_fVoteTime*60000));
     u_EventSend(P);
     //-----------------------------------------------------------------------------
-};
+}
 
 void game_sv_mp::SendActiveVotingTo(ClientID const & receiver)
 {
@@ -1338,7 +1338,7 @@ void game_sv_mp::UpdateVote()
             VoteSucceed = (float(vote_stats.NumAgreed)/float(vote_stats.NumParticipated + NumAgainst)) >= g_sv_mp_fVoteQuota;
         else
             VoteSucceed = (float(vote_stats.NumAgreed)/float(vote_stats.NumToCount)) >= g_sv_mp_fVoteQuota;
-    };
+    }
 
     SetVotingActive(false);
 
@@ -1350,7 +1350,7 @@ void game_sv_mp::UpdateVote()
         P.w_stringZ("st_mp_voting_failed");
         u_EventSend(P);
         return;
-    };
+    }
 
     NET_Packet P;
     GenerateGameMessage(P);
@@ -1362,7 +1362,7 @@ void game_sv_mp::UpdateVote()
     {
         Console->Execute(m_pVoteCommand.c_str());
     }
-};
+}
 
 
 void game_sv_mp::OnVoteYes(ClientID sender)
@@ -1371,7 +1371,7 @@ void game_sv_mp::OnVoteYes(ClientID sender)
     if (!ps) return;
     ps->m_bCurrentVoteAgreed = 1;
     signal_Syncronize();
-};
+}
 
 void game_sv_mp::OnVoteNo(ClientID sender)
 {
@@ -1379,7 +1379,7 @@ void game_sv_mp::OnVoteNo(ClientID sender)
     if (!ps) return;
     ps->m_bCurrentVoteAgreed = 0;
     signal_Syncronize();
-};
+}
 
 void game_sv_mp::OnVoteStop()
 {
@@ -1392,7 +1392,7 @@ void game_sv_mp::OnVoteStop()
     u_EventSend(P);
     //-----------------------------------------------------------------
     signal_Syncronize();
-};
+}
 
 void game_sv_mp::OnPlayerEnteredGame(ClientID id_who)
 {
@@ -1405,14 +1405,14 @@ void game_sv_mp::OnPlayerEnteredGame(ClientID id_who)
     VERIFY(xrCData->ps);
     P.w_stringZ(xrCData->ps->getName());
     u_EventSend(P);
-};
+}
 
 void game_sv_mp::ClearPlayerItems(game_PlayerState* ps)
 {
     ps->pItemList.clear();
     ps->LastBuyAcount = 0;
 //	ps->m_bClearRun = false;
-};
+}
 
 void game_sv_mp::SetPlayersDefItems(game_PlayerState* ps)
 {
@@ -1428,7 +1428,7 @@ void game_sv_mp::SetPlayersDefItems(game_PlayerState* ps)
         {
             ps->pItemList.push_back(aDefItems[i]);
         }
-    };
+    }
     //---------------------------------------------------
     string16 RankStr;
     string256 ItemStr;
@@ -1474,7 +1474,7 @@ void game_sv_mp::SetPlayersDefItems(game_PlayerState* ps)
             xr_strcpy(wpnAmmos, pSettings->r_string(WeaponName, "ammo_class"));
             _GetItem(wpnAmmos, 0, BaseAmmoName);
             AmmoID = u16(m_strWeaponsData->GetItemIdx(BaseAmmoName)&0xffff);
-        };
+        }
 //		if (!pWpnS->WeaponBaseAmmo.size()) continue;
 //		WeaponDataStruct* pWpnAmmo = nullptr;
 //		if (!GetTeamItem_ByName(&pWpnAmmo, &(TeamList[ps->team].aWeapons), *(pWpnS->WeaponBaseAmmo))) continue;
@@ -1488,7 +1488,7 @@ void game_sv_mp::SetPlayersDefItems(game_PlayerState* ps)
             ps->pItemList.push_back(AmmoID);
         //}
     };
-};
+}
 
 void game_sv_mp::ClearPlayerState(game_PlayerState* ps)
 {
@@ -1506,7 +1506,7 @@ void game_sv_mp::ClearPlayerState(game_PlayerState* ps)
     ps->lasthitweapon = 0;
 
     ClearPlayerItems(ps);
-};
+}
 
 void game_sv_mp::OnPlayerKilled(NET_Packet P)
 {
@@ -1549,7 +1549,7 @@ void game_sv_mp::OnPlayerKilled(NET_Packet P)
     }
     //---------------------------------------------------
     SendPlayerKilledMessage((ps_killed)?ps_killed->GameID:KilledID, KillType, (ps_killer)?ps_killer->GameID:KillerID, WeaponID, SpecialKill);
-};
+}
 
 void game_sv_mp::OnPlayerHitted(NET_Packet P)
 {
@@ -1567,8 +1567,8 @@ void game_sv_mp::OnPlayerHitted(NET_Packet P)
     {
         Rank_Struct* pCurRank = &(m_aRanks[PSHitter->rank]);
         Player_AddExperience(PSHitter, dHealth*pCurRank->m_aRankDiff_ExpBonus[PSHitted->rank]);
-    };
-};
+    }
+}
 
 void game_sv_mp::SendPlayerKilledMessage(ALife::_OBJECT_ID KilledID, KILL_TYPE KillType, ALife::_OBJECT_ID KillerID, ALife::_OBJECT_ID WeaponID, SPECIAL_KILL_TYPE SpecialKill)
 {
@@ -1603,7 +1603,7 @@ void game_sv_mp::SendPlayerKilledMessage(ALife::_OBJECT_ID KilledID, KILL_TYPE K
     sender.P = &P;
     sender.server_for_send = m_server;
     m_server->ForEachClientDoSender(sender);
-};
+}
 
 void game_sv_mp::OnPlayerSpeechMessage(NET_Packet& P, ClientID sender)
 {
@@ -1624,8 +1624,8 @@ void game_sv_mp::OnPlayerSpeechMessage(NET_Packet& P, ClientID sender)
         NP.w_u8(P.r_u8());
         real_sender tmp_sender(m_server, &NP, net_flags(true, true, true));
         m_server->ForEachClientDoSender(tmp_sender);
-    };
-};
+    }
+}
 
 void game_sv_mp::OnPlayerGameMenu(NET_Packet& P, ClientID sender)
 {
@@ -1666,7 +1666,7 @@ void game_sv_mp::OnPlayerSelectSpectator(NET_Packet& P, ClientID sender)
             m_CorpseList.push_back(ps->GameID);
 
             SpawnPlayer(sender, "spectator");
-        };
+        }
     }
 }
 
@@ -1713,7 +1713,7 @@ void game_sv_mp::LoadRanks()
         }
         m_aRanks.push_back(NewRank);
     };
-};
+}
 
 void game_sv_mp::Player_AddExperience(game_PlayerState* ps, float Exp)
 {
@@ -1725,7 +1725,7 @@ void game_sv_mp::Player_AddExperience(game_PlayerState* ps, float Exp)
     {
         Player_Rank_Up(ps);
     }
-};
+}
 
 bool game_sv_mp::Player_Check_Rank(game_PlayerState* ps)
 {
@@ -1746,7 +1746,7 @@ void game_sv_mp::Player_Rank_Up(game_PlayerState* ps)
     ps->rank++;
     Player_AddBonusMoney(ps, m_aRanks[ps->rank].m_iBonusMoney, SKT_NEWRANK);
     Player_ExperienceFin(ps);
-};
+}
 
 void game_sv_mp::Player_ExperienceFin(game_PlayerState* ps)
 {
@@ -1788,7 +1788,7 @@ void game_sv_mp::UpdatePlayersMoney()
                     if (pBMS->Reason == SKT_KIR) P.w_u8(pBMS->Kills);
                 };
                 ps->m_aBonusMoney.clear();
-            };
+            }
 
             m_server->SendTo(l_pC->ID, P);
         }
@@ -1798,7 +1798,7 @@ void game_sv_mp::UpdatePlayersMoney()
     tmp_functor.m_server = m_server;
     tmp_functor.m_owner = this;
     m_server->ForEachClientDoSender(tmp_functor);
-};
+}
 /*
 bool	game_sv_mp::GetTeamItem_ByID		(WeaponDataStruct** pRes, TEAM_WPN_LIST* pWpnList, u16 ItemID)
 {
@@ -1847,7 +1847,7 @@ void game_sv_mp::Player_AddMoney(game_PlayerState* ps, s32 MoneyAmount)
     //---------------------------------------
     Game().m_WeaponUsageStatistic->OnPlayerAddMoney(ps, MoneyAmount);
     //---------------------------------------
-};
+}
 //---------------------------------------------------------------------
 extern u32 g_sv_dwMaxClientPing;
 void game_sv_mp::ReadOptions(shared_str &options)
@@ -1871,16 +1871,16 @@ void game_sv_mp::ReadOptions(shared_str &options)
 
     SetEnvironmentGameTimeFactor(StartEnvGameTime,EnvTimeFactor);
     SetGameTimeFactor(StartEnvGameTime,g_fTimeFactor);
-};
+}
 
 static bool g_bConsoleCommandsCreated_MP = false;
 void game_sv_mp::ConsoleCommands_Create()
 {
-};
+}
 
 void game_sv_mp::ConsoleCommands_Clear()
 {
-};
+}
 
 void game_sv_mp::RenewAllActorsHealth()
 {
@@ -2408,9 +2408,9 @@ void game_sv_mp::OnPlayerChangeName(NET_Packet& P, ClientID sender)
         m_server->ForEachClientDoSender(tmp_functor);
         //---------------------------------------------------
         pClient->owner->set_name_replace(ps->getName());
-    };
+    }
 
     Game().m_WeaponUsageStatistic->ChangePlayerName(old_name.c_str(), ps->getName());
 
     signal_Syncronize();
-};
+}

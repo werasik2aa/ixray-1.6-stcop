@@ -38,7 +38,7 @@ public:
 
     virtual void UpdateCL() override;
     virtual void renderable_Render() override;
-    virtual void ChangeCondition(float fDeltaCondition) override { CInventoryItem::ChangeCondition(fDeltaCondition); };
+    virtual void ChangeCondition(float fDeltaCondition) override { CInventoryItem::ChangeCondition(fDeltaCondition); }
     virtual void StartTimerEffects() override;
 
     virtual CGameObject* cast_game_object() override { return this; }

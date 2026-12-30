@@ -69,7 +69,7 @@ void CUIMpTradeWnd::OnBtnPreset2Clicked(CUIWindow* w, void* d)
     {
         DumpPreset(_preset_idx_2);
         return;
-    };
+    }
     ApplyPreset(_preset_idx_2);
 }
 
@@ -80,7 +80,7 @@ void CUIMpTradeWnd::OnBtnPreset3Clicked(CUIWindow* w, void* d)
     {
         DumpPreset(_preset_idx_3);
         return;
-    };
+    }
 
     ApplyPreset(_preset_idx_3);
 }
@@ -92,7 +92,7 @@ void CUIMpTradeWnd::OnBtnLastSetClicked(CUIWindow* w, void* d)
     {
         DumpPreset(_preset_idx_last);
         return;
-    };
+    }
         ApplyPreset(_preset_idx_last);
 }
 
@@ -104,7 +104,7 @@ void CUIMpTradeWnd::OnBtnPresetDefaultClicked(CUIWindow* w, void* d)
         {
             DumpPreset(_preset_idx_default);
             return;
-        };
+        }
         ApplyPreset(_preset_idx_default);
     }
 }

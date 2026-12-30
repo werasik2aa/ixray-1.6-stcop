@@ -33,12 +33,12 @@ bool CGameSpy_GCD_Server::Init()
     {
         Msg("! xrGS::CDKey : Failes to Initialize!");
         return false;
-    };
+    }
 #ifndef MASTER_GOLD
     Msg("- xrGS::CDKey : Initialized");
 #endif // #ifndef MASTER_GOLD
     return true;
-};
+}
 
 void CGameSpy_GCD_Server::ShutDown()
 {
@@ -60,36 +60,36 @@ void __cdecl ClientAuthorizeCallback(int productid, int localid, int authenticat
 {
     xrGameSpyServer* pServer = (xrGameSpyServer*) (instance);
     if (pServer) pServer->OnCDKey_Validation(localid, authenticated, errmsg);
-};
+}
 
 void __cdecl ClientReAuthorizeCallback(int gameid, int localid, int hint, char *challenge, void *instance)
 {
     xrGameSpyServer* pServer = (xrGameSpyServer*) (instance);
     if (pServer) pServer->OnCDKey_ReValidation(localid, hint, challenge);
-};
+}
 
 void CGameSpy_GCD_Server::AuthUser(int localid, unsigned int userip, char *challenge, char *response,
                                       void *instance)
 {
     xrGS_gcd_authenticate_user(localid, userip, challenge, response, ClientAuthorizeCallback, ClientReAuthorizeCallback, instance);
-};
+}
 
 void CGameSpy_GCD_Server::ReAuthUser(int localid, int hint,char *response)
 {
     xrGS_gcd_reauthenticate_user(localid, hint, response);
-};
+}
 
 void CGameSpy_GCD_Server::DisconnectUser(int localid)
 {
     xrGS_gcd_disconnect_user(localid);
-};
+}
 
 void CGameSpy_GCD_Server::Think()
 {
     xrGS_gcd_think();
-};
+}
 
 char* CGameSpy_GCD_Server::GetKeyHash(int localid)
 {
     return xrGS_gcd_getkeyhash(localid);
-};
+}

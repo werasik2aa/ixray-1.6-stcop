@@ -17,7 +17,7 @@ class CUIStatsListItem: public CUIListItem
 {
     typedef CUIListItem inherited;
 public:
-    virtual ~CUIStatsListItem() override {};
+    virtual ~CUIStatsListItem() override {}
     void XmlInit(const char *path, CUIXml &uiXml);
     void Highlight(bool bHighlight);
     void SetSubItemColor(u32 uItemIndex, u32 uColor);
@@ -57,10 +57,10 @@ public:
     // Установить текст заголовка нужной колонки
     void SetHeaderColumnText(u32 headerItem, const shared_str &text);
 
-    Frect GetFrameRect() { return UIFrameWnd.GetWndRect();};
-    void RemoveItem(const u32 Index) {UIStatsList.RemoveItem(Index);};
+    Frect GetFrameRect() { return UIFrameWnd.GetWndRect();}
+    void RemoveItem(const u32 Index) {UIStatsList.RemoveItem(Index);}
 
-    CUIFrameWindow* GetFrameWindow() {return &UIFrameWnd;};
+    CUIFrameWindow* GetFrameWindow() {return &UIFrameWnd;}
 protected:
 //	CUIButton			UIBtn;
     // Фрейм - оболочка

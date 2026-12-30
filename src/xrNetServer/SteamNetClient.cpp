@@ -425,7 +425,7 @@ bool SteamNetClient::GetServerAddress(ip_address& pAddress, DWORD* pPort)
     }
 
     return false;
-};
+}
 
 #pragma endregion
 

@@ -176,7 +176,7 @@ bool CStoreHierarchy::MoveUp()
 
     m_current_level = m_current_level->m_parent;
     return true;
-};
+}
 
 bool CStoreHierarchy::MoveDown(const shared_str& name)
 {

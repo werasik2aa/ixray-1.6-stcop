@@ -15,7 +15,7 @@ server_info_uploader& xrServer::GetServerInfoUploader()
         bool operator()(server_info_uploader const * uplinfo)
         {
             return !uplinfo->is_active();
-        };
+        }
     }; //struct free_info_searcher
 
     info_uploaders_t::iterator tmp_iter = std::find_if(
@@ -188,7 +188,7 @@ void server_info_uploader::upload_server_info_callback(
         {
             Msg("* upload server info to client [%d] complete !", m_to_client.value());
         }break;
-    };
+    }
     m_state = eUploadNotActive;
     execute_complete_cb();
 }

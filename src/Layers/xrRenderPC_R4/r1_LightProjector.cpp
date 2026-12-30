@@ -199,7 +199,7 @@ void CLightProjector::calculate()
         VERIFY(_valid(v_C) && _valid(v_Cs) && _valid(v_N));
 
         Fvector v;
-        v.sub(v_Cs,v_C);;
+        v.sub(v_Cs,v_C);
 #ifdef DEBUG
         if ((v.x*v.x+v.y*v.y+v.z*v.z)<=flt_zero) {
             CObject* OO = dynamic_cast<CObject*>(R.O);

@@ -9,8 +9,8 @@ public:
     virtual ~CDS0_RenderVisual() override;
     virtual void Load(const char* N, IReader* data, u32 dwFlags);
     virtual void Copy(CDS0_RenderVisual* from);
-    virtual void Depart() {};
-    virtual void Spawn() {};
+    virtual void Depart() {}
+    virtual void Spawn() {}
     virtual void Release() {}
     virtual u32 getType() override;
     virtual vis_data& getVisData() override;

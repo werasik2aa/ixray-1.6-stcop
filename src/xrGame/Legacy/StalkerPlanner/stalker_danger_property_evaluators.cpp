@@ -65,7 +65,7 @@ bool CStalkerPropertyEvaluatorDangerUnknown::evaluate()
             return (true);
         default :
             return (false);
-    };
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -94,7 +94,7 @@ bool CStalkerPropertyEvaluatorDangerInDirection::evaluate()
             return (true);
         default :
             return (false);
-    };
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////

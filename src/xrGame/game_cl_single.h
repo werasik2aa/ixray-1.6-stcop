@@ -9,7 +9,7 @@ public :
                                         game_cl_Single();
     virtual CUIGameCustom* createGameUI() override;
     virtual char* getTeamSection(int Team) override;
-    virtual bool IsServerControlHits() override {return true;};
+    virtual bool IsServerControlHits() override {return true;}
 
     virtual void SetGameTimeFactor(const float fTimeFactor) override;
 

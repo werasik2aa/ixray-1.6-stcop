@@ -103,14 +103,14 @@ public:
 
     virtual void OnSpawn(CObject* pObj) override;
     virtual bool CanCallBuyMenu();
-    virtual bool CanCallSkinMenu() {return true;};
+    virtual bool CanCallSkinMenu() {return true;}
     virtual bool CanCallTeamSelectMenu();
     virtual bool CanCallInventoryMenu();
             bool LocalPlayerCanBuyItem(shared_str const & name_sect);
 
-            void Set_ShowPlayerNames(bool Show) {m_bShowPlayersNames = Show;};
-            bool Get_ShowPlayerNames() {return m_bShowPlayersNames;};
-            bool Get_ShowPlayerNamesEnabled() {return m_bFriendlyNames;};
+            void Set_ShowPlayerNames(bool Show) {m_bShowPlayersNames = Show;}
+            bool Get_ShowPlayerNames() {return m_bShowPlayersNames;}
+            bool Get_ShowPlayerNamesEnabled() {return m_bFriendlyNames;}
 
     //ui part
     virtual void OnSpectatorSelect() override;
@@ -141,12 +141,12 @@ public:
 
     virtual char* getTeamSection(int Team) override;
 
-    virtual s16 ModifyTeam(s16 Team) override {return Team;};
+    virtual s16 ModifyTeam(s16 Team) override {return Team;}
     virtual bool PlayerCanSprint(CActor* pActor) override;
 
     //very bad... need to fix problem with team indexes...
     virtual void OnSpeechMessage(NET_Packet& P) override;
-    virtual u8 GetTeamCount() override { return 2; };
+    virtual u8 GetTeamCount() override { return 2; }
 
     virtual void OnSwitchPhase(u32 old_phase, u32 new_phase) override;
     virtual void OnGameRoundStarted() override;
@@ -165,8 +165,8 @@ public:
 
     virtual const char* GetGameScore(string32& score_dest) override;
     virtual void OnConnected() override;
-    s32 GetGreenTeamScore() const { return greenTeamScore; };
-    s32 GetBlueTeamScore() const { return blueTeamScore; };
+    s32 GetGreenTeamScore() const { return greenTeamScore; }
+    s32 GetBlueTeamScore() const { return blueTeamScore; }
 
     virtual game_cl_CaptureTheArtefact* cast_game_cl_capturetheartefact() override { return this; }
     virtual game_cl_mp* cast_game_cl_mp() override { return this; }

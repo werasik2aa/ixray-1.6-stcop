@@ -46,4 +46,4 @@ namespace Script {
     bool bfIsObjectPresent(CLuaVirtualMachine *tpLuaVM, const char* caIdentifier, int type);
     bool bfIsObjectPresent(CLuaVirtualMachine *tpLuaVM, const char* caNamespaceName, const char* caIdentifier, int type);
     luabind::object lua_namespace_table(CLuaVirtualMachine *tpLuaVM, const char* namespace_name);
-};
+}

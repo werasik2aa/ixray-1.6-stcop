@@ -34,6 +34,6 @@ public:
     virtual void Serialize(ISaveObject& SaveObject) override;
 
     virtual void Load(const char* section) override;
-    PowerCellData GetPowerCellData() { return m_power_cell_data; };
-    void SetPowerCellData(PowerCellData power_cell_data) { m_power_cell_data = power_cell_data; };
+    PowerCellData GetPowerCellData() { return m_power_cell_data; }
+    void SetPowerCellData(PowerCellData power_cell_data) { m_power_cell_data = power_cell_data; }
 };

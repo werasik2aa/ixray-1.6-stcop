@@ -22,7 +22,7 @@ public:
 
     void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;
 
-    const char* type_name() const override { return "teamdeathmatch";};
+    const char* type_name() const override { return "teamdeathmatch";}
 
     void Update() override;
     void net_Export_State(NET_Packet& P, ClientID id_to) override; // full state
@@ -36,7 +36,7 @@ public:
     bool OnKillResult(KILL_RES KillResult, game_PlayerState* pKiller, game_PlayerState* pVictim) override;
     void OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA) override;
     virtual void UpdateTeamScore(game_PlayerState* ps_killer, s16 OldKills);
-    bool CheckTeams() override { return true; };
+    bool CheckTeams() override { return true; }
 
     void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P) override;
     void OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS) override;
@@ -53,7 +53,7 @@ public:
 
     void LoadTeams() override;
 
-    char* GetAnomalySetBaseName() override {return (char*) "teamdeathmatch_game_anomaly_sets";};
+    char* GetAnomalySetBaseName() override {return (char*) "teamdeathmatch_game_anomaly_sets";}
     bool CanHaveFriendlyFire() override {return true;}
     void OnFraglimitExceed() override;
     void OnTimelimitExceed() override;

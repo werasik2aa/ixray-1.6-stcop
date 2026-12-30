@@ -67,4 +67,4 @@ namespace StalkerMovement {
         eVelocityRunDangerCrouchNegative = eVelocityRunDangerCrouch | eVelocityNegativeVelocity,
         eVelocityRunPanicStandNegative = eVelocityRunPanicStand | eVelocityNegativeVelocity,
     };
-};
+}

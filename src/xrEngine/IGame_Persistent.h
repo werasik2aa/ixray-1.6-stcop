@@ -121,7 +121,7 @@ public:
 
     virtual bool OnRenderPPUI_query() { return false; }; // should return true if we want to have second function called
     virtual void OnRenderPPUI_main() {};
-    virtual void OnRenderPPUI_PP() {};
+    virtual void OnRenderPPUI_PP() {}
 
     virtual void OnAppStart() override;
     virtual void OnAppEnd() override;
@@ -134,14 +134,14 @@ public:
     virtual void OnGameStart();
     virtual void OnGameEnd();
 
-    virtual void UpdateGameType() {};
-    virtual void GetCurrentDof(Fvector3& dof){dof.set(-1.4f, 0.0f, 250.f);};
+    virtual void UpdateGameType() {}
+    virtual void GetCurrentDof(Fvector3& dof){dof.set(-1.4f, 0.0f, 250.f);}
     virtual void GetDofCameraSettings(SDofCameraSettings& /*Settings*/) const {}
-    virtual void SetBaseDof(const Fvector3& dof){};
+    virtual void SetBaseDof(const Fvector3& dof){}
     virtual float GetDofKernel(float Default) { return Default; }
     virtual bool IsDofForced() const { return false; }
     virtual bool IsDofCameraForced() const { return false; }
-    virtual void OnSectorChanged(int sector){};
+    virtual void OnSectorChanged(int sector){}
     virtual void OnAssetsChanged();
 
     virtual void RegisterModel(IRenderVisual* V) {}

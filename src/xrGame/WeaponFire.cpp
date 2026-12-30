@@ -53,7 +53,7 @@ void random_dir(Fvector& tgt_dir, const Fvector& src_dir, float dispersion)
 float CWeapon::GetWeaponDeterioration()
 {
     return conditionDecreasePerShot;
-};
+}
 
 void CWeapon::FireTrace(const Fvector& P, const Fvector& D)
 {

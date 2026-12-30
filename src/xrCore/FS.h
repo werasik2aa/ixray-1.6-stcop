@@ -345,10 +345,10 @@ protected:
 
 public:
     IC intptr_t elapsed() const override { return Size - Pos; };
-       void seek(intptr_t ptr) override { Pos=ptr; VERIFY((Pos<=Size) && (Pos>=0));};
-       intptr_t tell() const override { return Pos; };
-       intptr_t length() const override { return Size; };
-        void advance(intptr_t cnt) override { Pos+=cnt;VERIFY((Pos<=Size) && (Pos>=0));};
+       void seek(intptr_t ptr) override { Pos=ptr; VERIFY((Pos<=Size) && (Pos>=0));}
+       intptr_t tell() const override { return Pos; }
+       intptr_t length() const override { return Size; }
+        void advance(intptr_t cnt) override { Pos+=cnt;VERIFY((Pos<=Size) && (Pos>=0));}
     IC void* pointer() const { return &(data[Pos]); };
 
 public:

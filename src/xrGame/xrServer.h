@@ -69,7 +69,7 @@ typedef xr_vector<CheaterToKick> cheaters_t;
 namespace file_transfer
 {
     class server_site;
-};//namespace file_transfer
+}//namespace file_transfer
 
 class clientdata_proxy;
 class server_info_uploader;
@@ -267,7 +267,7 @@ public:
             void SecureSendTo(xrClientData* xrCL, NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);
     virtual void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags=DPNSEND_GUARANTEED) override;
             void GetPooledState(xrClientData* xrCL);
-            void ClearDisconnectedPool() { m_disconnected_clients.Clear(); };
+            void ClearDisconnectedPool() { m_disconnected_clients.Clear(); }
 
     virtual IClient* client_Create() override; // create client info
     virtual IClient* client_Find_Get(ClientID ID); // Find earlier disconnected client
@@ -276,9 +276,9 @@ public:
     // utilities
     CSE_Abstract* entity_Create(const char* name);
     void entity_Destroy(CSE_Abstract *&P, bool release_id = true);
-    u32 GetEntitiesNum() { return (u32)entities.size(); };
+    u32 GetEntitiesNum() { return (u32)entities.size(); }
     CSE_Abstract* GetEntity(u32 Num);
-    u32 const GetLastUpdatesSize() const { return m_last_updates_size; };
+    u32 const GetLastUpdatesSize() const { return m_last_updates_size; }
 
     xrClientData* ID_to_client(ClientID ID, bool ScanAll = false) { return (xrClientData*)(IPureServer::ID_to_client(ID, ScanAll)); }
     CSE_Abstract* ID_to_entity(ALife::_OBJECT_ID ID);
@@ -304,9 +304,9 @@ public:
     static const char* get_map_download_url(const char* level_name, const char* level_version);
 
     void create_direct_client();
-    bool IsDedicated() const {return m_bDedicated;};
+    bool IsDedicated() const {return m_bDedicated;}
 
-    virtual void Assign_ServerType(string512& res) override {};
+    virtual void Assign_ServerType(string512& res) override {}
     virtual bool HasPassword() { return false; }
     virtual bool HasProtected() { return false; }
             void AddCheater(shared_str const & reason, ClientID const & cheaterID);

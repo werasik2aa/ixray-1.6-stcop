@@ -14,7 +14,7 @@ class XRCORE_API pauseMngr
     bool m_paused;
 public:
             pauseMngr();
-    bool Paused(){return m_paused;};
+    bool Paused(){return m_paused;}
     void Pause(bool b);
     static pauseMngr& Instance();
     void Register(CTimer_paused* t);

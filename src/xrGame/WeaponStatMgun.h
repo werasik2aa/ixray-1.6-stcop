@@ -92,31 +92,31 @@ protected:
             void AddShotEffector();
             void RemoveShotEffector();
             void SetDesiredDir(float h, float p);
-    virtual bool IsHudModeNow() override {return false;};
+    virtual bool IsHudModeNow() override {return false;}
 
 //HolderCustom
 public:
-    virtual bool Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos) override {return !Owner();};
+    virtual bool Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos) override {return !Owner();}
     virtual void OnGamepadAxisMove(int id, Fvector2 value) override;
     virtual void OnGyroscopeMove(Fvector3 value) override;
     virtual void OnMouseMove(int x, int y) override;
-    virtual void OnGamepadKeyPress(int id) override {};
-    virtual void OnGamepadKeyRelease(int id) override {};
+    virtual void OnGamepadKeyPress(int id) override {}
+    virtual void OnGamepadKeyRelease(int id) override {}
     virtual void OnKeyboardPress(int dik) override;
     virtual void OnKeyboardRelease(int dik) override;
     virtual void OnKeyboardHold(int dik) override;
-    virtual CInventory* GetInventory() override {return NULL;};
+    virtual CInventory* GetInventory() override {return NULL;}
     virtual void cam_Update(float dt, float fov=90.0f) override;
 
     virtual void renderable_Render() override;
 
     virtual bool attach_Actor(CGameObject* actor) override;
     virtual void detach_Actor() override;
-    virtual bool allowWeapon() const override {return false;};
-    virtual bool HUDView() const override {return true;};
-    virtual Fvector ExitPosition() override {return Fvector().set(0.0f,0.0f,0.0f);};
+    virtual bool allowWeapon() const override {return false;}
+    virtual bool HUDView() const override {return true;}
+    virtual Fvector ExitPosition() override {return Fvector().set(0.0f,0.0f,0.0f);}
 
-    virtual CCameraBase* Camera() override {return camera;};
+    virtual CCameraBase* Camera() override {return camera;}
 
     virtual void Action(u16 id, u32 flags) override;
     virtual void SetParam(int id, Fvector2 val) override;

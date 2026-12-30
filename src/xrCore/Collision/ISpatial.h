@@ -233,19 +233,19 @@ public:
     ISpatialShared SpatialComponent;
 
     virtual void spatial_create(ISpatial_DB* db, ISpatialOwner* owner, ESPATIAL_TYPE type) { SpatialComponent = xr_make_shared<ISpatial>(db, owner); SpatialComponent->type = type; }
-    virtual void spatial_register() { SpatialComponent->Register(); };
-    virtual void spatial_unregister() { SpatialComponent->Unregister(); };
+    virtual void spatial_register() { SpatialComponent->Register(); }
+    virtual void spatial_unregister() { SpatialComponent->Unregister(); }
 
-    virtual void spatial_move() { SpatialComponent->Move(); };
+    virtual void spatial_move() { SpatialComponent->Move(); }
     virtual Fvector spatial_sector_point() { return SpatialComponent->sphere.P; }
 
 
-    virtual CObject* dcast_CObject() { return nullptr; };
-    virtual Feel::Sound* dcast_FeelSound() { return nullptr; };
-    virtual IRenderable* dcast_Renderable() { return nullptr; };
-    virtual IRender_Light* dcast_Light() { return nullptr; };
-    virtual CPHObject* dcast_CPHObject() { return nullptr; };
-    virtual CGlow* dcast_CGlow() { return nullptr; };
+    virtual CObject* dcast_CObject() { return nullptr; }
+    virtual Feel::Sound* dcast_FeelSound() { return nullptr; }
+    virtual IRenderable* dcast_Renderable() { return nullptr; }
+    virtual IRender_Light* dcast_Light() { return nullptr; }
+    virtual CPHObject* dcast_CPHObject() { return nullptr; }
+    virtual CGlow* dcast_CGlow() { return nullptr; }
 
     virtual ~ISpatialOwner()
     {

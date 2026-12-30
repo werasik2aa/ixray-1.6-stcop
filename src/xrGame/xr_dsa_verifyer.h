@@ -15,7 +15,7 @@ public:
     bool verify(u8 const * data,
                                          u32 data_size,
                                          shared_str const & dsign);
-    u8 const* get_sha_checksum() const { return m_sha.pointer(); };
+    u8 const* get_sha_checksum() const { return m_sha.pointer(); }
 protected:
     crypto::xr_dsa::public_key_t m_public_key;
 private:

@@ -44,7 +44,7 @@ void xrGameSpyClientData::Clear()
     m_pChallengeString[0] = 0;
     m_bCDKeyAuth = false;
     m_iCDKeyReauthHint = 0;
-};
+}
 
 xrGameSpyClientData::~xrGameSpyClientData()
 {
@@ -91,7 +91,7 @@ xrGameSpyServer::EConnect xrGameSpyServer::Connect(shared_str &session_name, Gam
         if (!GSA.CheckAvailableServices(result_string))
         {
             Msg(*result_string);
-        };
+        }
 
         //------ Init of QR2 SDK -------------
         iGameSpyBasePort = game->get_option_i(*session_name, "portgs", -1);
@@ -119,12 +119,12 @@ void xrGameSpyServer::Update()
     if (m_bQR2_Initialized)
     {
         m_QR2.Think(nullptr);
-    };
+    }
 
     if (m_bCDKey_Initialized)
     {
         m_GCDServer.Think();
-    };
+    }
 }
 
 int xrGameSpyServer::GetPlayersCount()
@@ -132,19 +132,19 @@ int xrGameSpyServer::GetPlayersCount()
     int NumPlayers = net_players.ClientsCount();
     if (!g_dedicated_server || NumPlayers < 1) return NumPlayers;
     return NumPlayers - 1;
-};
+}
 
 bool xrGameSpyServer::NeedToCheckClient_GameSpy_CDKey(IClient* CL)
 {
     if (!m_bCDKey_Initialized || (CL == GetServerClient() && g_dedicated_server))
     {
         return false;
-    };
+    }
 
     SendChallengeString_2_Client(CL);
 
     return true;
-};
+}
 
 void xrGameSpyServer::OnCL_Disconnected(IClient* _CL)
 {
@@ -154,7 +154,7 @@ void xrGameSpyServer::OnCL_Disconnected(IClient* _CL)
     {
         Msg("Server : Disconnecting Client");
         m_GCDServer.DisconnectUser(int(_CL->ID.value()));
-    };
+    }
 }
 
 u32 xrGameSpyServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadcasting with "flags" as returned
@@ -190,7 +190,7 @@ u32 xrGameSpyServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means
     }
 
     return inherited::OnMessage(P, sender);
-};
+}
 
 bool xrGameSpyServer::Check_ServerAccess(IClient* CL, string512& reason)
 {

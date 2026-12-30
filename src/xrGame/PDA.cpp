@@ -202,7 +202,7 @@ void CPda::OnH_A_Chield()
             m_sFullName += " ";
             m_sFullName += H_Parent()->cast_inventory_owner()->Name();
         }
-    };
+    }
 
     inherited::OnH_A_Chield();
 }

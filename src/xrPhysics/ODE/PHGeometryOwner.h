@@ -69,7 +69,7 @@ public:
         void get_mc_kinematics(IKinematics* K,Fvector& mc,float& mass);
         void calc_volume_data(); //aux
 const Fvector& local_mass_Center() {return m_mass_center;} //aux
-        float get_volume() {calc_volume_data();return m_volume;}; //aux
+        float get_volume() {calc_volume_data();return m_volume;} //aux
         void get_Extensions(const Fvector& axis,float center_prg,float& lo_ext, float& hi_ext) const ; //aux
         void get_MaxAreaDir(Fvector& dir);
         float getRadius();

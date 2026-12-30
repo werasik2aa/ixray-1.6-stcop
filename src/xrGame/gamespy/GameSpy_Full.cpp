@@ -85,9 +85,9 @@ void CGameSpy_Full::Update()
     m_pGS_GP->Think();
     CoreThink(15);
     m_pGS_ATLAS->Think();
-};
+}
 
 const char* CGameSpy_Full::GetGameVersion()
 {
     return xrGS_GetGameVersion();
-};
+}

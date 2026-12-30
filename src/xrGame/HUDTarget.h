@@ -49,9 +49,9 @@ public:
     void CursorOnFrame();
     void Render();
     void Load();
-    collide::rq_result& GetRQ() {return PP.RQ;};
+    collide::rq_result& GetRQ() {return PP.RQ;}
     float GetWeaponAimRange() const { return AimRange; }
-    float GetRQVis() {return PP.power;};
+    float GetRQVis() {return PP.power;}
     CHUDCrosshair& GetHUDCrosshair() {return HUDCrosshair;}
     void ShowCrosshair(bool b);
     void net_Relcase(CObject* O);

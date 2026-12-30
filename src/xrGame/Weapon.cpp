@@ -1253,7 +1253,7 @@ void CWeapon::LoadFireParams(const char* section)
     }
 
     CShootingObject::LoadFireParams(section);
-};
+}
 
 void CWeapon::LoadRecoilPatterns(const char* section)
 {
@@ -1572,7 +1572,7 @@ void CWeapon::net_Import(NET_Packet& P)
         {
             OnZoomOut();
         }
-    };
+    }
     switch (wstate)
     {
         case eFire:
@@ -1717,7 +1717,7 @@ void CWeapon::OnEvent(NET_Packet& P, u16 type)
             break;
         }
     }
-};
+}
 
 void CWeapon::shedule_Update(u32 dT)
 {
@@ -1779,7 +1779,7 @@ void CWeapon::OnH_A_Independent()
     inherited::OnH_A_Independent();
     UpdateAddonsVisibility();
     ProcessScope();
-};
+}
 
 void CWeapon::OnH_A_Chield()
 {
@@ -1796,7 +1796,7 @@ void CWeapon::OnH_A_Chield()
     UseSinglePlayerHitPower = IsGameTypeSingle() && ParentIsActor();
     UpdateAddonsVisibility();
     ProcessScope();
-};
+}
 
 void CWeapon::OnActiveItem()
 {
@@ -3875,7 +3875,7 @@ float CWeapon::CurrentZoomFactor()
         return pSettings->read_if_exists<float>(cNameSect(), "second_scope_zoom_factor", m_zoom_params.m_fIronSightZoomFactor);
     }
     return IsScopeAttached() ? m_zoom_params.m_fScopeZoomFactor : m_zoom_params.m_fIronSightZoomFactor;
-};
+}
 
 CWeapon::SRecoilPattern* CWeapon::GetPatternByName(const shared_str& name)
 {

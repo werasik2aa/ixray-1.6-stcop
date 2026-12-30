@@ -92,7 +92,7 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
     }
 
     return true;
-};
+}
 
 bool CEatableItem::Useful() const
 {

@@ -42,8 +42,8 @@ private:
     typedef CUIEditBox inherited;
 
 public:
-                    CUIMPPlayerName() {};
-    virtual ~CUIMPPlayerName() override {};
+                    CUIMPPlayerName() {}
+    virtual ~CUIMPPlayerName() override {}
 
 //	virtual	void	SetText			(const char* str) {}
 

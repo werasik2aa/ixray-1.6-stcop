@@ -47,7 +47,7 @@ public:
 
                 void SetPP(CEffectorPP* p) {m_pe=p;}
                 void SetCam(CEffectorCam* p) {m_ce=p;}
-    virtual bool Valid() {return m_ce||m_pe;};
+    virtual bool Valid() {return m_ce||m_pe;}
     virtual float GetFactor() =0;
 };
 
@@ -68,7 +68,7 @@ public:
     virtual bool ProcessCam(SCamEffectorInfo& info) override;
             void SetCyclic(bool b) {m_bCyclic=b;}
     virtual bool Valid() override;
-            float GetAnimatorLength() {return fLifeTime;};
+            float GetAnimatorLength() {return fLifeTime;}
 
     virtual bool AbsolutePositioning() override {return m_bAbsolutePositioning;}
 };
@@ -79,7 +79,7 @@ class CAnimatorCamEffectorScriptCB :public CAnimatorCamEffector
 
     shared_str cb_name;
 public:
-    CAnimatorCamEffectorScriptCB(const char* _cb){cb_name =_cb;};
+    CAnimatorCamEffectorScriptCB(const char* _cb){cb_name =_cb;}
     virtual bool Valid() override;
     virtual bool AllowProcessingIfInvalid() override {return m_bAbsolutePositioning;}
     virtual void ProcessIfInvalid(SCamEffectorInfo& info) override;

@@ -14,7 +14,7 @@ public:
         CollisionHit(Source, Bone, Power, Direction, Position);
     }
 protected:
-    virtual ~ICollisionDamageReceiver() {};
+    virtual ~ICollisionDamageReceiver() {}
 };
 
 #if defined(IXRAY_UNIT_TEST) && !defined(IXRAY_PHYSICS_BOX3D)

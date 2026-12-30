@@ -27,7 +27,7 @@ public:
     virtual bool WorkInPause() const override {return true;}
 
     virtual void Update() override;
-    Fvector2 const & GetLastCursorPos() const { return m_last_curr_pos; };
+    Fvector2 const & GetLastCursorPos() const { return m_last_curr_pos; }
 
     void OnRestart(CUIWindow* w, void* d);
     void OnDecresaseSpeed(CUIWindow* w, void* d);

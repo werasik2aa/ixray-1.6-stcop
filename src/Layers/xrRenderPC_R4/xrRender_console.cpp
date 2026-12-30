@@ -548,7 +548,7 @@ public:
         int val = *value; clamp(val,1,16);
         SSManager.SetMaxAnisotropy(val);
     }
-    CCC_tf_Aniso(const char* N, int* v) : CCC_Integer(N, v, 1, 16) { };
+    CCC_tf_Aniso(const char* N, int* v) : CCC_Integer(N, v, 1, 16) { }
 
     virtual void Execute(const char* args) override
     {
@@ -565,7 +565,7 @@ public:
 
 class CCC_tf_MipBias: public CCC_Float {
 public:
-    CCC_tf_MipBias(const char* N, float* v) : CCC_Float(N, v, -3.0f, 3.0f) {};
+    CCC_tf_MipBias(const char* N, float* v) : CCC_Float(N, v, -3.0f, 3.0f) {}
     void apply() {
         if (0 == RDevice) {
             return;
@@ -591,7 +591,7 @@ public:
 class CCC_R2GM : public CCC_Float
 {
 public:
-    CCC_R2GM(const char* N, float* v) : CCC_Float(N, v, 0.f, 4.f) { *v = 0; };
+    CCC_R2GM(const char* N, float* v) : CCC_Float(N, v, 0.f, 4.f) { *v = 0; }
 
     virtual void Execute(const char* args) override
     {
@@ -615,7 +615,7 @@ public:
 class CCC_Screenshot : public IConsole_Command
 {
 public:
-    CCC_Screenshot(const char* N) : IConsole_Command(N) { };
+    CCC_Screenshot(const char* N) : IConsole_Command(N) { }
 
     virtual void Execute(const char* args) override
     {
@@ -634,7 +634,7 @@ class CCC_Preset :
     public CCC_Token
 {
 public:
-    CCC_Preset(const char* N, u32* V, xr_token* T) : CCC_Token(N,V,T) {} ;
+    CCC_Preset(const char* N, u32* V, xr_token* T) : CCC_Token(N,V,T) {}
 
     virtual void Execute(const char* args) override
     {
@@ -675,7 +675,7 @@ protected :
 
 public :
 
-    CCC_memory_stats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_memory_stats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
@@ -826,7 +826,7 @@ public:
 class CCC_DumpResources : public IConsole_Command
 {
 public:
-    CCC_DumpResources(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_DumpResources(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
@@ -841,7 +841,7 @@ public:
 class CCC_Fog_Reload : public IConsole_Command
 {
 public:
-    CCC_Fog_Reload(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_Fog_Reload(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
@@ -855,7 +855,7 @@ class CCC_DetailRadius : public CCC_Integer
 public:
     CCC_DetailRadius(const char* N, int* V, int _min = 0, int _max = 999) : CCC_Integer(N, V, _min, _max)
     {
-    };
+    }
 
     virtual void Execute(const char* args) override
     {
@@ -942,7 +942,7 @@ public:
 class CCC_DetailLayersForceBake : public IConsole_Command
 {
 public:
-    CCC_DetailLayersForceBake(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_DetailLayersForceBake(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
@@ -964,7 +964,7 @@ public:
 class CCC_DetailLayersForceLoad : public IConsole_Command
 {
 public:
-    CCC_DetailLayersForceLoad(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_DetailLayersForceLoad(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {

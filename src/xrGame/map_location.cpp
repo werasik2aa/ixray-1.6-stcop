@@ -734,7 +734,7 @@ void CMapLocation::UpdateSpot(CUICustomMap* map, CMapSpot* sp)
                 }
 
 
-            };
+            }
             if (bDone)
             {
                 Fvector2 position;
@@ -945,7 +945,7 @@ const char* CMapLocation::GetHint()
         return nullptr;
     }
     return g_pStringTable->ParseStringFromScript(m_hint).c_str();
-};
+}
 
 CMapSpotPointer* CMapLocation::GetSpotPointer(CMapSpot* sp)
 {

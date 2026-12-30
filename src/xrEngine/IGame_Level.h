@@ -105,7 +105,7 @@ public:
     CObjectSpace ObjectSpace;
     float StreamingLoadRadius = 250.f;
     float StreamingUnloadRadius = 300.f;
-    CCameraManager& Cameras() {return *m_pCameras;};
+    CCameraManager& Cameras() {return *m_pCameras;}
 
     bool bReady;
     bool UseSnowmask = true;
@@ -208,15 +208,15 @@ public:
     virtual shared_str name() const = 0;
     virtual void GetLevelInfo(CServerInfo* si) = 0;
 
-    virtual u64 GetGameTime() { return 0; };
+    virtual u64 GetGameTime() { return 0; }
     virtual bool net_Start(const char* op_server, const char* op_client) = 0;
     virtual void net_Save(const char* name) = 0;
     virtual void net_Stop();
     virtual void net_Update() = 0;
 
     virtual bool Load(u32 dwNum);
-    virtual bool Load_GameSpecific_Before() { return true; }; // before object loading
-    virtual bool Load_GameSpecific_After() { return true; }; // after object loading
+    virtual bool Load_GameSpecific_Before() { return true; } // before object loading
+    virtual bool Load_GameSpecific_After() { return true; } // after object loading
     void Load_GameSpecific_CFORM(CDB::TRI* T, size_t count);
 
     void _BCL OnFrame(void) override;
@@ -248,7 +248,7 @@ public:
 
     virtual void SpawnItem(const char* section, const Fvector& position, u32 level_vertex_id, ALife::_OBJECT_ID parent_id) = 0;
     virtual IGame_Patrol* CreatePatrol(const char* patrol) = 0;
-    virtual void LoadEditor(shared_str LevelName) {};
+    virtual void LoadEditor(shared_str LevelName) {}
 
     // Game-owned operations invoked by renderer console commands.
     virtual u32 ReloadMonsterLogicOptions() { return 0; }

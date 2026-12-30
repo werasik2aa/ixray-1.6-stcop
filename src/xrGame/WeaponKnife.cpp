@@ -860,7 +860,7 @@ u32 CWeaponKnife::get_entity_bones_count(CEntityAlive const * entity)
         return 0;
 
     return (u32)tmp_accel->size();
-};
+}
 
 void CWeaponKnife::fill_shapes_list(CEntityAlive const * entity,
                                     Fvector const & camera_endpos,
@@ -946,7 +946,7 @@ void CWeaponKnife::fill_shots_list(victims_shapes_list_t & victims_shapres,
                 intersect_res = intersect(curr_bone.m_bone_element->c_cylinder, query);
                 break;
             }break;
-        };//switch (tmp_bone_data.shape.type)*/
+        }//switch (tmp_bone_data.shape.type)*/
         if (intersect_res)
         {
             victims_hits_count_t::iterator tmp_vhits_iter = m_victims_hits_count.find(

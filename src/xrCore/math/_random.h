@@ -5,8 +5,8 @@ class CRandom
 private:
         s32 holdrand;
 public:
-    CRandom() : holdrand(1) {};
-    CRandom(s32 _seed) : holdrand(_seed) {};
+    CRandom() : holdrand(1) {}
+    CRandom(s32 _seed) : holdrand(_seed) {}
 
     ICF void seed(s32 val) { holdrand=val; }
     ICF s32 maxI() { return 32767; }
@@ -31,11 +31,11 @@ class CFFxRandom {
 public:
     ICF CFFxRandom() {
         set_state(static_cast<u32>(std::time(nullptr)), 0);
-    };
+    }
 
     ICF CFFxRandom(u32 _seed, u32 _counter) {
         set_state(_seed, _counter);
-    };
+    }
 
     ICF ~CFFxRandom() = default;
 

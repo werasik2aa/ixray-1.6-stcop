@@ -563,7 +563,7 @@ bool CShootingObject::SendHitAllowed(CObject* pUser)
         }
         return false;
     }
-};
+}
 
 extern void random_dir(Fvector& tgt_dir, const Fvector& src_dir, float dispersion);
 

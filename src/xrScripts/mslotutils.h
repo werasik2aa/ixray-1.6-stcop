@@ -16,61 +16,61 @@ class CMailSlotMsg {
     int m_pos;
     inline void Read(void* dst, int sz){
                 _memcpy(dst,(void*)(&m_buff[0]+m_pos),sz);
-                m_pos +=sz;};
+                m_pos +=sz;}
     inline void Write(const void* src, int sz){
                 _memcpy((void*)(&m_buff[0]+m_pos),src,sz);
-                m_pos +=sz; m_len=m_pos; };
+                m_pos +=sz; m_len=m_pos; }
 
 public:
-    CMailSlotMsg(){Reset();};
-    inline void Reset(){ m_len=0; m_pos=0; _memset(m_buff,0,2048);};
-    inline void SetBuffer(const char* b, int sz){Reset(); _memcpy(m_buff,b,sz); m_len=sz; m_pos=0;};
-    inline void* GetBuffer(){return m_buff;};
-    inline void SetLen(DWORD l){m_len=l;};
-    inline DWORD GetLen()const{return m_len;};
+    CMailSlotMsg(){Reset();}
+    inline void Reset(){ m_len=0; m_pos=0; _memset(m_buff,0,2048);}
+    inline void SetBuffer(const char* b, int sz){Reset(); _memcpy(m_buff,b,sz); m_len=sz; m_pos=0;}
+    inline void* GetBuffer(){return m_buff;}
+    inline void SetLen(DWORD l){m_len=l;}
+    inline DWORD GetLen()const{return m_len;}
 
     inline bool r_string(char* dst){
         int sz;
         r_int(sz);
         Read(dst,sz+1);
         return true;
-    };
+    }
 
     inline bool w_string(const char* dst){
         size_t sz = _strlen(dst);
         w_int((int)sz);
         Write(dst,(int)(sz+1)); return true;
-    };
+    }
 
     inline bool r_float(float& dst){
         Read(&dst,sizeof(float));
         return true;
-    };
+    }
 
     inline bool w_float(const float src){
         Write(&src,sizeof(float));
         return true;
-    };
+    }
 
     inline bool r_int(int& dst){
         Read(&dst,sizeof(int));
         return true;
-    };
+    }
 
     inline bool w_int(const int src){
         Write(&src,sizeof(int));
         return true;
-    };
+    }
 
     inline bool r_buff(void* dst, int sz){
         Read(dst,sz);
         return true;
-    };
+    }
 
     inline bool w_buff(void* src, int sz){
         Write(src,sz);
         return true;
-    };
+    }
 };
 
 inline HANDLE CreateMailSlotByName(LPSTR slotName)

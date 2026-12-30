@@ -142,7 +142,7 @@ protected:
 public:
     static void UnloadBloodyWallmarks();
 
-    void ClearBloodWounds() {m_BloodWounds.clear();};
+    void ClearBloodWounds() {m_BloodWounds.clear();}
 protected:
     virtual void PlaceBloodWallmark(const Fvector& dir, const Fvector& start_pos,
                                                         float trace_dist, float wallmark_size,
@@ -206,10 +206,10 @@ public:
     virtual u32 ef_detector_type() const override;
 
 public:
-    virtual void OnHitHealthLoss(float NewHealth) {}; //вызывается если entity теряет здоровье
-    virtual void OnCriticalHitHealthLoss() {}; //вызывается если entity умрет от хита
-    virtual void OnCriticalWoundHealthLoss() {}; //вызывается если entity умрет от потери крови
-    virtual void OnCriticalRadiationHealthLoss() {}; //вызывается если entity умрет от радиации
+    virtual void OnHitHealthLoss(float NewHealth) {} //вызывается если entity теряет здоровье
+    virtual void OnCriticalHitHealthLoss() {} //вызывается если entity умрет от хита
+    virtual void OnCriticalWoundHealthLoss() {} //вызывается если entity умрет от потери крови
+    virtual void OnCriticalRadiationHealthLoss() {} //вызывается если entity умрет от радиации
 
     virtual CVisualMemoryManager*visual_memory() const {return(0);}
     virtual void net_Relcase(CObject *O) override;

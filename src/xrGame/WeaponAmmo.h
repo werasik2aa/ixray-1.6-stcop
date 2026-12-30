@@ -79,9 +79,9 @@ public:
     float m_weight = 0.0f;
 
     XPROPERTY(LuaCallable)
-    const char* GetInventoryName() { return m_InvShortName.c_str(); };
+    const char* GetInventoryName() { return m_InvShortName.c_str(); }
     virtual void DumpActiveParams(shared_str const & section_name, CInifile & dst_ini) const override;
-    virtual shared_str const GetAnticheatSectionName() const override { return m_ammoSect; };
+    virtual shared_str const GetAnticheatSectionName() const override { return m_ammoSect; }
 };
 
 XREFLECT(LuaExport, Bases="CGameObject", Constructible)

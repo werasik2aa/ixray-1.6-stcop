@@ -72,7 +72,7 @@ void CFlare::OnStateSwitch(u8 S)
             PlayHUDMotion("anm_drop", EHudMixType::eMixAll, GetState());
             SetPending(true);
         }break;
-    };
+    }
 }
 
 void CFlare::OnAnimationEnd(u8 state)
@@ -90,7 +90,7 @@ void CFlare::OnAnimationEnd(u8 state)
             SwitchState(eFlareHidden);
             processing_activate();
         }break;
-    };
+    }
 }
 
 void CFlare::SwitchOn()

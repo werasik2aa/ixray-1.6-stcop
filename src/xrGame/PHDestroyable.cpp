@@ -117,8 +117,8 @@ void CPHDestroyable::GenSpawnReplace(ALife::_OBJECT_ID ref_id,const char* sectio
         // Destroy
         F_entity_Destroy(D);
         m_depended_objects++;
-    };
-};
+    }
+}
 
 void CPHDestroyable::InitServerObject(CSE_Abstract* D)
 {
@@ -207,7 +207,7 @@ void CPHDestroyable::Destroy(ALife::_OBJECT_ID source_id/*=u16(-1)*/,const char*
     {
         for (;e!=i;i++)
             GenSpawnReplace(source_id,section,*i);
-    };
+    }
 ///////////////////////////////////////////////////////////////////////////
     m_flags.set(fl_destroyed,true);
     return;

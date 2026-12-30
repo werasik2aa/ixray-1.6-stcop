@@ -184,7 +184,7 @@ ref_selement CXMLBlend::MakeShader(const char* Texture, XML_NODE* pElement)
         bool bStatus = Parser.ReadAttribBool(pStencil, "status");
         u32 CMP = CMPFunValidate(Parser.ReadAttrib(pStencil, "cmp", "never"));
         u32 Mask = Parser.ReadAttribInt(pStencil, "mask", 0);
-        u32 WriteMask = Parser.ReadAttribInt(pStencil, "wmask", 0);;
+        u32 WriteMask = Parser.ReadAttribInt(pStencil, "wmask", 0);
 
         u32 Fail = StencilValidate(Parser.ReadAttrib(pStencil, "fail", "zero"));
         u32 Pass = StencilValidate(Parser.ReadAttrib(pStencil, "pass", "zero"));

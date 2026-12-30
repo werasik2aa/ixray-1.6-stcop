@@ -195,7 +195,7 @@ void CPHActivationShape::Create(const Fvector start_pos, const Fvector start_siz
         case etSphere:
             m_geom = dCreateSphere(0, start_size.x);
             break;
-    };
+    }
 
     dGeomCreateUserData(m_geom);
     dGeomUserDataSetObjectContactCallback(m_geom, ActivateTestDepthCallback);

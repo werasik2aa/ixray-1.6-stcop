@@ -120,8 +120,8 @@ virtual void destroy() override;
 
     IC bool Collidable() const {return !!m_flags.test(eCollidable);}
     IC bool SpotEnabled() {return !!m_flags.test(eSpotEnabled);};
-    void EnableSpot() {m_flags.set(eSpotEnabled,true);};
-    void DisableSpot() {m_flags.set(eSpotEnabled,false);};
+    void EnableSpot() {m_flags.set(eSpotEnabled,true);}
+    void DisableSpot() {m_flags.set(eSpotEnabled,false);}
     virtual void UpdateMiniMap(CUICustomMap* map);
     virtual void UpdateLevelMap(CUICustomMap* map);
 
@@ -149,7 +149,7 @@ virtual void destroy() override;
 
     ALife::_OBJECT_ID ObjectID() const {return m_objectID;}
     virtual bool Update();
-    Fvector GetLastPosition() {return m_position_global;};
+    Fvector GetLastPosition() {return m_position_global;}
     bool Serializable() const {return !!m_flags.test(eSerailizable);}
     void SetSerializable(bool b) {m_flags.set(eSerailizable,b);}
 
@@ -160,7 +160,7 @@ virtual void destroy() override;
     shared_str m_owner_task_id;
 
 #ifdef DEBUG
-    virtual void Dump(){};
+    virtual void Dump(){}
 #endif
 
 };
@@ -175,7 +175,7 @@ class CRelationMapLocation : public CMapLocation
     bool m_b_minimap_visible;
     bool m_b_levelmap_visible;
 protected:
-    bool IsVisible() const {return m_b_visible;};
+    bool IsVisible() const {return m_b_visible;}
 public:
                             CRelationMapLocation(const shared_str& type, ALife::_OBJECT_ID object_id, ALife::_OBJECT_ID pInvOwnerActorID);
     virtual ~CRelationMapLocation() override;

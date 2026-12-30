@@ -674,7 +674,7 @@ bool CUIMapWnd::OnMouseAction(float x, float y, EUIMessages mouse_action)
             }
         break;
         }//switch
-    };
+    }
 
     return false;
 }

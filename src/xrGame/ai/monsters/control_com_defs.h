@@ -71,5 +71,5 @@ namespace ControlCom {
         eCaptureMovement = u32(1) << 1,
         eCaptureDir = u32(1) << 2,
     };
-};
+}
 

@@ -16,7 +16,7 @@ extern xr_token* vid_quality_token;
 //////////////////////////////////////////////////////////////////////
 
 void __cdecl dummy(void) {
-};
+}
 CEngineAPI::CEngineAPI()
 {
     hGame = 0;

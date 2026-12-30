@@ -21,8 +21,8 @@ public:
     void SetBaseRotation(const Fmatrix& Rotation);
     void ResetBaseRotation();
 
-    virtual float GetWorldYaw() override { return -yaw; };
-    virtual float GetWorldPitch() override { return pitch; };
+    virtual float GetWorldYaw() override { return -yaw; }
+    virtual float GetWorldPitch() override { return pitch; }
 
 
 

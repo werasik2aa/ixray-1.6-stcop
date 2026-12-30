@@ -123,10 +123,10 @@ public:
             void SwitchPersonalSpotsWnd();
             void ShowPersonalSpotsLimit();
 
-            bool IsTreasuresEnabled() const { return m_bTreasuresEnabled; };
-            bool IsQuestNpcsEnabled() const { return m_bQuestNpcsEnabled; };
-            bool IsSecondaryTasksEnabled() const { return m_bSecondaryTasksEnabled; };
-            bool IsPrimaryObjectsEnabled() const { return m_bPrimaryObjectsEnabled; };
+            bool IsTreasuresEnabled() const { return m_bTreasuresEnabled; }
+            bool IsQuestNpcsEnabled() const { return m_bQuestNpcsEnabled; }
+            bool IsSecondaryTasksEnabled() const { return m_bSecondaryTasksEnabled; }
+            bool IsPrimaryObjectsEnabled() const { return m_bPrimaryObjectsEnabled; }
             void TreasuresEnabled(bool enable);
             void QuestNpcsEnabled(bool enable);
             void SecondaryTasksEnabled(bool enable);

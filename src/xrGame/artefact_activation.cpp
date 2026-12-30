@@ -138,7 +138,7 @@ void SArtefactActivation::ChangeEffects()
     if (state_def.m_snd.size()){
         m_snd.create(*state_def.m_snd,st_Effect,sg_SourceType);
         m_snd.play_at_pos(m_af, m_af->Position());
-    };
+    }
 
     m_light->set_range(state_def.m_light_range);
     m_light->set_color(state_def.m_light_color.r,
@@ -152,7 +152,7 @@ void SArtefactActivation::ChangeEffects()
 
         TParticlesPlayer* PPlayer = m_af->GetOrCreateComponent<TParticlesPlayer>();
         PPlayer->StartParticles(state_def.m_particle, dir, m_af->ID(), iFloor(state_def.m_time*1000));
-    };
+    }
 
     if (state_def.m_animation.size())
     {

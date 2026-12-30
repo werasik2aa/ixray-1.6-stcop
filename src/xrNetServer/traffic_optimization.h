@@ -7,7 +7,7 @@ namespace compression
     namespace ppmd
     {
         class stream;
-    };
+    }
 
     using ppmd_trained_stream = compression::ppmd::stream;
     XRNETSERVER_API void init_ppmd_trained_stream(ppmd_trained_stream*& dest);

@@ -287,7 +287,7 @@ bool CUIMpTradeWnd::OnItemDbClick(CUICellItem* itm)
         } break;
 
         default: NODEFAULT;
-    };
+    }
 
     return true;
 }
@@ -501,7 +501,7 @@ void CUIMpTradeWnd::SetRank(u32 rank)
 u32 CUIMpTradeWnd::GetRank()
 {
     return g_mp_restrictions.GetRank();
-};
+}
 
 void CUIMpTradeWnd::SetMoneyAmount(u32 money)
 {

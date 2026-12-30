@@ -9,15 +9,15 @@ public:
     CWorldSpaceElement(const CGameObject* attached_object, const char* section);
     ~CWorldSpaceElement();
 
-    void SetShow(bool show = true) { m_show = show; };
+    void SetShow(bool show = true) { m_show = show; }
 
-    bool HasAttachedBone() const { return m_hasAttachedBone; };
+    bool HasAttachedBone() const { return m_hasAttachedBone; }
 
-    bool GetShow() const { return m_show; };
-    shared_str GetAttachedBoneName() const { return m_attachedBoneName; };
-    u16 GetAttachedBoneID() const { return m_attachedBoneID; };
-    float GetShowDistance() const { return m_showDistance; };
-    CBillboard* GetBillboard() const { return m_pBillboard; };
+    bool GetShow() const { return m_show; }
+    shared_str GetAttachedBoneName() const { return m_attachedBoneName; }
+    u16 GetAttachedBoneID() const { return m_attachedBoneID; }
+    float GetShowDistance() const { return m_showDistance; }
+    CBillboard* GetBillboard() const { return m_pBillboard; }
 
 private:
     bool m_hasAttachedBone;

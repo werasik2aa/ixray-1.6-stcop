@@ -38,7 +38,7 @@ void CALifeTimeManager::save(IWriter &memory_stream)
     memory_stream.w_float(m_time_factor);
     memory_stream.w_float(m_normal_time_factor);
     memory_stream.close_chunk();
-};
+}
 
 void CALifeTimeManager::load(IReader &file_stream)
 {

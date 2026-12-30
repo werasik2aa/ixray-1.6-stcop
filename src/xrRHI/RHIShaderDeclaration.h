@@ -33,7 +33,7 @@ struct RHI_API RHIShaderConstant :
         u16 index; // linear index (pixel)
         u16 cls; // element class
 
-        Loader() : index(u16(-1)), cls(u16(-1)) {};
+        Loader() : index(u16(-1)), cls(u16(-1)) {}
 
         IC bool equal(Loader& C)
         {
@@ -64,7 +64,7 @@ struct RHI_API RHIShaderConstant :
     s8 fixed_id;
     u32 name_hash;
 
-    RHIShaderConstant() : type(u16(-1)), destination(0), handler(nullptr), fixed_id(-1), name_hash(0) {};
+    RHIShaderConstant() : type(u16(-1)), destination(0), handler(nullptr), fixed_id(-1), name_hash(0) {}
     RHIShaderConstant& operator=(const RHIShaderConstant& Other) = delete;
 
     IC RHIShaderConstant::Loader& get_load(u32 destination_)
@@ -102,7 +102,7 @@ public:
 public:
     IRHIShaderDeclaration(const RHIInputElementDesc* DescList, size_t DescCount);
 
-    virtual ~IRHIShaderDeclaration() {};
+    virtual ~IRHIShaderDeclaration() {}
     virtual void GenerateLayerDescriptors(void* Signature) = 0;
     virtual void ApplyLayout() = 0;
 };

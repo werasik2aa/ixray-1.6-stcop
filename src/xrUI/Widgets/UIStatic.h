@@ -80,7 +80,7 @@ public:
     void ReloadText() { TextItemControl()->ReloadText(); }
 
     virtual void CreateShader(const char* tex, const char* sh = "hud\\default");
-    ui_shader& GetShader() {return m_UIStaticItem.GetShader();};
+    ui_shader& GetShader() {return m_UIStaticItem.GetShader();}
 
     virtual void SetTextureColor(u32 color) { m_UIStaticItem.SetTextureColor(color);}
     virtual u32 GetTextureColor() const { return m_UIStaticItem.GetTextureColor();}
@@ -146,12 +146,12 @@ public:
             void SetEllipsis(int pos, int indent) { TextItemControl()->SetEllipsis(pos != 0); }
             void SetEllipsis_script(bool mode) { TextItemControl()->SetEllipsis(mode); }
 
-            void SetHeading(float f) {m_fHeading = f;};
+            void SetHeading(float f) {m_fHeading = f;}
             float GetHeading() {return m_fHeading;}
             bool Heading() {return m_bHeading;}
             void EnableHeading(bool b) {m_bHeading = b;}
 
-            void SetConstHeading(bool b) {m_bConstHeading = b;};
+            void SetConstHeading(bool b) {m_bConstHeading = b;}
             bool GetConstHeading() {return m_bConstHeading;}
 
     virtual void ColorAnimationSetTextureColor(u32 color, bool only_alpha);

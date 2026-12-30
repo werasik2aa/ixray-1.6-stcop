@@ -301,7 +301,7 @@ void CAnomalyZone::Load(const char* section)
     {
         m_actor_effector = new CZoneEffector();
         m_actor_effector->Load(pSettings->r_string(section,"postprocess"));
-    };
+    }
 
 
     if (pSettings->line_exist(section,"bolt_entrance_particles"))
@@ -662,7 +662,7 @@ void CAnomalyZone::UpdateWorkload(u32 dt)
         if (m_actor_effector)
             m_actor_effector->Stop();
         return;
-    };
+    }
 
     UpdateIdleLight();
 
@@ -1047,7 +1047,7 @@ void CAnomalyZone::shedule_Update(u32 dt)
             UpdateWorkload(dt);
         }
 
-    };
+    }
 
     UpdateOnOffState();
 
@@ -1121,7 +1121,7 @@ void CAnomalyZone::feel_touch_new(CObject* O)
 
         PlayObjectIdleParticles(pGameObject);
     }
-};
+}
 
 void CAnomalyZone::feel_touch_delete(CObject* O)
 {
@@ -1737,7 +1737,7 @@ void CAnomalyZone::OnEvent(NET_Packet& P, u16 type)
             }
     }
     inherited::OnEvent(P, type);
-};
+}
 
 void CAnomalyZone::OnStateSwitch(EZoneState new_state)
 {
@@ -1754,7 +1754,7 @@ void CAnomalyZone::OnStateSwitch(EZoneState new_state)
 
     m_eZoneState = new_state;
     m_iPreviousStateTime = m_iStateTime = 0;
-};
+}
 
 void CAnomalyZone::SwitchZoneState(EZoneState new_state)
 {
@@ -1765,7 +1765,7 @@ void CAnomalyZone::SwitchZoneState(EZoneState new_state)
         u_EventGen(P,GE_ZONE_STATE_CHANGE,ID());
         P.w_u8(u8(new_state));
         u_EventSend(P);
-    };
+    }
 
     m_iPreviousStateTime = m_iStateTime = 0;
 }
@@ -1785,7 +1785,7 @@ bool CAnomalyZone::Enable()
     }
     PlayIdleParticles();
     return true;
-};
+}
 
 bool CAnomalyZone::Disable()
 {
@@ -1805,17 +1805,17 @@ bool CAnomalyZone::Disable()
         m_actor_effector->Stop();
 
     return false;
-};
+}
 
 void CAnomalyZone::ZoneEnable()
 {
     SwitchZoneState(eZoneStateIdle);
-};
+}
 
 void CAnomalyZone::ZoneDisable()
 {
     SwitchZoneState(eZoneStateDisabled);
-};
+}
 
 void CAnomalyZone::StartWind()
 {
@@ -1894,7 +1894,7 @@ void CAnomalyZone::CreateHit(ALife::_OBJECT_ID id_to,
         Hit.weaponID = ID();
         Hit.Write_Packet(l_P);
         u_EventSend(l_P);
-    };
+    }
 }
 
 void CAnomalyZone::net_Relcase(CObject* O)

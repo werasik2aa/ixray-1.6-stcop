@@ -66,7 +66,7 @@ public:
             xr_sprintf(inf,sizeof(inf),"Build failed!\nCan't load shaders library: '%s'",name);
             FATAL(inf);
             return;
-        };
+        }
 
         int count = fs->length()/sizeof(Shader_xrLC);
         R_ASSERT(int(fs->length()) == int(count*sizeof(Shader_xrLC)));

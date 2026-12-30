@@ -275,7 +275,7 @@ inline bool pick_bone(T_buffer vertices, CDS0_Kinematics* Parent, IKinematics::p
         if (CDB::TestRayTri(S, D, r.tri, u, v, r.dist, true) && (r.dist < dist)) {
             r.normal.mknormal(r.tri[0], r.tri[1], r.tri[2]);
             return true;
-        };
+        }
     }
     return false;
 }

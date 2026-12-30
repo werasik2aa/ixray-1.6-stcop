@@ -62,7 +62,7 @@ public:
             string128 tmp;
             m_fill_tips.push_back(_GetItem(m_tips_string, i, tmp));
         }
-    };
+    }
 
     void ReleaseEngine(const CScriptEngine* Engine)
     {

@@ -37,7 +37,7 @@ void CWeaponStatMgun::OnKeyboardPress(int dik)
     case kWPN_FIRE:
         FireStart();
         break;
-    };
+    }
 }
 
 void CWeaponStatMgun::OnKeyboardRelease(int dik)
@@ -50,7 +50,7 @@ void CWeaponStatMgun::OnKeyboardRelease(int dik)
     case kWPN_FIRE:
         FireEnd();
         break;
-    };
+    }
 }
 
 void CWeaponStatMgun::OnKeyboardHold(int dik)

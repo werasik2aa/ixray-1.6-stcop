@@ -47,7 +47,7 @@ void CUIStatix::Update()
     if (!IsEnabled())
     {
         SetTextureColor(0x80ffffff);
-    };
+    }
 
     CUIStatic::Update();
 }
@@ -71,7 +71,7 @@ void CUIStatix::OnFocusLost()
     if (!IsEnabled())
     {
         SetTextureColor(0x80ffffff);
-    };
+    }
 }
 
 void CUIStatix::OnFocusReceive()

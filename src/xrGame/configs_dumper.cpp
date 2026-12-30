@@ -109,7 +109,7 @@ static active_objects_t::size_type get_active_objects(active_objects_t & dest)
                 if (std::find_if(dest.begin(), dest.end(), tmp_predicate) == dest.end())
                 {
                     dest.push_back(tmp_cartridge);
-                };
+                }
             }
         }
     }
@@ -326,7 +326,7 @@ dump_signer::dump_signer() :
     xr_dsa_signer(p_number, q_number, g_number)
 {
     feel_private_dsa_key();
-};
+}
 
 dump_signer::~dump_signer()
 {

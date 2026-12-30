@@ -316,7 +316,7 @@ CUIDialogWnd* CDialogHolder::TopInputReceiver()
     if (!m_input_receivers.empty())
         return m_input_receivers.back().m_item;
     return nullptr;
-};
+}
 
 void CDialogHolder::SetMainInputReceiver(CUIDialogWnd* ir, bool _find_remove)
 {
@@ -353,7 +353,7 @@ void CDialogHolder::SetMainInputReceiver(CUIDialogWnd* ir, bool _find_remove)
         ir->RegisterDialogHolder(this);
         m_input_receivers.push_back(recvItem(ir));
     }
-};
+}
 
 void CDialogHolder::StartDialog(CUIDialogWnd* pDialog, bool bDoHideIndicators)
 {
@@ -468,7 +468,7 @@ bool CDialogHolder::IR_UIOnGamepadKeyPress(int id)
         return true;
     }
     return true;
-};
+}
 
 bool CDialogHolder::IR_UIOnGamepadUpdateStick(int id, Fvector2 value)
 {
@@ -497,7 +497,7 @@ bool CDialogHolder::IR_UIOnGamepadUpdateStick(int id, Fvector2 value)
         }
     }
     return true;
-};
+}
 
 bool CDialogHolder::IR_UIOnGamepadKeyHold(int id)
 {
@@ -608,7 +608,7 @@ bool CDialogHolder::IR_UIOnMouseMove(int dx, int dy)
                 IR->IR_OnMouseMove(dx,dy);
             return false;
         }
-    };
+    }
     return true;
 }
 
@@ -642,7 +642,7 @@ bool CDialogHolder::IR_UIOnGyroscopeMove(Fvector3 value)
             }
             return false;
         }
-    };
+    }
     return true;
 }
 
@@ -676,6 +676,6 @@ bool CDialogHolder::IR_UIOnTouchpadMove(Fvector2 value)
             }
             return false;
         }
-    };
+    }
     return true;
 }

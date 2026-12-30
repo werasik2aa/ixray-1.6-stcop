@@ -31,7 +31,7 @@ public:
     virtual void PlayAnimAddOneCartridgeWeapon();
     void PlayAnimCloseWeapon();
 
-    virtual int GetCurrentFireMode() override { return m_aFireModes[m_iCurFireMode]; };
+    virtual int GetCurrentFireMode() override { return m_aFireModes[m_iCurFireMode]; }
     virtual void OnMotionMark(u8 state, const motion_marks&) override;
 
     virtual CWeaponAutomaticShotgun* cast_weapon_auto_shotgun() override { return this; }

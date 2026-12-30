@@ -62,6 +62,6 @@ void game_cl_CaptureTheArtefact::OnSpeechMessage(NET_Packet& P)
         if (pObj)
         {
             pMSound->mSound_Voice.play_at_pos(pObj, pObj->Position());
-        };
-    };
-};
+        }
+    }
+}

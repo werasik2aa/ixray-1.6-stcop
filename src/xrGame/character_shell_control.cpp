@@ -119,7 +119,7 @@ void character_shell_control::TestForWounded(const Fmatrix& xform, IKinematics* 
 
         }
 #endif
-};
+}
 
 void character_shell_control::CalculateTimeDelta()
 {
@@ -132,7 +132,7 @@ void character_shell_control::CalculateTimeDelta()
         m_time_delta=Device.fTimeGlobal-m_Pred_Time;
     }
     m_Pred_Time=Device.fTimeGlobal;
-};
+}
 
 void character_shell_control::UpdateFrictionAndJointResistanse(CPhysicsShell * sh)
 {
@@ -141,11 +141,11 @@ void character_shell_control::UpdateFrictionAndJointResistanse(CPhysicsShell * s
     if (skel_remain_time!=0)
     {
         skel_remain_time-=m_time_delta;
-    };
+    }
     if (skel_remain_time<0)
     {
         skel_remain_time=0;
-    };
+    }
 
     float curr_joint_resistance=hinge_force_factor1-
         (skel_remain_time*hinge_force_factor1)/skel_ddelay;
@@ -164,11 +164,11 @@ void character_shell_control::UpdateFrictionAndJointResistanse(CPhysicsShell * s
     if (skeleton_skin_remain_time_after_wound!=0)
     {
         skeleton_skin_remain_time_after_wound-=m_time_delta;
-    };
+    }
     if (skeleton_skin_remain_time_after_wound<0)
     {
         skeleton_skin_remain_time_after_wound=0;
-    };
+    }
 
     float ddelay,remain;
     if (m_was_wounded)
@@ -186,4 +186,4 @@ void character_shell_control::UpdateFrictionAndJointResistanse(CPhysicsShell * s
         (remain/ddelay)*(skeleton_skin_friction_start-skeleton_skin_friction_end);
 
 
-};
+}

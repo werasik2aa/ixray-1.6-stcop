@@ -33,5 +33,5 @@ void CLevel::OnGameSpyChallenge(NET_Packet* P)
 
     g_pGamePersistent->SetLoadStageTitle("st_validating_cdkey");
     g_pGamePersistent->LoadTitle();
-};
+}
 

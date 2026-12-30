@@ -159,20 +159,20 @@ CSE_Temporary::~CSE_Temporary()
 void CSE_Temporary::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
     tNetPacket.r_u32(m_tNodeID);
-};
+}
 
 void CSE_Temporary::STATE_Write(NET_Packet &tNetPacket)
 {
     tNetPacket.w_u32(m_tNodeID);
-};
+}
 
 void CSE_Temporary::UPDATE_Read(NET_Packet &tNetPacket)
 {
-};
+}
 
 void CSE_Temporary::UPDATE_Write(NET_Packet &tNetPacket)
 {
-};
+}
 
 void CSE_Temporary::STATE_Serialize(ISaveObject& Object)
 {
@@ -191,7 +191,7 @@ void CSE_Temporary::UPDATE_Serialize(ISaveObject& Object)
 #ifndef XRGAME_EXPORTS
 void CSE_Temporary::FillProps(const char* pref, PropItemVec& values)
 {
-};
+}
 #endif // #ifndef XRGAME_EXPORTS
 
 

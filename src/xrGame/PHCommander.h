@@ -10,7 +10,7 @@ class CPHReqBase
 public:
     virtual ~CPHReqBase() {}
     virtual bool obsolete() const =0 ;
-    virtual bool compare(const CPHReqComparerV* v) const {return false;} ;
+    virtual bool compare(const CPHReqComparerV* v) const {return false;}
 };
 
 class CPHCondition :

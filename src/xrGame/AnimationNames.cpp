@@ -24,7 +24,7 @@ static void LoadCollection(const char* FileName, xr_vector<shared_str>& Result)
     }
 
     xr_string JsonString((const char*)Reader->pointer(), Reader->length());
-    nlohmann::json Json = nlohmann::json::parse(JsonString.c_str());;
+    nlohmann::json Json = nlohmann::json::parse(JsonString.c_str());
 
     if (!Json.contains("Items"))
     {

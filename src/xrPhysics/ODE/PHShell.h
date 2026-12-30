@@ -91,7 +91,7 @@ public:
 
     virtual void add_Joint(CPhysicsJoint* J) override;
 
-    virtual CPHIsland* PIsland() override {return &Island();};
+    virtual CPHIsland* PIsland() override {return &Island();}
     virtual void applyImpulseTrace(const Fvector& pos, const Fvector& dir, float val) override;
 
     virtual void Update() override;
@@ -99,10 +99,10 @@ public:
     virtual void Activate(const Fmatrix& m0, float dt01, const Fmatrix& m2,bool disable=false) override;
     virtual void Activate(const Fmatrix &transform,const Fvector& lin_vel,const Fvector& ang_vel,bool disable=false) override;
     virtual void Activate(bool disable=false, bool not_set_bone_callbacks = false) override;
-    virtual void Activate(const Fmatrix& start_from, bool disable=false) override {};
+    virtual void Activate(const Fmatrix& start_from, bool disable=false) override {}
 
 
-    virtual CPhysicsShellAnimator* PPhysicsShellAnimator() override {return m_pPhysicsShellAnimatorC;};
+    virtual CPhysicsShellAnimator* PPhysicsShellAnimator() override {return m_pPhysicsShellAnimatorC;}
 
 private:
             void activate(bool disable);
@@ -133,7 +133,7 @@ public:
     virtual void SetSmall() override;
     virtual void SetIgnoreSmall() override;
 
-    virtual const CLBits& collide_bits()const override { return CPHObject::collide_bits();};
+    virtual const CLBits& collide_bits()const override { return CPHObject::collide_bits();}
     virtual const _flags<CLClassBits>& collide_class_bits()const override {return CPHObject::collide_class_bits(); }
 
     virtual void setMass(float M) override;
@@ -240,14 +240,14 @@ public:
     virtual void CollideSelf() override;
     virtual void PhDataUpdate(dReal step) override;
     virtual void PhTune(dReal step) override;
-    virtual void InitContact(dContact* c,bool &do_collide,u16 /*material_idx_1*/,u16 /*material_idx_2*/) override {};
+    virtual void InitContact(dContact* c,bool &do_collide,u16 /*material_idx_1*/,u16 /*material_idx_2*/) override {}
     virtual void FreezeContent() override;
     virtual void UnFreezeContent() override;
     virtual void Freeze() override;
     virtual void UnFreeze() override;
     virtual void NetInterpolationModeON() override {CPHObject::NetInterpolationON();}
     virtual void NetInterpolationModeOFF() override {CPHObject::NetInterpolationOFF();}
-    virtual void StepFrameUpdate(dReal step){};
+    virtual void StepFrameUpdate(dReal step){}
     virtual CPHMoveStorage* MoveStorage() override {return &m_traced_geoms;}
     virtual void build_FromKinematics(IKinematics* K,BONE_P_MAP* p_geting_map=NULL) override;
     virtual void preBuild_FromKinematics(IKinematics* K,BONE_P_MAP* p_geting_map) override;

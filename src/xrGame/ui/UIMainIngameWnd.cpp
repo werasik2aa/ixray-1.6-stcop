@@ -877,7 +877,7 @@ void CUIMainIngameWnd::Update()
         {
             UIPdaOnline->SetText("");
         }
-    };
+    }
 
     bool b_God = (GodMode() || (!lookat_player))? true : lookat_player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE);
     if (b_God)
@@ -1357,7 +1357,7 @@ void CUIMainIngameWnd::UpdatePickUpItem()
     {
         UIPickUpItemIcon->Show(false);
         return;
-    };
+    }
 
     shared_str sect_name = m_pPickUpItem->object().cNameSect();
     InventoryIconParams icons_struct = GetInventoryIconParams(sect_name.c_str());
@@ -1441,7 +1441,7 @@ void CUIMainIngameWnd::UpdatePickUpItem()
 
     UIPickUpItemIcon->SetStretchTexture(true);
     UIPickUpItemIcon->Show(true);
-};
+}
 
 void CUIMainIngameWnd::OnConnected()
 {

@@ -283,7 +283,7 @@ void CUIDemoPlayControl::OnRepeatRewind(CUIWindow* w, void* d)
         };break;
     default:
         NODEFAULT;
-    }; //switch (m_last_rewind_query)
+    } //switch (m_last_rewind_query)
 
     if (rewind_result)
         UIStartRewind();

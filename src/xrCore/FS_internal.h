@@ -86,13 +86,13 @@ public:
                 R_ASSERT3(W==1,"Can't write mem block to file. Disk maybe full.", error);
             }
         }
-    };
+    }
     // virtual void	seek		(u32 pos)	{	if (0!=hf) fseek(hf,pos,SEEK_SET);		};
     // virtual u32		tell		()			{	return (0!=hf)?ftell(hf):0;				};
-    virtual void seek(size_t pos) override { if (nullptr != hf) xr_fseek(hf, pos, SEEK_SET); };
-    virtual size_t tell() override { return (nullptr != hf) ? xr_ftell(hf) : 0; };
+    virtual void seek(size_t pos) override { if (nullptr != hf) xr_fseek(hf, pos, SEEK_SET); }
+    virtual size_t tell() override { return (nullptr != hf) ? xr_ftell(hf) : 0; }
     virtual bool valid() override { return (nullptr != hf); }
-    virtual void flush() override { if (hf) fflush(hf); };
+    virtual void flush() override { if (hf) fflush(hf); }
 };
 
 // It automatically frees memory after destruction

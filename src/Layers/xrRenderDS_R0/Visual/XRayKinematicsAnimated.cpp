@@ -344,7 +344,7 @@ CBlend* CDS0_KinematicsAnimated::LL_PlayCycle(u16 part, MotionID motion_ID, bool
     CPartDef& P = (*m_Partition)[part];
     CBlend* B = IBlend_Create();
 
-    ;
+
     IBlendSetup(*B, part, channel, motion_ID, bMixing, blendAccrue, blendFalloff, Speed, noloop, Callback, CallbackParam);
     for (u32 i = 0; i < P.bones.size(); i++)
         Bone_Motion_Start_IM((*bones)[P.bones[i]], B);
@@ -434,7 +434,7 @@ CBlend* CDS0_KinematicsAnimated::LL_PlayFX(u16 bone, MotionID motion_ID, float b
     if (BI_NONE == bone) bone = iRoot;
 
     CBlend* B = IBlend_Create();
-    ;
+
     IFXBlendSetup(*B, motion_ID, blendAccrue, blendFalloff, Power, Speed, bone);
     Bone_Motion_Start((*bones)[bone], B);
 
@@ -735,7 +735,7 @@ void CDS0_KinematicsAnimated::IBlend_Startup()
 CBlend* CDS0_KinematicsAnimated::IBlend_Create()
 {
     UpdateTracks();
-    ;
+
     CBlend* I = blend_pool.begin(), * E = blend_pool.end();
     for (; I != E; I++)
         if (I->blend_state() == CBlend::eFREE_SLOT) return I;

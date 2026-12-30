@@ -223,7 +223,7 @@ void CUIFrameWindow::DrawElements()
     draw_rect(LTp, RBp, LTt, RBt, m_texture_color, ts);
 
     tmp.lt.x = rect.rb.x - m_tex_rect[fmRT].width();
-    tmp.lt.y = rect.lt.y;;
+    tmp.lt.y = rect.lt.y;
     get_points(tmp, fmRT, LTp, RBp, LTt, RBt);
     draw_rect(LTp, RBp, LTt, RBt, m_texture_color, ts);
 
@@ -256,7 +256,7 @@ void CUIFrameWindow::DrawElements()
         draw_tile_line(tmp, fmL, false, ts);
 
         tmp.lt.x = rect.rb.x-m_tex_rect[fmR].width();
-        tmp.lt.y = rect.lt.y+m_tex_rect[fmRT].height();;
+        tmp.lt.y = rect.lt.y+m_tex_rect[fmRT].height();
         tmp.rb.x = rect.rb.x;
         tmp.rb.y = rect.rb.y-m_tex_rect[fmRB].height();
         draw_tile_line(tmp, fmR, false, ts);

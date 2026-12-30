@@ -28,12 +28,12 @@ public:
     CUIRadialMenu();
     virtual ~CUIRadialMenu() override = default;
 
-    virtual void Init() {};
+    virtual void Init() {}
     virtual void Init(CUIXml* pXml);
     virtual void TryActivateSelectedSector() { }
     virtual void Show(bool status) override;
 
-    virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action) override { return false; };
+    virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action) override { return false; }
 
     virtual bool StopAnyMove() override { return false; }
     virtual bool NeedCursor()const override { return false; }

@@ -14,7 +14,7 @@ namespace smart_cover
 {
     class cover;
     class loophole;
-};
+}
 
 class CGameObject;
 class stalker_movement_manager_smart_cover;

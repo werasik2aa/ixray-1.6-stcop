@@ -147,7 +147,7 @@ void CActor::PickupModeUpdate_COD()
         }
 
         return;
-    };
+    }
 
     Fmatrix project, view, transform;
     view.build_camera_dir(CamPivot, cam_Active()->vDirection, cam_Active()->vNormal);
@@ -191,7 +191,7 @@ void CActor::PickupModeUpdate_COD()
         {
             maxlen = len;
             pNearestItem = pIItem;
-        };
+        }
     }
 
     if (pNearestItem != nullptr)
@@ -226,7 +226,7 @@ void CActor::PickupModeUpdate_COD()
         //подбирание объекта
         Game().SendPickUpEvent(ID(), pNearestItem->object().ID());
     }
-};
+}
 
 void CActor::Check_for_AutoPickUp()
 {

@@ -48,7 +48,7 @@ public:
             void InitArrowStepper(Fvector2 pos, Fvector2 size);
     virtual void Enable(bool status);
             void SetInvert(bool v){m_b_invert=v;}
-            bool GetInvert() const {return m_b_invert;};
+            bool GetInvert() const {return m_b_invert;}
             void SetStep(float step);
             void SetMagnitude(float magnitude);
             bool GetCheck() const;

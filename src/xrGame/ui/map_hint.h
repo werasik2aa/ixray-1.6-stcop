@@ -15,8 +15,8 @@ class CUIMapLocationHint final : public CUIFrameWindow
     associative_vector<shared_str, CUIStatic*> m_info;
     void SetInfoMode(u8 mode);
 public:
-                    CUIMapLocationHint():m_owner(NULL){};
-    virtual ~CUIMapLocationHint() override {};
+                    CUIMapLocationHint():m_owner(NULL){}
+    virtual ~CUIMapLocationHint() override {}
 
     void Init(CUIXml& uiXml, const char* path);
 
@@ -24,7 +24,7 @@ public:
     void SetInfoMSpot(CMapSpot* spot);
     void SetInfoTask(CGameTask* task);
 
-    virtual void Draw() override {return;};
+    virtual void Draw() override {return;}
             void Draw_();
     void SetOwner(CUIWindow* w) {m_owner = w;}
     CUIWindow* GetOwner() {return m_owner;}

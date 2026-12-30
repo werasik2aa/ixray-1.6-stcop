@@ -114,7 +114,7 @@ void CUIChangeWeather::ParseWeather()
     {
         AddWeather((*it).m_weather_name, (*it).m_start_time);
     }
-};
+}
 
 void CUIChangeWeather::AddWeather(const shared_str& weather, const shared_str& time){
 //	m_data[weather_counter].m_text->SetTextST	(weather.c_str());

@@ -86,7 +86,7 @@ inline float CStalkerVelocityCollection::velocity(
             return (m_panic);
         };
         default : NODEFAULT;
-    };
+    }
 #ifdef DEBUG
     volatile float a = 0.f;
     volatile float b = 0.f;

@@ -100,7 +100,7 @@ void try_change_current_entity()
         {
             maxlen = len;
             nearest_agent = current;
-        };
+        }
     }
 
     if (!nearest_agent)
@@ -238,7 +238,7 @@ const char* danger_type(const CDangerObject::EDangerType &danger_type)
         case CDangerObject::eDangerTypeEnemySound : return ("enemy sound");
         case CDangerObject::eDangerTypeBurning : return ("burning");
         default : NODEFAULT;
-    };
+    }
     return ("");
 }
 #ifdef DEBUG
@@ -1531,7 +1531,7 @@ static void draw_animation_bones(CAI_Stalker& self, Fmatrix const& transform, IK
         );
 
     callback_param param2;
-    param2.transform = Fmatrix(transform).invert().mulB_43(shoulder_offset).mulB_43(Fmatrix(transform));;
+    param2.transform = Fmatrix(transform).invert().mulB_43(shoulder_offset).mulB_43(Fmatrix(transform));
     param2.xform = transform;
     param2.kinematics = kinematics;
     param2.bone_id = shoulder_bone_id;

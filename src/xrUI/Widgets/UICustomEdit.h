@@ -29,7 +29,7 @@ public:
     virtual void Show(bool status);
 
             void CaptureFocus(bool bCapture);
-            void SetNextFocusCapturer(CUICustomEdit* next_capturer) { m_next_focus_capturer = next_capturer; };
+            void SetNextFocusCapturer(CUICustomEdit* next_capturer) { m_next_focus_capturer = next_capturer; }
 
             void ClearText();
     virtual void SetText(const char* str);

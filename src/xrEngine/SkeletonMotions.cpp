@@ -309,7 +309,7 @@ bool motions_value::load(const char* N, IReader* data, vecBones* bones)
                     {
                         M._keysT8.Set(MS->pointer());
                         MS->advance(dwLen * sizeof(CKeyQT8));
-                    };
+                    }
 
                     MS->r_fvector3(M._sizeT);
                     MS->r_fvector3(M._initT);

@@ -237,12 +237,12 @@ void CStats::Show()
         //////////////////////////////////////////////////////////////////////////
         // process PURE STATS
         pFont->OnRender();
-    };
+    }
 
     if ( /*psDeviceFlags.test(rsStatistic) ||*/ psDeviceFlags.test(rsCameraPos)){
         _draw_cam_pos(pFont);
         pFont->OnRender();
-    };
+    }
 #ifdef DEBUG
     //////////////////////////////////////////////////////////////////////////
     // PERF ALERT

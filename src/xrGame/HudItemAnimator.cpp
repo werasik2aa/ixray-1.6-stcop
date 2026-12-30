@@ -333,7 +333,7 @@ void CBackpackAnimator::OnAnimationEnd(u8 state)
             CHudStateAnimator::OnAnimationEnd(state);
             break;
         }
-    };
+    }
 }
 
 void CBackpackAnimator::SwitchAnimator()

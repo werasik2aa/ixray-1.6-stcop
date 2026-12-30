@@ -23,14 +23,14 @@ float g_sv_tdm_fFriendlyFireModifier = 1.0f;
 int g_sv_tdm_iTeamKillLimit = 3;
 bool g_sv_tdm_bTeamKillPunishment = true;
 //-------------------------------------------------------
-bool game_sv_TeamDeathmatch::isFriendlyFireEnabled() {return (int(g_sv_tdm_fFriendlyFireModifier*100.0f) > 0);};
-float game_sv_TeamDeathmatch::GetFriendlyFire() { return (int(g_sv_tdm_fFriendlyFireModifier*100.0f) > 0) ? g_sv_tdm_fFriendlyFireModifier : 0.0f;};
-bool game_sv_TeamDeathmatch::Get_AutoTeamBalance() {return g_sv_tdm_bAutoTeamBalance ; };
-bool game_sv_TeamDeathmatch::Get_AutoTeamSwap() {return g_sv_tdm_bAutoTeamSwap ; };
-bool game_sv_TeamDeathmatch::Get_FriendlyIndicators() {return g_sv_tdm_bFriendlyIndicators ; };
-bool game_sv_TeamDeathmatch::Get_FriendlyNames() {return g_sv_tdm_bFriendlyNames ; };
-int game_sv_TeamDeathmatch::Get_TeamKillLimit() {return g_sv_tdm_iTeamKillLimit ; };
-bool game_sv_TeamDeathmatch::Get_TeamKillPunishment() {return g_sv_tdm_bTeamKillPunishment ; };
+bool game_sv_TeamDeathmatch::isFriendlyFireEnabled() {return (int(g_sv_tdm_fFriendlyFireModifier*100.0f) > 0);}
+float game_sv_TeamDeathmatch::GetFriendlyFire() { return (int(g_sv_tdm_fFriendlyFireModifier*100.0f) > 0) ? g_sv_tdm_fFriendlyFireModifier : 0.0f;}
+bool game_sv_TeamDeathmatch::Get_AutoTeamBalance() {return g_sv_tdm_bAutoTeamBalance ; }
+bool game_sv_TeamDeathmatch::Get_AutoTeamSwap() {return g_sv_tdm_bAutoTeamSwap ; }
+bool game_sv_TeamDeathmatch::Get_FriendlyIndicators() {return g_sv_tdm_bFriendlyIndicators ; }
+bool game_sv_TeamDeathmatch::Get_FriendlyNames() {return g_sv_tdm_bFriendlyNames ; }
+int game_sv_TeamDeathmatch::Get_TeamKillLimit() {return g_sv_tdm_iTeamKillLimit ; }
+bool game_sv_TeamDeathmatch::Get_TeamKillPunishment() {return g_sv_tdm_bTeamKillPunishment ; }
 //-------------------------------------------------------
 void game_sv_TeamDeathmatch::Create(shared_str& options)
 {
@@ -110,7 +110,7 @@ u32 game_sv_TeamDeathmatch::GetPlayersCountInTeams(u8 team)
     tmp_functor.count = 0;
     m_server->ForEachClientDo(tmp_functor);
     return tmp_functor.count;
-};
+}
 
 bool game_sv_TeamDeathmatch::TeamSizeEqual()
 {
@@ -140,7 +140,7 @@ struct lowest_player_functor //for autoteam balance
         {
             lowest_score = ps->frags();
             lowest_player = l_pC;
-        };
+        }
     }
 };
 
@@ -182,7 +182,7 @@ void game_sv_TeamDeathmatch::AutoBalanceTeams()
     {
         MinTeam = 0;
         MaxTeam = 1;
-    };
+    }
 
     NumToMove = (tmp_functor.l_teams[MaxTeam] - tmp_functor.l_teams[MinTeam]) / 2;
     if (!NumToMove) return;
@@ -198,7 +198,7 @@ void game_sv_TeamDeathmatch::AutoBalanceTeams()
         ps->team = u8((MinTeam+1) & 0x00ff);
         NumToMove--;
     }
-};
+}
 
 void game_sv_TeamDeathmatch::OnRoundStart()
 {
@@ -213,7 +213,7 @@ void game_sv_TeamDeathmatch::OnRoundStart()
         teams_swaped = false;
     }
     inherited::OnRoundStart();
-};
+}
 
 void game_sv_TeamDeathmatch::OnRoundEnd()
 {
@@ -225,7 +225,7 @@ void game_sv_TeamDeathmatch::OnRoundEnd()
             m_bMapNeedRotation = false;
         }
     }
-};
+}
 
 
 void game_sv_TeamDeathmatch::OnPlayerConnect(ClientID id_who)
@@ -271,7 +271,7 @@ void game_sv_TeamDeathmatch::OnPlayerConnectFinished(ClientID id_who)
     Send_Anomaly_States(id_who);
 
     xrCData->net_Ready = true;
-};
+}
 
 void game_sv_TeamDeathmatch::OnPlayerSelectTeam(NET_Packet& P, ClientID sender)
 {
@@ -280,7 +280,7 @@ void game_sv_TeamDeathmatch::OnPlayerSelectTeam(NET_Packet& P, ClientID sender)
     P.r_s16(l_team);
     OnPlayerChangeTeam(l_pC->ID, l_team);
     //-------------------------------------------------
-};
+}
 
 void game_sv_TeamDeathmatch::OnPlayerChangeTeam(ClientID id_who, s16 team)
 {
@@ -299,7 +299,7 @@ void game_sv_TeamDeathmatch::OnPlayerChangeTeam(ClientID id_who, s16 team)
             {
                 team = AutoTeam();
             }
-    };
+    }
     //-----------------------------------------------------
     NET_Packet Px;
     GenerateGameMessage(Px);
@@ -431,9 +431,9 @@ KILL_RES game_sv_TeamDeathmatch::GetKillResult(game_PlayerState* pKiller, game_P
     default:
         {
         }break;
-    };
+    }
     return Res;
-};
+}
 
 bool game_sv_TeamDeathmatch::OnKillResult(KILL_RES KillResult, game_PlayerState* pKiller, game_PlayerState* pVictim)
 {
@@ -455,7 +455,7 @@ bool game_sv_TeamDeathmatch::OnKillResult(KILL_RES KillResult, game_PlayerState*
         }break;
     }
     return res;
-};
+}
 
 
 bool game_sv_TeamDeathmatch::checkForFragLimit()
@@ -463,7 +463,7 @@ bool game_sv_TeamDeathmatch::checkForFragLimit()
     if (g_sv_dm_dwFragLimit && ((teams[0].score >= g_sv_dm_dwFragLimit)||(teams[1].score >= g_sv_dm_dwFragLimit))){
         OnFraglimitExceed();
         return true;
-    };
+    }
     return false;
 }
 
@@ -475,7 +475,7 @@ u32 game_sv_TeamDeathmatch::RP_2_Use(CSE_Abstract* E)
 
     u32 Team = u32(pA->g_team());
     return (rpoints[Team].size()) ? Team : 0;
-};
+}
 
 void game_sv_TeamDeathmatch::OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS)
 {
@@ -491,12 +491,12 @@ void game_sv_TeamDeathmatch::OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter,
         }
     }
     inherited::OnPlayerHitPlayer_Case(ps_hitter, ps_hitted, pHitS);
-};
+}
 
 void game_sv_TeamDeathmatch::OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
     inherited::OnPlayerHitPlayer(id_hitter, id_hitted, P);
-};
+}
 
 void game_sv_TeamDeathmatch::LoadTeams()
 {
@@ -505,13 +505,13 @@ void game_sv_TeamDeathmatch::LoadTeams()
     {
         R_ASSERT2(0, "No section for base weapon cost for this type of the Game!");
         return;
-    };
+    }
     m_strWeaponsData->Load(m_sBaseWeaponCostSection);
 
     LoadTeamData("teamdeathmatch_team0");
     LoadTeamData("teamdeathmatch_team1");
     LoadTeamData("teamdeathmatch_team2");
-};
+}
 
 void game_sv_TeamDeathmatch::Update()
 {
@@ -527,7 +527,7 @@ void game_sv_TeamDeathmatch::Update()
                 OnRoundEnd(); // eRoundEnd_Finish
             }
         } break;
-    };
+    }
 }
 extern int g_sv_Skip_Winner_Waiting;
 bool game_sv_TeamDeathmatch::HasChampion()
@@ -570,12 +570,12 @@ void game_sv_TeamDeathmatch::ReadOptions(shared_str &options)
 static bool g_bConsoleCommandsCreated_TDM = false;
 void game_sv_TeamDeathmatch::ConsoleCommands_Create()
 {
-};
+}
 
 void game_sv_TeamDeathmatch::ConsoleCommands_Clear()
 {
     inherited::ConsoleCommands_Clear();
-};
+}
 
 void game_sv_TeamDeathmatch::AutoSwapTeams()
 {
@@ -660,12 +660,12 @@ bool game_sv_TeamDeathmatch::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *item)
         if (g_sv_dm_bPDAHunt && actor->owner && actor->owner->ps)
         {
             Player_AddBonusMoney(actor->owner->ps, pSettings->read_if_exists<s32>("mp_bonus_money", "pda_taken",0), SKT_PDA);
-        };
+        }
 
         //-------------------------------
         return false;
 
-    };
+    }
     //---------------------------------------------------------------
     return true;
 }
@@ -732,7 +732,7 @@ void game_sv_TeamDeathmatch::OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *item
                 game_sv_mp::RejectGameItem(item);
             });
 
-    };
+    }
 }
 
 

@@ -41,7 +41,7 @@ public:
     ~CAgentManager();
 
     void update();
-    shared_str cName() const { return "agent_manager"; };
+    shared_str cName() const { return "agent_manager"; }
     void remove_links(CObject* object);
 
 public:

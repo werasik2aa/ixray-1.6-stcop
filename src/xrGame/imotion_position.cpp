@@ -39,7 +39,7 @@ blend(0),
 shell_motion_has_history(false)
 {
 
-};
+}
 
 static void interactive_motion_diag(const char* message, const CBlend &b, CPhysicsShell *s, float time_left)
 {
@@ -452,7 +452,7 @@ class sblend_save
     CBlend sv;
     CBlend *b;
 public:
-    sblend_save(): b(0){};
+    sblend_save(): b(0){}
     void save(CBlend *B)
     {
         b = B;

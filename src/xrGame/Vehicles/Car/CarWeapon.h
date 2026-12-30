@@ -36,15 +36,15 @@ protected:
 
     virtual void UpdateFire();
     virtual void OnShot();
-    virtual bool IsHudModeNow() override {return false;};
+    virtual bool IsHudModeNow() override {return false;}
     // The base declarations take the shell-point invalidation flag. Matching it
     // here is required: a signature without the parameter hides the base method
     // instead of overriding it, so the shot particles and muzzle light would use
     // the base stubs and spawn at the world origin.
-    virtual const Fvector& get_CurrentFirePoint(bool need_invalidate = false) override {return m_fire_xform.c;};
-    virtual const Fmatrix& get_ParticlesXFORM(bool need_invalidate = false) override {return m_fire_xform;};
-    bool HasMGun(){return m_AvlblMgun;};
-    bool HasRockets(){return m_AvlblRockets;};
+    virtual const Fvector& get_CurrentFirePoint(bool need_invalidate = false) override {return m_fire_xform.c;}
+    virtual const Fmatrix& get_ParticlesXFORM(bool need_invalidate = false) override {return m_fire_xform;}
+    bool HasMGun(){return m_AvlblMgun;}
+    bool HasRockets(){return m_AvlblRockets;}
     ALife::_OBJECT_ID GetInitiatorID();
     bool inited;
     CCar* m_pcar;
@@ -60,18 +60,18 @@ public:
                 void LoadParams(LPCSTR section);
                 void UpdateCL();
                 void UpdateFireDir(const Fvector &dir);
-                bool IsDirByCam(){return m_fire_dir_by_cam;};
+                bool IsDirByCam(){return m_fire_dir_by_cam;}
             void startRocket();
-            void StartFire(){if (HasMGun())ISO::FireStart();};
-            void EndFire(){if (HasMGun()){ISO::FireEnd(); StopCamRecoil();}};
+            void StartFire(){if (HasMGun())ISO::FireStart();}
+            void EndFire(){if (HasMGun()){ISO::FireEnd(); StopCamRecoil();}}
             void RemoveCamRecoil();
-            void LightStop(){if (HasMGun() && ISO::m_bLightShotEnabled)ISO::StopLight();};
-    const Fvector& FirePoint(){return m_fire_xform.c;};
-    const Fvector& FireDir(){return m_fire_xform.k;};
-            void Render_internal(){if (HasMGun())ISO::RenderLight();};
-    float GetDispersion(){if (HasMGun())return ISO::fireDispersionBase * m_Ammo->param_s.kDisp; return 0.0f;};
-    bool HasValid(){return inited;};
-    bool HasFire(){return ISO::bWorking;};
+            void LightStop(){if (HasMGun() && ISO::m_bLightShotEnabled)ISO::StopLight();}
+    const Fvector& FirePoint(){return m_fire_xform.c;}
+    const Fvector& FireDir(){return m_fire_xform.k;}
+            void Render_internal(){if (HasMGun())ISO::RenderLight();}
+    float GetDispersion(){if (HasMGun())return ISO::fireDispersionBase * m_Ammo->param_s.kDisp; return 0.0f;}
+    bool HasValid(){return inited;}
+    bool HasFire(){return ISO::bWorking;}
     void SwitchAmmoType();
     bool unlimited_ammo();
 
@@ -96,7 +96,7 @@ public:
     xr_vector<int> m_aFireModes;
     int m_iCurFireMode;
     int m_iShotsCount;
-    int GetFireMode(){if (m_aFireModes.size())return m_aFireModes[m_iCurFireMode]; return 0; };
+    int GetFireMode(){if (m_aFireModes.size())return m_aFireModes[m_iCurFireMode]; return 0; }
 
     float m_sndReloadTTotal;
     float m_sndReloadSTime;
@@ -120,8 +120,8 @@ class CCarTurret
 protected:
     void SetBoneCallbacks();
     void ResetBoneCallbacks();
-    bool HasMGun(){return m_AvlblMgun;};
-    bool HasRockets(){return m_AvlblRockets;};
+    bool HasMGun(){return m_AvlblMgun;}
+    bool HasRockets(){return m_AvlblRockets;}
     bool inited;
     CCar* m_pcar;
     bool m_bActive;
@@ -174,22 +174,22 @@ public:
             void Action(int id, u32 flags);
             void SetParam(int id, Fvector2 val);
             void SetParam(int id, Fvector val);
-            bool AllowFire(){return m_cur_gun->m_allow_fire;};
+            bool AllowFire(){return m_cur_gun->m_allow_fire;}
             float FireDirDiff();
             IC bool IsActive() const {return m_bActive;}
-            float _height() const {return m_weapon_h;};
-            const Fvector& ViewCameraPos(){return m_cam_xform.c;};
-            const Fvector& ViewCameraDir(){return m_cam_xform.k;};
-            const Fvector& ViewCameraNorm(){return m_cam_xform.i;};
+            float _height() const {return m_weapon_h;}
+            const Fvector& ViewCameraPos(){return m_cam_xform.c;}
+            const Fvector& ViewCameraDir(){return m_cam_xform.k;}
+            const Fvector& ViewCameraNorm(){return m_cam_xform.i;}
             // UNUSED: ViewCameraMatx
             // const Fmatrix&	ViewCameraMatx		(){return m_cam_xform;};
-            CCameraBase* Camera(){return camera;};
-            bool CameraEnabled(){return !!(m_cam_bone != BI_NONE);};
-            bool CombinedInput(){return m_combine_input;};
+            CCameraBase* Camera(){return camera;}
+            bool CameraEnabled(){return !!(m_cam_bone != BI_NONE);}
+            bool CombinedInput(){return m_combine_input;}
             bool HasPhysical(){return !!(JointGun && JointGun->bActive && JointTurret && JointTurret->bActive); }
-            CCarWeapon* GetCurrGun(){if (GetGunsSize())return m_cur_gun; return NULL;};
-            float GetDispersion(){if (GetGunsSize())return m_cur_gun->GetDispersion(); return 0.0f;};
-            int GetGunsSize(){return m_turret_guns.size();};
+            CCarWeapon* GetCurrGun(){if (GetGunsSize())return m_cur_gun; return NULL;}
+            float GetDispersion(){if (GetGunsSize())return m_cur_gun->GetDispersion(); return 0.0f;}
+            int GetGunsSize(){return m_turret_guns.size();}
             void SetGun(int val);
             // UNUSED: SetPrevGun / SetNextGun
             // void			SetPrevGun			();

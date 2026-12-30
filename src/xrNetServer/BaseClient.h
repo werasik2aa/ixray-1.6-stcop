@@ -80,16 +80,16 @@ private:
 protected:
     virtual bool IsConnectionInit() { return true; }
 
-    void SetClientID(ClientID const & local_client) { net_ClientID = local_client; };
+    void SetClientID(ClientID const & local_client) { net_ClientID = local_client; }
 
     void ParseConnectionOptions(const char* options, ClientConnectionOptions& out);
-    virtual bool CreateConnection(ClientConnectionOptions& opt) { return true; };
-    virtual void DestroyConnection() {};
+    virtual bool CreateConnection(ClientConnectionOptions& opt) { return true; }
+    virtual void DestroyConnection() {}
 
     bool Sync_Thread();
     void Sync_Average();
-    virtual bool GetPendingMessagesCount(DWORD& dwPending) { return true; };
-    virtual bool SendPingMessage(MSYS_PING& clPing) { return true; };
+    virtual bool GetPendingMessagesCount(DWORD& dwPending) { return true; }
+    virtual bool SendPingMessage(MSYS_PING& clPing) { return true; }
 
     virtual void SendTo_LL(void* data, u32 size, u32 dwFlags = DPNSEND_GUARANTEED, u32 dwTimeout = 0) {}
 
@@ -99,7 +99,7 @@ public:
     void SetDirectConnection(bool enabled) { DirectConnection = enabled; DirectConnectionConfigured = true; }
     bool UseDirectConnection() const { return DirectConnectionConfigured ? DirectConnection : psNET_direct_connect; }
 
-    ClientID const & GetClientID() { return net_ClientID; };
+    ClientID const & GetClientID() { return net_ClientID; }
 
     bool net_isCompleted_Connect() const { return net_Connected == EnmConnectionCompleted; }
     bool net_isFails_Connect() const { return net_Connected == EnmConnectionFails; }
@@ -112,7 +112,7 @@ public:
 
     bool net_HasBandwidth();
 
-    bool net_IsSyncronised() const { return net_Syncronised; };
+    bool net_IsSyncronised() const { return net_Syncronised; }
     void net_Syncronize();
 
     // receive
@@ -127,14 +127,14 @@ public:
 
     virtual void OnMessage(void* data, u32 size);
     void ReceiveLocalPacket(const void* data, u32 size);
-    virtual void OnInvalidHost() {};
-    virtual void OnInvalidPassword() {};
-    virtual void OnSessionFull() {};
-    virtual void OnConnectRejected() {};
+    virtual void OnInvalidHost() {}
+    virtual void OnInvalidPassword() {}
+    virtual void OnSessionFull() {}
+    virtual void OnConnectRejected() {}
 
 
     virtual const char* GetMsgId2Name(u16 ID) { return ""; }
-    virtual void OnSessionTerminate(const char* reason) {};
+    virtual void OnSessionTerminate(const char* reason) {}
 
     virtual bool GetServerAddress(ip_address& pAddress, DWORD* pPort) { return false; }
 
@@ -148,7 +148,7 @@ public:
     //IC void				    timeServer_Correct(u32 sv_time, u32 cl_time);
 
     // statistic
-    void ClearStatistic() { net_Statistic.Clear(); };
+    void ClearStatistic() { net_Statistic.Clear(); }
     IClientStatistic& GetStatistic() { return net_Statistic; }
     virtual void UpdateStatistic() {}
 };

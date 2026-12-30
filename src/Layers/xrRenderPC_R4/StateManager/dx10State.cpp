@@ -39,7 +39,7 @@ dx10State* dx10State::Create(SimulatorStates& state_code)
 
     pState->m_pRasterizerState = (ID3DRasterizerState*)GRHI->StateManager->GetCache(ERHI_STATE_CACHE_TYPE::RS, &DescRS);
     pState->m_pDepthStencilState = (ID3DDepthStencilState*)GRHI->StateManager->GetCache(ERHI_STATE_CACHE_TYPE::DS, &DescDS);
-    pState->m_pBlendState = (ID3DBlendState*)GRHI->StateManager->GetCache(ERHI_STATE_CACHE_TYPE::BS, &DescBS);;
+    pState->m_pBlendState = (ID3DBlendState*)GRHI->StateManager->GetCache(ERHI_STATE_CACHE_TYPE::BS, &DescBS);
     //ID3DxxDevice::CreateSamplerState
 
     //	Create samplers here

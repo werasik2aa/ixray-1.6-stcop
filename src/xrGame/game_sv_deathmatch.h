@@ -19,7 +19,7 @@ protected:
         bool bFreezed;
 
         RPointData(u32 ID, float Dist, bool Freezed):
-        PointID(ID),MinEnemyDist(Dist), bFreezed(Freezed){};
+        PointID(ID),MinEnemyDist(Dist), bFreezed(Freezed){}
         IC bool operator<(const RPointData &x) const
         {
             if (bFreezed && !x.bFreezed) return false;
@@ -111,13 +111,13 @@ public:
     virtual ~game_sv_Deathmatch() override;
     void Create(shared_str &options) override;
 
-    const char* type_name() const override { return "deathmatch";};
+    const char* type_name() const override { return "deathmatch";}
     void net_Export_State(NET_Packet& P, ClientID id_to) override;
 
     void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;
 
     virtual void OnTeamScore(u32 /**team/**/, bool) ; // команда выиграла
-    virtual void OnTeamsInDraw() {}; // ничья
+    virtual void OnTeamsInDraw() {} // ничья
 
     // Events
     void OnRoundStart() override; // старт раунда
@@ -144,7 +144,7 @@ public:
     virtual void OnGiveBonus(KILL_RES KillResult, game_PlayerState* pKiller, game_PlayerState* pVictim, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA);
     virtual void Processing_Victim(game_PlayerState* pVictim, game_PlayerState* pKiller);
     virtual void Victim_Exp(game_PlayerState* pVictim);
-    bool CheckTeams() override { return false; };
+    bool CheckTeams() override { return false; }
     void OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA) override;
 
     void OnPlayer_Sell_Item(ClientID id_who, NET_Packet &P) override;
@@ -178,7 +178,7 @@ public:
     virtual void LoadSkinsForTeam(const shared_str& caSection, TEAM_SKINS_NAMES* pTeamSkins);
     virtual void LoadDefItemsForTeam(const shared_str& caSection, /*TEAM_WPN_LIST *pWpnList,*/ DEF_ITEMS_LIST* pDefItems);
 
-    virtual char* GetAnomalySetBaseName() {return (char*) "deathmatch_game_anomaly_sets";};
+    virtual char* GetAnomalySetBaseName() {return (char*) "deathmatch_game_anomaly_sets";}
     virtual void LoadAnomalySets();
 
                 void LoadItemRespawns();
@@ -208,7 +208,7 @@ public:
     virtual bool IsAnomaliesEnabled();
     virtual u32 GetAnomaliesTime();
 
-    virtual u32 GetNumTeams() override {return (u32)teams.size();};
+    virtual u32 GetNumTeams() override {return (u32)teams.size();}
 
     // adtitional methods for predicates
     void RespawnPlayerAsSpectator(IClient* client);

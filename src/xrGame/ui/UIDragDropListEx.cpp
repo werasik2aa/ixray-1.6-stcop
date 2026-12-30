@@ -861,12 +861,12 @@ void CUIDragDropListEx::SetCellsHorizAlignment(xr_string alignment)
 Ivector2 CUIDragDropListEx::PickCell(const Fvector2& abs_pos)
 {
     return m_container->PickCell(abs_pos);
-};
+}
 
 CUICell& CUIDragDropListEx::GetCellAt(const Ivector2& pos)
 {
     return m_container->GetCellAt(pos);
-};
+}
 
 bool CUIDragDropListEx::MoveSelector(eUIDirection4 dir)
 {

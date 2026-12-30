@@ -7,13 +7,13 @@ void xrGameSpyServer::QR2_Init(int PortID)
 {
     if (!m_QR2.Init(PortID, m_iReportToMasterServer, this)) return;
     m_bQR2_Initialized = true;
-};
+}
 
 void xrGameSpyServer::QR2_ShutDown()
 {
     m_bQR2_Initialized = false;
     m_QR2.ShutDown(nullptr);
-};
+}
 
 //------------------------------- CD_Key -----------------------------
 
@@ -21,13 +21,13 @@ void xrGameSpyServer::CDKey_Init()
 {
     if (!m_GCDServer.Init()) return;
     m_bCDKey_Initialized = true;
-};
+}
 
 void xrGameSpyServer::CDKey_ShutDown()
 {
     m_GCDServer.ShutDown();
     m_bCDKey_Initialized = false;
-};
+}
 
 //generate a rand nchar challenge
 
@@ -56,7 +56,7 @@ void xrGameSpyServer::OnCDKey_Validation(int LocalID, int res, char* errormsg)
     Msg("xrGS::CDKey: Validation successful - <%s>", errormsg);
 #endif // #ifndef MASTER_GOLD
     Check_GameSpy_CDKey_Success(CL);
-};
+}
 
 void xrGameSpyServer::OnCDKey_ReValidation(int LocalID, int hint, char* challenge)
 {

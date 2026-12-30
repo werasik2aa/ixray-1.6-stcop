@@ -120,7 +120,7 @@ bool XRNETSERVER_API g_net_compressor_gather_stats;
 
 class CCC_Restart : public IConsole_Command {
 public:
-                    CCC_Restart(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_Restart(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -137,7 +137,7 @@ public:
 
 class CCC_RestartFast : public IConsole_Command {
 public:
-                    CCC_RestartFast(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_RestartFast(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -155,7 +155,7 @@ public:
 
 class CCC_Kill : public IConsole_Command {
 public:
-                    CCC_Kill(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_Kill(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -183,7 +183,7 @@ public:
 
 class CCC_Net_CL_Resync : public IConsole_Command {
 public:
-                        CCC_Net_CL_Resync(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                        CCC_Net_CL_Resync(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                         {
@@ -195,7 +195,7 @@ public:
 
 class CCC_Net_CL_ClearStats : public IConsole_Command {
 public:
-                        CCC_Net_CL_ClearStats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                        CCC_Net_CL_ClearStats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                         {
@@ -207,7 +207,7 @@ public:
 
 class CCC_Net_SV_ClearStats : public IConsole_Command {
 public:
-                        CCC_Net_SV_ClearStats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                        CCC_Net_SV_ClearStats(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                         {
@@ -220,7 +220,7 @@ public:
 #ifdef DEBUG
 class CCC_Dbg_NumObjects : public IConsole_Command {
 public:
-                        CCC_Dbg_NumObjects(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                        CCC_Dbg_NumObjects(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                         {
@@ -287,7 +287,7 @@ extern void WriteCDKey_ToRegistry(LPSTR cdkey);
 
 class CCC_GSCDKey: public CCC_String{
 public:
-                        CCC_GSCDKey(const char* N, LPSTR V, int _size) : CCC_String(N, V, _size) { bEmptyArgsHandled = true; };
+                        CCC_GSCDKey(const char* N, LPSTR V, int _size) : CCC_String(N, V, _size) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* arguments) override
                         {
@@ -321,7 +321,7 @@ public:
             }
         }
     }//Execute
-    virtual void Save(IWriter *F) override {};
+    virtual void Save(IWriter *F) override {}
 
     virtual void fill_tips(vecTips& tips, u32 mode) override
                         {
@@ -361,7 +361,7 @@ struct SearcherClientByName
 
 class CCC_KickPlayerByName : public IConsole_Command {
 public:
-                    CCC_KickPlayerByName(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_KickPlayerByName(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -399,7 +399,7 @@ public:
         {
             Msg("! Can't disconnect player [%s]", PlayerName);
         }
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Kick Player by name"); }
 };
@@ -411,7 +411,7 @@ static u32 last_printed_player_banned;
 
 class CCC_KickPlayerByID : public IConsole_Command {
 public:
-                    CCC_KickPlayerByID(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_KickPlayerByID(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -456,7 +456,7 @@ public:
         {
             Msg("! Can't disconnect client %u", client_id.value());
         }
-    };
+    }
 
     virtual void Info(TInfo& I) override { xr_strcpy(I, "Kick player by ID."); }
 };
@@ -479,7 +479,7 @@ static xrClientData* exclude_command_initiator(const char* args)
             return Level().Server->ID_to_client(tmp_id);
     }
     return nullptr;
-};
+}
 static char const * exclude_raid_from_args(const char* args, LPSTR dest, size_t dest_size)
 {
     strncpy_s(dest, dest_size, args, dest_size - 1);
@@ -500,7 +500,7 @@ static char const * exclude_raid_from_args(const char* args, LPSTR dest, size_t 
 
 class CCC_MakeScreenshot : public IConsole_Command {
 public:
-    CCC_MakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_MakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
     {
@@ -549,7 +549,7 @@ public:
 
 class CCC_MakeConfigDump : public IConsole_Command {
 public:
-    CCC_MakeConfigDump(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_MakeConfigDump(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
     {
@@ -600,7 +600,7 @@ public:
 
 class CCC_SetDemoPlaySpeed : public IConsole_Command {
 public:
-                    CCC_SetDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_SetDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -612,7 +612,7 @@ public:
         float new_speed;
         sscanf(args, "%f", &new_speed);
         Level().SetDemoPlaySpeed(new_speed);
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Set demo play speed (0.0, 8.0]"); }
 }; //class CCC_SetDemoPlaySpeed
@@ -657,7 +657,7 @@ protected:
             return false;
         }
         return true;
-    };
+    }
     inline const char* GetInfoString()
     {
         return "<roundstart,kill,die,artefacttake,artefactdrop,artefactdeliver> [player name]";
@@ -669,7 +669,7 @@ class CCC_DemoPlayPauseOn :
     public DemoPlayControlArgParser
 {
 public:
-                    CCC_DemoPlayPauseOn(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_DemoPlayPauseOn(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -688,7 +688,7 @@ public:
         demoplay_control* dp_control = Level().GetDemoPlayControl();
         R_ASSERT(dp_control);
         dp_control->pause_on(m_action, m_action_param);
-    };
+    }
 
     virtual void Info(TInfo& I) override
                     {
@@ -702,7 +702,7 @@ public:
 
 class CCC_DemoPlayCancelPauseOn : public IConsole_Command {
 public:
-                    CCC_DemoPlayCancelPauseOn(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_DemoPlayCancelPauseOn(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -714,7 +714,7 @@ public:
         demoplay_control* dp_control = Level().GetDemoPlayControl();
         R_ASSERT(dp_control);
         dp_control->cancel_pause_on();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Cancels mpdemoplay_pause_on."); }
 }; //class CCC_DemoPlayCancelPauseOn
@@ -724,7 +724,7 @@ class CCC_DemoPlayRewindUntil :
     public DemoPlayControlArgParser
 {
 public:
-                    CCC_DemoPlayRewindUntil(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_DemoPlayRewindUntil(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -743,7 +743,7 @@ public:
         demoplay_control* dp_control = Level().GetDemoPlayControl();
         R_ASSERT(dp_control);
         dp_control->rewind_until(m_action, m_action_param);
-    };
+    }
 
     virtual void Info(TInfo& I) override
                     {
@@ -757,7 +757,7 @@ public:
 
 class CCC_DemoPlayStopRewind : public IConsole_Command {
 public:
-                    CCC_DemoPlayStopRewind(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_DemoPlayStopRewind(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -769,14 +769,14 @@ public:
         demoplay_control* dp_control = Level().GetDemoPlayControl();
         R_ASSERT(dp_control);
         dp_control->stop_rewind();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Stops rewinding (mpdemoplay_rewind_until)."); }
 }; //class CCC_DemoPlayStopRewind
 
 class CCC_DemoPlayRestart : public IConsole_Command {
 public:
-                    CCC_DemoPlayRestart(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_DemoPlayRestart(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -786,7 +786,7 @@ public:
             return;
         }
         Level().RestartPlayDemo();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Restarts playing demo."); }
 }; //class CCC_DemoPlayRestart
@@ -795,7 +795,7 @@ public:
 
 class CCC_MulDemoPlaySpeed : public IConsole_Command {
 public:
-                    CCC_MulDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_MulDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -805,14 +805,14 @@ public:
             return;
         }
         Level().SetDemoPlaySpeed(Level().GetDemoPlaySpeed() * 2);
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Increases demo play speed"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Increases demo play speed"); }
 };
 
 class CCC_DivDemoPlaySpeed : public IConsole_Command {
 public:
-                    CCC_DivDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_DivDemoPlaySpeed(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -828,14 +828,14 @@ public:
             return;
         }
         Level().SetDemoPlaySpeed(curr_demo_speed / 2);
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Decreases demo play speed"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Decreases demo play speed"); }
 };
 
 class CCC_ScreenshotAllPlayers : public IConsole_Command {
 public:
-    CCC_ScreenshotAllPlayers(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_ScreenshotAllPlayers(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args_) override
     {
@@ -868,7 +868,7 @@ public:
 
 class CCC_ConfigsDumpAll : public IConsole_Command {
 public:
-    CCC_ConfigsDumpAll(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_ConfigsDumpAll(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args_) override
     {
@@ -904,7 +904,7 @@ public:
 class CCC_DbgMakeScreenshot : public IConsole_Command
 {
 public:
-    CCC_DbgMakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_DbgMakeScreenshot(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
@@ -919,7 +919,7 @@ public:
 
 class CCC_BanPlayerByCDKEY : public IConsole_Command {
 public:
-    CCC_BanPlayerByCDKEY(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_BanPlayerByCDKEY(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
     {
@@ -986,7 +986,7 @@ public:
 
 class CCC_BanPlayerByCDKEYDirectly : public IConsole_Command {
 public:
-    CCC_BanPlayerByCDKEYDirectly(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_BanPlayerByCDKEYDirectly(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
     {
@@ -1024,7 +1024,7 @@ public:
 
 class CCC_UnBanPlayerByIndex : public IConsole_Command {
 public:
-    CCC_UnBanPlayerByIndex(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_UnBanPlayerByIndex(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
     {
@@ -1067,7 +1067,7 @@ public:
 
 class CCC_BanPlayerByName : public IConsole_Command {
 public:
-                    CCC_BanPlayerByName(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_BanPlayerByName(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
                     {
@@ -1123,7 +1123,7 @@ public:
         {
             Msg("! Can't disconnect player [%s]", PlayerName);
         }
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Ban Player by Name"); }
 };
@@ -1131,7 +1131,7 @@ public:
 
 class CCC_BanPlayerByIP : public IConsole_Command {
 public:
-                    CCC_BanPlayerByIP(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_BanPlayerByIP(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args_) override
                     {
@@ -1175,14 +1175,14 @@ public:
         Msg("Disconnecting and Banning: %s",Address.to_string().c_str());
         Level().Server->BanAddress(Address, ban_time);
         Level().Server->DisconnectAddress(Address, STRING_KICKED_BY_SERVER);
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Ban Player by IP. Format: \"sb_banplayer_ip <ip address>\""); }
 };
 
 class CCC_UnBanPlayerByIP : public IConsole_Command {
 public:
-                    CCC_UnBanPlayerByIP(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_UnBanPlayerByIP(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1198,7 +1198,7 @@ public:
         ip_address Address;
         Address.set(buff);
         Level().Server->UnBanAddress(Address);
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"UnBan Player by IP. Format: \"sv_unbanplayer_ip <ip address>\"");}
 };
@@ -1206,7 +1206,7 @@ public:
 
 class CCC_ListPlayers : public IConsole_Command {
 public:
-                    CCC_ListPlayers(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_ListPlayers(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1269,7 +1269,7 @@ public:
         }
         Level().Server->ForEachClientDo(tmp_functor);
         Msg("- ----player list end-------");
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"List Players. Format: \"sv_listplayers [ filter string ]\""); }
 };
@@ -1277,7 +1277,7 @@ public:
 class CCC_Name : public IConsole_Command
 {
 public:
-    CCC_Name(const char* N) : IConsole_Command(N) { bLowerCaseArgs = false; bEmptyArgsHandled = false; };
+    CCC_Name(const char* N) : IConsole_Command(N) { bLowerCaseArgs = false; bEmptyArgsHandled = false; }
 
     virtual void Status(TStatus& S) override
     {
@@ -1340,7 +1340,7 @@ public:
 
 class CCC_ListPlayers_Banned : public IConsole_Command {
 public:
-                    CCC_ListPlayers_Banned(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_ListPlayers_Banned(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1356,14 +1356,14 @@ public:
         }
         tmp_sv_game->PrintBanList(filter_dest);
         Level().Server->Print_Banned_Addreses();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"List of Banned Players. Format: \"sv_listplayers_banned [ filter string ]\""); }
 };
 
 class CCC_ChangeLevelGameType : public IConsole_Command {
 public:
-                    CCC_ChangeLevelGameType(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_ChangeLevelGameType(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1392,7 +1392,7 @@ public:
         {
             Msg("! Unknown gametype - %s", GameType);
             return;
-        };
+        }
         //-----------------------------------------
 
         const SGameTypeMaps& M = gMapListHelper.GetMapListFor(GameTypeID);
@@ -1421,14 +1421,14 @@ public:
         P.w_stringZ(LevelVersion);
         P.w_stringZ(GameType);
         Level().Send(P);
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Changing level, version and game type. Arguments: <level name> <level version> <game type>"); }
 };
 
 class CCC_ChangeGameType : public CCC_ChangeLevelGameType {
 public:
-                    CCC_ChangeGameType(const char* N) : CCC_ChangeLevelGameType(N) { bEmptyArgsHandled = false; };
+                    CCC_ChangeGameType(const char* N) : CCC_ChangeLevelGameType(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1446,7 +1446,7 @@ public:
             args);
 
         CCC_ChangeLevelGameType::Execute((const char*)argsNew);
-    };
+    }
 
     virtual void Info(TInfo& I) override
                     {
@@ -1469,7 +1469,7 @@ public:
 
 class CCC_ChangeLevel : public CCC_ChangeLevelGameType {
 public:
-                    CCC_ChangeLevel(const char* N) : CCC_ChangeLevelGameType(N) { bEmptyArgsHandled = true; };
+                    CCC_ChangeLevel(const char* N) : CCC_ChangeLevelGameType(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1493,14 +1493,14 @@ public:
         xr_sprintf(argsNew, "%s %s %s", LevelName, LevelVersion, Level().Server->game->type_name());
 
         CCC_ChangeLevelGameType::Execute((const char*)argsNew);
-    };
+    }
 
     virtual void Info(TInfo& I) override { xr_strcpy(I,"Changing Game Type. Arguments: <level name> <level version>"); }
 };
 
 class CCC_AddMap : public IConsole_Command {
 public:
-    CCC_AddMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_AddMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
     {
@@ -1517,7 +1517,7 @@ public:
         }
 
         Level().Server->game->MapRotation_AddMap(MapName, MapVer);
-    };
+    }
 
     virtual void Info(TInfo& I) override
     {
@@ -1527,48 +1527,48 @@ public:
 
 class CCC_ListMaps : public IConsole_Command {
 public:
-                    CCC_ListMaps(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_ListMaps(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
         if (!g_pGameLevel || !Level().Server || !Level().Server->game) return;
         Level().Server->game->MapRotation_ListMaps();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"List maps in map rotation list"); }
 };
 
 class CCC_NextMap : public IConsole_Command {
 public:
-                    CCC_NextMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_NextMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
         if (!OnServer()) return;
 
         Level().Server->game->OnNextMap();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Switch to Next Map in map rotation list"); }
 };
 
 class CCC_PrevMap : public IConsole_Command {
 public:
-    CCC_PrevMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_PrevMap(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
     {
         if (!OnServer()) return;
 
         Level().Server->game->OnPrevMap();
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Switch to Previous Map in map rotation list"); }
 };
 
 class CCC_AnomalySet : public IConsole_Command {
 public:
-    CCC_AnomalySet(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_AnomalySet(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
     {
@@ -1578,14 +1578,14 @@ public:
         if (!gameDM) return;
 
         gameDM->StartAnomalies(atol(args));
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Activating pointed Anomaly set"); }
 };
 
 class CCC_Vote_Start : public IConsole_Command {
 public:
-                    CCC_Vote_Start(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_Vote_Start(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1611,17 +1611,17 @@ public:
         {
             Msg("! Voting is allowed only when game is in progress!");
             return;
-        };
+        }
 
         Game().SendStartVoteMessage(args);
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Starts Voting"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Starts Voting"); }
 };
 
 class CCC_Vote_Stop : public IConsole_Command {
 public:
-                    CCC_Vote_Stop(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_Vote_Stop(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1649,17 +1649,17 @@ public:
         {
             Msg("! Voting is allowed only when game is in progress!");
             return;
-        };
+        }
 
         Level().Server->game->OnVoteStop();
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Stops Current Voting"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Stops Current Voting"); }
 };
 
 class CCC_Vote_Yes : public IConsole_Command {
 public:
-                    CCC_Vote_Yes(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_Vote_Yes(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1685,17 +1685,17 @@ public:
         {
             Msg("! Voting is allowed only when game is in progress!");
             return;
-        };
+        }
 
         Game().SendVoteYesMessage();
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Vote Yes"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Vote Yes"); }
 };
 
 class CCC_Vote_No : public IConsole_Command {
 public:
-                    CCC_Vote_No(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_Vote_No(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1721,17 +1721,17 @@ public:
         {
             Msg("! Voting is allowed only when game is in progress!");
             return;
-        };
+        }
 
         Game().SendVoteNoMessage();
-    };
+    }
 
-    virtual void Info(TInfo& I) override {xr_strcpy(I,"Vote No"); };
+    virtual void Info(TInfo& I) override {xr_strcpy(I,"Vote No"); }
 };
 
 class CCC_StartTimeEnvironment: public IConsole_Command {
 public:
-                    CCC_StartTimeEnvironment(const char* N) : IConsole_Command(N) {};
+                    CCC_StartTimeEnvironment(const char* N) : IConsole_Command(N) {}
 
     virtual void Execute(const char* args) override
                     {
@@ -1757,7 +1757,7 @@ public:
 
 class CCC_SaveStatistic : public IConsole_Command {
 public:
-                    CCC_SaveStatistic(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_SaveStatistic(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1778,13 +1778,13 @@ public:
 
 class CCC_AuthCheck : public CCC_Integer {
 public:
-                    CCC_AuthCheck(const char* N, int* V, int _min=0, int _max=999) :CCC_Integer(N,V,_min,_max){};
-    virtual void Save(IWriter *F) override {};
+                    CCC_AuthCheck(const char* N, int* V, int _min=0, int _max=999) :CCC_Integer(N,V,_min,_max){}
+    virtual void Save(IWriter *F) override {}
 };
 
 class CCC_ReturnToBase: public IConsole_Command {
 public:
-                    CCC_ReturnToBase(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_ReturnToBase(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1798,7 +1798,7 @@ public:
 
 class CCC_GetServerAddress : public IConsole_Command {
 public:
-                    CCC_GetServerAddress(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_GetServerAddress(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1808,14 +1808,14 @@ public:
         Level().GetServerAddress(Address, &dwPort);
 
         Msg("Server Address - %s:%i",Address.to_string().c_str(), dwPort);
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"List Players"); }
 };
 
 class CCC_StartTeamMoney : public IConsole_Command {
 public:
-                    CCC_StartTeamMoney(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_StartTeamMoney(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1850,13 +1850,13 @@ public:
             if (pTS)
                 pTS->m_iM_Start = TeamStartMoney;
         }
-    };
+    }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Set Start Team Money");}
 };
 class CCC_SV_Integer : public CCC_Integer {
 public:
-    CCC_SV_Integer(const char* N, int* V, int _min=0, int _max=999) :CCC_Integer(N,V,_min,_max) {};
+    CCC_SV_Integer(const char* N, int* V, int _min=0, int _max=999) :CCC_Integer(N,V,_min,_max) {}
 
     virtual void Execute(const char* args) override
     {
@@ -1870,7 +1870,7 @@ public:
 
 class CCC_SV_Boolean : public CCC_Boolean {
 public:
-    CCC_SV_Boolean(const char* N, bool* V, bool _min = false, bool _max = true) :CCC_Boolean(N, V, _min, _max) {};
+    CCC_SV_Boolean(const char* N, bool* V, bool _min = false, bool _max = true) :CCC_Boolean(N, V, _min, _max) {}
 
     virtual void Execute(const char* args) override
     {
@@ -1884,7 +1884,7 @@ public:
 
 class CCC_SV_Float : public CCC_Float {
 public:
-    CCC_SV_Float(const char* N, float* V, float _min=0, float _max=1) : CCC_Float(N,V,_min,_max) {};
+    CCC_SV_Float(const char* N, float* V, float _min=0, float _max=1) : CCC_Float(N,V,_min,_max) {}
 
     virtual void Execute(const char* args) override
     {
@@ -1896,7 +1896,7 @@ public:
 class CCC_RadminCmd: public IConsole_Command
 {
 public:
-    CCC_RadminCmd(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_RadminCmd(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* arguments) override
     {
@@ -1939,12 +1939,12 @@ public:
         }
     }
 
-    virtual void Save(IWriter *F) override {};
+    virtual void Save(IWriter *F) override {}
 };
 
 class CCC_SwapTeams : public IConsole_Command {
 public:
-                    CCC_SwapTeams(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_SwapTeams(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1977,7 +1977,7 @@ public:
 
 class CCC_SvStatus : public IConsole_Command {
 public:
-                    CCC_SvStatus(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_SvStatus(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -1993,7 +1993,7 @@ public:
 
 class CCC_SvChat : public IConsole_Command {
 public:
-                    CCC_SvChat(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_SvChat(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -2014,7 +2014,7 @@ public:
 
 class CCC_MpStatistics : public IConsole_Command {
 public:
-                    CCC_MpStatistics(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+                    CCC_MpStatistics(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* args) override
                     {
@@ -2029,7 +2029,7 @@ public:
 };
 class CCC_CompressorStatus : public IConsole_Command {
 public:
-                    CCC_CompressorStatus(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+                    CCC_CompressorStatus(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
                     {
@@ -2047,7 +2047,7 @@ public:
 
 class CCC_SpawnOnPosition : public IConsole_Command {
 public:
-    CCC_SpawnOnPosition(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
+    CCC_SpawnOnPosition(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
 
     virtual void Execute(const char* arguments) override
     {
@@ -2076,14 +2076,14 @@ public:
 
     }
 
-    virtual void Save(IWriter* F) override {};
+    virtual void Save(IWriter* F) override {}
 };
 
 
 
 class CCC_GiveMoneyToPlayer : public IConsole_Command {
 public:
-    CCC_GiveMoneyToPlayer(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_GiveMoneyToPlayer(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
     {
@@ -2138,7 +2138,7 @@ class CCC_TransferMoney :
     public IConsole_Command
 {
 public:
-    CCC_TransferMoney(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; };
+    CCC_TransferMoney(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* args) override
     {

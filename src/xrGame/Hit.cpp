@@ -68,7 +68,7 @@ void SHit::GenHeader(u16 PacketType, ALife::_OBJECT_ID ID)
     DestID = ID;
     PACKET_TYPE = PacketType;
     Time = Level().timeServer();
-};
+}
 
 void SHit::Read_Packet(NET_Packet Packet)
 {
@@ -78,7 +78,7 @@ void SHit::Read_Packet(NET_Packet Packet)
     Packet.r_u16(PACKET_TYPE);
     DestID = Packet.r_object_id();
     Read_Packet_Cont(Packet);
-};
+}
 
 void SHit::Read_Packet_Cont(NET_Packet Packet)
 {
@@ -149,7 +149,7 @@ void SHit::Write_Packet(NET_Packet& Packet)
     Packet.w_object_id(DestID);
 
     Write_Packet_Cont(Packet);
-};
+}
 
 #ifdef DEBUG
 void SHit::_dump()

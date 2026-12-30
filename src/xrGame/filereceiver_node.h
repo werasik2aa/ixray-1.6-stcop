@@ -24,11 +24,11 @@ namespace file_transfer
         bool is_complete();
         void signal_callback(receiving_status_t status);
 
-        inline u32 const get_downloaded_size() { return (u32)m_writer->tell(); };
-        inline u32 const get_last_read_time() { return m_last_read_time; };
-        inline void set_last_read_time(u32 const read_time) { m_last_read_time = read_time; };
-        inline IWriter* get_writer() { return m_writer; };
-        inline u32 get_user_param() { return m_user_param; };
+        inline u32 const get_downloaded_size() { return (u32)m_writer->tell(); }
+        inline u32 const get_last_read_time() { return m_last_read_time; }
+        inline void set_last_read_time(u32 const read_time) { m_last_read_time = read_time; }
+        inline IWriter* get_writer() { return m_writer; }
+        inline u32 get_user_param() { return m_user_param; }
     };
 
     void split_received_to_buffers(u8* data_ptr, u32 data_size, buffer_vector<const_buffer_t>& dst_buffers);

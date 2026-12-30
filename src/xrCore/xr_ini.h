@@ -103,7 +103,7 @@ public:
     void set_override_names(bool b){m_flags.set(eOverrideNames,b);}
     void save_at_end(bool b){m_flags.set(eSaveAtEnd,b);}
     void MakeEditable() { m_flags.set(eReadOnly, false); }
-    str_c fname() const { return m_file_name; };
+    str_c fname() const { return m_file_name; }
 
     Sect& r_section(str_c S)const;
     Sect& r_section(const shared_str& S)const;

@@ -40,8 +40,8 @@ public:
 
 protected:
     void UpdateWork() override;
-    virtual void UpdateAf() {};
-    virtual void CreateUI() {};
+    virtual void UpdateAf() {}
+    virtual void CreateUI() {}
     virtual const SCustomDetectorDesc& AcquireDetectorDesc(const shared_str& Section) const { return SCustomDetectorDesc::Registry::Get(Section); }
     virtual bool NeedDetectSounds() const { return true; }
 };

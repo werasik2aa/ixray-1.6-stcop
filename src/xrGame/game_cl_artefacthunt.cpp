@@ -121,7 +121,7 @@ void game_cl_ArtefactHunt::Init()
         m_Eff_Af_Spawn = pSettings->r_string("artefacthunt_gamedata", "artefact_spawn_effect");
     if (pSettings->line_exist("artefacthunt_gamedata", "artefact_disappear_effect"))
         m_Eff_Af_Disappear = pSettings->r_string("artefacthunt_gamedata", "artefact_disappear_effect");
-};
+}
 
 game_cl_ArtefactHunt::~game_cl_ArtefactHunt()
 {
@@ -281,7 +281,7 @@ void game_cl_ArtefactHunt::SetGameUI(CUIGameCustom* uigame)
     inherited::SetGameUI(uigame);
     m_game_ui = smart_cast<CUIGameAHunt*>(uigame);
     R_ASSERT(m_game_ui);
-};
+}
 
 CUIGameCustom* game_cl_ArtefactHunt::createGameUI()
 {
@@ -323,7 +323,7 @@ void game_cl_ArtefactHunt::GetMapEntities(xr_vector<SZoneMapEntityData>& dst)
         D.pos = pArtefact->Position();
         dst.push_back(D);
         return;
-    };
+    }
 
     if (pParent && pParent->ID() == artefactBearerID && GetPlayerByGameID(artefactBearerID)){
         CObject* pBearer = Level().Objects.net_Find(artefactBearerID);
@@ -370,8 +370,8 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                 else
                 {
                     m_bBuyEnabled = false;
-                };
-            };
+                }
+            }
 
             if (local_player && Level().CurrentControlEntity())
             {
@@ -385,7 +385,7 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                         {
                             xr_sprintf(msg, *g_pStringTable->translate("mp_press_to_buy"), "B");
                             if (m_game_ui) m_game_ui->SetBuyMsgCaption(msg);
-                        };
+                        }
                     }
 
                     if (m_game_ui)
@@ -394,7 +394,7 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                             m_game_ui->SetPressJumpMsgCaption("mp_press_fire2spectator");
                         else
                             m_game_ui->SetPressJumpMsgCaption(nullptr);
-                    };
+                    }
                 }
                 else
                 {
@@ -416,7 +416,7 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                         else
                         {
                             if (m_game_ui) m_game_ui->SetPressJumpMsgCaption("mp_press_jump2spawn");
-                        };
+                        }
                     }
                     else
                     {
@@ -429,7 +429,7 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                             }
                         }
                     }
-                };
+                }
             }
 
             if (local_player)
@@ -458,7 +458,7 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
                     else
                         m_game_ui->m_pReinforcementInidcator_old->SetPos(0, 1);
                 }
-            };
+            }
             SetScore();
         }break;
     case GAME_PHASE_TEAM1_ELIMINATED:
@@ -475,15 +475,15 @@ void game_cl_ArtefactHunt::shedule_Update(u32 dt)
         {
 
         }break;
-    };
+    }
 
     if (m_game_ui->m_pBuySpawnMsgBox->IsShown())
     {
         if (m_phase != GAME_PHASE_INPROGRESS || (!local_player || !local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD)))
         {
             m_game_ui->m_pBuySpawnMsgBox->HideDialog();
-        };
-    };
+        }
+    }
     //-------------------------------------------
 
 }
@@ -513,11 +513,11 @@ bool game_cl_ArtefactHunt::CanCallBuyMenu()
     if (m_game_ui->m_pUITeamSelectWnd && m_game_ui->m_pUITeamSelectWnd->IsShown())
     {
         return false;
-    };
+    }
     if (pCurSkinMenu && pCurSkinMenu->IsShown())
     {
         return false;
-    };
+    }
     if (m_game_ui && m_game_ui->GetActiveInventoryWindow())
     {
         return false;
@@ -531,7 +531,7 @@ bool game_cl_ArtefactHunt::CanCallBuyMenu()
     if (!pCurActor || !pCurActor->g_Alive()) return false;
 
     return true;
-};
+}
 
 bool game_cl_ArtefactHunt::CanBeReady()
 {
@@ -546,14 +546,14 @@ bool game_cl_ArtefactHunt::CanBeReady()
         if (CanCallTeamSelectMenu())
             m_game_ui->m_pUITeamSelectWnd->ShowDialog(true);
         return false;
-    };
+    }
 
     if (!m_bSkinSelected)
     {
         if (CanCallSkinMenu())
             pCurSkinMenu->ShowDialog(true);
         return false;
-    };
+    }
 
     if (pCurBuyMenu && !pCurBuyMenu->IsShown())
         ClearBuyMenu();
@@ -561,7 +561,7 @@ bool game_cl_ArtefactHunt::CanBeReady()
     m_bMenuCalledFromReady = false;
 //	return inherited::CanBeReady();
     return true;
-};
+}
 
 char* game_cl_ArtefactHunt::getTeamSection(int Team)
 {
@@ -577,18 +577,18 @@ char* game_cl_ArtefactHunt::getTeamSection(int Team)
         }break;
     default:
         NODEFAULT;
-    };
+    }
 #ifdef DEBUG
     return nullptr;
 #endif
-};
+}
 
 bool game_cl_ArtefactHunt::PlayerCanSprint(CActor* pActor)
 {
     if (artefactBearerID == 0) return true;
     if (bBearerCantSprint && pActor->ID() == artefactBearerID) return false;
     return true;
-};
+}
 
 #define ARTEFACT_NEUTRAL "mp_af_neutral_location"
 #define ARTEFACT_FRIEND "mp_af_friend_location"
@@ -613,7 +613,7 @@ void game_cl_ArtefactHunt::UpdateMapLocations()
                 {
                     Level().MapManager().RemoveMapLocationByObjectID(artefactID);
                     (Level().MapManager().AddMapLocation(ARTEFACT_NEUTRAL, artefactID))->EnablePointer();
-                };
+                }
             }
             else
             {
@@ -630,20 +630,20 @@ void game_cl_ArtefactHunt::UpdateMapLocations()
                     if (!Level().MapManager().HasMapLocation(ARTEFACT_ENEMY, artefactID))
                     {
                         Level().MapManager().RemoveMapLocationByObjectID(artefactID);
-                    };
+                    }
 
                     if (!Level().MapManager().HasMapLocation(ARTEFACT_ENEMY, artefactID))
                     {
                         (Level().MapManager().AddMapLocation(ARTEFACT_ENEMY, artefactID))->EnablePointer();
                     }
                 }
-            };
-        };
+            }
+        }
         old_artefactBearerID = artefactBearerID;
         old_artefactID = artefactID;
         old_teamInPossession = teamInPossession;
-    };
-};
+    }
+}
 
 bool game_cl_ArtefactHunt::NeedToSendReady_Spectator(int key, game_PlayerState* ps)
 {
@@ -672,7 +672,7 @@ bool game_cl_ArtefactHunt::NeedToSendReady_Spectator(int key, game_PlayerState* 
             m_game_ui->m_pBuySpawnMsgBox->ShowDialog(true);
 
         return false;
-    };
+    }
     return res;
 }
 
@@ -685,14 +685,14 @@ void game_cl_ArtefactHunt::OnSpawn(CObject* pObj)
     {
         if (xr_strlen(m_Eff_Af_Spawn))
             PlayParticleEffect(m_Eff_Af_Spawn.c_str(), pObj->Position());
-    };
+    }
 }
 
 void game_cl_ArtefactHunt::OnDestroy(CObject* pObj)
 {
     inherited::OnDestroy(pObj);
     if (!pObj) return;
-};
+}
 
 void game_cl_ArtefactHunt::LoadSndMessages()
 {
@@ -712,7 +712,7 @@ void game_cl_ArtefactHunt::LoadSndMessages()
     LoadSndMessage("ahunt_snd_messages", "team2_artefact_take_r", ID_AF_TEAM2_TAKE_R);
     LoadSndMessage("ahunt_snd_messages", "team1_artefact_take_enemy", ID_AF_TEAM1_TAKE_ENEMY);
     LoadSndMessage("ahunt_snd_messages", "team2_artefact_take_enemy", ID_AF_TEAM2_TAKE_ENEMY);
-};
+}
 
 void game_cl_ArtefactHunt::OnBuySpawnMenu_Ok()
 {
@@ -723,7 +723,7 @@ void game_cl_ArtefactHunt::OnBuySpawnMenu_Ok()
     GO->u_EventGen(P,GE_GAME_EVENT,GO->ID());
     P.w_u16(GAME_EVENT_PLAYER_BUY_SPAWN);
     GO->u_EventSend(P);
-};
+}
 
 void game_cl_ArtefactHunt::OnSellItemsFromRuck()
 {
@@ -744,12 +744,12 @@ void game_cl_ArtefactHunt::OnSellItemsFromRuck()
         P.w_object_id(pItem->object().ID());
     };
     pCurActor->u_EventSend(P);
-};
+}
 
 void game_cl_ArtefactHunt::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT_ID ID_what)
 {
     game_cl_GameState::SendPickUpEvent(ID_who, ID_what);
-};
+}
 
 void game_cl_ArtefactHunt::OnConnected()
 {

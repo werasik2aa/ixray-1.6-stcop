@@ -78,7 +78,7 @@ bool CUITrackBar::OnMouseAction(float x, float y, EUIMessages mouse_action)
             StepRight();
         }
         break;
-    };
+    }
     return true;
 }
 

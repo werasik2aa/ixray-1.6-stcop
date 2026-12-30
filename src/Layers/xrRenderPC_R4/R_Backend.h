@@ -323,7 +323,7 @@ public:
 #endif
     void DrawTriangleFan(ERHI_PRIMITIVE_TOPOLOGY pt, ref_geom geom, u32 vBase, u32 pc);
 
-    CBackend() { Invalidate(); };
+    CBackend() { Invalidate(); }
 
 private:
     //	DirectX 10 internal functionality

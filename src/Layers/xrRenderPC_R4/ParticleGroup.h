@@ -101,10 +101,10 @@ namespace PS
             void SetLevelContext(const SParticleLevelContext& context);
 
             //�������� ��� CS
-            SItem(){};
+            SItem(){}
             SItem(SItem&& other){}
-            SItem(const SItem& item){};
-            SItem& operator=(const SItem&) {return *this;};
+            SItem(const SItem& item){}
+            SItem& operator=(const SItem&) {return *this;}
 
             void Clear();
 

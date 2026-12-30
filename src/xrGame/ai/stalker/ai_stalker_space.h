@@ -86,4 +86,4 @@ namespace StalkerSpace {
         eBodyActionHello,
         eBodyActionDummy = u32(-1),
     };
-};
+}

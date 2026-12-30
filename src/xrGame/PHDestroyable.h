@@ -71,7 +71,7 @@ virtual void GenSpawnReplace(ALife::_OBJECT_ID source_id,const char* section,sha
 virtual void InitServerObject(CSE_Abstract* D) ;
 private:
             void NotificatePart(CPHDestroyableNotificate *dn) ;
-            void PhysicallyRemovePart(CPHDestroyableNotificate *dn) ; ;
+            void PhysicallyRemovePart(CPHDestroyableNotificate *dn) ;
 };
 
 

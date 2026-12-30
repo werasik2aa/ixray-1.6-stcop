@@ -78,9 +78,9 @@ private:
     Fvector smooth_avg_color;
     Fvector smooth_avg_dir;
 public:
-    virtual void force_mode(u32 mode) override { MODE = mode; };
+    virtual void force_mode(u32 mode) override { MODE = mode; }
     virtual float get_luminocity() override
-    { float result_ = std::max(approximate.x, std::max(approximate.y, approximate.z)); clamp(result_, 0.f, 1.f); return (result_); };
+    { float result_ = std::max(approximate.x, std::max(approximate.y, approximate.z)); clamp(result_, 0.f, 1.f); return (result_); }
     virtual float get_luminocity_hemi() override { return get_hemi();}
     virtual float* get_luminocity_hemi_cube() override { return hemi_cube_smooth;}
 
@@ -117,7 +117,7 @@ public:
     }
 
     CROS_impl();
-    virtual ~CROS_impl() override {};
+    virtual ~CROS_impl() override {}
 
 private:
     //static inline CubeFaces get_cube_face(Fvector3& dir);

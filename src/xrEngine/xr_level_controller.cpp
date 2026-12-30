@@ -2004,7 +2004,7 @@ class CCC_Bind : public IConsole_Command
 {
     int m_work_idx;
 public:
-    CCC_Bind(const char* N, int idx) : IConsole_Command(N),m_work_idx(idx) {};
+    CCC_Bind(const char* N, int idx) : IConsole_Command(N),m_work_idx(idx) {}
 
     virtual void Execute(const char* args) override
     {
@@ -2104,7 +2104,7 @@ class CCC_BindGamepad : public IConsole_Command
 {
     int m_work_idx;
 public:
-    CCC_BindGamepad(const char* N, int idx) : IConsole_Command(N), m_work_idx(idx) {};
+    CCC_BindGamepad(const char* N, int idx) : IConsole_Command(N), m_work_idx(idx) {}
 
     virtual void Execute(const char* args) override
     {
@@ -2202,7 +2202,7 @@ class CCC_UnBind : public IConsole_Command
     int m_work_idx;
 public:
     CCC_UnBind(const char* N, int idx) : IConsole_Command(N),m_work_idx(idx)
-    { bEmptyArgsHandled=true; };
+    { bEmptyArgsHandled=true; }
 
     virtual void Execute(const char* args) override
     {
@@ -2237,7 +2237,7 @@ class CCC_UnBindGamepad : public IConsole_Command
     int m_work_idx;
 public:
     CCC_UnBindGamepad(const char* N, int idx) : IConsole_Command(N), m_work_idx(idx)
-    { bEmptyArgsHandled=true; };
+    { bEmptyArgsHandled=true; }
 
     virtual void Execute(const char* args) override
     {
@@ -2271,7 +2271,7 @@ class CCC_ListActions : public IConsole_Command
 {
 public:
     CCC_ListActions(const char* N) : IConsole_Command(N)
-    { bEmptyArgsHandled=true; };
+    { bEmptyArgsHandled=true; }
 
     virtual void Execute(const char* args) override
     {
@@ -2289,7 +2289,7 @@ class CCC_UnBindAll : public IConsole_Command
 {
 public:
     CCC_UnBindAll(const char* N) : IConsole_Command(N)
-    { bEmptyArgsHandled=true; };
+    { bEmptyArgsHandled=true; }
 
     virtual void Execute(const char* args) override
     {
@@ -2352,7 +2352,7 @@ class CCC_BindList : public IConsole_Command
 {
 public:
     CCC_BindList(const char* N) : IConsole_Command(N)
-    { bEmptyArgsHandled=true; };
+    { bEmptyArgsHandled=true; }
 
     virtual void Execute(const char* args) override
     {
@@ -2377,7 +2377,7 @@ public:
 class CCC_BindConsoleCmd : public IConsole_Command
 {
 public:
-    CCC_BindConsoleCmd(const char* N) : IConsole_Command(N) {};
+    CCC_BindConsoleCmd(const char* N) : IConsole_Command(N) {}
 
     virtual void Execute(const char* args) override
     {
@@ -2413,7 +2413,7 @@ class CCC_UnBindConsoleCmd : public IConsole_Command
 {
 public:
     CCC_UnBindConsoleCmd(const char* N) : IConsole_Command(N)
-    { bEmptyArgsHandled=false; };
+    { bEmptyArgsHandled=false; }
 
     virtual void Execute(const char* args) override
     {

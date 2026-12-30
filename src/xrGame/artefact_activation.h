@@ -31,7 +31,7 @@ public:
         shared_str m_particle;
         shared_str m_animation;
 
-                    SStateDef():m_time(0.0f){};
+                    SStateDef():m_time(0.0f){}
         void Load(const char* section, const char* name);
     };
 

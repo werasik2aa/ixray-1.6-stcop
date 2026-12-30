@@ -131,7 +131,7 @@ public:
     virtual void dbg_draw_force(float scale, u32 color) = 0;
     virtual void dbg_draw_geometry(float scale, u32 color, Flags32 flags = Flags32().assign(0)) const = 0;
 #endif
-    virtual ~CPhysicsBase() override {};
+    virtual ~CPhysicsBase() override {}
 };
 
 // ABSTRACT:
@@ -435,7 +435,7 @@ virtual void GetGlobalTransformDynamic(Fmatrix* m) = 0;
     virtual void preBuild_FromKinematics(IKinematics* K,BONE_P_MAP* p_geting_map=NULL) = 0;
     virtual void Build(bool disable=false) = 0;
     virtual void _BCL ActivatingBonePoses(IKinematics &K) = 0;
-    virtual void SetMaxAABBRadius(float size) {};
+    virtual void SetMaxAABBRadius(float size) {}
 
     virtual void AddTracedGeom(u16 element=0,u16 geom=0) = 0;
     virtual void SetAllGeomTraced() = 0;

@@ -76,7 +76,7 @@ public:
     ERoundEnd_Result round_end_reason;
 
     virtual void SaveMapList();
-    virtual bool HasMapRotation() {return m_bMapRotation; };
+    virtual bool HasMapRotation() {return m_bMapRotation; }
 
                 bool FindPlayerName(char const * name, IClient const * to_exclude);
                 void GenerateNewName(char const * old_name, char * dest, u32 const dest_size);
@@ -84,11 +84,11 @@ public:
 public:
     virtual void OnPlayerConnect(ClientID id_who);
     virtual void OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID);
-    virtual void OnPlayerReady(ClientID id_who) {};
-    virtual void OnPlayerEnteredGame(ClientID id_who) {};
-    virtual void OnPlayerConnectFinished(ClientID id_who) {};
-    virtual void OnPlayerFire(ClientID id_who, NET_Packet &P) {};
-    virtual void OnPlayer_Sell_Item(ClientID id_who, NET_Packet &P) {};
+    virtual void OnPlayerReady(ClientID id_who) {}
+    virtual void OnPlayerEnteredGame(ClientID id_who) {}
+    virtual void OnPlayerConnectFinished(ClientID id_who) {}
+    virtual void OnPlayerFire(ClientID id_who, NET_Packet &P) {}
+    virtual void OnPlayer_Sell_Item(ClientID id_who, NET_Packet &P) {}
                 void GenerateGameMessage(NET_Packet &P);
 
 
@@ -99,14 +99,14 @@ public:
                 void MapRotation_ListMaps();
     virtual bool OnNextMap() {return false;}
     virtual void OnPrevMap() {}
-    virtual bool SwitchToNextMap() { return m_bMapNeedRotation; };
+    virtual bool SwitchToNextMap() { return m_bMapNeedRotation; }
 
     virtual bool IsVotingEnabled();
     virtual bool IsVotingEnabled(u16 flag);
-    virtual bool IsVotingActive() { return false; };
-    virtual void SetVotingActive(bool Active) { };
-    virtual void OnVoteStart(const char* VoteCommand, ClientID sender) {};
-    virtual void OnVoteStop() {};
+    virtual bool IsVotingActive() { return false; }
+    virtual void SetVotingActive(bool Active) { }
+    virtual void OnVoteStart(const char* VoteCommand, ClientID sender) {}
+    virtual void OnVoteStop() {}
 
 public:
                                     game_sv_GameState();
@@ -149,17 +149,17 @@ public:
     void u_EventSend(NET_Packet& P, u32 dwFlags = DPNSEND_GUARANTEED);
 
     // Events
-    virtual bool OnPreCreate(CSE_Abstract* E) {return true;};
-    virtual void OnCreate(ALife::_OBJECT_ID id_who) {};
-    virtual void OnPostCreate(ALife::_OBJECT_ID id_who) {};
+    virtual bool OnPreCreate(CSE_Abstract* E) {return true;}
+    virtual void OnCreate(ALife::_OBJECT_ID id_who) {}
+    virtual void OnPostCreate(ALife::_OBJECT_ID id_who) {}
     virtual bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) = 0; // true=allow ownership, false=denied
     virtual void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) = 0;
-    virtual bool OnActivate(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) {return true;};
+    virtual bool OnActivate(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) {return true;}
 
     virtual void OnDestroyObject(ALife::_OBJECT_ID eid_who);
 
     virtual void OnHit(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P); //кто-то получил Hit
-    virtual void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P){}; //игрок получил Hit
+    virtual void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P){} //игрок получил Hit
 
     // Main
     virtual void Create(shared_str& options) override;
@@ -181,14 +181,14 @@ public:
                 void CleanDelayedEventFor(ClientID const & clientId);
                 void CleanDelayedEvents();
 
-    virtual bool isFriendlyFireEnabled() {return false;};
+    virtual bool isFriendlyFireEnabled() {return false;}
     virtual bool CanHaveFriendlyFire() = 0;
     virtual void teleport_object(NET_Packet &packet, ALife::_OBJECT_ID id);
     virtual void add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id);
     virtual void remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id);
     virtual void remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id);
-    virtual bool custom_sls_default() {return false;};
-    virtual void sls_default() {};
+    virtual bool custom_sls_default() {return false;}
+    virtual void sls_default() {}
     virtual shared_str level_name(const shared_str &server_options) const;
 
     static shared_str parse_level_name(const shared_str &server_options);
@@ -196,7 +196,7 @@ public:
 
     virtual void on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src);
 
-    virtual void DumpOnlineStatistic(){};
+    virtual void DumpOnlineStatistic(){}
 
                 bool CheckNewPlayer(xrClientData* CL);
                 DECLARE_SCRIPT_REGISTER_FUNCTION

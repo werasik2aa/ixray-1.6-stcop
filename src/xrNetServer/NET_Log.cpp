@@ -90,7 +90,7 @@ void INetLog::FlushLog()
             else
                 fprintf(m_pLogFile, "%s %10d %10s %10d\n", pLPacket->m_bIsIn ? "In:" : "Out:", pLPacket->m_u32Time, PacketName[pLPacket->m_u16Type], pLPacket->m_u32Size);
         };
-    };
+    }
 
     m_aLogPackets.clear();
 }
@@ -112,7 +112,7 @@ void INetLog::LogPacket(u32 Time, NET_Packet* pPacket, bool IsIn)
     if (m_aLogPackets.size() > 100) FlushLog();
 
     m_cs.Leave();
-};
+}
 
 void INetLog::LogData(u32 Time, void* data, u32 size, bool IsIn)
 {

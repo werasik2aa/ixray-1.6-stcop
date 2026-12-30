@@ -103,7 +103,7 @@ void __cdecl callback_serverkey(int keyid, qr2_buffer_t outbuf, void *userdata)
         }break;
     }
     //GSI_UNUSED(userdata);
-};
+}
 
 void __cdecl callback_playerkey(int keyid, int index, qr2_buffer_t outbuf, void *userdata)
 {
@@ -168,7 +168,7 @@ void __cdecl callback_playerkey(int keyid, int index, qr2_buffer_t outbuf, void 
             pQR2->BufferAdd(outbuf, "");
         }break;
     }
-};
+}
 
 void __cdecl callback_teamkey(int keyid, int index, qr2_buffer_t outbuf, void *userdata)
 {
@@ -188,8 +188,8 @@ void __cdecl callback_teamkey(int keyid, int index, qr2_buffer_t outbuf, void *u
         {
             pQR2->BufferAdd(outbuf, "");
         }break;
-    };
-};
+    }
+}
 
 void __cdecl callback_keylist(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void *userdata)
 {
@@ -269,10 +269,10 @@ void __cdecl callback_keylist(qr2_key_type keytype, qr2_keybuffer_t keybuffer, v
         {
             pQR2->KeyBufferAdd(keybuffer, T_SCORE_T_KEY);
         }break;
-    };
+    }
 
     //GSI_UNUSED(userdata);
-};
+}
 
 int __cdecl callback_count(qr2_key_type keytype, void *userdata)
 {
@@ -306,7 +306,7 @@ int __cdecl callback_count(qr2_key_type keytype, void *userdata)
         return 0;
     }
     //return 0;
-};
+}
 
 void __cdecl callback_adderror(qr2_error_t error, gsi_char *errmsg, void *userdata)
 {
@@ -314,15 +314,15 @@ void __cdecl callback_adderror(qr2_error_t error, gsi_char *errmsg, void *userda
     xrGameSpyServer* pServer = (xrGameSpyServer*) userdata;
     if (pServer) pServer->OnError_Add(error);
 
-};
+}
 
 void __cdecl callback_nn(int cookie, void *userdata)
 {
-};
+}
 
 void __cdecl callback_cm(char *data, int len, void *userdata)
 {
-};
+}
 void __cdecl callback_deny_ip(void *userdata, unsigned int sender_ip, int * result)
 {
     *result = 0;
@@ -331,7 +331,7 @@ void __cdecl callback_deny_ip(void *userdata, unsigned int sender_ip, int * resu
     {
         *result = 1;
     }
-};
+}
 /*
 void __cdecl callback_public(unsigned int ip, unsigned short port, void* userdata)
 {

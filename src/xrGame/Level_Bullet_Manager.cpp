@@ -1829,7 +1829,7 @@ void CBulletManager::RegisterEvent(EventType Type, bool _dynamic, SBullet* bulle
                         }
                     }
                 }
-            };
+            }
         }
         break;
         case EVENT_REMOVE:

@@ -145,7 +145,7 @@ bool SortStringsByAlphabetPred(const shared_str& s1, const shared_str& s2)
     R_ASSERT(s2.size());
 
     return (xr_strcmp(s1,s2)<0);
-};
+}
 
 struct story_name_predicate {
     IC bool operator() (const xr_rtoken &token1, const xr_rtoken &token2) const
@@ -359,7 +359,7 @@ void CSE_ALifeGraphPoint::STATE_Read(NET_Packet &tNetPacket, u16 size)
 #ifdef XRSE_FACTORY_EXPORTS
     ChangeColorEvent(nullptr);
 #endif
-};
+}
 
 void CSE_ALifeGraphPoint::STATE_Write(NET_Packet &tNetPacket)
 {
@@ -369,7 +369,7 @@ void CSE_ALifeGraphPoint::STATE_Write(NET_Packet &tNetPacket)
     tNetPacket.w_u8(m_tLocations[1]);
     tNetPacket.w_u8(m_tLocations[2]);
     tNetPacket.w_u8(m_tLocations[3]);
-};
+}
 void CSE_ALifeGraphPoint::UPDATE_Read(NET_Packet &tNetPacket)
 {
 }
@@ -607,7 +607,7 @@ void CSE_ALifeObject::UPDATE_Write(NET_Packet &tNetPacket)
 
 void CSE_ALifeObject::UPDATE_Read(NET_Packet &tNetPacket)
 {
-};
+}
 
 void CSE_ALifeObject::STATE_Serialize(ISaveObject& Object)
 {
@@ -770,26 +770,26 @@ void CSE_ALifeGroupAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
     tNetPacket.r_u16(m_wCount);
     if (m_wVersion > 19)
         tNetPacket.r_object_ids(m_tpMembers, m_wVersion < SPAWN_VERSION_U32_ID);
-};
+}
 
 void CSE_ALifeGroupAbstract::STATE_Write(NET_Packet &tNetPacket)
 {
     tNetPacket.w_u32(m_bCreateSpawnPositions);
     tNetPacket.w_u16(m_wCount);
     tNetPacket.w_object_ids(m_tpMembers, g_SpawnWriteVersion < SPAWN_VERSION_U32_ID);
-};
+}
 
 void CSE_ALifeGroupAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
     u32 dwDummy;
     tNetPacket.r_u32(dwDummy);
     m_bCreateSpawnPositions = !!dwDummy;
-};
+}
 
 void CSE_ALifeGroupAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
     tNetPacket.w_u32(m_bCreateSpawnPositions);
-};
+}
 
 void CSE_ALifeGroupAbstract::STATE_Serialize(ISaveObject& Object)
 {
@@ -841,12 +841,12 @@ void CSE_ALifeDynamicObject::STATE_Read(NET_Packet &tNetPacket, u16 size)
 void CSE_ALifeDynamicObject::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeDynamicObject::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifeDynamicObject::STATE_Serialize(ISaveObject& Object)
 {
@@ -905,12 +905,12 @@ void CSE_ALifeDynamicObjectVisual::STATE_Read(NET_Packet &tNetPacket, u16 size)
 void CSE_ALifeDynamicObjectVisual::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeDynamicObjectVisual::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifeDynamicObjectVisual::STATE_Serialize(ISaveObject& Object)
 {
@@ -976,13 +976,13 @@ void CSE_ALifePHSkeletonObject::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
     inherited2::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifePHSkeletonObject::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Read(tNetPacket);
     inherited2::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifePHSkeletonObject::STATE_Serialize(ISaveObject& Object)
 {

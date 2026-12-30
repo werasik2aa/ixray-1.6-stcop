@@ -379,4 +379,4 @@ void CLevel::MSpawnsCatchCallback(u32 message, u32 subtype, NET_Packet & packet)
 CObject* CLevel::GetDemoSpectator()
 {
     return m_current_spectator;
-};
+}

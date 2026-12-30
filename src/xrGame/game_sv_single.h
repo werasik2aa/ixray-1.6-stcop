@@ -15,7 +15,7 @@ public:
                                     game_sv_Single();
     virtual ~game_sv_Single() override;
 
-    const char* type_name() const override { return "single";};
+    const char* type_name() const override { return "single";}
     void Create(shared_str& options) override;
 
 
@@ -42,7 +42,7 @@ public:
     void add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id) override;
     void remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id) override;
     void remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id) override;
-    bool custom_sls_default() override {return !!m_alife_simulator;};
+    bool custom_sls_default() override {return !!m_alife_simulator;}
     void sls_default() override;
     shared_str level_name(const shared_str &server_options) const override;
     void on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src) override;

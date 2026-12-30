@@ -133,7 +133,7 @@ void CStatGraph::OnRender()
         RCache.Render	   		(D3DPT_LINELIST,dwOffsetLine,dwCount/2);
     }
     */
-};
+}
 
 /*
 void CStatGraph::RenderBack	()

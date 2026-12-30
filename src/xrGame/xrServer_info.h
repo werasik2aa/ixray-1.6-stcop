@@ -33,7 +33,7 @@ public:
     explicit server_info_uploader(file_transfer::server_site* file_transfers);
                     ~server_info_uploader();
 
-    inline bool is_active() const { return m_state != eUploadNotActive; };
+    inline bool is_active() const { return m_state != eUploadNotActive; }
     void start_upload_info(IReader const * svlogo,
                                                  IReader const * svrules,
                                                  ClientID const & toclient,

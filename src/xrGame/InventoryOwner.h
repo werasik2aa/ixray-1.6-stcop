@@ -79,7 +79,7 @@ public:
 
     //обновление
     virtual void UpdateInventoryOwner(u32 deltaT);
-    virtual bool CanPutInSlot(CInventoryItem* item, u32 slot) { return true; };
+    virtual bool CanPutInSlot(CInventoryItem* item, u32 slot) { return true; }
 
 
     CPda* GetPDA() const;
@@ -97,7 +97,7 @@ public:
     //торговля и общение с персонажем
 
     virtual bool AllowItemToTrade(CInventoryItem const* item, const SInvItemPlace& place) const;
-    virtual void OnFollowerCmd(int cmd) {};//redefine for CAI_Stalkker
+    virtual void OnFollowerCmd(int cmd) {}//redefine for CAI_Stalkker
     bool bDisableBreakDialog = false;
     //инициализация объекта торговли
     CTrade* GetTrade();
@@ -190,8 +190,8 @@ public:
     CHelmet* GetHelmet() const;
     CBackpack* GetBackpack() const;
 
-    bool CanPlayShHdRldSounds() const { return m_play_show_hide_reload_sounds; };
-    void SetPlayShHdRldSounds(bool play) { m_play_show_hide_reload_sounds = play; };
+    bool CanPlayShHdRldSounds() const { return m_play_show_hide_reload_sounds; }
+    void SetPlayShHdRldSounds(bool play) { m_play_show_hide_reload_sounds = play; }
     //////////////////////////////////////////////////////////////////////////
         //игровые характеристики персонажа
 public:

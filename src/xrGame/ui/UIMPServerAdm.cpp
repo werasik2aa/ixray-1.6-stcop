@@ -481,7 +481,7 @@ void CUIMpServerAdm::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
             }
             break;
         }
-    };
+    }
 }
 
 void CUIMpServerAdm::ShowChangeWeatherBtns()

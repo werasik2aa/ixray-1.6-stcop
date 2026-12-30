@@ -7,8 +7,8 @@ class CUIListBoxItemMsgChain : public CUIListBoxItem
 {
     typedef CUIListBoxItem inherited;
 public:
-                    CUIListBoxItemMsgChain(float height) : CUIListBoxItem(height) {};
-    virtual ~CUIListBoxItemMsgChain() {};
+                    CUIListBoxItemMsgChain(float height) : CUIListBoxItem(height) {}
+    virtual ~CUIListBoxItemMsgChain() {}
 
     virtual bool OnMouseDown(int mouse_btn);
 

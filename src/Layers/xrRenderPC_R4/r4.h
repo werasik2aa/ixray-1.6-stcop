@@ -593,7 +593,7 @@ public:
 
     size_t ShaderOptionsCount();
 
-    virtual bool InIndoor() override { return pLastSector!=pOutdoorSector; };
+    virtual bool InIndoor() override { return pLastSector!=pOutdoorSector; }
     virtual size_t SectorsCount() override { return Sectors.size(); }
 
 public:

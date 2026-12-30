@@ -9,7 +9,7 @@ CSpectrCameraFirstEye::CSpectrCameraFirstEye(float const & fTimeDelta,
     inherited(p, flags),
     m_fTimeDelta(fTimeDelta)
 {
-};
+}
 
 CSpectrCameraFirstEye::~CSpectrCameraFirstEye()
 {
@@ -24,7 +24,7 @@ void CSpectrCameraFirstEye::Move(int cmd, float val, float factor)
             pitch += PI_MUL_2;
         while (pitch > lim_pitch[1])
             pitch -= PI_MUL_2;
-    };
+    }
     switch (cmd){
     case kDOWN: pitch -= val?val:(rot_speed.y*m_fTimeDelta/factor); break;
     case kUP: pitch += val?val:(rot_speed.y*m_fTimeDelta/factor); break;

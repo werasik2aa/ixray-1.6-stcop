@@ -76,7 +76,7 @@ void SHeliMovementState::Update()
             break;
         default:
             NODEFAULT;
-    };
+    }
 }
 
 void SHeliMovementState::reinit()

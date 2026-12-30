@@ -151,7 +151,7 @@ protected:
     virtual void OnWarnMessage(NET_Packet* P) override;
     virtual void OnRadminMessage(u16 type, NET_Packet* P) override;
 
-    virtual void UpdateMapLocations() {};
+    virtual void UpdateMapLocations() {}
 
     ui_shader m_EquipmentIconsShader;
     ui_shader m_KillEventIconsShader;
@@ -167,8 +167,8 @@ protected:
 
     virtual void OnPlayerKilled(NET_Packet& P);
 
-    virtual bool NeedToSendReady_Actor(int key, game_PlayerState* ps) { return false; };
-    virtual bool NeedToSendReady_Spectator(int key, game_PlayerState* ps) { return false; };
+    virtual bool NeedToSendReady_Actor(int key, game_PlayerState* ps) { return false; }
+    virtual bool NeedToSendReady_Spectator(int key, game_PlayerState* ps) { return false; }
 
     virtual void LoadSndMessage(const char* caSection, const char* caLine, u32 ID);
     virtual void LoadSndMessages();
@@ -194,13 +194,13 @@ public:
 
     virtual bool OnKeyboardPress(int key) override;
 
-    virtual bool CanBeReady() { return true; };
+    virtual bool CanBeReady() { return true; }
     virtual void shedule_Update(u32 dt) override;
                 bool IsLocalPlayerInitialized() const;
 
     //// VOTING
-    virtual bool IsVotingActive() override { return m_bVotingActive; };
-    virtual void SetVotingActive(bool Active) override { m_bVotingActive = Active; };
+    virtual bool IsVotingActive() override { return m_bVotingActive; }
+    virtual void SetVotingActive(bool Active) override { m_bVotingActive = Active; }
     virtual void SendStartVoteMessage(const char* args) override;
     virtual void SendVoteYesMessage() override;
     virtual void SendVoteNoMessage() override;
@@ -214,24 +214,24 @@ public:
     virtual void OnPlayerChangeName(NET_Packet& P);
     virtual void OnPlayerVoted(game_PlayerState* ps) override;
     virtual void OnSpectatorSelect();
-    virtual void OnSkinMenuBack() {};
-    virtual void OnTeamMenuBack() {};
-    virtual void OnTeamMenu_Cancel() {};
-    virtual void OnMapInfoAccept() {};
-    virtual void OnSkinMenu_Ok() {};
-    virtual void OnSkinMenu_Cancel() {};
-    virtual void OnBuySpawnMenu_Ok() {};
-    virtual void OnSellItemsFromRuck() {};
+    virtual void OnSkinMenuBack() {}
+    virtual void OnTeamMenuBack() {}
+    virtual void OnTeamMenu_Cancel() {}
+    virtual void OnMapInfoAccept() {}
+    virtual void OnSkinMenu_Ok() {}
+    virtual void OnSkinMenu_Cancel() {}
+    virtual void OnBuySpawnMenu_Ok() {}
+    virtual void OnSellItemsFromRuck() {}
 
-    virtual void OnTeamSelect(int Result){};
-    virtual void OnBuyMenu_Ok() {};
-    virtual void OnBuyMenu_Cancel() {};
+    virtual void OnTeamSelect(int Result){}
+    virtual void OnBuyMenu_Ok() {}
+    virtual void OnBuyMenu_Cancel() {}
 
 
     virtual void OnGameMenuRespond(NET_Packet& P);
-    virtual void OnGameMenuRespond_Spectator(NET_Packet& P) {};
-    virtual void OnGameMenuRespond_ChangeTeam(NET_Packet& P) {};
-    virtual void OnGameMenuRespond_ChangeSkin(NET_Packet& P) {};
+    virtual void OnGameMenuRespond_Spectator(NET_Packet& P) {}
+    virtual void OnGameMenuRespond_ChangeTeam(NET_Packet& P) {}
+    virtual void OnGameMenuRespond_ChangeSkin(NET_Packet& P) {}
     virtual void OnGameRoundStarted();
 
 
@@ -239,22 +239,22 @@ public:
     virtual void net_import_update(NET_Packet& P) override;
     virtual void net_import_state(NET_Packet& P) override;
     virtual void OnRankChanged(u8 OldRank);
-    virtual void OnTeamChanged() {};
-    virtual void OnMoneyChanged() {};
+    virtual void OnTeamChanged() {}
+    virtual void OnMoneyChanged() {}
     virtual void OnEventMoneyChanged(NET_Packet& P);
 
     virtual void OnSwitchPhase_InProgress();
 
-    virtual u8 GetTeamCount() { return 0; };
-    virtual s16 ModifyTeam(s16 Team) {return Team;};
+    virtual u8 GetTeamCount() { return 0; }
+    virtual s16 ModifyTeam(s16 Team) {return Team;}
 
-    virtual bool Is_Spectator_TeamCamera_Allowed() {return m_bSpectator_TeamCamera && !Level().IsDemoPlay();};
+    virtual bool Is_Spectator_TeamCamera_Allowed() {return m_bSpectator_TeamCamera && !Level().IsDemoPlay();}
     virtual bool Is_Spectator_Camera_Allowed(CSpectator::EActorCameras Camera);
-    virtual bool Is_Rewarding_Allowed() const { return false; };
+    virtual bool Is_Rewarding_Allowed() const { return false; }
 
                 void SendPlayerStarted();
     virtual void OnConnected() override;
-    virtual const char* GetGameScore(string32& score_dest) {return ""; };
+    virtual const char* GetGameScore(string32& score_dest) {return ""; }
 
 #ifdef XR_MP_BUILD
     screenshot_manager ss_manager;
@@ -291,7 +291,7 @@ public:
                     u32 m_max_size;
                     game_cl_mp* m_owner;
                     CMemoryWriter m_writer;
-                    fr_callback_binder() : m_frnode(NULL), m_active(false) {};
+                    fr_callback_binder() : m_frnode(NULL), m_active(false) {}
                     void receiving_file_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                     void receiving_serverinfo_callback(file_transfer::receiving_status_t status, u32 bytes_received, u32 data_size);
                 };
@@ -309,8 +309,8 @@ private:
                 cheaters_collection_t m_detected_cheaters;
                 bool m_ready_to_open_buy_menu;
 public:
-                bool is_buy_menu_ready() const { return m_ready_to_open_buy_menu; };
-                void set_buy_menu_not_ready() { m_ready_to_open_buy_menu = false; };
+                bool is_buy_menu_ready() const { return m_ready_to_open_buy_menu; }
+                void set_buy_menu_not_ready() { m_ready_to_open_buy_menu = false; }
 
                 void decompress_and_save_screenshot(const char* file_name, u8* data, u32 data_size, u32 file_size);
                 void decompress_and_process_config(const char* file_name, u8* data, u32 data_size, u32 file_size);

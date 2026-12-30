@@ -77,7 +77,7 @@ public:
     virtual void On_SetEntity() override;
     virtual void On_LostEntity() override;
 
-    inline EActorCameras GetActiveCam() const {return cam_active;};
+    inline EActorCameras GetActiveCam() const {return cam_active;}
 };
 
 #endif // __SPECTATOR_H__

@@ -101,7 +101,7 @@ void AddEffector(CActor* A, int type, const shared_str& sect_name, GET_KOEFF_FUN
         cam_anm->Start(fn);
         A->Cameras().AddCamEffector(cam_anm);
     }
-};
+}
 
 void AddEffector(CActor* A, int type, const shared_str& sect_name, float factor)
 {
@@ -134,7 +134,7 @@ void AddEffector(CActor* A, int type, const shared_str& sect_name, float factor)
         cam_anm->Start(fn);
         A->Cameras().AddCamEffector(cam_anm);
     }
-};
+}
 
 
 void RemoveEffector(CActor* A, int type)
@@ -200,7 +200,7 @@ bool CAnimatorCamEffector::ProcessCam(SCamEffectorInfo& info)
         info.d = m.k;
         info.n = m.j;
         info.p = m.c;
-    };
+    }
     if (m_fov>0.0f)
         info.fFov = m_fov;
 

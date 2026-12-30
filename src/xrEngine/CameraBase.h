@@ -119,16 +119,16 @@ public:
     virtual void Set(const Fvector& P, const Fvector& D, const Fvector& N){vPosition.set(P);vDirection.set(D);vNormal.set(N);}
     virtual void Set(float Y, float P, float R) {yaw=Y;pitch=P;roll=R;}
 
-    virtual float GetWorldYaw() { return 0; };
-    virtual float GetWorldPitch() { return 0; };
+    virtual float GetWorldYaw() { return 0; }
+    virtual float GetWorldPitch() { return 0; }
 
     virtual float CheckLimYaw();
     virtual float CheckLimPitch();
     virtual float CheckLimRoll();
 
-    virtual void save(NET_Packet& output_packet) {};
-    virtual void load(IReader& input_packet) {};
-    virtual void Serialize(ISaveObject& Object) {};
+    virtual void save(NET_Packet& output_packet) {}
+    virtual void load(IReader& input_packet) {}
+    virtual void Serialize(ISaveObject& Object) {}
 };
 
 template<typename T>

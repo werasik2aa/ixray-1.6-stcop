@@ -35,14 +35,14 @@ bool g_sv_dm_bPDAHunt = true;
 u32 g_sv_dm_dwWarmUp_MaxTime = 0;
 bool g_sv_dm_bDMIgnore_Money_OnBuy = false;
 //-----------------------------------------------------------------
-bool game_sv_Deathmatch::IsDamageBlockIndEnabled() {return g_sv_dm_bDamageBlockIndicators; };
-s32 game_sv_Deathmatch::GetTimeLimit() {return g_sv_dm_dwTimeLimit; };
-s32 game_sv_Deathmatch::GetFragLimit() {return g_sv_dm_dwFragLimit; };
-u32 game_sv_Deathmatch::GetDMBLimit() {return g_sv_dm_dwDamageBlockTime; };
-u32 game_sv_Deathmatch::GetForceRespawn() {return g_sv_dm_dwForceRespawn; };
-u32 game_sv_Deathmatch::GetWarmUpTime() {return g_sv_dm_dwWarmUp_MaxTime; };
-bool game_sv_Deathmatch::IsAnomaliesEnabled() {return g_sv_dm_bAnomaliesEnabled; };
-u32 game_sv_Deathmatch::GetAnomaliesTime() {return g_sv_dm_dwAnomalySetLengthTime; };
+bool game_sv_Deathmatch::IsDamageBlockIndEnabled() {return g_sv_dm_bDamageBlockIndicators; }
+s32 game_sv_Deathmatch::GetTimeLimit() {return g_sv_dm_dwTimeLimit; }
+s32 game_sv_Deathmatch::GetFragLimit() {return g_sv_dm_dwFragLimit; }
+u32 game_sv_Deathmatch::GetDMBLimit() {return g_sv_dm_dwDamageBlockTime; }
+u32 game_sv_Deathmatch::GetForceRespawn() {return g_sv_dm_dwForceRespawn; }
+u32 game_sv_Deathmatch::GetWarmUpTime() {return g_sv_dm_dwWarmUp_MaxTime; }
+bool game_sv_Deathmatch::IsAnomaliesEnabled() {return g_sv_dm_bAnomaliesEnabled; }
+u32 game_sv_Deathmatch::GetAnomaliesTime() {return g_sv_dm_dwAnomalySetLengthTime; }
 //-----------------------------------------------------------------
 
 game_sv_Deathmatch::game_sv_Deathmatch()
@@ -70,7 +70,7 @@ game_sv_Deathmatch::game_sv_Deathmatch()
     m_dwWarmUp_CurTime = 0;
     m_bInWarmUp = false;
     //-------------------------------
-};
+}
 
 game_sv_Deathmatch::~game_sv_Deathmatch()
 {
@@ -81,7 +81,7 @@ game_sv_Deathmatch::~game_sv_Deathmatch()
             m_AnomalySetsList[i].clear();
         };
         m_AnomalySetsList.clear();
-    };
+    }
 
     if (!m_AnomalyIDSetsList.empty())
     {
@@ -90,8 +90,8 @@ game_sv_Deathmatch::~game_sv_Deathmatch()
             m_AnomalyIDSetsList[i].clear();
         };
         m_AnomalyIDSetsList.clear();
-    };
-};
+    }
+}
 
 
 void game_sv_Deathmatch::Create(shared_str& options)
@@ -197,7 +197,7 @@ void game_sv_Deathmatch::OnRoundEnd()
         }break;
     }
     inherited::OnRoundEnd();
-};
+}
 
 void game_sv_Deathmatch::OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA)
 {
@@ -234,14 +234,14 @@ void game_sv_Deathmatch::Processing_Victim(game_PlayerState* pVictim, game_Playe
 
     Victim_Exp(pVictim);
     Game().m_WeaponUsageStatistic->OnPlayerKilled(pVictim);
-};
+}
 
 void game_sv_Deathmatch::Victim_Exp(game_PlayerState* pVictim)
 {
     Set_RankUp_Allowed(true);
     Player_AddExperience(pVictim, 0.0f);
     Set_RankUp_Allowed(false);
-};
+}
 
 KILL_RES game_sv_Deathmatch::GetKillResult(game_PlayerState* pKiller, game_PlayerState* pVictim)
 {
@@ -249,7 +249,7 @@ KILL_RES game_sv_Deathmatch::GetKillResult(game_PlayerState* pKiller, game_Playe
 
     if (pKiller == pVictim) return KR_SELF;
     return KR_RIVAL;
-};
+}
 
 bool game_sv_Deathmatch::OnKillResult(KILL_RES KillResult, game_PlayerState* pKiller, game_PlayerState* pVictim)
 {
@@ -285,7 +285,7 @@ bool game_sv_Deathmatch::OnKillResult(KILL_RES KillResult, game_PlayerState* pKi
                 if (pKiller->testFlag(GAME_PLAYER_FLAG_INVINCIBLE))
                     ResMoney = s32(ResMoney * pTeam->m_fInvinsibleKillModifier);
                 Player_AddMoney(pKiller, ResMoney);
-            };
+            }
             res = true;
         }break;
     default:
@@ -332,22 +332,22 @@ void game_sv_Deathmatch::OnGiveBonus(KILL_RES KillResult, game_PlayerState* pKil
                                     {
                                         Player_AddBonusMoney(pKiller, pSettings->read_if_exists<s32>("mp_bonus_money", "knife_kill",0), SKT_KNIFEKILL);
                                     }break;
-                                };
-                            };
+                                }
+                            }
                         }break;
-                    };
+                    }
                 }break;
             default:
                 {
                 }break;
-            };
+            }
 
             if (pKiller->m_iKillsInRowCurr)
             {
                 string64 tmpStr;
                 xr_sprintf(tmpStr, "%d_kill_in_row", pKiller->m_iKillsInRowCurr);
                 Player_AddBonusMoney(pKiller, pSettings->read_if_exists<s32>("mp_bonus_money", tmpStr,0), SKT_KIR, u8(pKiller->m_iKillsInRowCurr & 0xff));
-            };
+            }
         }break;
     default:
         {
@@ -381,7 +381,7 @@ game_PlayerState* game_sv_Deathmatch::GetWinningPlayer()
     winner_searcher tmp_functor;
     m_server->ForEachClientDo(tmp_functor);
     return tmp_functor.res;
-};
+}
 
 void game_sv_Deathmatch::OnPlayerScores()
 {
@@ -393,7 +393,7 @@ void game_sv_Deathmatch::OnPlayerScores()
         switch_Phase(m_phase);
         //OnDelayedRoundEn_d("Player Scores");
     }
-};
+}
 
 void game_sv_Deathmatch::OnTimelimitExceed()
 {
@@ -447,7 +447,7 @@ void game_sv_Deathmatch::Update()
                     }else
                         GameDM->SetSpectrModeMsgCaption("Server works in spectator mode");
                 }
-            };
+            }
         }
         break;
     case GAME_PHASE_PENDING:
@@ -491,8 +491,8 @@ bool game_sv_Deathmatch::checkForRoundStart()
         {
             if (!OnNextMap())
             {
-            };
-        };
+            }
+        }
         return true;
     };
 
@@ -507,7 +507,7 @@ bool game_sv_Deathmatch::checkForTimeLimit()
         if (!HasChampion()) return false;
         OnTimelimitExceed();
         return true;
-    };
+    }
     return false;
 }
 
@@ -570,7 +570,7 @@ void game_sv_Deathmatch::SM_SwitchOnNextActivePlayer()
             if (ps->IsSkip()) return;
             if (ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD)) return;
             PossiblePlayers[PPlayersCount++] = l_pC;
-        };
+        }
     };
     next_active_player_switcher tmp_functor;
     m_server->ForEachClientDo(tmp_functor);
@@ -591,9 +591,9 @@ void game_sv_Deathmatch::SM_SwitchOnNextActivePlayer()
         CActor* pActor = pNewObject != nullptr ? pNewObject->cast_actor() : nullptr;
 
         if (!pActor || !pActor->g_Alive() || !pActor->inventory().ActiveItem()) return;
-    };
+    }
     SM_SwitchOnPlayer(pNewObject);
-};
+}
 
 void game_sv_Deathmatch::net_Relcase(CObject* O)
 {
@@ -663,7 +663,7 @@ bool game_sv_Deathmatch::AllPlayers_Ready()
                     return;
                 }
                 ++ready;
-            };
+            }
             if (ps->testFlag(GAME_PLAYER_FLAG_SPECTATOR))
             {
                 ++ready;
@@ -679,7 +679,7 @@ bool game_sv_Deathmatch::AllPlayers_Ready()
     m_server->ForEachClientDo(tmp_functor);
     if (tmp_functor.ready == cnt && tmp_functor.ready != 0) return true;
     return false;
-};
+}
 
 
 void game_sv_Deathmatch::OnPlayerReady(ClientID id)
@@ -698,8 +698,8 @@ void game_sv_Deathmatch::OnPlayerReady(ClientID id)
                 else
                 {
                     ps->setFlag(GAME_PLAYER_FLAG_READY);
-                };
-            };
+                }
+            }
             signal_Syncronize();
         }break;
     case GAME_PHASE_INPROGRESS:
@@ -740,19 +740,19 @@ void game_sv_Deathmatch::OnPlayerReady(ClientID id)
             }
             //-------------------------------
         }break;
-    };
+    }
 }
 
 
 void game_sv_Deathmatch::OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID)
 {
     inherited::OnPlayerDisconnect(id_who, Name, GameID);
-};
+}
 
 u32 game_sv_Deathmatch::RP_2_Use(CSE_Abstract* E)
 {
     return 0;
-};
+}
 
 void game_sv_Deathmatch::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
 {
@@ -768,14 +768,14 @@ void game_sv_Deathmatch::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
     {
         inherited::assign_RP(E, ps_who);
         return;
-    };
+    }
 
     CSE_ALifeCreatureActor *pA = smart_cast<CSE_ALifeCreatureActor*>(E);
     if (!pA)
     {
         inherited::assign_RP(E, ps_who);
         return;
-    };
+    }
     //-------------------------------------------------------------------------------
     xr_vector<RPoint>& rp = rpoints[Team];
 
@@ -795,7 +795,7 @@ void game_sv_Deathmatch::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
             if (ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD)) return;
             if (ps->team == pA->s_team && !m_owner->teams.empty()) pFriends.push_back(tmp_client);
             else pEnemies.push_back(tmp_client);
-        };
+        }
     };
     rpoints_controller tmp_functor;
     tmp_functor.pA = pA;
@@ -810,7 +810,7 @@ void game_sv_Deathmatch::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
             if (i==m_dwLastRPoints[Team] && rp.size()>1) continue;
             m_vFreeRPoints[Team].push_back(i);
         }
-    };
+    }
     R_ASSERT(m_vFreeRPoints[Team].size());
 
     R_ASSERT2(
@@ -848,13 +848,13 @@ void game_sv_Deathmatch::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
     RPoint& r = rp[m_dwLastRPoints[Team]];
     E->o_Position.set(r.P);
     E->o_Angle.set(r.A);
-};
+}
 
 bool game_sv_Deathmatch::IsBuyableItem(const char* ItemName)
 {
     if (m_strWeaponsData->GetItemIdx(ItemName) == u32(-1)) return false;
     return true;
-};
+}
 
 void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, xr_vector<s16> *pItemsDesired, xr_vector<ALife::_OBJECT_ID> *pItemsToDelete, bool ExactMatch = false)
 {
@@ -873,7 +873,7 @@ void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, 
         if (pAmmo)
         {
             if (pAmmo->m_boxCurr != pAmmo->m_boxSize) break;
-        };
+        }
         //----- Check for Addon Changes ---------------------
         CWeapon *pWeapon = pItem->cast_weapon();
         if (pWeapon)
@@ -903,14 +903,14 @@ void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, 
                 P.w_u8(NewAddons);
                 u_EventSend(P);
             }
-        };
+        }
         //---------------------------------------------------
         pItemsDesired->erase(pItemsDesired->begin()+it);
         break;
     };
     if (found) return;
     pItemsToDelete->push_back(pItem->object().ID());
-};
+}
 
 
 void game_sv_Deathmatch::OnPlayerBuyFinished(ClientID id_who, NET_Packet& P)
@@ -953,7 +953,7 @@ void game_sv_Deathmatch::OnPlayerBuyFinished(ClientID id_who, NET_Packet& P)
         SpawnWeaponsForActor(e_Actor, ps);
     }
     SetCanOpenBuyMenu(id_who);
-};
+}
 
 void game_sv_Deathmatch::SpawnWeaponsForActor(CSE_Abstract* pE, game_PlayerState* ps)
 {
@@ -1003,7 +1003,7 @@ void game_sv_Deathmatch::LoadSkinsForTeam(const shared_str& caSection, TEAM_SKIN
         _GetItem(Skins, i, SkinSingleName);
         pTeamSkins->push_back(SkinSingleName);
     };
-};
+}
 
 void game_sv_Deathmatch::LoadDefItemsForTeam(const shared_str& caSection, DEF_ITEMS_LIST* pDefItems)
 {
@@ -1027,7 +1027,7 @@ void game_sv_Deathmatch::LoadDefItemsForTeam(const shared_str& caSection, DEF_IT
         _GetItem(DefItems, i, ItemName);
         pDefItems->push_back(u16(m_strWeaponsData->GetItemIdx(ItemName)&0xffff));
     };
-};
+}
 
 void game_sv_Deathmatch::SetSkin(CSE_Abstract* E, u16 Team, u16 ID)
 {
@@ -1070,15 +1070,15 @@ void game_sv_Deathmatch::SetSkin(CSE_Abstract* E, u16 Team, u16 ID)
         default:
             R_ASSERT2(0,"Unknown Team");
             break;
-        };
-    };
+        }
+    }
     xr_strcat(SkinName, ".ogf");
     Msg("* Skin - %s", SkinName);
     int len = xr_strlen(SkinName);
     R_ASSERT2(len < 64, "Skin Name is too LONG!!!");
     pV->set_visual(SkinName);
     //-------------------------------------------
-};
+}
 
 void game_sv_Deathmatch::OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS)
 {
@@ -1090,7 +1090,7 @@ void game_sv_Deathmatch::OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, gam
             pHitS->impulse = 0;
         }
     }
-};
+}
 
 void game_sv_Deathmatch::OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
@@ -1117,10 +1117,10 @@ void game_sv_Deathmatch::OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_
     {
         ps_hitted->lasthitter = ps_hitter->GameID;
         ps_hitted->lasthitweapon = HitS.weaponID;
-    };
+    }
     //---------------------------------------
     HitS.Write_Packet(P);
-};
+}
 
 
 void game_sv_Deathmatch::LoadTeams()
@@ -1130,12 +1130,12 @@ void game_sv_Deathmatch::LoadTeams()
     {
         R_ASSERT2(0, "No section for base weapon cost for this type of the Game!");
         return;
-    };
+    }
 
     m_strWeaponsData->Load(m_sBaseWeaponCostSection);
 
     LoadTeamData("deathmatch_team0");
-};
+}
 
 s32 game_sv_Deathmatch::GetMoneyAmount(const shared_str& caSection, char* caMoneyStr)
 {
@@ -1143,7 +1143,7 @@ s32 game_sv_Deathmatch::GetMoneyAmount(const shared_str& caSection, char* caMone
         return pSettings->r_s32(caSection, caMoneyStr);
 
     return 0;
-};
+}
 
 void game_sv_Deathmatch::LoadTeamData(const shared_str& caSection)
 {
@@ -1186,17 +1186,17 @@ void game_sv_Deathmatch::LoadTeamData(const shared_str& caSection)
             NewTeam.m_fInvinsibleKillModifier = pSettings->r_float(caSection, "kill_while_invincible");
         else
             NewTeam.m_fInvinsibleKillModifier = 0.5f;
-    };
+    }
     //-------------------------------------------------------------
     TeamList.push_back(NewTeam);
-};
+}
 
 void game_sv_Deathmatch::OnDestroyObject(ALife::_OBJECT_ID eid_who)
 {
     if (eid_who == m_dwSM_CurViewEntity && m_bSpectatorMode)
     {
         SM_SwitchOnNextActivePlayer();
-    };
+    }
 
     for (u32 i=0; i<m_CorpseList.size();)
     {
@@ -1219,10 +1219,10 @@ void game_sv_Deathmatch::OnDestroyObject(ALife::_OBJECT_ID eid_who)
             {
                 SpawnPlayer(xrCData->ID, "spectator");
             }
-        };
+        }
     }
     m_item_respawner.check_to_delete(eid_who);
-};
+}
 
 
 
@@ -1246,12 +1246,12 @@ void game_sv_Deathmatch::RemoveItemFromActor(CSE_Abstract* pItem)
     CSE_ALifeItemWeapon* pWeapon = pItem->cast_item_weapon();
     if (pWeapon)
     {
-    };
+    }
     //-------------------------------------------------------------
     NET_Packet P;
     u_EventGen(P,GE_DESTROY,pItem->ID);
     Level().Send(P,net_flags(true,true));
-};
+}
 
 void game_sv_Deathmatch::OnTeamScore(u32 Team, bool Minor)
 {
@@ -1332,7 +1332,7 @@ void game_sv_Deathmatch::OnPlayerSelectSkin(NET_Packet& P, ClientID sender)
     Px.w_u8(PLAYER_CHANGE_SKIN);
     Px.w_s8(l_pC->ps->skin);
     m_server->SendTo(sender,Px,net_flags(true,true));
-};
+}
 
 void game_sv_Deathmatch::OnPlayerChangeSkin(ClientID id_who, s8 skin)
 {
@@ -1372,7 +1372,7 @@ void game_sv_Deathmatch::LoadAnomalySets()
             m_AnomalyIDSetsList[i].clear();
         };
         m_AnomalyIDSetsList.clear();
-    };
+    }
     //-----------------------------------------------------------
     if (!g_pGameLevel || !Level().pLevel) return;
 
@@ -1415,7 +1415,7 @@ void game_sv_Deathmatch::LoadAnomalySets()
             m_AnomaliesPermanent.push_back(AnomalyName);
         };
     }
-};
+}
 
 void game_sv_Deathmatch::LoadItemRespawns()
 {
@@ -1442,7 +1442,7 @@ void game_sv_Deathmatch::Send_EventPack_for_AnomalySet(u32 AnomalySet, u8 Event)
         EventPack.w(P.B.data.data(), P.B.data.size());
     }
     u_EventSend(EventPack);
-};
+}
 
 void game_sv_Deathmatch::StartAnomalies(int AnomalySet)
 {
@@ -1460,7 +1460,7 @@ void game_sv_Deathmatch::StartAnomalies(int AnomalySet)
             if (m_dwLastAnomalySetID == i && Size > 1) continue;
             ASetID.push_back(i);
         };
-    };
+    }
 
     u8 ID = u8(::Random.randI((int)ASetID.size()));
     u32 NewAnomalySetID = ASetID[ID];
@@ -1469,7 +1469,7 @@ void game_sv_Deathmatch::StartAnomalies(int AnomalySet)
     if (m_dwLastAnomalySetID < m_AnomalySetsList.size())
     {
         Send_EventPack_for_AnomalySet(m_dwLastAnomalySetID, CAnomalyZone::eZoneStateDisabled); //Disable
-    };
+    }
     ///////////////////////////////////////////////////
     if (AnomalySet != -1 && AnomalySet < (int)m_AnomalySetsList.size())
     {
@@ -1485,7 +1485,7 @@ void game_sv_Deathmatch::StartAnomalies(int AnomalySet)
 #ifdef DEBUG
     Msg("Anomaly Set %d Activated", m_dwLastAnomalySetID);
 #endif
-};
+}
 
 bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
 {
@@ -1543,21 +1543,21 @@ bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID ei
         {
             //Ammo
             return true;
-        };
+        }
 
         CSE_ALifeItemGrenade* pIGrenade = smart_cast<CSE_ALifeItemGrenade*> (e_what);
         if (pIGrenade)
         {
             //Grenade
             return true;
-        };
+        }
 
         CSE_ALifeItemCustomOutfit* pOutfit = smart_cast<CSE_ALifeItemCustomOutfit*> (e_what);
         if (pOutfit)
         {
             //Possibly Addons and/or Outfits
             return true;
-        };
+        }
 
         //---------------------------------------------------------------
         if (e_what->m_tClassID == CLSID_OBJECT_PLAYERS_BAG)
@@ -1608,16 +1608,16 @@ bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID ei
                     if (g_sv_dm_bPDAHunt)
                     {
                         Player_AddBonusMoney(pKiller, pSettings->read_if_exists<s32>("mp_bonus_money", "pda_taken",0), SKT_PDA);
-                    };
-                };
+                    }
+                }
                 //-------------------------------
                 return false;
             }
-        };
+        }
         //---------------------------------------------------------------
         if (IsBuyableItem(*e_what->s_name)) return true;
         //---------------------------------------------------------------
-    };
+    }
     // We don't know what the hell is it, so disallow ownership just for safety
     return false;
 }
@@ -1693,7 +1693,7 @@ void game_sv_Deathmatch::OnPlayerConnect(ClientID id_who)
         ps_who->clear();
         ps_who->team = 0;
         ps_who->skin = -1;
-    };
+    }
     ps_who->setFlag(GAME_PLAYER_FLAG_SPECTATOR);
 
     ps_who->resetFlag(GAME_PLAYER_FLAG_SKIP);
@@ -1730,9 +1730,9 @@ void game_sv_Deathmatch::OnPlayerConnect(ClientID id_who)
         xrCData->ps->net_Export(P, true);
         u_EventSend(P);
         xrCData->net_Ready = true;
-    };
+    }
     Send_Anomaly_States(id_who);
-};
+}
 
 void game_sv_Deathmatch::check_Player_for_Invincibility(game_PlayerState* ps)
 {
@@ -1743,7 +1743,7 @@ void game_sv_Deathmatch::check_Player_for_Invincibility(game_PlayerState* ps)
     {
         ps->resetFlag(GAME_PLAYER_FLAG_INVINCIBLE);
     }
-};
+}
 
 void game_sv_Deathmatch::check_InvinciblePlayers()
 {
@@ -1763,12 +1763,12 @@ void game_sv_Deathmatch::check_InvinciblePlayers()
             u16 OldFlags = ps->flags__;
             m_owner->check_Player_for_Invincibility(ps);
             if (ps->flags__ != OldFlags) m_owner->signal_Syncronize();
-        };
+        }
     };
     invinvible_controller tmp_functor;
     tmp_functor.m_owner = this;
     m_server->ForEachClientDo(tmp_functor);
-};
+}
 
 void game_sv_Deathmatch::RespawnPlayer(ClientID id_who, bool NoSpectator)
 {
@@ -1828,12 +1828,12 @@ void game_sv_Deathmatch::check_ForceRespawn()
                 m_owner->SpawnWeaponsForActor(l_pC->owner, ps);
                 m_owner->Check_ForClearRun(ps);
             }
-        };
+        }
     };
     respawn_checker tmp_functor;
     tmp_functor.m_owner = this;
     m_server->ForEachClientDoSender(tmp_functor);
-};
+}
 
 int g_sv_Skip_Winner_Waiting = 0;
 bool game_sv_Deathmatch::HasChampion()
@@ -1864,12 +1864,12 @@ bool game_sv_Deathmatch::HasChampion()
             {
                 ++champions_count;
             }
-        };
+        }
     };
     champion_searcher tmp_functor;
     m_server->ForEachClientDo(tmp_functor);
     return ((tmp_functor.champions_count == 1) || g_sv_Skip_Winner_Waiting);
-};
+}
 
 bool game_sv_Deathmatch::check_for_Anomalies()
 {
@@ -1879,7 +1879,7 @@ bool game_sv_Deathmatch::check_for_Anomalies()
     {
         if (GetAnomaliesTime() == 0) return false;
         if (m_dwLastAnomalyStartTime + GetAnomaliesTime()*60000 > Level().timeServer()) return false;
-    };
+    }
     StartAnomalies();
     return true;
 }
@@ -1901,13 +1901,13 @@ bool game_sv_Deathmatch::OnPreCreate(CSE_Abstract* E)
         return Is_Anomaly_InLists(pCustomZone);
     }
     return true;
-};
+}
 
 void game_sv_Deathmatch::OnCreate(ALife::_OBJECT_ID eid_who)
 {
     inherited::OnCreate(eid_who);
 
-};
+}
 
 void game_sv_Deathmatch::OnPostCreate(ALife::_OBJECT_ID eid_who)
 {
@@ -1934,7 +1934,7 @@ void game_sv_Deathmatch::OnPostCreate(ALife::_OBJECT_ID eid_who)
             u_EventSend(P);
             //-----------------------------------------------------------------------------
             return;
-        };
+        }
     };
     /*
     ANOMALIES_it It = std::find(m_AnomaliesPermanent.begin(), m_AnomaliesPermanent.end(),pCustomZone->name_replace());
@@ -1947,7 +1947,7 @@ void game_sv_Deathmatch::OnPostCreate(ALife::_OBJECT_ID eid_who)
         P.w_u8			(u8(CAnomalyZone::eZoneStateDisabled)); //eZoneStateDisabled
         u_EventSend(P);
     };*/
-};
+}
 
 void game_sv_Deathmatch::Send_Anomaly_States(ClientID id_who)
 {
@@ -1977,7 +1977,7 @@ void game_sv_Deathmatch::Send_Anomaly_States(ClientID id_who)
     };
 
     m_server->SendTo(id_who, EventPack, net_flags(true, true));
-};
+}
 
 void game_sv_Deathmatch::Check_ForClearRun(game_PlayerState* ps)
 {
@@ -1988,7 +1988,7 @@ void game_sv_Deathmatch::Check_ForClearRun(game_PlayerState* ps)
     if (!pTeam) return;
 
     Player_AddMoney(ps, pTeam->m_iM_ClearRunBonus);
-};
+}
 
 void game_sv_Deathmatch::ReadOptions(shared_str &options)
 {
@@ -2010,22 +2010,22 @@ void game_sv_Deathmatch::ReadOptions(shared_str &options)
         m_bSpectatorMode = true;
         m_dwSM_SwitchDelta = get_option_i(*options,"spectr",0)*1000;
         if (m_dwSM_SwitchDelta<1000) m_dwSM_SwitchDelta = 1000;
-    };
+    }
     //-------------------------------------------------------------------------
     g_sv_dm_dwWarmUp_MaxTime = get_option_i(*options,"warmup",g_sv_dm_dwWarmUp_MaxTime);
 
     g_sv_dm_bPDAHunt = (get_option_i(*options,"pdahunt",(g_sv_dm_bPDAHunt ? 1 : 0)) != 0);
 
-};
+}
 
 static bool g_bConsoleCommandsCreated_DM = false;
 void game_sv_Deathmatch::ConsoleCommands_Create()
 {
-};
+}
 
 void game_sv_Deathmatch::ConsoleCommands_Clear()
 {
-};
+}
 
 void game_sv_Deathmatch::OnPlayerFire(ClientID id_who, NET_Packet &P)
 {
@@ -2036,8 +2036,8 @@ void game_sv_Deathmatch::OnPlayerFire(ClientID id_who, NET_Packet &P)
     {
         ps->resetFlag(GAME_PLAYER_FLAG_INVINCIBLE);
         signal_Syncronize();
-    };
-};
+    }
+}
 
 #ifdef DEBUG_DRAW
 xr_vector<u32> xPath;
@@ -2092,8 +2092,8 @@ void game_sv_Deathmatch::check_for_WarmUp()
     {
         m_dwWarmUp_CurTime = 0;
         Console->Execute("g_restart_fast");
-    };
-};
+    }
+}
 
 void game_sv_Deathmatch::on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src)
 {
@@ -2106,7 +2106,7 @@ void game_sv_Deathmatch::on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src)
 
 void game_sv_Deathmatch::OnPlayer_Sell_Item(ClientID id_who, NET_Packet &P)
 {
-};
+}
 
 void game_sv_Deathmatch::WriteGameState(CInifile& ini, const char* sect, bool bRoundResult)
 {

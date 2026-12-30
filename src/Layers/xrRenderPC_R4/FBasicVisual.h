@@ -42,12 +42,12 @@ public:
     xr_atomic_bool IsSpotShadowCacheReferenced = false;
     shared_str texture_name, orig_texture_name;
     shared_str shader_name, orig_shader_name;
-    virtual void Render(float LOD) {}; // LOD - Level Of Detail  [0..1], Ignored
+    virtual void Render(float LOD) {} // LOD - Level Of Detail  [0..1], Ignored
     virtual void Load(const char* N, IReader *data, u32 dwFlags);
     virtual void Release(); // Shared memory release
     virtual void Copy(dxRender_Visual* from);
-    virtual void Spawn() {};
-    virtual void Depart() {};
+    virtual void Spawn() {}
+    virtual void Depart() {}
 
     virtual vis_data& _BCL getVisData() override { return vis;}
     virtual u32 getType() override { return Type;}

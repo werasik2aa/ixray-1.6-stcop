@@ -124,7 +124,7 @@ namespace inventory::upgrade
 namespace file_transfer
 {
     class client_site;
-};
+}
 
 class CNetworkProcessor : public pureFrame
 {
@@ -226,9 +226,9 @@ public:
     void SetInterpolationSteps(u32 InterpSteps);
     bool InterpolationDisabled();
     void ReculcInterpolationSteps();
-    u32 GetNumCrSteps() const {return m_dwNumSteps; };
+    u32 GetNumCrSteps() const {return m_dwNumSteps; }
     void SetNumCrSteps(u32 NumSteps);
-    bool In_NetCorrectionPrediction() {return m_bIn_CrPr;};
+    bool In_NetCorrectionPrediction() {return m_bIn_CrPr;}
 
     virtual void OnMessage(void* data, u32 size);
     virtual void OnInvalidHost();
@@ -297,7 +297,7 @@ protected:
     void SendClientDigestToServer();
     shared_str m_client_digest; //for screenshots
 public:
-    shared_str const get_cdkey_digest() const { return m_client_digest; };
+    shared_str const get_cdkey_digest() const { return m_client_digest; }
 protected:
     bool m_bConnectResultReceived;
     bool m_bConnectResult;
@@ -589,7 +589,7 @@ protected:
     u32 m_dwCL_PingLastSendTime;
     u32 m_dwRealPing;
 public:
-    virtual u32 GetRealPing() { return m_dwRealPing; };
+    virtual u32 GetRealPing() { return m_dwRealPing; }
 
 private:
     xr_unique_ptr<CActorAuraPostEffectsBalancer> Aura;

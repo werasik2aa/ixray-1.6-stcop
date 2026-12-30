@@ -15,4 +15,4 @@ namespace ScriptEngine {
         eScriptProcessorHelper,
         eScriptProcessorDummy = u32(-1),
     };
-};
+}

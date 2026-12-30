@@ -578,12 +578,12 @@ void CCustomRocket::OnEvent(NET_Packet& P, u16 type)
         if (m_eState != eCollide && OnClient())
         {
             CCustomRocket::Contact(Position(), Direction());
-        };
+        }
     }break;
     }
 
     inherited::OnEvent(P, type);
-};
+}
 #ifdef DEBUG
 void CCustomRocket::deactivate_physics_shell()
 {

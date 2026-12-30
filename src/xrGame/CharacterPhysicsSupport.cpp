@@ -107,7 +107,7 @@ CCharacterPhysicsSupport::CCharacterPhysicsSupport(EType atype, CEntityAlive* ae
             m_PhysicMovementControl->SetRestrictionType(rtMonsterMedium);
             break;
     }
-};
+}
 
 void CCharacterPhysicsSupport::SetRemoved()
 {
@@ -1359,7 +1359,7 @@ void CCharacterPhysicsSupport::in_Die()
         {
             CActor* A = m_EntityAlife.cast_actor();
             if (A->Holder()) is_actor_holder = true;
-        };
+        }
         if (!is_actor_holder)
             ActivateShell(nullptr);
         m_PhysicMovementControl->DestroyCharacter();

@@ -159,7 +159,7 @@ public:
     virtual void LL_InertializePart(u16 part, float time, u8 channel) override {}
     virtual bool LL_GetBoneTransformMasked(u16, u8, Fmatrix&) override { return false; }
     virtual bool LL_GetMotionBoneTransform(MotionID, float, u16, Fmatrix&) override { return false; }
-    virtual const CPartition& partitions() const override { return *m_Partition; };
+    virtual const CPartition& partitions() const override { return *m_Partition; }
 
     // General "Visual" stuff
     virtual void Copy(CDS0_RenderVisual* pFrom) override;
@@ -168,7 +168,7 @@ public:
     virtual IKinematicsAnimated* dcast_PKinematicsAnimated() override { return this; }
     virtual IRenderVisual* _BCL dcast_RenderVisual() override { return this; }
     virtual IKinematics* _BCL dcast_PKinematics() override { return this; }
-    virtual void LL_SetBonesVisibleAll() override { visimask.set_all(); };
+    virtual void LL_SetBonesVisibleAll() override { visimask.set_all(); }
 
     void ProcessOmfFiles(const char* pathOmf, const char* nameOgf);
 

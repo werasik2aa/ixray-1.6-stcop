@@ -38,8 +38,8 @@ public:
     bool ZoomIn();
     bool ZoomOut();
 
-    CUIStatic& Background() {return m_background;};
-    CUIWindow& MapFrame() {return m_clipFrame;};
+    CUIStatic& Background() {return m_background;}
+    CUIWindow& MapFrame() {return m_clipFrame;}
     void SetupCurrentMap();
     void OnSectorChanged(int sector);
     void Counter_ResetClrAnimation();

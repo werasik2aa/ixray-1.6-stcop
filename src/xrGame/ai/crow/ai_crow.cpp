@@ -305,7 +305,7 @@ void CAI_Crow::Die(CObject* who)
     const CGameObject *who_object = who != nullptr ? who->cast_game_object() : nullptr;
     callback(GameObject::eDeath)(lua_game_object(), who_object ? who_object->lua_game_object() : 0);
 
-};
+}
 void CAI_Crow::UpdateWorkload(float fdt)
 {
     if (o_workload_frame == Device.dwFrame) return;

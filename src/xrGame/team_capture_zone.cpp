@@ -95,7 +95,7 @@ void CTeamCaptureZone::net_Destroy()
         Level().MapManager().OnObjectDestroyNotify(ID());
 
     inherited::net_Destroy();
-};
+}
 
 void CTeamCaptureZone::shedule_Update(u32 dt)
 {
@@ -177,7 +177,7 @@ void CTeamCaptureZone::feel_touch_new(CObject* tpObject)
     if (OnServer() && tpObject->cast_actor() != nullptr)
     {
         v_actor.push_back(tpObject);
-    };
+    }
 }
 
 void CTeamCaptureZone::feel_touch_delete(CObject* tpObject)
@@ -197,7 +197,7 @@ void CTeamCaptureZone::feel_touch_delete(CObject* tpObject)
             }
         }
 
-    };
+    }
 }
 
 bool CTeamCaptureZone::feel_touch_contact(CObject* O)

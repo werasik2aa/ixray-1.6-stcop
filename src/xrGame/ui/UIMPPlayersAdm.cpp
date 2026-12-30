@@ -177,7 +177,7 @@ void CUIMpPlayersAdm::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 //				SetBanSelPlayerText();
             break;
         }
-    };
+    }
 }
 
 void CUIMpPlayersAdm::SetMaxPingLimit()

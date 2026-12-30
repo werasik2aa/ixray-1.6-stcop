@@ -37,7 +37,7 @@ public:
     const char* GetUserPassword();
     void SetUserPasswordMode(bool);
     void SetPasswordMode(bool);
-    E_MESSAGEBOX_STYLE GetBoxStyle() {return m_eMessageBoxStyle;};
+    E_MESSAGEBOX_STYLE GetBoxStyle() {return m_eMessageBoxStyle;}
 
     void SetTextEditURL(const char* text);
     const char* GetTextEditURL();

@@ -168,7 +168,7 @@ void CLevel::cl_Process_Spawn(NET_Packet& P)
     //force object to be local for server client
     if (OnServer() || (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))) {
         E->s_flags.set(M_SPAWN_OBJECT_LOCAL, TRUE);
-    };
+    }
 
     /*
     game_spawn_queue.push_back(E);
@@ -203,7 +203,7 @@ void CLevel::local_Process_Spawn(NET_Packet& P)
     //force object to be local for server client
     if (OnServer() || (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))) {
         E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
-    };
+    }
 
     /*
     game_spawn_queue.push_back(E);

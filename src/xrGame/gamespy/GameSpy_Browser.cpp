@@ -24,7 +24,7 @@ CGameSpy_Browser::CGameSpy_Browser()
 
     LoadGameSpy();
     InitInternalData();
-};
+}
 
 void CGameSpy_Browser::InitInternalData()
 {
@@ -40,7 +40,7 @@ void CGameSpy_Browser::InitInternalData()
     {
         Msg("! Unable to init Server Browser!");
     }
-};
+}
 
 CGameSpy_Browser::~CGameSpy_Browser()
 {
@@ -57,7 +57,7 @@ CGameSpy_Browser::~CGameSpy_Browser()
         xrGS_ServerBrowserFree(m_pGSBrowser);
         m_pGSBrowser = nullptr;
     }
-};
+}
 
 void CGameSpy_Browser::LoadGameSpy()
 {
@@ -112,12 +112,12 @@ bool CGameSpy_Browser::Init(CServerList* pServerList)
     }
     m_pServerList = pServerList;
     return true;
-};
+}
 
 void CGameSpy_Browser::Clear()
 {
     m_pServerList = nullptr;
-};
+}
 
 struct RefreshData
 {
@@ -129,7 +129,7 @@ void RefreshInternetList(void * inData)
     RefreshData* pRData = (RefreshData*) inData;
     pRData->pGSBrowser->RefreshListInternet(pRData->FilterStr);
     xr_delete(pRData);
-};
+}
 
 void CGameSpy_Browser::RefreshListInternet(const char* FilterStr)
 {
@@ -142,7 +142,7 @@ void CGameSpy_Browser::RefreshListInternet(const char* FilterStr)
     m_bTryingToConnectToMasterServer = false;
 
     m_refresh_lock.Leave();
-};
+}
 
 void CGameSpy_Browser::RefreshList_Full(bool Local, const char* FilterStr)
 {
@@ -152,7 +152,7 @@ void CGameSpy_Browser::RefreshList_Full(bool Local, const char* FilterStr)
     {
         xrGS_ServerBrowserHalt(m_pGSBrowser);
         Msg("xrGSB Refresh Stopped\n");
-    };
+    }
     xrGS_ServerBrowserClear(m_pGSBrowser);
 
     // do an update
@@ -184,7 +184,7 @@ void CGameSpy_Browser::RefreshList_Full(bool Local, const char* FilterStr)
     {
         Msg("! xrGSB Error - %s", xrGS_ServerBrowserErrorDescA(m_pGSBrowser, error));
     }
-};
+}
 
 void __cdecl SBCallback(ServerBrowser sb, SBCallbackReason reason, SBServer server, void *instance)
 {
@@ -231,8 +231,8 @@ void __cdecl SBCallback(ServerBrowser sb, SBCallbackReason reason, SBServer serv
         {
             R_ASSERT2(0, "Unknown Callback Reason");
         }break;
-    };
-};
+    }
+}
 
 void CGameSpy_Browser::CallBack_OnUpdateCompleted()
 {
@@ -244,12 +244,12 @@ void CGameSpy_Browser::CallBack_OnUpdateCompleted()
         void* pServer = xrGS_ServerBrowserGetServer(m_pGSBrowser, i);
         ReadServerInfo(&NewServerInfo, pServer);
     }
-};
+}
 
 int CGameSpy_Browser::GetServersCount()
 {
     return xrGS_ServerBrowserCount(m_pGSBrowser);
-};
+}
 
 void CGameSpy_Browser::GetServerInfoByIndex(ServerInfo* pServerInfo, int idx)
 {
@@ -442,7 +442,7 @@ void CGameSpy_Browser::RefreshQuick(int Index)
     ServerInfo xServerInfo;
     ReadServerInfo(&xServerInfo, pServer);
     xrGS_ServerBrowserAuxUpdateServer(m_pGSBrowser, pServer, SBFalse, SBTrue);
-};
+}
 
 bool CGameSpy_Browser::CheckDirectConnection(int Index)
 {
@@ -452,7 +452,7 @@ bool CGameSpy_Browser::CheckDirectConnection(int Index)
 
     SBBool res = xrGS_SBServerDirectConnect(pServer);
     return res == SBTrue;
-};
+}
 
 void CGameSpy_Browser::OnUpdateFailed(void* server)
 {
@@ -470,7 +470,7 @@ void CGameSpy_Browser::Update()
         if (MainMenu()) MainMenu()->SetErrorDialog(CMainMenu::ErrMasterServerConnectFailed);
         m_bShowCMSErr = false;
     }
-};
+}
 
 void CGameSpy_Browser::UpdateServerList()
 {
@@ -495,4 +495,4 @@ bool CGameSpy_Browser::HasAllKeys(int Index)
     ReadServerInfo(&xServerInfo, pServer);
 
     return (xrGS_SBServerHasFullKeys(pServer) == SBTrue);
-};
+}

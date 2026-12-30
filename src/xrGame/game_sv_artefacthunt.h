@@ -71,7 +71,7 @@ public:
                                     game_sv_ArtefactHunt(){m_type = eGameIDArtefactHunt;}
     void Create(shared_str& options) override;
 
-    const char* type_name() const override { return "artefacthunt";};
+    const char* type_name() const override { return "artefacthunt";}
     // Events
     void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;
     void OnRoundStart() override; // старт раунда
@@ -81,9 +81,9 @@ public:
     void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P) override;
     void OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS) override;
     void OnPlayerKillPlayer(game_PlayerState* ps_killer, game_PlayerState* ps_killed, KILL_TYPE KillType, SPECIAL_KILL_TYPE SpecialKillType, CSE_Abstract* pWeaponA) override;
-    void OnPlayerFire(ClientID id_who, NET_Packet &P) override {};
-    void Victim_Exp(game_PlayerState* pVictim) override {};
-    void UpdateTeamScore(game_PlayerState* ps_killer, s16 OldKills) override {};
+    void OnPlayerFire(ClientID id_who, NET_Packet &P) override {}
+    void Victim_Exp(game_PlayerState* pVictim) override {}
+    void UpdateTeamScore(game_PlayerState* ps_killer, s16 OldKills) override {}
     void OnPlayerReady(ClientID id_who) override;
     void OnPlayerBuySpawn(ClientID sender) override;
 
@@ -96,7 +96,7 @@ public:
 
     void LoadTeams() override;
 
-    char* GetAnomalySetBaseName() override {return (char*) "artefacthunt_game_anomaly_sets";};
+    char* GetAnomalySetBaseName() override {return (char*) "artefacthunt_game_anomaly_sets";}
 
     void OnObjectEnterTeamBase(ALife::_OBJECT_ID id, u16 zone_team) override;
     void OnObjectLeaveTeamBase(ALife::_OBJECT_ID id, u16 zone_team) override;

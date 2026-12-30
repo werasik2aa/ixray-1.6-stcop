@@ -487,4 +487,4 @@ void ValidateState(RHISampleDesc& desc)
     }
 }
 
-};
+}

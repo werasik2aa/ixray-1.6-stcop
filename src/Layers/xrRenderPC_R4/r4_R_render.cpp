@@ -552,7 +552,7 @@ void CRender::Render()
         {
             render_menu();
             return;
-        };
+        }
 
         IMainMenu* pMainMenu = g_pGamePersistent ? g_pGamePersistent->m_pMainMenu : 0;
         bool bMenu = pMainMenu ? pMainMenu->CanSkipSceneRendering() : false;

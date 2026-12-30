@@ -20,7 +20,7 @@ public:
         m_fMaxResultValue = 20.0;
         xr_strcat(m_caName,"Distance");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CDistanceFunction() override {}
 
@@ -49,7 +49,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalHealth");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual float ffGetValue() override;
 };
@@ -64,7 +64,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalMorale");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalMoraleFunction() override {}
 
@@ -81,7 +81,7 @@ public:
         m_fMaxResultValue = 21.0;
         xr_strcat(m_caName,"PersonalCreatureType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalCreatureTypeFunction() override {}
 
@@ -98,7 +98,7 @@ public:
         m_fMaxResultValue = 12.0;
         xr_strcat(m_caName,"PersonalWeaponType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalWeaponTypeFunction() override {}
 
@@ -117,7 +117,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalAccuracy");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalAccuracyFunction() override {}
 
@@ -134,7 +134,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalIntelligence");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalIntelligenceFunction() override {}
 
@@ -151,7 +151,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalRelation");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalRelationFunction() override {}
 
@@ -168,7 +168,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalGreed");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalGreedFunction() override {}
 
@@ -185,7 +185,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalAggressiveness");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalAggressivenessFunction() override {}
 
@@ -202,7 +202,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"EnemyMorale");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyMoraleFunction() override {}
 
@@ -219,7 +219,7 @@ public:
         m_fMaxResultValue = 12.0;
         xr_strcat(m_caName,"EnemyEquipmentCost");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyEquipmentCostFunction() override {}
 
@@ -236,7 +236,7 @@ public:
         m_fMaxResultValue = 12.0;
         xr_strcat(m_caName,"EnemyRukzakWeight");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyRukzakWeightFunction() override {}
 
@@ -253,7 +253,7 @@ public:
         m_fMaxResultValue = 12.0;
         xr_strcat(m_caName,"EnemyAnomality");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyAnomalityFunction() override {}
 
@@ -270,7 +270,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"GraphPointType0");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CGraphPointType0() override {}
 
@@ -287,7 +287,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"PersonalEyeRange");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalEyeRange() override {}
 
@@ -304,7 +304,7 @@ public:
         m_fMaxResultValue = 1000.0;
         xr_strcat(m_caName,"PersonalMaxHealth");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CPersonalMaxHealth() override {}
 
@@ -322,7 +322,7 @@ public:
         m_fMaxResultValue = 5.0;
         xr_strcat(m_caName,"EquipmentType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEquipmentType() override {}
 
@@ -339,7 +339,7 @@ public:
         m_fMaxResultValue = 100.0;
         xr_strcat(m_caName,"ItemDeterioration");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CItemDeterioration() override {}
 
@@ -356,7 +356,7 @@ public:
         m_fMaxResultValue = 3.0;
         xr_strcat(m_caName,"EquipmentPreference");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEquipmentPreference() override {}
 
@@ -373,7 +373,7 @@ public:
         m_fMaxResultValue = 4.0;
         xr_strcat(m_caName,"MainWeaponType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CMainWeaponType() override {}
 
@@ -390,7 +390,7 @@ public:
         m_fMaxResultValue = 3.0;
         xr_strcat(m_caName,"MainWeaponPreference");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CMainWeaponPreference() override {}
 
@@ -407,7 +407,7 @@ public:
         m_fMaxResultValue = 2000.0;
         xr_strcat(m_caName,"ItemValue");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CItemValue() override {}
 
@@ -424,7 +424,7 @@ public:
         m_fMaxResultValue = 10.0;
         xr_strcat(m_caName,"WeaponAmmoCount");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CWeaponAmmoCount() override {}
 
@@ -442,7 +442,7 @@ public:
         m_fMaxResultValue = 7.0;
         xr_strcat(m_caName,"EnemyAnomalyType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyAnomalyType() override {}
 
@@ -459,7 +459,7 @@ public:
         m_fMaxResultValue = 2.0;
         xr_strcat(m_caName,"DetectorType");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CDetectorType() override {}
 
@@ -476,7 +476,7 @@ public:
         m_fMaxResultValue = 4.0;
         xr_strcat(m_caName,"EnemyDistanceToGraphPoint");
         OUT_MESSAGE("* Evaluation function \"%s\" is successfully initalized",m_caName);
-    };
+    }
 
     virtual ~CEnemyDistanceToGraphPoint() override {}
 

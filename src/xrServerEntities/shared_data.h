@@ -20,7 +20,7 @@ public:
         VERIFY(_on_self_delete == false);
         VERIFY(_refcount == 0);
         xr_delete(_self);
-    };
+    }
 public:
     static T* Instance() {
         if (!_self) _self=new T();

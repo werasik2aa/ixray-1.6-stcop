@@ -28,14 +28,14 @@ private:
     friend inherited;
 
 public:
-    CHARACTER_REPUTATION():m_current_value(-type_max(s32)){};
-    virtual ~CHARACTER_REPUTATION() override {};
+    CHARACTER_REPUTATION():m_current_value(-type_max(s32)){}
+    virtual ~CHARACTER_REPUTATION() override {}
 
     void set(s32);
 
     shared_str id() const;
-    int index() const {return m_current_index;};
-    s32 value() const {return m_current_value;};
+    int index() const {return m_current_index;}
+    s32 value() const {return m_current_value;}
 
     static int ValueToIndex(s32);
 

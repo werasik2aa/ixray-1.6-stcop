@@ -127,7 +127,7 @@ void CActor::g_cl_ValidateMState(float dt, u32 mstate_wf)
             cam_UnsetLadder();
         }
         mstate_real &=~mcClimb;
-    };
+    }
 
     if (mstate_wf != mstate_real){
         if ((mstate_real&mcCrouch)&&((0==(mstate_wf&mcCrouch)) || mstate_real&mcClimb)){
@@ -140,7 +140,7 @@ void CActor::g_cl_ValidateMState(float dt, u32 mstate_wf)
     if (!CanAccelerate()&&isActorAccelerated(mstate_real, IsZoomAimingMode()))
     {
         mstate_real ^=mcAccel;
-    };
+    }
 
     if (this == Level().CurrentControlEntity())
     {
@@ -150,8 +150,8 @@ void CActor::g_cl_ValidateMState(float dt, u32 mstate_wf)
         if (bOnClimbNow != bOnClimbOld)
         {
             SetWeaponHideState(INV_STATE_LADDER, bOnClimbNow);
-        };
-    };
+        }
+    }
 
     if (mstate_real & mcSprint) {
         if (eacLookAt == cam_active && (mstate_real & mcJump)) {
@@ -164,7 +164,7 @@ void CActor::g_cl_ValidateMState(float dt, u32 mstate_wf)
             mstate_wishful ^= mcSprint; // continue sprinting
         }
     }
-};
+}
 
 void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Jump, float dt)
 {

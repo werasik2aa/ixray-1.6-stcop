@@ -4,7 +4,7 @@ class IGame_Patrol
 {
 public:
     IGame_Patrol() = default;
-    IGame_Patrol(const char* patrol) {};
+    IGame_Patrol(const char* patrol) {}
 
     virtual ~IGame_Patrol() = default;
 

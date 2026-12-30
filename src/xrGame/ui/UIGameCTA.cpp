@@ -767,7 +767,7 @@ void CUIGameCTA::SetRank(ETeam team, u8 rank)
     {
         m_pCurBuyMenu->SetRank(rank);
     }
-};
+}
 
 void CUIGameCTA::SetScore(s32 max_score, s32 greenTeamScore, s32 blueTeamScore)
 {
@@ -917,7 +917,7 @@ void CUIGameCTA::SetVoteMessage(const char* str)
         m_voteStatusWnd->Show(true);
         m_voteStatusWnd->SetVoteMsg(str);
     }
-};
+}
 
 void CUIGameCTA::SetVoteTimeResultMsg(const char* str)
 {
@@ -940,7 +940,7 @@ bool CUIGameCTA::IR_UIOnKeyboardPress(int dik)
                 else
                     m_game->Set_ShowPlayerNames(true);
                 return true;
-            };
+            }
         }break;
     }
 
@@ -976,7 +976,7 @@ bool CUIGameCTA::IR_UIOnKeyboardRelease(int dik)
                     if (!m_game->Get_ShowPlayerNamesEnabled())
                         m_game->Set_ShowPlayerNames(false);
                     return true;
-                };
+                }
             }break;
     }
     return false;
@@ -986,7 +986,7 @@ s16 CUIGameCTA::GetBuyMenuItemIndex(u8 Addons, u8 ItemID)
 {
     s16 ID = (s16(Addons) << 0x08) | s16(ItemID);
     return ID;
-};
+}
 
 void CUIGameCTA::LoadTeamDefaultPresetItems(const shared_str& caSection)
 {
@@ -1012,7 +1012,7 @@ void CUIGameCTA::LoadTeamDefaultPresetItems(const shared_str& caSection)
         s16 ID = GetBuyMenuItemIndex(0, ItemID);
         PlayerDefItems.push_back(ID);
     };
-};
+}
 
 void CUIGameCTA::LoadDefItemsForRank()
 {
@@ -1079,4 +1079,4 @@ void CUIGameCTA::LoadDefItemsForRank()
         PlayerDefItems.push_back(ID);
         PlayerDefItems.push_back(ID);
     };
-};
+}

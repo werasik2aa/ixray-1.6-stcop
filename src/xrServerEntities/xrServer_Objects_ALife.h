@@ -74,9 +74,9 @@ virtual ~CSE_ALifeSchedulable() override;
 #ifdef XRGAME_EXPORTS
     virtual CSE_ALifeItemWeapon *tpfGetBestWeapon(ALife::EHitType &tHitType, float &fHitPower) = 0;
     virtual bool bfPerformAttack() {return(true);};
-    virtual void vfUpdateWeaponAmmo() {};
-    virtual void vfProcessItems() {};
-    virtual void vfAttachItems(ALife::ETakeType tTakeType = ALife::eTakeTypeAll) {};
+    virtual void vfUpdateWeaponAmmo() {}
+    virtual void vfProcessItems() {}
+    virtual void vfAttachItems(ALife::ETakeType tTakeType = ALife::eTakeTypeAll) {}
     virtual ALife::EMeetActionType tfGetActionType(CSE_ALifeSchedulable *tpALifeSchedulable,int iGroupIndex, bool bMutualDetection) = 0;
     virtual bool bfActive() = 0;
     virtual CSE_ALifeDynamicObject *tpfGetBestDetector() = 0;
@@ -419,8 +419,8 @@ virtual ALife::EMeetActionType tfGetActionType(CSE_ALifeSchedulable *tpALifeSche
     // additional functionality
     virtual bool enabled(CSE_ALifeMonsterAbstract *object) const {return false;};
     virtual float suitable(CSE_ALifeMonsterAbstract *object) const {return 0.f;};
-    virtual void register_npc(CSE_ALifeMonsterAbstract *object) {};
-    virtual void unregister_npc(CSE_ALifeMonsterAbstract *object) {};
+    virtual void register_npc(CSE_ALifeMonsterAbstract *object) {}
+    virtual void unregister_npc(CSE_ALifeMonsterAbstract *object) {}
     virtual CALifeSmartTerrainTask *task(CSE_ALifeMonsterAbstract *object) {return 0;};
 #endif
 SERVER_ENTITY_DECLARE_END

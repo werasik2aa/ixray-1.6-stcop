@@ -129,7 +129,7 @@ void GetLM_BBox(Fbox& bb, int Step)
         }
         break;
     }
-};
+}
 
 
 //								+X,				-X,				+Y,				-Y,			+Z,				-Z

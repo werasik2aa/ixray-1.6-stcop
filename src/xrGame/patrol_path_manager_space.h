@@ -22,5 +22,5 @@ namespace PatrolPathManager {
         ePatrolRouteTypeContinue,
         ePatrolRouteTypeDummy = u32(-1),
     };
-};
+}
 

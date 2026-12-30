@@ -59,8 +59,8 @@ public:
 
     virtual UpgradeStateResult can_install(CInventoryItem& item, bool loading);
 
-    virtual void highlight_up() {};
-    virtual void highlight_down() {};
+    virtual void highlight_up() {}
+    virtual void highlight_down() {}
 
 protected:
     using Groups_type = xr_vector<Group*>;

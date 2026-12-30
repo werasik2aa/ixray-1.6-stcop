@@ -76,7 +76,7 @@ void CMapSpot::Load(CUIXml* xml, const char* path, float kx)
 const char* CMapSpot::GetHint()
 {
     return MapLocation()->GetHint();
-};
+}
 
 void CMapSpot::SetWndPos(const Fvector2& pos)
 {
@@ -257,7 +257,7 @@ void CMiniMapSpot::Draw()
             GetUIStaticItem().SetShader(m_icon_normal);
             GetUIStaticItem().SetTextureRect(m_tex_rect_normal);
         }
-    };
+    }
 
     inherited::Draw();
 }

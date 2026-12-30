@@ -188,7 +188,7 @@ void CInteractiveObject::OnUse()
 
                     if (useSpawnAtBoneIndexSections && !m_bone_names.empty() && left_uses - 1 >= 0)
                     {
-                        section = m_spawn_sections[left_uses - 1].c_str();;
+                        section = m_spawn_sections[left_uses - 1].c_str();
                     }
 
                     CALifeSimulator__spawn_item2(

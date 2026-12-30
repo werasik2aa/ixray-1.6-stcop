@@ -27,7 +27,7 @@ CUIOptConCom::CUIOptConCom()
 
 class CCC_UserName: public CCC_String{
 public:
-    CCC_UserName(const char* N, LPSTR V, int _size) : CCC_String(N, V, _size) { bEmptyArgsHandled = false; };
+    CCC_UserName(const char* N, LPSTR V, int _size) : CCC_String(N, V, _size) { bEmptyArgsHandled = false; }
 
     virtual void Execute(const char* arguments) override
     {
@@ -43,7 +43,7 @@ public:
         WritePlayerName_ToRegistry(value);
     }
 
-    virtual void Save(IWriter *F) override {};
+    virtual void Save(IWriter *F) override {}
 };
 
 
@@ -82,14 +82,14 @@ void CUIOptConCom::Init()
     CMD3(CCC_Mask32, "mm_net_filter_wo_pass", &m_uNetFilter, fl_wo_pass);
     CMD3(CCC_Mask32, "mm_net_filter_wo_ff", &m_uNetFilter, fl_wo_ff);
     CMD3(CCC_Mask32, "mm_net_filter_listen", &m_uNetFilter, fl_listen);
-};
+}
 
 void CUIOptConCom::ReadPlayerNameFromRegistry()
 {
     GetPlayerName_FromRegistry(m_playerName, sizeof(m_playerName));
-};
+}
 
 void CUIOptConCom::WritePlayerNameToRegistry()
 {
     WritePlayerName_ToRegistry(m_playerName);
-};
+}

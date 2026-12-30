@@ -27,8 +27,8 @@ public:
     virtual bool OnGyroscopeAction(Fvector3 value);
     virtual bool OnTouchpadAction(Fvector2 value);
 
-    CDialogHolder* GetHolder() {return m_pParentHolder;};
-            void SetHolder(CDialogHolder* h) {m_pParentHolder = h;};
+    CDialogHolder* GetHolder() {return m_pParentHolder;}
+            void SetHolder(CDialogHolder* h) {m_pParentHolder = h;}
     virtual bool StopAnyMove() {return true;}
     virtual bool NeedCursor()const {return true;}
     virtual bool ForceCursorInput() {return false;}

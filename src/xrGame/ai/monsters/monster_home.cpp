@@ -78,10 +78,10 @@ void CMonsterHome::load(const char* line)
             m_radius_middle = m_radius_min + (m_radius_max - m_radius_min)/2;
         }
         if (m_object->spawn_ini()->line_exist(line,"min_move_dist")) {
-            min_move_dist = m_object->spawn_ini()->r_u32(line,"min_move_dist");;
+            min_move_dist = m_object->spawn_ini()->r_u32(line,"min_move_dist");
         }
         if (m_object->spawn_ini()->line_exist(line,"max_move_dist")) {
-            max_move_dist = m_object->spawn_ini()->r_u32(line,"max_move_dist");;
+            max_move_dist = m_object->spawn_ini()->r_u32(line,"max_move_dist");
         }
         if (min_move_dist >= max_move_dist)
         {

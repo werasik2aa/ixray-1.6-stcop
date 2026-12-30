@@ -77,9 +77,9 @@ void CWeaponRG6::FireTrace(const Fvector& P, const Fvector& D)
             if (canfire0 != 0)
             {
                 d = res[0];
-            };
+            }
         }
-    };
+    }
 
     if (H_Parent() && H_Parent()->cast_actor() && H_Parent()->cast_actor()->ControlledTimeRemains > 0)
     {

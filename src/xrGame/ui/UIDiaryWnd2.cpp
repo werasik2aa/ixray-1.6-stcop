@@ -159,7 +159,7 @@ void CUIDiaryWnd::Reload(EDiaryFilter new_filter)
         case eNews:
             UnloadNewsTab();
             break;
-    };
+    }
 
     m_currFilter = new_filter;
 
@@ -170,7 +170,7 @@ void CUIDiaryWnd::Reload(EDiaryFilter new_filter)
         case eNews:
             LoadNewsTab();
             break;
-    };
+    }
 }
 
 void CUIDiaryWnd::AddNews()

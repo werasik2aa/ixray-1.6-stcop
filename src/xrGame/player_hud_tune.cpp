@@ -94,7 +94,7 @@ void calc_cam_diff_rot(Fmatrix item_transform, Fvector diff, Fvector& res)
     if (!fis_zero(diff.z))
     {
         R.rotation(cam_m.k,diff.z);
-    };
+    }
 
     Fmatrix item_transform_i;
     item_transform_i.invert(item_transform);
@@ -421,7 +421,7 @@ void hud_draw_adjust_mode()
             _text = "adjusting rot STEP";
             break;
 
-        };
+        }
         if (_text)
         {
             CGameFont* F = UI().Font().pFontDI;

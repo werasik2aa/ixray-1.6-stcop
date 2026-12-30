@@ -15,7 +15,7 @@ public:
     virtual void SetAlphaRef(int aref) override;
     virtual void SetScissor(Irect* rect= nullptr) override;
 
-    virtual Irect GetScissor() const override { return copy_scissor; };
+    virtual Irect GetScissor() const override { return copy_scissor; }
 
     virtual void GetActiveTextureResolution(Fvector2 &res) override;
 

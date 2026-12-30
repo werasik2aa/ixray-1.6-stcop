@@ -14,7 +14,7 @@
 class fClassEQ {
     CLASS_ID cls;
 public:
-    fClassEQ(CLASS_ID C) : cls(C) {};
+    fClassEQ(CLASS_ID C) : cls(C) {}
     IC bool operator() (CObject* O) { return cls==O->CLS_ID; }
 };
 #ifdef	DEBUG

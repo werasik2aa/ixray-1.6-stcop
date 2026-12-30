@@ -4,7 +4,7 @@ class iphysics_scripted;
 class iphysics_game_scripted
 {
 public:
-    virtual ~iphysics_game_scripted() {};
+    virtual ~iphysics_game_scripted() {}
     virtual iphysics_scripted& iphysics_impl() = 0;
 };
 
@@ -13,7 +13,7 @@ class iphysics_scripted
 public:
         virtual void set(iphysics_game_scripted *g) =0;
         virtual iphysics_game_scripted * get() =0;
-        virtual ~iphysics_scripted() {};
+        virtual ~iphysics_scripted() {}
 };
 
 class XRPHYSICS_API iphysics_scripted_class

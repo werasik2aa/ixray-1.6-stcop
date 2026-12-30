@@ -212,7 +212,7 @@ void game_cl_GameState::net_import_update(NET_Packet& P)
         //updates can be delivered faster than guarantee packets
         //that store GAME_EVENT_PLAYER_CONNECTED
         game_PlayerState::skip_Import(P);
-    };
+    }
 
     //Syncronize GameTime
     net_import_GameTime(P);
@@ -276,7 +276,7 @@ void game_cl_GameState::TranslateGameMessage(u32 msg, NET_Packet& P)
         {
             R_ASSERT2(0,"Unknown Game Message");
         }break;
-    };
+    }
 
 }
 
@@ -286,7 +286,7 @@ void game_cl_GameState::OnGameMessage(NET_Packet& P)
     P.r_u32(msg);
 
     TranslateGameMessage(msg, P);
-};
+}
 
 game_PlayerState* game_cl_GameState::lookat_player()
 {
@@ -309,7 +309,7 @@ game_PlayerState* game_cl_GameState::GetPlayerByGameID(ALife::_OBJECT_ID GameID)
         if (P->GameID == GameID) return P;
     };
     return nullptr;
-};
+}
 
 game_PlayerState* game_cl_GameState::GetPlayerByOrderID(u32 idx)
 {
@@ -346,8 +346,8 @@ void game_cl_GameState::shedule_Update(u32 dt)
     default:
         {
         }break;
-    };
-};
+    }
+}
 
 void game_cl_GameState::sv_GameEventGen(NET_Packet& P)
 {
@@ -401,7 +401,7 @@ void game_cl_GameState::OnSwitchPhase(u32 old_phase, u32 new_phase)
     default:
         {
         }break;
-    };
+    }
 
     switch (new_phase)
     {
@@ -424,7 +424,7 @@ void game_cl_GameState::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT
     u_EventGen(P,GE_OWNERSHIP_TAKE, ID_who);
     P.w_object_id(ID_what);
     u_EventSend(P);
-};
+}
 
 void game_cl_GameState::set_type_name(const char* s)
 {
@@ -435,7 +435,7 @@ void game_cl_GameState::set_type_name(const char* s)
         xr_strcpy(g_pGamePersistent->m_game_params.m_game_type, m_game_type_name.c_str());
         g_pGamePersistent->OnGameStart();
     }
-};
+}
 
 void game_cl_GameState::OnConnected()
 {

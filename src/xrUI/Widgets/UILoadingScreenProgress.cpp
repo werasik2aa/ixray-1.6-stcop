@@ -17,7 +17,7 @@ CUILoadingScreenProgress::CUILoadingScreenProgress()
     m_stage = 0;
     m_sectorCount = 40;
     m_double_progress = false;
-};
+}
 
 CUILoadingScreenProgress::~CUILoadingScreenProgress()
 {

@@ -19,10 +19,10 @@ public:
 
     virtual void SetPSResource(u32 uiSlot, IRHIShaderResourceView* pRes) = 0;
     virtual void SetVSResource(u32 uiSlot, IRHIShaderResourceView* pRes) = 0;
-    virtual void SetGSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {};
-    virtual void SetDSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {};
-    virtual void SetHSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {};
-    virtual void SetCSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {};
+    virtual void SetGSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {}
+    virtual void SetDSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {}
+    virtual void SetHSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {}
+    virtual void SetCSResource(u32 uiSlot, IRHIShaderResourceView* pRes) {}
 };
 
 class IRHISamplerStateCache
@@ -44,10 +44,10 @@ public:
 
     virtual void VSApplySamplers(HArray& samplers) = 0;
     virtual void PSApplySamplers(HArray& samplers) = 0;
-    virtual void GSApplySamplers(HArray& samplers) {};
-    virtual void HSApplySamplers(HArray& samplers) {};
-    virtual void DSApplySamplers(HArray& samplers) {};
-    virtual void CSApplySamplers(HArray& samplers) {};
+    virtual void GSApplySamplers(HArray& samplers) {}
+    virtual void HSApplySamplers(HArray& samplers) {}
+    virtual void DSApplySamplers(HArray& samplers) {}
+    virtual void CSApplySamplers(HArray& samplers) {}
 
     virtual void SetMaxAnisotropy(UINT uiMaxAniso) = 0;
     virtual void SetMipLodBias(float mipMapLODBias) = 0;

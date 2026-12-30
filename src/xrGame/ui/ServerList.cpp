@@ -64,7 +64,7 @@ CServerList::~CServerList()
         m_GSBrowser->Clear();
 
     DestroySrvItems();
-};
+}
 
 inline CGameSpy_Browser& CServerList::browser() const
 {
@@ -106,7 +106,7 @@ bool CServerList::NeedToRefreshCurServer()
     if (!pItem)
         return false;
     return browser().HasAllKeys(pItem->GetInfo()->info.Index) == false;
-};
+}
 
 void CServerList::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 {
@@ -582,7 +582,7 @@ void CServerList::AddServerToList(ServerInfo* pServerInfo)
 
     m_list[LST_SERVER].AddExistingItem(item);
     item->SetAutoDelete(false);
-};
+}
 
 void CServerList::UpdateServerInList(ServerInfo* pServerInfo, int index)
 {
@@ -600,13 +600,13 @@ void CServerList::UpdateServerInList(ServerInfo* pServerInfo, int index)
 
     R_ASSERT2(false, "CServerList::UpdateServerInList - invalid index");
 
-};
+}
 
 void CServerList::UpdateServerInList(ServerInfo* pServerInfo, CUIListItemServer* pItem)
 {
     SrvInfo2LstSrvInfo(pServerInfo);
     pItem->SetParams(m_itemInfo);
-};
+}
 
 void CServerList::RefreshList()
 {
@@ -655,7 +655,7 @@ void CServerList::RefreshList_internal()
     }
     UpdateSizes();
     RestoreCurItem();
-};
+}
 
 void CServerList::RefreshQuick()
 {

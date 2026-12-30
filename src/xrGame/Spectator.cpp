@@ -116,7 +116,7 @@ void CSpectator::UpdateCL()
                     SelectNextPlayerToLook(false);
                     if (m_pActorToLookAt)
                         cam_Set(m_last_camera);
-                };
+                }
             }
             if (Level().CurrentViewEntity() == this)
             {
@@ -125,7 +125,7 @@ void CSpectator::UpdateCL()
             return;
         }
 
-    };
+    }
 
     if (g_pGameLevel->CurrentViewEntity()==this){
         if (eacFreeFly!=cam_active){
@@ -227,7 +227,7 @@ void CSpectator::IR_OnKeyboardPress(int dik)
                 }
                 if (!found)
                     break;
-            };
+            }
 
             if (new_camera == eacFreeFly)
             {
@@ -343,13 +343,13 @@ void CSpectator::FirstEye_ToPlayer(CObject* pObject)
         if (pOldActor)
         {
             pOldActor->inventory().Items_SetCurrentEntityHud(false);
-        };
+        }
         if (pCurViewEntity->cast_spectator() != nullptr)
         {
             Engine.Sheduler.Unregister(pCurViewEntity);
             Engine.Sheduler.Register(pCurViewEntity, true);
-        };
-    };
+        }
+    }
     if (pObject)
     {
         Level().SetEntity(pObject);
@@ -368,7 +368,7 @@ void CSpectator::FirstEye_ToPlayer(CObject* pObject)
                 pHudItem->OnStateSwitch(pHudItem->GetState());
             }*/
         }
-    };
+    }
     if (Device.Paused() && pOldActor)
     {
 #ifdef DEBUG
@@ -383,7 +383,7 @@ void CSpectator::FirstEye_ToPlayer(CObject* pObject)
         pOldActor->dbg_update_shedule = 0;
 #endif
     }
-};
+}
 
 void CSpectator::cam_Set(EActorCameras style)
 {
@@ -392,11 +392,11 @@ void CSpectator::cam_Set(EActorCameras style)
     if (style == eacFirstEye)
     {
         FirstEye_ToPlayer(m_pActorToLookAt);
-    };
+    }
     if (cam_active == eacFirstEye)
     {
         FirstEye_ToPlayer(this);
-    };
+    }
     //-----------------------------------------------
     cam_active = style;
     old_cam->OnDeactivate();
@@ -480,7 +480,7 @@ void CSpectator::cam_Update(CActor* A)
             g_pGameLevel->Cameras().UpdateFromCamera(cam);
         }
         // hud output
-    };
+    }
 }
 
 bool CSpectator::net_Spawn(CSE_Abstract* DC)
@@ -517,9 +517,9 @@ bool CSpectator::net_Spawn(CSE_Abstract* DC)
     if (OnServer())
     {
         E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
-    };
+    }
     return true;
-};
+}
 
 #include "../xrEngine/IGame_Persistent.h"
 void CSpectator::net_Destroy()
@@ -551,7 +551,7 @@ bool CSpectator::SelectNextPlayerToLook(bool const search_next)
         if (pMPGame && pMPGame->Is_Spectator_TeamCamera_Allowed())
         {
             if (ps->team != PS->team && !PS->testFlag(GAME_PLAYER_FLAG_SPECTATOR)) continue;
-        };
+        }
         auto id = ps->GameID;
         CObject* pObject = Level().Objects.net_Find(id);
         if (!pObject)
@@ -591,9 +591,9 @@ bool CSpectator::SelectNextPlayerToLook(bool const search_next)
         if (tmp_state)
             m_last_player_name = tmp_state->getName();
         return true;
-    };
+    }
     return false;
-};
+}
 
 void CSpectator::net_Relcase(CObject *O)
 {
@@ -616,7 +616,7 @@ void CSpectator::net_Relcase(CObject *O)
         }
     }
     if (!m_pActorToLookAt) cam_Set(eacFreeFly);
-};
+}
 
 void CSpectator::GetSpectatorString(string1024& pStr)
 {
@@ -660,9 +660,9 @@ void CSpectator::GetSpectatorString(string1024& pStr)
 //			SpectatorMsg = "SPECTATOR (Look-At):";
             SpectatorMsg += m_pActorToLookAt ? m_pActorToLookAt->Name() : "";
         }break;
-    };
+    }
     xr_strcpy(pStr, SpectatorMsg.c_str());
-};
+}
 
 
 void CSpectator::On_SetEntity()

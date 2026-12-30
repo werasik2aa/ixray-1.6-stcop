@@ -1092,12 +1092,12 @@ void CFlamethrower::OnZoomOut()
 void CFlamethrower::OnH_A_Chield()
 {
     inherited::OnH_A_Chield();
-};
+}
 
 float CFlamethrower::GetWeaponDeterioration()
 {
     return conditionDecreasePerQueueShot;
-};
+}
 
 void CFlamethrower::save(NET_Packet& output_packet)
 {

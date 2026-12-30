@@ -98,7 +98,7 @@ void CAMDReader::Initialize()
             return;
         }
 
-        ADL2_Main_Control_Create = (ADL2_MAIN_CONTROL_CREATE)GetProcAddress(hAMDMain, "ADL2_Main_Control_Create");;
+        ADL2_Main_Control_Create = (ADL2_MAIN_CONTROL_CREATE)GetProcAddress(hAMDMain, "ADL2_Main_Control_Create");
         ADL2_Main_Control_Destroy = (ADL2_MAIN_CONTROL_DESTROY)GetProcAddress(hAMDMain, "ADL2_Main_Control_Destroy");
         ADL2_CurrentActivityGet = (ADL2_OVERDRIVE5_CURRENTACTIVITY_GET)GetProcAddress(hAMDMain, "ADL2_Overdrive5_CurrentActivity_Get");
 

@@ -56,15 +56,15 @@ public:
     void EatableEffects();
 
     XPROPERTY(LuaCallable)
-    bool Empty() const { return m_iRemainingUses == 0; };
+    bool Empty() const { return m_iRemainingUses == 0; }
     XPROPERTY(LuaCallable)
-    IC bool CanDelete() const { return m_bRemoveAfterUse == 1; };
+    IC bool CanDelete() const { return m_bRemoveAfterUse == 1; }
     IC bool CanConsumeCharge() const { return EatableDesc().m_bConsumeChargeOnUse; };
     XPROPERTY(LuaCallable)
-    u8 GetMaxUses() const { return EatableDesc().m_iMaxUses; };
+    u8 GetMaxUses() const { return EatableDesc().m_iMaxUses; }
     const SEatableItemDesc& EatableDesc() const { VERIFY(CurrentEatableDesc); return *CurrentEatableDesc; }
     XPROPERTY(LuaCallable)
-    u8 GetRemainingUses() const { return m_iRemainingUses; };
+    u8 GetRemainingUses() const { return m_iRemainingUses; }
     XPROPERTY(LuaCallable)
     void SetRemainingUses(u8 value)
     {

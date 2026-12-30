@@ -184,14 +184,14 @@ IBannedClient* BaseServer::GetBannedClient(const ip_address& Address)
             return pBClient;
     }
     return nullptr;
-};
+}
 
 void BaseServer::BanClient(IClient* C, u32 BanTime)
 {
     ip_address ClAddress;
     GetClientAddress(C->ID, ClAddress);
     BanAddress(ClAddress, BanTime);
-};
+}
 
 void BaseServer::BanAddress(const ip_address& Address, u32 BanTimeSec)
 {
@@ -199,7 +199,7 @@ void BaseServer::BanAddress(const ip_address& Address, u32 BanTimeSec)
     {
         Msg("Already banned\n");
         return;
-    };
+    }
 
     IBannedClient* pNewClient = new IBannedClient();
     pNewClient->HAddr = Address;
@@ -210,7 +210,7 @@ void BaseServer::BanAddress(const ip_address& Address, u32 BanTimeSec)
         BannedAddresses.push_back(pNewClient);
         BannedList_Save();
     }
-};
+}
 
 void BaseServer::UnBanAddress(const ip_address& Address)
 {
@@ -218,7 +218,7 @@ void BaseServer::UnBanAddress(const ip_address& Address)
     {
         Msg("! Can't find address %s in ban list.", Address.to_string().c_str());
         return;
-    };
+    }
 
     for (u32 it = 0; it < BannedAddresses.size(); it++)
     {
@@ -344,7 +344,7 @@ void BaseServer::ClearStatistic()
         }
     };
     net_players.ForEachClientDo(StatsClearFunctor::Clear);
-};
+}
 
 #pragma endregion
 
@@ -374,7 +374,7 @@ bool BaseServer::DisconnectAddress(const ip_address & Address, const char* reaso
             if (*address_to_disconnect == tmp_address)
             {
                 dest->push_back(client);
-            };
+            }
         }
     };
     ToDisconnectFillerFunctor tmp_functor(this, &PlayersToDisconnect, &Address);
@@ -585,7 +585,7 @@ bool BaseServer::HasBandwidth(IClient * C)
         {
             C->stats.dwTimesBlocked++;
             return false;
-        };
+        }
 
         UpdateClientStatistic(C);
         // ok

@@ -33,7 +33,7 @@ void LoadCallbackGlobals(bool& flag, const char*& value, const char* section)
         value = pGameGlobals->r_string("callbacks", section);
         flag = (value != nullptr && value[0] != '\0');
     }
-};
+}
 
 extern void RegisterImGuiInGame();
 static LPVOID __cdecl luabind_allocator(

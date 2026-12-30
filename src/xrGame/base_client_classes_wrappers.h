@@ -84,8 +84,8 @@ class CGameObjectWrapper :
     public CGameObjectIRenderable
 {
 public:
-    IC CGameObjectWrapper() {};
-    virtual ~CGameObjectWrapper() override {};
+    IC CGameObjectWrapper() {}
+    virtual ~CGameObjectWrapper() override {}
 
     virtual bool use(CGameObject* who_use) override
     {

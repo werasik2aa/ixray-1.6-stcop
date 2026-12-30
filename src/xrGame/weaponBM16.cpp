@@ -327,6 +327,6 @@ shared_str CWeaponBM16::SetCurrentAimAnimation()
         return HudAnimationExist("anm_zoomedidle_2") ? "anm_zoomedidle_2" : inherited::SetCurrentAimAnimation();
     }
     break;
-    };
+    }
     return inherited::SetCurrentAimAnimation();
 }

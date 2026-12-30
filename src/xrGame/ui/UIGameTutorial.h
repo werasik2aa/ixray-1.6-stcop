@@ -211,7 +211,7 @@ public:
     virtual void Update() override;
     virtual void OnRender() override;
     virtual void OnKeyboardPress(int dik) override {}
-    virtual void OnMousePress(int btn) override {};
+    virtual void OnMousePress(int btn) override {}
 
     virtual bool IsPlaying() override;
 };

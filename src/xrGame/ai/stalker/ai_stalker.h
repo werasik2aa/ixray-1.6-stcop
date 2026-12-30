@@ -53,8 +53,8 @@ namespace smart_cover {
 
     namespace transitions {
         class action;
-    };
-};
+    }
+}
 
 namespace stalker_interpolation
 {
@@ -73,7 +73,7 @@ namespace stalker_interpolation
         SRotation head;
         u32 dwTimeStamp = 0;
     };
-};
+}
 
 class CALifeSimulator;
 class CCharacterPhysicsSupport;
@@ -418,8 +418,8 @@ private:
     bool m_sell_info_actuality;
     bool m_can_select_weapon;
 public:
-    bool can_select_weapon() {return m_can_select_weapon;};
-    void can_select_weapon(bool can) {m_can_select_weapon = can;};
+    bool can_select_weapon() {return m_can_select_weapon;}
+    void can_select_weapon(bool can) {m_can_select_weapon = can;}
             bool can_take(CInventoryItem const * item);
 
 protected:

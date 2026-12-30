@@ -86,7 +86,7 @@ void CGameSpy_QR2::RegisterAdditionalKeys()
     //---- Team keys
     xrGS_qr2_register_keyA(T_SCORE_T_KEY, ("t_score_t"));
     xrGS_qr2_register_keyA(SERVER_UP_TIME_KEY, ("server_up_time"));
-};
+}
 
 //bool	CGameSpy_QR2::Init		(u32 PortID, int Public, void* instance)
 bool CGameSpy_QR2::Init(int PortID, int Public, void* instance)
@@ -135,17 +135,17 @@ bool CGameSpy_QR2::Init(int PortID, int Public, void* instance)
     Msg("xrGS::QR2 : Initialized");
 #endif // #ifndef MASTER_GOLD
     return true;
-};
+}
 
 void CGameSpy_QR2::BufferAdd(void* outbuf, const char* value)
 {
     xrGS_qr2_buffer_addA(outbuf, value);
-};
+}
 
 void CGameSpy_QR2::BufferAdd_Int(void* outbuf, int value)
 {
     xrGS_qr2_buffer_add_int(outbuf, value);
-};
+}
 
 void CGameSpy_QR2::KeyBufferAdd(void* keybuffer, int keyid)
 {
@@ -155,4 +155,4 @@ void CGameSpy_QR2::KeyBufferAdd(void* keybuffer, int keyid)
 const char* CGameSpy_QR2::GetGameVersion(const char*result)
 {
     return xrGS_GetGameVersion(result);
-};
+}

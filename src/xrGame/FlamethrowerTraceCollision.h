@@ -225,7 +225,7 @@ namespace FlamethrowerTrace
         void UpdateEnd(float DeltaTime);
 
     public:
-        CTrace() : Point(*this), Collision(*this) { Collision.AttachToPoint(Point); };
+        CTrace() : Point(*this), Collision(*this) { Collision.AttachToPoint(Point); }
         CTrace(const STraceConstants& Constants) : Point(*this), Collision(*this),
                                                                 Constants(&Constants)
         {

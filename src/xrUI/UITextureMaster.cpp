@@ -180,7 +180,7 @@ bool CUITextureMaster::ItemExist(const shared_str& texture_name)
     if (it != m_textures.end())
     {
         return true;
-    };
+    }
     string_path tmp;
     return FS.exist(tmp, _game_textures_, texture_name.c_str());
 }

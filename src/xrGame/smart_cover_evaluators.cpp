@@ -31,7 +31,7 @@ namespace smart_cover {
 
 shared_str transform_vertex(shared_str const &vertex_id, bool const &in);
 
-};
+}
 
 using namespace StalkerDecisionSpace;
 using smart_cover::evaluators::in_cover_evaluator;

@@ -22,7 +22,7 @@ public:
 
     virtual HRESULT shader_compile(LPCSTR name, DWORD const* pSrcData, UINT SrcDataLen, LPCSTR pFunctionName,LPCSTR pTarget, DWORD Flags, void*& result) override;
 
-    virtual void Statistics(CGameFont* F) override {};
+    virtual void Statistics(CGameFont* F) override {}
     virtual LPCSTR getShaderPath() override;
     virtual IRender_Sector* getSector(int id) override;
     virtual IRenderVisual* getVisual(int id) override;
@@ -94,7 +94,7 @@ public:
     virtual void RenderUI(Fcolor* = nullptr) override;
 
 
-    IRHISurface* load_texture(str_c fname, u32& msize, bool bStaging = false) override { return nullptr; };
+    IRHISurface* load_texture(str_c fname, u32& msize, bool bStaging = false) override { return nullptr; }
     bool get_texture_metadata(str_c absolute_path, RHITextureMetadata* p_data) override { return false; }
     virtual void ScreenshotImpl(ScreenshotMode mode, str_c name, CMemoryWriter* memory_writer) override;
 };

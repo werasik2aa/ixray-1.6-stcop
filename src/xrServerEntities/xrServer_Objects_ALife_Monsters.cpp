@@ -641,11 +641,11 @@ s32 CSE_ALifeTraderAbstract::Reputation()
 
 void CSE_ALifeTraderAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
-};
+}
 
 void CSE_ALifeTraderAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
-};
+}
 
 void CSE_ALifeTraderAbstract::UPDATE_Serialize(ISaveObject& Object)
 {
@@ -735,13 +735,13 @@ void CSE_ALifeTrader::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
     inherited2::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeTrader::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Read(tNetPacket);
     inherited2::UPDATE_Read(tNetPacket);
-};
+}
 
 void CSE_ALifeTrader::STATE_Serialize(ISaveObject& Object)
 {
@@ -1304,7 +1304,7 @@ void CSE_ALifeCreatureAbstract::UPDATE_Write(NET_Packet &tNetPacket)
     tNetPacket.w_u8(s_team);
     tNetPacket.w_u8(s_squad);
     tNetPacket.w_u8(s_group);
-};
+}
 
 void CSE_ALifeCreatureAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
@@ -1328,7 +1328,7 @@ void CSE_ALifeCreatureAbstract::UPDATE_Read(NET_Packet &tNetPacket)
     tNetPacket.r_u8(s_team);
     tNetPacket.r_u8(s_squad);
     tNetPacket.r_u8(s_group);
-};
+}
 
 void CSE_ALifeCreatureAbstract::STATE_Serialize(ISaveObject& Object)
 {
@@ -1601,7 +1601,7 @@ void CSE_ALifeMonsterAbstract::UPDATE_Write(NET_Packet &tNetPacket)
     tNetPacket.w_float(m_fDistanceFromPoint);
     tNetPacket.w_float(m_fDistanceToPoint);
 
-};
+}
 
 void CSE_ALifeMonsterAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
@@ -1612,7 +1612,7 @@ void CSE_ALifeMonsterAbstract::UPDATE_Read(NET_Packet &tNetPacket)
     tNetPacket.r_float(m_fDistanceFromPoint);
     tNetPacket.r_float(m_fDistanceToPoint);
 
-};
+}
 
 void CSE_ALifeMonsterAbstract::STATE_Serialize(ISaveObject& Object)
 {
@@ -1748,7 +1748,7 @@ void CSE_ALifeCreatureActor::STATE_Read(NET_Packet &tNetPacket, u16 size)
         if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
             m_holderID = ALife::INVALID_OBJECT_ID;
     }
-};
+}
 
 void CSE_ALifeCreatureActor::STATE_Write(NET_Packet &tNetPacket)
 {
@@ -1762,7 +1762,7 @@ void CSE_ALifeCreatureActor::STATE_Write(NET_Packet &tNetPacket)
     }
     else
         tNetPacket.w_object_id(m_holderID);
-};
+}
 
 void CSE_ALifeCreatureActor::load(NET_Packet &tNetPacket)
 {
@@ -1825,15 +1825,15 @@ void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)
         tNetPacket.r_float(m_AliveState.quaternion.w);
 
         return;
-    };
+    }
     ////////////// Import dead body ////////////////////
     Msg("A mi ni hera tut ne chitaem (m_u16NumItems == %d)",m_u16NumItems);
     {
         m_BoneDataSize = tNetPacket.r_u8();
         u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
         tNetPacket.r(m_DeadBodyData, BodyDataSize);
-    };
-};
+    }
+}
 void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
@@ -1866,13 +1866,13 @@ void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
         tNetPacket.w_float(m_AliveState.quaternion.w);
 
         return;
-    };
+    }
     ////////////// Export dead body ////////////////////
     {
         tNetPacket.w_u8(m_BoneDataSize);
         u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
         tNetPacket.w(m_DeadBodyData, BodyDataSize);
-    };
+    }
 }
 
 void CSE_ALifeCreatureActor::STATE_Serialize(ISaveObject& Object)
@@ -2719,7 +2719,7 @@ void CSE_ALifeHumanAbstract::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
     inherited2::UPDATE_Write(tNetPacket);
-};
+}
 
 void CSE_ALifeHumanAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
@@ -2731,7 +2731,7 @@ void CSE_ALifeHumanAbstract::UPDATE_Read(NET_Packet &tNetPacket)
         tNetPacket.r_u32();
         tNetPacket.r_u32();
     }
-};
+}
 
 void CSE_ALifeHumanAbstract::STATE_Serialize(ISaveObject& Object)
 {

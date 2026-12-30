@@ -79,7 +79,7 @@ void CCameraFirstEye::Move(int cmd, float val, float factor)
             pitch += PI_MUL_2;
         while (pitch > lim_pitch[1])
             pitch -= PI_MUL_2;
-    };
+    }
     switch (cmd){
     case kDOWN: pitch -= val?val:(rot_speed.y*Device.fTimeDelta/factor); break;
     case kUP: pitch += val?val:(rot_speed.y*Device.fTimeDelta/factor); break;

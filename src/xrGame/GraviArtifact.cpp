@@ -81,7 +81,7 @@ void CGraviArtefact::UpdateCLChild()
                     Ruck_MTX.translate_add(x);
                     Ruck_MTX.mulA_43(XFORM());
                     XFORM().set(Ruck_MTX);
-                };
-            };
-        };
+                }
+            }
+        }
 }

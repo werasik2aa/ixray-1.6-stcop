@@ -94,7 +94,7 @@ game_cl_mp::game_cl_mp()
 #ifdef XR_MP_BUILD
     crypto::xr_crypto_init();
 #endif
-};
+}
 
 game_cl_mp::~game_cl_mp()
 {
@@ -142,7 +142,7 @@ game_cl_mp::~game_cl_mp()
     xr_delete(m_pMessageBox);
 
     local_player = nullptr;
-};
+}
 
 bool game_cl_mp::OnKeyboardPress(int key)
 {
@@ -489,7 +489,7 @@ void game_cl_mp::OnChatMessage(NET_Packet* P)
     xr_strconcat(colPlayerName, Color_Teams[team], PlayerName.c_str(), ":%c[default]");
     if (Level().CurrentViewEntity() && CurrentGameUI())
         CurrentGameUI()->m_pMessagesWnd->AddChatMessage(ChatMsg, colPlayerName);
-};
+}
 
 void game_cl_mp::shedule_Update(u32 dt)
 {
@@ -514,7 +514,7 @@ void game_cl_mp::shedule_Update(u32 dt)
                 {
                     PlaySndMessage(ID_READY);
                     m_bJustRestarted = false;
-                };
+                }
             }
         }break;
     case GAME_PHASE_INPROGRESS:
@@ -522,7 +522,7 @@ void game_cl_mp::shedule_Update(u32 dt)
             if (!local_player || local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
             {
                 HideMessageMenus();
-            };
+            }
         }break;
     default:
         {
@@ -561,7 +561,7 @@ void game_cl_mp::SendStartVoteMessage(const char* args)
     P.w_u16(GAME_EVENT_VOTE_START);
     P.w_stringZ(args);
     Game().u_EventSend(P);
-};
+}
 
 void game_cl_mp::SendVoteYesMessage()
 {
@@ -570,7 +570,7 @@ void game_cl_mp::SendVoteYesMessage()
     Game().u_EventGen(P,GE_GAME_EVENT,Game().local_player->GameID);
     P.w_u16(GAME_EVENT_VOTE_YES);
     Game().u_EventSend(P);
-};
+}
 void game_cl_mp::SendVoteNoMessage()
 {
     if (!IsVotingEnabled() || !IsVotingActive()) return;
@@ -578,12 +578,12 @@ void game_cl_mp::SendVoteNoMessage()
     Game().u_EventGen(P,GE_GAME_EVENT,Game().local_player->GameID);
     P.w_u16(GAME_EVENT_VOTE_NO);
     Game().u_EventSend(P);
-};
+}
 
 void game_cl_mp::OnVoteStart(NET_Packet& P)
 {
     SetVotingActive(true);
-};
+}
 void game_cl_mp::OnVoteStop(NET_Packet& P)
 {
     SetVotingActive(false);
@@ -591,12 +591,12 @@ void game_cl_mp::OnVoteStop(NET_Packet& P)
     {
         m_pVoteRespondWindow->HideDialog();
     }
-};
+}
 
 void game_cl_mp::OnVoteEnd(NET_Packet& P)
 {
     SetVotingActive(false);
-};
+}
 void game_cl_mp::OnPlayerVoted(game_PlayerState* ps)
 {
     if (!IsVotingActive()) return;
@@ -631,13 +631,13 @@ void game_cl_mp::LoadTeamData(const shared_str& TeamName)
         ShaderType = pSettings->r_string(TeamName, "invincible_shader");
         ShaderTexture = pSettings->r_string(TeamName, "invincible_texture");
         Team.InvincibleShader->create(ShaderType, ShaderTexture);
-    };
+    }
     TeamList.push_back(Team);
 }
 
 void game_cl_mp::OnSwitchPhase_InProgress()
 {
-};
+}
 
 void game_cl_mp::OnSwitchPhase(u32 old_phase, u32 new_phase)
 {
@@ -984,7 +984,7 @@ void game_cl_mp::OnPlayerKilled(NET_Packet& P)
 
     if (CurrentGameUI() && CurrentGameUI()->m_pMessagesWnd)
         CurrentGameUI()->m_pMessagesWnd->AddLogMessage(KMS);
-};
+}
 
 extern void WritePlayerName_ToRegistry(LPSTR name);
 
@@ -1021,7 +1021,7 @@ void game_cl_mp::LoadSndMessages()
     LoadSndMessage("mp_snd_messages", "assassin", ID_ASSASSIN);
     LoadSndMessage("mp_snd_messages", "ready", ID_READY);
     LoadSndMessage("mp_snd_messages", "match_started", ID_MATCH_STARTED);
-};
+}
 
 void game_cl_mp::OnRankChanged(u8 OldRank)
 {
@@ -1033,7 +1033,7 @@ void game_cl_mp::OnRankChanged(u8 OldRank)
 #ifdef DEBUG
     Msg("- %s", RankStr);
 #endif
-};
+}
 
 void game_cl_mp::net_import_update(NET_Packet& P)
 {
@@ -1043,7 +1043,7 @@ void game_cl_mp::net_import_update(NET_Packet& P)
     {
         OldRank = local_player->rank;
         OldTeam = local_player->team;
-    };
+    }
     //---------------------------------------------
     inherited::net_import_update(P);
     //---------------------------------------------
@@ -1051,7 +1051,7 @@ void game_cl_mp::net_import_update(NET_Packet& P)
     {
         if (OldTeam != local_player->team) OnTeamChanged();
         if (OldRank != local_player->rank) OnRankChanged(OldRank);
-    };
+    }
 }
 
 void game_cl_mp::net_import_state(NET_Packet& P)
@@ -1062,7 +1062,7 @@ void game_cl_mp::net_import_state(NET_Packet& P)
     {
         OldRank = local_player->rank;
         OldTeam = local_player->team;
-    };
+    }
 
     inherited::net_import_state(P);
 
@@ -1070,7 +1070,7 @@ void game_cl_mp::net_import_state(NET_Packet& P)
     {
         if (OldTeam != local_player->team) OnTeamChanged();
         if (OldRank != local_player->rank) OnRankChanged(OldRank);
-    };
+    }
     //-------------------------------------------------------------
     m_u8SpectatorModes = P.r_u8();
 
@@ -1096,7 +1096,7 @@ bool game_cl_mp::Is_Spectator_Camera_Allowed(CSpectator::EActorCameras Camera)
     return false;
     */
     return (!!(m_u8SpectatorModes & (1<<Camera)));
-};
+}
 
 void game_cl_mp::OnEventMoneyChanged(NET_Packet& P)
 {
@@ -1116,7 +1116,7 @@ void game_cl_mp::OnEventMoneyChanged(NET_Packet& P)
             string256 MoneyStr;
             xr_sprintf(MoneyStr,(Money_Added>0)?"+%d":"%d", Money_Added);
             m_game_ui_custom->DisplayMoneyChange(MoneyStr);
-    };
+    }
     u8 NumBonuses = P.r_u8();
 
     shared_str BonusStr = (NumBonuses > 1) ? "Your bonuses : " : ((NumBonuses == 1) ? "Your bonus : " : "");
@@ -1174,7 +1174,7 @@ void game_cl_mp::OnEventMoneyChanged(NET_Packet& P)
                 R_ASSERT((player_team == 0) || (player_team == 1));
                 RectID = ((local_player->rank) * 2) + player_team;
             }break;
-        };
+        }
         BONUSES_it it = std::find(m_pBonusList.begin(), m_pBonusList.end(), BName.c_str());
         if (it != m_pBonusList.end() && (*it == BName.c_str()))
         {
@@ -1185,11 +1185,11 @@ void game_cl_mp::OnEventMoneyChanged(NET_Packet& P)
             BMS.m_initiator.m_rect.y1 = pBS->IconRects[RectID].y1;
             BMS.m_initiator.m_rect.x2 = pBS->IconRects[RectID].x1 + pBS->IconRects[RectID].x2;
             BMS.m_initiator.m_rect.y2 = pBS->IconRects[RectID].y1 + pBS->IconRects[RectID].y2;
-        };
+        }
 
         m_game_ui_custom->DisplayMoneyBonus(&BMS);
     };
-};
+}
 
 void game_cl_mp::OnSpectatorSelect()
 {
@@ -1206,7 +1206,7 @@ void game_cl_mp::OnSpectatorSelect()
     l_pPlayer->u_EventSend(P);
 
     m_bSpectatorSelected = true;
-};
+}
 
 void game_cl_mp::OnGameMenuRespond(NET_Packet& P)
 {
@@ -1226,7 +1226,7 @@ void game_cl_mp::OnGameMenuRespond(NET_Packet& P)
             OnGameMenuRespond_ChangeSkin(P);
         }break;
     }
-};
+}
 
 void game_cl_mp::OnGameRoundStarted()
 {
@@ -1262,7 +1262,7 @@ void game_cl_mp::SendPlayerStarted()
 void game_cl_mp::OnBuySpawn(CUIWindow* pWnd, void* p)
 {
     OnBuySpawnMenu_Ok();
-};
+}
 
 void game_cl_mp::LoadBonuses()
 {
@@ -1332,11 +1332,11 @@ void game_cl_mp::LoadBonuses()
                 IconRect.y2 -= IconRect.y1;
                 NewBonus.IconRects.push_back(IconRect);
             }
-        };
+        }
         //--------------------------------------
         m_pBonusList.push_back(NewBonus);
     };
-};
+}
 
 void game_cl_mp::OnRadminMessage(u16 type, NET_Packet* P)
 {
@@ -1372,7 +1372,7 @@ void game_cl_mp::OnConnected()
 {
     SendPlayerStarted();
     inherited::OnConnected();
-};
+}
 
 void game_cl_mp::sending_screenshot_callback(file_transfer::sending_status_t status, u32 bytes_sent, u32 data_size)
 {
@@ -1398,7 +1398,7 @@ void game_cl_mp::sending_screenshot_callback(file_transfer::sending_status_t sta
             Msg("* screenshot: sending complete successfully !");
 #endif
         }break;
-    };
+    }
 }
 
 void game_cl_mp::reinit_compress_buffer(u32 need_size)
@@ -1446,7 +1446,7 @@ void game_cl_mp::SendCollectedData(u8 const* buffer, u32 buffer_size, u32 uncomp
         sending_cb,
         uncompressed_size
     );
-};
+}
 
 
 void game_cl_mp::generate_file_name(
@@ -1617,11 +1617,11 @@ void game_cl_mp::fr_callback_binder::receiving_file_callback(
                 }break;
             default:
                 NODEFAULT;
-            }; //switch (m_response_type)
+            } //switch (m_response_type)
 
             m_active = false;
         }break;
-    };
+    }
 }
 
 void game_cl_mp::fr_callback_binder::receiving_serverinfo_callback(
@@ -1665,8 +1665,8 @@ void game_cl_mp::fr_callback_binder::receiving_serverinfo_callback(
                 m_owner->extract_server_info(m_writer.pointer(), m_writer.size());
             m_active = false;
         }break;
-    };
-};
+    }
+}
 
 
 void game_cl_mp::decompress_and_save_screenshot(const char* file_name, u8* data, u32 data_size, u32 file_size)

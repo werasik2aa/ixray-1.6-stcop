@@ -40,11 +40,11 @@ protected:
                     SSubGraph(EStyle s)
         {
             style = s;
-        };
+        }
                     void SetStyle(EStyle s)
         {
             style = s;
-        };
+        }
     };
 
     using SubGraphVec = xr_vector<SSubGraph>;

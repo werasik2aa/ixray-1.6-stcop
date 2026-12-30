@@ -103,7 +103,7 @@ public:
             ps->UpdateParent(pos, vel);
             GamePersistent().ps_needtoplay.push_back(ps);
         }
-    };
+    }
     virtual bool obsolete()const { return false; }
 };
 
@@ -147,7 +147,7 @@ public:
         {
             ::Render->add_StaticWallmark(marks, pos, wsize, Tri, Verts, false, simil, false);
         }
-    };
+    }
     virtual bool obsolete()const{return false;}
 };
 
@@ -173,7 +173,7 @@ public:
     virtual void run()
     {
         ::Render->add_SkeletonWallmark(&xform, kinematics, marks, pos, dir, wsize);
-    };
+    }
     virtual bool obsolete()const{return false;}
 };
 
@@ -338,7 +338,7 @@ private:
     void RestoreExplosionState() ;
     virtual float Health() {return GetfHealth();}
     virtual void ChangeCondition(float fDeltaCondition) ;
-    virtual void StartTimerEffects() {};
+    virtual void StartTimerEffects() {}
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
     virtual CPhysicsShellHolder* PPhysicsShellHolder() {return static_cast<CPhysicsShellHolder*>(this);}
     virtual CPHCollisionDamageReceiver *PHCollisionDamageReceiver() {return static_cast<CPHCollisionDamageReceiver*>(this);}
@@ -2335,7 +2335,7 @@ public:
     float GetWaterY() const { return m_water_y; }
     // Keep allowWeapon() true: the actor torch/night vision and HUD effects
     // depend on it. Inventory actions get their own, narrower gate.
-    virtual bool allowWeapon() const {return true;};
+    virtual bool allowWeapon() const {return true;}
     virtual bool allowsInventoryActions() const override { return PersonalWeaponAllowed(); }
     bool PersonalWeaponAllowed() const;
     bool PersonalWeaponActive() const;
@@ -2397,7 +2397,7 @@ public:
     bool Enter(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos);
     bool Exit(const Fvector& pos,const Fvector& dir);
     SDoor* FindExitDoor(const Fvector& pos,const Fvector& dir);
-    bool IsHeadLightsAvailable(){return m_lights.IsAvailable();};
+    bool IsHeadLightsAvailable(){return m_lights.IsAvailable();}
     SDoor* Get_Door(u16 id, bool all = false);
     u16 GetDoorBone(u16 id);
     bool IsDoorInSight(const Fvector& look_pos, const Fvector& look_dir);
@@ -2491,7 +2491,7 @@ public:
     float TrampolineImpulseFactor() const { return m_trampoline_impulse_factor; }
     float BurerGraviImpulseFactor() const { return m_burer_gravi_impulse_factor; }
     float BurerGraviDamageFactor() const { return m_burer_gravi_damage_factor; }
-    u16 GetTrunkBone() const {return m_bone_trunk;};
+    u16 GetTrunkBone() const {return m_bone_trunk;}
     u16 DriverAnimationType();
     u16 PassengerAnimationType() const { return m_passenger_anim_type; }
     u16 PassengerAnimationVariant() const { return m_passenger_anim_variant; }
@@ -2558,7 +2558,7 @@ public:
     virtual void OnAfterExplosion();
     virtual void OnBeforeExplosion();
     virtual void GetRayExplosionSourcePos(Fvector &pos);
-    virtual void ActivateExplosionBox(const Fvector &size,Fvector &in_out_pos){};
+    virtual void ActivateExplosionBox(const Fvector &size,Fvector &in_out_pos){}
     virtual void ResetScriptData(void *P=0);
 
     XPROPERTY(LuaCallable, Name = "Action")
@@ -2581,14 +2581,14 @@ public:
             XPROPERTY(LuaCallable)
             Fvector CurrentVel();
     XPROPERTY(LuaCallable)
-    virtual float GetfHealth() const {return CEntity::GetfHealth();};
+    virtual float GetfHealth() const {return CEntity::GetfHealth();}
     XPROPERTY(LuaCallable)
     virtual float SetfHealth(float value);
 
     // Hits
-    virtual void HitSignal(float /**HitAmount/**/, Fvector& /**local_dir/**/, CObject* /**who/**/, s16 /**element/**/) {};
-    virtual void HitImpulse(float /**amount/**/, Fvector& /**vWorldDir/**/, Fvector& /**vLocalDir/**/) {};
-    virtual void g_fireParams(const CHudItem* /**pHudItem/**/, Fvector& /**P/**/, Fvector& /**D/**/) {};
+    virtual void HitSignal(float /**HitAmount/**/, Fvector& /**local_dir/**/, CObject* /**who/**/, s16 /**element/**/) {}
+    virtual void HitImpulse(float /**amount/**/, Fvector& /**vWorldDir/**/, Fvector& /**vLocalDir/**/) {}
+    virtual void g_fireParams(const CHudItem* /**pHudItem/**/, Fvector& /**P/**/, Fvector& /**D/**/) {}
     virtual ALife::_OBJECT_ID Initiator();
     // HUD
     virtual void OnHUDDraw(CCustomHUD* hud) override;
@@ -2656,7 +2656,7 @@ protected:
     virtual void load(IReader& input_packet) ;
     virtual void Serialize(ISaveObject& Object) ;
 
-    virtual bool IsHudModeNow(){return false;};
+    virtual bool IsHudModeNow(){return false;}
 
 public:
     XPROPERTY(LuaConstructor)

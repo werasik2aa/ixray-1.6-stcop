@@ -523,7 +523,7 @@ void CArtefact::OnAnimationEnd(u8 state)
                 u_EventSend(P);
             }
         }break;
-    };
+    }
 }
 
 void CArtefact::FollowByPath(const char* path_name, int start_idx, Fvector magic_force)

@@ -170,7 +170,7 @@ protected:
     virtual bool BlowoutState();
     virtual bool AccumulateState();
 
-    virtual void UpdateSecondaryHit() {};
+    virtual void UpdateSecondaryHit() {}
 
     virtual bool Enable();
     virtual bool Disable();
@@ -178,7 +178,7 @@ protected:
     virtual void GoEnabledState();
     virtual void GoDisabledState();
 public:
-                bool IsEnabled() {return m_eZoneState != eZoneStateDisabled; };
+                bool IsEnabled() {return m_eZoneState != eZoneStateDisabled; }
                 void ZoneEnable();
                 void ZoneDisable();
     EZoneState ZoneState() {return m_eZoneState;}

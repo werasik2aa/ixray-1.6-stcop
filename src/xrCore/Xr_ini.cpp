@@ -1124,7 +1124,7 @@ bool CInifile::r_u64_nullable(str_c S, str_c L, u64& Out)const
     {
         return false;
     }
-    Out = _strtoui64(C,nullptr,10);;
+    Out = _strtoui64(C,nullptr,10);
     return true;
 }
 
@@ -2293,7 +2293,7 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
     }
 
     StashCurrentSection();
-};
+}
 
 template<>
 XRCORE_API bool CInifile::try_read(Fvector2& outValue, const char* section, const char* line) const

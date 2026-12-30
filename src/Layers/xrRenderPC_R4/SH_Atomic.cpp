@@ -48,7 +48,7 @@ SCS::~SCS() { _RELEASE(sh); DEV->_DeleteCS(this); }
 
 ///////////////////////////////////////////////////////////////////////
 //	SInputSignature
-SInputSignature::SInputSignature(ID3DBlob* pBlob) { VERIFY(pBlob); signature=pBlob; signature->AddRef();};
+SInputSignature::SInputSignature(ID3DBlob* pBlob) { VERIFY(pBlob); signature=pBlob; signature->AddRef();}
 SInputSignature::~SInputSignature()
 {
     DEV->_DeleteInputSignature(this);

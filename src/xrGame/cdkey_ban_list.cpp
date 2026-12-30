@@ -231,7 +231,7 @@ time_t get_time_from_string(const char* str_time)
     tmp_time.tm_mon -= 1;
     tmp_time.tm_year -= 1900;
     return mktime(&tmp_time);
-};
+}
 
 #define CLIENT_HEX_DIGEST_KEY		"client_hexstr_digest"
 #define CLIENT_BAN_START_TIME_KEY	"ban_start_time"

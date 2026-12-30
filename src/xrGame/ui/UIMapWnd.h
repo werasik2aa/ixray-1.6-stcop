@@ -226,16 +226,16 @@ public:
 
     void MapLocationRelcase(CMapLocation* ml);
 
-    Frect ActiveMapRect() {Frect r; m_UILevelFrame->GetAbsoluteRect(r); return r;};
+    Frect ActiveMapRect() {Frect r; m_UILevelFrame->GetAbsoluteRect(r); return r;}
     bool HidesActorSpot() const;
     void AddMapToRender(CUICustomMap*);
     void RemoveMapToRender(CUICustomMap*);
-    CUIGlobalMap* GlobalMap() {return m_GlobalMap;};
-    const GameMaps& GameMaps() {return m_GameMaps;};
+    CUIGlobalMap* GlobalMap() {return m_GlobalMap;}
+    const GameMaps& GameMaps() {return m_GameMaps;}
     CUICustomMap* GetMapByIdx(u16 idx);
     u16 GetIdxByName(const shared_str& map_name);
     void UpdateScroll();
-    shared_str cName() const {return "ui_map_wnd";};
+    shared_str cName() const {return "ui_map_wnd";}
 
 protected:
     float m_target_zoom = 0.0f;

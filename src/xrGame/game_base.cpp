@@ -79,7 +79,7 @@ game_PlayerState::~game_PlayerState()
 {
     pItemList.clear();
     pSpawnPointsList.clear();
-};
+}
 
 bool game_PlayerState::testFlag(u16 f) const
 {
@@ -148,7 +148,7 @@ void game_PlayerState::net_Import(NET_Packet& P)
     {
         m_account.net_Import(P);
     }
-};
+}
 
 void game_PlayerState::skip_Import(NET_Packet& P)
 {
@@ -184,7 +184,7 @@ void game_PlayerState::SetGameID(ALife::_OBJECT_ID NewID)
     if (mOldIDs.size()>=10)
     {
         mOldIDs.pop_front();
-    };
+    }
     mOldIDs.push_back(GameID);
     GameID = NewID;
 }

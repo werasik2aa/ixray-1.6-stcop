@@ -74,7 +74,7 @@ public:
     virtual bool net_Spawn(CSE_Abstract* DC) override;
     virtual void net_Destroy() override;
 
-    virtual void Serialize(ISaveObject& Object) override { inherited::Serialize(Object); };
+    virtual void Serialize(ISaveObject& Object) override { inherited::Serialize(Object); }
 
     virtual void shedule_Update(u32 dt) override;
 
@@ -110,7 +110,7 @@ public:
     // Events
     virtual void OnEvent(NET_Packet& P, u16 type) override;
 
-    virtual void g_fireParams(const CHudItem*, Fvector &, Fvector &){};
+    virtual void g_fireParams(const CHudItem*, Fvector &, Fvector &){}
     virtual bool g_stateFire() {return true;}
     //time of entity death
     u32 m_level_death_time;

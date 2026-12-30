@@ -101,11 +101,11 @@ void CPHCharacter::set_State(const SPHNetState& state)
     if (state.enabled)
     {
         Enable();
-    };
+    }
     if (!state.enabled)
     {
         Disable();
-    };
+    }
     VERIFY2(dV_valid(dBodyGetPosition(m_body)),"WRONG BODYSTATE WAS SET");
 }
 

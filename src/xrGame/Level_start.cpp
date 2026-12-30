@@ -81,8 +81,8 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
         else
         {
             m_caClientOptions = op_client;
-        };
-    };
+        }
+    }
     m_caServerOptions = op_server;
     SetDirectConnection(UseDirectConnection());
     //---------------------------------------------------------------------
@@ -320,8 +320,8 @@ bool CLevel::net_start3()
             string4096 tmp;
             xr_sprintf(tmp, "%s/psw=%s", m_caClientOptions.c_str(), PasswordStr);
             m_caClientOptions = tmp;
-        };
-    };
+        }
+    }
     //setting players GameSpy CDKey if it comes from command line
     if (strstr(m_caClientOptions.c_str(), "/cdkey="))
     {
@@ -372,8 +372,8 @@ bool CLevel::net_start5()
         if (OnClient() && Server)
         {
             Server->SLS_Clear();
-        };
-    };
+        }
+    }
     return true;
 }
 bool CLevel::net_start6()

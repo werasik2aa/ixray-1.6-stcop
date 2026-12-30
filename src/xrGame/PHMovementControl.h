@@ -318,8 +318,8 @@ public:
     void SetPhysicsRefObject(CPhysicsShellHolder* ref_object) ;
     IPhysicsShellHolder*PhysicsRefObject();
     void SetNonInteractive(bool v);
-    void CalcMaximumVelocity(Fvector& /**dest/**/, Fvector& /**accel/**/, float /**friction/**/){};
-    void CalcMaximumVelocity(float& /**dest/**/, float /**accel/**/, float /**friction/**/){};
+    void CalcMaximumVelocity(Fvector& /**dest/**/, Fvector& /**accel/**/, float /**friction/**/){}
+    void CalcMaximumVelocity(float& /**dest/**/, float /**accel/**/, float /**friction/**/){}
     void ActivateBox(DWORD id, bool Check = false);
     bool ActivateBoxDynamic(DWORD id,int num_it=9,int num_steps=5,float resolve_depth=0.01f);
     virtual void InterpolateBox(DWORD id,float k) override;
@@ -410,7 +410,7 @@ public:
     CPHMovementControl(CObject* parent);
     virtual ~CPHMovementControl(void) override;
 
-    virtual IPHCharacter *character() override { return m_character; };
+    virtual IPHCharacter *character() override { return m_character; }
     void NetRelcase(CObject* O);
 private:
     virtual void actor_calculate(Fvector& vAccel,const Fvector& camDir, float ang_speed, float jump, float dt, bool bLight) override;

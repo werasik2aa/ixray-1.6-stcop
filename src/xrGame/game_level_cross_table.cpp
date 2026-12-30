@@ -35,4 +35,4 @@ CGameLevelCrossTable::~CGameLevelCrossTable()
         return;
 
     FS.r_close(m_tpCrossTableVFS);
-};
+}

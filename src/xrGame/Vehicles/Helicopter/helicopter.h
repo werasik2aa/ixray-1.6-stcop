@@ -69,7 +69,7 @@ struct SHeliMovementState{
     struct STmpPt{
         Fvector point;
         float dir_h;
-        STmpPt(const Fvector& p, const float h):point(p),dir_h(h){};
+        STmpPt(const Fvector& p, const float h):point(p),dir_h(h){}
     };
     ~SHeliMovementState();
     CHelicopter* parent;
@@ -205,9 +205,9 @@ public:
     void startRocket(u16 idx);
 
     //CShootingObject
-    virtual const Fmatrix& ParticlesXFORM()const {return m_fire_bone_xform;};
+    virtual const Fmatrix& ParticlesXFORM()const {return m_fire_bone_xform;}
 
-    virtual const Fvector& CurrentFirePoint() {return m_fire_pos;};
+    virtual const Fvector& CurrentFirePoint() {return m_fire_pos;}
 
     void MGunFireStart();
     void MGunFireEnd();
@@ -237,7 +237,7 @@ protected:
     float m_death_lin_vel_k;
     shared_str m_death_bones_to_hide;
 
-    virtual bool IsHudModeNow() override {return false;};
+    virtual bool IsHudModeNow() override {return false;}
 
 //////////////////////////////////////////////////
 
@@ -264,9 +264,9 @@ protected:
     XPROPERTY(LuaCallable)
     void TurnEngineSound(bool bOn);
     //explosive
-    virtual void OnAfterExplosion() override {};
+    virtual void OnAfterExplosion() override {}
     virtual void GetRayExplosionSourcePos(Fvector &pos) override {random_point_in_object_box(pos,this);}
-    virtual void ActivateExplosionBox(const Fvector &size,Fvector &in_out_pos) override {};
+    virtual void ActivateExplosionBox(const Fvector &size,Fvector &in_out_pos) override {}
 //general
     EHeliState m_curState;
 
@@ -284,12 +284,12 @@ public:
     CHelicopter();
     virtual ~CHelicopter() override;
 
-    CHelicopter::EHeliState state() {return m_curState;};
+    CHelicopter::EHeliState state() {return m_curState;}
     XPROPERTY(LuaCallable, Name="GetState")
-    int state_script() {return m_curState;};
+    int state_script() {return m_curState;}
 
     void setState(CHelicopter::EHeliState s);
-    void setState_script(u32 s) {setState((CHelicopter::EHeliState)s);};
+    void setState_script(u32 s) {setState((CHelicopter::EHeliState)s);}
 
     void init();
     virtual void reinit() override;
@@ -314,9 +314,9 @@ public:
     virtual void SpawnInitPhysics(CSE_Abstract *D) override;
     virtual CPhysicsShellHolder* PPhysicsShellHolder() override {return PhysicsShellHolder();}
     virtual void net_Save(NET_Packet& P) override;
-    virtual bool net_SaveRelevant() override {return (inherited::net_SaveRelevant() && bool(PPhysicsShell()!=NULL))||m_exploded;};
+    virtual bool net_SaveRelevant() override {return (inherited::net_SaveRelevant() && bool(PPhysicsShell()!=NULL))||m_exploded;}
 
-    virtual void renderable_Render() override { inherited::renderable_Render();};
+    virtual void renderable_Render() override { inherited::renderable_Render();}
     virtual bool renderable_ShadowGenerate() override { return false; }
     virtual bool renderable_ShadowReceive() override { return true; }
 
@@ -381,7 +381,7 @@ public:
     XPROPERTY(LuaCallable)
     Fvector GetCurrVelocityVec();
     XPROPERTY(LuaCallable)
-    void SetBarrelDirTolerance(float val){m_barrel_dir_tolerance = val;};
+    void SetBarrelDirTolerance(float val){m_barrel_dir_tolerance = val;}
     XPROPERTY(LuaCallable)
     void SetEnemy(CScriptGameObject* e);
     XPROPERTY(LuaCallable)
@@ -407,7 +407,7 @@ public:
 
     virtual DLL_Pure *_construct() override;
     XPROPERTY(LuaCallable)
-    float GetSafeAltitude() {return m_movement.GetSafeAltitude();};
+    float GetSafeAltitude() {return m_movement.GetSafeAltitude();}
     XPROPERTY(LuaCallable, Name="GetfHealth")
     float GetHeliHealth() const {return inherited::GetfHealth();}
     XPROPERTY(LuaCallable, Name="SetfHealth")

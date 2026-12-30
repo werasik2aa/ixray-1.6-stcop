@@ -510,7 +510,7 @@ void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
         if (m_pActiveDialog)
             m_pActiveDialog->SendMessage(pWnd, msg, pData);
         }
-    };
+    }
 }
 
 void CUIPdaWnd::Show(bool status)

@@ -376,7 +376,7 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
         {
             setLocal(false);
         }
-    };
+    }
 
     setReady(true);
     if (!demo_spectator)
@@ -798,7 +798,7 @@ void CGameObject::dbg_DrawSkeleton()
                 l_ball.translate_add(I->s_sphere.P);
                 Level().debug_renderer().draw_ellipse(l_ball, color_rgba(0, 255, 0, 255));
                                       }break;
-        };
+        }
     };
 }
 #endif
@@ -895,7 +895,7 @@ void CGameObject::SetKinematicsCallback(bool set)
         PKinematics(Visual())->Callback(VisualCallback,this);
     else
         PKinematics(Visual())->Callback(0,0);
-};
+}
 
 void VisualCallback(IKinematics *tpKinematics)
 {

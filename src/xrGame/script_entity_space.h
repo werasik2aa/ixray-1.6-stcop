@@ -19,5 +19,5 @@ namespace ScriptEntity {
         eActionTypeCount,
         eActionTypeRemoved
     };
-};
+}
 

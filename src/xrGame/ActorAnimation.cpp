@@ -962,7 +962,7 @@ void CActor::g_SetAnimation(u32 mstate_rl)
             g_player_hud->OnMovementChanged(ACTOR_DEFS::EMoveCommand(mstate_rl));
             HudAnimator()->OnMovementChanged();
         }
-    };
+    }
 
     //-----------------------------------------------------------------------
     // Torso
@@ -995,7 +995,7 @@ void CActor::g_SetAnimation(u32 mstate_rl)
                     {
                         Msg("! drop animation for %s", *(H->object().cName()));
                         M_torso = ST->m_torso_idle;
-                    };
+                    }
                     m_bAnimTorsoPlayed = true;
                 }
                 else

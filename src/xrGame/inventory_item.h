@@ -171,7 +171,7 @@ public:
     XPROPERTY(LuaCallable)
     virtual bool IsUsingCondition() const { return m_flags.test(FUsingCondition); }
     XPROPERTY(LuaCallable)
-    virtual bool CanStack() const { return (m_flags.test(FCanStack)); };
+    virtual bool CanStack() const { return (m_flags.test(FCanStack)); }
 
     virtual bool Attach(CInventoryItem* pIItem) { return false; }
     virtual bool CanAttach(CInventoryItem* pIItem) { return false; }
@@ -180,14 +180,14 @@ public:
     virtual bool CanDetach(const char* item_section_name) { return false; }
 
     XPROPERTY(LuaCallable)
-    virtual EHandDependence HandDependence() const { return hd1Hand; };
-    virtual bool IsSingleHanded() const { return true; };
+    virtual EHandDependence HandDependence() const { return hd1Hand; }
+    virtual bool IsSingleHanded() const { return true; }
     XPROPERTY(LuaCallable)
     virtual bool ActivateItem() { return false; }
     XPROPERTY(LuaCallable)
     virtual void DeactivateItem() {}
     virtual bool Action(u16 cmd, u32 flags) { return false; } // true если известная команда, иначе false
-    virtual void DiscardState() {};
+    virtual void DiscardState() {}
 
     virtual void OnH_B_Chield();
     virtual void OnH_A_Chield() override;
@@ -199,8 +199,8 @@ public:
     virtual void Serialize(ISaveObject& Object);
     virtual bool net_SaveRelevant() { return true; }
     void SetDrawCost(bool state) { m_draw_cost = state; }
-    virtual void render_item_ui() {}; //when in slot & query return true
-    virtual bool render_item_ui_query() { return false; }; //when in slot
+    virtual void render_item_ui() {} //when in slot & query return true
+    virtual bool render_item_ui_query() { return false; } //when in slot
 
     virtual void UpdateCL();
     virtual void renderable_Render() override;
@@ -332,16 +332,16 @@ public:
     RStringVec m_HiglightRelatedItemSections = {}; // FFx0001 ++
 
 
-    virtual void OnMoveToSlot(const SInvItemPlace& prev) {};
-    virtual void OnMoveToBelt(const SInvItemPlace& prev) {};
-    virtual void OnMoveToRuck(const SInvItemPlace& prev) {};
+    virtual void OnMoveToSlot(const SInvItemPlace& prev) {}
+    virtual void OnMoveToBelt(const SInvItemPlace& prev) {}
+    virtual void OnMoveToRuck(const SInvItemPlace& prev) {}
 
     Irect GetInvGridRect() const;
     void SetInvGridRect(const Irect& rect);
     void SetInvGridRect(u32 x, u32 y, u32 w, u32 h);
     Irect GetUpgrIconRect() const;
     XPROPERTY(LuaCallable)
-    const shared_str& GetIconName() const { return ItemDesc().m_icon_name; };
+    const shared_str& GetIconName() const { return ItemDesc().m_icon_name; }
     Frect GetKillMsgRect() const;
     //---------------------------------------------------------------------
     XPROPERTY(LuaCallable)
@@ -370,11 +370,11 @@ public:
     virtual bool CanTake() const { return !!m_flags.test(FCanTake); }
     virtual void SetCanTake(bool state) { m_flags.set(FCanTake, state); }
     bool CanTrade() const;
-    void AllowTrade() { m_flags.set(FCanTrade, ItemDesc().m_can_trade); };
-    void DenyTrade() { m_flags.set(FCanTrade, false); };
+    void AllowTrade() { m_flags.set(FCanTrade, ItemDesc().m_can_trade); }
+    void DenyTrade() { m_flags.set(FCanTrade, false); }
 
     virtual bool IsNecessaryItem(CInventoryItem* item);
-    virtual bool IsNecessaryItem(const shared_str& item_sect) { return false; };
+    virtual bool IsNecessaryItem(const shared_str& item_sect) { return false; }
 protected:
     u32 m_cost = 0;
     float m_weight = 0.0f;
@@ -403,7 +403,7 @@ protected:
     float m_fControlInertionFactor = 0.0f;
 
 public:
-    virtual void make_Interpolation() {};
+    virtual void make_Interpolation() {}
     virtual void PH_B_CrPr(); // actions & operations before physic correction-prediction steps
     virtual void PH_I_CrPr(); // actions & operations after correction before prediction steps
 #ifdef DEBUG
@@ -421,9 +421,9 @@ public:
     virtual bool NeedToDestroyObject() const;
     virtual ALife::_TIME_ID TimePassedAfterIndependant() const;
 
-    virtual bool IsSprintAllowed() const { return !!m_flags.test(FAllowSprint); };
+    virtual bool IsSprintAllowed() const { return !!m_flags.test(FAllowSprint); }
 
-    virtual float GetControlInertionFactor() const { return m_fControlInertionFactor; };
+    virtual float GetControlInertionFactor() const { return m_fControlInertionFactor; }
     void setControlInertionFactor(float value);
 
     virtual void UpdateXForm();

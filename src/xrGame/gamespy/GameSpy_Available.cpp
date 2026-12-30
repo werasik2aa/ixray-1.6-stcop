@@ -5,11 +5,11 @@
 CGameSpy_Available::CGameSpy_Available()
 {
     LoadGameSpy();
-};
+}
 
 CGameSpy_Available::~CGameSpy_Available()
 {
-};
+}
 
 void CGameSpy_Available::LoadGameSpy()
 {

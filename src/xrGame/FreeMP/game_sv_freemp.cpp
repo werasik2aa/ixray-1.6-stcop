@@ -155,7 +155,7 @@ void game_sv_freemp::OnPlayerConnect(ClientID id_who)
         ps_who->clear();
         ps_who->team = 0;
         ps_who->skin = -1;
-    };
+    }
     ps_who->setFlag(GAME_PLAYER_FLAG_SPECTATOR);
 
     ps_who->resetFlag(GAME_PLAYER_FLAG_SKIP);
@@ -186,7 +186,7 @@ void game_sv_freemp::OnPlayerConnectFinished(ClientID id_who)
         xrCData->ps->net_Export(P, true);
         u_EventSend(P);
         xrCData->net_Ready = true;
-    };
+    }
 }
 
 void game_sv_freemp::SetSkin(CSE_Abstract* E, u16 Team, u16 ID)
@@ -235,8 +235,8 @@ void game_sv_freemp::SetSkin(CSE_Abstract* E, u16 Team, u16 ID)
         default:
             R_ASSERT2(0, "Unknown Team");
             break;
-        };
-    };
+        }
+    }
 
     xr_strcat(SkinName, ".ogf");
     Msg("* Skin - %s", SkinName);
@@ -268,7 +268,7 @@ void game_sv_freemp::OnPlayerReady(ClientID id_who)
 
     default:
         break;
-    };
+    }
 }
 
 void game_sv_freemp::RespawnPlayer(ClientID id_who, bool NoSpectator)

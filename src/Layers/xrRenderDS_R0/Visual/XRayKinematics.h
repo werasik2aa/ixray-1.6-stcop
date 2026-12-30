@@ -80,7 +80,7 @@ public:
 
     virtual u16 LL_BoneCount() const override { return u16(bones->size()); }
 
-    virtual void LL_SetBonesVisibleAll() override { visimask.set_all(); };
+    virtual void LL_SetBonesVisibleAll() override { visimask.set_all(); }
     virtual void BonesHistory_Invalidate() override {}
 public:
     virtual u16 LL_VisibleBoneCount() override { return visimask.count(); }

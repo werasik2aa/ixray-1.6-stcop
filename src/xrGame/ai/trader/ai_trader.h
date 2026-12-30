@@ -63,8 +63,8 @@ public:
 
     virtual void Die(CObject* who) override;
     virtual void Think();
-    virtual void HitSignal(float /**P/**/, Fvector &/**local_dir/**/, CObject* /**who/**/, s16 /**element/**/) override {};
-    virtual void HitImpulse(float /**P/**/, Fvector &/**vWorldDir/**/, Fvector& /**vLocalDir/**/) override {};
+    virtual void HitSignal(float /**P/**/, Fvector &/**local_dir/**/, CObject* /**who/**/, s16 /**element/**/) override {}
+    virtual void HitImpulse(float /**P/**/, Fvector &/**vWorldDir/**/, Fvector& /**vLocalDir/**/) override {}
     virtual void Hit(SHit* pHDS) override {inherited::Hit(pHDS);}
     virtual void UpdateCL() override;
 
@@ -133,7 +133,7 @@ public:
         return (*m_sound_player);
     }
 
-    virtual bool unlimited_ammo() override {return false;};
+    virtual bool unlimited_ammo() override {return false;}
     virtual bool infinite_fire() override { return false; }
     virtual bool natural_weapon() const override {return false;}
     virtual bool natural_detector() const override {return false;}

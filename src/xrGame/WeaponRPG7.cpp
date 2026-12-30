@@ -287,7 +287,7 @@ void CWeaponRPG7::ReactiveHit()
         if (H_Parent())
         {
             id = H_Parent()->ID();
-        };
+        }
         Level().BulletManager().AddBullet(pos, tgt_dir, 330, m_reactive_hit_params.power, m_reactive_hit_params.impulse, id, ID(), m_reactive_hit_params.type, m_reactive_hit_params.dist, cartridge, 1, true, false);
 
         //имитируем отражение струи в стрелка при близком препятствии - для этого используем disp2
@@ -329,7 +329,7 @@ void CWeaponRPG7::ReactiveHit()
 
                 Level().BulletManager().AddBullet(point, tgt_dir2, 330, rhit_cur, m_reactive_hit_params.impulse, ID(), ID(), m_reactive_hit_params.type, rdist * (0.9 + Random.randF() * 0.15), cartridge, 1, true, true);
             };
-        };
+        }
   }
 }
 

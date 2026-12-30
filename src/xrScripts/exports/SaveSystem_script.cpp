@@ -182,7 +182,7 @@ namespace CSaveObject_script
                 static float Max = std::numeric_limits<float>::max();
                 I_ASSERT_M(Min <= Value, "Attempt to save " "float" " [%s] with value lower than minimum [%s]!", std::to_string(Value).c_str(), std::to_string(Min).c_str());
                 I_ASSERT_M(Value <= Max, "Attempt to save " "float" " [%s] with value bigger than maximum [%s]!", std::to_string(Value).c_str(), std::to_string(Max).c_str());
-            };
+            }
             Casted = (float)Value;
         }
         *Obj << Casted;

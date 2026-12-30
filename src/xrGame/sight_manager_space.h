@@ -24,4 +24,4 @@ namespace SightManager {
         eSightTypeAnimationDirection,
         eSightTypeDummy = u32(-1),
     };
-};
+}

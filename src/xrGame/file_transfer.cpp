@@ -153,7 +153,7 @@ void server_site::on_message(NET_Packet* packet, ClientID const & sender)
                 stop_transfer_file(temp_iter->first);
             }
         }break;
-    };
+    }
 }
 
 void server_site::stop_obsolete_receivers()
@@ -484,7 +484,7 @@ void client_site::on_message(NET_Packet* packet)
                 Msg("! WARNING: CL: server sent unknown receive reject message");
             }
         }break;
-    };
+    }
 }
 
 

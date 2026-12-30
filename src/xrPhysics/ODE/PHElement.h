@@ -91,7 +91,7 @@ public:
     virtual void add_Shape(const SBoneShape& shape,const Fmatrix& offset) override; //aux
     virtual CODEGeom* last_geom() override {return CPHGeometryOwner::last_geom();}
     virtual CODEGeom* geometry(u16 i) override { return CPHGeometryOwner::Geom(i); }
-    virtual const IPhysicsGeometry* geometry(u16 i)const override { return CPHGeometryOwner::Geom(i); };
+    virtual const IPhysicsGeometry* geometry(u16 i)const override { return CPHGeometryOwner::Geom(i); }
     virtual void add_geom(CODEGeom* g) override;
     virtual void remove_geom(CODEGeom* g) override;
     virtual bool has_geoms() override {return CPHGeometryOwner::has_geoms();}

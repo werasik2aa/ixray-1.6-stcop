@@ -170,7 +170,7 @@ bool CUIActorMenuBase::OnItemDrop(CUICellItem* itm)
         {
             ToQuickSlot(itm);
         }break;
-    };
+    }
 
     OnItemDropped(CurrentIItem(), new_owner, old_owner);
 
@@ -737,7 +737,7 @@ bool CUIActorMenuBase::OnItemDbClick(CUICellItem* itm)
                 ToQuickSlot(itm);
         }break;
 
-    }; //switch
+    } //switch
 
     UpdateConditionProgressBars();
     UpdateItemsPlace();

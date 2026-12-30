@@ -208,7 +208,7 @@ public:
 
 public:
     virtual bool feel_touch_on_contact(CObject *) {return true;}
-    virtual bool use(CGameObject* who_use) override {return CUsableScriptObject::use(who_use);};
+    virtual bool use(CGameObject* who_use) override {return CUsableScriptObject::use(who_use);}
 
 public:
     CInifile *m_ini_file;
@@ -243,8 +243,8 @@ public:
     virtual float shedule_Scale_Base() override;
     virtual void renderable_Render() override;
     virtual void OnEvent(NET_Packet& P, u16 type);
-    virtual void Hit(SHit* pHDS) {};
-    virtual void SetHitInfo(CObject* who, CObject* weapon, s16 element, Fvector Pos, Fvector Dir) {};
+    virtual void Hit(SHit* pHDS) {}
+    virtual void SetHitInfo(CObject* who, CObject* weapon, s16 element, Fvector Pos, Fvector Dir) {}
     virtual bool BonePassBullet(u16 boneID) { return false; }
 
 
@@ -288,20 +288,20 @@ const animation_movement_controller* animation_movement() const { return m_anim_
     virtual void reinit() override;
     virtual void reload(const char* section) override;
     ///////////////////// network /////////////////////////////////////////
-    bool object_removed() const { return m_bObjectRemoved; };
+    bool object_removed() const { return m_bObjectRemoved; }
 public:
-    virtual void make_Interpolation() {}; // interpolation from last visible to corrected position/rotation
-    virtual void PH_B_CrPr() {}; // actions & operations before physic correction-prediction steps
-    virtual void PH_I_CrPr() {}; // actions & operations after correction before prediction steps
+    virtual void make_Interpolation() {} // interpolation from last visible to corrected position/rotation
+    virtual void PH_B_CrPr() {} // actions & operations before physic correction-prediction steps
+    virtual void PH_I_CrPr() {} // actions & operations after correction before prediction steps
 #ifdef DEBUG
-    virtual void PH_Ch_CrPr() {}; //
+    virtual void PH_Ch_CrPr() {} //
     virtual void dbg_DrawSkeleton();
 #endif
-    virtual void PH_A_CrPr() {}; // actions & operations after phisic correction-prediction steps
-    virtual void CrPr_SetActivationStep(u32 Step) {m_dwCrPr_ActivationStep = Step; };
-    virtual u32 CrPr_GetActivationStep() { return m_dwCrPr_ActivationStep; };
-    virtual void CrPr_SetActivated(bool Activate) { m_bCrPr_Activated = Activate; };
-    virtual bool CrPr_IsActivated() { return m_bCrPr_Activated; };
+    virtual void PH_A_CrPr() {} // actions & operations after phisic correction-prediction steps
+    virtual void CrPr_SetActivationStep(u32 Step) {m_dwCrPr_ActivationStep = Step; }
+    virtual u32 CrPr_GetActivationStep() { return m_dwCrPr_ActivationStep; }
+    virtual void CrPr_SetActivated(bool Activate) { m_bCrPr_Activated = Activate; }
+    virtual bool CrPr_IsActivated() { return m_bCrPr_Activated; }
     ///////////////////////////////////////////////////////////////////////
     virtual const SRotation Orientation() const
     {
@@ -311,7 +311,7 @@ public:
         rotation.yaw = h;
         rotation.pitch = p;
         return (rotation);
-    };
+    }
 
     virtual bool use_parent_ai_locations() const
     {
@@ -385,7 +385,7 @@ public:
     virtual bool natural_detector() const {return true;}
     virtual bool use_center_to_aim() const {return false;}
     // [12.11.07] Alexander Maniluk: added this method for moving object
-    virtual void MoveTo(Fvector const & position) {};
+    virtual void MoveTo(Fvector const & position) {}
 
 public:
 
@@ -401,7 +401,7 @@ public:
     CScriptCallbackExVoid &callback(GameObject::ECallbackType type) const;
     virtual const char* visual_name(CSE_Abstract *server_entity);
 
-    virtual void On_B_NotCurrentEntity() {};
+    virtual void On_B_NotCurrentEntity() {}
 
     // for moving objects
 private:

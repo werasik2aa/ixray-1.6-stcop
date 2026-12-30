@@ -15,7 +15,7 @@ struct PHDynamicData
             aTransform._24=0.f;
             aTransform._34=0.f;
             aTransform._44=1.f;
-    };
+    }
 
     static inline void DMXtoFMX(const dReal* R,Fmatrix& aTransform)
     {
@@ -34,7 +34,7 @@ struct PHDynamicData
             aTransform._33=R[10];
             aTransform._34=0.f;
             aTransform._44=1.f;
-    };
+    }
 
     static inline void FMX33toDMX(const Fmatrix33& aTransform,dReal* R)
     {
@@ -49,7 +49,7 @@ struct PHDynamicData
         R[2]=aTransform._31;
         R[6]=aTransform._32;
         R[10]=aTransform._33;
-    };
+    }
 
     static inline void FMXtoDMX(const Fmatrix& aTransform,dReal* R){
         R[0]=aTransform._11;
@@ -63,5 +63,5 @@ struct PHDynamicData
         R[2]=aTransform._31;
         R[6]=aTransform._32;
         R[10]=aTransform._33;
-    };
+    }
 };

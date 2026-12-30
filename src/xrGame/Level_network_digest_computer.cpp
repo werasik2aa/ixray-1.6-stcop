@@ -19,7 +19,7 @@ char const * ComputeClientDigest(string128& dest)
     md5hash[33] = 0;
     xr_strcpy(dest, sizeof(dest), md5hash);
     return dest;
-};
+}
 
 void CLevel::SendClientDigestToServer()
 {

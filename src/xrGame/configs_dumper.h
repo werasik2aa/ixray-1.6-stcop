@@ -32,10 +32,10 @@ public:
                             configs_dumper();
     virtual ~configs_dumper() override;
 
-    virtual float shedule_Scale() override { return 1.0f; };
+    virtual float shedule_Scale() override { return 1.0f; }
     virtual void shedule_Update(u32 dt) override;
-    virtual shared_str shedule_Name() const override { return shared_str("configs_dumper"); };
-    virtual bool shedule_Needed() override { return true; };
+    virtual shared_str shedule_Name() const override { return shared_str("configs_dumper"); }
+    virtual bool shedule_Needed() override { return true; }
 
     void dump_config(complete_callback_t complete_cb);
 private:
@@ -47,7 +47,7 @@ private:
     void yield_cb(long progress);
     void switch_thread();
 
-    bool const is_active() const { return m_state == ds_active; };
+    bool const is_active() const { return m_state == ds_active; }
 
     enum enum_dumper_state
     {

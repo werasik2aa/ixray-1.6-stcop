@@ -121,7 +121,7 @@ public:
     virtual bool IsIgnoreMoneyAndRank() override;
 
             bool HasItemInGroup(shared_str const & section_name);
-            CItemMgr const * GetItemMngr() const { return m_item_mngr; };
+            CItemMgr const * GetItemMngr() const { return m_item_mngr; }
 
     virtual CUIWindow* ui_cast_window() override { return this; }
 

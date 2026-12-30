@@ -222,7 +222,7 @@ bool CUIMpTradeWnd::CheckBuyPossibility(const shared_str& sect_name, u32 buy_fla
                                             g_pStringTable->translate("ui_inv_need").c_str(),
                                             _item_cost);
             b_can_buy = false;
-        };
+        }
     }
 
     if (b_can_buy && (buy_flags&bf_check_rank_restr) && !g_mp_restrictions.IsAvailable(sect_name))
@@ -264,7 +264,7 @@ bool CUIMpTradeWnd::CheckBuyPossibility(const shared_str& sect_name, u32 buy_fla
     if (!b_can_buy && !b_silent)
     {
         SetInfoString(info_buffer);
-    };
+    }
 
     return b_can_buy;
 }

@@ -124,7 +124,7 @@ void CWeaponShotgun::OnAnimationEnd(u8 state)
         SwitchState(eIdle);
     }break;
 
-    };
+    }
 }
 
 void CWeaponShotgun::Reload()
@@ -180,7 +180,7 @@ void CWeaponShotgun::OnStateSwitch(u8 S)
         switch2_EndReload();
         m_sub_state = eSubstateReloadEnd;
         return;
-    };
+    }
 
     switch (m_sub_state)
     {
@@ -205,7 +205,7 @@ void CWeaponShotgun::OnStateSwitch(u8 S)
         switch2_EndReload();
         break;
     }
-    };
+    }
 }
 
 void CWeaponShotgun::switch2_StartReload()

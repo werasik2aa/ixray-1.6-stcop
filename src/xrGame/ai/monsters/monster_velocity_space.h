@@ -60,6 +60,6 @@ namespace MonsterMovement {
         eGiantVelocityParameterJumpGround = eVelocityParameterCustom << 2,
     };
 
-};
+}
 
 

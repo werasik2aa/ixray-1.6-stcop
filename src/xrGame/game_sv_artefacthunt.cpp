@@ -32,13 +32,13 @@ bool g_sv_ah_bBearerCantSprint = false;
 bool g_sv_ah_bShildedBases = true;
 bool g_sv_ah_bAfReturnPlayersToBases = true;
 //-------------------------------------------------------
-int game_sv_ArtefactHunt::Get_ArtefactsCount() {return g_sv_ah_dwArtefactsNum; };
-u32 game_sv_ArtefactHunt::Get_ArtefactsRespawnDelta() {return g_sv_ah_dwArtefactRespawnDelta; };
-u32 game_sv_ArtefactHunt::Get_ArtefactsStayTime() {return g_sv_ah_dwArtefactStayTime; };
-int game_sv_ArtefactHunt::Get_ReinforcementTime() {return g_sv_ah_iReinforcementTime; };
+int game_sv_ArtefactHunt::Get_ArtefactsCount() {return g_sv_ah_dwArtefactsNum; }
+u32 game_sv_ArtefactHunt::Get_ArtefactsRespawnDelta() {return g_sv_ah_dwArtefactRespawnDelta; }
+u32 game_sv_ArtefactHunt::Get_ArtefactsStayTime() {return g_sv_ah_dwArtefactStayTime; }
+int game_sv_ArtefactHunt::Get_ReinforcementTime() {return g_sv_ah_iReinforcementTime; }
 bool game_sv_ArtefactHunt::Get_BearerCantSprint() { return g_sv_ah_bBearerCantSprint; }
-bool game_sv_ArtefactHunt::Get_ShieldedBases() { return g_sv_ah_bShildedBases; };
-bool game_sv_ArtefactHunt::Get_ReturnPlayers() {return g_sv_ah_bAfReturnPlayersToBases; };
+bool game_sv_ArtefactHunt::Get_ShieldedBases() { return g_sv_ah_bShildedBases; }
+bool game_sv_ArtefactHunt::Get_ReturnPlayers() {return g_sv_ah_bAfReturnPlayersToBases; }
 //-------------------------------------------------------
 void game_sv_ArtefactHunt::Create(shared_str& options)
 {
@@ -83,7 +83,7 @@ void game_sv_ArtefactHunt::Create(shared_str& options)
                             Artefact_rpoints.push_back(R);
                         }
                     }break;
-                };
+                }
             }
             O->close();
         }
@@ -129,7 +129,7 @@ void game_sv_ArtefactHunt::OnRoundStart()
     if (Get_ReinforcementTime() == -1)
     {
         RespawnAllNotAlivePlayers();
-    };
+    }
 }
 
 KILL_RES game_sv_ArtefactHunt::GetKillResult(game_PlayerState* pKiller, game_PlayerState* pVictim)
@@ -150,9 +150,9 @@ KILL_RES game_sv_ArtefactHunt::GetKillResult(game_PlayerState* pKiller, game_Pla
     default:
         {
         }break;
-    };
+    }
     return Res;
-};
+}
 
 bool game_sv_ArtefactHunt::OnKillResult(KILL_RES KillResult, game_PlayerState* pKiller, game_PlayerState* pVictim)
 {
@@ -180,7 +180,7 @@ bool game_sv_ArtefactHunt::OnKillResult(KILL_RES KillResult, game_PlayerState* p
                 if (pKiller->testFlag(GAME_PLAYER_FLAG_INVINCIBLE))
                     ResMoney = s32(ResMoney * pTeam->m_fInvinsibleKillModifier);
                 Player_AddMoney(pKiller, ResMoney);
-            };
+            }
             res = true;
         }break;
     default:
@@ -221,7 +221,7 @@ void game_sv_ArtefactHunt::OnPlayerKillPlayer(game_PlayerState* ps_killer, game_
 
     if (ps_killed && ps_killed->GameID == m_iAfBearerMenaceID)
         m_iAfBearerMenaceID = 0;
-};
+}
 
 void game_sv_ArtefactHunt::OnPlayerReady(ClientID id)
 {
@@ -240,7 +240,7 @@ void game_sv_ArtefactHunt::OnPlayerReady(ClientID id)
                 return;
             }
         }break;
-    };
+    }
     inherited::OnPlayerReady(id);
 }
 
@@ -257,7 +257,7 @@ void game_sv_ArtefactHunt::OnPlayerBuySpawn(ClientID sender)
     {
         xrCData->ps->m_bPayForSpawn = false;
     }
-};
+}
 
 bool game_sv_ArtefactHunt::assign_rp_tmp(game_PlayerState* ps_who,
                                             xr_vector<RPoint>& rps,
@@ -326,7 +326,7 @@ bool game_sv_ArtefactHunt::assign_rp_tmp(game_PlayerState* ps_who,
         if (tmp_blocker.blocked || rp.bBlocked)
         {
             continue;
-        };
+        }
         dest.push_back(p);
     }
 
@@ -344,14 +344,14 @@ void game_sv_ArtefactHunt::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
     {
         inherited::assign_RP(E, ps_who);
         return;
-    };
+    }
 
     CSE_ALifeCreatureActor *pA = smart_cast<CSE_ALifeCreatureActor*>(E);
     if (!pA)
     {
         inherited::assign_RP(E, ps_who);
         return;
-    };
+    }
     //-----------------------------------------------------------------------------
     u32 Team = RP_2_Use(E);
 #ifdef DEBUG
@@ -374,7 +374,7 @@ void game_sv_ArtefactHunt::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
 
     if (rpID.empty() && !rpIDEnemy.empty())
     {
-        u32 PointID = ::Random.randI(rpIDEnemy.size());;
+        u32 PointID = ::Random.randI(rpIDEnemy.size());
         RPoint& r = rps[rpIDEnemy[PointID]];
         SetRP(E, &r);
         //---------------------------------------------------------------------
@@ -398,7 +398,7 @@ void game_sv_ArtefactHunt::assign_RP(CSE_Abstract* E, game_PlayerState* ps_who)
         RPoint& r = rps[rpID[PointID]];
         SetRP(E, &r);
     }
-};
+}
 
 void game_sv_ArtefactHunt::SetRP(CSE_Abstract* E, RPoint* pRP)
 {
@@ -465,7 +465,7 @@ void game_sv_ArtefactHunt::CheckRPUnblock()
         };
         b++;
     }*/
-};
+}
 
 u32 game_sv_ArtefactHunt::RP_2_Use(CSE_Abstract* E)
 {
@@ -473,7 +473,7 @@ u32 game_sv_ArtefactHunt::RP_2_Use(CSE_Abstract* E)
     if (!pA) return 0;
 
     return u32(pA->g_team());
-};
+}
 
 void game_sv_ArtefactHunt::LoadTeams()
 {
@@ -482,13 +482,13 @@ void game_sv_ArtefactHunt::LoadTeams()
     {
         R_ASSERT2(0, "No section for base weapon cost for this type of the Game!");
         return;
-    };
+    }
     m_strWeaponsData->Load(m_sBaseWeaponCostSection);
 
     LoadTeamData("artefacthunt_team0");
     LoadTeamData("artefacthunt_team1");
     LoadTeamData("artefacthunt_team2");
-};
+}
 
 bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
 {
@@ -548,9 +548,9 @@ bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID 
                         m_server->ForEachClientDo(exp_adder);
                     }
                 }
-            };
+            }
             return true;
-        };
+        }
 
         // Actor touches something
         CSE_ALifeItemWeapon* W = e_what->cast_item_weapon();
@@ -562,7 +562,7 @@ bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID 
         }
     }
     return inherited::OnTouch(eid_who, eid_what, bForced);
-};
+}
 
 void game_sv_ArtefactHunt::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {
@@ -593,12 +593,12 @@ void game_sv_ArtefactHunt::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID
                 P.w_object_id(ps_who->GameID);
                 P.w_u16(ps_who->team);
                 u_EventSend(P);
-            };
+            }
             Artefact_PrepareForRemove();
-        };
+        }
     }
     inherited::OnDetach(eid_who, eid_what);
-};
+}
 
 void game_sv_ArtefactHunt::OnObjectEnterTeamBase(ALife::_OBJECT_ID id, u16 zone_team)
 {
@@ -619,10 +619,10 @@ void game_sv_ArtefactHunt::OnObjectEnterTeamBase(ALife::_OBJECT_ID id, u16 zone_
             {
                 OnArtefactOnBase(eActor->owner->ID);
                 Game().m_WeaponUsageStatistic->OnPlayerBringArtefact(ps);
-            };
+            }
         }
-    };
-};
+    }
+}
 
 void game_sv_ArtefactHunt::OnObjectLeaveTeamBase(ALife::_OBJECT_ID id, u16 zone_team)
 {
@@ -642,19 +642,19 @@ void game_sv_ArtefactHunt::OnObjectLeaveTeamBase(ALife::_OBJECT_ID id, u16 zone_
 
             signal_Syncronize();
         }
-    };
-};
+    }
+}
 
 void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
 {
     if (Get_ReinforcementTime() == -1 || Get_ReturnPlayers())
     {
         MoveAllAlivePlayers();
-    };
+    }
     if (Get_ReinforcementTime() > 0 || Get_ReinforcementTime() == -1)
     {
         RespawnAllNotAlivePlayers();
-    };
+    }
     m_item_respawner.respawn_level_items();
     //-----------------------------------------------------------
     game_PlayerState* ps = get_id(id_who);
@@ -694,7 +694,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
                     m_owner->Player_AddMoney(pstate, pTeam->m_iM_TargetFailed);
                     if (!m_bArtefactWasDropped)
                         pstate->experience_New *= pSettings->read_if_exists<float>("mp_bonus_exp", "target_failed_all_mul",1.0f);
-                };
+                }
                 m_owner->Player_AddExperience(pstate, 0);
                 m_owner->Player_ExperienceFin(pstate);
             }
@@ -739,7 +739,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
         //-------------------------------------------
         u_EventGen(P, GE_ACTOR_MAX_POWER, ps->GameID);
         m_server->SendTo(id_who,P,net_flags(true,true));
-    };
+    }
     //-----------------------------------------------
     signal_Syncronize();
     AskAllToUpdateStatistics();
@@ -747,7 +747,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
     Artefact_PrepareForSpawn();
     //-----------------------------------------------
     m_bArtefactWasBringedToBase = true;
-};
+}
 
 void game_sv_ArtefactHunt::SpawnArtefact()
 {
@@ -781,7 +781,7 @@ void game_sv_ArtefactHunt::SpawnArtefact()
     //-------------------------------------------------
     m_bArtefactWasTaken = false;
     m_bArtefactWasDropped = false;
-};
+}
 
 void game_sv_ArtefactHunt::RemoveArtefact()
 {
@@ -797,9 +797,9 @@ void game_sv_ArtefactHunt::RemoveArtefact()
         u_EventGen(P, GE_DESTROY, m_dwArtefactID);
         Level().Send(P,net_flags(true,true));
         //-----------------------------------------------
-    };
+    }
     Artefact_PrepareForSpawn();
-};
+}
 
 void game_sv_ArtefactHunt::Update()
 {
@@ -818,7 +818,7 @@ void game_sv_ArtefactHunt::Update()
                     MoveAllAlivePlayers();
                 }
                 RespawnAllNotAlivePlayers();
-            };
+            }
         }break;
     case GAME_PHASE_PENDING :
         {
@@ -840,13 +840,13 @@ void game_sv_ArtefactHunt::Update()
                         RespawnAllNotAlivePlayers();
                         m_dwNextReinforcementTime = CurTime + Get_ReinforcementTime()*1000;
                     }
-                };
+                }
                 //---------------------------------------------------
                 if (Get_ReinforcementTime() == -1 && m_dwArtefactID != 0)
                 {
                     CheckForAnyAlivePlayer();
                     CheckForTeamElimination();
-                };
+                }
                 //---------------------------------------------------
                 CheckForTeamWin();
             }
@@ -898,7 +898,7 @@ bool game_sv_ArtefactHunt::ArtefactSpawn_Allowed()
     if (tmp_functor.TeamAlived[0] == 0 || tmp_functor.TeamAlived[1] == 0) return false;
 
     return true;
-};
+}
 
 void game_sv_ArtefactHunt::OnCreate(ALife::_OBJECT_ID id_who)
 {
@@ -914,7 +914,7 @@ void game_sv_ArtefactHunt::OnCreate(ALife::_OBJECT_ID id_who)
     {
         pTeamBase->m_team = 3 - pTeamBase->m_team;
     }
-};
+}
 
 void game_sv_ArtefactHunt::Assign_Artefact_RPoint(CSE_Abstract* E)
 {
@@ -944,7 +944,7 @@ void game_sv_ArtefactHunt::Assign_Artefact_RPoint(CSE_Abstract* E)
     r = rp[ID];
     E->o_Position.set(r.P);
     E->o_Angle.set(r.A);
-};
+}
 
 void game_sv_ArtefactHunt::OnTimelimitExceed()
 {
@@ -955,7 +955,7 @@ void game_sv_ArtefactHunt::OnTimelimitExceed()
     switch_Phase(m_phase);
 
     OnDelayedRoundEnd(eRoundEnd_TimeLimit); // "Team Final Score"
-};
+}
 
 void game_sv_ArtefactHunt::net_Export_State(NET_Packet& P, ClientID id_to)
 {
@@ -974,7 +974,7 @@ void game_sv_ArtefactHunt::net_Export_State(NET_Packet& P, ClientID id_to)
 
         P.w_s32(dTime);
     }
-};
+}
 
 void game_sv_ArtefactHunt::Artefact_PrepareForSpawn()
 {
@@ -989,13 +989,13 @@ void game_sv_ArtefactHunt::Artefact_PrepareForSpawn()
     teamInPossession = 0;
 
     signal_Syncronize();
-};
+}
 
 void game_sv_ArtefactHunt::Artefact_PrepareForRemove()
 {
     m_dwArtefactRemoveTime = Device.dwTimeGlobal + Get_ArtefactsStayTime()*60000;
     m_dwArtefactSpawnTime = 0;
-};
+}
 
 bool game_sv_ArtefactHunt::Artefact_NeedToSpawn()
 {
@@ -1013,10 +1013,10 @@ bool game_sv_ArtefactHunt::Artefact_NeedToSpawn()
             //time to spawn Artefact;
             SpawnArtefact();
             return true;
-        };
-    };
+        }
+    }
     return false;
-};
+}
 
 bool game_sv_ArtefactHunt::Artefact_NeedToRemove()
 {
@@ -1031,7 +1031,7 @@ bool game_sv_ArtefactHunt::Artefact_NeedToRemove()
 //		VERIFY (m_eAState == ON_FIELD);
         RemoveArtefact();
         return true;
-    };
+    }
     return false;
 }
 
@@ -1046,8 +1046,8 @@ bool game_sv_ArtefactHunt::Artefact_MissCheck()
         {
             Artefact_PrepareForSpawn();
             return true;
-        };
-    };
+        }
+    }
     return false;
 }
 
@@ -1069,7 +1069,7 @@ void game_sv_ArtefactHunt::RespawnAllNotAlivePlayers()
                 m_owner->RespawnPlayer(l_pC->ID, true);
                 m_owner->SpawnWeaponsForActor(l_pC->owner, ps);
                 m_owner->Check_ForClearRun(ps);
-            };
+            }
         }
     };
     not_alive_players_respawner tmp_functor;
@@ -1081,7 +1081,7 @@ void game_sv_ArtefactHunt::RespawnAllNotAlivePlayers()
     signal_Syncronize();
 
     m_dwNextReinforcementTime = Level().timeServer() + Get_ReinforcementTime()*1000;
-};
+}
 
 void game_sv_ArtefactHunt::CheckForAnyAlivePlayer()
 {
@@ -1129,7 +1129,7 @@ bool game_sv_ArtefactHunt::CheckAlivePlayersInTeam(s16 Team)
             cnt_exist++;
             if (ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD)) return;
             cnt_alive++;
-        };
+        }
     };
     alife_players_counter_in_team tmp_functor;
     tmp_functor.Team = Team;
@@ -1137,7 +1137,7 @@ bool game_sv_ArtefactHunt::CheckAlivePlayersInTeam(s16 Team)
 
     if (tmp_functor.cnt_exist == 0) return true;
     return tmp_functor.cnt_alive != 0;
-};
+}
 
 void game_sv_ArtefactHunt::MoveAllAlivePlayers()
 {
@@ -1206,7 +1206,7 @@ void game_sv_ArtefactHunt::MoveAllAlivePlayers()
     MovePacket.w(tmp_functor.tmpP.B.data.data(), tmp_functor.tmpP.B.data.size());
 
     m_server->SendBroadcast(BroadcastCID,MovePacket, net_flags(true, true));
-};
+}
 
 void game_sv_ArtefactHunt::UpdatePlayersNotSendedMoveRespond()
 {
@@ -1232,7 +1232,7 @@ void game_sv_ArtefactHunt::UpdatePlayersNotSendedMoveRespond()
         l_pC->net_PassUpdates = false;
         l_pC->net_LastMoveUpdateTime = Level().timeServer();
     }
-};
+}
 
 void game_sv_ArtefactHunt::ReplicatePlayersStateToPlayer(ClientID CID)
 {
@@ -1264,7 +1264,7 @@ void game_sv_ArtefactHunt::ReplicatePlayersStateToPlayer(ClientID CID)
             tmpP.w_vec3(pA->o_Angle);
             //------------------------------------------------
             AliveCount++;
-        };
+        }
     };
     player_replicator tmp_functor;
     m_server->ForEachClientDo(tmp_functor);
@@ -1275,7 +1275,7 @@ void game_sv_ArtefactHunt::ReplicatePlayersStateToPlayer(ClientID CID)
     MovePacket.w(tmp_functor.tmpP.B.data.data(), tmp_functor.tmpP.B.data.size());
 
     m_server->SendTo(CID,MovePacket, net_flags(true, true));
-};
+}
 
 void game_sv_ArtefactHunt::CheckForTeamElimination()
 {
@@ -1304,14 +1304,14 @@ void game_sv_ArtefactHunt::CheckForTeamElimination()
                     return;
                 if (!l_pC->net_Ready || pstate->IsSkip() || pstate->team != WinTeam) return;
                 m_owner->Player_AddMoney(pstate, pWTeam->m_iM_RivalsWipedOut);
-            };
+            }
         };
         money_adder tmp_functor;
         tmp_functor.m_owner = this;
         tmp_functor.pWTeam = pWTeam;
         tmp_functor.WinTeam = WinTeam;
         m_server->ForEachClientDo(tmp_functor);
-    };
+    }
     //-----------------------------------------------------------------------------
     m_phase = u16((WinTeam == 1)?GAME_PHASE_TEAM2_ELIMINATED:GAME_PHASE_TEAM1_ELIMINATED);
     switch_Phase(m_phase);
@@ -1338,7 +1338,7 @@ void game_sv_ArtefactHunt::CheckForTeamWin()
                 if (!g_sv_Skip_Winner_Waiting)
                 {
                     return;
-                };
+                }
                 WinTeam = 1;
             }
             else
@@ -1350,7 +1350,7 @@ void game_sv_ArtefactHunt::CheckForTeamWin()
         {
             return;
         }
-    };
+    }
 
     OnTeamScore(WinTeam, false);
     m_phase = u16((WinTeam == 2) ? GAME_PHASE_TEAM2_SCORES : GAME_PHASE_TEAM1_SCORES);
@@ -1366,7 +1366,7 @@ void game_sv_ArtefactHunt::check_Player_for_Invincibility(game_PlayerState* ps)
         ps->setFlag(GAME_PLAYER_FLAG_INVINCIBLE);
     else
         inherited::check_Player_for_Invincibility(ps);
-};
+}
 
 void game_sv_ArtefactHunt::Check_ForClearRun(game_PlayerState* ps)
 {
@@ -1380,7 +1380,7 @@ void game_sv_ArtefactHunt::Check_ForClearRun(game_PlayerState* ps)
     if (!pTeam) return;
 
     Player_AddMoney(ps, pTeam->m_iM_ClearRunBonus);
-};
+}
 
 void game_sv_ArtefactHunt::ReadOptions(shared_str &options)
 {
@@ -1399,11 +1399,11 @@ void game_sv_ArtefactHunt::ReadOptions(shared_str &options)
 static bool g_bConsoleCommandsCreated_AHUNT = false;
 void game_sv_ArtefactHunt::ConsoleCommands_Create()
 {
-};
+}
 
 void game_sv_ArtefactHunt::ConsoleCommands_Clear()
 {
-};
+}
 
     //  [7/5/2005]
 #ifdef DEBUG_DRAW
@@ -1432,7 +1432,7 @@ void game_sv_ArtefactHunt::OnRender()
             T.translate_add(rp.P);
             Level().debug_renderer().draw_ellipse(T, color_xrgb(0, 255, 255));
         }
-    };
+    }
     inherited::OnRender();
 }
 #endif
@@ -1458,7 +1458,7 @@ void game_sv_ArtefactHunt::OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, g
         }
     }
     inherited::OnPlayerHitPlayer_Case(ps_hitter, ps_hitted, pHitS);
-};
+}
 
 void game_sv_ArtefactHunt::OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
@@ -1473,7 +1473,7 @@ void game_sv_ArtefactHunt::OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife:
 
     if (ps_hitted->GameID == artefactBearerID)
         m_iAfBearerMenaceID = ps_hitter->GameID;
-};
+}
 
 void game_sv_ArtefactHunt::SwapTeams()
 {
@@ -1488,7 +1488,7 @@ void game_sv_ArtefactHunt::SwapTeams()
     g_sv_tdm_bAutoTeamSwap = true;
     AutoSwapTeams();
     g_sv_tdm_bAutoTeamSwap = old_team_swap;
-};
+}
 
 void game_sv_ArtefactHunt::WriteGameState(CInifile& ini, const char* sect, bool bRoundResult)
 {

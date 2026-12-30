@@ -5,7 +5,7 @@
 struct SPHDBGDrawAbsract
 {
     virtual void render() = 0;
-    virtual ~SPHDBGDrawAbsract() { };
+    virtual ~SPHDBGDrawAbsract() { }
 };
 
 using PHABS_DBG_V = xr_vector<SPHDBGDrawAbsract*>;

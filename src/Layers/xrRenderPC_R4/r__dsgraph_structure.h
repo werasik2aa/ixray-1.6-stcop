@@ -143,7 +143,7 @@ public:
         marker = 0;
         r_pmask(true,true);
         b_loaded = false ;
-    };
+    }
 
     void r_dsgraph_destroy()
     {

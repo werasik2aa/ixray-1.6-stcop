@@ -922,12 +922,12 @@ void CActor::Hit(SHit* pHDS)
                     GamePersistent().ps_needtoplay.push_back(ps_);
                 }
 
-            };
-        };
+            }
+        }
 
 
         last_hit_frame = Device.dwFrame;
-    };
+    }
 
     if (!g_dedicated_server &&
         !sndHit[HDS.hit_type].empty() &&
@@ -1101,7 +1101,7 @@ void CActor::Hit(SHit* pHDS)
                 if (!ps || !ps->testFlag(GAME_PLAYER_FLAG_INVINCIBLE))
                     m_bWasBackStabbed = true;
             }
-        };
+        }
 
         float hit_power = 0.0f;
 
@@ -1490,7 +1490,7 @@ void CActor::Die(CObject* who)
                             item_in_slot->SetDropManual(true);
                         }
                     }
-                };
+                }
             continue;
             }
             else
@@ -1500,7 +1500,7 @@ void CActor::Die(CObject* who)
                 {
                     continue;
                 }
-            };
+            }
             if (item_in_slot)
             {
                 inventory().Ruck(item_in_slot);
@@ -1524,17 +1524,17 @@ void CActor::Die(CObject* who)
                     {
                         item->SetDropManual(true);
                         continue;
-                    };
-                };
+                    }
+                }
 
                 if (item->object().CLS_ID == CLSID_OBJECT_PLAYERS_BAG)
                 {
                     item->SetDropManual(true);
                     continue;
-                };
+                }
             };
-        };
-    };
+        }
+    }
 
     if (!g_dedicated_server)
     {
@@ -2712,7 +2712,7 @@ void CActor::UpdatePlayerView()
     if (this == Level().CurrentViewEntity())
     {
         UpdateMotionIcon(mstate_real);
-    };
+    }
 }
 void CActor::UpdateConditionArtefacts()
 {
@@ -3288,7 +3288,7 @@ void CActor::OnHUDDraw(CCustomHUD* Z)
             UI().Font().pFontStat->SetColor(0xffff0000);
             UI().Font().pFontStat->OutNext("Input :		[%3.2f]", ICoincidenced/IReceived * 100.0f);
             UI().Font().pFontStat->SetSize(Size);
-        };
+        }
     };
 #endif
 }
@@ -3332,7 +3332,7 @@ void CActor::RenderIndicator(Fvector dpos, float r1, float r2, const ui_shader &
     UIRender->CacheSetXformWorld(Fidentity);
     UIRender->SetShader(*IndShader);
     UIRender->FlushPrimitive();
-};
+}
 
 static float mid_size = 0.097f;
 static float fontsize = 15.0f;
@@ -3386,7 +3386,7 @@ void CActor::RenderText(const char* Text, Fvector dpos, float* pdup, u32 color)
     //-------------------------------------------------
 //	pFont->SetHeight(OldFontSize);
     *pdup = delta_up;
-};
+}
 
 void CActor::SetPhPosition(const Fmatrix &transform)
 {
@@ -3426,7 +3426,7 @@ bool CActor::use_bolts() const
 {
     if (!IsGameTypeSingleCompatible()) return false;
     return CInventoryOwner::use_bolts();
-};
+}
 
 int g_iCorpseRemove = 1;
 
@@ -3830,13 +3830,13 @@ void CActor::SetZoomRndSeed(s32 Seed)
 {
     if (0 != Seed) m_ZoomRndSeed = Seed;
     else m_ZoomRndSeed = s32(Level().timeServer_Async());
-};
+}
 
 void CActor::SetShotRndSeed(s32 Seed)
 {
     if (0 != Seed) m_ShotRndSeed = Seed;
     else m_ShotRndSeed = s32(Level().timeServer_Async());
-};
+}
 
 void CActor::spawn_supplies()
 {

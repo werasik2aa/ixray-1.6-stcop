@@ -254,7 +254,7 @@ void CActor::SetCantRunState(bool bDisable)
         u_EventGen(P, GEG_PLAYER_DISABLE_SPRINT, ID());
         P.w_s8(bDisable?1:-1);
         u_EventSend(P);
-    };
+    }
 }
 void CActor::SetWeaponHideState(u16 State, bool bSet)
 {
@@ -265,7 +265,7 @@ void CActor::SetWeaponHideState(u16 State, bool bSet)
         P.w_u16(State);
         P.w_u8(u8(bSet));
         u_EventSend(P);
-    };
+    }
 }
 
 static u16 BestWeaponSlots [] = {
@@ -344,7 +344,7 @@ void CActor::SelectBestWeapon(CObject* O)
                 }
             }
             return;
-        };
+        }
     };
 }
 
@@ -409,7 +409,7 @@ void CActor::on_weapon_shot_start(CWeapon* weapon)
         {
             effector->SetSingleShoot(false);
         }
-    };
+    }
 
     effector->SetRndSeed(GetShotRndSeed());
     effector->SetActor(this);

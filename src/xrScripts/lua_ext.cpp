@@ -214,7 +214,7 @@ bool LoadScriptToGlobal(lua_State* L, const char* name, bool KernelScript)
     }
 
     return true;
-};
+}
 
 #ifdef DEBUG_DRAW
 extern "C"

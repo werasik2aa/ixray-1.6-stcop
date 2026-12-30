@@ -42,5 +42,5 @@ void game_sv_CaptureTheArtefact::OnEvent(NET_Packet & tNetPacket, u16 type, u32 
         }break;
     default:
         inherited::OnEvent(tNetPacket, type, time, sender);
-    };//switch
+    }//switch
 }

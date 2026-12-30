@@ -585,7 +585,7 @@ static inline float Lerp(float low, float high, float value)
     else
     {
         result = low + value;
-    };
+    }
 
     if (result >= high)
     {

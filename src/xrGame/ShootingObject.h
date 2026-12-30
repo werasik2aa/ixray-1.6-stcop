@@ -26,7 +26,7 @@ protected:
     CShootingObject() = default;
     virtual ~CShootingObject() override;
 
-    void reload(const char* section) {};
+    void reload(const char* section) {}
     void Load(const char* section);
     void LoadEffects(const char* Section);
 
@@ -151,16 +151,16 @@ protected:
             void RenderLight();
             void UpdateEffects();
             void StopLight();
-    virtual bool IsHudModeNow() { return false; };
+    virtual bool IsHudModeNow() { return false; }
 public:
-    virtual const Fvector& get_CurrentFirePoint(bool need_invalidate = false) { return zero_vel; };
-    virtual const Fvector& get_CurrentFirePoint2(bool need_invalidate = false) { return get_CurrentFirePoint(need_invalidate); };
-    virtual const Fvector& get_CurrentShellPoint(bool need_invalidate = false) { return get_CurrentFirePoint(need_invalidate); };
+    virtual const Fvector& get_CurrentFirePoint(bool need_invalidate = false) { return zero_vel; }
+    virtual const Fvector& get_CurrentFirePoint2(bool need_invalidate = false) { return get_CurrentFirePoint(need_invalidate); }
+    virtual const Fvector& get_CurrentShellPoint(bool need_invalidate = false) { return get_CurrentFirePoint(need_invalidate); }
     virtual Fvector GetShellEjectionPoint(bool Invalidate = false)
     {
         return get_CurrentShellPoint(Invalidate);
     }
-    virtual const Fmatrix& get_ParticlesXFORM(bool need_invalidate = false) { return Fidentity; };
+    virtual const Fmatrix& get_ParticlesXFORM(bool need_invalidate = false) { return Fidentity; }
 
             void StartFlameParticle();
             void StartSmokeParticle(const Fvector& parent_vel);

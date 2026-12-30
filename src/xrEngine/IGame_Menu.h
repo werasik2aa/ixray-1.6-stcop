@@ -4,7 +4,7 @@ class CUIWindow;
 class IMainMenu
 {
 public:
-    virtual ~IMainMenu() {};
+    virtual ~IMainMenu() {}
     virtual void Activate(bool bActive) = 0;
     virtual bool IsActive() = 0;
     virtual bool CanSkipSceneRendering() = 0;
