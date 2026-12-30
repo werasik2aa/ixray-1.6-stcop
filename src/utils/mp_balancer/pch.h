@@ -6,8 +6,7 @@
 
 #include <stdio.h>
 #include <conio.h>
-#include "iostreams_proxy.h"
-#include "tools.hpp"
+#include <iostream>
 #include "../../xrServerEntities/object_broker.h"
 #include "../../xrCore/Containers/associative_vector.h"
 

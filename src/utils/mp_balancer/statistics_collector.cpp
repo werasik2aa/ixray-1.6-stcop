@@ -24,7 +24,13 @@ void statistics_collector::load_settings()
 				std::make_pair(shared_str(key), new params_collection())).first;
 			if (value)
 			{
-				get_string_collection(value, *new_file_iter->second);
+				const int count = _GetItemCount(value);
+				string1024 parameter;
+				for (int item = 0; item < count; ++item)
+				{
+					_GetItem(value, item, parameter);
+					new_file_iter->second->push_back(parameter);
+				}
 			}
 		}
 	}
