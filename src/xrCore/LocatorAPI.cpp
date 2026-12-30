@@ -1886,16 +1886,15 @@ CLocatorAPI::files_it CLocatorAPI::file_find_it(const char* InputPath)
 
     VERIFY(xr_strlen(InputPath)*sizeof(char) < sizeof(file_name));
     xr_strcpy(file_name,sizeof(file_name),InputPath);
-    xr_strcpy(file_name, Platform::ValidPath(file_name));
 
     file desc_f;
-    desc_f.name = file_name;
+    desc_f.name = Platform::ValidPath(file_name);
     files_it I = m_files.find(desc_f);
 
 #if defined(IXR_APPLE_SERIES)
     if (I == m_files.end())
     {
-        desc_f.name = InputPath;
+        desc_f.name = file_name;
         I = m_files.find(desc_f);
     }
 #endif

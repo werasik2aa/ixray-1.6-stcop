@@ -2,18 +2,20 @@
 
 
 #include "LocatorAPI_defs.h"
+#include <utility>
 
 //////////////////////////////////////////////////////////////////////
 // FS_File
 //////////////////////////////////////////////////////////////////////
-FS_File::FS_File(xr_string nm, long sz, time_t modif,unsigned attr) {set(nm,sz,modif,attr);}
-FS_File::FS_File(xr_string nm) {set(nm,0,0,0);}
+FS_File::FS_File(xr_string nm, long sz, time_t modif,unsigned attr) {set(std::move(nm),sz,modif,attr);}
+FS_File::FS_File(xr_string nm) {set(std::move(nm),0,0,0);}
 FS_File::FS_File(const system_file& f) {set(f.name,f.size,f.time_write,(f.attrib&_A_SUBDIR)?flSubDir:0);}
-FS_File::FS_File(xr_string nm, const system_file& f) {set(nm,f.size,f.time_write,(f.attrib&_A_SUBDIR)?flSubDir:0);}
+FS_File::FS_File(xr_string nm, const system_file& f) {set(std::move(nm),f.size,f.time_write,(f.attrib&_A_SUBDIR)?flSubDir:0);}
 
 void FS_File::set(xr_string nm, long sz, time_t modif,unsigned attr)
 {
-    name = nm; xr_strlwr(name);
+    name = std::move(nm);
+    xr_strlwr(name);
     size = sz;
     time_write = modif;
     attrib = attr;
