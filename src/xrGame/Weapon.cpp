@@ -1698,10 +1698,65 @@ void CWeapon::Serialize(ISaveObject& Object)
     }
 }
 
+void CWeapon::SwitchState(u8 S)
+{
+    if (OnClient())
+        return;
+
+    if (Overlay.Active && GetState() == Overlay.HostState && (S == eIdle || S == Overlay.State))
+    {
+        if (Overlay.Finishing)
+            PlayOverlayIdle();
+        else
+            ResumeOverlay();
+        return;
+    }
+
+    SetNextState(S);
+    if (!getDestroy())
+    {
+        NET_Packet P;
+        u_EventGen(P, GE_WPN_STATE_CHANGE, ID());
+        P.w_u8(S);
+        P.w_u8(m_sub_state);
+        P.w_u8(AmmoType.data);
+        P.w_u16(AmmoElapsed.data);
+        P.w_u8(m_set_next_ammoType_on_reload);
+        u_EventSend(P);
+    }
+}
+
 void CWeapon::OnEvent(NET_Packet& P, u16 type)
 {
     switch (type)
     {
+        case GE_WPN_STATE_CHANGE:
+        {
+            if (P.r_elapsed() < 6)
+                break;
+
+            const u8 S = P.r_u8();
+            P.r_u8(m_sub_state);
+            AmmoTypesType receivedType;
+            P.r_u8(receivedType.data);
+            AmmoElapsedType receivedAmmo;
+            P.r_u16(receivedAmmo.data);
+            const u8 nextAmmo = P.r_u8();
+
+            if (OnClient())
+            {
+                if (receivedType.MagazineType < m_ammoTypes.size() || receivedAmmo.MagazineElapsed == 0)
+                {
+                    AmmoType.data = receivedType.data;
+                    AmmoElapsed.GrenadeElapsed = receivedAmmo.GrenadeElapsed;
+                    SetAmmoElapsed(receivedAmmo.MagazineElapsed);
+                }
+                m_set_next_ammoType_on_reload = nextAmmo < m_ammoTypes.size() ? nextAmmo : undefined_ammo_type;
+            }
+
+            OnStateSwitch(S);
+            break;
+        }
         case GE_ADDON_CHANGE:
         {
             P.r_u8(m_flagsAddOnState);
@@ -4241,7 +4296,7 @@ void CWeapon::OnMagazineEmpty()
 {
     VERIFY((u32)AmmoElapsed.MagazineElapsed == m_magazine.size());
 
-    if (IsGameTypeSingleCompatible() && ParentIsActor())
+    if (IsGameTypeSingle() && ParentIsActor())
     {
         int AC = GetSuitableAmmoTotal();
         Actor()->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), AC);
@@ -4360,7 +4415,7 @@ int g_iWeaponRemove = 1;
 bool CWeapon::NeedToDestroyObject() const
 {
     if (IsGameTypeSingle()) return false;
-    if (Remote()) return false;
+    if (OnClient()) return false;
     if (H_Parent()) return false;
     if (g_iWeaponRemove == -1) return false;
     if (g_iWeaponRemove == 0) return true;
@@ -5626,7 +5681,7 @@ void CWeapon::UnloadChamber(bool spawn_ammo)
         ReturnAmmoToInventory(l_ammo);
     }
 
-    if (IsGameTypeSingleCompatible() && ParentIsActor())
+    if (IsGameTypeSingle() && ParentIsActor())
     {
         int AC = GetSuitableAmmoTotal();
         Actor()->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), AC);

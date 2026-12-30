@@ -793,7 +793,7 @@ void CMissile::FinishThrow()
 
 void CMissile::Destroy()
 {
-    if (Local()) DestroyObject();
+    DestroyObject();
 }
 
 bool CMissile::Action(u16 cmd, u32 flags)

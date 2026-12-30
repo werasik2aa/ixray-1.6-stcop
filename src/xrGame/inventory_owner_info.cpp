@@ -6,6 +6,8 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "InventoryOwner.h"
+#include "Actor.h"
+#include <string_view>
 #include "GameObject.h"
 #include "xrMessages.h"
 #include "ai_space.h"
@@ -19,6 +21,19 @@
 #include "../xrScripts/script_callback_ex.h"
 #include "game_object_space.h"
 #include "xrServer_Objects_ALife_Monsters.h"
+
+bool CInventoryOwner::IsLocalInfo(shared_str info_id)
+{
+    static constexpr std::string_view local_info[] = {
+        "inventory_wnd_open", "trade_wnd_open", "upgrade_wnd_open",
+        "ui_pda", "ui_pda_hide", "ui_pda_map_local", "ui_pda_news_hide",
+        "ui_car_body", "ui_car_body_hide", "ui_inventory", "ui_inventory_hide",
+        "ui_talk", "ui_talk_show", "ui_talk_hide", "ui_trade", "ui_trade_hide",
+        "dialog_wnd_open", "dialog_wnd_close", "body_search_wnd_open", "body_search_wnd_close"
+    };
+
+    return info_id.size() && std::ranges::find(local_info, std::string_view(info_id.c_str())) != std::end(local_info);
+}
 
 void CInventoryOwner::OnEvent(NET_Packet& P, u16 type)
 {
@@ -39,24 +54,36 @@ void CInventoryOwner::OnEvent(NET_Packet& P, u16 type)
     break;
     case GE_INFO_TRANSFER:
     {
-        ALife::_OBJECT_ID id = 0;
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8))
+            break;
+
+        P.r_object_id(); // Legacy source object ID.
+        const char* text = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        const char* end = static_cast<const char*>(memchr(text, 0, P.r_elapsed() - 1));
+        if (!end || end == text)
+            break;
+
         shared_str info_id;
-        u8 add_info = 0;
+        P.r_stringZ(info_id);
+        const bool add_info = P.r_u8() != 0;
 
-        id = P.r_object_id(); //отправитель
-        P.r_stringZ(info_id); //номер полученной информации
-        P.r_u8(add_info); //добавление или убирание информации
-
-        if (add_info)
+        CInventoryOwner* owner = this;
+        if (IsGameTypeSingle() && cast_actor())
         {
-            OnReceiveInfo(info_id);
+            if (IsLocalInfo(info_id))
+                break;
+            if (Actor())
+                owner = Actor();
         }
+
+        if (OnServer() && IsGameTypeSingle() && cast_actor())
+            owner->TransferInfo(info_id, add_info);
+        else if (add_info)
+            owner->OnReceiveInfo(info_id);
         else
-        {
-            OnDisableInfo(info_id);
-        }
+            owner->OnDisableInfo(info_id);
+        break;
     }
-    break;
     }
 }
 
@@ -83,6 +110,9 @@ bool CInventoryOwner::OnReceiveInfo(shared_str info_id) const
     const CGameObject* pThisGameObject = smart_cast<const CGameObject*>(this);
     VERIFY(pThisGameObject);
 
+    if (OnClient() && !IsLocalInfo(info_id))
+        return true;
+
     CInfoPortion info_portion;
     info_portion.Load(info_id);
 
@@ -100,7 +130,7 @@ bool CInventoryOwner::OnReceiveInfo(shared_str info_id) const
 #ifdef DEBUG
 void CInventoryOwner::DumpInfo() const
 {
-    auto known_info = m_known_info_registry->registry().objects();
+    const auto& known_info = m_known_info_registry->registry().objects();
 
     Msg("------------------------------------------");
     Msg("Start KnownInfo dump for [%s]", Name());
@@ -132,32 +162,36 @@ void CInventoryOwner::OnDisableInfo(shared_str info_id) const
 void CInventoryOwner::TransferInfo(shared_str info_id, bool add_info) const
 {
     VERIFY(info_id.size());
+    const CGameObject* object = smart_cast<const CGameObject*>(this);
+    VERIFY(object);
 
-    const CObject* pThisObject = smart_cast<const CObject*>(this);
-    VERIFY(pThisObject);
+    if (IsGameTypeSingle() && smart_cast<const CActor*>(this) && Actor() && object != Actor())
+    {
+        Actor()->TransferInfo(info_id, add_info);
+        return;
+    }
 
-    //отправляем от нашему PDA пакет информации с номером
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_INFO_TRANSFER, pThisObject->ID());
-    P.w_object_id(pThisObject->ID()); //отправитель
-    P.w_stringZ(info_id); //сообщение
-    P.w_u8(add_info ? 1 : 0); //добавить/удалить информацию
-    CGameObject::u_EventSend(P);
+    if (HasInfo(info_id) == add_info)
+        return;
 
-    CInfoPortion info_portion;
-    info_portion.Load(info_id);
+    if (IsLocalInfo(info_id) || OnServer())
     {
         if (add_info)
-        {
             OnReceiveInfo(info_id);
-        }
         else
-        {
             OnDisableInfo(info_id);
-        }
     }
-}
 
+    if (IsLocalInfo(info_id))
+        return;
+
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_INFO_TRANSFER, object->ID());
+    P.w_object_id(object->ID());
+    P.w_stringZ(info_id);
+    P.w_u8(add_info);
+    Level().Send(P, net_flags(true, true));
+}
 bool CInventoryOwner::HasInfo(shared_str info_id) const
 {
     VERIFY(info_id.size());

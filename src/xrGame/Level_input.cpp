@@ -48,7 +48,7 @@ using namespace luabind;
 
 extern float g_fTimeFactor;
 
-#define CURRENT_ENTITY()	(game?((IsGameTypeSingle()) ? CurrentEntity() : CurrentControlEntity()):nullptr)
+#define CURRENT_ENTITY() (game ? CurrentControlEntity() : nullptr)
 
 static bool UIForwardsInputToActor(int Dik, bool Press)
 {
@@ -64,7 +64,7 @@ static bool UIForwardsInputToActor(int Dik, bool Press)
         return false;
     }
 
-    CObject* InputTarget = IsGameTypeSingle() ? g_pGameLevel->CurrentEntity() : g_pGameLevel->CurrentControlEntity();
+    CObject* InputTarget = g_pGameLevel->CurrentControlEntity();
     if (InputTarget == nullptr || g_pGameLevel->CurrentEntity() != InputTarget)
     {
         return false;
@@ -258,7 +258,8 @@ void CLevel::IR_OnKeyboardPress(int key)
 
     if (_curr == kPAUSE && !EngineExternal()[EEngineExternalSystem::DisablePause])
     {
-        if (!g_block_pause && !LevelDesc.Parallel && (IsGameTypeSingle() || IsDemoPlay()))
+        const bool standalone = IsGameTypeSingle() && Server && Server->GetClientsCount() <= 1;
+        if (!g_block_pause && !LevelDesc.Parallel && (standalone || IsDemoPlay()))
         {
 #ifdef DEBUG
             if (psActorFlags.test(AF_NO_CLIP))
@@ -402,12 +403,12 @@ void CLevel::IR_OnKeyboardPress(int key)
 
     }
 
-    if (_curr == kQUICK_SAVE && IsGameTypeSingle())
+    if (_curr == kQUICK_SAVE && IsGameTypeSingle() && OnServer())
     {
         Console->Execute("save");
         return;
     }
-    if (_curr == kQUICK_LOAD && IsGameTypeSingle())
+    if (_curr == kQUICK_LOAD && IsGameTypeSingle() && OnServer())
     {
 #ifdef DEBUG
         FS.get_path(_game_config_)->m_Flags.set(FS_Path::flNeedRescan, true);
@@ -425,7 +426,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 #ifndef MASTER_GOLD
     switch (key) {
     case SDL_SCANCODE_F7: {
-        if (!IsGameTypeSingle()) return;
+        if (!IsGameTypeSingle() || OnClient()) return;
         NET_Packet net_packet;
         net_packet.w_begin(M_RELOAD_GAME);
         Send(net_packet,net_flags(true));

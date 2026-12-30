@@ -312,7 +312,7 @@ void RenderUIWeather() {
         return;
     }
 
-    if (GActorInterface == nullptr) {
+    if (GetGameActor() == nullptr) {
         return;
     }
 

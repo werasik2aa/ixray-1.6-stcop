@@ -72,7 +72,6 @@ jobs:
             -G "Visual Studio 17 2022" `
             -A ${{ matrix.platform }} `
             -DIXRAY_UTILS=ON `
-            -DIXRAY_MP=ON `
             -DIXRAY_CI=ON `
             -DIXRAY_UTILS_OPTIX=ON
 

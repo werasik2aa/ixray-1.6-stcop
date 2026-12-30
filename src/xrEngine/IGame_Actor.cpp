@@ -1,5 +1,10 @@
 #include "stdafx.h"
 #include "IGame_Actor.h"
+#include "IGame_Level.h"
 
-ENGINE_API IGame_Actor* GActorInterface = nullptr;
+IGame_Actor* GetGameActor()
+{
+    return g_pGameLevel ? g_pGameLevel->GetActorInterface() : nullptr;
+}
+
 ENGINE_API int psActorSleepTime = 1;

@@ -51,10 +51,6 @@ void CPsyDogAura::reinit()
     m_time_actor_saw_phantom = 0;
     m_time_phantom_saw_actor = 0;
 
-    CObject* current_entity = Level().CurrentEntity();
-
-    m_actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
-    VERIFY(m_actor);
 }
 
 void CPsyDogAura::load(const char* section)
@@ -65,18 +61,22 @@ void CPsyDogAura::load(const char* section)
 
 void CPsyDogAura::update_schedule()
 {
-    if (!m_object->g_Alive() || !m_actor)
+    CActor* actor = Actor();
+    if (g_dedicated_server || !actor || !actor->g_Alive() || !m_object->g_Alive())
+    {
+        Level().AuraEffects().UnregisterEffect(EAuraPostEffectType::Psi, m_object->ID(), m_section);
         return;
+    }
 
     m_time_phantom_saw_actor = 0;
 
     // check memory of actor and check memory of phantoms
-    CVisualMemoryManager::VISIBLES::const_iterator I = m_actor->memory().visual().objects().begin();
-    CVisualMemoryManager::VISIBLES::const_iterator E = m_actor->memory().visual().objects().end();
+    CVisualMemoryManager::VISIBLES::const_iterator I = actor->memory().visual().objects().begin();
+    CVisualMemoryManager::VISIBLES::const_iterator E = actor->memory().visual().objects().end();
     for (; I != E; ++I) {
         const CGameObject *obj = (*I).m_object;
         if (smart_cast<const CPsyDogPhantom *>(obj)) {
-            if (m_actor->memory().visual().visible_now(obj))
+            if (actor->memory().visual().visible_now(obj))
                 m_time_actor_saw_phantom = time();
         }
     }
@@ -84,13 +84,13 @@ void CPsyDogAura::update_schedule()
     // check memory and enemy manager of phantoms whether they see actor
     xr_vector<CPsyDogPhantom*>::iterator it = m_object->m_storage.begin();
     for (; it != m_object->m_storage.end();++it) {
-        if ((*it)->EnemyMan.get_enemy() == m_actor)
+        if ((*it)->EnemyMan.get_enemy() == actor)
             m_time_phantom_saw_actor = time();
         else {
             ENEMIES_MAP::const_iterator I_ = (*it)->EnemyMemory.get_memory().begin();
             ENEMIES_MAP::const_iterator E_ = (*it)->EnemyMemory.get_memory().end();
             for (; I_ != E_; ++I_) {
-                if (I_->first == m_actor) {
+                if (I_->first == actor) {
                     m_time_phantom_saw_actor = std::max(m_time_phantom_saw_actor, I_->second.time);
                 }
             }
@@ -100,7 +100,7 @@ void CPsyDogAura::update_schedule()
             break;
     }
 
-    bool const close_to_actor = m_actor ? m_object->Position().distance_to(m_actor->Position()) < 30 : false;
+    bool const close_to_actor = m_object->Position().distance_to_sqr(actor->Position()) < 900.f;
     bool const need_be_active = ((m_time_actor_saw_phantom + 2000 > time()) ||
                                     (m_time_phantom_saw_actor + 10000 > time())) && close_to_actor;
 

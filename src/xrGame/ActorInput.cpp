@@ -1831,7 +1831,7 @@ void CActor::ActorUse()
 
     if (m_pInvBoxWeLookingAt && m_pInvBoxWeLookingAt->nonscript_usable() && m_use_disabled == false)
     {
-        if (IsGameTypeSingleCompatible())
+        if (IsGameTypeSingle())
         {
             if (!m_pInvBoxWeLookingAt->closed())
             {
@@ -1853,7 +1853,7 @@ void CActor::ActorUse()
 
             VERIFY(pEntityAliveWeLookingAt);
 
-            if (IsGameTypeSingleCompatible())
+            if (IsGameTypeSingle())
             {
                 CBaseMonster* pMonster = pEntityAliveWeLookingAt != nullptr ? pEntityAliveWeLookingAt->cast_base_monster() : nullptr;
                 const static bool isMonstersInventory = EngineExternal()[EEngineExternalGame::EnableMonstersInventory];

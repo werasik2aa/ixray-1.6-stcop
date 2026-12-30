@@ -16,6 +16,7 @@
 #include "../game_level_cross_table.h"
 #include "alife_online_offline_group_brain.h"
 #include "level_graph.h"
+#include "Level.h"
 #include "alife_monster_movement_manager.h"
 #include "alife_monster_detail_path_manager.h"
 
@@ -127,7 +128,7 @@ void CSE_ALifeOnlineOfflineGroup::register_member(ALife::_OBJECT_ID member_id)
 
 void CSE_ALifeOnlineOfflineGroup::unregister_member(ALife::_OBJECT_ID member_id)
 {
-    if (m_alife_simulator && !m_alife_simulator->server_ptr())
+    if (m_alife_simulator && (!g_pGameLevel || OnClient()))
     {
         const auto it = m_members.find(member_id);
         if (it == m_members.end())
@@ -159,7 +160,7 @@ void CSE_ALifeOnlineOfflineGroup::unregister_member(ALife::_OBJECT_ID member_id)
 
 void CSE_ALifeOnlineOfflineGroup::clear_member_links()
 {
-    if (!m_alife_simulator || m_alife_simulator->server_ptr())
+    if (!m_alife_simulator || !g_pGameLevel || OnServer())
         return;
 
     for (const auto& entry : m_members)
@@ -173,7 +174,7 @@ void CSE_ALifeOnlineOfflineGroup::clear_member_links()
 
 void CSE_ALifeOnlineOfflineGroup::refresh_member_links()
 {
-    if (!m_alife_simulator || m_alife_simulator->server_ptr())
+    if (!m_alife_simulator || !g_pGameLevel || OnServer())
         return;
 
     for (auto& entry : m_members)
@@ -209,7 +210,7 @@ CSE_ALifeOnlineOfflineGroup::MEMBER *CSE_ALifeOnlineOfflineGroup::member(ALife::
         VERIFY(no_assert);
         return (0);
     }
-    if (m_alife_simulator && !m_alife_simulator->server_ptr())
+    if (m_alife_simulator && (!g_pGameLevel || OnClient()))
     {
         CSE_ALifeDynamicObject* object = alife().objects().object(member_id, true);
         return object ? object->cast_monster_abstract() : nullptr;
@@ -328,11 +329,8 @@ void CSE_ALifeOnlineOfflineGroup::switch_offline()
     MEMBERS::iterator E = m_members.end();
     for (; I != E; ++I)
     {
-        if ((*I).second->m_bOnline == true)
-        {
-            (*I).second->clear_client_data();
+        if ((*I).second->m_bOnline)
             alife().remove_online((*I).second, false);
-        }
     }
 
     alife().scheduled().add(this);

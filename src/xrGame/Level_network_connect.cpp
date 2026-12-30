@@ -29,115 +29,37 @@
 
 const int ConnectionTimeOut = 60000; //1 min
 
-bool CLevel::CreateConnection(ConnectionOptions& options)
-{
-    if (UseLocalTransport())
-        return false;
-
-    if (Server)
-    {
-        xr_strcpy(options.server_name, "127.0.0.1");
-        options.server_port = Server->GetPort();
-    }
-    return NetworkClient::CreateConnection(options);
-}
-
 bool CLevel::Connect2Server(const char* options)
 {
-    NET_Packet P;
-    m_bConnectResultReceived = false ;
-    m_bConnectResult = true ;
+    connected_to_server = false;
+    m_bConnectResultReceived = false;
+    m_bConnectResult = true;
+    m_sConnectResult.clear();
+    m_connect_sync_started = false;
+    m_connect_deadline = CPU::GetTickCount() + ConnectionTimeOut;
 
-    const bool localHost = LevelDesc.RemoteTransport && OnServer();
-    if (!Connect(options)) return false;
-    //---------------------------------------------------------------------------
-    if (UseDirectConnection() || localHost)
-    {
-        m_bConnectResultReceived = true;
-    }
-    else
-    {
-        size_t EndTime = CPU::GetTickCount() + (LevelDesc.RemoteTransport ? 5000 : ConnectionTimeOut);
-        while (!HasSessionName())
-        {
-            if (Server)
-                Server->ReceivePackets();
-            ReceivePackets();
-            Sleep(5);
-            size_t CurTime = CPU::GetTickCount();
-            if (CurTime > EndTime || net_isFails_Connect())
-            {
-                OnConnectRejected();
-                Disconnect();
-                return false;
-            }
-        }
+    if (!Server)
+        return Connect(options);
 
-        EndTime = CPU::GetTickCount() + (LevelDesc.RemoteTransport ? 5000 : ConnectionTimeOut);
-        while (!m_bConnectResultReceived)
-        {
-            ClientReceive();
-            if (LevelDesc.RemoteTransport)
-                Flush_Send_Buffer();
-            Sleep(5);
-            if (Server) Server->Update();
+    net_Connected = EnmConnectionCompleted;
+    net_Syncronised = true;
+    net_Disconnected = false;
+    net_TimeDelta = 0;
+    m_game_description = Server->m_game_description;
+#ifdef XR_MP_BUILD
+    m_bGameDescriptionRecieved = true;
+#endif
 
-            size_t CurTime = CPU::GetTickCount();
-            if (CurTime > EndTime)
-            {
-                m_sConnectResult = "Connection timed out";
-                OnConnectRejected();
-                Disconnect();
-                return false;
-            }
-
-            if (net_isFails_Connect())
-            {
-                OnConnectRejected();
-                Disconnect();
-                return false;
-            }
-        }
-    }
-
-    Msg("%c client : connection %s - <%s>", m_bConnectResult ?'*':'!', m_bConnectResult ? "accepted" : "rejected", m_sConnectResult.c_str());
-    if (!m_bConnectResult)
-    {
-        Disconnect();
-        if (Server)
-        {
-            Server->Disconnect();
-            xr_delete(Server);
-        }
-        OnConnectRejected();
-        return false ;
-    }
-
-
-    if (UseDirectConnection() || LevelDesc.RemoteTransport)
-        net_Syncronised = true;
-    else if (!net_Syncronize())
-    {
-        OnConnectRejected();
-        Disconnect();
-        return false;
-    }
-
-    const size_t syncDeadline = CPU::GetTickCount() + 5000;
-    while (!net_IsSyncronised())
-    {
-        if (Server) Server->Update();
-        ReceivePackets();
-        if (net_Disconnected || CPU::GetTickCount() >= syncDeadline)
-        {
-            OnConnectRejected();
-            Disconnect();
-            return false;
-        }
-        Sleep(1);
-    }
-
-    return true;
+    R_ASSERT(!Server->GetServerClient());
+    ConnectionOptions client_options;
+    ParseConnectionOptions(options, client_options);
+    SClientConnectData client;
+    client.clientID.set(1);
+    xr_strcpy(client.name, client_options.user_name[0] ? client_options.user_name : "single_player");
+    client.process_id = Platform::GetCurrentProcessId();
+    Server->AttachClient(&client);
+    ClientReceive();
+    return m_bConnectResultReceived && m_bConnectResult;
 }
 
 void CLevel::OnConnectResult(NET_Packet& P)
@@ -150,33 +72,30 @@ void CLevel::OnConnectResult(NET_Packet& P)
         return;
 
     const bool accepted = P.r_u8() != 0;
-    const auto reason = P.B.data.begin() + P.r_tell();
-    const auto reasonEnd = std::find(reason, P.B.data.end(), 0);
-    if (reasonEnd == P.B.data.end() || reasonEnd - reason >= 512)
+    const char* reason = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+    const char* reasonEnd = static_cast<const char*>(memchr(reason, 0, P.r_elapsed()));
+    if (!reasonEnd || reasonEnd - reason >= 512)
         return;
 
     P.r_stringZ(m_sConnectResult);
     if (!accepted)
+    {
+        Msg("! [connect] Server rejected connection: %s", m_sConnectResult.c_str());
         return;
+    }
 
     if (P.r_elapsed() < sizeof(u32))
         return;
 
     ClientID clientId;
     P.r_clientID(clientId);
-    const auto options = P.B.data.begin() + P.r_tell();
-    if (std::find(options, P.B.data.end(), 0) == P.B.data.end())
+    if (!P.r_elapsed() || !memchr(P.B.data.data() + P.r_tell(), 0, P.r_elapsed()))
         return;
 
     shared_str server_options;
     P.r_stringZ(server_options);
 
-    if (LevelDesc.RemoteTransport)
-        RemoteClientID = clientId;
-    SetClientID(clientId);
-    m_bConnectResult = true;
-
-    if (OnClient() && !UseLocalTransport() && !IsDemoPlay())
+    if (OnClient() && !IsDemoPlay())
     {
         const char* options = server_options.c_str();
         const char* suffix = options ? strchr(options, '/') : nullptr;
@@ -186,7 +105,6 @@ void CLevel::OnConnectResult(NET_Packet& P)
             string256 spawn_name;
             if (!length || length >= sizeof(spawn_name))
             {
-                m_bConnectResult = false;
                 m_sConnectResult = "Invalid spawn name";
                 return;
             }
@@ -196,7 +114,6 @@ void CLevel::OnConnectResult(NET_Packet& P)
                 !xr_strcmp(spawn_name, ".") || !xr_strcmp(spawn_name, "..") ||
                 !FS.exist(spawn_file, "$game_spawn$", spawn_name, ".spawn"))
             {
-                m_bConnectResult = false;
                 m_sConnectResult = "The server's spawn file is missing or invalid";
                 return;
             }
@@ -206,6 +123,13 @@ void CLevel::OnConnectResult(NET_Packet& P)
             g_pGamePersistent->UpdateGameType();
         }
     }
+
+    if (OnClient())
+        m_caServerOptions = server_options;
+
+    SetClientID(clientId);
+    m_bConnectResult = true;
+    Msg("* [connect] Received M_CLIENT_CONNECT_RESULT: accepted as client [%u]", clientId.value());
 
     if (IsDemoSave())
         StartSaveDemo(server_options);

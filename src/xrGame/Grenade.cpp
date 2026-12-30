@@ -330,7 +330,7 @@ bool CGrenade::Action(u16 cmd, u32 flags)
 bool CGrenade::NeedToDestroyObject() const
 {
     if (IsGameTypeSingle()) return false;
-    if (Remote()) return false;
+    if (OnClient()) return false;
     if (TimePassedAfterIndependant() > m_dwGrenadeRemoveTime)
         return true;
 

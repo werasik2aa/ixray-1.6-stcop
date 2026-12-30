@@ -400,10 +400,6 @@ void CBaseMonster::UpdateCL()
 
     m_pPhysics_support->in_UpdateCL();
 
-    if (OnClient() && g_pGamePersistent->GameType() == eGameIDFreeMP)
-    {
-        character_physics_support()->movement()->CollisionEnable(false);
-    }
 }
 
 void CBaseMonster::shedule_Update(u32 dt)
@@ -883,7 +879,8 @@ void CBaseMonster::net_Relcase(CObject *O)
         HitMemory.remove_hit_info(O);
         EnemyMan.remove_links(O);
         CorpseMan.remove_links(O);
-        monster_squad().remove_links(O);
+        if (!getDestroy())
+            monster_squad().remove_links(O);
     }
 
     if (OnServer())

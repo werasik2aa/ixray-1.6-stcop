@@ -50,7 +50,6 @@
 #include "cameralook.h"
 #include "character_hit_animations_params.h"
 #include "inventory_upgrade_manager.h"
-#include "FreeMP/game_sv_freemp.h"
 #include "ParticlesObject.h"
 #include "Weapon.h"
 #include "HUDCrosshair.h"
@@ -635,6 +634,11 @@ public:
             Msg("for single-mode only");
             return;
         }
+        if (!g_pGameLevel || OnClient())
+        {
+            Msg("! Only the host can save the game");
+            return;
+        }
         if (!g_actor || !Actor()->g_Alive())
         {
             Msg("cannot make saved game because actor is dead :(");
@@ -728,6 +732,11 @@ public:
         string_path saved_game;
         strncpy_s(saved_game, sizeof(saved_game), args, _MAX_PATH - 1);
 
+        if (g_pGameLevel && OnClient())
+        {
+            Msg("! Only the host can load the game");
+            return;
+        }
         if (!ai().get_alife()) {
             Log("! ALife simulator has not been started yet");
             return;
@@ -2122,9 +2131,6 @@ public:
             return;
         }
 
-        if (GActorInterface == nullptr)
-            return;
-
         CActor* pActor = Actor();
 
         if (pActor)
@@ -2666,9 +2672,9 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        if (!IsGameTypeSingleCompatible())
+        if (!IsGameTypeSingle())
         {
-            Msg("! This command can be executed only in single player or FreeMP mode");
+            Msg("! This command can be executed only in single player or co-op");
             return;
         }
         int count = 1;
@@ -2856,9 +2862,9 @@ public:
             return;
         }
 
-        if (!IsGameTypeSingleCompatible())
+        if (!IsGameTypeSingle())
         {
-            Msg("! This command can be executed only in single player or FreeMP mode");
+            Msg("! This command can be executed only in single player or co-op");
             return;
         }
 
@@ -3916,8 +3922,6 @@ void CCC_RegisterCommands()
 
     extern int ps_events_time_budget_ms;
     CMD4(CCC_Integer, "g_events_time_budget_ms", &ps_events_time_budget_ms, 0, 100);
-    extern int ps_precache_events_budget_ms;
-    CMD4(CCC_Integer, "g_precache_events_budget_ms", &ps_precache_events_budget_ms, 0, 100);
 
 #ifdef XR_MP_BUILD
     register_mp_console_commands();

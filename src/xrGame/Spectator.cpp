@@ -265,9 +265,6 @@ void CSpectator::IR_OnKeyboardHold(int dik)
     if (Remote())
         return;
 
-    if (g_pGamePersistent->GameType() & eGameIDFreeMP)
-        return;
-
     game_cl_mp* pMPGame = Game().cast_game_cl_mp();
     game_PlayerState* PS = Game().local_player;
 
@@ -308,11 +305,6 @@ void CSpectator::IR_OnKeyboardHold(int dik)
 void CSpectator::IR_OnMouseMove(int dx, int dy)
 {
     if (Remote())
-    {
-        return;
-    }
-
-    if (g_pGamePersistent->GameType() & eGameIDFreeMP)
     {
         return;
     }

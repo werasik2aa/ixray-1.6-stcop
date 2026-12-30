@@ -3,7 +3,6 @@
 #include "xrServer.h"
 #include "xrServer_Objects_ALife_All.h"
 #include "xrMessages.h"
-#include "GameObject.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -26,9 +25,14 @@ void xrServer::Disconnect()
 
 void xrServer::DetachClient(IClient* CL)
 {
-    IClient* client = net_players.FindAndEraseClient([CL](const IClient* entry) { return entry == CL; });
-    if (!client)
+    xrCriticalSectionGuard message_guard(csMessage);
+    xrCriticalSectionGuard guard(csPlayers);
+    auto iter = std::find(net_players.begin(), net_players.end(), CL);
+    if (iter == net_players.end())
         return;
+
+    IClient* client = *iter;
+    net_players.erase(iter);
 
     DelayedPackestCS.Enter();
     std::erase_if(m_aDelayedPackets, [client](const DelayedPacket& packet) { return packet.SenderID == client->ID; });
@@ -57,9 +61,11 @@ void xrServer::OnCL_Disconnected(IClient* CL)
 
     CSE_Abstract* owner = data->owner;
     NET_Packet P;
+    P.write_start();
     P.w_clientID(data->ID);
     P.w_stringZ(data->ps->getName());
     P.w_object_id(owner ? owner->ID : data->ps->GameID);
+    P.read_start();
     if (owner)
         game->CleanDelayedEventFor(owner->ID);
     game->OnEvent(P, GAME_EVENT_PLAYER_DISCONNECTED, 0, data->ID);
@@ -79,14 +85,7 @@ void xrServer::OnCL_Disconnected(IClient* CL)
     alife_object->can_switch_online(false);
     if (alife_object->m_bOnline)
     {
-        if (CObject* object = Level().Objects.net_Find(alife_object->ID))
-            if (CGameObject* actor = object->cast_game_object())
-            {
-                NET_Packet save;
-                actor->net_Save(save);
-                alife_object->load(save);
-            }
-
+        ServerSave(false, true);
         alife_object->switch_offline();
     }
 }

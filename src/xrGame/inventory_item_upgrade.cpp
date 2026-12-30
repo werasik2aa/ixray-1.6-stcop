@@ -209,7 +209,7 @@ bool CInventoryItem::install_upgrade_impl(const char* section, bool test)
 
 void CInventoryItem::pre_install_upgrade()
 {
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         if (CWeaponMagazined* wm = cast_weapon_magazined())
         {

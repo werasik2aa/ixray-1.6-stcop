@@ -1973,10 +1973,10 @@ void game_sv_CaptureTheArtefact::OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *
 void game_sv_CaptureTheArtefact::MoveArtefactToPoint(CSE_ALifeItemArtefact *artefact, RPoint const & toPoint)
 {
     VERIFY(artefact);
-    //artefact->o_Position.set(toPoint.P);
+    artefact->o_Position.set(toPoint.P);
 
     VERIFY(artefact->cast_inventory_item());
-    artefact->cast_inventory_item()->State.position.set(toPoint.P); //settings position to server object
+    artefact->cast_inventory_item()->State.position.set(toPoint.P);
 
     CObject* finded_object = Level().Objects.net_Find(artefact->ID);
     CArtefact * OArtefact = finded_object != nullptr ? finded_object->cast_artefact() : nullptr;
@@ -1984,14 +1984,7 @@ void game_sv_CaptureTheArtefact::MoveArtefactToPoint(CSE_ALifeItemArtefact *arte
     R_ASSERT2(OArtefact, make_string<const char*>("artefact not found. artefact_id = [%d]. CTA:MoveArtefactToPoint()", artefact->ID));
 
     OArtefact->StopActivation();
-    OArtefact->MoveTo(toPoint.P); //to server client object
-
-    NET_Packet MovePacket;
-    MovePacket.w_begin(M_MOVE_ARTEFACTS);
-    MovePacket.w_u8(1);
-    MovePacket.w_object_id(artefact->ID);
-    MovePacket.w_vec3(toPoint.P);
-    m_server->SendBroadcast(BroadcastCID, MovePacket, net_flags(true, true)); //and to all clients, because it will freeze and will not send updates...
+    OArtefact->MoveTo(toPoint.P);
 }
 
 void game_sv_CaptureTheArtefact::MoveLifeActors()

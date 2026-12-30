@@ -28,7 +28,7 @@ CSE_ALifeTraderAbstract* ch_info_get_from_id(ALife::_OBJECT_ID id)
     if (ai().get_alife() != nullptr)
         return smart_cast<CSE_ALifeTraderAbstract*>(ai().alife().objects().object(id, true));
 
-    xrServer* server = Level().RemoteServerEndpoint();
+    xrServer* server = Level().Server;
     if (server == nullptr || server->game == nullptr)
         return nullptr;
     return smart_cast<CSE_ALifeTraderAbstract*>(server->ID_to_entity(id));

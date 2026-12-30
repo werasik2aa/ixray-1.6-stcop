@@ -524,7 +524,7 @@ namespace ViewerSessionDetail
     void CapturePrimaryServices(CLevel& level, CActor* actor, player_hud* playerHud, CCustomHUD* hud, IGame_CustomUI* gameUI)
     {
         SLevelServices& services = level.Services;
-        services.Actor = actor;
+
         services.AI = g_ai_space != nullptr ? g_ai_space : services.AI;
         services.ScriptEngine = g_pScriptEngine != nullptr ? g_pScriptEngine : services.AI != nullptr ? services.AI->get_script_engine() : nullptr;
         services.Physics = GetCurrentPhysicsWorld();
@@ -713,9 +713,10 @@ CLevelSlotGuard::CLevelSlotGuard(CViewerSession* session, CLevel* level, bool pr
     PrevLevel = g_pGameLevel;
     g_pGameLevel = level;
     PrevActor = g_actor;
-    CActor* primaryActor = session == nullptr && level->Services.Actor != nullptr ? level->Services.Actor->cast_actor() : nullptr;
+    CActor* primaryActor = PrevLevel == level ? PrevActor : nullptr;
+    if (session == nullptr && ViewerSessionDetail::Manager != nullptr && ViewerSessionDetail::Manager->PrimaryLevel == level)
+        primaryActor = ViewerSessionDetail::Manager->PrimaryActor;
     g_actor = session != nullptr ? session->SessionActor : primaryActor;
-    GActorInterface = g_actor;
     PrevAiSpace = g_ai_space;
     g_ai_space = session != nullptr ? session->SessionAiSpace : level->Services.AI;
     PrevScriptEngine = g_pScriptEngine;
@@ -795,7 +796,7 @@ CLevelSlotGuard::~CLevelSlotGuard()
         if (Session->SessionLevel != nullptr)
         {
             SLevelServices& services = Session->SessionLevel->Services;
-            services.Actor = g_actor;
+
             services.Physics = GetCurrentPhysicsWorld();
             services.ScriptEngine = g_pScriptEngine;
             services.Environment = g_pGamePersistent->pEnvironment;
@@ -837,7 +838,6 @@ CLevelSlotGuard::~CLevelSlotGuard()
     }
     g_pGameLevel = PrevLevel;
     g_actor = PrevActor;
-    GActorInterface = PrevActor;
     g_ai_space = PrevAiSpace;
     g_pScriptEngine = PrevScriptEngine;
     SetCurrentPhysicsWorld(PrevPhysicsWorld);
@@ -1278,24 +1278,14 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
 #if defined(IXRAY_UNIT_TEST)
     Msg("* [viewer] start editor=%u previous-state=%u", u32(preset.EditorKind), u32(ViewerState.Session));
 #endif
+    if (preset.Role == EViewerRole::Client)
+    {
+        Msg("! Level viewer: linked client sessions are disabled until the multiplayer viewer is redesigned.");
+        return;
+    }
     if (ViewerState.Session != EViewerSessionState::Idle)
         HandleStop(false);
     SessionHudFlags = psHUD_Flags;
-    if (preset.Role == EViewerRole::Client)
-    {
-        if (preset.RemoteLevel == nullptr)
-        {
-            Msg("! Level viewer: a client session requires an explicit server session.");
-            return;
-        }
-        CLevel* serverLevel = preset.RemoteLevel;
-        if (serverLevel == nullptr || serverLevel->Server == nullptr || serverLevel->Services.ScriptEngine == nullptr ||
-            serverLevel->Services.AI == nullptr || serverLevel->Services.AI->GetSharedScriptEngine() == nullptr)
-        {
-            Msg("! Level viewer: a client session requires the active server's shared script engine.");
-            return;
-        }
-    }
 
     EmbeddedResources.Reset();
     const bool prebuilt = preset.Terrain.Kind == Sandbox::ETerrainKind::PrebuiltLevel;
@@ -1330,7 +1320,7 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
         }
         Msg("* Level viewer: embedded level '%s' registered (%u files)", folder.c_str(), unsigned(embedded->Count));
     }
-    else if (!prebuilt && preset.Role != EViewerRole::Client)
+    else if (!prebuilt)
     {
         Sandbox::RemoveLevel(folder.c_str());
         if (!Sandbox::BuildLevel(preset.Terrain, folder.c_str(), preset.Resources))
@@ -1352,7 +1342,7 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
         return;
     }
 
-    bool useAlife = prebuilt && preset.StartAlife && preset.Role != EViewerRole::Client;
+    bool useAlife = prebuilt && preset.StartAlife;
     if (useAlife)
     {
         const char* spawnFile = preset.AlifeSpawnFile.c_str();
@@ -1373,9 +1363,8 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
     SLevelDesc desc;
     desc.Resources = configured.Resources;
     desc.Sandbox = !prebuilt;
-    desc.RemoteTransport = preset.Role != EViewerRole::Standalone;
     desc.SpawnFile = preset.AlifeSpawnFile.c_str();
-    desc.Resources.set(u32(ELevelResource::LevelScripts), useAlife || preset.Role == EViewerRole::Client || desc.Resources.test(u32(ELevelResource::LevelScripts)) || (preset.SpawnActor && preset.SpawnActorWithHud));
+    desc.Resources.set(u32(ELevelResource::LevelScripts), useAlife || desc.Resources.test(u32(ELevelResource::LevelScripts)) || (preset.SpawnActor && preset.SpawnActorWithHud));
 
     Preset = configured;
     WindowState.Preset = configured;
@@ -1419,10 +1408,7 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
     }
 
     string1024 opServer;
-    if (preset.Role == EViewerRole::Client)
-        opServer[0] = 0;
-    else
-        xr_strconcat(opServer, folder.c_str(), useAlife ? "/single/alife/new" : "/single");
+    xr_strconcat(opServer, folder.c_str(), useAlife ? "/single/alife/new" : "/single");
 
     // Prebuilt (real level): run as a parallel session too, NOT the stock primary
     // chain. The menu and the current game stay untouched while the level loads
@@ -1461,7 +1447,6 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
         return;
     }
     Msg("* Level viewer: level object created, setting descriptor...");
-    level->SetRemoteLevel(preset.Role == EViewerRole::Client ? preset.RemoteLevel : nullptr);
     level->SetLevelDesc(desc);
     level->ContextDispatcher.bind(this, &CViewerSession::RunInContext);
 
@@ -1475,37 +1460,14 @@ void CViewerSession::HandleStart(const SViewerPreset& preset)
     }
     else
     {
-        if (preset.Role == EViewerRole::Client)
-        {
-            string1024 gameParams;
-            xr_strconcat(gameParams, folder.c_str(), "/single");
-            SessionGameParams.parse_cmd_line(gameParams);
-        }
-        else
-        {
-            SessionGameParams.parse_cmd_line(opServer);
-        }
+        SessionGameParams.parse_cmd_line(opServer);
     }
     SessionGameParams.m_e_game_type = ParseStringToGameType("single");
-    xr_shared_ptr<CScriptEngine> sharedScriptEngine;
-    CALifeSimulator* sharedAlife = nullptr;
-    if (preset.Role == EViewerRole::Client)
-    {
-        CAI_Space* serverAi = preset.RemoteLevel->Services.AI;
-        sharedScriptEngine = serverAi != nullptr ? serverAi->GetSharedScriptEngine() : nullptr;
-        if (game_sv_Single* single = preset.RemoteLevel->Server->game != nullptr ? preset.RemoteLevel->Server->game->cast_game_sv_single() : nullptr)
-            sharedAlife = single->GetAlifeSimulator();
-    }
     SessionAiSpace = new CAI_Space();
-    SessionAiSpace->SetSharedScriptEngine(sharedScriptEngine);
     {
         CLevelSlotGuard scriptGuard(this, level, false);
-        if (sharedScriptEngine != nullptr)
-            g_pScriptEngine = sharedScriptEngine.get();
-        SessionAiSpace->init(preset.Role != EViewerRole::Client);
-        if (sharedAlife != nullptr)
-            SessionAiSpace->SetAlifeBorrowed(sharedAlife);
-        if (preset.Role != EViewerRole::Client && !useAlife)
+        SessionAiSpace->init(true);
+        if (!useAlife)
         {
             luabind::functor<void> initializeNewGame;
             if (SessionAiSpace->script_engine().functor("alife_storage_manager.CALifeStorageManager_new_game", initializeNewGame))
@@ -1589,19 +1551,6 @@ void CViewerSession::HandleStop(bool cancelRequests)
         return;
     }
 
-    if (SessionLevel != nullptr && SessionLevel->Server != nullptr && ViewerSessionDetail::Manager != nullptr)
-    {
-        for (CViewerSession& linked : ViewerSessionDetail::Manager->Sessions)
-        {
-            if (&linked != this && linked.Preset.RemoteLevel == SessionLevel)
-            {
-                if (linked.State() != EViewerSessionState::Idle)
-                    linked.HandleStop();
-                linked.Preset.RemoteLevel = nullptr;
-            }
-        }
-    }
-
     if (ViewerState.Primary)
     {
         // KERNEL events are FIFO: if our KERNEL:start is still queued, the
@@ -1674,7 +1623,7 @@ bool CViewerSession::HasLevel() const
     if (SessionFolder.empty())
         return false;
     const CLevel* level = ViewerState.Primary ? (const CLevel*)g_pGameLevel : SessionLevel;
-    if (level == nullptr || !level->bReady || (level->GetLevelDesc().RemoteTransport && !level->NetStartOk()))
+    if (level == nullptr || !level->bReady || (Preset.Role == EViewerRole::Server && !level->NetStartOk()))
         return false;
     shared_str name = level->name();
     if (!name)
@@ -2055,9 +2004,9 @@ void CViewerSession::TickInternal()
 
     UpdateArmActor();
 
-    if (!ViewerState.Primary && GActorInterface != nullptr)
+    if (!ViewerState.Primary && g_actor != nullptr)
     {
-        GActorInterface->UpdatePlayerHud();
+        g_actor->UpdatePlayerHud();
     }
 
     // A parallel session is not on any engine sequence: pump it here, on the
@@ -2147,7 +2096,7 @@ void CViewerSession::BeginActorMovementTest(bool backwards)
         return;
     }
     const ClientID clientId = SessionLevel->GetClientID();
-    const xrClientData* client = SessionLevel->RemoteServerEndpoint() != nullptr ? SessionLevel->RemoteServerEndpoint()->ID_to_client(clientId) : nullptr;
+    const xrClientData* client = SessionLevel->Server != nullptr ? SessionLevel->Server->ID_to_client(clientId) : nullptr;
     const ALife::_OBJECT_ID expectedActor = client != nullptr && client->owner != nullptr ? client->owner->ID : ALife::INVALID_OBJECT_ID;
     if (client != nullptr && (expectedActor == ALife::INVALID_OBJECT_ID || expectedActor != SessionActor->ID()))
     {
@@ -2161,10 +2110,10 @@ void CViewerSession::BeginActorMovementTest(bool backwards)
     IInputReceiver& input = ViewerSessionDetail::SessionInputReceiver(*SessionLevel);
     input.IR_OnKeyboardPress(SDL_SCANCODE_RETURN);
     input.IR_OnKeyboardRelease(SDL_SCANCODE_RETURN);
-    Msg("* viewer_test_actor: transport=%d client-id=%u expected=%u actor=%u view=%u server=%p endpoint=%p; accepted normal continue input; driving stock %s input from [%.2f %.2f %.2f]",
-        int(SessionLevel->GetLevelDesc().RemoteTransport), clientId.value(), expectedActor, SessionActor->ID(),
+    Msg("* viewer_test_actor: host=%d client-id=%u expected=%u actor=%u view=%u server=%p; accepted normal continue input; driving stock %s input from [%.2f %.2f %.2f]",
+        int(SessionLevel->Server != nullptr), clientId.value(), expectedActor, SessionActor->ID(),
         SessionLevel->CurrentViewEntity() != nullptr ? SessionLevel->CurrentViewEntity()->ID() : ALife::INVALID_OBJECT_ID,
-        SessionLevel->Server, SessionLevel->RemoteServerEndpoint(), backwards ? "backward" : "forward", ActorMovementOrigin.x, ActorMovementOrigin.y, ActorMovementOrigin.z);
+        SessionLevel->Server, backwards ? "backward" : "forward", ActorMovementOrigin.x, ActorMovementOrigin.y, ActorMovementOrigin.z);
 }
 
 void CViewerSession::UpdateActorMovementTest()
@@ -2281,22 +2230,6 @@ void CViewerSession::RefreshStateSnapshot()
     if (!ViewerState.Primary && IsActive() && level != nullptr)
     {
         CObject* view = level->CurrentViewEntity();
-        if (level->Server == nullptr && level->RemoteServerEndpoint() != nullptr)
-        {
-            const xrClientData* client = level->RemoteServerEndpoint()->ID_to_client(level->GetClientID());
-            CObject* assigned = client != nullptr && client->owner != nullptr ? level->Objects.net_Find(client->owner->ID) : nullptr;
-            if (assigned != nullptr && assigned->Local())
-            {
-                if (view != assigned)
-                {
-                    if (CGameObject* current = level->CurrentEntity() != nullptr ? level->CurrentEntity()->cast_game_object() : nullptr)
-                        current->On_B_NotCurrentEntity();
-                    level->SetControlEntity(assigned);
-                    level->SetEntity(assigned);
-                }
-                view = assigned;
-            }
-        }
         CActor* player = view != nullptr && view->Local() ? view->cast_actor() : nullptr;
         SessionActor = player;
     }
@@ -2382,13 +2315,13 @@ bool CViewerSession::SpawnSectionNow(const char* section, ALife::_OBJECT_ID* out
         Msg("! Level viewer: spawn of '%s' rejected: collision and a physics world are required", section);
         return false;
     }
-    if (level->RemoteServerEndpoint() == nullptr || level->RemoteServerEndpoint()->game == nullptr)
+    if (level->Server == nullptr || level->Server->game == nullptr)
     {
         Msg("! Level viewer: no in-proc server to spawn through.");
         return false;
     }
 
-    game_sv_GameState* svGame = level->RemoteServerEndpoint()->game;
+    game_sv_GameState* svGame = level->Server->game;
     const Fvector pos = AimPointOnTerrain();
     CSE_Abstract* entity = level->spawn_item(section, pos, ai().level_graph().vertex_id(pos), ALife::INVALID_OBJECT_ID, true);
     if (entity == nullptr)
@@ -2398,7 +2331,7 @@ bool CViewerSession::SpawnSectionNow(const char* section, ALife::_OBJECT_ID* out
     }
 
     ClientID clientId = level->GetClientID();
-    if (clientId.value() == 0 && !ViewerSessionDetail::FindLocalClientID(level->RemoteServerEndpoint(), clientId))
+    if (clientId.value() == 0 && !ViewerSessionDetail::FindLocalClientID(level->Server, clientId))
     {
         Msg("! Level viewer: no local client on the server.");
         F_entity_Destroy(entity);
@@ -2447,20 +2380,20 @@ bool CViewerSession::SpawnActorNow()
         Msg("! Level viewer: actor spawn rejected: collision and a physics world are required");
         return false;
     }
-    if (level->RemoteServerEndpoint() == nullptr || level->RemoteServerEndpoint()->game == nullptr)
+    if (level->Server == nullptr || level->Server->game == nullptr)
     {
         Msg("! Level viewer: no in-proc server to spawn the actor through.");
         return false;
     }
 
     ClientID clientId = level->GetClientID();
-    if (clientId.value() == 0 && !ViewerSessionDetail::FindLocalClientID(level->RemoteServerEndpoint(), clientId))
+    if (clientId.value() == 0 && !ViewerSessionDetail::FindLocalClientID(level->Server, clientId))
     {
         Msg("! Level viewer: no local client on the server.");
         return false;
     }
 
-    game_sv_GameState* svGame = level->RemoteServerEndpoint()->game;
+    game_sv_GameState* svGame = level->Server->game;
     const Fvector pos = AimPointOnTerrain();
     CSE_Abstract* entity = level->spawn_item("actor", pos, ai().level_graph().vertex_id(pos), ALife::INVALID_OBJECT_ID, true);
     if (entity == nullptr)
@@ -2544,7 +2477,7 @@ bool CViewerSession::VerifyHudNow()
     const bool hasWeapon = SessionPlayerHud != nullptr && SessionPlayerHud->attached_item(0) != nullptr;
     const bool armed = SessionActor->inventory().ActiveItem() != nullptr;
     const bool weaponReady = !Preset.ArmActor || (hasWeapon && armed);
-    const bool scriptActorReady = ScriptBinding::HasActor() && (SessionLevel->GetLevelDesc().RemoteTransport || SessionLevel->HasLevelResource(ELevelResource::LevelScripts));
+    const bool scriptActorReady = ScriptBinding::HasActor() && SessionLevel->HasLevelResource(ELevelResource::LevelScripts);
     const bool hasWealthyAchievement = pSettings->section_exist("achievements") && pSettings->line_exist("achievements", "wealthy");
     bool achievementReady = true;
     if (hasWealthyAchievement)

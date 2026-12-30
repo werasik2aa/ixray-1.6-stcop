@@ -230,10 +230,10 @@ void CRenderDevice::on_idle()
             ++it;
         }
 
-        if (GActorInterface != nullptr)
+        if (IGame_Actor* actor = GetGameActor())
         {
             PROF_EVENT("UpdatePlayerHud");
-            GActorInterface->UpdatePlayerHud();
+            actor->UpdatePlayerHud();
         }
 
         // The worker callbacks synchronize with each session-loading stage;

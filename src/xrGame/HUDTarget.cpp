@@ -374,7 +374,7 @@ void CHUDTarget::Render()
                         C = E_->CLS_ID == CLSID_AI_SCAVENGER_CROW ? colorNeutral : colorEnemy;
                     }
                 }
-                else if (!pActor || (pActor && IsGameTypeSingleCompatible()))
+                else if (!pActor || (pActor && IsGameTypeSingle()))
                 {
                     CInventoryOwner* others_inv_owner = E_->cast_inventory_owner();
 

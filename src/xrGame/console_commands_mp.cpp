@@ -184,7 +184,8 @@ public:
 
     virtual void Execute(const char* args) override
                         {
-        Level().net_Syncronize();
+        if (OnClient())
+            Level().net_Syncronize();
     }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"resyncronize client");}
@@ -1941,92 +1942,6 @@ public:
 };
 
 
-class CCC_TransferMoney :
-    public IConsole_Command
-{
-public:
-    CCC_TransferMoney(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = false; }
-
-    virtual void Execute(const char* args) override
-    {
-        string4096 buff;
-        xr_strcpy(buff, args);
-
-        u32 len = xr_strlen(buff);
-        if (0 == len)
-            return;
-
-        if (IsGameTypeSingle()) return;
-        if (g_dedicated_server) return;
-
-        if (!Game().local_player)
-            return;
-
-        if (Game().local_player && Game().local_player->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
-            return;
-
-        CActor* pActor = smart_cast<CActor*>(Level().CurrentControlEntity());
-        if (!pActor || !pActor->is_alive())
-            return;
-
-        string128 name;
-        s32 money;
-
-        if (sscanf_s(args, "%d %127s", &money, name, (u32)sizeof(name)) != 2)
-        {
-            Msg("! Transfer money to player. Format: \"transfer_money <money> <player name>\"");
-            return;
-        }
-        if (Game().local_player->money_for_round < money)
-        {
-            Msg("! You don't have enough money!");
-            return;
-        }
-
-        strlwr(_Trim(name));
-
-        bool wasSent = false;
-
-        for (auto& player : Game().players)
-        {
-            game_PlayerState* ps = player.second;
-            if (ps->GameID == Game().local_player->GameID)
-            {
-                continue;
-            }
-
-            string128 player_name;
-            xr_strcpy(player_name, ps->getName());
-            strlwr(player_name);
-
-            if (xr_strcmp(player_name, name) == 0)
-            {
-                NET_Packet P;
-                Game().u_EventGen(P, GE_GAME_EVENT, pActor->ID());
-                P.w_u16(GAME_EVENT_TRANSFER_MONEY);
-                P.w_clientID(player.first); // to
-                P.w_s32(money); // money
-                Game().u_EventSend(P);
-                wasSent = true;
-                break;
-            }
-        }
-
-        if (wasSent)
-        {
-            Msg("- The money was transferred successfully!");
-        }
-        else
-        {
-            Msg("! Failed to send money to player with name: \"%s\".", name);
-        }
-    }
-};
-
-
-
-
-
 class CCC_NetInterpolation : public IConsole_Command
 {
 public:
@@ -2061,7 +1976,6 @@ void register_mp_console_commands()
     CMD1(CCC_SpawnOnPosition, "spawn_on_position");
 
     CMD1(CCC_GiveMoneyToPlayer, "give_money");
-    CMD1(CCC_TransferMoney, "transfer_money");
 
 
     CMD1(CCC_Restart, "g_restart");

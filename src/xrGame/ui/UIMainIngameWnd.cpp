@@ -468,7 +468,7 @@ void CUIMainIngameWnd::Init()
     AttachChild(m_ui_hud_states);
     m_ui_hud_states->InitFromXml(uiXml, "hud_states");
 
-    if (uiXml.NavigateToNode("static_pda_online") && IsGameTypeSingleCompatible())
+    if (uiXml.NavigateToNode("static_pda_online") && IsGameTypeSingle())
     {
         UIPdaOnline = new CUIStatic();
         xml_init.InitStatic(uiXml, "static_pda_online", 0, UIPdaOnline);
@@ -863,7 +863,7 @@ void CUIMainIngameWnd::Update()
         lookat_player = Game().lookat_player();
     }
 
-    if (UIPdaOnline && !(Device.dwFrame % 20) && IsGameTypeSingleCompatible())
+    if (UIPdaOnline && !(Device.dwFrame % 20) && IsGameTypeSingle())
     {
         string256 text_str;
         CPda* _pda = pActor->GetPDA();
@@ -1503,7 +1503,7 @@ void CUIMainIngameWnd::UpdateMainIndicators()
     }
 
     UpdateQuickSlots();
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
         CurrentGameUI()->PdaMenu()->UpdateRankingWnd();
 
     u8 flags = 0;
@@ -1799,7 +1799,7 @@ void CUIMainIngameWnd::UpdateMainIndicators()
         float cur_weight = pActor->inventory().TotalWeight();
         float max_weight = pActor->MaxWalkWeight();
         m_ind_overweight->Show(false);
-        if (cur_weight >= max_weight - 10.0f && IsGameTypeSingleCompatible())
+        if (cur_weight >= max_weight - 10.0f && IsGameTypeSingle())
         {
             m_ind_overweight->Show(true);
             if (cur_weight > max_weight)
@@ -1815,7 +1815,7 @@ void CUIMainIngameWnd::UpdateMainIndicators()
     {
         m_ind_overvolume->Show(false);
         const CInventoryVolumeSystem& volumeSystem = CInventoryVolumeSystem::Get();
-        if (volumeSystem.IsEnabled() && IsGameTypeSingleCompatible())
+        if (volumeSystem.IsEnabled() && IsGameTypeSingle())
         {
             const float overload = volumeSystem.GetOverloadFactor(*pActor);
             if (overload >= 0.9f)

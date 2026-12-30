@@ -21,19 +21,6 @@
 #include "../Include/xrRender/UIRender.h"
 #include "ui/UIScriptWnd.h"
 
-namespace
-{
-    CWeapon* GetTriStateShotgun(CGameObject& Object)
-    {
-        CWeapon* Weapon = Object.cast_weapon();
-        if (Weapon && Weapon->IsTriStateReload() && (Weapon->cast_weapon_shotgun() || Weapon->cast_weapon_auto_shotgun()) && !Weapon->cast_weapon_rg6())
-        {
-            return Weapon;
-        }
-        return nullptr;
-    }
-}
-
 CHudItem::CHudItem()
 {
     m_eDevicesFlags.zero();
@@ -186,39 +173,12 @@ void CHudItem::SwitchState(u8 S)
     if (OnClient())
         return;
 
-    if (Overlay.Active && GetState() == Overlay.HostState && (S == eIdle || S == Overlay.State))
-    {
-        if (Overlay.Finishing)
-        {
-            PlayOverlayIdle();
-        }
-        else
-        {
-            ResumeOverlay();
-        }
-        return;
-    }
-
-    if (S != GetState() && OverlayAllowed(GetState(), S) && CanStartOverlay())
-    {
-        StartOverlay();
-    }
-
     SetNextState(S);
-    OnStateSwitch(S);
-    if (object().Local() && !object().getDestroy())
+    if (!object().getDestroy())
     {
-        // !!! Just single entry for given state !!!
         NET_Packet P;
-        object().u_EventGen(P,GE_WPN_STATE_CHANGE,object().ID());
+        object().u_EventGen(P, GE_WPN_STATE_CHANGE, object().ID());
         P.w_u8(S);
-        if (S == CWeapon::eReload && !IsGameTypeSingle())
-        {
-            if (const CWeapon* Shotgun = GetTriStateShotgun(object()))
-            {
-                P.w_u8(Shotgun->GetReloadState());
-            }
-        }
         object().u_EventSend(P);
     }
 }
@@ -229,23 +189,14 @@ void CHudItem::OnEvent(NET_Packet& P, u16 type)
     {
     case GE_WPN_STATE_CHANGE:
         {
-            u8 S;
-            P.r_u8(S);
-            if (OnClient())
-            {
-                if (S == CWeapon::eReload && !P.r_eof())
-                {
-                    if (CWeapon* Shotgun = GetTriStateShotgun(object()))
-                    {
-                        const u8 Phase = P.r_u8();
-                        if (Phase <= CWeapon::eSubstateReloadEnd)
-                        {
-                            Shotgun->m_sub_state = Phase;
-                        }
-                    }
-                }
-                OnStateSwitch(S);
-            }
+            if (P.r_eof())
+                break;
+
+            const u8 S = P.r_u8();
+            if (OnClient() && cast_custom_device() && object().H_Parent() == Level().CurrentControlEntity() && GetState() == S)
+                break;
+
+            OnStateSwitch(S);
         }
         break;
     }
@@ -253,6 +204,9 @@ void CHudItem::OnEvent(NET_Packet& P, u16 type)
 
 void CHudItem::OnStateSwitch(u8 S)
 {
+    if (S != GetState() && OverlayAllowed(GetState(), S) && CanStartOverlay())
+        StartOverlay();
+
     if (Overlay.Active && !Overlay.Finishing)
     {
         if (Overlay.HostState == u8(-1) && S != Overlay.State)
@@ -268,7 +222,7 @@ void CHudItem::OnStateSwitch(u8 S)
     u8 old_state = GetState();
     SetState(S);
 
-    if (object().Remote())
+    if (OnClient() || object().Remote())
         SetNextState(S);
 
     switch (S)
@@ -442,16 +396,11 @@ bool CHudItem::SendDeactivateItem(bool Force)
 
 void CHudItem::SendHiddenItem()
 {
-    if (!object().getDestroy())
-    {
-        NET_Packet P;
-        object().u_EventGen(P,GE_WPN_STATE_CHANGE,object().ID());
-        P.w_u8(eHiding);
-        object().u_EventSend(P, net_flags(true, true, false, true));
-        SetPending(true);
-        SetNextState(eHiding);
-        OnStateSwitch(eHiding);
-    }
+    if (OnClient() || object().getDestroy())
+        return;
+
+    SetPending(true);
+    SwitchState(eHiding);
 }
 
 void CHudItem::UpdateHudAdditonal(Fmatrix& trans)
@@ -610,10 +559,11 @@ void CHudItem::UpdateOverlay()
 
     const u32 Now = Device.dwTimeGlobal;
     const u8 State = Overlay.State;
-    ProcessMotionMarks(Overlay.Def, Overlay.StartTm, Overlay.CurrTm, Now, State);
-    if (!Overlay.Active)
+    if (OnServer())
     {
-        return;
+        ProcessMotionMarks(Overlay.Def, Overlay.StartTm, Overlay.CurrTm, Now, State);
+        if (!Overlay.Active)
+            return;
     }
 
     Overlay.CurrTm = Now;
@@ -623,7 +573,10 @@ void CHudItem::UpdateOverlay()
     }
 
     Overlay.Finishing = true;
-    OnAnimationEnd(State);
+    if (OnServer())
+        OnAnimationEnd(State);
+    else
+        PlayOverlayIdle();
     Overlay = {};
 }
 

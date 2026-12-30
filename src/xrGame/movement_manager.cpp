@@ -177,7 +177,7 @@ void CMovementManager::update_path()
         return;
     }
 
-    if (!enabled() || wait_for_distributed_computation() || Level().IsWorldTeardown())
+    if (!enabled() || wait_for_distributed_computation())
         return;
 
     if (!game_path().evaluator())

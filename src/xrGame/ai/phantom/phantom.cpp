@@ -356,27 +356,21 @@ void CPhantom::Serialize(ISaveObject& Object)
         }
     }
 }
-void CPhantom::net_Export(NET_Packet& P) // export to server
+void CPhantom::net_Export(NET_Packet& P)
 {
-    // export
     R_ASSERT(Local());
 
-    u8 flags = 0;
     P.w_float(GetfHealth());
-
-    P.w_float(0);
-    P.w_u32(0);
-    P.w_u32(0);
-
-    P.w_u32(Device.dwTimeGlobal);
-    P.w_u8(flags);
+    P.w_u32(Level().timeServer());
+    P.w_u8(0);
+    P.w_vec3(Position());
 
     float yaw, pitch, bank;
-    XFORM().getHPB(yaw,pitch,bank);
-    P.w_float /*w_angle8*/ (yaw);
-    P.w_float /*w_angle8*/ (yaw);
-    P.w_float /*w_angle8*/ (pitch);
-    P.w_float /*w_angle8*/ (0);
+    XFORM().getHPB(yaw, pitch, bank);
+    P.w_float(yaw);
+    P.w_float(yaw);
+    P.w_float(pitch);
+    P.w_float(bank);
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
@@ -384,35 +378,24 @@ void CPhantom::net_Export(NET_Packet& P) // export to server
 
 void CPhantom::net_Import(NET_Packet& P)
 {
-    // import
     R_ASSERT(Remote());
 
-    u8 flags;
+    SetfHealth(P.r_float());
+    P.r_u32();
+    P.r_u8();
 
-    float health;
-    P.r_float(health);
-    SetfHealth(health);
-
-    float fDummy;
-    u32 dwDummy;
-    P.r_float(fDummy);
-    P.r_u32(dwDummy);
-    P.r_u32(dwDummy);
-
-    P.r_u32(dwDummy);
-    P.r_u8(flags);
-
-    float yaw, pitch, bank = 0, roll = 0;
-
-    P.r_float /*r_angle8*/ (yaw);
-    P.r_float /*r_angle8*/ (yaw);
-    P.r_float /*r_angle8*/ (pitch);
-    P.r_float /*r_angle8*/ (roll);
-
+    Fvector position;
+    P.r_vec3(position);
+    P.r_float(); // model yaw
+    const float yaw = P.r_float();
+    const float pitch = P.r_float();
+    const float bank = P.r_float();
     id_Team = P.r_u8();
     id_Squad = P.r_u8();
     id_Group = P.r_u8();
 
-    XFORM().setHPB(yaw,pitch,bank);
+    XFORM().setHPB(yaw, pitch, bank);
+    Position().set(position);
+    spatial_move();
 }
 

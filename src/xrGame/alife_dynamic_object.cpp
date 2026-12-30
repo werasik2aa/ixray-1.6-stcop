@@ -76,10 +76,7 @@ void CSE_ALifeDynamicObject::switch_online()
 void CSE_ALifeDynamicObject::switch_offline()
 {
     R_ASSERT(m_bOnline);
-    m_bOnline = false;
     alife().remove_online(this);
-
-    clear_client_data();
 }
 
 // thx hozar2002

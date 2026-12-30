@@ -8,7 +8,7 @@ using NetworkServer = IPureServer;
 #endif
 #include "game_sv_base.h"
 #include "xrClientsPool.h"
-#include "FreeMP/ScriptEvents.h"
+#include "ScriptEvents.h"
 
 class CSE_Abstract;
 class CALifeObjectRegistry;
@@ -129,12 +129,13 @@ public:
     void ServerSave(bool broadcast = true, bool forceLegacy = false);
     void Perform_transfer(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
     void Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta);
-    void Perform_destroy(CSE_Abstract* tpSE_Abstract, u32 mode, bool keep_alife = false);
+    void Perform_destroy(CSE_Abstract* object, u32 mode);
+    void Perform_despawn(CSE_Abstract* object, u32 mode);
 
     CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstract* existingEntity = nullptr);
     void Process_update(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
-    void Process_event_ownership(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, bool bForced = false);
+    void Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced = false);
     bool Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);
     void Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, NET_Packet* pEPack);
     void Process_event_activate(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);

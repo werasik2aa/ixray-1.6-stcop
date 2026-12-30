@@ -1121,7 +1121,7 @@ void CUIMotionIcon::SetPower(float newPos)
 
 void CUIMotionIcon::SetNoise(float newPos)
 {
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
         return;
 
     if (_compassModeActive)
@@ -1151,7 +1151,7 @@ void CUIMotionIcon::SetNoise(float newPos)
 
 void CUIMotionIcon::SetLuminosity(float newPos)
 {
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
         return;
 
     if (m_luminosity_progress_shape)
@@ -1193,7 +1193,7 @@ void CUIMotionIcon::Draw()
 
 void CUIMotionIcon::Update()
 {
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
     {
         inherited::Update();
         return;
@@ -1298,7 +1298,7 @@ void CUIMotionIcon::Update()
 
 void SetActorVisibility(ALife::_OBJECT_ID who_id, float value)
 {
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
         return;
 
     if (g_pMotionIcon)

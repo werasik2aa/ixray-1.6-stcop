@@ -24,7 +24,6 @@ file(GLOB_RECURSE UTILS_LVLFCONV_SOURCE_LOG_FILES CONFIGURE_DEPENDS
     "../../Editors/xrEUI/imgui_impl_sdl3.h"
     "../../xrServerEntities/server_entity_wrapper.h"
     "../../xrServerEntities/server_entity_wrapper.cpp"
-    "../../xrServerEntities/server_entity_wrapper_inline.h"
 )
 
 # Source groups

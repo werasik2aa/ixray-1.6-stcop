@@ -58,7 +58,7 @@ extern int g_iWeaponRemove;
 bool CMPPlayersBag::NeedToDestroyObject() const
 {
     if (IsGameTypeSingle()) return false;
-    if (Remote()) return false;
+    if (OnClient()) return false;
     if (H_Parent()) return false;
     if (g_iWeaponRemove == -1) return false;
     if (g_iWeaponRemove == 0) return true;

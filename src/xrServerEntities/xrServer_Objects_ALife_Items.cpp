@@ -571,11 +571,7 @@ void CSE_ALifeItemWeapon::UPDATE_Read(NET_Packet &tNetPacket)
         a_elapsed.GrenadesElapsed = tNetPacket.r_u16();
     }
     else
-    {
-        const u16 PackedAmmo = tNetPacket.r_u16();
-        a_elapsed.MagazineElapsed = PackedAmmo & 0xff;
-        a_elapsed.GrenadesElapsed = PackedAmmo >> 8;
-    }
+        tNetPacket.r_u16(a_elapsed.data);
 
     tNetPacket.r_u8(m_addon_flags.flags);
     tNetPacket.r_u8(a_ammo_type.data);
@@ -657,11 +653,7 @@ void CSE_ALifeItemWeapon::STATE_Read(NET_Packet& tNetPacket, u16 size)
         a_elapsed.GrenadesElapsed = tNetPacket.r_u16();
     }
     else
-    {
-        const u16 PackedAmmo = tNetPacket.r_u16();
-        a_elapsed.MagazineElapsed = PackedAmmo & 0xff;
-        a_elapsed.GrenadesElapsed = PackedAmmo >> 8;
-    }
+        tNetPacket.r_u16(a_elapsed.data);
 
     tNetPacket.r_u8(wpn_state);
 
@@ -741,18 +733,14 @@ void CSE_ALifeItemWeapon::STATE_Serialize(ISaveObject& Object)
     BEGIN_CHUNK(Object,"CSE_ALifeItemWeapon::STATE")
     {
         inherited::STATE_Serialize(Object);
-        Object << a_current << a_elapsed.data << wpn_state << m_addon_flags << a_ammo_type.data << misfire << rt_zoom_factor << cur_scope;
-        {
-            //u8 Value;
-            //if (Object.IsSave()) {
-            //	Value = a_elapsed_grenades.pack_to_byte();
-            //	Object << Value;
-            //}
-            //else {
-            //	Object << Value;
-            //	a_elapsed_grenades.unpack_from_byte(Value);
-            //}
-        }
+        Object << a_current;
+        Object << a_elapsed.data;
+        Object << wpn_state;
+        Object << m_addon_flags;
+        Object << a_ammo_type.data;
+        Object << misfire;
+        Object << rt_zoom_factor;
+        Object << cur_scope;
     }
 }
 
@@ -761,20 +749,28 @@ void CSE_ALifeItemWeapon::UPDATE_Serialize(ISaveObject& Object)
     BEGIN_CHUNK(Object,"CSE_ALifeItemWeapon::UPDATE")
     {
         inherited::UPDATE_Serialize(Object);
-        Object << m_fCondition << wpn_flags << a_elapsed.data << m_addon_flags << a_ammo_type.data << wpn_state << m_bZoom << misfire << rt_zoom_factor << cur_scope;
+        Object << m_fCondition;
+        Object << wpn_flags;
+        Object << a_elapsed.data;
+        Object << m_addon_flags;
+        Object << a_ammo_type.data;
+        Object << wpn_state;
+        Object << m_bZoom;
+        Object << misfire;
+        Object << rt_zoom_factor;
+        Object << cur_scope;
     }
 }
 
 void CSE_ALifeItemWeapon::OnEvent(NET_Packet& tNetPacket, u16 type, u32 time, ClientID sender)
 {
     inherited::OnEvent(tNetPacket, type, time, sender);
-    switch (type)
+    if (type == GE_WPN_STATE_CHANGE && tNetPacket.r_elapsed() >= 6)
     {
-        case GE_WPN_STATE_CHANGE:
-        {
-            tNetPacket.r_u8(wpn_state);
-        }
-        break;
+        tNetPacket.r_u8(wpn_state);
+        tNetPacket.r_u8(wpn_sstate);
+        tNetPacket.r_u8(a_ammo_type.data);
+        tNetPacket.r_u16(a_elapsed.data);
     }
 }
 

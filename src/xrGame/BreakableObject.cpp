@@ -216,7 +216,7 @@ void CBreakableObject::Break()
 
 void CBreakableObject::SendDestroy()
 {
-    if (Local()) DestroyObject();
+    DestroyObject();
 //	NET_Packet		P;
 //	u_EventGen		(P,GE_DESTROY,ID());
 //	Msg				("ge_destroy: [%d] - %s",ID(),*cName());

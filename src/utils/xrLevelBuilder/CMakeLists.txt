@@ -46,7 +46,6 @@ file(GLOB XAI_SOURCE_ENTT_FILES
     "../../xrServerEntities/xrServer_Space.cpp"
     "../../xrServerEntities/server_entity_wrapper.h"
     "../../xrServerEntities/server_entity_wrapper.cpp"
-    "../../xrServerEntities/server_entity_wrapper_inline.h"
     "../../xrGame/game_level_cross_table.cpp"
 )
 

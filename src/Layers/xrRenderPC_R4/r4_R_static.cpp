@@ -35,11 +35,11 @@ void CRender::render_static()
     o.distortion = o.distortion_enabled;
     vis_intersect = false;
     phase = PHASE_NORMAL;
-    if (GActorInterface)
+    if (IGame_Actor* actor = GetGameActor())
     {
         Target->u_setrt(Target->rt_ui_pda, nullptr, nullptr);
         rmNormal();
-        GActorInterface->RenderItemUI();
+        actor->RenderItemUI();
     }
     RCache.set_xform_world(Fidentity);
     ViewBase.CreateFromMatrix(Device.mFullTransform, FRUSTUM_P_LRTB + FRUSTUM_P_FAR);

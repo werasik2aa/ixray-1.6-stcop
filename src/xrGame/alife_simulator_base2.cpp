@@ -14,6 +14,7 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
+#include "ScriptsSubsystems/StoryID/StoryIDManager.h"
 #include "alife_story_registry.h"
 #include "alife_schedule_registry.h"
 #include "alife_smart_terrain_registry.h"
@@ -66,7 +67,7 @@ void CALifeSimulatorBase::register_object(CSE_ALifeDynamicObject *object, bool a
 void CALifeSimulatorBase::replicate_offline(CSE_ALifeDynamicObject* object)
 {
     if (!m_server || object->m_bOnline || !g_pGameLevel || !Level().game_configured ||
-        !IsGameTypeSingle() || Level().UseDirectConnection() || Level().UseLocalTransport())
+        !IsGameTypeSingle())
         return;
 
     IClient* host = server().GetServerClient();
@@ -113,7 +114,7 @@ u32 CALifeSimulatorBase::net_Export(NET_Packet& P, u32 start, u32 end) const
         object->UPDATE_Write(P);
 
         P.w_chunk_close32(chunk);
-        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+        if (P.w_tell() >= NET_PacketBatchSize)
             return it->first + 1;
     }
     return end;
@@ -198,10 +199,17 @@ void CALifeSimulatorBase::set_offline(ALife::_OBJECT_ID id)
 void CALifeSimulatorBase::unregister_object(CSE_ALifeDynamicObject *object, bool alife_query)
 {
     if (m_server)
+    {
         object->on_unregister();
+        if (CSE_ALifeOnlineOfflineGroup* group = object->cast_online_offline_group())
+            while (!group->squad_members().empty())
+                group->unregister_member(group->squad_members().begin()->first);
+    }
     else
     {
         Level().MapManager().OnObjectDestroyNotify(object->ID);
+        if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+            CScriptStoryIDManager::GetInstance().Unregister(object->ID);
         if (CSE_ALifeOnlineOfflineGroup* group = object->cast_online_offline_group())
             group->clear_member_links();
         if (CSE_ALifeMonsterAbstract* monster = object->cast_monster_abstract())
@@ -233,19 +241,22 @@ void CALifeSimulatorBase::unregister_object(CSE_ALifeDynamicObject *object, bool
     {
         graph().remove(object, object->m_tGraphID);
         scheduled().remove(object, true);
-        graph().clear_actor(smart_cast<CSE_ALifeCreatureActor*>(object));
         return;
     }
 
-    if (g_pGameLevel && IsGameTypeSingle() && !Level().UseDirectConnection() && !Level().UseLocalTransport())
+    if (alife_query && g_pGameLevel && IsGameTypeSingle())
     {
         NET_Packet P;
         server().game->u_EventGen(P, GE_OBJECT_DESTROY, object->ID);
-        IClient* host = server().GetServerClient();
-        server().SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+        P.w_bool(true);
+        server().SendBroadcast(BroadcastCID, P, net_flags(true, true));
     }
 
-    if (!object->m_bOnline) {
+    if (graph().actor() == object) {
+        graph().remove(object, object->m_tGraphID);
+        scheduled().remove(object, true);
+    }
+    else if (!object->m_bOnline) {
         graph().remove(object,object->m_tGraphID);
         scheduled().remove(object);
     }
@@ -254,6 +265,29 @@ void CALifeSimulatorBase::unregister_object(CSE_ALifeDynamicObject *object, bool
 //			if (object->used_ai_locations())
                 graph().level().remove(object,!object->used_ai_locations());
         }
+}
+
+void CALifeSimulatorBase::kill_entity(CSE_ALifeMonsterAbstract* monster, const GameGraph::_GRAPH_ID& vertex, CSE_ALifeSchedulable* schedulable)
+{
+    if (!m_server)
+        return;
+
+    VERIFY(monster->g_Alive());
+    append_item_vector(monster->children, m_temp_item_vector);
+    const GameGraph::_GRAPH_ID old_vertex = monster->m_tGraphID;
+    assign_death_position(monster, vertex, schedulable);
+    monster->vfDetachAll();
+    R_ASSERT(monster->children.empty());
+    scheduled().remove(monster);
+
+    if (monster->m_tGraphID != old_vertex)
+    {
+        graph().remove(monster, old_vertex);
+        graph().add(monster, monster->m_tGraphID);
+    }
+
+    if (CSE_ALifeInventoryItem* item = smart_cast<CSE_ALifeInventoryItem*>(monster))
+        m_temp_item_vector.push_back(item);
 }
 
 void CALifeSimulatorBase::on_death(CSE_Abstract *killed, CSE_Abstract *killer)

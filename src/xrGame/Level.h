@@ -19,10 +19,9 @@ using NetworkClient = IPureClient;
 #include "../xrEngine/xr_level_controller.h"
 
 #include "game_cl_base.h"
-#include "FreeMP/ScriptEvents.h"
+#include "ScriptEvents.h"
 #include "UIWorldSpace.h"
 #include "ShellManager.h"
-#include "RemoteSmartZone.h"
 #include "CActorAuraPostEffectsBalancer.h"
 
 // always try to forward declare your script implementations
@@ -93,7 +92,6 @@ public:
 };
 #endif
 struct SShellManager;
-class CRemoteSmartZone;
 class CSE_ALifeSmartZone;
 class CSE_ALifeTraderAbstract;
 
@@ -147,7 +145,92 @@ class CLevel:
 {
     u32 NextMonsterCountUpdate = 0;
     u32 MonsterCountGeneration = u32(-1);
-    #include "Level_network_Demo.h"
+private:
+    bool m_DemoPlay;
+    bool m_DemoPlayStarted;
+    bool m_DemoPlayStoped;
+    bool m_DemoSave;
+    bool m_DemoSaveStarted;
+    u32 m_StartGlobalTime;
+    CObject* m_current_spectator; //in real, this is CurrentControlEntity
+    message_filter* m_msg_filter;
+    demoplay_control* m_demoplay_control;
+public:
+    void SetDemoSpectator(CObject* spectator);
+    CObject* GetDemoSpectator();
+
+    void PrepareToSaveDemo();
+    void SaveDemoInfo();
+    inline demo_info* GetDemoInfo() const { return m_demo_info; }
+    bool PrepareToPlayDemo(shared_str const & file_name);
+
+    void StartPlayDemo();
+    void RestartPlayDemo();
+    void StopPlayDemo();
+
+    float GetDemoPlayPos() const;
+    //void						SetDemoPlayPos				(float const pos);
+    float GetDemoPlaySpeed() const; //Device.time_factor()
+    void SetDemoPlaySpeed(float const time_factor); //Device.time_factor(
+    message_filter* GetMessageFilter();
+    demoplay_control* GetDemoPlayControl();
+
+
+    //virtual	NET_Packet*		net_msg_Retreive		();
+    bool IsDemoPlay() {return (!m_DemoSave && m_DemoPlay);}
+    bool IsDemoSave() {return (m_DemoSave && !m_DemoPlay);}
+    inline bool IsDemoPlayStarted() {return (IsDemoPlay() && m_DemoPlayStarted); }
+    inline bool IsDemoPlayFinished() {return m_DemoPlayStoped; }
+    inline bool IsDemoSaveStarted() {return (IsDemoSave() && m_DemoSaveStarted); }
+
+#pragma pack(push, 1)
+    struct DemoHeader
+    {
+        //string4096				m_server_options;
+        u32 m_time_global;
+        u32 m_time_server;
+        s32 m_time_delta;
+        s32 m_time_delta_user;
+    };
+    struct DemoPacket
+    {
+        u32 m_time_global_delta;
+        u32 m_timeReceive;
+        u32 m_packet_size;
+        //here will be body of NET_Packet ...
+    };
+#pragma pack(pop)
+    void SavePacket(NET_Packet& packet);
+private:
+
+    void StartSaveDemo(shared_str const & server_options);
+    void StopSaveDemo();
+
+    void SpawnDemoSpectator();
+
+    //saving
+    void SaveDemoHeader(shared_str const & server_options);
+    inline bool IsDemoInfoSaved() { return m_demo_info != NULL; }
+
+    bool LoadDemoHeader();
+    bool LoadPacket(NET_Packet & dest_packet, u32 global_time_delta);
+    void SimulateServerUpdate();
+
+    void CatchStartingSpawns();
+    void MSpawnsCatchCallback(u32 message, u32 subtype, NET_Packet & packet);
+
+    DemoHeader m_demo_header;
+    shared_str m_demo_server_options;
+    demo_info* m_demo_info; //if instance of this class exist, then the demo info have saved or loaded...
+    u32 m_demo_info_file_pos;
+    IWriter* m_writer;
+    CStreamReader* m_reader;
+
+    u32 m_prev_packet_pos;
+    u32 m_prev_packet_dtime;
+
+    u32 m_starting_spawns_pos;
+    u32 m_starting_spawns_dtime;
     void ClearAllObjects();
 private:
 #ifdef DEBUG
@@ -232,6 +315,7 @@ public:
     void ReculcInterpolationSteps();
     u32 GetNumCrSteps() const {return m_dwNumSteps; }
     void SetNumCrSteps(u32 NumSteps);
+    u32 CalculateCrPrSteps(u32 packet_receive_time);
     bool In_NetCorrectionPrediction() {return m_bIn_CrPr;}
 
     virtual void OnMessage(void* data, u32 size);
@@ -245,25 +329,6 @@ public:
     NET_Packet* GetLastClientScriptEvent();
     void PopLastClientScriptEvent();
     u32 GetSizeClientScriptEvent();
-
-private:
-
-    CLevel* RemoteLevel = nullptr;
-    ClientID RemoteClientID = ClientID(0);
-    xr_hash_map<ALife::_OBJECT_ID, xr_unique_ptr<CRemoteSmartZone>> RemoteSmartZones;
-
-    bool CreateConnection(ConnectionOptions& options) override;
-    void DestroyConnection() override;
-
-public:
-    void SetRemoteLevel(CLevel* level) { RemoteLevel = level; }
-    CLevel* GetRemoteLevel() const { return RemoteLevel; }
-    xrServer* RemoteServerEndpoint() const { return RemoteLevel ? RemoteLevel->Server : Server; }
-    ClientID const& GetClientID() { return LevelDesc.RemoteTransport ? RemoteClientID : IPureClient::GetClientID(); }
-    // In-process transport of linked viewer sessions; regular multiplayer goes through the network client.
-    bool UseLocalTransport() const { return LevelDesc.RemoteTransport || RemoteLevel != nullptr; }
-    bool HasSessionName() override { return UseLocalTransport() ? RemoteServerEndpoint() != nullptr && m_game_description.map_name[0] != 0 : IPureClient::HasSessionName(); }
-    CSE_ALifeSmartZone* RemoteSmartZoneProxy(CSE_ALifeSmartZone* object, CLevel* serverLevel);
 
 private:
     bool m_bNeed_CrPr;
@@ -316,16 +381,6 @@ public:
     bool game_configured;
     NET_Queue_Event *game_events;
     xr_deque<CSE_Abstract*> game_spawn_queue;
-    struct PacketData
-    {
-        NET_Packet Packet;
-        u16 ID = 0;
-        ALife::_OBJECT_ID dest = 0;
-        u16 type = 0;
-        ALife::_OBJECT_ID SpawnID = ALife::INVALID_OBJECT_ID;
-    };
-    xr_deque<PacketData> m_postponedPackets;
-    CTimer m_eventsTimer;
     xrServer* Server;
     GlobalFeelTouch m_feel_deny;
 
@@ -335,7 +390,6 @@ public:
 private:
     // preload sounds registry
     using SoundRegistryMap = xr_map<shared_str, ref_sound>;
-    using SoundRegistryMapIt = SoundRegistryMap::iterator;
 
     SoundRegistryMap sound_registry;
 
@@ -360,21 +414,20 @@ protected:
         shared_str m_map_version;
         shared_str m_map_download_url;
         bool m_map_loaded = false;
-        u32 m_level_geom_crc32 = 0;
     } map_data;
     bool synchronize_client();
 
-    bool net_start1();
-    bool net_start2();
+    bool net_start_create_server();
+    bool net_start_initialize_server();
     void ConnectServer();
     void FinishConnectServer();
     xr_task_group AsyncConnectTask;
     bool IsAsyncConnectStarted = false;
     std::atomic<bool> IsAsyncConnectDone = false;
-    bool net_start3();
-    bool net_start4();
-    bool net_start5();
-    bool net_start6();
+    bool net_start_prepare_client_options();
+    bool net_start_queue_client();
+    bool net_start_send_player_ready();
+    bool net_start_finish();
 
     bool net_start_client_connect();
     bool net_start_client_wait_connection();
@@ -396,9 +449,6 @@ public:
     bool SandboxLoadingDone() const { return SandboxStageIndex >= SandboxStages.size(); }
 
 
-    void CalculateLevelCrc32();
-public:
-    bool IsChecksumsEqual(u32 check_sum) const;
 
     // sounds
     xr_vector<ref_sound*> static_Sounds;
@@ -430,12 +480,10 @@ public:
 
     void cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P);
     void seobject_spawn(NET_Packet& P);
-    void ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type);
-    void ProcessPostponed(bool timeLimit);
-    int GameEventsBudget() const;
+    void ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type);
     bool HasPendingGameEvents();
     u32 m_PrecacheHoldStart = 0;
-    void ProcessGameEvents();
+    void ProcessGameEvents(bool timeLimit = true);
     void ProcessGameSpawns();
 
     bool IsSpawnReady(const NET_Event& Event);
@@ -465,7 +513,6 @@ public:
     virtual void IR_GamepadKeyHold(int id);
     virtual void IR_GamepadKeyRelease(int id);
 
-            int get_RPID(const char* name);
 
 
     // Game
@@ -514,20 +561,11 @@ public:
 
     //названияе текущего уровня
     void set_name(const shared_str& level_name) { map_data.m_name = level_name; }
-    virtual shared_str name() const;
+    virtual shared_str name() const override { return map_data.m_name; }
+    IGame_Actor* GetActorInterface() const override;
             shared_str version() const { return map_data.m_map_version.c_str(); } //this method can be used ONLY from CCC_ChangeGameType
 
     virtual void GetLevelInfo(CServerInfo* si);
-    bool UseDirectConnection() const
-    {
-        if (!Server || LevelDesc.RemoteTransport || !strstr(m_caServerOptions.c_str(), "/single"))
-            return false;
-#ifdef XR_MP_BUILD
-        return Device.IsEditorMode() || LevelDesc.Parallel || LevelDesc.Sandbox;
-#else
-        return true;
-#endif
-    }
     bool InputDisabled = false;
     bool MouseMoveDisabled = false;
     bool DebugEvents = false;
@@ -605,12 +643,9 @@ public:
 
 private:
     xr_unique_ptr<CActorAuraPostEffectsBalancer> Aura;
-    bool WorldTeardown = false;
 public:
-    bool IsWorldTeardown() const { return WorldTeardown; }
     xr_vector<SLevelStatisticHuman> StatisticHumans;
             void remove_objects();
-            void remove_objects(bool PreserveTeardown);
             virtual void OnSessionTerminate(const char* reason);
 
             file_transfer::client_site* m_file_transfer;
@@ -695,7 +730,6 @@ IC CPHCommander & CLevel::ph_commander_physics_worldstep()
 IC bool OnServer() { return Level().IsServer();}
 IC bool OnClient() { return Level().IsClient();}
 IC bool IsGameTypeSingle() { return (g_pGamePersistent->GameType() == eGameIDSingle); }
-bool IsGameTypeSingleCompatible();
 
 #ifdef _WIN32
 // Symbolizes and logs the exception stack at catch time (the engine-side

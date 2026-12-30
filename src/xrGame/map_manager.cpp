@@ -650,10 +650,7 @@ Locations& CMapManager::Locations()
     ::Locations* Selected = m_locations.load(std::memory_order_acquire);
     if (Selected == nullptr)
     {
-        // The linked client has its own minimap widgets, not the host's map-location widgets.
-        Selected = Level().GetLevelDesc().RemoteTransport && !Level().IsServer()
-            ? &m_locations_wrapper->registry().objects_local()
-            : &m_locations_wrapper->registry().objects();
+        Selected = &m_locations_wrapper->registry().objects();
         m_locations.store(Selected, std::memory_order_release);
 #ifdef DEBUG
         Msg("m_locations size=%d",Selected->size());

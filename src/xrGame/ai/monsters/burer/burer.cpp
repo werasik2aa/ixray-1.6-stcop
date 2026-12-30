@@ -885,7 +885,7 @@ void CBurer::Hit(SHit* pHDS)
             ps->UpdateParent(pos, Fvector().set(0.f, 0.f, 0.f));
             GamePersistent().ps_needtoplay.push_back(ps);
         }
-        else if (IsGameTypeSingleCompatible())
+        else if (IsGameTypeSingle())
         {
             NET_Packet tmp_packet;
             CGameObject::u_EventGen(tmp_packet, GE_BURER_SHIELD_HIT, ID());

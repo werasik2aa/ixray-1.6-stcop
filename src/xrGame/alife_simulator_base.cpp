@@ -21,6 +21,7 @@
 #include "alife_group_registry.h"
 #include "alife_registry_container.h"
 #include "xrServer.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "level_graph.h"
 #include "inventory_upgrade_manager.h"
 #include "Level.h"
@@ -176,10 +177,12 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fv
     {
         dynamic_object->m_story_id = identity->StoryId;
         dynamic_object->m_script_story_ID = identity->ScriptStoryId;
+        if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(dynamic_object))
+            actor->m_guid = identity->Guid;
     }
 
     const bool spawnOnlineWithParent = onlineClient == nullptr && registration && supplyParent && supplyParent->m_bOnline && supplyParent->owner &&
-        (Level().GetLevelDesc().RemoteTransport || (IsGameTypeSingle() && !Level().UseDirectConnection()));
+        IsGameTypeSingle();
     if (onlineClient != nullptr || spawnOnlineWithParent)
     {
         const ClientID owner = onlineClient != nullptr ? *onlineClient : supplyParent->owner->ID;

@@ -159,18 +159,23 @@ void CAI_Trader::net_Export(NET_Packet& P)
 {
     R_ASSERT(Local());
 
-    //	P.w_float						(inventory().TotalWeight());
-    //	P.w_u32							(m_dwMoney);
+    u16 type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(type))
+        memcpy(&type, P.B.data.data(), sizeof(type));
+
+    // Trader CSE UPDATE is empty; money is saved in its STATE.
+    if (type == M_CL_UPDATE_OBJECTS)
+        P.w_u32(get_money());
 }
 
 void CAI_Trader::net_Import(NET_Packet& P)
 {
     R_ASSERT(Remote());
 
-    float fDummy;
-    P.r_float(fDummy);
-    set_money(P.r_u32(), false);
+    if (P.r_elapsed() < sizeof(u32))
+        return;
 
+    set_money(P.r_u32(), false);
     setVisible(true);
     setEnabled(true);
 }

@@ -14,6 +14,7 @@
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
+#include "ScriptsSubsystems/StoryID/StoryIDManager.h"
 #include "../xrScripts/script_engine.h"
 #include "stalker_animation_data_storage.h"
 #include "client_spawn_manager.h"
@@ -84,6 +85,9 @@ void CLevel::UpdateSVCL()
     if (server_time - m_lastNetUpdate >= update_interval)
     {
         m_lastNetUpdate = server_time;
+        if (ai().get_alife() && EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+            CScriptStoryIDManager::GetInstance().net_Export(*Server, host->ID, true);
+
         const u32 count = Objects.o_count();
         for (u32 start = 0; start < count; )
         {
@@ -187,7 +191,7 @@ u32 CLevel::Objects_net_Save(NET_Packet& P, u32 start)
         P.w_object_id(O->ID());
         O->net_Save(P);
         P.w_chunk_close32(position);
-        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+        if (P.w_tell() >= NET_PacketBatchSize)
             return start + 1;
     }
     return start;

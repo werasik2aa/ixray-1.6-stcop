@@ -31,6 +31,7 @@ class CSE_ALifeObject;
 class CSE_ALifeDynamicObject;
 class CSE_ALifeGroupAbstract;
 class CSE_ALifeCreatureAbstract;
+class CSE_ALifeMonsterAbstract;
 
 class CALifeSimulatorBase :
     public IPureDestroyableObject
@@ -87,7 +88,6 @@ public:
     IC const CALifeGroupRegistry &groups() const;
     IC CRandom32 &random();
     IC xrServer &server() const;
-    xrServer* server_ptr() const { return m_server; }
     IC const CALifeTimeManager &time_manager() const;
     IC shared_str *server_command_line() const;
     template <typename T>
@@ -105,6 +105,7 @@ public:
     {
         ALife::_STORY_ID StoryId = INVALID_STORY_ID;
         shared_str ScriptStoryId;
+        u64 Guid = 0;
     };
 
             void register_object(CSE_ALifeDynamicObject *object, bool add_object = false);
@@ -120,6 +121,7 @@ public:
             CSE_Abstract *spawn_item_online(const char* section, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ClientID clientID, const SSpawnIdentity* identity = nullptr);
             void append_item_vector(ALife::OBJECT_VECTOR &tObjectVector, ALife::ITEM_P_VECTOR &tItemList);
             shared_str level_name() const;
+    void kill_entity(CSE_ALifeMonsterAbstract* monster, const GameGraph::_GRAPH_ID& vertex, CSE_ALifeSchedulable* schedulable);
             void on_death(CSE_Abstract *killed, CSE_Abstract *killer);
 
 private:

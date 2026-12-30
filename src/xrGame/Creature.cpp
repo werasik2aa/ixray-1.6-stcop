@@ -210,17 +210,16 @@ void CCreature::net_Export(NET_Packet& P) // export to server
 {
     R_ASSERT(Local());
 
-    // export last known packet
-    R_ASSERT(!NET.empty());
-    net_update& N = NET.back();
+    const SRotation& torso = NET.empty() ? movement().m_body.current : NET.back().o_torso;
+    const float model = NET.empty() ? torso.yaw : NET.back().o_model;
     P.w_float(GetfHealth());
-    P.w_u32(N.dwTimeStamp);
+    P.w_u32(Level().timeServer());
     P.w_u8(0);
-    P.w_vec3(N.p_pos);
-    P.w_float /*w_angle8*/ (N.o_model);
-    P.w_float /*w_angle8*/ (N.o_torso.yaw);
-    P.w_float /*w_angle8*/ (N.o_torso.pitch);
-    P.w_float /*w_angle8*/ (N.o_torso.roll);
+    P.w_vec3(Position());
+    P.w_float(model);
+    P.w_float(torso.yaw);
+    P.w_float(torso.pitch);
+    P.w_float(torso.roll);
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
@@ -235,7 +234,7 @@ void CCreature::net_Import(NET_Packet& P)
 
     float health;
     P.r_float(health);
-    SetfHealth(health);
+    N.fHealth = health;
 
     P.r_u32(N.dwTimeStamp);
     P.r_u8(flags);
@@ -249,9 +248,18 @@ void CCreature::net_Import(NET_Packet& P)
     id_Squad = P.r_u8();
     id_Group = P.r_u8();
 
-    if (NET.empty() || (NET.back().dwTimeStamp<N.dwTimeStamp)) {
+    if (NET.empty() || s32(N.dwTimeStamp - NET.back().dwTimeStamp) > 0)
+    {
+        SetfHealth(health);
         NET.push_back(N);
+        if (NET.size() > 5)
+            NET.pop_front();
         NET_WasInterpolating = true;
+    }
+    else if (N.dwTimeStamp == NET.back().dwTimeStamp)
+    {
+        SetfHealth(health);
+        NET.back() = N;
     }
 
     setVisible(true);
@@ -343,6 +351,7 @@ void CCreature::net_update::lerp(CCreature::net_update& A, CCreature::net_update
     o_model = angle_lerp(A.o_model,B.o_model, f);
     o_torso.yaw = angle_lerp(A.o_torso.yaw,B.o_torso.yaw, f);
     o_torso.pitch = angle_lerp(A.o_torso.pitch,B.o_torso.pitch, f);
+    o_torso.roll = angle_lerp(A.o_torso.roll,B.o_torso.roll, f);
     p_pos.lerp(A.p_pos,B.p_pos,f);
     fHealth = A.fHealth*(1.f - f) + B.fHealth*f;
 }
@@ -458,7 +467,17 @@ void CCreature::UpdateCL()
         if (!animation_movement_controlled() && m_update_rotation_on_frame)
             XFORM().rotateY(NET_Last.o_model);
         if (!animation_movement_controlled())
+        {
             XFORM().translate_over(NET_Last.p_pos);
+            if (OnClient() && Remote() && (cast_stalker() || cast_base_monster()) && character_physics_support())
+            {
+                CPHMovementControl* control = character_physics_support()->movement();
+                if (control && control->CharacterExist())
+                    control->SetPosition(NET_Last.p_pos);
+
+                movement().m_body.current = NET_Last.o_torso;
+            }
+        }
 
         if (!animation_movement_controlled() && m_update_rotation_on_frame) {
             Fmatrix M;

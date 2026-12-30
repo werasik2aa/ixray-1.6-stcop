@@ -35,7 +35,6 @@ protected:
     bool m_steamTransport = false;
 
     bool m_bWasConnected = false;
-    bool m_bServerClient = false;
     bool m_bGameDescriptionRecieved = false;
 
     void SendClientData();
@@ -63,8 +62,6 @@ protected:
 
     INetQueue net_Queue;
     IClientStatistic net_Statistic;
-    bool DirectConnection = false;
-    bool DirectConnectionConfigured = false;
 
 public:
     IPureClient(CTimer* tm);
@@ -115,8 +112,6 @@ protected:
 public:
     bool Connect(const char* options);
     void Disconnect();
-    void SetDirectConnection(bool enabled) { DirectConnection = enabled; DirectConnectionConfigured = true; }
-    bool UseDirectConnection() const { return DirectConnectionConfigured ? DirectConnection : psNET_direct_connect; }
 
     ClientID const & GetClientID() { return net_ClientID; }
 
@@ -154,7 +149,6 @@ public:
     virtual void Flush_Send_Buffer();
 
     virtual void OnMessage(void* data, u32 size);
-    void ReceiveLocalPacket(const void* data, u32 size);
     virtual void OnInvalidHost() {}
     virtual void OnInvalidPassword() {}
     virtual void OnSessionFull() {}

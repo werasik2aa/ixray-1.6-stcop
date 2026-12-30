@@ -38,8 +38,6 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     map_data.m_name = "test";
     m_caServerOptions = op_server;
     m_caClientOptions = op_client;
-    Server->SetDirectConnection(UseDirectConnection());
-    SetDirectConnection(UseDirectConnection());
 
     GameDescriptionData game_descr;
     if (!Server->InitServer(m_caServerOptions, game_descr))
@@ -51,42 +49,18 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
 
     Server->SLS_Default();
 
-    if (UseDirectConnection())
-    {
-        m_bConnectResultReceived = false;
-        SClientConnectData client;
-        client.clientID.set(1);
-        xr_strcpy(client.name, "single_player");
-        client.process_id = Platform::GetCurrentProcessId();
-        Server->AttachClient(&client);
-        while (!m_bConnectResultReceived)
-        {
-            ClientReceive();
-            Server->Update();
-        }
-    }
-
-    connected_to_server = Connect2Server(*m_caClientOptions);
+    if (Connect2Server(*m_caClientOptions))
+        while (!net_start_client_wait_connection())
+            Sleep(5);
 
     if (connected_to_server)
     {
-        const char* level_name = NULL;
-        const char* level_ver = NULL;
-        const char* download_url = NULL;
-
-        if (UseDirectConnection()) //single
-        {
-            shared_str const& server_options = Server->GetConnectOptions();
-            level_name = name().c_str();//Server->level_name		(server_options).c_str();
-            level_ver = Server->level_version(server_options).c_str(); //1.0
-        }
-        else //multiplayer
-        {
-            R_ASSERT(false);
-        }
+        const shared_str level_name = name();
+        const shared_str level_ver = Server->level_version(Server->GetConnectOptions());
+        const char* download_url = nullptr;
 
 #ifdef DEBUG
-        Msg("--- net_start_client_load_level: level_id [%d], level_name[%s], level_version[%s]", 0, level_name, level_ver);
+        Msg("--- net_start_client_load_level: level_id [%d], level_name[%s], level_version[%s]", 0, level_name.c_str(), level_ver.c_str());
 #endif // #ifdef DEBUG
         map_data.m_name = level_name;
         map_data.m_map_version = level_ver;
@@ -100,7 +74,6 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
         Objects.Load();
         EditorScene->LoadCForm(&ObjectSpace, build_callback);
         bReady = true;
-        map_data.m_level_geom_crc32 = 0;
     }
 
     if (connected_to_server)
@@ -126,19 +99,6 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
         if (psDeviceFlags.test(mtNetwork)) Device.seqFrameMT.Add(&NetworkProcessor, REG_PRIORITY_HIGH + 2);
         else Device.seqFrame.Add(&NetworkProcessor, REG_PRIORITY_LOW - 2);
 
-        if (!UseDirectConnection())
-        {
-            // Waiting for connection/configuration completition
-            CTimer timer_sync; timer_sync.Start();
-            while (!net_isCompleted_Connect()) Sleep(5);
-            Msg("* connection sync: %d ms", timer_sync.GetElapsed_ms());
-
-            while (!net_isCompleted_Sync())
-            {
-                ClientReceive();
-                Sleep(5);
-            }
-        }
     }
 
     deny_m_spawn = true;
@@ -183,10 +143,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
 
     if (net_start_result_total)
     {
-        NET_Packet NP;
-        NP.w_begin(M_CLIENTREADY);
-        Game().local_player->net_Export(NP, true);
-        Send(NP, net_flags(true, true));
+        Server->game->OnPlayerConnectFinished(GetClientID());
 
         if (OnClient() && Server)
         {

@@ -45,7 +45,6 @@ struct SLevelDesc
     // global g_loading_events queue, does not claim g_pGameLevel, does not touch
     // the loading screen, input capture, HUD or the global sound environment.
     bool Parallel = false;
-    bool RemoteTransport = false;
     shared_str SpawnFile = "all";
 
     SLevelDesc()

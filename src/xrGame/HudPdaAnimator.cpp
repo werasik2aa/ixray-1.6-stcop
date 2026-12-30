@@ -508,7 +508,7 @@ bool CHudPdaAnimator::InputKeyPress(int cmd)
                 return false;
             }
 
-            if (cmd == kWPN_6 && !IsGameTypeSingleCompatible())
+            if (cmd == kWPN_6 && !IsGameTypeSingle())
             {
                 return false;
             }

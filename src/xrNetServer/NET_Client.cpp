@@ -78,29 +78,18 @@ void IPureClient::ParseConnectionOptions(const char* options, ConnectionOptions&
 bool IPureClient::Connect(const char* options)
 {
     R_ASSERT(options);
-
+    ConnectionOptions connectOpt;
+    ParseConnectionOptions(options, connectOpt);
+    net_Connected = EnmConnectionWait;
+    net_Syncronised = false;
     net_Disconnected = false;
-
-    if (!UseDirectConnection())
-    {
-        ConnectionOptions connectOpt;
-        ParseConnectionOptions(options, connectOpt);
-
-        net_Connected = EnmConnectionWait;
-        net_Syncronised = false;
-        net_Disconnected = false;
-
-        bool success = CreateConnection(connectOpt);
-        if (!success)
-        {
-            DestroyConnection();
-            return false;
-        }
-
-    } // direct connection
-
-    // Sync
     net_TimeDelta = 0;
+
+    if (!CreateConnection(connectOpt))
+    {
+        DestroyConnection();
+        return false;
+    }
     return true;
 }
 
@@ -108,6 +97,7 @@ void IPureClient::Disconnect()
 {
     net_Connected = EnmConnectionWait;
     net_Syncronised = false;
+    net_Disconnected = true;
 
     DestroyConnection();
 }
@@ -118,20 +108,16 @@ void IPureClient::Disconnect()
 #pragma region recieve
 void IPureClient::OnMessage(void * data, u32 size)
 {
-    // One of the messages - decompress it
+    if (size < sizeof(u16))
+        return;
+
     net_Queue.Lock();
     NET_Packet* P = net_Queue.Create();
 
     P->construct(data, size);
     P->timeReceive = timeServer_Async();
 
-    u16 m_type;
-    P->r_begin(m_type);
     net_Queue.Unlock();
-}
-void IPureClient::ReceiveLocalPacket(const void* data, u32 size)
-{
-    _Recieve(data, size, 0);
 }
 #pragma endregion
 
@@ -163,12 +149,6 @@ void IPureClient::Flush_Send_Buffer()
 #pragma region time correct
 bool IPureClient::net_Syncronize()
 {
-    if (UseDirectConnection())
-    {
-        net_Syncronised = true;
-        return true;
-    }
-
     if (!IsConnectionInit() || net_Disconnected)
         return false;
 
@@ -231,15 +211,7 @@ bool IPureClient::net_HasBandwidth()
     if (psNET_ClientUpdate != 0) dwInterval = 1000 / psNET_ClientUpdate;
     if (psNET_Flags.test(NETFLAG_MINIMIZEUPDATES)) dwInterval = 1000; // approx 3 times per second
 
-    if (UseDirectConnection())
-    {
-        if (0 != psNET_ClientUpdate && (dwTime - net_Time_LastUpdate) > dwInterval)
-        {
-            net_Time_LastUpdate = dwTime;
-            return true;
-        }
-    }
-    else if (0 != psNET_ClientUpdate && (dwTime - net_Time_LastUpdate) > dwInterval)
+    if (0 != psNET_ClientUpdate && (dwTime - net_Time_LastUpdate) > dwInterval)
     {
         R_ASSERT(IsConnectionInit());
 
@@ -291,42 +263,26 @@ bool IPureClient::CreateConnection(ConnectionOptions & connectOpt)
 {
     m_bWasConnected = false;
     m_bGameDescriptionRecieved = false;
-    m_bServerClient = false;
     m_steamTransport = false;
-    m_pInterface = SteamNetworkingSockets();
-
-    if (m_pInterface != nullptr)
+    SteamNetworkingIdentity identity;
+    identity.Clear();
+    if (!identity.SetGenericString(connectOpt.server_pass))
     {
-        // server client
-        SteamNetworkingIdentity identity;
-        m_pInterface->GetIdentity(&identity);
-        R_ASSERT2(identity.IsLocalHost(), "! [NET_Client] Interface is initialized and identity is not localhost!");
-        m_bServerClient = true;
+        Msg("! [NET_Client] server password is too long!");
+        return false;
     }
-    else
+
+    SteamDatagramErrMsg errMsg;
+    if (!GameNetworkingSockets_Init(&identity, errMsg))
     {
-        SteamNetworkingIdentity identity;
-        identity.Clear();
-        if (!identity.SetGenericString(connectOpt.server_pass))
-        {
-            Msg("! [NET_Client] server password is too long!");
-            return false;
-        }
-
-        SteamDatagramErrMsg errMsg;
-        if (!GameNetworkingSockets_Init(&identity, errMsg))
-        {
-            Msg("! [NET_Client] GameNetworkingSockets_Init failed.  %s", errMsg);
-            return false;
-        }
-
-        m_pInterface = SteamNetworkingSockets();
-
-        if (m_pInterface == nullptr)
-        {
-            Msg("! [NET_Client] Server interface is NULL");
-            return false;
-        }
+        Msg("! [NET_Client] GameNetworkingSockets_Init failed. %s", errMsg);
+        return false;
+    }
+    m_pInterface = SteamNetworkingSockets();
+    if (!m_pInterface)
+    {
+        GameNetworkingSockets_Kill();
+        return false;
     }
 
     SteamNetworkingIPAddr serverAddr;
@@ -399,7 +355,7 @@ void IPureClient::DestroyConnection()
     m_user_pass.clear();
     m_server_pass.clear();
 
-    if (!m_bServerClient && !m_steamTransport)
+    if (!m_steamTransport)
         GameNetworkingSockets_Kill();
 }
 

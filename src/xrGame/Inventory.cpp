@@ -958,10 +958,8 @@ CInventoryItem* CInventory::ItemFromSlot(u16 slot) const
 void CInventory::SendActionEvent(u16 cmd, u32 flags)
 {
     CActor* pActor = m_pOwner ? m_pOwner->cast_actor() : nullptr;
-    if (!pActor)
-    {
+    if (!pActor || !g_pGameLevel || pActor != Level().CurrentControlEntity() || !OnClient())
         return;
-    }
 
     NET_Packet P;
     pActor->u_EventGen(P, GE_INV_ACTION, pActor->ID());
@@ -975,8 +973,9 @@ void CInventory::SendActionEvent(u16 cmd, u32 flags)
 bool CInventory::Action(u16 cmd, u32 flags)
 {
     CActor* pActor = m_pOwner->cast_actor();
+    const bool localActor = g_pGameLevel && pActor && pActor == Level().CurrentControlEntity();
 
-    if (pActor)
+    if (localActor)
     {
         switch (cmd)
         {
@@ -991,7 +990,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
         }
     }
 
-    if (g_pGameLevel && OnClient() && pActor)
+    if (localActor && OnClient())
     {
         switch (cmd)
         {
@@ -1010,6 +1009,12 @@ bool CInventory::Action(u16 cmd, u32 flags)
             return true;
         }break;
 
+        case kDETECTOR:
+        {
+            if (flags & CMD_START)
+                SendActionEvent(cmd, flags);
+            break;
+        }
         case kWPN_NEXT:
         case kWPN_RELOAD:
         case kWPN_FIRE:
@@ -1041,7 +1046,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
     case kWPN_6:
     {
         b_send_event = true;
-        if (cmd == kWPN_6 && !IsGameTypeSingleCompatible())
+        if (cmd == kWPN_6 && !IsGameTypeSingle())
         {
             return false;
         }
@@ -1085,7 +1090,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
     }
 
 
-    if (b_send_event && g_pGameLevel && OnClient() && pActor)
+    if (b_send_event && localActor && OnClient())
     {
         const u16 slotForDevice = InventoryWeaponHotkeyToInventorySlot(cmd);
         // Pavel: для ножа и болта нам не нужны проверки
@@ -1138,7 +1143,7 @@ void CInventory::ActiveWeapon(u16 slot)
     // weapon is in active slot
     if (GetActiveSlot() == slot && ActiveItem())
     {
-        if (IsGameTypeSingleCompatible())
+        if (IsGameTypeSingle())
         {
             Activate(NO_ACTIVE_SLOT);
         }

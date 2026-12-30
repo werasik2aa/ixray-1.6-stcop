@@ -2091,7 +2091,7 @@ void CUICompassBar::Reset()
 
 void CUICompassBar::CacheGameTypeCompatibility()
 {
-    _isGameTypeSingleCompatible = IsGameTypeSingleCompatible();
+    _isGameTypeSingleCompatible = IsGameTypeSingle();
 }
 
 bool CUICompassBar::ShouldShowSpot(CMapLocation* loc, const Fvector& actorPos, const shared_str& levelName,

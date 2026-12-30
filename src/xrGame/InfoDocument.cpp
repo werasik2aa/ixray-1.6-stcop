@@ -4,6 +4,7 @@
 ///////////////////////////////////////////////////////////////
 #include "StdAfx.h"
 #include "InfoDocument.h"
+#include "Level.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "PDA.h"
 #include "InventoryOwner.h"
@@ -63,15 +64,8 @@ void CInfoDocument::OnH_A_Chield()
     if (!pInvOwner) return;
 
     //создать и отправить пакет о получении новой информации
-    if (m_Info.size())
-    {
-        NET_Packet P;
-        u_EventGen(P,GE_INFO_TRANSFER, H_Parent()->ID());
-        P.w_object_id(ID()); //отправитель
-        P.w_stringZ(m_Info); //сообщение
-        P.w_u8(1); //добавление сообщения
-        u_EventSend(P);
-    }
+    if (OnServer() && m_Info.size())
+        pInvOwner->TransferInfo(m_Info, true);
 }
 
 void CInfoDocument::OnH_B_Independent(bool just_before_destroy)

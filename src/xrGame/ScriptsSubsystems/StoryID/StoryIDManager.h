@@ -1,13 +1,20 @@
 #pragma once
 #include "script_game_object.h"
 
+class xrServer;
+class ClientID;
+
 class CScriptStoryIDManager
 {
     xr_hash_map<ALife::_OBJECT_ID, shared_str> m_containers_by_id;
     xr_string_map<shared_str, ALife::_OBJECT_ID> m_containers_by_script_story_id;
     mutable xrSRWLock m_containers_lock;
+    bool m_dirty = true;
 
     CScriptStoryIDManager() = default;
+#if defined(IXRAY_UNIT_TEST)
+    friend struct ScriptStoryIDManagerTest;
+#endif
 
 public:
 
@@ -21,6 +28,9 @@ public:
     void Unregister(const char* script_story_id);
     ALife::_OBJECT_ID GetID(const char* script_story_id) const;
     const char* GetID(ALife::_OBJECT_ID obj_id) const;
+
+    void net_Export(xrServer& server, ClientID id, bool broadcast = false);
+    void net_Import(NET_Packet& P);
 
     static CScriptStoryIDManager& GetInstance();
     static void VerifiedRegisterObject(CSE_Abstract* se_obj);

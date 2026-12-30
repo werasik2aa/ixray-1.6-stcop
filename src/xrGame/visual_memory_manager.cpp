@@ -239,6 +239,10 @@ bool CVisualMemoryManager::visible_right_now(const CGameObject *game_object) con
 
 bool CVisualMemoryManager::visible_now(const CGameObject *game_object) const
 {
+    if (OnClient() && m_stalker && m_stalker->Remote() &&
+        smart_cast<const CActor*>(game_object))
+        return m_stalker->sees_remote_player(game_object->ID());
+
     if (!m_objects)
     {
         // --> owner is dead

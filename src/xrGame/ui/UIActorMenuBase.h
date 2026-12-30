@@ -219,7 +219,6 @@ protected:
     void BindDragDropListEvents(CUIDragDropListEx* lst);
 
     void TransferItems(CUIDragDropListEx* pSellList, CUIDragDropListEx* pBuyList, CTrade* pTrade, bool bBuying);
-    void TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDropListEx* pBuyList, CTrade* pTrade, bool bBuying);
 
     xr_vector<EDDListType> m_allowed_drops [iListTypeMax];
     bool AllowItemDrops(EDDListType from, EDDListType to);

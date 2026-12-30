@@ -1,7 +1,6 @@
 #pragma once
 #include "NET_Shared.h"
 #include "ip_filter.h"
-#include "PlayersMonitor.h"
 #include "IClient.h"
 
 #ifdef XR_MP_BUILD
@@ -47,19 +46,6 @@ public:
 
 // -----------------------------------------------------------------------------
 
-struct ClientIdSearchPredicate
-{
-    ClientID clientId;
-    ClientIdSearchPredicate(ClientID clientIdToSearch) :
-        clientId(clientIdToSearch)
-    {
-    }
-    inline bool operator()(IClient* client) const
-    {
-        return client->ID == clientId;
-    }
-};
-
 // -----------------------------------------------------------------------------
 struct ServerMessage
 {
@@ -86,7 +72,6 @@ protected:
 
     xr_string m_server_password;
     u32 m_max_players = 0;
-    bool m_bServerClientConnected = false;
 
 private:
     struct Connection
@@ -100,13 +85,10 @@ private:
     u32 m_next_client_id = 1;
     Connection* FindConnection(ISteamNetworkingSockets* sockets, HSteamNetConnection handle);
     Connection* FindConnection(ClientID id);
-    xr_vector<SClientConnectData> m_pending_clients;
 
     void ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetConnectionStatusChangedCallback_t* info);
     void FinishConnection(SClientConnectData &cl_data);
 
-    void AddPendingClient(SClientConnectData &cl_data);
-    void HandlePendingClients();
     void OnClientDataReceived(ISteamNetworkingSockets* sockets, HSteamNetConnection connection, const SteamNetworkingIdentity& identity, MSYS_CLIENT_DATA* data);
     bool IsPasswordValid(const SteamNetworkingIdentity& identity) const;
 
@@ -124,10 +106,6 @@ public:
 #endif
 public:
 
-private:
-#ifdef DEBUG
-    bool sender_functor_invoked;
-#endif
 public:
     GameDescriptionData m_game_description;
 
@@ -136,7 +114,8 @@ protected:
     ip_filter m_ip_filter;
 
     IClient* SV_Client;
-    PlayersMonitor net_players;
+    xrCriticalSection csPlayers;
+    xr_vector<IClient*> net_players;
 
     xrCriticalSection csMessage;
     xrCriticalSection csMessagesQueue;
@@ -147,8 +126,6 @@ protected:
     bool m_bDedicated;
 
     shared_str connect_options;
-    bool DirectConnection = false;
-    bool DirectConnectionConfigured = false;
 
     // statistic
     IServerStatistic stats;
@@ -207,8 +184,6 @@ public:
 #endif
     bool CreateServer(shared_str& session_name, GameDescriptionData& game_descr);
     void Disconnect();
-    void SetDirectConnection(bool enabled) { DirectConnection = enabled; DirectConnectionConfigured = true; }
-    bool UseDirectConnection() const { return DirectConnectionConfigured ? DirectConnection : psNET_direct_connect; }
 
     IClient* ID_to_client(ClientID ID, bool ScanAll = false);
 
@@ -252,9 +227,20 @@ public:
 
     IC const shared_str& GetConnectOptions() const { return connect_options; }
 
-    IC u32 GetClientsCount() { return net_players.ClientsCount(); };
+    u32 GetClientsCount()
+    {
+        xrCriticalSectionGuard guard(csPlayers);
+        return u32(net_players.size());
+    }
     IC IClient* GetServerClient() { return SV_Client; };
-    IC IClient* GetClientByID(ClientID clientId) { return net_players.GetFoundClient(ClientIdSearchPredicate(clientId)); };
+    IClient* GetClientByID(ClientID id)
+    {
+        xrCriticalSectionGuard guard(csPlayers);
+        for (IClient* client : net_players)
+            if (client->ID == id)
+                return client;
+        return nullptr;
+    }
 
 #ifdef XR_MP_BUILD
     virtual bool GetClientAddress(ClientID ID, ip_address& Address, DWORD* pPort = NULL);
@@ -274,19 +260,27 @@ public:
 
 
     template<typename SearchPredicate>
-    IClient* FindClient(SearchPredicate const & predicate) { return net_players.GetFoundClient(predicate); }
+    IClient* FindClient(const SearchPredicate& predicate)
+    {
+        xrCriticalSectionGuard guard(csPlayers);
+        for (IClient* client : net_players)
+            if (predicate(client))
+                return client;
+        return nullptr;
+    }
+
     template<typename ActionFunctor>
-    void ForEachClientDo(ActionFunctor & action) { net_players.ForEachClientDo(action); }
+    void ForEachClientDo(ActionFunctor& action)
+    {
+        xrCriticalSectionGuard guard(csPlayers);
+        for (IClient* client : net_players)
+            action(client);
+    }
+
     template<typename SenderFunctor>
-    void ForEachClientDoSender(SenderFunctor & action) {
-        csMessage.Enter();
-#ifdef DEBUG
-        sender_functor_invoked = true;
-#endif //#ifdef DEBUG
-        net_players.ForEachClientDo(action);
-#ifdef DEBUG
-        sender_functor_invoked = false;
-#endif //#ifdef DEBUG
-        csMessage.Leave();
+    void ForEachClientDoSender(SenderFunctor& action)
+    {
+        xrCriticalSectionGuard guard(csMessage);
+        ForEachClientDo(action);
     }
 };

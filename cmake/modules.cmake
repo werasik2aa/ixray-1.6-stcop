@@ -34,7 +34,7 @@ if(IXRAY_PHYSICS_BACKEND STREQUAL "Box3D")
     include("${CMAKE_MODULE_PATHEX}/Box3D.cmake")
 endif()
 
-if (IXRAY_MP)
+if (IXRAY_NETWORK_SUPPORTED)
     include("${CMAKE_MODULE_PATHEX}/GameNetworkingSockets.cmake")
     include("${CMAKE_MODULE_PATHEX}/Opus.cmake")
     include("${CMAKE_MODULE_PATHEX}/SpeexDSP.cmake")

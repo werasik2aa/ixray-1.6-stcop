@@ -260,9 +260,17 @@ void CObjectList::Update(bool bForce)
         }
     }
 
-    // Destroy
+    DestroyQueued();
+}
+
+void CObjectList::DestroyQueued()
+{
     if (!destroy_queue.empty())
     {
+        // The teardown path can drain the destruction queue without a frame update.
+        m_crows[0].insert(m_crows[0].end(), m_crows[1].begin(), m_crows[1].end());
+        m_crows[1].clear();
+
         // Info
         for (Objects::iterator oit=objects_active.begin(); oit!=objects_active.end(); oit++)
         {
@@ -283,7 +291,8 @@ void CObjectList::Update(bool bForce)
 
         for (CObject* obj : destroy_queue)
         {
-            g_hud->net_Relcase(obj);
+            if (g_hud)
+                g_hud->net_Relcase(obj);
             g_pGameLevel->SoundEvent_net_Relcase(obj);
         }
 
@@ -359,10 +368,8 @@ u32 CObjectList::net_Export(NET_Packet& P, u32 start, u32 end)
         P.w_chunk_open16(chunk);
         P.w_object_id(object->ID());
         object->net_Export(P);
-        if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-            object->SyncWrite(P);
 
-        if (P.w_tell() - chunk + sizeof(u16) >= NET_PacketSizeLimit)
+        if (P.w_tell() - chunk - sizeof(u16) > u16(-1))
         {
             Msg("! Object %u update exceeds packet limit", object->ID());
             P.B.data.resize(chunk);
@@ -379,7 +386,7 @@ u32 CObjectList::net_Export(NET_Packet& P, u32 start, u32 end)
         if (g_Dump_Export_Obj)
             Msg("* %s : %u", *object->cNameSect(), P.w_tell() - chunk - sizeof(u16));
 
-        if (P.w_tell() >= NET_PacketSizeLimit / 2)
+        if (P.w_tell() >= NET_PacketBatchSize)
             return start + 1;
     }
     return start;
@@ -403,8 +410,6 @@ void CObjectList::net_Import(NET_Packet& P)
         if (CObject* object = net_Find(P.r_object_id()))
         {
             object->net_Import(P);
-            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-                object->SyncRead(P);
             if (g_Dump_Import_Obj)
                 Msg("* %s : %u", *object->cNameSect(), size);
         }

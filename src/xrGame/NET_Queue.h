@@ -8,7 +8,7 @@ extern int g_dwEventDelay;
 class NET_Event
 {
 public:
-    u16 ID;
+    u16 pktype;
     u32 timestamp;
     u16 type;
     ALife::_OBJECT_ID destination;
@@ -17,8 +17,8 @@ public:
     void import(NET_Packet& P)
     {
         data.clear();
-        P.r_begin(ID); //VERIFY(M_EVENT==ID);
-        switch (ID)
+        P.r_begin(pktype); //VERIFY(M_EVENT==ID);
+        switch (pktype)
         {
         case M_SPAWN:
             {
@@ -125,10 +125,10 @@ public:
     {
         return queue.front();
     }
-    IC void get(u16& ID, ALife::_OBJECT_ID& dest, u16& type, NET_Packet& P)
+    IC void get(u16& pktype, ALife::_OBJECT_ID& dest, u16& type, NET_Packet& P)
     {
         const NET_Event& E = *queue.begin();
-        ID = E.ID;
+        pktype = E.pktype;
         dest = E.destination;
         type = E.type;
         E.implication(P);

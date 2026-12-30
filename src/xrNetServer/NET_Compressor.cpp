@@ -54,23 +54,21 @@ NET_Compressor::~NET_Compressor()
     }
 }
 
-u16 NET_Compressor::compressed_size(const u32 &count)
+u32 NET_Compressor::compressed_size(const u32 &count)
 {
 #if NET_USE_COMPRESSION
 
     #if NET_USE_LZO_COMPRESSION
-        u32 result = rtc_csize(count) + 1;
+        u32 result = count + count / 16 + 64 + 3 + 1 + sizeof(u32);
     #else // NET_USE_LZO_COMPRESSION
         u32 result = 64 + (count/8 + 1)*10;
     #endif // NET_USE_LZO_COMPRESSION
 
-    R_ASSERT(result <= u32(u16(-1)));
-
-    return ((u16)result);
+    return result;
 
 #else
 
-    return ((u16)count);
+    return count;
 
 #endif // #if NET_USE_COMPRESSION
 }
@@ -78,7 +76,7 @@ u16 NET_Compressor::compressed_size(const u32 &count)
 XRNETSERVER_API bool g_net_compressor_enabled = false;
 XRNETSERVER_API bool g_net_compressor_gather_stats = false;
 
-u16 NET_Compressor::Compress(BYTE* dest, const u32 &dest_size, BYTE* src, const u32 &count)
+u32 NET_Compressor::Compress(BYTE* dest, const u32 &dest_size, BYTE* src, const u32 &count)
 {
     SCompressorStats::SStatPacket* _p = nullptr;
     bool b_compress_packet = (count>36);
@@ -96,7 +94,7 @@ u16 NET_Compressor::Compress(BYTE* dest, const u32 &dest_size, BYTE* src, const 
 #if !NET_USE_COMPRESSION
 
     CopyMemory(dest,src,count);
-    return (u16(count));
+    return count;
 
 #else // !NET_USE_COMPRESSION
 
@@ -109,7 +107,7 @@ u16 NET_Compressor::Compress(BYTE* dest, const u32 &dest_size, BYTE* src, const 
         offset += sizeof(u32);
     #endif // NET_USE_COMPRESSION_CRC
 
-    if (!psNET_direct_connect && g_net_compressor_enabled && b_compress_packet)
+    if (g_net_compressor_enabled && b_compress_packet)
     {
         CS.Enter();
         compressed_size = offset + ENCODE(dest+offset, dest_size-offset, src, count);
@@ -167,14 +165,14 @@ u16 NET_Compressor::Compress(BYTE* dest, const u32 &dest_size, BYTE* src, const 
     if (g_net_compressor_gather_stats && b_compress_packet)
         _p->compressed_size += compressed_size;
 
-    return (u16(compressed_size));
+    return compressed_size;
 
 #endif // if !NET_USE_COMPRESSION
 }
 
 
 
-u16 NET_Compressor::Decompress(BYTE* dest, const u32 &dest_size, BYTE* src, const u32 &count)
+u32 NET_Compressor::Decompress(BYTE* dest, const u32 &dest_size, BYTE* src, const u32 &count)
 {
     VERIFY(dest);
     VERIFY(src);
@@ -198,7 +196,7 @@ u16 NET_Compressor::Decompress(BYTE* dest, const u32 &dest_size, BYTE* src, cons
 
     CopyMemory(dest,src,count);
 
-    return (u16(count));
+    return count;
 
 #else
 
@@ -211,7 +209,7 @@ u16 NET_Compressor::Decompress(BYTE* dest, const u32 &dest_size, BYTE* src, cons
         }
 
         CopyMemory(dest, src + 1, raw_size);
-        return u16(raw_size);
+        return raw_size;
     }
 
     if (*src != NET_TAG_COMPRESSED)
@@ -245,7 +243,7 @@ u16 NET_Compressor::Decompress(BYTE* dest, const u32 &dest_size, BYTE* src, cons
     u32 uncompressed_size = DECODE(dest, dest_size, src+offset, count-offset);
     CS.Leave();
 
-    return (u16(uncompressed_size));
+    return uncompressed_size;
 
 #endif // !NET_USE_COMPRESSION
 }

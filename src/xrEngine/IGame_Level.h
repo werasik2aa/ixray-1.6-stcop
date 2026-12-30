@@ -22,6 +22,7 @@ class CEnvironment;
 class CScriptEngine;
 class IPHWorld;
 class IGame_CustomUI;
+class IGame_Actor;
 namespace Feel { class ENGINE_API Sound; }
 
 class ENGINE_API CServerInfo
@@ -206,6 +207,7 @@ public:
     virtual ~IGame_Level() noexcept override;
 
     virtual shared_str name() const = 0;
+    virtual IGame_Actor* GetActorInterface() const { return nullptr; }
     virtual void GetLevelInfo(CServerInfo* si) = 0;
 
     virtual u64 GetGameTime() { return 0; }

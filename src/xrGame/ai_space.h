@@ -46,7 +46,6 @@ private:
     xr_shared_ptr<CScriptEngine> SharedScriptEngine;
     CStalkerAnimationDataStorage* AnimationData = nullptr;
     bool m_owns_script_engine;
-    bool m_alife_borrowed = false;
     bool m_game_graph_enabled = true;
     bool m_cross_table_enabled = true;
     IGameLevelCrossTable m_empty_cross_table;
@@ -73,7 +72,6 @@ public:
             void DropLevelPreload();
     virtual ~CAI_Space();
             void init(bool dedicatedScriptEngine = false);
-            void SetAlifeBorrowed(CALifeSimulator* simulator);
             void SetSharedScriptEngine(xr_shared_ptr<CScriptEngine> engine) { SharedScriptEngine = std::move(engine); }
             xr_shared_ptr<CScriptEngine> GetSharedScriptEngine() const { return SharedScriptEngine; }
             bool LoadGameGraph(IReader& stream);

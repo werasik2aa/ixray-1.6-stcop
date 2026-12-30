@@ -329,7 +329,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
 
     if (UICost)
     {
-        if (IsGameTypeSingleCompatible() && item_price != u32(-1) && pInvItem->IsDrawCost())
+        if (IsGameTypeSingle() && item_price != u32(-1) && pInvItem->IsDrawCost())
         {
             xr_sprintf(str, "%u RU", item_price);// will be owerwritten in multiplayer
             UICost->SetText(str);
@@ -353,7 +353,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
         UICondProgresBar->SetProgressPos(cond * 100.0f + 1.0f - EPS);
     }
 
-    if (UITradeTip && IsGameTypeSingleCompatible())
+    if (UITradeTip && IsGameTypeSingle())
     {
         pos.y = UITradeTip->GetWndPos().y;
         if (UIWeight && m_complex_desc)

@@ -1009,8 +1009,7 @@ void EScene::OnFrame()
 	{
 		if (MainForm->GetTopBarForm()->UseCameraPosForActor)
 		{
-			CLASS_ID CLS = TEXT2CLSID("S_ACTOR");
-			IGame_Actor* GameActor = (IGame_Actor*)g_pGameLevel->Objects.FindObjectByCLS_ID(CLS);
+			IGame_Actor* GameActor = GetGameActor();
 
 			if (GameActor == nullptr)
 				return;
@@ -1018,7 +1017,7 @@ void EScene::OnFrame()
 			string128 Command = {};
 			xr_sprintf(Command, "set_actor_position %.3f, %.3f, %.3f", ActorNewPos.x, ActorNewPos.y, ActorNewPos.z);
 			Console->Execute(Command);
-			GActorInterface->cam_Active()->Set(-ActorNewDir.x, 0, 0);
+			GameActor->cam_Active()->Set(-ActorNewDir.x, 0, 0);
 
 			IsAppliedPos = true;
 		}

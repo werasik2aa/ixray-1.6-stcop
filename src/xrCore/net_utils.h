@@ -6,7 +6,8 @@
 
 #pragma pack(push,1)
 
-constexpr u32 NET_PacketSizeLimit = 16*1024;
+constexpr u32 NET_PacketSizeLimit = 512 * 1024;
+constexpr u32 NET_PacketBatchSize = NET_PacketSizeLimit / 2;
 
 struct XRCORE_API IIniFileStream
 {
@@ -63,22 +64,33 @@ if(inistream)\
 // Если это не сработает - ну это пиздец...
 class NET_Packet_byte_vector_pool // Попробовать сделать пулл буферов, мб деаллокация починится и перф улучшится
 {
+    static constexpr size_t MinBufferSize = 256;
+    static constexpr size_t MaxCachedSize = 16 * 1024;
+    static constexpr size_t CacheClasses = 7;
     static constexpr size_t MaxCachedBuffers = 64;
-    xr_queue<BYTE*> buffers;
+    xr_queue<BYTE*> buffers[CacheClasses];
     xrCriticalSection mutex;
 
     NET_Packet_byte_vector_pool() = default;
+    friend class NET_Packet_byte_vector;
 
-    IC size_t CalculateSize(size_t DesiredSize)
+    static size_t CalculateSize(size_t DesiredSize)
     {
-        if (DesiredSize <= NET_PacketSizeLimit)
-            return NET_PacketSizeLimit;
+        size_t size = MinBufferSize;
+        while (size < DesiredSize && size < MaxCachedSize)
+            size *= 2;
+        return std::max(size, DesiredSize);
+    }
 
-        const size_t remainder = DesiredSize % NET_PacketSizeLimit;
-        if (!remainder)
-            return DesiredSize;
-        const size_t padding = NET_PacketSizeLimit - remainder;
-        return DesiredSize <= std::numeric_limits<size_t>::max() - padding ? DesiredSize + padding : DesiredSize;
+    static size_t CacheClass(size_t size)
+    {
+        size_t index = 0;
+        while (size > MinBufferSize)
+        {
+            size /= 2;
+            ++index;
+        }
+        return index;
     }
 
 public:
@@ -121,9 +133,7 @@ public:
 
 struct NET_Buffer
 {
-    //xr_vector<BYTE>	data;
     NET_Packet_byte_vector data;
-    NET_Buffer() { data.reserve(NET_PacketSizeLimit);}
 };
 
 class XRCORE_API NET_Packet
@@ -156,8 +166,9 @@ public:
     {
         R_ASSERT(inistream==NULL || w_allow);
         VERIFY(p && count);
-        auto OldSize = B.data.size();
-        B.data.resize(OldSize+count); // TODO: Will this trigger frequent reallocations?
+        const size_t OldSize = B.data.size();
+        R_ASSERT(OldSize <= u32(-1) && count <= u32(-1) - OldSize);
+        B.data.resize(OldSize + count);
         CopyMemory(B.data.data()+OldSize, p, count);
     }
 
@@ -194,6 +205,7 @@ public:
     IC void w_u8(u8 a) { W_guard g(&w_allow); w(&a,1); INI_W(w_u8(a)); } // byte (1b)
     IC void w_s8(s8 a) { W_guard g(&w_allow); w(&a,1); INI_W(w_s8(a)); } // byte (1b)
 
+    IC void w_bool(bool value) { w_u8(value ? 1 : 0); }
     IC void w_object_id(ALife::_OBJECT_ID id) { w_u32(id); }
 
     IC void w_object_ids(const ALife::OBJECT_VECTOR& ids, bool legacy = false)
@@ -289,7 +301,7 @@ public:
     IC void w_chunk_close16(u32 position)
     {
         u32 size = u32(w_tell() - position) - sizeof(u16);
-        VERIFY(size < 65536);
+        R_ASSERT(size < 65536);
         u16 _size = (u16)size;
         w_seek(position,&_size,sizeof(_size));
         INI_ASSERT(w_chunk_close16)
@@ -319,7 +331,7 @@ public:
     {
         R_ASSERT(inistream==NULL);
         VERIFY(p && count);
-        I_ASSERT_M(B.data.size() >= r_pos + count, "NET_Packet invalid read action: current read pos [%d], read size [%d], containter size [%d]", r_pos, count, B.data.size());
+        R_ASSERT(r_pos <= B.data.size() && count <= B.data.size() - r_pos);
         CopyMemory(p,B.data.data() + r_pos,count);
         r_pos += count;
         VERIFY(r_pos<=B.data.size());
@@ -356,6 +368,7 @@ public:
     u8 r_u8();
     s8 r_s8();
 
+    IC bool r_bool() { return r_u8() != 0; }
     IC ALife::_OBJECT_ID r_object_id() { return r_u32(); }
 
     IC void r_object_ids(ALife::OBJECT_VECTOR& ids, bool legacy = false)

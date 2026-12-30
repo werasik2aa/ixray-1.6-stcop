@@ -19,11 +19,12 @@ u32 NET_Packet::r_begin(u16& type) // returns time of receiving
 
 NET_Packet_byte_vector_pool::~NET_Packet_byte_vector_pool()
 {
-    while (!buffers.empty())
-    {
-        xr_free(buffers.front());
-        buffers.pop();
-    }
+    for (auto& bucket : buffers)
+        while (!bucket.empty())
+        {
+            xr_free(bucket.front());
+            bucket.pop();
+        }
 }
 
 NET_Packet_byte_vector_pool& NET_Packet_byte_vector_pool::GetInstance()
@@ -38,13 +39,14 @@ void NET_Packet_byte_vector_pool::Allocate(BYTE*& Target, size_t& GivenSize, siz
         Deallocate(Target, GivenSize);
 
     GivenSize = CalculateSize(DesiredSize);
-    if (GivenSize == NET_PacketSizeLimit)
+    if (GivenSize <= MaxCachedSize)
     {
         xrCriticalSectionGuard guard(mutex);
-        if (!buffers.empty())
+        auto& bucket = buffers[CacheClass(GivenSize)];
+        if (!bucket.empty())
         {
-            Target = buffers.front();
-            buffers.pop();
+            Target = bucket.front();
+            bucket.pop();
             return;
         }
     }
@@ -56,13 +58,14 @@ void NET_Packet_byte_vector_pool::Deallocate(BYTE*& Target, size_t& BufferSize)
     if (!Target)
         return;
 
-    if (BufferSize == NET_PacketSizeLimit)
+    if (BufferSize <= MaxCachedSize)
     {
+        std::memset(Target, 0, BufferSize);
         xrCriticalSectionGuard guard(mutex);
-        if (buffers.size() < MaxCachedBuffers)
+        auto& bucket = buffers[CacheClass(BufferSize)];
+        if (bucket.size() < MaxCachedBuffers)
         {
-            std::memset(Target, 0, BufferSize);
-            buffers.push(Target);
+            bucket.push(Target);
             Target = nullptr;
         }
     }
@@ -80,7 +83,7 @@ NET_Packet_byte_vector::~NET_Packet_byte_vector()
 
 NET_Packet_byte_vector::NET_Packet_byte_vector(const NET_Packet_byte_vector& other)
 {
-    if (other.Buff)
+    if (other.UsedSize)
     {
         reserve(other.UsedSize);
         std::memcpy(Buff, other.Buff, other.UsedSize);
@@ -93,18 +96,10 @@ NET_Packet_byte_vector& NET_Packet_byte_vector::operator=(const NET_Packet_byte_
     if (this == &other)
         return *this;
 
-    if (other.Buff)
-    {
-        reserve(other.UsedSize);
+    reserve(other.UsedSize);
+    if (other.UsedSize)
         std::memcpy(Buff, other.Buff, other.UsedSize);
-        UsedSize = other.UsedSize;
-    }
-    else
-    {
-        if (Buff)
-            NET_Packet_byte_vector_pool::GetInstance().Deallocate(Buff, BuffSize);
-        UsedSize = 0;
-    }
+    UsedSize = other.UsedSize;
     return *this;
 }
 
@@ -137,38 +132,40 @@ NET_Packet_byte_vector& NET_Packet_byte_vector::operator=(NET_Packet_byte_vector
 
 void NET_Packet_byte_vector::reserve(size_t size)
 {
-    if (!Buff)
+    if (size <= BuffSize)
+        return;
+
+    R_ASSERT(size <= u32(-1));
+    const size_t capacity = size_t(std::min<u64>(u32(-1), std::max<u64>(size, u64(BuffSize) * 2)));
+    if (BuffSize > NET_Packet_byte_vector_pool::MaxCachedSize)
     {
-        NET_Packet_byte_vector_pool::GetInstance().Allocate(Buff, BuffSize, size);
+        Buff = static_cast<BYTE*>(xr_realloc(Buff, capacity));
+        BuffSize = capacity;
         return;
     }
-    if (BuffSize < size)
+
+    BYTE* newBuffer = nullptr;
+    size_t newCapacity = 0;
+    NET_Packet_byte_vector_pool::GetInstance().Allocate(newBuffer, newCapacity, capacity);
+    if (Buff)
     {
-        BYTE* NewBuff = nullptr;
-        size_t NewBuffSize = size;
-        NET_Packet_byte_vector_pool::GetInstance().Allocate(NewBuff, NewBuffSize, size);
-        std::memcpy(NewBuff, Buff, UsedSize);
+        if (UsedSize)
+            std::memcpy(newBuffer, Buff, UsedSize);
         NET_Packet_byte_vector_pool::GetInstance().Deallocate(Buff, BuffSize);
-        Buff = NewBuff;
-        BuffSize = NewBuffSize;
     }
-    //BuffSize = size;
+    Buff = newBuffer;
+    BuffSize = newCapacity;
 }
 
 void NET_Packet_byte_vector::resize(size_t size)
 {
-    if (!Buff || BuffSize < size)
-    {
-        reserve(size);
-        UsedSize = size;
-        return;
-    }
+    reserve(size);
     UsedSize = size;
 }
 
 void NET_Packet::w_seek(u32 pos, const void* p, u32 count)
 {
-    VERIFY(p && count && (pos+count<=B.data.size()));
+    R_ASSERT(p && count && pos <= B.data.size() && count <= B.data.size() - pos);
     CopyMemory(B.data.data() + pos,p,count);
 //.	INI_ASSERT		(w_seek)
 }
@@ -177,7 +174,7 @@ void NET_Packet::r_seek(u32 pos)
 {
     INI_ASSERT(r_seek)
     // Seeking to the end is valid: scripts rewind empty packets with r_seek(0).
-    VERIFY(pos <= B.data.size());
+    R_ASSERT(pos <= B.data.size());
     r_pos = pos;
 }
 
@@ -202,8 +199,8 @@ u32 NET_Packet::r_elapsed()
 void NET_Packet::r_advance(u32 size)
 {
     INI_ASSERT(r_advance)
+    R_ASSERT(r_pos <= B.data.size() && size <= B.data.size() - r_pos);
     r_pos += size;
-    VERIFY(r_pos<=B.data.size());
 }
 
 // reading - utilities

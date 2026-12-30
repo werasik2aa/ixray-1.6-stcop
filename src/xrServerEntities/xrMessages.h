@@ -39,7 +39,7 @@ enum {
     M_STATISTIC_UPDATE_RESPOND,
     M_PLAYER_FIRE,
     M_MOVE_PLAYERS,
-    M_MOVE_ARTEFACTS,
+    M_RESERVED_MOVE_ARTEFACTS, // reserved wire slot; replicated by the object update
     M_MOVE_PLAYERS_RESPOND,
     M_REMOTE_CONTROL_AUTH,
     M_REMOTE_CONTROL_CMD,
@@ -49,6 +49,8 @@ enum {
     M_SCRIPT_EVENT,
     M_COMPRESSED_PACKET,
     M_GTIME_UPDATE,
+    M_SERVER_INFO_PORTIONS,
+    M_SV_STORY_IDS,
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -153,7 +155,7 @@ enum {
     GE_STALKER_DIALOG,
     GE_STALKER_ANIMATION,
     GE_TRADER_FLAGS,
-    GE_OBJECT_DESTROY, // permanent ALife removal, server to client only
+    GE_OBJECT_DESTROY, // server to client: bool permanent (true = remove CSE, false = offline)
 
     GE_FORCEDWORD = u32(-1)
 };
@@ -223,12 +225,7 @@ enum EGameMessages { //game_cl <----> game_sv messages
     GAME_EVENT_PLAYERS_INFO_REPLY,
 
     //-----------------------------------------
-    GAME_EVENT_MP_TRADE,
-    GAME_EVENT_MP_REPAIR,
-    GAME_EVENT_MP_REPAIR_SUCCESS,
-    GAME_EVENT_TRANSFER_MONEY,
-    GAME_EVENT_MP_ACTOR_SPAWN,
-    GAME_EVENT_MP_CAR_INPUT,
+    GAME_EVENT_MP_CAR_INPUT = GAME_EVENT_PLAYERS_INFO_REPLY + 6, // retired FreeMP event IDs stay reserved
     GAME_EVENT_MP_CAR_SEAT,
     GAME_EVENT_MP_CAR_STATE,
 

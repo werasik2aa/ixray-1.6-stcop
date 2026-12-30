@@ -105,15 +105,10 @@ void CInventoryOwner::reinit()
 bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
 {
     PROF_EVENT("CInventoryOwner::net_Spawn");
-    if (m_pTrade == nullptr)
-    {
+    if (!m_pTrade)
         m_pTrade = new CTrade(this);
-    }
 
-    if (m_trade_parameters)
-    {
-        xr_delete(m_trade_parameters);
-    }
+    xr_delete(m_trade_parameters);
 
     m_trade_parameters = new CTradeParameters(trade_section());
 
@@ -125,13 +120,13 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
         return false;
     }
 
-    CSE_Abstract* E = (CSE_Abstract*)(DC);
 
-    if (IsGameTypeSingleCompatible() || !smart_cast<CSE_ALifeCreatureActor*>(E))
+    CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(DC);
+    if (IsGameTypeSingle() || !actor)
     {
-        CSE_ALifeTraderAbstract* pTrader = nullptr;
-        if (E) pTrader = smart_cast<CSE_ALifeTraderAbstract*>(E);
-        if (!pTrader) return false;
+        CSE_ALifeTraderAbstract* pTrader = smart_cast<CSE_ALifeTraderAbstract*>(DC);
+        if (!pTrader)
+            return false;
 
         R_ASSERT(pTrader->character_profile().size());
 
@@ -139,7 +134,23 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
         CharacterInfo().Init(pTrader);
 
         //-------------------------------------
-        m_known_info_registry->registry().init(E->ID);
+        // The ALife story registry uses player entry 0 on every machine.
+        // NPCs retain their own records and old saves keep their timestamps.
+        auto& info_registry = m_known_info_registry->registry();
+        if (actor && ai().get_alife())
+        {
+            if (OnServer() && pThis == Actor() && DC->ID != 0 && info_registry.objects_ptr(DC->ID))
+            {
+                auto& previous = info_registry.objects(DC->ID);
+                auto& story = info_registry.objects(0);
+                for (const INFO_DATA& info : previous.Data)
+                    story.AddInfo(info.info_id, info.receive_time);
+                previous.Data.clear();
+            }
+            info_registry.init(0);
+        }
+        else
+            info_registry.init(DC->ID);
         //-------------------------------------
 
 
@@ -160,11 +171,13 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
     {
         CharacterInfo().m_SpecificCharacter.Load("mp_actor");
         CharacterInfo().InitSpecificCharacter("mp_actor");
-        CharacterInfo().m_SpecificCharacter.data()->m_sGameName = (E->name_replace()[0]) ? E->name_replace() : *pThis->cName();
-        m_game_name = (E->name_replace()[0]) ? E->name_replace() : *pThis->cName();
+        CharacterInfo().m_SpecificCharacter.data()->m_sGameName = (DC->name_replace()[0]) ? DC->name_replace() : *pThis->cName();
+        m_game_name = (DC->name_replace()[0]) ? DC->name_replace() : *pThis->cName();
+        m_game_name_str = m_game_name;
+        m_known_info_registry->registry().init(DC->ID);
     }
 
-    CharacterInfo().m_SpecificCharacter.updateMechanic(pSettings->read_if_exists<bool>(cast_game_object()->cNameSect(), "mechanic", SpecificCharacter().upgrade_mechanic()));
+    CharacterInfo().m_SpecificCharacter.updateMechanic(pSettings->read_if_exists<bool>(pThis->cNameSect(), "mechanic", SpecificCharacter().upgrade_mechanic()));
 
     if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID]) // required because use script story id from engine object
     {
@@ -172,7 +185,7 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
         if (ExternalStorageSect)
         {
             auto& Manager = CScriptStoryIDManager::GetInstance();
-            auto Sect = pSettings->r_section(ExternalStorageSect);
+            const auto& Sect = pSettings->r_section(ExternalStorageSect);
             for (auto& elem : Sect.Data)
             {
                 auto ID = Manager.GetID(elem.first.c_str());
@@ -191,7 +204,10 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
                     inventory().AddExternalStorage(elem.first, Casted);
                 } else
                 {
-                    auto seObj = ai().alife().objects().object(ID);
+                    if (!ai().get_alife())
+                        continue;
+
+                    auto seObj = ai().alife().objects().object(ID, true);
                     if (!I_ASSERT_M(seObj, "Unable to find server object with id [%d]", ID))
                     {
                         continue;
@@ -231,11 +247,6 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
                 }
             }
         }
-    }
-
-    if (!pThis->Local())
-    {
-        return true;
     }
 
     return true;

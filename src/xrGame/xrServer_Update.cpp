@@ -25,7 +25,6 @@
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -154,8 +153,6 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
         {
             E->net_Ready = true;
             E->UPDATE_Read(P);
-            if (game->Type() == eGameIDFreeMP)
-                E->SyncRead(P);
 
             R_ASSERT2(P.r_tell() == end, "Server object update payload mismatch");
         }
@@ -172,7 +169,7 @@ void xrServer::ServerSave(bool broadcast, bool forceLegacy)
     if (!host)
         return;
 
-    Level().ProcessPostponed(false);
+    Level().ProcessGameEvents(false);
 
     NET_Packet P;
     const u32 count = Level().Objects.o_count();

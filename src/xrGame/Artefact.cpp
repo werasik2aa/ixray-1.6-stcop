@@ -133,6 +133,64 @@ bool CArtefact::net_Spawn(CSE_Abstract* DC)
     return result;
 }
 
+bool CArtefact::net_Relevant()
+{
+    return OnServer() && (!H_Parent() || inherited::net_Relevant());
+}
+
+void CArtefact::net_Export(NET_Packet& P)
+{
+    if (H_Parent() || (PPhysicsShell() && PHGetSyncItemsNumber() && PHGetSyncItem(0)))
+    {
+        inherited::net_Export(P);
+        return;
+    }
+
+    // A resting artefact can lose its physics shell, but still needs a position update.
+    SPHNetState state;
+    state.position = Position();
+    state.quaternion.set(XFORM());
+    const auto items = state.update_mask(1);
+    P.w_u8(items.common);
+    state.net_Export(P, items.mask);
+    P.w_u8(0);
+}
+
+void CArtefact::net_Import(NET_Packet& P)
+{
+    if (!OnClient() || getDestroy())
+        return;
+
+    const u32 start = P.r_tell();
+    SPHNetState::mask_num_items items;
+    items.common = P.r_u8();
+    if (!items.common || H_Parent() ||
+        (PPhysicsShell() && (GameID() != eGameIDCaptureTheArtefact ||
+            (items.mask & SPHNetState::inventory_item_state_enabled))))
+    {
+        P.r_seek(start);
+        inherited::net_Import(P);
+        return;
+    }
+
+    SPHNetState state;
+    state.net_Import(P, items.mask, SPAWN_VERSION);
+    P.r_u8(); // physics shell active flag
+
+    // Do not interpolate back to the previous location after a server-side move.
+    if (m_net_updateData)
+    {
+        m_net_updateData->NET_IItem.clear();
+        if (m_activated)
+        {
+            processing_deactivate();
+            m_activated = false;
+        }
+    }
+    if (!Position().similar(state.position))
+        MoveTo(state.position);
+}
+
 void CArtefact::net_Destroy()
 {
     inherited::net_Destroy();
@@ -152,7 +210,7 @@ void CArtefact::OnH_A_Chield()
 
     StopLights();
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         SwitchAfParticles(false);
     }
@@ -395,13 +453,19 @@ void CArtefact::Show()
 
 void CArtefact::MoveTo(Fvector const & position)
 {
-    if (!PPhysicsShell())
+    if (H_Parent())
         return;
 
-    Fmatrix M = XFORM();
-    M.translate(position);
-    ForceTransform(M);
-    //m_bInInterpolation = false;
+    if (PPhysicsShell())
+    {
+        Fmatrix M = XFORM();
+        M.translate(position);
+        ForceTransform(M);
+    }
+    else
+        Position().set(position);
+
+    spatial_move();
 }
 
 void CArtefact::UpdateXForm()

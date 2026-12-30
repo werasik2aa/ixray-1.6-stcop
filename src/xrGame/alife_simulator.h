@@ -6,7 +6,6 @@
 //	Description : ALife Simulator
 ////////////////////////////////////////////////////////////////////////////
 #pragma once
-#include "alife_combat_manager.h"
 #include "alife_update_manager.h"
 #include "../xrScripts/script_export_space.h"
 
@@ -14,8 +13,7 @@
 #pragma warning(disable:4005)
 
 class CALifeSimulator :
-    public CALifeUpdateManager,
-    public CALifeCombatManager
+    public CALifeUpdateManager
 {
 protected:
     virtual void setup_simulator(CSE_ALifeObject *object) override;

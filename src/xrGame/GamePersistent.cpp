@@ -290,7 +290,7 @@ EGameIDs ParseStringToGameType(const char* str)
     else if (!xr_strcmp(str, "capturepoints"))
         return eGameIDCapturePoints;
     else if (!xr_strcmp(str, "freemp") || !xr_strcmp(str, "fmp"))
-        return eGameIDFreeMP;
+        return eGameIDSingle;
     else
         return eGameIDNoGame; //EGameIDs
 }
@@ -957,7 +957,6 @@ void CGamePersistent::OnEvent(EVENT E, u64 P1, u64 P2)
 
         LPSTR saved_name = (LPSTR)(P1);
 
-        Level().remove_objects(true);
         game_sv_Single* game = Level().Server->game != nullptr ? Level().Server->game->cast_game_sv_single() : nullptr;
         R_ASSERT(game);
         game->restart_simulator(saved_name);

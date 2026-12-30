@@ -15,7 +15,7 @@
 #include "../../Descs/AIStalkerDesc.h"
 #include "../../../xrScripts/script_export_space.h"
 
-#include "ai_stalker_state_net.h"
+#include "ai_stalker_animations.h"
 #include "ai_stalker_space.h"
 #include "ai_monster_space.h"
 #include "stalker_animation_names.h"
@@ -184,6 +184,7 @@ public:
 
 public:
     bool m_wounded;
+    xr_vector<ALife::_OBJECT_ID> m_visible_players;
 
 public:
                                         CAI_Stalker();
@@ -223,9 +224,8 @@ public:
 
     virtual void net_Export(NET_Packet& P) override;
     virtual void net_Import(NET_Packet& P) override;
+    bool sees_remote_player(ALife::_OBJECT_ID id) const;
 
-    virtual void SyncRead(NET_Packet& Packet) override;
-    virtual void SyncWrite(NET_Packet& Packet) override;
 
     virtual void net_Destroy() override;
     virtual void net_Save(NET_Packet& P) override;
@@ -339,13 +339,11 @@ public:
 public:
 
     // State Manager Se7Kills
-    aistalker_state_net state_manager;
+    StalkerMotionData m_net_motions;
 
     // NET EXPORT-IMPORT APPLY
-    u32 LastUpdateAnims = 0;
     Fmatrix UpdateMatrix;
 
-    void ApplyAnimation(StalkerMotionData& anims);
     void UpdateScriptAnim(NET_Packet& packet);
     virtual void make_Interpolation() override;
 

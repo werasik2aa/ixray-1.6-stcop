@@ -57,8 +57,7 @@ void CALifeGraphRegistry::update(CSE_ALifeDynamicObject *object)
 
     CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(object);
     const bool server = !g_pGameLevel || OnServer();
-    if (actor && !m_actor &&
-        (server || object->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER)))
+    if (actor && !m_actor && object->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
     {
         m_actor = actor;
         if (server && g_start_game_vertex_id)
@@ -284,6 +283,9 @@ void CALifeGraphRegistry::add(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_
 
 void CALifeGraphRegistry::remove(CSE_ALifeDynamicObject *object, GameGraph::_GRAPH_ID game_vertex_id, bool update)
 {
+    if (m_actor == object && !ai().alife().objects().object(object->ID, true))
+        m_actor = nullptr;
+
     if (object->used_ai_locations() && game_vertex_id < m_objects.size()) {
     #ifdef DEBUG
         if (psAI_Flags.test(aiALife)) {

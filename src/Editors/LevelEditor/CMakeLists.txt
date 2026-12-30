@@ -19,7 +19,6 @@ file(GLOB_RECURSE ELE_SOURCE_SHADER_EDITOR_FILES CONFIGURE_DEPENDS "ShaderEditor
 file(GLOB_RECURSE ELE_SOURCE_SERVER_ENTITIES_WRAPPER_FILES CONFIGURE_DEPENDS
     "../../xrServerEntities/server_entity_wrapper.h"
     "../../xrServerEntities/server_entity_wrapper.cpp"
-    "../../xrServerEntities/server_entity_wrapper_inline.h"
     )
 
 file(GLOB ELE_SOURCE_POSTPROCESS_FILES CONFIGURE_DEPENDS "../../xrGame/PostprocessAnimator.*")

@@ -25,7 +25,6 @@
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -44,45 +43,10 @@
 
 void xrServer::SLS_Clear()
 {
-    u32 mode = net_flags(true, true);
+    const u32 mode = net_flags(true, true);
     while (!entities.empty())
-    {
-        bool found = false;
-        xrS_entities::const_iterator I = entities.begin();
-        xrS_entities::const_iterator E = entities.end();
-        for (; I != E; ++I)
-        {
-            if ((*I).second->ID_Parent != ALife::INVALID_OBJECT_ID)
-            {
-                continue;
-            }
-            found = true;
-            Perform_destroy((*I).second, mode);
-            break;
-        }
-        if (!found) // R_ASSERT(found);
-        {
-            I = entities.begin();
-            E = entities.end();
-            for (; I != E; ++I)
-            {
-                if (I->second)
-                {
-                    Msg("! ERROR: can't destroy object [%d][%s] with parent [%d]",
-                        I->second->ID,
-                        I->second->s_name.size() ? I->second->s_name.c_str() : "unknown",
-                        I->second->ID_Parent
-                    );
-                }
-                else
-                {
-                    Msg("! ERROR: can't destroy entity [%d][?] with parent[?]", I->first);
-                }
-            }
-            Msg("! ERROR: FATAL: can't delete all entities !");
-            entities.clear();
-        }
-    }
+        Perform_destroy(entities.begin()->second, mode);
+
     LevelSpawnIds.clear();
 }
 

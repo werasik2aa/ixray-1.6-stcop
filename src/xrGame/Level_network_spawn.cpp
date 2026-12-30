@@ -19,7 +19,6 @@
 #include "alife_story_registry.h"
 #include "alife_simulator.h"
 #include "GameObject.h"
-#include "RemoteSmartZone.h"
 
 extern ENGINE_API bool g_appLoaded;
 
@@ -64,7 +63,7 @@ void SpawnVisuals::Request(CSE_Abstract* Entity)
 
 bool CLevel::IsSpawnReady(const NET_Event& Event)
 {
-    if (Event.ID != M_SPAWN)
+    if (Event.pktype != M_SPAWN)
     {
         PendingSpawnID = ALife::INVALID_OBJECT_ID;
         return true;
@@ -154,8 +153,6 @@ void CLevel::seobject_spawn(NET_Packet& P)
     if (E->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
         E->UPDATE_Read(P);
 
-    if (GameID() == eGameIDFreeMP && !P.r_eof())
-        E->SyncRead(P);
 
     E->m_wVersion = SPAWN_VERSION;
 
@@ -179,12 +176,11 @@ void CLevel::seobject_spawn(NET_Packet& P)
         return;
     }
 
-    if ((OnServer() && (!IsGameTypeSingle() || UseDirectConnection() || UseLocalTransport())) ||
-        (LevelDesc.RemoteTransport && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER)))
+    if (OnServer() && !IsGameTypeSingle())
         E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
 
     const bool offline = E->s_flags.is(M_SPAWN_OFFLINE);
-    if (OnClient() && IsGameTypeSingle() && !UseLocalTransport() && ai().get_alife())
+    if (OnClient() && IsGameTypeSingle() && ai().get_alife())
     {
         if (CSE_ALifeDynamicObject* dynamic = E->cast_alife_dynamic_object())
         {
@@ -290,16 +286,6 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
 //	Msg					("* CLIENT: Spawn: %s, ID=%d", *E->s_name, E->ID);
 #endif
 
-    if (!LevelDesc.Parallel)
-        psNET_Flags.set(NETFLAG_MINIMIZEUPDATES, IsGameTypeSingle() && UseDirectConnection());
-
-    if (LevelDesc.RemoteTransport && Server == nullptr && E->s_name == "actor")
-    {
-        const xrClientData* localClient = RemoteServerEndpoint() != nullptr ? RemoteServerEndpoint()->ID_to_client(RemoteClientID) : nullptr;
-        const bool isLocalPlayer = localClient != nullptr && localClient->owner != nullptr && localClient->owner->ID == E->ID;
-        E->s_flags.set(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER, isLocalPlayer);
-    }
-
     // A parallel (viewer) session must never spawn an object outside its own
     // bounds: the shared in-proc net layer can misroute a foreign (e.g. the
     // primary session's) spawn event into this level's queue, and spawning it
@@ -318,7 +304,7 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
     // Client spawn
 //	T.Start		();
     const shared_str serverSection = E->s_name;
-    if (IsGameTypeSingle() && !UseDirectConnection() && !UseLocalTransport() &&
+    if (IsGameTypeSingle() &&
         (serverSection == "actor" || serverSection == "mp_actor") && pSettings->section_exist("mp_actor"))
     {
         E->s_name = E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER) ? "actor" : "mp_actor";
@@ -417,21 +403,6 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
     //---------------------------------------------------------
     Game().OnSpawn(O);
     O->net_AfterSpawn(E);
-}
-
-CSE_ALifeSmartZone* CLevel::RemoteSmartZoneProxy(CSE_ALifeSmartZone* object, CLevel* serverLevel)
-{
-    if (object == nullptr || serverLevel == nullptr || serverLevel == this)
-        return object;
-    xr_unique_ptr<CRemoteSmartZone>& proxy = RemoteSmartZones[object->ID];
-    if (proxy == nullptr)
-    {
-        xr_unique_ptr<CRemoteSmartZone> candidate = xr_make_unique<CRemoteSmartZone>();
-        if (!candidate->Initialize(object, serverLevel))
-            return nullptr;
-        proxy = std::move(candidate);
-    }
-    return proxy.get();
 }
 
 CSE_Abstract *CLevel::spawn_item(const char* section, const Fvector &position, u32 level_vertex_id, ALife::_OBJECT_ID parent_id, bool return_item)

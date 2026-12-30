@@ -17,7 +17,8 @@ void RenderActorInfos()
     if (!Engine.External.EditorStates[static_cast<u8>(EditorUI::ActorInfos)])
         return;
 
-    if (!GActorInterface || !(g_pGameLevel && g_pGameLevel->bReady))
+    IGame_Actor* actor = GetGameActor();
+    if (!actor || !g_pGameLevel->bReady)
     {
         return;
     }
@@ -27,7 +28,7 @@ void RenderActorInfos()
         return;
     }
 
-    const auto& Data = GActorInterface->GetKnownPortions();
+    const auto& Data = actor->GetKnownPortions();
 
     static char buffer[128]{};
     ImGui::Text("Filter:");
@@ -42,9 +43,9 @@ void RenderActorInfos()
 
     if (ImGui::Button("add"))
     {
-        if (GActorInterface)
+        if (actor)
         {
-            GActorInterface->GiveInfoPortion(add_info);
+            actor->GiveInfoPortion(add_info);
         }
     }
 
@@ -64,13 +65,13 @@ void RenderActorInfos()
         {
             if (ImGui::Button(Str.c_str()))
             {
-                GActorInterface->DisableInfoPortion(Str.c_str());
+                actor->DisableInfoPortion(Str.c_str());
             }
             if (ImGui::IsItemHovered())
             {
                 xr_string hint = "";
 
-                auto dialogsVec = GActorInterface->GetKnownPortionDialogs(Str.c_str());
+                auto dialogsVec = actor->GetKnownPortionDialogs(Str.c_str());
                 if (dialogsVec.size())
                     hint += "Dialogs:";
 
@@ -80,7 +81,7 @@ void RenderActorInfos()
                     hint += dialogStr;
                 }
 
-                auto disablePortionsVec = GActorInterface->GetKnownPortionDisable(Str.c_str());
+                auto disablePortionsVec = actor->GetKnownPortionDisable(Str.c_str());
                 if (disablePortionsVec.size())
                     hint += "Disables portions:";
 
@@ -90,7 +91,7 @@ void RenderActorInfos()
                     hint += disablePortion;
                 }
 
-                auto articlesVec = GActorInterface->GetKnownPortionArticles(Str.c_str());
+                auto articlesVec = actor->GetKnownPortionArticles(Str.c_str());
                 if (articlesVec.size())
                     hint += "Articles:";
 
@@ -100,7 +101,7 @@ void RenderActorInfos()
                     hint += articleStr;
                 }
 
-                auto articlesDisableVec = GActorInterface->GetKnownPortionArticlesDisable(Str.c_str());
+                auto articlesDisableVec = actor->GetKnownPortionArticlesDisable(Str.c_str());
                 if (articlesDisableVec.size())
                     hint += "Disables articles:";
 
@@ -110,7 +111,7 @@ void RenderActorInfos()
                     hint += articleDisableStr;
                 }
 
-                auto tasksVec = GActorInterface->GetKnownPortionTasks(Str.c_str());
+                auto tasksVec = actor->GetKnownPortionTasks(Str.c_str());
                 if (tasksVec.size())
                     hint += "Tasks:";
 
@@ -141,9 +142,13 @@ static bool checkTeleport = true;
 static bool checkSpawnItems = true;
 
 void OnOpenSceneClicked(xr_map<xr_string, xr_vector<xr_string>> scenesTable, const char* key, const char* value) {
+    IGame_Actor* actor = GetGameActor();
+    if (!actor)
+        return;
+
     if (!scenesTable[key][0].empty()) {
         if (scenesTable[key][0] != "nil") {
-            GActorInterface->GiveInfoPortion(scenesTable[key][0].c_str());
+            actor->GiveInfoPortion(scenesTable[key][0].c_str());
         }
     }
 
@@ -154,7 +159,7 @@ void OnOpenSceneClicked(xr_map<xr_string, xr_vector<xr_string>> scenesTable, con
         if (scenesTable[key].size() > 1 && !scenesTable[key][1].empty()) {
             patrol = g_pGameLevel->CreatePatrol(scenesTable[key][1].c_str());
             point = patrol->point(0u);
-            GActorInterface->SetActorPosition(point);
+            actor->SetActorPosition(point);
         }
 
         if (patrol == nullptr) {
@@ -165,7 +170,7 @@ void OnOpenSceneClicked(xr_map<xr_string, xr_vector<xr_string>> scenesTable, con
             auto look = g_pGameLevel->CreatePatrol(scenesTable[key][2].c_str());
             point = look->point(0u);
             float dir = point.sub(patrol->point(0u)).getH();
-            GActorInterface->SetActorDirection(-dir);
+            actor->SetActorDirection(-dir);
 
             xr_delete(look);
         }
@@ -191,7 +196,7 @@ void RenderScenesViewer() {
         return;
     }
 
-    if (GActorInterface == nullptr) {
+    if (GetGameActor() == nullptr) {
         return;
     }
 

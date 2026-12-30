@@ -8,7 +8,6 @@
 XRNETSERVER_API ClientID BroadcastCID(0xffffffff);
 XRNETSERVER_API int psNET_ServerUpdate = 30; // FPS
 XRNETSERVER_API int psNET_ServerPending = 3;
-XRNETSERVER_API bool psNET_direct_connect = false;
 XRNETSERVER_API u32 psNET_CoopMode = NET_COOP_OFFLINE;
 
 // -----------------------------------------------------------------------------
@@ -30,9 +29,6 @@ IPureServer::IPureServer(CTimer* timer, bool Dedicated)
 
     pSvNetLog = nullptr;
 
-#ifdef DEBUG
-    sender_functor_invoked = false;
-#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -128,49 +124,40 @@ bool IPureServer::CreateConnection(GameDescriptionData& game_descr, ConnectionOp
 
 bool IPureServer::CreateServer(shared_str& session_name, GameDescriptionData& game_descr)
 {
-    const char* options = *session_name;
     connect_options = session_name;
-    if (!DirectConnectionConfigured)
-    {
-        DirectConnection = strstr(options, "/single") != nullptr;
-        DirectConnectionConfigured = true;
-    }
+    m_game_description = game_descr;
 
-
-    // Parse options
     ConnectionOptions connectOpt;
-    ParseConnectionOptions(options, connectOpt);
+    ParseConnectionOptions(*session_name, connectOpt);
+    psNET_Port = connectOpt.server_port;
+#ifdef XR_MP_BUILD
+    if (strstr(*session_name, "/single") && psNET_CoopMode == NET_COOP_OFFLINE)
+        return true;
+#endif
+#ifdef XR_MP_BUILD
+    BannedList_Load();
+    IpList_Load();
+#endif
+    if (CreateConnection(game_descr, connectOpt))
+        return true;
 
-    if (!UseDirectConnection())
-    {
-        // Clients may come as soon as the listener is created, so the lists must be ready by then.
-        BannedList_Load();
-        IpList_Load();
-
-        if (!CreateConnection(game_descr, connectOpt))
-        {
-            // The listener may be created only in part.
-            DestroyConnection();
-            return false;
-        }
-    }
-    else
-    {
-        m_game_description = game_descr;
-    }
-
-    return true;
+    DestroyConnection();
+    return false;
 }
 
 void IPureServer::Disconnect()
 {
+#ifdef XR_MP_BUILD
+    const bool listening = m_pInterface != nullptr;
+#endif
     DestroyConnection();
-
-    if (!UseDirectConnection())
+#ifdef XR_MP_BUILD
+    if (listening)
     {
         BannedList_Save();
         IpList_Unload();
     }
+#endif
 }
 
 #pragma endregion
@@ -340,14 +327,9 @@ bool IPureServer::IsPlayerIPDenied(u32 ip_address)
 void IPureServer::ClearStatistic()
 {
     stats.clear();
-    struct StatsClearFunctor
-    {
-        static void Clear(IClient* client)
-        {
-            client->stats.Clear();
-        }
-    };
-    net_players.ForEachClientDo(StatsClearFunctor::Clear);
+    xrCriticalSectionGuard guard(csPlayers);
+    for (IClient* client : net_players)
+        client->stats.Clear();
 }
 
 #pragma endregion
@@ -356,41 +338,21 @@ void IPureServer::ClearStatistic()
 
 #pragma region disconnect
 
-bool IPureServer::DisconnectAddress(const ip_address & Address, const char* reason)
+bool IPureServer::DisconnectAddress(const ip_address& Address, const char* reason)
 {
-    u32 players_count = net_players.ClientsCount();
-    buffer_vector<IClient*> PlayersToDisconnect(
-        _alloca(players_count * sizeof(IClient*)),
-        players_count
-    );
-    struct ToDisconnectFillerFunctor
+    xrCriticalSectionGuard message_guard(csMessage);
+    xrCriticalSectionGuard guard(csPlayers);
+    xr_vector<ClientID> clients;
+    for (IClient* client : net_players)
     {
-        BaseServer* m_owner;
-        buffer_vector<IClient*>* dest;
-        ip_address const* address_to_disconnect;
-        ToDisconnectFillerFunctor(BaseServer* owner, buffer_vector<IClient*>* dest_disconnect, ip_address const* address) :
-            m_owner(owner), dest(dest_disconnect), address_to_disconnect(address)
-        {}
-        void operator()(IClient* client)
-        {
-            ip_address tmp_address;
-            m_owner->GetClientAddress(client->ID, tmp_address);
-            if (*address_to_disconnect == tmp_address)
-            {
-                dest->push_back(client);
-            }
-        }
-    };
-    ToDisconnectFillerFunctor tmp_functor(this, &PlayersToDisconnect, &Address);
-    net_players.ForEachClientDo(tmp_functor);
-
-    buffer_vector<IClient*>::iterator it = PlayersToDisconnect.begin();
-    buffer_vector<IClient*>::iterator it_e = PlayersToDisconnect.end();
-
-    for (; it != it_e; ++it)
-    {
-        DisconnectClient(*it, reason);
+        ip_address address;
+        if (GetClientAddress(client->ID, address) && address == Address)
+            clients.push_back(client->ID);
     }
+
+    for (ClientID id : clients)
+        if (IClient* client = GetClientByID(id))
+            DisconnectClient(client, reason);
     return true;
 }
 
@@ -405,24 +367,15 @@ void IPureServer::Flush_Clients_Buffers()
 #if NET_LOG_PACKETS
     Msg("#flush server send-buf");
 #endif
-
-    struct LocalSenderFunctor
-    {
-        static void FlushBuffer(IClient* client)
-        {
-            client->MultipacketSender::FlushSendBuffer(0);
-        }
-    };
-
-    net_players.ForEachClientDo(
-        LocalSenderFunctor::FlushBuffer
-    );
+    xrCriticalSectionGuard guard(csPlayers);
+    for (IClient* client : net_players)
+        client->MultipacketSender::FlushSendBuffer(0);
 }
 
 void IPureServer::SendTo_Buf(ClientID id, void* data, u32 size, u32 dwFlags, u32 dwTimeout)
 {
-    IClient* tmp_client = net_players.GetFoundClient(
-        ClientIdSearchPredicate(id));
+    xrCriticalSectionGuard guard(csPlayers);
+    IClient* tmp_client = GetClientByID(id);
     if (tmp_client == nullptr)
     {
         // Not registered yet or already gone: a peer can ping before it sends its client data.
@@ -464,37 +417,10 @@ void IPureServer::SendTo(ClientID ID, NET_Packet& P, u32 dwFlags, u32 dwTimeout)
 
 void IPureServer::SendBroadcast_LL(ClientID exclude, void* data, u32 size, u32 dwFlags)
 {
-    struct ClientExcluderPredicate
-    {
-        ClientID id_to_exclude;
-        ClientExcluderPredicate(ClientID exclude) :
-            id_to_exclude(exclude)
-        {}
-        bool operator()(IClient* client)
-        {
-            if (client->ID == id_to_exclude)
-                return false;
-            if (!client->flags.bConnected)
-                return false;
-            return true;
-        }
-    };
-    struct ClientSenderFunctor
-    {
-        BaseServer* m_owner;
-        void* m_data;
-        u32 m_size;
-        u32 m_dwFlags;
-        ClientSenderFunctor(BaseServer* owner, void* data, u32 size, u32 dwFlags) :
-            m_owner(owner), m_data(data), m_size(size), m_dwFlags(dwFlags)
-        {}
-        void operator()(IClient* client)
-        {
-            m_owner->SendTo_LL(client->ID, m_data, m_size, m_dwFlags);
-        }
-    };
-    ClientSenderFunctor temp_functor(this, data, size, dwFlags);
-    net_players.ForFoundClientsDo(ClientExcluderPredicate(exclude), temp_functor);
+    xrCriticalSectionGuard guard(csPlayers);
+    for (IClient* client : net_players)
+        if (client->ID != exclude && client->flags.bConnected)
+            SendTo_LL(client->ID, data, size, dwFlags);
 }
 
 void IPureServer::SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags)
@@ -511,7 +437,7 @@ void IPureServer::SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags)
 
 void IPureServer::_Recieve(const void* data, u32 data_size, u32 param)
 {
-    if (data_size >= NET_PacketSizeLimit) {
+    if (data_size > NET_PacketSizeLimit) {
         Msg("! too large packet size[%d] received, DoS attack?", data_size);
         return;
     }
@@ -564,11 +490,9 @@ bool IPureServer::HasBandwidth(IClient * C)
     u32 dwTime = TimeGlobal(device_timer);
     u32 dwInterval = 0;
 
-    if (UseDirectConnection())
+    if (C == SV_Client)
     {
-        UpdateClientStatistic(C);
         C->dwTime_LastUpdate = dwTime;
-        dwInterval = 1000;
         return true;
     }
 
@@ -735,7 +659,6 @@ void IPureServer::DestroyConnection()
     m_hPollGroup = k_HSteamNetPollGroup_Invalid;
     m_pInterface = nullptr;
     m_server_password.clear();
-    m_bServerClientConnected = false;
     GameNetworkingSockets_Kill();
 }
 
@@ -831,7 +754,7 @@ void IPureServer::ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetCo
     }
 
     // Check to max players
-    if (m_players.size() >= m_max_players)
+    if (m_players.size() + 1 >= m_max_players)
     {
         sockets->CloseConnection(pInfo->m_hConn, ESessionFull, nullptr, false);
         return;
@@ -859,19 +782,14 @@ void IPureServer::ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetCo
         return;
     }
 
-    // First connected client is SV_Client so if it is NULL then this server client tries to connect ;)
-    // The identity is only a claim of the remote side, so the address must be local as well.
-    bool bServerClient = sockets == m_pInterface && !SV_Client && pInfo->m_info.m_identityRemote.IsLocalHost() && pInfo->m_info.m_addrRemote.IsLocalHost();
-
-    if (sockets == m_pInterface && !bServerClient && !m_ip_filter.is_ip_present(ip.m_data.data))
+    if (sockets == m_pInterface && !m_ip_filter.is_ip_present(ip.m_data.data))
     {
         Msg("[NET_Server] Close connection. Ip address is not present [%s]", ip_str);
         CloseConnection(sockets, pInfo->m_hConn, EUnknownReason);
         return;
     }
 
-    // Check server password
-    if (sockets == m_pInterface && !bServerClient && !IsPasswordValid(pInfo->m_info.m_identityRemote))
+    if (sockets == m_pInterface && !IsPasswordValid(pInfo->m_info.m_identityRemote))
     {
         Msg("[NET_Server] Close connection. Incorrect server password");
         CloseConnection(sockets, pInfo->m_hConn, EInvalidPassword);
@@ -896,30 +814,6 @@ void IPureServer::ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetCo
         CloseConnection(sockets, pInfo->m_hConn, EUnknownReason);
         return;
     }
-}
-
-void IPureServer::AddPendingClient(SClientConnectData & cl_data)
-{
-    auto pending_client_it = std::find_if(m_pending_clients.cbegin(), m_pending_clients.cend(),
-        [&](const auto &data) {
-            return data.clientID == cl_data.clientID;
-        }
-    );
-    if (pending_client_it == m_pending_clients.cend())
-    {
-        m_pending_clients.push_back(cl_data);
-    }
-}
-
-void IPureServer::HandlePendingClients()
-{
-    if (m_pending_clients.empty())
-        return;
-
-    for (auto &cl_data : m_pending_clients)
-        FinishConnection(cl_data);
-
-    m_pending_clients.clear();
 }
 
 bool IPureServer::IsPasswordValid(const SteamNetworkingIdentity& identity) const
@@ -951,42 +845,16 @@ void IPureServer::OnClientDataReceived(ISteamNetworkingSockets* sockets, HSteamN
     data->pass[sizeof(data->pass) - 1] = 0;
     data->server_pass[sizeof(data->server_pass) - 1] = 0;
 
-    SteamNetConnectionInfo_t info;
-    const bool is_local_peer = sockets == m_pInterface && identity.IsLocalHost()
-        && sockets->GetConnectionInfo(connection, &info)
-        && info.m_addrRemote.IsLocalHost();
-
-    if (is_local_peer && data->process_id == Platform::GetCurrentProcessId())
-    { // if server client
-        cl_data.process_id = data->process_id;
-        xr_strcpy(cl_data.name, data->name);
-        xr_strcpy(cl_data.pass, data->pass);
-
-        FinishConnection(cl_data);
-        m_bServerClientConnected = true;
-        Msg("- [NET_Server] server client connected");
-
-        HandlePendingClients(); // Finish connection for all pending clients
-    }
-    else
+    if (sockets == m_pInterface ? !IsPasswordValid(identity) : m_server_password != data->server_pass)
     {
-        // ProcessConnection lets a local peer in without a password before the server client appears.
-        if (sockets == m_pInterface ? !IsPasswordValid(identity) : m_server_password != data->server_pass)
-        {
-            Msg("[NET_Server] Close connection. Incorrect server password");
-            CloseConnection(sockets, connection, EInvalidPassword);
-            return;
-        }
-
-        // process_id stays 0: xrServer takes a matching id for the server client.
-        xr_strcpy(cl_data.name, data->name);
-        xr_strcpy(cl_data.pass, data->pass);
-
-        if (m_bServerClientConnected)
-            FinishConnection(cl_data);
-        else
-            AddPendingClient(cl_data);
+        Msg("[NET_Server] Close connection. Incorrect server password");
+        CloseConnection(sockets, connection, EInvalidPassword);
+        return;
     }
+
+    xr_strcpy(cl_data.name, data->name);
+    xr_strcpy(cl_data.pass, data->pass);
+    FinishConnection(cl_data);
 }
 
 void IPureServer::FinishConnection(SClientConnectData &cl_data)
@@ -1069,7 +937,6 @@ void IPureServer::DisconnectAll()
     while (!m_players.empty())
         CloseConnection(m_players.back().sockets, m_players.back().handle, EServerShutdown);
 
-    m_pending_clients.clear();
 }
 
 bool IPureServer::DisconnectClient(IClient* client, LPCSTR reason)
@@ -1095,20 +962,15 @@ void IPureServer::CloseConnection(ISteamNetworkingSockets* sockets, HSteamNetCon
     m_players.erase(std::find_if(m_players.begin(), m_players.end(),
         [sockets, handle](const Connection& entry) { return entry.sockets == sockets && entry.handle == handle; }));
 
-    auto pending = std::find_if(m_pending_clients.begin(), m_pending_clients.end(),
-        [id](const SClientConnectData& client) { return client.clientID == id; });
-    if (pending != m_pending_clients.end())
-        m_pending_clients.erase(pending);
-
     sockets->CloseConnection(handle, reason, detail, false);
     DestroyClient(id);
 }
 
 void IPureServer::DestroyClient(ClientID clientId)
 {
-    IClient* tmp_client = net_players.GetFoundClient(
-        ClientIdSearchPredicate(clientId)
-    );
+    xrCriticalSectionGuard message_guard(csMessage);
+    xrCriticalSectionGuard guard(csPlayers);
+    IClient* tmp_client = GetClientByID(clientId);
 
     if (tmp_client)
     {

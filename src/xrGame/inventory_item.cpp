@@ -454,10 +454,8 @@ void CInventoryItem::UpdateCL()
         m_debug_render_registered = debugRender;
     }
 #endif
-    if (!IsGameTypeSingle())
-    {
+    if (OnClient() && m_net_updateData && !m_net_updateData->NET_IItem.empty())
         Interpolate();
-    }
 
     UpdateHudModel(m_hud_model);
     for (SHudMirror& mirror : m_hud_mirrors)
@@ -1187,14 +1185,7 @@ void CInventoryItem::net_Destroy()
 #endif
     if (m_pInventory)
     {
-        if (g_pGameLevel != nullptr && Level().IsWorldTeardown())
-        {
-            m_pInventory->DetachItemOnDestroy(this);
-        }
-        else
-        {
-            VERIFY(std::find(m_pInventory->m_all.begin(), m_pInventory->m_all.end(), this) == m_pInventory->m_all.end());
-        }
+        VERIFY(std::find(m_pInventory->m_all.begin(), m_pInventory->m_all.end(), this) == m_pInventory->m_all.end());
     }
 }
 
@@ -1204,6 +1195,15 @@ void CInventoryItem::net_Import(NET_Packet& P)
     NumItems = P.r_u8();
     if (!NumItems)
     {
+        if (!object().Local() && m_net_updateData)
+        {
+            m_net_updateData->NET_IItem.clear();
+            if (m_activated)
+            {
+                object().processing_deactivate();
+                m_activated = false;
+            }
+        }
         return;
     }
 
@@ -1220,7 +1220,7 @@ void CInventoryItem::net_Import(NET_Packet& P)
     ////////////////////////////////////////////
     P.r_u8(); //active (not freezed ot not)
 
-    if (cast_game_object()->Local())
+    if (object().Local() || object().H_Parent() || !object().PPhysicsShell())
     {
         return;
     }
@@ -1229,7 +1229,10 @@ void CInventoryItem::net_Import(NET_Packet& P)
 
     Level().AddObject_To_Objects4CrPr(m_object);
 
-    p->NET_IItem.push_back(N);
+    if (!p->NET_IItem.empty() && p->NET_IItem.back().dwTimeStamp == N.dwTimeStamp)
+        p->NET_IItem.back() = N;
+    else
+        p->NET_IItem.push_back(N);
 
     while (p->NET_IItem.size() > 2)
     {
@@ -1249,7 +1252,7 @@ void CInventoryItem::net_Import(NET_Packet& P)
 void CInventoryItem::net_Export(NET_Packet& P)
 {
     //copy from CPhysicObject
-    if (object().H_Parent() || IsGameTypeSingle())
+    if (object().H_Parent())
     {
         P.w_u8(0);
 
@@ -1267,29 +1270,24 @@ void CInventoryItem::net_Export(NET_Packet& P)
         return;
     }
 
-    CPHSynchronize* pSyncObj = nullptr;
-    SPHNetState State;
-    pSyncObj = object().PHGetSyncItem(0);
-
-    if (pSyncObj != nullptr && !object().H_Parent())
+    if (!object().PPhysicsShell() || !object().PHGetSyncItemsNumber())
     {
-        pSyncObj->get_State(State);
-    }
-    else
-    {
-        State.position.set(object().Position());
-    }
-
-    const mask_inv_num_items num_items = State.update_mask(object().PHGetSyncItemsNumber());
-
-    P.w_u8(num_items.common);
-    if (!num_items.common)
-    {
-#ifdef DEBUG
-        Msg("--- Number of sync items of inv item object is 0");
-#endif // #ifdef DEBUG
+        P.w_u8(0);
         return;
     }
+
+    CPHSynchronize* sync = object().PHGetSyncItem(0);
+    if (!sync)
+    {
+        P.w_u8(0);
+        return;
+    }
+
+    SPHNetState State;
+    sync->get_State(State);
+
+    const mask_inv_num_items num_items = State.update_mask(1);
+    P.w_u8(num_items.common);
 
     if (fis_zero(_sqrt(State.quaternion.magnitude())))
         State.quaternion.set(0.f, 0.f, 0.f, 1.f);
@@ -1451,7 +1449,7 @@ void CInventoryItem::Interpolate()
     CPHSynchronize* pSyncObj = object().PHGetSyncItem(0);
 
     //simple linear interpolation...
-    if (!object().H_Parent() && object().getVisible() && object().m_pPhysicsShell && !OnServer() && p->NET_IItem.size())
+    if (pSyncObj && !object().H_Parent() && object().getVisible() && object().m_pPhysicsShell && !OnServer() && !p->NET_IItem.empty())
     {
         SPHNetState newState = p->NET_IItem.front().State;
 
@@ -1679,7 +1677,7 @@ bool CInventoryItem::NeedToDestroyObject() const
         return false;
     }
 
-    if (object().Remote())
+    if (OnClient())
     {
         return false;
     }

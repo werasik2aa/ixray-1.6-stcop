@@ -113,9 +113,14 @@ float CActorAuraPostEffectsBalancer::distance_fade(const SAuraEffectRecord& rec,
 
 float CActorAuraPostEffectsBalancer::source_distance(const SAuraEffectKey& key, const SAuraEffectRecord& rec) const
 {
-    if (key.object_id == ALife::INVALID_OBJECT_ID || rec.game_object_ptr == nullptr || m_actor == nullptr)
+    if (key.object_id == ALife::INVALID_OBJECT_ID)
         return 0.f;
-    return rec.game_object_ptr->Position().distance_to(m_actor->Position());
+
+    CObject* object = Level().Objects.net_Find(key.object_id);
+    if (!m_actor || !object || object != rec.game_object_ptr)
+        return rec.max_distance;
+
+    return object->Position().distance_to(m_actor->Position());
 }
 
 void CActorAuraPostEffectsBalancer::RegisterEffect(EAuraPostEffectType type, float intensity, ALife::_OBJECT_ID object_id, float max_processing_distance, const shared_str& pp_section)
@@ -154,12 +159,15 @@ void CActorAuraPostEffectsBalancer::UnregisterEffect(EAuraPostEffectType type, A
     });
 }
 
-void CActorAuraPostEffectsBalancer::update(CActor& actor)
+void CActorAuraPostEffectsBalancer::update(CActor* actor)
 {
-    m_actor = &actor;
-    if (!m_actor->g_Alive())
+    if (m_actor && m_actor != actor)
+        clear_all(m_actor);
+
+    m_actor = actor;
+    if (!m_actor || !m_actor->g_Alive())
     {
-        clear_all();
+        clear_all(m_actor);
         return;
     }
 
@@ -327,8 +335,11 @@ CActorAuraPostEffectsBalancer::RunningMap::iterator CActorAuraPostEffectsBalance
     return m_running.erase(it);
 }
 
-void CActorAuraPostEffectsBalancer::clear_all()
+void CActorAuraPostEffectsBalancer::clear_all(CActor* actor)
 {
+    if (m_actor != actor)
+        return;
+
     if (m_actor != nullptr)
     {
         for (const auto& [key, inst] : m_running)

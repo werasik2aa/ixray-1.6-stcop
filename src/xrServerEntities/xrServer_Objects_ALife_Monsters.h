@@ -13,7 +13,6 @@
 #include "../xrCore/Containers/associative_vector.h"
 #include "alife_movement_manager_holder.h"
 #include "../xrPhysics/net_physics_state.h"
-#include "../xrGame/ai/stalker/ai_stalker_state_net.h"
 
 class CALifeMonsterBrain;
 class CALifeHumanBrain;
@@ -320,10 +319,10 @@ SERVER_ENTITY_DECLARE_BEGIN3(CSE_ALifeCreatureActor,CSE_ALifeCreatureAbstract,CS
 //	float							fArmor;
     float fRadiation;
     u8 weapon;
-    bool IsWaunded;
     ///////////////////////////////////////////
     u16 m_u16NumItems;
     ALife::_OBJECT_ID m_holderID;
+    u64 m_guid = 0;
 
     //using PH_STATES = xr_deque<SPHNetState>;
     //using PH_STATES_it = PH_STATES::iterator;
@@ -356,8 +355,6 @@ virtual CSE_Abstract *cast_abstract() override {return this;};
 virtual CSE_ALifeTraderAbstract *cast_trader_abstract() override {return this;};
 public:
 virtual bool Net_Relevant() override;
-virtual void SyncRead(NET_Packet& Packet) override;
-virtual void SyncWrite(NET_Packet& Packet) override;
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeCreatureCrow,CSE_ALifeCreatureAbstract)
@@ -464,8 +461,6 @@ virtual void spawn_supplies(const char*) override {}
 virtual void spawn_supplies() override {}
 #endif
 
-virtual void SyncRead(NET_Packet& Packet) override;
-virtual void SyncWrite(NET_Packet& Packet) override;
 
 #ifdef XRGAME_EXPORTS
 virtual void on_spawn() override;
@@ -526,17 +521,12 @@ SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeHumanStalker,CSE_ALifeHumanAbstract,CSE_PHSkeleton)
     shared_str m_start_dialog;
-#ifdef XRGAME_EXPORTS
-    aistalker_state_net m_state_mngr;
-#endif
                                     CSE_ALifeHumanStalker(const char* caSection);
 virtual ~CSE_ALifeHumanStalker() override;
 virtual void load(NET_Packet &tNetPacket) override;
 virtual bool Net_Relevant() override;
 virtual CSE_Abstract *cast_abstract() override {return this;}
 
-virtual void SyncRead(NET_Packet& Packet) override;
-virtual void SyncWrite(NET_Packet& Packet) override;
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN3(CSE_ALifeOnlineOfflineGroup,CSE_ALifeDynamicObject,CSE_ALifeSchedulable,CMovementManagerHolder)

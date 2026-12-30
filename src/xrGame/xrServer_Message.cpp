@@ -25,7 +25,6 @@
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -209,12 +208,15 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             if (!CL || !CL->net_Accepted)
                 break;
 
+            if (!CL->net_Ready)
+                Msg("* [connect] Server received M_CLIENTREADY from [%u]", sender.value());
             game->OnPlayerConnectFinished(sender);
         }
         break;
         case M_SWITCH_DISTANCE:
         {
-            game->switch_distance(P, sender);
+            if (SV_Client && sender == SV_Client->ID)
+                game->switch_distance(P, sender);
         }
         break;
         case M_CHANGE_LEVEL:
@@ -227,18 +229,20 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_SAVE_GAME:
         {
-            game->save_game(P, sender);
+            if (SV_Client && sender == SV_Client->ID)
+                game->save_game(P, sender);
         }
         break;
         case M_LOAD_GAME:
         {
-            game->load_game(P, sender);
-            SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            if (SV_Client && sender == SV_Client->ID && game->load_game(P, sender))
+                SendBroadcast(BroadcastCID, P, net_flags(true, true));
         }
         break;
         case M_RELOAD_GAME:
         {
-            SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            if (SV_Client && sender == SV_Client->ID)
+                SendBroadcast(BroadcastCID, P, net_flags(true, true));
         }
         break;
         case M_CHAT_MESSAGE:
@@ -254,9 +258,8 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CHANGE_LEVEL_GAME:
         {
-            ClientID CID;
-            CID.set(0xffffffff);
-            SendBroadcast(CID, P, net_flags(true, true));
+            if (SV_Client && sender == SV_Client->ID)
+                SendBroadcast(BroadcastCID, P, net_flags(true, true));
         }
         break;
         case M_CREATE_PLAYER_STATE:
@@ -264,15 +267,16 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             if (!CL || !CL->flags.bConnected || !CL->flags.bVerified || CL->net_Accepted)
                 break;
 
-            if (P.r_elapsed() < sizeof(u32))
+            // PlayerState full-update fields followed by a zero-terminated player name.
+            constexpr u32 playerStateSize = 6 * sizeof(u8) + 4 * sizeof(s16) +
+                2 * sizeof(u32) + 2 * sizeof(u16) + sizeof(ALife::_OBJECT_ID);
+            if (P.r_elapsed() <= playerStateSize)
                 break;
-            const u32 map_crc = P.r_u32();
-            if (!IsGameTypeSingle() && !Level().IsChecksumsEqual(map_crc))
-            {
-                DisconnectClient(CL, "Map geometry checksum mismatch");
+            const u8* data = P.B.data.data() + P.r_tell();
+            if (*data != 1 || !memchr(data + playerStateSize, 0, P.r_elapsed() - playerStateSize))
                 break;
-            }
 
+            Msg("* [connect] Server received M_CREATE_PLAYER_STATE from [%u] (%u bytes)", sender.value(), P.r_elapsed() + sizeof(u16));
             game->OnEvent(P, GAME_EVENT_CREATE_PLAYER_STATE, 0, sender);
             OnCL_Connected(CL);
         }
@@ -417,66 +421,38 @@ bool xrServer::CheckAdminRights(const shared_str& user, const shared_str& pass, 
 
 void xrServer::SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags, u32 dwTimeout)
 {
-    if (g_pGameLevel && Level().Server == this &&
-        (UseDirectConnection() || (Level().game_configured && SV_Client && SV_Client->ID == ID)))
+#ifdef XR_MP_BUILD
+    if (size > k_cbMaxSteamNetworkingSocketsMessageSizeSend)
+    {
+        Msg("! Network packet exceeds transport limit: %u", size);
+        return;
+    }
+#endif
+
+    if (SV_Client && SV_Client->ID == ID && g_pGameLevel && Level().Server == this)
     {
         Level().OnMessage(data, size);
         return;
     }
 
-    IClient* client = ID_to_client(ID);
-    if (client == nullptr || !client->flags.bConnected)
-    {
-        Msg("! xrServer::SendTo_LL: client %u is not connected", ID.value());
+    xrClientData* client = ID_to_client(ID);
+    if (!client || !client->flags.bConnected)
         return;
-    }
+
     IPureServer::SendTo_Buf(ID, data, size, dwFlags, dwTimeout);
 }
+
 void xrServer::SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags)
 {
-    struct ClientExcluderPredicate
+    xrCriticalSectionGuard guard(csPlayers);
+    for (IClient* client : net_players)
     {
-        ClientID id_to_exclude;
-        ClientExcluderPredicate(ClientID exclude)
-            : id_to_exclude(exclude)
-        {
-        }
-        bool operator()(IClient* client)
-        {
-            xrClientData* TempClient = static_cast<xrClientData*>(client);
-            if (client->ID == id_to_exclude)
-            {
-                return false;
-            }
-            if (!client->flags.bConnected)
-            {
-                return false;
-            }
-            if (!TempClient->net_Accepted)
-            {
-                return false;
-            }
-            return true;
-        }
-    };
-    struct ClientSenderFunctor
-    {
-        xrServer* m_owner;
-        void* m_data;
-        u32 m_size;
-        u32 m_dwFlags;
-        ClientSenderFunctor(xrServer* owner, void* data, u32 size, u32 dwFlags)
-            : m_owner(owner), m_data(data), m_size(size), m_dwFlags(dwFlags)
-        {
-        }
-        void operator()(IClient* client)
-        {
-            m_owner->SendTo_LL(client->ID, m_data, m_size, m_dwFlags);
-        }
-    };
-    ClientSenderFunctor temp_functor(this, P.B.data.data(), P.B.data.size(), dwFlags);
-    net_players.ForFoundClientsDo(ClientExcluderPredicate(exclude), temp_functor);
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        if (CL->ID != exclude && CL->flags.bConnected && CL->net_Accepted)
+            SendTo(CL->ID, P, dwFlags);
+    }
 }
+
 void xrServer::OnChatMessage(NET_Packet* P, xrClientData* CL)
 {
     if (!CL->net_Ready)

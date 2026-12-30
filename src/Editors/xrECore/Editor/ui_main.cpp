@@ -825,9 +825,9 @@ bool TUI::Idle()
 
 	OnFrame();
 
-	if (GActorInterface != nullptr)
+	if (IGame_Actor* actor = GetGameActor())
 	{
-		GActorInterface->UpdatePlayerHud();
+		actor->UpdatePlayerHud();
 	}
 
 	Device.SecondaryTasks.run([]()

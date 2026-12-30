@@ -662,7 +662,7 @@ void CUIActorMenu::SetActorInfoMP()
         return;
     }
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         m_ActorCharacterInfo->InitCharacter(m_pActorInvOwner);
     }
@@ -672,17 +672,6 @@ void CUIActorMenu::SetActorInfoMP()
     }
 
     UpdateActorMoneyMP();
-}
-
-void CUIActorMenu::OnSuccessRepairMP(CInventoryItem* item)
-{
-    UpdateItemsPlace();
-    UpdateConditionProgressBars();
-
-    if (CurrentItem() && ((CInventoryItem*)m_upgrade_selected->m_pData)->object_id() == item->object_id())
-    {
-        SeparateUpgradeItem();
-    }
 }
 
 void CUIActorMenu::HideDialog()

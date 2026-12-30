@@ -25,7 +25,6 @@
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -148,85 +147,41 @@ void xrServer::Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta)
     Process_event_reject(P, BroadcastCID, time, from->ID, what->ID);
 }
 
-bool TestObjectValidOnSvClient(ALife::_OBJECT_ID id_entity)
+static bool TestObjectValidOnSvClient(ALife::_OBJECT_ID id)
 {
-    CObject* tmp_obj = Level().Objects.net_Find(id_entity);
-    if (!tmp_obj)
-    {
-        return false;
-    }
-
-    CGameObject* tmp_gobj = tmp_obj->cast_game_object();
-    if (!tmp_gobj)
-    {
-        return false;
-    }
-
-    if (tmp_obj->getDestroy())
-    {
-        return false;
-    }
-
-    if (tmp_gobj->object_removed())
-    {
-        return false;
-    }
-
-    return true;
+    CObject* object = Level().Objects.net_Find(id);
+    CGameObject* game_object = object ? object->cast_game_object() : nullptr;
+    return game_object && !object->getDestroy() && !game_object->object_removed();
 }
 
-void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, bool bForced)
+void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced)
 {
-    u32 MODE = net_flags(true, true, false, true);
-
-    ALife::_OBJECT_ID id_parent = ID, id_entity;
-    id_entity = P.r_object_id();
+    const ALife::_OBJECT_ID id_entity = P.r_object_id();
     CSE_Abstract* e_parent = ID_to_entity(id_parent);
     CSE_Abstract* e_entity = ID_to_entity(id_entity);
 
-    if (!e_parent)
+    if (!e_parent || !e_entity || e_parent == e_entity)
     {
-        Msg("! ERROR on ownership: parent not found. parent_id = [%d], entity_id = [%d], frame = [%d].", id_parent, id_entity, Device.dwFrame);
+        Msg("! Invalid ownership: parent [%u], entity [%u]", id_parent, id_entity);
         return;
     }
 
-    if (!e_entity)
+    if (!TestObjectValidOnSvClient(id_parent) || !TestObjectValidOnSvClient(id_entity))
     {
+        Msg("! Ownership object is not valid on server: parent [%u], entity [%u]", id_parent, id_entity);
         return;
     }
 
-    if (!TestObjectValidOnSvClient(id_parent))
-    {
-        Msg("! ERROR on ownership: parent object is not valid on sv client. parent_id = [%d], entity_id = [%d], frame = [%d]", id_parent, id_entity, Device.dwFrame);
+    if (e_entity->ID_Parent != ALife::INVALID_OBJECT_ID)
         return;
-    }
 
-    if (!TestObjectValidOnSvClient(id_entity))
-    {
-        Msg("! ERROR on ownership: entity object is not valid on sv client. parent_id = [%d], entity_id = [%d], frame = [%d]", id_parent, id_entity, Device.dwFrame);
+    xrClientData* client = ID_to_client(sender);
+    if (game->Type() == eGameIDSingle && client != SV_Client && e_parent->owner != client)
         return;
-    }
 
-    if (ALife::INVALID_OBJECT_ID != e_entity->ID_Parent)
-    {
+    CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(e_parent);
+    if (actor && !actor->g_Alive())
         return;
-    }
-
-    xrClientData* c_parent = e_parent->owner;
-    xrClientData* c_entity = e_entity->owner;
-    xrClientData* c_from = ID_to_client(sender);
-
-    if (game->Type() == eGameIDSingle && (GetServerClient() != c_from) && (c_parent != c_from))
-    {
-        // trust only ServerClient or new_ownerClient
-        return;
-    }
-
-    CSE_ALifeCreatureAbstract* alife_entity = smart_cast<CSE_ALifeCreatureAbstract*>(e_parent);
-    if (alife_entity && !alife_entity->g_Alive() && !IsGameTypeSingleCompatible())
-    {
-        return;
-    }
 
     // Game allows ownership of entity
     if (game->OnTouch(id_parent, id_entity, bForced))
@@ -241,7 +196,7 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, u32 time,
             P.w_seek(sizeof(u16) + sizeof(u32), &Type, sizeof(Type));
         }
         // Signal to everyone (including sender)
-        SendBroadcast(BroadcastCID, P, MODE);
+        SendBroadcast(BroadcastCID, P, net_flags(true, true, false, true));
     }
 }
 
@@ -277,7 +232,7 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
     auto c = std::find(C.begin(), C.end(), id_entity);
     if (c == C.end())
     {
-        Msg("! ERROR: SV: can't find children [%d] of parent [%d]", id_entity, e_parent);
+        Msg("! ERROR: SV: can't find children [%d] of parent [%d]", id_entity, id_parent);
         return false;
     }
 

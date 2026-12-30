@@ -176,11 +176,13 @@
 //------------------------------------------------------------------------------
 // IN CASE YOU NEED TO INCREMENT SPAWN_VERSION on develop-based branch, USE s_flags.test(M_SPAWN_FLAG_B) test to avoid conflicts with default
 // (better SPAWN_VERSION alternative in development)
-#define SPAWN_VERSION u16(138)
+#define SPAWN_VERSION u16(139)
 #define SPAWN_VERSION_CLIENT_DATA u16(136)
 // CSE_ALifeCar::data_save/data_load store door/wheel MaxHealth from this version.
 // Older saves only carry health, so it is restored as an absolute value.
 #define SPAWN_VERSION_CAR_PART_MAX_HEALTH u16(138)
+#define SPAWN_VERSION_ALIFE_GROUP_UPDATE u16(138)
+#define SPAWN_VERSION_ACTOR_GUID u16(139)
 // Last spawn version with 16-bit object IDs in native state, script payloads and the header.
 #define SPAWN_VERSION_LAST_U16_ID u16(129)
 // Native state fields use 32-bit IDs from version 130; high header words appear in version 134.

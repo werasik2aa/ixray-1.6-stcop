@@ -42,8 +42,8 @@ public:
 
     void RegisterEffect(EAuraPostEffectType type, float intensity, ALife::_OBJECT_ID object_id, float max_processing_distance, const shared_str& pp_section);
     void UnregisterEffect(EAuraPostEffectType type, ALife::_OBJECT_ID object_id, const shared_str& pp_section = shared_str());
-    void update(CActor& actor);
-    void clear_all();
+    void update(CActor* actor);
+    void clear_all(CActor* actor);
 
 private:
     struct SAuraEffectRecord

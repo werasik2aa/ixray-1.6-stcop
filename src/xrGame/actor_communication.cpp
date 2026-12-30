@@ -122,14 +122,15 @@ bool CActor::OnReceiveInfo(shared_str info_id) const
     info_portion.Load(info_id);
 
     AddEncyclopediaArticle(&info_portion);
-    AddGameTask(&info_portion);
+    if (OnServer())
+        AddGameTask(&info_portion);
 
     callback(GameObject::eInventoryInfo)(lua_game_object(), *info_id);
 
 
     //только если находимся в режиме single
-    if (CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
-        return false;
+    if (this != Actor() || CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
+        return true;
 
     if (CurrentGameUI()->TalkMenu->IsShown())
     {
@@ -144,7 +145,7 @@ void CActor::OnDisableInfo(shared_str info_id) const
 {
     CInventoryOwner::OnDisableInfo(info_id);
 
-    if (CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
+    if (this != Actor() || CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
         return;
 
     //только если находимся в режиме single

@@ -74,7 +74,6 @@ public:
     IC bool has_level() const { return m_level != nullptr; }
     IC void set_process_time(const float &process_time);
     IC CSE_ALifeCreatureActor *actor() const;
-    IC void clear_actor(CSE_ALifeCreatureActor* actor) { if (m_actor == actor) m_actor = nullptr; }
     IC const GRAPH_REGISTRY &objects() const;
     template <typename F>
     IC void iterate_objects(GameGraph::_GRAPH_ID game_vertex_id, const F& f);

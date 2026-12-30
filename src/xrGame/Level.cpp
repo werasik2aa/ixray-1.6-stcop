@@ -14,7 +14,6 @@
 #include "../xrEngine/StatGraph.h"
 #include "CActorAuraPostEffectsBalancer.h"
 #include "UIGameTutorial.h"
-#include "RemoteSmartZone.h"
 #include "../xrEngine/MonsterLogicTelemetry.h"
 #include "ai/monsters/basemonster/base_monster.h"
 #include "MonsterEnemySharingDebug.h"
@@ -285,6 +284,12 @@ CLevel::~CLevel()
     if (Objects.o_count())
     {
         R_ASSERT(g_pGameLevel == this);
+        if (game)
+        {
+            m_current_spectator = nullptr;
+            ClearAllObjects();
+            Objects.DestroyQueued();
+        }
         Objects.Unload();
     }
 
@@ -349,8 +354,7 @@ CLevel::~CLevel()
     xr_delete(m_debug_renderer);
 #endif
 
-    if (RemoteLevel == nullptr)
-        ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
+    ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
     FrameworkOnFrame.reset();
 
     xr_delete(game);
@@ -445,11 +449,6 @@ CLevel::~CLevel()
 }
 
 
-shared_str CLevel::name() const
-{
-    return (map_data.m_name);
-}
-
 void CLevel::GetLevelInfo(CServerInfo* si)
 {
     if (Server && game)
@@ -461,78 +460,81 @@ void CLevel::GetLevelInfo(CServerInfo* si)
 
 void CLevel::PrefetchSound(const char* name)
 {
-    // preprocess sound name
-    string_path tmp;
-    xr_strcpy(tmp,name);
-    xr_strlwr(tmp);
-    if (strext(tmp)) *strext(tmp)=0;
-    shared_str snd_name = tmp;
-    // find in registry
-    SoundRegistryMapIt it = sound_registry.find(snd_name);
-    // if find failed - preload sound
-    if (it==sound_registry.end())
-        sound_registry[snd_name].create(snd_name.c_str(),st_Effect,sg_SourceType);
+    string_path path;
+    xr_strcpy(path, name);
+    xr_strlwr(path);
+    if (char* ext = strext(path))
+        *ext = 0;
+
+    shared_str snd_name = path;
+    auto [it, inserted] = sound_registry.try_emplace(snd_name);
+    if (inserted)
+        it->second.create(snd_name.c_str(), st_Effect, sg_SourceType);
 }
-
-// Game interface ////////////////////////////////////////////////////
-int CLevel::get_RPID(const char* /**name/**/)
-{
-    /*
-    // Gain access to string
-    const char*	params = pLevel->r_string("respawn_point",name);
-    if (0==params)	return -1;
-
-    // Read data
-    Fvector4	pos;
-    int			team;
-    sscanf		(params,"%f,%f,%f,%d,%f",&pos.x,&pos.y,&pos.z,&team,&pos.w); pos.y += 0.1f;
-
-    // Search respawn point
-    FixedVector<Fvector4,maxRP>	&rp = Level().get_team(team).RespawnPoints;
-    for (int i=0; i<(int)(rp.size()); ++i)
-        if (pos.similar(rp[i],EPS_L))	return i;
-    */
-    return -1;
-}
-
 
 void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 {
-    CALifeSimulator* alife = OnClient() && IsGameTypeSingle() && !UseLocalTransport() ? ai().get_alife() : nullptr;
-    if (alife && alife->server_ptr())
-        alife = nullptr;
+    CALifeSimulator* alife = OnClient() ? ai().get_alife() : nullptr;
 
     if (type == GE_OBJECT_DESTROY)
     {
-        if (alife)
+        if (P.r_elapsed() < sizeof(u8))
+            return;
+
+        const bool permanent = P.r_bool();
+        if (alife && !permanent)
+            alife->set_offline(dest);
+
+        CObject* object = Objects.net_Find(dest);
+        CGameObject* GO = object ? object->cast_game_object() : nullptr;
+        if (GO && !GO->getDestroy())
         {
-            CSE_ALifeDynamicObject* object = alife->objects().object(dest, true);
-            if (object)
+            if (CObject* parent = GO->H_Parent())
             {
-                alife->unregister_object(object);
-                F_entity_Destroy(object);
+                if (CGameObject* owner = parent->cast_game_object())
+                {
+                    NET_Packet reject;
+                    reject.write_start();
+                    reject.w_object_id(dest);
+                    reject.w_u8(1);
+                    reject.read_start();
+                    owner->OnEvent(reject, GE_OWNERSHIP_REJECT);
+                }
+            }
+
+            Game().OnDestroy(GO);
+            GO->OnEvent(P, GE_DESTROY);
+        }
+
+        if (alife && permanent)
+        {
+            if (CSE_ALifeDynamicObject* saved = alife->objects().object(dest, true))
+            {
+                alife->unregister_object(saved);
+                F_entity_Destroy(saved);
             }
         }
         return;
     }
 
-    if (alife && type == GE_DESTROY)
-        alife->set_offline(dest);
+    if (alife)
+    {
+        if (type == GE_DESTROY)
+            alife->set_offline(dest);
 
-    CObject* O = Objects.net_Find(dest);
-    if (0==O) {
-#ifdef DEBUG
-        Msg("* WARNING: c_EVENT[%d] to [%d]: unknown dest",type,dest);
-#endif // DEBUG
-        return;
+        if (CSE_ALifeDynamicObject* object = alife->objects().object(dest, true))
+        {
+            const u32 pos = P.r_tell();
+            object->OnEvent(P, type, timeServer(), GetClientID());
+            P.r_seek(pos);
+        }
     }
-    CGameObject* GO = O->cast_game_object();
-    if (!GO) {
-#ifndef MASTER_GOLD
-        Msg("! ERROR: c_EVENT[%d] : non-game-object",dest);
-#endif // #ifndef MASTER_GOLD
+
+    CObject* object = Objects.net_Find(dest);
+    CGameObject* GO = object ? object->cast_game_object() : nullptr;
+    if (!GO)
         return;
-    }
+
     switch (type)
     {
     case GE_DESTROY:
@@ -541,27 +543,25 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
         break;
     case GE_DESTROY_REJECT:
     {
-        u32 pos = P.r_tell();
-        ALife::_OBJECT_ID id;
-        id = P.r_object_id();
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+            break;
+
+        const u32 pos = P.r_tell();
+        const ALife::_OBJECT_ID id = P.r_object_id();
         P.r_seek(pos);
         if (alife)
             alife->set_offline(id);
 
-        CObject* D = Objects.net_Find(id);
-        CGameObject* GD = D ? D->cast_game_object() : nullptr;
+        CObject* child = Objects.net_Find(id);
+        CGameObject* GD = child ? child->cast_game_object() : nullptr;
         if (!GD)
-        {
-#ifndef MASTER_GOLD
-            Msg("! ERROR: c_EVENT[%u]: invalid game object", id);
-#endif
             break;
-        }
 
-        GO->OnEvent(P,GE_OWNERSHIP_REJECT);
+        GO->OnEvent(P, GE_OWNERSHIP_REJECT);
         Game().OnDestroy(GD);
-        GD->OnEvent(P,GE_DESTROY);
-    }break;
+        GD->OnEvent(P, GE_DESTROY);
+        break;
+    }
     default:
         GO->OnEvent(P, type);
         break;
@@ -570,9 +570,9 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 
 int ps_events_time_budget_ms = 12;
 
-void CLevel::ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type)
+void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type)
 {
-    switch (ID)
+    switch (pktype)
     {
     case M_SPAWN:
         {
@@ -635,85 +635,38 @@ void CLevel::ProcessPacket(u16 ID, NET_Packet& P, ALife::_OBJECT_ID dest, u16 ty
     }
 }
 
-int ps_precache_events_budget_ms = 8;
-
-int CLevel::GameEventsBudget() const
-{
-    extern ENGINE_API bool g_appLoaded;
-    const bool IsGameplay = g_appLoaded && (Device.dwPrecacheFrame == 0);
-    return IsGameplay ? ps_events_time_budget_ms : 0;
-}
-
 bool CLevel::HasPendingGameEvents()
 {
-    return !m_postponedPackets.empty() || game_events->available(timeServer() - NET_Latency);
+    return game_events->available(timeServer() - NET_Latency);
 }
 
-void CLevel::ProcessPostponed(bool timeLimit)
-{
-    PROF_EVENT("CLevel::ProcessPostponed");
-    const int Budget = timeLimit ? GameEventsBudget() : 0;
-    while (!m_postponedPackets.empty())
-    {
-        if (Budget > 0)
-        {
-            if (m_eventsTimer.GetElapsed_ms() >= (u32)Budget)
-            {
-                break;
-            }
-        }
-
-        const auto SpawnID = m_postponedPackets.front().SpawnID;
-        if (const CObject* ExistingObject = Objects.net_Find(SpawnID); ExistingObject && ExistingObject->getDestroy())
-        {
-            break;
-        }
-
-        PacketData pd = std::move(m_postponedPackets.front());
-        m_postponedPackets.pop_front();
-        ProcessPacket(pd.ID, pd.Packet, pd.dest, pd.type);
-    }
-}
-
-void CLevel::ProcessGameEvents()
+void CLevel::ProcessGameEvents(bool timeLimit)
 {
     PROF_EVENT("CLevel::ProcessGameEvents");
-    // Game events
+
+    extern ENGINE_API bool g_appLoaded;
+    const int budget = timeLimit && g_appLoaded && !Device.dwPrecacheFrame ? ps_events_time_budget_ms : 0;
+    CTimer timer;
+    timer.Start();
+
+    NET_Packet P;
+    const u32 serverTime = timeServer() - NET_Latency;
+    while (game_events->available(serverTime))
     {
-        NET_Packet P;
-        u32 svT = timeServer() - NET_Latency;
+        if (budget > 0 && timer.GetElapsed_ms() >= u32(budget))
+            break;
 
-        m_eventsTimer.Start();
-        ProcessPostponed(true);
+        if (!IsSpawnReady(game_events->front()))
+            break;
 
-        while (game_events->available(svT))
-        {
-            if (!IsSpawnReady(game_events->front()))
-                break;
-            m_PendingSpawnEvent = nullptr;
-
-            u16 ID,type;
-            ALife::_OBJECT_ID dest;
-            game_events->get(ID,dest,type,P);
-
-            const int Budget = GameEventsBudget();
-            if (m_postponedPackets.empty() && ((Budget <= 0) || (m_eventsTimer.GetElapsed_ms() < (u32)Budget)))
-            {
-                ProcessPacket(ID, P, dest, type);
-            }
-            else
-            {
-                PacketData pd;
-                pd.Packet = P;
-                pd.ID = ID;
-                pd.dest = dest;
-                pd.type = type;
-                pd.SpawnID = PendingSpawnID;
-                m_postponedPackets.push_back(std::move(pd));
-            }
-        }
+        m_PendingSpawnEvent = nullptr;
+        u16 pktype, type;
+        ALife::_OBJECT_ID dest;
+        game_events->get(pktype, dest, type, P);
+        ProcessPacket(pktype, P, dest, type);
     }
-    if (OnServer() && game != nullptr && GameID()!= eGameIDSingle)
+
+    if (OnServer() && game != nullptr && GameID() != eGameIDSingle)
         Game().m_WeaponUsageStatistic->Send_Check_Respond();
 }
 
@@ -731,7 +684,7 @@ void CLevel::MakeReconnect()
         g_pEventManager->Event.Defer("KERNEL:disconnect");
         char const * server_options = nullptr;
         char const * client_options = nullptr;
-        if (m_caServerOptions.c_str())
+        if (OnServer() && m_caServerOptions.c_str())
         {
             server_options = xr_strdup(*m_caServerOptions);
         } else
@@ -957,78 +910,75 @@ void CLevel::OnFrame()
     if (!g_dedicated_server && psDeviceFlags.test(rsStatistic))
     {
         CGameFont* F = UI().Font().pFontDI;
-        if (!UseDirectConnection())
+        if (IsServer())
         {
-            if (IsServer())
+            const IServerStatistic* S = Server->GetStatistic();
+            F->SetHeight(0.015f);
+            F->OutSetI(0.0f,0.5f);
+            F->SetColor(color_xrgb(0, 255, 0));
+            F->OutNext("IN:  %4d/%4d (%2.1f%%)", S->bytes_in_real, S->bytes_in, 100.f * float(S->bytes_in_real) / float(S->bytes_in));
+            F->OutNext("OUT: %4d/%4d (%2.1f%%)", S->bytes_out_real, S->bytes_out, 100.f * float(S->bytes_out_real) / float(S->bytes_out));
+            F->OutNext("client_2_sever ping: %d", net_Statistic.getPing());
+            F->OutNext("SPS/Sended : %4d/%4d", S->dwBytesPerSec, S->dwBytesSended);
+            F->OutNext("sv_urate/cl_urate : %4d/%4d", psNET_ServerUpdate, psNET_ClientUpdate);
+
+            F->SetColor(color_xrgb(255, 255, 255));
+
+            struct net_stats_functor
             {
-                const IServerStatistic* S = Server->GetStatistic();
-                F->SetHeight(0.015f);
-                F->OutSetI(0.0f,0.5f);
-                F->SetColor(color_xrgb(0, 255, 0));
-                F->OutNext("IN:  %4d/%4d (%2.1f%%)", S->bytes_in_real, S->bytes_in, 100.f * float(S->bytes_in_real) / float(S->bytes_in));
-                F->OutNext("OUT: %4d/%4d (%2.1f%%)", S->bytes_out_real, S->bytes_out, 100.f * float(S->bytes_out_real) / float(S->bytes_out));
-                F->OutNext("client_2_sever ping: %d", net_Statistic.getPing());
-                F->OutNext("SPS/Sended : %4d/%4d", S->dwBytesPerSec, S->dwBytesSended);
-                F->OutNext("sv_urate/cl_urate : %4d/%4d", psNET_ServerUpdate, psNET_ClientUpdate);
-
-                F->SetColor(color_xrgb(255, 255, 255));
-
-                struct net_stats_functor
+                xrServer* m_server;
+                CGameFont* F;
+                void operator()(IClient* C)
                 {
-                    xrServer* m_server;
-                    CGameFont* F;
-                    void operator()(IClient* C)
-                    {
-                        m_server->UpdateClientStatistic(C);
-                        F->OutNext("0x%08x: P(%d), BPS(%2.1fK), MRR(%2d), MSR(%2d), Retried(%2d), Blocked(%2d)",
-                            //Server->game->get_option_s(*C->Name,"name",*C->Name),
-                            C->ID.value(),
-                            C->stats.getPing(),
-                            float(C->stats.getBPS()),// /1024,
-                            C->stats.getMPS_Receive(),
-                            C->stats.getMPS_Send(),
-                            C->stats.getRetriedCount(),
-                            C->stats.dwTimesBlocked
-                        );
-                    }
-                };
-                net_stats_functor tmp_functor;
-                tmp_functor.m_server = Server;
-                tmp_functor.F = F;
-                Server->ForEachClientDo(tmp_functor);
-            }
-            if (IsClient())
-            {
-                IPureClient::UpdateStatistic();
-
-                F->SetHeight(0.015f);
-                F->OutSetI(0.0f,0.5f);
-                F->SetColor(color_xrgb(0, 255, 0));
-                F->OutNext("client_2_sever ping: %d", net_Statistic.getPing());
-                F->OutNext("sv_urate/cl_urate : %4d/%4d", psNET_ServerUpdate, psNET_ClientUpdate);
-
-                F->SetColor(color_xrgb(255, 255, 255));
-                F->OutNext("BReceivedPs(%2d), BSendedPs(%2d), Retried(%2d), Blocked(%2d)",
-                    net_Statistic.getReceivedPerSec(),
-                    net_Statistic.getSendedPerSec(),
-                    net_Statistic.getRetriedCount(),
-                    net_Statistic.dwTimesBlocked);
-#ifdef DEBUG
-                if (!pStatGraphR)
-                {
-                    pStatGraphR = new CStatGraph();
-                    pStatGraphR->SetRect(50, 700, 300, 68, 0xff000000, 0xff000000);
-                    //m_stat_graph->SetGrid(0, 0.0f, 10, 1.0f, 0xff808080, 0xffffffff);
-                    pStatGraphR->SetMinMax(0.0f, 65536.0f, 1000);
-                    pStatGraphR->SetStyle(CStatGraph::stBarLine);
-                    pStatGraphR->AppendSubGraph(CStatGraph::stBarLine);
+                    m_server->UpdateClientStatistic(C);
+                    F->OutNext("0x%08x: P(%d), BPS(%2.1fK), MRR(%2d), MSR(%2d), Retried(%2d), Blocked(%2d)",
+                        //Server->game->get_option_s(*C->Name,"name",*C->Name),
+                        C->ID.value(),
+                        C->stats.getPing(),
+                        float(C->stats.getBPS()),// /1024,
+                        C->stats.getMPS_Receive(),
+                        C->stats.getMPS_Send(),
+                        C->stats.getRetriedCount(),
+                        C->stats.dwTimesBlocked
+                    );
                 }
-                pStatGraphR->AppendItem(float(net_Statistic.getBPS()), 0xff00ff00, 0);
-                F->OutSet(20.f, 700.f);
-                F->OutNext("64 KBS");
+            };
+            net_stats_functor tmp_functor;
+            tmp_functor.m_server = Server;
+            tmp_functor.F = F;
+            Server->ForEachClientDo(tmp_functor);
+        }
+        if (IsClient())
+        {
+            IPureClient::UpdateStatistic();
+
+            F->SetHeight(0.015f);
+            F->OutSetI(0.0f,0.5f);
+            F->SetColor(color_xrgb(0, 255, 0));
+            F->OutNext("client_2_sever ping: %d", net_Statistic.getPing());
+            F->OutNext("sv_urate/cl_urate : %4d/%4d", psNET_ServerUpdate, psNET_ClientUpdate);
+
+            F->SetColor(color_xrgb(255, 255, 255));
+            F->OutNext("BReceivedPs(%2d), BSendedPs(%2d), Retried(%2d), Blocked(%2d)",
+                net_Statistic.getReceivedPerSec(),
+                net_Statistic.getSendedPerSec(),
+                net_Statistic.getRetriedCount(),
+                net_Statistic.dwTimesBlocked);
+#ifdef DEBUG
+            if (!pStatGraphR)
+            {
+                pStatGraphR = new CStatGraph();
+                pStatGraphR->SetRect(50, 700, 300, 68, 0xff000000, 0xff000000);
+                //m_stat_graph->SetGrid(0, 0.0f, 10, 1.0f, 0xff808080, 0xffffffff);
+                pStatGraphR->SetMinMax(0.0f, 65536.0f, 1000);
+                pStatGraphR->SetStyle(CStatGraph::stBarLine);
+                pStatGraphR->AppendSubGraph(CStatGraph::stBarLine);
+            }
+            pStatGraphR->AppendItem(float(net_Statistic.getBPS()), 0xff00ff00, 0);
+            F->OutSet(20.f, 700.f);
+            F->OutNext("64 KBS");
 
 #endif
-            }
         }
     }
     else
@@ -1098,11 +1048,8 @@ void CLevel::script_gc()
     try
     {
         // A degraded level may have no level script process at all.
-        if (RemoteLevel == nullptr)
-        {
-            if (CScriptProcess* process = ai().script_engine().script_process(ScriptEngine::eScriptProcessorLevel))
-                process->update();
-        }
+        if (CScriptProcess* process = ai().script_engine().script_process(ScriptEngine::eScriptProcessorLevel))
+            process->update();
 
         m_ph_commander->update();
         m_ph_commander_scripts->update();
@@ -1582,6 +1529,18 @@ void CLevel::SetNumCrSteps(u32 NumSteps)
     }
 }
 
+u32 CLevel::CalculateCrPrSteps(u32 packet_receive_time)
+{
+    const u32 ping = GetStatistic().getPing();
+    const u64 server_time_with_ping = u64(timeServer()) + ping;
+    const u32 delta = server_time_with_ping < packet_receive_time
+        ? ping
+        : u32(server_time_with_ping - packet_receive_time);
+    const u32 calculated_steps = physics_world()->CalcNumSteps(delta);
+    const u64 available_steps = physics_world()->StepsNum();
+    return _min(calculated_steps, u32(_min(available_steps, u64(10))));
+}
+
 ALife::_TIME_ID CLevel::GetStartGameTime()
 {
     return (game->GetStartGameTime());
@@ -1708,7 +1667,6 @@ void CLevel::OnAlifeSimulatorUnLoaded()
 void CLevel::OnAlifeSimulatorLoaded()
 {
     PROF_EVENT(__FUNCTION__);
-    WorldTeardown = false;
     MapManager().ResetStorage();
     GameTaskManager()->ResetStorage();
 
@@ -1726,11 +1684,6 @@ void CLevel::OnSessionTerminate(const char* reason)
         return;
     }
     Msg("* Level client: server session ended (%s)", reason != nullptr ? reason : "unknown");
-    if (Services.AI != nullptr)
-        Services.AI->SetAlifeBorrowed(nullptr);
-    if (RemoteLevel)
-        DestroyConnection();
-    RemoteClientID.set(0);
     connected_to_server = false;
     net_start_result_total = false;
     net_Disconnected = true;

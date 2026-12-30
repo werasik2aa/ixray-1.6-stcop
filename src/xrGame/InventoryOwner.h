@@ -160,6 +160,7 @@ protected:
     // сюжетная информация
 public:
     //персонаж получил новую порцию информации
+    static bool IsLocalInfo(shared_str info_id);
     virtual bool OnReceiveInfo(shared_str info_id) const;
     //убрать информацию
     virtual void OnDisableInfo(shared_str info_id) const;

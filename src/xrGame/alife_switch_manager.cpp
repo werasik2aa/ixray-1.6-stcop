@@ -56,9 +56,54 @@ void CALifeSwitchManager::add_online(CSE_ALifeDynamicObject *object, bool update
 
 void CALifeSwitchManager::remove_online(CSE_ALifeDynamicObject* object, bool update_registries)
 {
+    if (!m_server)
+        return;
+
     PROF_EVENT("ALife/remove_online");
-    server().Perform_destroy(object, net_flags(true, true), true);
-    object->add_offline(update_registries);
+    R_ASSERT(object && object->m_bALifeControl);
+    object->m_bOnline = false;
+
+    const u32 mode = net_flags(true, true);
+    for (size_t i = object->children.size(); i != 0;)
+    {
+        --i;
+        const ALife::_OBJECT_ID child_id = object->children[i];
+        CSE_Abstract* child = server().ID_to_entity(child_id);
+        CSE_ALifeDynamicObject* saved = objects().object(child_id, true);
+
+        if (child && child->ID_Parent == object->ID)
+        {
+            if (child == saved && child->m_bALifeControl)
+            {
+                remove_online(saved, false);
+                if (!saved->can_save())
+                    release(saved);
+            }
+            else
+                server().Perform_destroy(child, mode);
+        }
+        else if (!child && saved && saved->ID_Parent == object->ID && !saved->m_bOnline)
+        {
+            if (!saved->can_save())
+                release(saved);
+        }
+        else
+            object->children.erase(object->children.begin() + i);
+
+        i = std::min(i, object->children.size());
+    }
+
+    const bool attached = object->ID_Parent != ALife::INVALID_OBJECT_ID;
+    if (attached)
+        object->clear_client_data();
+
+    server().Perform_despawn(object, mode);
+
+    if (!attached)
+    {
+        object->add_offline(update_registries);
+        object->clear_client_data();
+    }
 }
 
 void CALifeSwitchManager::switch_online(CSE_ALifeDynamicObject *object)

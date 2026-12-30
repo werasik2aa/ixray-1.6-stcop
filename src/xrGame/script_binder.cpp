@@ -184,7 +184,7 @@ void CScriptBinder::net_Destroy()
 
 void CScriptBinder::set_object(CScriptBinderObject* object)
 {
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         IVERIFY(object);
         VERIFY2(!m_object, "Cannot bind to the object twice!");
@@ -266,9 +266,7 @@ bool CScriptBinder::net_SaveRelevant()
 
 void CScriptBinder::net_Relcase(CObject *object)
 {
-    // Destruction callbacks still release each binder's own resources. The
-    // discarded world needs no N-by-N Lua notifications or argument wrappers.
-    if (!m_object || (g_pGameLevel && Level().IsWorldTeardown()))
+    if (!m_object)
     {
         return;
     }

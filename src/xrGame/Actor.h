@@ -826,8 +826,6 @@ public:
     void net_Export(NET_Packet& P) override; // export to server
     void net_Import(NET_Packet& P) override; // import from server
 
-    void SyncRead(NET_Packet& Packet) override;
-    void SyncWrite(NET_Packet& Packet) override;
 
     void net_Destroy() override;
     bool net_Relevant() override;//	{ return getSVU() | getLocal(); };		// relevant for export to server

@@ -24,7 +24,6 @@ bool IPureClientSteam::CreateConnection(ConnectionOptions& options)
         return false;
 
     m_steamTransport = true;
-    m_bServerClient = false;
     m_bWasConnected = false;
     m_bGameDescriptionRecieved = false;
     m_pInterface = SteamManager.Sockets();

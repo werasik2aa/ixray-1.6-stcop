@@ -285,34 +285,16 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
 
 void CCustomDevice::SwitchState(u8 S)
 {
-    if (IsGameTypeSingle() || OnServer())
+    if (OnServer())
     {
         inherited::SwitchState(S);
         return;
     }
 
-    if (!IsGameTypeSingle() && OnClient())
+    if (OnClient() && H_Parent() == Level().CurrentControlEntity())
     {
         SetNextState(S);
         OnStateSwitch(S);
-
-        switch (S)
-        {
-        case eHidden:
-        {
-            detector_fn_t callback = std::move(hide_callback);
-            ClearCallback();
-            if (callback)
-                callback();
-            break;
-        }
-        case eShowing:
-        case eIdle:
-            ClearCallback();
-            break;
-        default:
-            break;
-        }
     }
 }
 
@@ -540,6 +522,25 @@ void CCustomDevice::OnStateSwitch(u8 S)
         }
         break;
     }
+    }
+
+    if (OnClient() && H_Parent() == Level().CurrentControlEntity())
+    {
+        switch (S)
+        {
+        case eHidden:
+        {
+            detector_fn_t callback = std::move(hide_callback);
+            ClearCallback();
+            if (callback)
+                callback();
+            break;
+        }
+        case eShowing:
+        case eIdle:
+            ClearCallback();
+            break;
+        }
     }
 }
 

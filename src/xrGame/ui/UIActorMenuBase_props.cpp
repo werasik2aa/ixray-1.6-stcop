@@ -515,7 +515,7 @@ void CUIActorMenuBase::PropertiesBoxForWeapon(CUICellItem* cell_item, CInventory
         b_show = true;
     }
 
-    if (pWeapon && pWeapon->cast_weapon_magazined() != nullptr && IsGameTypeSingleCompatible())
+    if (pWeapon && pWeapon->cast_weapon_magazined() != nullptr && IsGameTypeSingle())
     {
         bool b = (pWeapon->GetAmmoElapsed() || pWeapon->IsChamber() && pWeapon->GetAmmoChamberElapsed());
         if (!b)

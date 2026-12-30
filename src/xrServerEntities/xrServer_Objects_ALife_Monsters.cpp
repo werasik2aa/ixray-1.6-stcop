@@ -491,7 +491,7 @@ void CSE_ALifeTraderAbstract::set_specific_character(shared_str new_spec_char)
     selected_char.Load(m_SpecificCharacter);
     if (
 #ifdef XRGAME_EXPORTS
-        IsGameTypeSingleCompatible() &&
+        IsGameTypeSingle() &&
 #endif
         selected_char.Visual()
     )
@@ -503,7 +503,7 @@ void CSE_ALifeTraderAbstract::set_specific_character(shared_str new_spec_char)
 
 #ifdef XRGAME_EXPORTS
 
-    if (IsGameTypeSingleCompatible() && s32(-1) == m_community_index)
+    if (IsGameTypeSingle() && s32(-1) == m_community_index)
     {
         m_community_index = selected_char.Community().index();
         CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(base());
@@ -1754,6 +1754,7 @@ void CSE_ALifeCreatureActor::STATE_Read(NET_Packet &tNetPacket, u16 size)
         if (m_wVersion < SPAWN_VERSION_U32_ID && m_holderID == u16(-1))
             m_holderID = ALife::INVALID_OBJECT_ID;
     }
+    m_guid = m_wVersion >= SPAWN_VERSION_ACTOR_GUID ? tNetPacket.r_u64() : 0;
 }
 
 void CSE_ALifeCreatureActor::STATE_Write(NET_Packet &tNetPacket)
@@ -1768,6 +1769,9 @@ void CSE_ALifeCreatureActor::STATE_Write(NET_Packet &tNetPacket)
     }
     else
         tNetPacket.w_object_id(m_holderID);
+
+    if (g_SpawnWriteVersion >= SPAWN_VERSION_ACTOR_GUID)
+        tNetPacket.w_u64(m_guid);
 }
 
 void CSE_ALifeCreatureActor::load(NET_Packet &tNetPacket)
@@ -1784,15 +1788,7 @@ bool CSE_ALifeCreatureActor::Net_Relevant()
     return true;
 }
 
-void CSE_ALifeCreatureActor::SyncRead(NET_Packet& Packet)
-{
-    IsWaunded = Packet.r_u8();
-}
 
-void CSE_ALifeCreatureActor::SyncWrite(NET_Packet& Packet)
-{
-    Packet.w_u8(IsWaunded);
-}
 
 void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)
 {
@@ -1885,6 +1881,10 @@ void CSE_ALifeCreatureActor::STATE_Serialize(ISaveObject& Object)
         inherited2::STATE_Serialize(Object);
         inherited3::STATE_Serialize(Object);
         Object << m_holderID;
+        BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::GUID")
+        {
+            Object << m_guid;
+        }
 
 #ifdef XRSE_FACTORY_EXPORTS
         if (m_holderID >= u16(-1) && m_holderID != ALife::INVALID_OBJECT_ID)
@@ -2418,99 +2418,6 @@ void CSE_ALifeMonsterBase::STATE_Write(NET_Packet &tNetPacket)
         tNetPacket.w_object_id(m_spec_object_id);
 }
 
-void CSE_ALifeMonsterBase::SyncWrite(NET_Packet& Packet)
-{
-    Packet.w_angle8(o_torso.pitch);
-    Packet.w_angle8(o_torso.yaw);
-
-    Packet << phSyncFlag;
-
-    if (phSyncFlag)
-    {
-#ifdef XRGAME_EXPORTS
-        physics_state->write(Packet);
-#endif
-    }
-    else
-    {
-        Packet << o_Position;
-    }
-
-    // Sound Sync
-    Packet << m_snd_sync_flag;
-
-    if (m_snd_sync_flag != eMonsterSound::monster_sound_no)
-    {
-        Packet << m_snd_sync_sound;
-
-        if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
-        {
-            Packet << m_snd_sync_sound_delay;
-        }
-    }
-
-    Packet << u_motion_idx;
-    Packet << u_motion_slot;
-
-    float whealth = f_health;
-    clamp(whealth, 0.f, 1.f);
-
-    Packet.w_float_q8(whealth, 0, 1);
-
-    Packet.w_u8(m_flags.flags);
-    if (m_flags.test(fHasCustomSyncFlag))
-    {
-        Packet.w_u8(m_custom_flags);
-    }
-}
-
-void CSE_ALifeMonsterBase::SyncRead(NET_Packet& Packet)
-{
-    Packet.r_angle8(o_torso.pitch);
-    Packet.r_angle8(o_torso.yaw);
-
-    Packet >> phSyncFlag;
-
-    if (phSyncFlag)
-    {
-#ifdef XRGAME_EXPORTS
-        physics_state->read(Packet);
-        o_Position.set(physics_state->physics_position);
-#endif
-    }
-    else
-    {
-        Packet >> o_Position;
-    }
-
-    // Sound Sync
-    Packet >> m_snd_sync_flag;
-
-    if (m_snd_sync_flag != eMonsterSound::monster_sound_no)
-    {
-        Packet >> m_snd_sync_sound;
-
-        if (m_snd_sync_flag == eMonsterSound::monster_sound_play_with_delay)
-        {
-            Packet >> m_snd_sync_sound_delay;
-        }
-    }
-
-    // Sound Sync
-    Packet >> u_motion_idx;
-    Packet >> u_motion_slot;
-
-    float health = 0;
-    Packet.r_float_q8(health, 0, 1);
-    set_health(health);
-
-    Packet.r_u8(m_flags.flags);
-    if (m_flags.test(fHasCustomSyncFlag))
-    {
-        Packet.r_u8(m_custom_flags);
-    }
-}
-
 void CSE_ALifeMonsterBase::UPDATE_Read(NET_Packet &tNetPacket)
 {
 #ifdef XRGAME_EXPORTS
@@ -2834,22 +2741,6 @@ void CSE_ALifeHumanStalker::UPDATE_Serialize(ISaveObject& Object)
     }
 }
 
-void CSE_ALifeHumanStalker::SyncRead(NET_Packet& Packet)
-{
-#ifdef XRGAME_EXPORTS
-    m_state_mngr.CSE_StateRead(Packet);
-    m_state_mngr.GetStateCSE(this);
-#endif
-}
-
-void CSE_ALifeHumanStalker::SyncWrite(NET_Packet& Packet)
-{
-#ifdef XRGAME_EXPORTS
-    m_state_mngr.FillStateCSE(this);
-    m_state_mngr.CSE_StateWrite(Packet);
-#endif
-}
-
 bool CSE_ALifeHumanStalker::Net_Relevant()
 {
 #ifdef XRGAME_EXPORTS
@@ -2909,10 +2800,6 @@ CSE_Abstract *CSE_ALifeOnlineOfflineGroup::init()
 CSE_ALifeOnlineOfflineGroup::~CSE_ALifeOnlineOfflineGroup()
 {
 #ifdef XRGAME_EXPORTS
-    if (m_alife_simulator && m_alife_simulator->server_ptr() && (!g_pGameLevel || !Level().IsWorldTeardown()))
-        while (!m_members.empty())
-            unregister_member(m_members.begin()->first);
-
     xr_delete(m_brain);
 #endif
 }
@@ -2973,7 +2860,7 @@ bool CSE_ALifeOnlineOfflineGroup::Net_Relevant()
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
-    if (g_SpawnWriteVersion < SPAWN_VERSION)
+    if (g_SpawnWriteVersion < SPAWN_VERSION_ALIFE_GROUP_UPDATE)
         return;
 
     tNetPacket.w_vec3(o_Position);
@@ -2988,7 +2875,7 @@ void CSE_ALifeOnlineOfflineGroup::UPDATE_Write(NET_Packet &tNetPacket)
 void CSE_ALifeOnlineOfflineGroup::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Read(tNetPacket);
-    if (tNetPacket.r_eof()) // Older saves have no group update data.
+    if (m_wVersion < SPAWN_VERSION_ALIFE_GROUP_UPDATE || tNetPacket.r_eof())
         return;
 
     if (tNetPacket.r_elapsed() < sizeof(Fvector) + sizeof(GameGraph::_GRAPH_ID) + sizeof(u32) * 2 + sizeof(float))
@@ -3004,7 +2891,7 @@ void CSE_ALifeOnlineOfflineGroup::UPDATE_Read(NET_Packet &tNetPacket)
         return;
 
 #ifdef XRGAME_EXPORTS
-    const bool replica = m_alife_simulator && !m_alife_simulator->server_ptr() &&
+    const bool replica = m_alife_simulator && g_pGameLevel && OnClient() &&
         alife().objects().object(ID, true) == this;
     if (replica)
         alife().graph().remove(this, m_tGraphID);

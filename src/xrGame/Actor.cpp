@@ -967,22 +967,6 @@ void CActor::Hit(SHit* pHDS)
     //slow actor, only when he gets hit
     m_hit_slowmo = conditions().HitSlowmo(pHDS);
 
-#if 0
-    if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-    {
-        IsWaunded = conditions().GetHealth() < 0.5f;
-
-        if (IsWaunded)
-        {
-            cam_Set(eacFreeLook);
-
-            if (IKinematicsAnimated* K = Visual()->dcast_PKinematicsAnimated())
-            {
-                K->PlayCycle("waunded_1_idle_0");
-            }
-        }
-    }
-#endif
 
     //---------------------------------------------------------------
     CObject* pLastHittingWeapon = nullptr;
@@ -2029,7 +2013,7 @@ void CActor::UpdateCL()
             m_pPersonWeLookingAt = nullptr;
         }
 
-        if (IsGameTypeSingleCompatible())
+        if (IsGameTypeSingle())
         {
             // The car the actor is sitting in is not an interaction target:
             // do not offer its door, trunk or usable-bone actions from inside.
@@ -2369,7 +2353,7 @@ void CActor::UpdateCL()
                 HUD().SetFirstBulletCrosshairDisp(pWeapon->GetFirstBulletDisp());
 #endif
             }
-            bool B = ! ((mstate_real & mcLookout) && !IsGameTypeSingleCompatible());
+            bool B = ! ((mstate_real & mcLookout) && !IsGameTypeSingle());
 
             psHUD_Flags.set(HUD_WEAPON_RT, B);
             B = B && pWeapon->show_crosshair();
@@ -2960,7 +2944,8 @@ void CActor::shedule_Update(u32 DT)
     PROF_EVENT("CActor shedule_Update");
     setSVU(OnServer());
 
-    Level().AuraEffects().update(*this);
+    if (!g_dedicated_server && this == Actor())
+        Level().AuraEffects().update(this);
 
     if (cam_active == eacFirstEye && !psGameFlags.test(rsActorShadow))
     {
@@ -3258,7 +3243,7 @@ void CActor::OnHUDDraw(CCustomHUD* Z)
 
     // Do not draw the previous weapon's hide animation over the steering hands.
     const CCar* Car = GetCar();
-    if ((!Car || Car->HasPersonalWeaponHud() || HasPdaHud()) && !((mstate_real & mcLookout) && !IsGameTypeSingleCompatible()))
+    if ((!Car || Car->HasPersonalWeaponHud() || HasPdaHud()) && !((mstate_real & mcLookout) && !IsGameTypeSingle()))
         g_player_hud->render_hud();
 
     if (CGameObject* pGameObject = Holder() != nullptr ? Holder()->cast_game_object() : nullptr)
@@ -3427,7 +3412,7 @@ float CActor::Radius()const
 
 bool CActor::use_bolts() const
 {
-    if (!IsGameTypeSingleCompatible()) return false;
+    if (!IsGameTypeSingle()) return false;
     return CInventoryOwner::use_bolts();
 }
 

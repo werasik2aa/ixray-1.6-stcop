@@ -333,14 +333,11 @@ void CPhysicObject::UpdateCL()
         m_pPhysicsShell->AnimatorOnFrame(!!Render->ViewBase.testSphere_dirty(SpatialComponent->sphere.P, SpatialComponent->sphere.R));
     }
 
-    if (!IsGameTypeSingle())
+    if (OnClient() && m_net_updateData && !m_net_updateData->NET_IItem.empty())
     {
-        CGameObject const* const game_object = smart_cast<CGameObject const*>(this);
-        VERIFY(game_object);
-        if (game_object->lua_game_object() && !game_object->lua_game_object()->m_door)
-        {
+        CScriptGameObject* script_object = lua_game_object();
+        if (script_object && !script_object->m_door)
             Interpolate();
-        }
     }
 
     m_anim_script_callback.update(*this);
@@ -525,41 +522,30 @@ net_updatePhData* CPhysicObject::NetSync()
 
 void CPhysicObject::net_Export(NET_Packet& P)
 {
-    if (H_Parent() || IsGameTypeSingle())
+    if (H_Parent() || !PPhysicsShell() || !PHGetSyncItemsNumber())
     {
         P.w_u8(0);
         return;
     }
 
-    CPHSynchronize* pSyncObj = nullptr;
+    CPHSynchronize* sync = PHGetSyncItem(0);
+    if (!sync)
+    {
+        P.w_u8(0);
+        return;
+    }
+
     SPHNetState State;
-    pSyncObj = PHGetSyncItem(0);
+    sync->get_State(State);
 
-    if (pSyncObj && !H_Parent())
-    {
-        pSyncObj->get_State(State);
-    }
-    else
-    {
-        State.position.set(Position());
-    }
-
-    const mask_num_items num_items = State.update_mask(PHGetSyncItemsNumber());
-
+    // The wire record contains exactly one physics state.
+    const mask_num_items num_items = State.update_mask(1);
     P.w_u8(num_items.common);
-
     if (fis_zero(_sqrt(State.quaternion.magnitude())))
         State.quaternion.set(0.f, 0.f, 0.f, 1.f);
-    State.net_Export(P, num_items.mask);
 
-    if (PPhysicsShell()->isEnabled())
-    {
-        P.w_u8(1); // not freezed
-    }
-    else
-    {
-        P.w_u8(0); // freezed
-    }
+    State.net_Export(P, num_items.mask);
+    P.w_u8(PPhysicsShell()->isEnabled());
 }
 
 void CPhysicObject::net_Import(NET_Packet& P)
@@ -568,6 +554,15 @@ void CPhysicObject::net_Import(NET_Packet& P)
     NumItems = P.r_u8();
     if (!NumItems)
     {
+        if (Remote() && m_net_updateData)
+        {
+            m_net_updateData->NET_IItem.clear();
+            if (m_activated)
+            {
+                processing_deactivate();
+                m_activated = false;
+            }
+        }
         return;
     }
 
@@ -585,7 +580,7 @@ void CPhysicObject::net_Import(NET_Packet& P)
     P.r_u8(); // freezed or not..
 
 
-    if (cast_game_object()->Local())
+    if (Local() || H_Parent() || !PPhysicsShell())
     {
         return;
     }
@@ -594,7 +589,10 @@ void CPhysicObject::net_Import(NET_Packet& P)
 
     Level().AddObject_To_Objects4CrPr(this);
 
-    p->NET_IItem.push_back(N);
+    if (!p->NET_IItem.empty() && p->NET_IItem.back().dwTimeStamp == N.dwTimeStamp)
+        p->NET_IItem.back() = N;
+    else
+        p->NET_IItem.push_back(N);
 
     while (p->NET_IItem.size() > 2)
     {
@@ -659,7 +657,7 @@ void CPhysicObject::Interpolate()
     CPHSynchronize* pSyncObj = PHGetSyncItem(0);
 
     // simple linear interpolation...
-    if (!H_Parent() && getVisible() && m_pPhysicsShell && !OnServer() && p->NET_IItem.size())
+    if (pSyncObj && !H_Parent() && getVisible() && m_pPhysicsShell && !OnServer() && !p->NET_IItem.empty())
     {
         SPHNetState newState = p->NET_IItem.front().State;
 

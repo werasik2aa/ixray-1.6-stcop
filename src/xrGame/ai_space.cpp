@@ -208,7 +208,7 @@ CAI_Space::~CAI_Space()
     xr_delete(m_ef_storage);
     xr_delete(AnimationData);
     xr_delete(EmptyLevelGraph);
-    if (m_alife_simulator == nullptr || m_alife_borrowed)
+    if (m_alife_simulator == nullptr)
         xr_delete(m_game_graph);
     VERIFY(!m_game_graph);
 }
@@ -415,7 +415,6 @@ void CAI_Space::set_alife(CALifeSimulator *alife_simulator)
 {
     VERIFY((!m_alife_simulator && alife_simulator) || (m_alife_simulator && !alife_simulator));
     m_alife_simulator = alife_simulator;
-    m_alife_borrowed = false;
 
     VERIFY(!alife_simulator || !m_game_graph);
     if (alife_simulator)
@@ -423,20 +422,6 @@ void CAI_Space::set_alife(CALifeSimulator *alife_simulator)
 
     VERIFY(m_game_graph);
     m_game_graph = 0;
-}
-
-void CAI_Space::SetAlifeBorrowed(CALifeSimulator* simulator)
-{
-    if (m_alife_simulator == simulator)
-        return;
-    if (simulator == nullptr && m_alife_borrowed)
-    {
-        m_alife_simulator = nullptr;
-        m_alife_borrowed = false;
-        return;
-    }
-    set_alife(simulator);
-    m_alife_borrowed = simulator != nullptr;
 }
 
 void CAI_Space::game_graph(IGameGraph *game_graph)
@@ -464,7 +449,7 @@ void CAI_Space::destroy_game_graph()
 
 bool CAI_Space::LoadGameGraph(IReader& stream)
 {
-    if ((m_alife_simulator != nullptr && !m_alife_borrowed) || stream.elapsed() < sizeof(u8))
+    if ((m_alife_simulator != nullptr) || stream.elapsed() < sizeof(u8))
         return false;
     const u8 version = *static_cast<const u8*>(stream.pointer());
     if (!CHECK_SPAWN_VERSION(version))
@@ -501,7 +486,7 @@ void CAI_Space::UnloadGameGraph()
 {
     m_game_graph_enabled = false;
     m_cross_table_enabled = false;
-    if (m_alife_simulator == nullptr || m_alife_borrowed)
+    if (m_alife_simulator == nullptr)
         xr_delete(m_game_graph);
     GameGraphData.reset();
     GameGraphBytes.clear();

@@ -8,7 +8,6 @@ file(GLOB_RECURSE XGM_SOURCE_ALL_FILES CONFIGURE_DEPENDS
 	"*.c"
 	"*.h"
 	"../xrServerEntities/*.*"
-	"../xrGameSpy/gamespy/md5c.c"
 )
 
 list(FILTER XGM_SOURCE_ALL_FILES EXCLUDE REGEX "/gamespy/CdkeyDecode/")
@@ -100,17 +99,11 @@ file(GLOB_RECURSE XGM_SOURCE_SERV_FILES
 	"xrServer*.*"
 	"game_*.*"
 )
-file(GLOB_RECURSE XGM_SOURCE_SERVER_ENTITIES_WRAPPER_FILES
-    "../../xrServerEntities/server_entity_wrapper.h"
-    "../../xrServerEntities/server_entity_wrapper.cpp"
-    "../../xrServerEntities/server_entity_wrapper_inline.h"
-)
 file(GLOB_RECURSE XGM_SOURCE_STORY_ID_FILES "ScriptsSubsystems/StoryID/*.*")
 file(GLOB_RECURSE XGM_SOURCE_CONDLIST_ID_FILES "ScriptsSubsystems/Condlist/*.*")
 
 file(GLOB_RECURSE XGM_SOURCE_AI_STALKER_FILES "ai/stalker/*.*")
 file(GLOB_RECURSE XGM_SOURCE_AI_TRADER_FILES "ai/trader/*.*")
-file(GLOB_RECURSE XGM_SOURCE_CONDLIST_ID_FILES "ScriptsSubsystems/Condlist/*.*")
 file(GLOB_RECURSE XGM_SOURCE_AI_BASE_FILES "ai/monsters/base_monster/*.*")
 file(GLOB_RECURSE XGM_SOURCE_AI_GS_FILES "ai/monsters/group_states/*.*")
 file(GLOB_RECURSE XGM_SOURCE_AI_STATE_FILES "ai/monsters/states/*.*")
@@ -247,7 +240,7 @@ target_link_libraries(xrGame PUBLIC xrUI)
 target_link_libraries(xrGame PUBLIC luabind)
 target_link_libraries(xrGame PUBLIC IKAN)
 
-if (IXRAY_MP)
+if (IXRAY_NETWORK_SUPPORTED)
 	target_link_libraries(xrGame PUBLIC crypto)
 
 	if (WIN32)
@@ -274,15 +267,18 @@ if (NOT IXRAY_UNITYBUILD AND WIN32)
 	set_source_files_properties(stdafx.cpp PROPERTIES COMPILE_FLAGS "/Ycstdafx.h")
 	target_precompile_headers(xrGame PUBLIC "stdafx.h")
 
-	file(GLOB_RECURSE GAME_SOURCE_ALL_C_FILES "*.c" "../xrGameSpy/gamespy/md5c.c")
-	set_source_files_properties(${GAME_SOURCE_ALL_C_FILES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	set(GAME_SOURCE_ALL_C_FILES ${XGM_SRC_FILES})
+	list(FILTER GAME_SOURCE_ALL_C_FILES INCLUDE REGEX "[.]c$")
+	if(GAME_SOURCE_ALL_C_FILES)
+		set_source_files_properties(${GAME_SOURCE_ALL_C_FILES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	endif()
 endif()
 
 file(GLOB_RECURSE GAME_SOURCE_PCH_FILES "stdafx.*")
 source_group("pch" FILES ${GAME_SOURCE_PCH_FILES})
 
 # RedImage
-if(IXRAY_MP)
+if(IXRAY_NETWORK_SUPPORTED)
 	target_link_libraries(xrGame PUBLIC RedImage::RedImage)
 endif()
 

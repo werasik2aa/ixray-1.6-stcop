@@ -174,15 +174,15 @@ void CDialogHolder::StartMenu(CUIDialogWnd* pDialog, bool bDoHideIndicators)
     if (pDialog->NeedCursor())
         GetUICursor().Show();
 
-    if (g_pGameLevel && GActorInterface)
+    if (IGame_Actor* actor = GetGameActor())
     {
         if (pDialog->StopAnyMove())
         {
-            GActorInterface->StopAnyMove();
+            actor->StopAnyMove();
         }
 
-        GActorInterface->IR_OnKeyboardRelease(get_action_dik(kWPN_ZOOM));
-        GActorInterface->IR_OnKeyboardRelease(get_action_dik(kWPN_FIRE));
+        actor->IR_OnKeyboardRelease(get_action_dik(kWPN_ZOOM));
+        actor->IR_OnKeyboardRelease(get_action_dik(kWPN_FIRE));
     }
 }
 

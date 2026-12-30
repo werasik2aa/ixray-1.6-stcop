@@ -72,7 +72,6 @@ namespace ImUtils::Viewer
         bool ArmActor = true;
         bool StartAlife = false;
         EViewerRole Role = EViewerRole::Standalone;
-        CLevel* RemoteLevel = nullptr;
         xr_string AlifeSpawnFile = "all";
         xr_string WeatherCycle = "default_clear";
         EViewerEditorKind EditorKind = EViewerEditorKind::LevelSandbox;
@@ -723,8 +722,8 @@ namespace ImUtils::Viewer
     // RAII slot lending: gameplay code resolves the level through the global
     // g_pGameLevel/Level() even mid-load, so a parallel session borrows the slot
     // for the duration of its pump/tick/spawn and restores it on scope exit.
-    // The same lending covers the actor globals (g_actor/
-    // GActorInterface), the AI space (g_ai_space) and the physics world
+    // The same lending covers the actor global (g_actor),
+    // the AI space (g_ai_space) and the physics world
     // (GetCurrentPhysicsWorld): a parallel session owns its own instances of each, and the
     // rest of the engine (menu, primary game, HUD update in on_idle) never
     // sees them. Out-of-line in ViewerSession.cpp to keep the heavy AI/physics

@@ -579,7 +579,7 @@ void CExplosive::OnAfterExplosion()
         m_pExpParticle = nullptr;
     }
     //ликвидировать сам объект
-    if (cast_game_object()->Local()) cast_game_object()->DestroyObject();
+    cast_game_object()->DestroyObject();
 
 //	NET_Packet			P;
 //	cast_game_object()->u_EventGen			(P,GE_DESTROY,cast_game_object()->ID());

@@ -426,7 +426,7 @@ void CUIActorMenuBase::UnloadAllWeaponsFromRuck()
     if (m_currMenuMode != mmInventory)
         return;
 
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
         return;
 
     bool unloaded_any = false;
@@ -468,78 +468,6 @@ void CUIActorMenuBase::UnloadAllWeaponsFromRuck()
     }
 
     m_bIgnoreInventoryAction = false;
-}
-
-void CUIActorMenuBase::TransferItemsMp(CUIDragDropListEx* pSellList, CUIDragDropListEx* pBuyList, CTrade* pTrade, bool bBuying)
-{
-    if (pSellList->ItemsCount() == 0)
-        return;
-
-    CGameObject* pPlayer = pTrade->pPartner.inv_owner ? pTrade->pPartner.inv_owner->cast_game_object() : nullptr;
-    R_ASSERT(!!pPlayer->cast_actor());
-
-    NET_Packet P;
-    pPlayer->u_EventGen(P, GE_GAME_EVENT, pPlayer->ID());
-    P.w_u16(GAME_EVENT_MP_TRADE);
-    P.w_u8(bBuying); // Set as buying
-    P.w_object_id(pTrade->pThis.inv_owner->object_id()); // NPC ID
-    P.w_object_id(pPlayer->ID()); // Actor ID
-
-    u32 totalPrice = 0;
-    if (bBuying)
-    {
-        // Sell to NPC
-        xr_vector<CInventoryItem*> items_to_destroy;
-        while (pSellList->ItemsCount())
-        {
-            CUICellItem* cell_item = pSellList->GetItemIdx(0);
-            CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
-            items_to_destroy.push_back(item);
-            totalPrice += pTrade->GetItemPrice(item, bBuying);
-            cell_item = pSellList->RemoveItem(cell_item, false);
-            delete_data(cell_item);
-            cell_item = nullptr;
-        }
-
-        // Check to max for signed value
-        R_ASSERT(totalPrice < INT32_MAX);
-
-        P.w_s32(static_cast<s32>(totalPrice)); // Total price
-        P.w_u32(items_to_destroy.size()); // Items count
-
-        for (CInventoryItem* Itm : items_to_destroy)
-        {
-            P.w_object_id(Itm->object_id()); // Item ID
-            P.w_float(Itm->GetCondition()); // Item condition (for correct price calculation)
-        }
-    }
-    else
-    {
-        // Buy from NPC
-        xr_map<ALife::_OBJECT_ID, u16> sellMap;
-        while (pSellList->ItemsCount())
-        {
-            CUICellItem* cell_item = pSellList->GetItemIdx(0);
-            CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
-            sellMap[item->object_id()] += 1;
-            totalPrice += pTrade->GetItemPrice(item, bBuying);
-            cell_item = pSellList->RemoveItem(cell_item, false);
-            delete_data(cell_item);
-            cell_item = nullptr;
-        }
-        // Check to max for signed value
-        R_ASSERT(totalPrice < INT32_MAX);
-        P.w_s32(static_cast<s32>(totalPrice)); // Total price
-        P.w_u32(sellMap.size()); // Map Size
-
-        for (auto&[ID, Count] : sellMap)
-        {
-            P.w_object_id(ID); // Item ID
-            P.w_u16(Count); // Count
-        }
-    }
-
-    pPlayer->u_EventSend(P);
 }
 
 void CUIActorMenuBase::AttachAddon(CInventoryItem* item_to_upgrade)
@@ -1628,10 +1556,7 @@ bool CUIActorMenuBase::ToQuickSlotAt(CUICellItem* itm, u8 slotIndex)
 void CUIActorMenuBase::TransferItems(CUIDragDropListEx* pSellList, CUIDragDropListEx* pBuyList, CTrade* pTrade, bool bBuying)
 {
     if (!IsGameTypeSingle())
-    {
-        TransferItemsMp(pSellList, pBuyList, pTrade, bBuying);
         return;
-    }
 
     while (pSellList->ItemsCount())
     {

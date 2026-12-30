@@ -9,11 +9,12 @@ class game_cl_Single final : public game_cl_GameState
     using inherited = game_cl_GameState;
     CALifeSimulator* m_alife_simulator = nullptr;
 public :
-                                        game_cl_Single();
+    game_cl_Single();
     ~game_cl_Single() override;
+    void DestroyALife();
     void Init() override;
-    virtual CUIGameCustom* createGameUI() override;
-    virtual char* getTeamSection(int Team) override;
+    CUIGameCustom* createGameUI() override;
+    char* getTeamSection(int Team) override;
     virtual bool IsServerControlHits() override {return true;}
 
     virtual void SetGameTimeFactor(const float fTimeFactor) override;

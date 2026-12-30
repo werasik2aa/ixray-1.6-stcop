@@ -22,11 +22,11 @@
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
 #include "alife_spawn_registry.h"
+#include "ScriptsSubsystems/StoryID/StoryIDManager.h"
 #include "game_sv_single.h"
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -179,7 +179,7 @@ void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
 
         if (object_packet.w_tell())
         {
-            if (P.w_tell() + sizeof(u32) + object_packet.w_tell() > NET_PacketSizeLimit / 2)
+            if (P.w_tell() + sizeof(u32) + object_packet.w_tell() > NET_PacketBatchSize)
                 flush_spawns();
 
             P.w_u32(object_packet.w_tell());
@@ -226,12 +226,18 @@ void xrServer::OnCL_Connected(IClient* client)
     CL->net_Accepted = true;
     Perform_game_export(CL);
 
+    if (CL != SV_Client && game->Type() == eGameIDSingle && ai().get_alife() &&
+        EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+        CScriptStoryIDManager::GetInstance().net_Export(*this, CL->ID);
+
     NET_Packet P;
     P.w_begin(M_SV_SPAWNS);
     net_Export(CL, P);
+    Msg("* [connect] Server exported %zu spawn records for client [%u]", CL->conn_spawned_ids.size(), CL->ID.value());
     CL->conn_spawned_ids.clear();
 
     P.w_begin(M_SV_CONFIG_FINISHED);
+    Msg("* [connect] Server sends M_SV_CONFIG_FINISHED to client [%u]", CL->ID.value());
     SendTo(CL->ID, P, net_flags(true, true));
 }
 
@@ -264,6 +270,7 @@ void xrServer::SendConnectResult(IClient* CL)
             P.w_stringZ(Level().m_caServerOptions);
     }
 
+    Msg("* [connect] Server sends M_CLIENT_CONNECT_RESULT to [%u]: %s", CL->ID.value(), result);
     SendTo(CL->ID, P, net_flags(true, true));
     if (!accepted)
     {
@@ -357,13 +364,19 @@ IClient* xrServer::AttachClient(SClientConnectData* cl_data)
     if (GetClientAddress(CL->ID, CL->m_cAddress, &port))
         CL->m_dwPort = port;
 
-    net_players.AddNewClient(CL);
+    {
+        xrCriticalSectionGuard guard(csPlayers);
+        net_players.push_back(CL);
+    }
     RefreshLocalHostClient(CL);
 
-    MSYS_CONFIG config;
-    config.sign1 = 0x12071980;
-    config.sign2 = 0x26111975;
-    SendTo_LL(CL->ID, &config, sizeof(config), net_flags(true, true, true, true));
+    if (!CL->flags.bLocal)
+    {
+        MSYS_CONFIG config;
+        config.sign1 = 0x12071980;
+        config.sign2 = 0x26111975;
+        SendTo_LL(CL->ID, &config, sizeof(config), net_flags(true, true, true, true));
+    }
 
     SendConnectResult(CL);
 

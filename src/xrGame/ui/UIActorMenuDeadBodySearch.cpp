@@ -52,19 +52,14 @@ void CUIActorMenu::InitDeadBodySearchMode()
     CCar* pCar = m_pPartnerInvOwner != nullptr ? m_pPartnerInvOwner->cast_car() : nullptr;
 
     //only for partner, box = no, monster = no
-    if (m_pPartnerInvOwner != nullptr && monster == nullptr && pCar == nullptr)
+    if (m_pPartnerInvOwner != nullptr && !m_pPartnerInvOwner->cast_actor() && monster == nullptr && pCar == nullptr)
     {
         CInfoPortionWrapper known_info_registry;
         known_info_registry.registry().init(m_pPartnerInvOwner->object_id());
         auto& known_infos = known_info_registry.registry().objects();
         for (auto& known_info : known_infos.Data)
         {
-            NET_Packet P;
-            CGameObject::u_EventGen(P,GE_INFO_TRANSFER, m_pActorInvOwner->object_id());
-            P.w_object_id(0);
-            P.w_stringZ(known_info.info_id.c_str());
-            P.w_u8(1);
-            CGameObject::u_EventSend(P);
+            m_pActorInvOwner->TransferInfo(known_info.info_id, true);
         }
         known_infos.Data.clear();
     }

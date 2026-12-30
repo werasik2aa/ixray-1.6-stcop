@@ -345,16 +345,12 @@ void CPsyDogPhantom::destroy_me()
         m_parent_id = ALife::INVALID_OBJECT_ID;
     }
 
-    NET_Packet P;
-    u_EventGen(P,GE_DESTROY,ID());
-    u_EventSend(P);
+    DestroyObject();
 }
 
 void CPsyDogPhantom::destroy_from_parent()
 {
     m_parent_id = ALife::INVALID_OBJECT_ID;
 
-    NET_Packet P;
-    u_EventGen(P,GE_DESTROY,ID());
-    u_EventSend(P);
+    DestroyObject();
 }

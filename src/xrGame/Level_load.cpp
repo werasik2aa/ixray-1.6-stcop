@@ -78,14 +78,7 @@ bool CLevel::Load_GameSpecific_Before()
             SetResourceState(ELevelResource::Spawn, EResourceState::Missing);
     }
 
-    if (wantGameGraph && LevelDesc.RemoteTransport && RemoteServerEndpoint() != nullptr && ai().get_game_graph() == nullptr)
-    {
-        const bool loaded = LoadGameGraphResource();
-        SetResourceState(ELevelResource::GameGraph, loaded ? EResourceState::Ready : EResourceState::Missing);
-        SetResourceState(ELevelResource::CrossTable, HasLevelResource(ELevelResource::CrossTable) && ai().get_cross_table() != nullptr ? EResourceState::Ready : EResourceState::NotLoaded);
-    }
-
-    if (!ai().get_alife() || LevelDesc.RemoteTransport)
+    if (!ai().get_alife())
     {
         // Parallel (viewer) sessions may not have a session name yet; the level
         // name is equivalent for the AI-map load (and unused without a game graph).

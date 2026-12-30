@@ -31,7 +31,7 @@ string64 PacketName[] = {
     "M_STATISTIC_UPDATE_RESPOND",
     "M_PLAYER_FIRE",
     "M_MOVE_PLAYERS",
-    "M_MOVE_ARTEFACTS",
+    "M_RESERVED_MOVE_ARTEFACTS",
     "M_MOVE_PLAYERS_RESPOND",
     "M_REMOTE_CONTROL_AUTH",
     "M_REMOTE_CONTROL_CMD",
@@ -40,6 +40,8 @@ string64 PacketName[] = {
     "M_SCRIPT_EVENT",
     "M_COMPRESSED_PACKET",
     "M_GTIME_UPDATE",
+    "M_SERVER_INFO_PORTIONS",
+    "M_SV_STORY_IDS",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

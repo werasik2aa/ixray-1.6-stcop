@@ -3,6 +3,7 @@
 #include "game_sv_base.h"
 
 class xrServer;
+class CSE_ALifeDynamicObject;
 
 class game_sv_Single final : public game_sv_GameState
 {
@@ -11,14 +12,14 @@ private:
     bool SpawnResourceEnabled = true;
 
 public:
-                                    game_sv_Single();
-    virtual ~game_sv_Single() override;
+    game_sv_Single();
+    ~game_sv_Single() override = default;
 
     const char* type_name() const override { return "single";}
     void Create(shared_str& options) override;
 
-
     void OnCreate(ALife::_OBJECT_ID id_who) override;
+    void OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender) override;
     void OnPlayerConnect(ClientID id_who) override;
     void OnPlayerConnectFinished(ClientID id_who) override;
     bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
@@ -45,7 +46,9 @@ public:
     void sls_default() override;
     shared_str level_name(const shared_str &server_options) const override;
     void on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src) override;
-                void restart_simulator(const char* saved_game_name);
+    void restart_simulator(const char* saved_game_name);
+    CSE_ALifeDynamicObject* SpawnPlayer(ClientID id, const char* section, CSE_ALifeDynamicObject* existing);
+    CSE_ALifeDynamicObject* GetPlayer(ClientID id);
     CALifeSimulator* GetAlifeSimulator() const { return m_alife_simulator; }
     void SetSpawnResourceEnabled(bool enabled) { SpawnResourceEnabled = enabled; }
 

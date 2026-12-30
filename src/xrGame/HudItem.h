@@ -391,7 +391,7 @@ protected:
     virtual void OnOverlayResume() {}
     virtual bool OverlayAllowed(u8 Base, u8 Host) const { return false; }
 
-private:
+protected:
     struct SHudOverlayBase
     {
         bool Active = false;
@@ -407,13 +407,14 @@ private:
     };
 
     SHudOverlayBase Overlay;
-    u8 UnpendedState = u8(-1);
-
-    void ProcessMotionMarks(const CMotionDef* Def, u32 StartTm, u32 PrevTm, u32 CurrTm, u8 State);
-    void UpdateOverlay();
     void StartOverlay();
     void ResumeOverlay();
     void PlayOverlayIdle();
+
+private:
+    u8 UnpendedState = u8(-1);
+    void ProcessMotionMarks(const CMotionDef* Def, u32 StartTm, u32 PrevTm, u32 CurrTm, u8 State);
+    void UpdateOverlay();
 
     CPhysicItem *m_object;
     CInventoryItem *m_item;

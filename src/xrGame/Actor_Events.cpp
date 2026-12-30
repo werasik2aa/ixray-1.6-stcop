@@ -7,6 +7,7 @@
 #include "Silencer.h"
 #include "GrenadeLauncher.h"
 #include "Inventory.h"
+#include "CustomDevice.h"
 #include "Level.h"
 #include "../xrEngine/xr_level_controller.h"
 #include "FoodItem.h"
@@ -56,6 +57,9 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {
+            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+                break;
+
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
             CGameObject* _GO = Obj ? Obj->cast_game_object() : nullptr;
@@ -114,6 +118,9 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GE_TRADE_SELL:
     case GE_OWNERSHIP_REJECT:
         {
+            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+                break;
+
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
             CGameObject* GO = Obj ? Obj->cast_game_object() : nullptr;
@@ -148,7 +155,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 break;
             }
 
-            if (!Obj->getDestroy() && inventory().DropItem(GO, just_before_destroy, dont_create_shell))
+            if ((just_before_destroy || !Obj->getDestroy()) && inventory().DropItem(GO, just_before_destroy, dont_create_shell))
             {
                 //O->H_SetParent(0,just_before_destroy);//moved to DropItem
                 //feel_touch_deny(O,2000);
@@ -156,17 +163,10 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 
                 // [12.11.07] Alexander Maniluk: extended GE_OWNERSHIP_REJECT packet for drop item to selected position
                 Fvector dropPosition;
-                if (!P.r_eof())
+                if (P.r_elapsed() >= sizeof(Fvector))
                 {
                     P.r_vec3(dropPosition);
                     GO->MoveTo(dropPosition);
-                    //Other variant :)
-                    /*NET_Packet MovePacket;
-                    MovePacket.w_begin(M_MOVE_ARTEFACTS);
-                    MovePacket.w_u8(1);
-                    MovePacket.w_u16(id);
-                    MovePacket.w_vec3(dropPosition);
-                    u_EventSend(MovePacket);*/
                 }
             }
 
@@ -177,28 +177,64 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         break;
     case GE_INV_ACTION:
         {
-            u16 cmd;
-            P.r_u16(cmd);
-            u32 flags;
-            P.r_u32(flags);
-            s32 ZoomRndSeed = P.r_s32();
-            s32 ShotRndSeed = P.r_s32();
-            if (!IsGameTypeSingle() && !g_Alive())
-            {
-//				Msg("! WARNING: dead player tries to rize inventory action");
+            if (OnClient() || !g_Alive() || P.r_elapsed() != sizeof(u16) + sizeof(u32) + 2 * sizeof(s32))
                 break;
-            }
 
+            const u16 cmd = P.r_u16();
+            const u32 flags = P.r_u32();
+            const s32 ZoomRndSeed = P.r_s32();
+            const s32 ShotRndSeed = P.r_s32();
             if (flags & CMD_START)
             {
                 if (cmd == kWPN_ZOOM)
                     SetZoomRndSeed(ZoomRndSeed);
                 if (cmd == kWPN_FIRE)
                     SetShotRndSeed(ShotRndSeed);
-                IR_OnKeyboardPress(get_action_dik((EGameActions)cmd));
             }
-            else
-                IR_OnKeyboardRelease(get_action_dik((EGameActions)cmd));
+
+            switch (cmd)
+            {
+            case kWPN_NEXT:
+            case kWPN_RELOAD:
+            case kWPN_FIRE:
+            case kWPN_FUNC:
+            case kWPN_FIREMODE_NEXT:
+            case kWPN_FIREMODE_PREV:
+            case kWPN_ZOOM:
+            case kWPN_1:
+            case kWPN_2:
+            case kWPN_3:
+            case kWPN_4:
+            case kWPN_5:
+            case kWPN_6:
+            case kWPN_7:
+            case kARTEFACT:
+                inventory().Action(cmd, flags);
+                break;
+            case kDROP:
+                if (inventory().Action(cmd, flags))
+                    break;
+                if (flags & CMD_START)
+                {
+                    b_DropActivated = true;
+                    f_DropPower = 0;
+                }
+                else if (flags & CMD_STOP)
+                    g_PerformDrop();
+                break;
+            case kTORCH:
+                if (!inventory().Action(cmd, flags) && (flags & CMD_START))
+                    ToggleHeadLights();
+                break;
+            case kDETECTOR:
+                if (!inventory().Action(cmd, flags) && (flags & CMD_START))
+                {
+                    CInventoryItem* item = inventory().ItemFromSlot(DEVICE_SLOT);
+                    if (CCustomDevice* device = item ? item->cast_custom_device() : nullptr)
+                        device->ToggleDetector(inventory().ActiveItem() != nullptr, true);
+                }
+                break;
+            }
         }
         break;
     case GEG_PLAYER_START_HUD_ANIMATOR:
@@ -367,5 +403,9 @@ void CActor::MoveActor(Fvector NewPos, Fvector NewDir)
     cam_Active()->Set(-unaffected_r_torso.yaw,unaffected_r_torso.pitch,unaffected_r_torso.roll);
     ForceTransform(M);
 
+    NET.clear();
+    NET_A.clear();
+    NET_Time = 0;
     m_bInInterpolation = false;
+    m_bInterpolate = false;
 }

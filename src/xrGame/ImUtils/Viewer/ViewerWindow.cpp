@@ -913,43 +913,7 @@ namespace ViewerWindowDetail
         CCC_ViewerPairStart(const char* N) : IConsole_Command(N) {}
         void Execute(const char* args) override
         {
-            string64 level = "zaton";
-            string64 spawn = "all";
-            sscanf(args, "%63s %63s", level, spawn);
-            SViewerPreset serverPreset;
-            serverPreset.AlifeSpawnFile = spawn;
-            serverPreset.StartAlife = true;
-            serverPreset.Resources.set(u32(ELevelResource::Hud), true);
-            if (0 == _stricmp(level, "flat"))
-            {
-                serverPreset.Terrain.Kind = Sandbox::ETerrainKind::Analytic;
-                serverPreset.Terrain.Analytic = Sandbox::EAnalyticPreset::Plane;
-                serverPreset.StartAlife = false;
-                serverPreset.SpawnActor = false;
-                serverPreset.ArmActor = true;
-            }
-            else
-            {
-                serverPreset.Terrain.Kind = Sandbox::ETerrainKind::PrebuiltLevel;
-                serverPreset.Terrain.PrebuiltLevel = level;
-            }
-            serverPreset.Role = EViewerRole::Server;
-            SViewerPreset clientPreset = serverPreset;
-            clientPreset.StartAlife = false;
-            clientPreset.SpawnActor = false;
-            clientPreset.ArmActor = false;
-            clientPreset.Role = EViewerRole::Client;
-
-            CViewerSession& server = EnsureViewerSession(0);
-            CViewerSession& client = EnsureViewerSession(1);
-            SViewerRequest startServer;
-            startServer.Type = EViewerRequest::StartSession;
-            startServer.Preset = serverPreset;
-            server.PushRequest(startServer);
-            SViewerRequest startClient;
-            startClient.Type = EViewerRequest::StartSession;
-            startClient.Preset = clientPreset;
-            client.PushRequest(startClient);
+            Msg("! viewer_pair_start: linked viewer transport disabled; multiplayer viewer needs redesign.");
         }
     };
 
@@ -986,8 +950,7 @@ namespace ViewerWindowDetail
             }
             CLevel* serverLevel = server->GetLevel();
             CLevel* clientLevel = client->GetLevel();
-            const bool ownerBound = serverLevel->Server != nullptr && clientLevel->GetRemoteLevel() == serverLevel &&
-                clientLevel->Server == nullptr && clientLevel->RemoteServerEndpoint() == serverLevel->Server;
+            const bool ownerBound = serverLevel->Server != nullptr && clientLevel->Server == nullptr;
             const xrClientData* hostOnServer = ownerBound ? static_cast<const xrClientData*>(serverLevel->Server->GetServerClient()) : nullptr;
             const xrClientData* clientOnServer = ownerBound ? serverLevel->Server->ID_to_client(clientLevel->GetClientID()) : nullptr;
             const bool profilesBound = hostOnServer != nullptr && hostOnServer->ps != nullptr && clientOnServer != nullptr &&
@@ -1561,7 +1524,6 @@ namespace ViewerWindowDetail
             ui.Preset.SpawnActor = false;
             ui.Preset.StartAlife = false;
             ui.Preset.Role = EViewerRole::Standalone;
-            ui.Preset.RemoteLevel = nullptr;
         }
         ui.Preset.EditorKind = kind;
         ui.SyncToPreset();

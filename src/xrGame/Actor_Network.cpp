@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "Actor.h"
+#include "xrMessages.h"
 #include "CActorAuraPostEffectsBalancer.h"
 #include "HUDManager.h"
 #include "Actor_Flags.h"
@@ -49,7 +50,6 @@
 #include "ParticlesObject.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../xrEngine/xr_collide_form.h"
-#include "ActorMP.h"
 #ifdef DEBUG
 #	include "debug_renderer.h"
 #	include "../xrPhysics/phvalide.h"
@@ -66,42 +66,40 @@ CActor* g_actor = nullptr;
 
 CActor* Actor()
 {
-    if (IsGameTypeSingle()) {
-        //VERIFY(g_actor);
-        return g_actor;
-    }
-    CActor* pActor = g_pGameLevel ? smart_cast<CActor*>(Level().CurrentControlEntity()) : nullptr;
-    if (pActor) {
-        return pActor;
-    }
-
     return g_actor;
+}
+
+IGame_Actor* CLevel::GetActorInterface() const
+{
+    return Actor();
 }
 
 //--------------------------------------------------------------------
 //--------------------------------------------------------------------
 void CActor::net_Export(NET_Packet& P) // export to server
 {
-    //CSE_ALifeCreatureAbstract
+    // Relay the owner's latest pose, not the host's already interpolated pose.
+    const net_update* owner_update = OnServer() && g_Alive() && !m_holder &&
+        this != Level().CurrentControlEntity() && !NET.empty() ? &NET.back() : nullptr;
+    // CSE_ALifeCreatureAbstract
     u8 flags = 0;
     P.w_float(GetfHealth());
     P.w_u32(Level().timeServer());
     P.w_u8(flags);
-    Fvector p = Position();
-    P.w_vec3(p);//Position());
+    P.w_vec3(owner_update ? owner_update->p_pos : Position());
 
-    P.w_float /*w_angle8*/ (angle_normalize(r_model_yaw)); //Device.vCameraDirection.getH());//
-    P.w_float /*w_angle8*/ (angle_normalize(unaffected_r_torso.yaw));//(r_torso.yaw);
-    P.w_float /*w_angle8*/ (angle_normalize(unaffected_r_torso.pitch));//(r_torso.pitch);
-    P.w_float /*w_angle8*/ (angle_normalize(unaffected_r_torso.roll));//(r_torso.roll);
+    P.w_float(angle_normalize(owner_update ? owner_update->o_model : r_model_yaw));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.yaw : unaffected_r_torso.yaw));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.pitch : unaffected_r_torso.pitch));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.roll : unaffected_r_torso.roll));
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
 
-    u16 ms = (u16)(mstate_real & 0x0000ffff);
-    P.w_u16(u16(ms));
-    P.w_sdir(NET_SavedAccel);
-    Fvector v = character_physics_support()->movement()->GetVelocity();
+    u16 ms = u16((owner_update ? owner_update->mstate : mstate_real) & 0x0000ffff);
+    P.w_u16(ms);
+    P.w_sdir(owner_update ? owner_update->p_accel : NET_SavedAccel);
+    Fvector v = owner_update ? owner_update->p_velocity : character_physics_support()->movement()->GetVelocity();
     P.w_sdir(v);
     P.w_float(g_Radiation());
 
@@ -116,10 +114,7 @@ void CActor::net_Export(NET_Packet& P) // export to server
     else if (NumItems > 1) NumItems = 1;
 
     P.w_u16(NumItems);
-    if (!NumItems)
-        return;
-
-    if (g_Alive())
+    if (NumItems && g_Alive())
     {
         SPHNetState State;
 
@@ -142,10 +137,17 @@ void CActor::net_Export(NET_Packet& P) // export to server
         P.w_float(State.quaternion.z);
         P.w_float(State.quaternion.w);
     }
-    else
+    else if (NumItems)
     {
         net_ExportDeadBody(P);
     }
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+
+    if (OnServer() && packet_type == M_CL_UPDATE_OBJECTS)
+        conditions().net_Export(P);
 }
 
 void w_vec_q8(NET_Packet& P, const Fvector& vec, const Fvector& min, const Fvector& max);
@@ -256,20 +258,15 @@ void CActor::net_Import(NET_Packet& P) // import from server
     //-----------------------------------------------
 
     m_u16NumBones = P.r_u16();
-    if (m_u16NumBones == 0) return;
-    //-----------------------------------------------
-    net_Import_Physic(P);
-    //-----------------------------------------------
-}
+    if (m_u16NumBones)
+        net_Import_Physic(P);
 
-void CActor::SyncRead(NET_Packet& Packet)
-{
-    IsWaunded = Packet.r_u8();
-}
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
 
-void CActor::SyncWrite(NET_Packet& Packet)
-{
-    Packet.w_u8(IsWaunded);
+    if (OnClient() && packet_type == M_CL_UPDATE_OBJECTS && P.r_elapsed() >= 12 * sizeof(float) + 3 * sizeof(u8))
+        conditions().net_Import(P);
 }
 
 void CActor::net_Import_Base(NET_Packet& P)
@@ -282,6 +279,7 @@ void CActor::net_Import_Base(NET_Packet& P)
     //CSE_ALifeCreatureAbstract
     float health;
     P.r_float(health);
+    N.fHealth = health;
     //----------- for E3 -----------------------------
     if (OnClient())
     {
@@ -307,7 +305,7 @@ void CActor::net_Import_Base(NET_Packet& P)
     const u8 team = P.r_u8();
     const u8 squad = P.r_u8();
     const u8 group = P.r_u8();
-    if (OnClient() || IsGameTypeSingle())
+    if (OnClient())
     {
         id_Team = team;
         id_Squad = squad;
@@ -336,6 +334,7 @@ void CActor::net_Import_Base(NET_Packet& P)
     }
 
     u8 ActiveSlot = P.r_u8();
+    N.weapon = ActiveSlot;
 
     if (OnClient())
     {
@@ -350,8 +349,58 @@ void CActor::net_Import_Base(NET_Packet& P)
     }
 
     if (Local() && OnClient())
+    {
+        if (this == Level().CurrentControlEntity() && g_Alive() && !m_holder && _valid(N.p_pos) &&
+            Position().distance_to_sqr(N.p_pos) > 100.f)
+        {
+            Fmatrix transform = XFORM();
+            transform.translate_over(N.p_pos);
+            character_physics_support()->ForceTransform(transform);
+            NET.clear();
+            NET_A.clear();
+            NET_Time = 0;
+            m_bInInterpolation = false;
+            m_bInterpolate = false;
+        }
         return;
+    }
 
+    if (IsGameTypeSingle() && this != Level().CurrentControlEntity() && this != Level().CurrentViewEntity())
+    {
+        if (NET.size() != 2 || !NET_Time)
+        {
+            NET.clear();
+            NET_Last = N;
+            NET_Last.p_pos = Position();
+            NET_Last.o_model = r_model_yaw;
+            NET_Last.o_torso = unaffected_r_torso;
+            NET_Last.mstate = mstate_real;
+            NET.push_back(NET_Last);
+            NET.front().dwTimeStamp = N.dwTimeStamp - NET_Latency;
+            NET.push_back(N);
+        }
+        else
+        {
+            const s32 interval = s32(N.dwTimeStamp - NET.back().dwTimeStamp);
+            if (interval < 0)
+                return;
+            if (interval == 0)
+            {
+                NET.back() = N;
+                return;
+            }
+
+            NET_Last.p_pos = Position();
+            NET.front() = NET_Last;
+            NET.front().dwTimeStamp = NET.back().dwTimeStamp;
+            NET.back() = N;
+        }
+        NET_Time = Device.dwTimeGlobal;
+        net_Import_Base_proceed();
+        return;
+    }
+
+    NET_Time = 0;
     if (!NET.empty() && N.dwTimeStamp < NET.back().dwTimeStamp)
         return;
 
@@ -486,63 +535,14 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
         xr_delete(m_pPhysicsShell);
     }
 
-    //force actor to be local on server client
     CSE_Abstract* e = DC;
     CSE_ALifeCreatureActor* E = smart_cast<CSE_ALifeCreatureActor*>(e);
-    const bool is_mp_actor = smart_cast<CActorMP*>(this) != nullptr;
 
-    if (!IsGameTypeSingle())
+    if (E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
     {
-        if (OnServer() && !is_mp_actor)
-        {
-            E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
-            E->s_flags.set(M_SPAWN_OBJECT_ASPLAYER, false);
-            Msg("[Actor.cpp] single_actor_spawn");
-            g_actor = this;
-            Level().Services.Actor = this;
-            GActorInterface = this;
-        }
-
-        if (!g_dedicated_server && is_mp_actor && E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
-        {
-            Msg("[Actor.cpp] mp_actor_spawn");
-            g_actor = this;
-            Level().Services.Actor = this;
-            GActorInterface = this;
-
-            // FreeMP uses this event; vanilla game modes do not.
-            if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-            {
-                NET_Packet P;
-                u_EventGen(P, GE_GAME_EVENT, ID());
-                P.w_u16(GAME_EVENT_MP_ACTOR_SPAWN);
-                u_EventSend(P);
-            }
-        }
-    }
-    else
-    {
-        if (OnServer() && (Level().UseDirectConnection() || Level().UseLocalTransport()))
-        {
-            E->s_flags.set(M_SPAWN_OBJECT_LOCAL, true);
-        }
-
-        CActor* playerActor = nullptr;
-        if (E->s_flags.test(M_SPAWN_OBJECT_LOCAL) && E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))
-        {
-            playerActor = this;
-        }
-        else if (Level().GetLevelDesc().RemoteTransport && Level().CurrentViewEntity() != nullptr && Level().CurrentViewEntity()->Local())
-        {
-            playerActor = Level().CurrentViewEntity()->cast_actor();
-        }
-
-        if (playerActor != nullptr)
-        {
-            GActorInterface = playerActor;
-            g_actor = playerActor;
-            Level().Services.Actor = playerActor;
-        }
+        g_actor = this;
+		if (Game().local_player)
+			Game().local_player->SetGameID(E->ID);
     }
 
     // motions
@@ -700,7 +700,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     m_bWasHitted = false;
     m_dwILastUpdateTime = 0;
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
 
         Level().MapManager().AddMapLocation("actor_location",ID());
@@ -740,7 +740,7 @@ void CActor::net_Destroy()
     }
     LightPerception.Reset();
     ResetCameraFocus();
-    Level().AuraEffects().clear_all();
+    Level().AuraEffects().clear_all(this);
 
     if (g_pGameLevel)
     {
@@ -803,13 +803,8 @@ void CActor::net_Destroy()
     SetDefaultVisualOutfit(nullptr);
 
 
-    if (Level().Services.Actor == this)
-        Level().Services.Actor = nullptr;
     if (g_actor == this)
-    {
         g_actor = nullptr;
-        GActorInterface = nullptr;
-    }
 
     Engine.Sheduler.Unregister(this);
 
@@ -1037,20 +1032,14 @@ void CActor::ChangeVisual(shared_str NewVisual)
 
 void ACTOR_DEFS::net_update::lerp(ACTOR_DEFS::net_update& A, ACTOR_DEFS::net_update& B, float f)
 {
-//	float invf		= 1.f-f;
-//	//
-//	o_model			= angle_lerp	(A.o_model,B.o_model,		f);
-//	o_torso.yaw		= angle_lerp	(A.o_torso.yaw,B.o_torso.yaw,f);
-//	o_torso.pitch	= angle_lerp	(A.o_torso.pitch,B.o_torso.pitch,f);
-//	o_torso.roll	= angle_lerp	(A.o_torso.roll,B.o_torso.roll,f);
-//	p_pos.lerp		(A.p_pos,B.p_pos,f);
-//	p_accel			= (f<0.5f)?A.p_accel:B.p_accel;
-//	p_velocity.lerp	(A.p_velocity,B.p_velocity,f);
-//	mstate			= (f<0.5f)?A.mstate:B.mstate;
-//	weapon			= (f<0.5f)?A.weapon:B.weapon;
-//	fHealth			= invf*A.fHealth+f*B.fHealth;
-//	fArmor			= invf*A.fArmor+f*B.fArmor;
-//	weapon			= (f<0.5f)?A.weapon:B.weapon;
+    o_model = angle_lerp(A.o_model, B.o_model, f);
+    o_torso.yaw = angle_lerp(A.o_torso.yaw, B.o_torso.yaw, f);
+    o_torso.pitch = angle_lerp(A.o_torso.pitch, B.o_torso.pitch, f);
+    o_torso.roll = angle_lerp(A.o_torso.roll, B.o_torso.roll, f);
+    p_pos.lerp(A.p_pos, B.p_pos, f);
+    fHealth = A.fHealth * (1.f - f) + B.fHealth * f;
+    mstate = f < 1.f ? A.mstate : B.mstate;
+    weapon = f < 1.f ? A.weapon : B.weapon;
 }
 
 InterpData IStartT;

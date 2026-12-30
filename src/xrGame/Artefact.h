@@ -21,6 +21,9 @@ public:
     virtual void Load(const char* section) override;
     virtual bool net_Spawn(CSE_Abstract* DC) override;
     virtual void net_Destroy() override;
+    virtual bool net_Relevant() override;
+    virtual void net_Export(NET_Packet& P) override;
+    virtual void net_Import(NET_Packet& P) override;
 
     virtual void OnH_A_Chield() override;
     virtual void OnH_B_Independent(bool just_before_destroy) override;

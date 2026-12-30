@@ -29,7 +29,6 @@
 
 #include "ui/UIInventoryUtilities.h"
 
-#include "FreeMP/game_sv_freemp.h"
 
 
 #include "../xrEngine/XR_IOConsole.h"
@@ -78,20 +77,8 @@ xrServer::xrServer()
 
 xrServer::~xrServer()
 {
-    struct ClientDestroyer
-    {
-        static bool true_generator(IClient*)
-        {
-            return true;
-        }
-    };
-
-    IClient* TempClient = net_players.GetFoundClient(&ClientDestroyer::true_generator);
-    while (TempClient)
-    {
-        DetachClient(TempClient);
-        TempClient = net_players.GetFoundClient(&ClientDestroyer::true_generator);
-    }
+    while (!net_players.empty())
+        DetachClient(net_players.back());
 
     m_aDelayedPackets.clear();
     entities.clear();
@@ -120,14 +107,15 @@ CSE_Abstract* xrServer::ID_to_entity(ALife::_OBJECT_ID ID)
 //--------------------------------------------------------------------
 void xrServer::entity_Destroy(CSE_Abstract*& P, bool release_id)
 {
+    R_ASSERT(P);
 #ifdef DEBUG
     if (dbg_net_Draw_Flags.test(dbg_destroy))
     {
         Msg("xrServer::entity_Destroy : [%d][%s][%s]", P->ID, P->name(), P->name_replace());
     }
 #endif
-    R_ASSERT(P);
     entities.erase(P->ID);
+    LevelSpawnIds.erase(P->ID);
     if (release_id)
         FreeID(P->ID, Device.TimerAsync());
 

@@ -195,7 +195,7 @@ void CPHDestroyable::Destroy(ALife::_OBJECT_ID source_id/*=u16(-1)*/,const char*
     }
     xr_vector<shared_str>::iterator i=m_destroyed_obj_visual_names.begin(),e=m_destroyed_obj_visual_names.end();
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         for (;e!=i;i++)
             GenSpawnReplace(source_id,section,*i);
@@ -260,7 +260,7 @@ void CPHDestroyable::SheduleUpdate(u32 dt)
 
     if (CanRemoveObject())
     {
-        if (obj->Local()) obj->DestroyObject();
+        obj->DestroyObject();
     }
 
 }
@@ -419,12 +419,6 @@ void CPHDestroyable::NotificateDestroy(CPHDestroyableNotificate *dn)
 {
     VERIFY(m_depended_objects);
     VERIFY(!physics_world()->Processing());
-
-    if (g_pGamePersistent->GameType() == eGameIDFreeMP)
-    {
-        CPhysicsShellHolder* obj = PPhysicsShellHolder();
-        obj->setVisible(false);
-    }
 
     m_depended_objects--;
     PhysicallyRemovePart(dn);

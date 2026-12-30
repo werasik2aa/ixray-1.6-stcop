@@ -119,6 +119,9 @@ public:
     virtual void LoadTwoHitsDeathParams(const char* section);
     virtual void remove_links(const CObject *object);
 
+    virtual void net_Export(NET_Packet& P);
+    virtual void net_Import(NET_Packet& P);
+
     virtual void save(NET_Packet &output_packet);
     virtual void load(IReader &input_packet);
     u8 SaveVersion() const { return ConditionVersion; }
@@ -159,7 +162,7 @@ public:
 
 
     //скорость потери крови из всех открытых ран
-    float BleedingSpeed(int hit_type_mask = -1);
+    virtual float BleedingSpeed(int hit_type_mask = -1);
 
     CObject* GetWhoHitLastTime() {return m_pWho;}
     ALife::_OBJECT_ID GetWhoHitLastTimeID() {return m_iWhoID;}

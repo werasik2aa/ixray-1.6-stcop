@@ -8,6 +8,10 @@
 #include "../../../PHDestroyable.h"
 #include "../../../CharacterPhysicsSupport.h"
 #include "../control_animation_base.h"
+#include "../control_animation.h"
+#include "../control_direction_base.h"
+#include "xrMessages.h"
+#include "../../../../xrEngine/SkeletonMotions.h"
 #include "../xrPhysics/net_physics_state.h"
 
 #include "../../../../xrPhysics/IPHWorld.h"
@@ -15,7 +19,6 @@
 #include "../../../../xrPhysics/PhysicsShell.h"
 #include "../../../sound_player.h"
 
-using sync_flags = CSE_ALifeMonsterBase::sync_flags;
 extern int g_cl_InterpolationType;
 
 void CBaseMonster::net_Save(NET_Packet& P)
@@ -29,252 +32,148 @@ bool CBaseMonster::net_SaveRelevant()
     return (inherited::net_SaveRelevant() || bool(PPhysicsShell() != nullptr));
 }
 
-void CBaseMonster::SyncRead(NET_Packet& Packet)
-{
-    net_physics_state physics_state;
-    SRotation fv_direction;
-
-    Packet.r_angle8(fv_direction.pitch);
-    Packet.r_angle8(fv_direction.yaw);
-
-    bool phSyncFlag;
-    Packet >> phSyncFlag;
-
-    if (phSyncFlag)
-    {
-        physics_state.read(Packet);
-
-        monster_interpolation::net_update_A N_A;
-
-        N_A.State.enabled = physics_state.physics_state_enabled;
-        N_A.State.linear_vel = physics_state.physics_linear_velocity;
-        N_A.State.position = physics_state.physics_position;
-
-        N_A.o_torso = fv_direction;
-        N_A.dwTimeStamp = physics_state.dwTimeStamp;
-
-        postprocess_packet(N_A);
-    }
-    else
-    {
-        if (!g_Alive())
-        {
-            PHUnFreeze();
-        }
-
-        XFORM().rotateY(fv_direction.yaw);
-        Packet >> Position();
-
-        NET_A.clear();
-    }
-
-    net_Import_Sounds(Packet);
-
-    u16 u_motion_idx;
-    u16 u_motion_slot;
-
-    Packet >> u_motion_idx;
-    Packet >> u_motion_slot;
-
-    float f_health;
-
-    float rhealth = 0;
-    Packet.r_float_q8(rhealth, 0, 1);
-    SetfHealth(rhealth);
-
-    SPHNetState State = {};
-
-    MotionID motion;
-    IKinematicsAnimated* ik_anim_obj = Visual()->dcast_PKinematicsAnimated();
-    if (u_last_motion_idx != u_motion_idx || u_last_motion_slot != u_motion_slot)
-    {
-        u_last_motion_idx = u_motion_idx;
-        u_last_motion_slot = u_motion_slot;
-        motion.idx = u_motion_idx;
-        motion.slot = u_motion_slot;
-
-        if (motion.valid())
-        {
-            CStepManager::on_animation_start
-            (
-                motion, ik_anim_obj->LL_PlayCycle(ik_anim_obj->LL_GetMotionDef(motion)->bone_or_part, motion, true,
-                ik_anim_obj->LL_GetMotionDef(motion)->Accrue(), ik_anim_obj->LL_GetMotionDef(motion)->Falloff(),
-                ik_anim_obj->LL_GetMotionDef(motion)->Speed(), false, 0, 0, 0)
-            );
-        }
-    }
-
-    setVisible(true);
-    setEnabled(true);
-
-    Flags8 flags;
-    flags.zero();
-    u8 custom_flag;
-    Packet >> flags.flags;
-    if (flags.test(sync_flags::fHasCustomSyncFlag))
-    {
-        Packet.r_u8(custom_flag);
-        ProcessCustomSyncFlag_CL(custom_flag);
-    }
-}
-
-void CBaseMonster::SyncWrite(NET_Packet& Packet)
-{
-    CPHSynchronize* sync = PHGetSyncItem(0);
-
-    Packet.w_angle8(movement().m_body.current.pitch);
-    Packet.w_angle8(movement().m_body.current.yaw);
-
-    Packet << (sync != nullptr);
-    if (sync)
-    {
-        SPHNetState state;
-        sync->get_State(state);
-
-        net_physics_state physics_state;
-        physics_state.fill(state, Level().timeServer());
-        physics_state.write(Packet);
-    }
-    else
-    {
-        Packet << Position();
-    }
-
-    net_Export_Sounds(Packet);
-
-    auto ik_anim_obj = Visual()->dcast_PKinematicsAnimated();
-
-    Packet << ik_anim_obj->ID_Cycle_Safe(m_anim_base->cur_anim_info().name).idx;
-    Packet << ik_anim_obj->ID_Cycle_Safe(m_anim_base->cur_anim_info().name).slot;
-
-    float whealth = GetfHealth();
-    clamp(whealth, 0.f, 1.f);
-
-    Packet.w_float_q8(whealth, 0, 1);
-
-
-    Flags8 flags;
-    flags.zero();
-    flags.set(sync_flags::fHasCustomSyncFlag, HasCustomSyncFlag());
-
-    // write flag
-    Packet << flags.get(); // <--
-
-    if (flags.test(sync_flags::fHasCustomSyncFlag))
-    {
-        Packet << GetCustomSyncFlag(); // <--
-    }
-
-}
-
 void CBaseMonster::net_Export(NET_Packet& P)
 {
-    R_ASSERT(Local());
-
-    if (!IsGameTypeSingle())
-    {
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type != M_CL_UPDATE_OBJECTS && !IsGameTypeSingle())
         return;
-    }
 
-    R_ASSERT(!NET.empty());
-    net_update& N = NET.back();
-    P.w_float(GetfHealth());
-    P.w_u32(N.dwTimeStamp);
-    P.w_u8(0);
-    P.w_vec3(N.p_pos);
-    P.w_float(N.o_model);
-    P.w_float(N.o_torso.yaw);
-    P.w_float(N.o_torso.pitch);
-    P.w_float(N.o_torso.roll);
-    P.w_u8(u8(g_Team()));
-    P.w_u8(u8(g_Squad()));
-    P.w_u8(u8(g_Group()));
+    inherited::net_Export(P);
 
-    GameGraph::_GRAPH_ID l_game_vertex_id = ai_location().game_vertex_id();
-    P.w(&l_game_vertex_id, sizeof(l_game_vertex_id));
-    P.w(&l_game_vertex_id, sizeof(l_game_vertex_id));
-    float f1 = 0;
+    const GameGraph::_GRAPH_ID vertex = ai_location().game_vertex_id();
+    float distance = 0.f;
+    if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
+        distance = Position().distance_to(ai().game_graph().vertex(vertex)->level_point());
 
-    if (ai().game_graph().valid_vertex_id(l_game_vertex_id))
+    P.w_u16(vertex);
+    P.w_u16(vertex);
+    P.w_float(distance);
+    P.w_float(distance);
+
+    // Keep the CSE save update unchanged; the rest belongs to live replication.
+    if (packet_type != M_CL_UPDATE_OBJECTS)
+        return;
+
+    P.w_float(dir().m_heading.target);
+    P.w_float(dir().m_heading.speed_target);
+    P.w_float(dir().m_pitch.target);
+    P.w_float(dir().m_pitch.speed_target);
+
+    SControlAnimationData* data = static_cast<SControlAnimationData*>(control().animation().data());
+    MotionID motions[4];
+    if (data)
     {
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.w(&f1, sizeof(f1));
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.w(&f1, sizeof(f1));
+        motions[0] = data->legs.get_motion();
+        motions[1] = data->torso.get_motion();
+        motions[2] = data->global.get_motion();
+        motions[3] = m_tpScriptAnimation;
     }
-    else
+
+    for (const MotionID& motion : motions)
     {
-        P.w(&f1, sizeof(f1));
-        P.w(&f1, sizeof(f1));
+        P.w_u16(motion.idx);
+        P.w_u16(motion.slot);
     }
+
+    P.w_u32(anim().GetCurAnim());
+    net_Export_Sounds(P);
+
+    const bool custom = HasCustomSyncFlag();
+    P.w_bool(custom);
+    if (custom)
+        P.w_u8(GetCustomSyncFlag());
 }
 
 void CBaseMonster::net_Import(NET_Packet& P)
 {
-    R_ASSERT(Remote());
+    inherited::net_Import(P);
 
-    if (!IsGameTypeSingle()) {
+    const GameGraph::_GRAPH_ID vertex = P.r_u16();
+    P.r_u16(); // previous graph vertex
+    P.r_float();
+    P.r_float();
+    if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
+        ai_location().game_vertex(vertex);
+
+    P.r_float(dir().m_heading.target);
+    P.r_float(dir().m_heading.speed_target);
+    P.r_float(dir().m_pitch.target);
+    P.r_float(dir().m_pitch.speed_target);
+
+    MotionID motions[4];
+    for (MotionID& motion : motions)
+    {
+        motion.idx = P.r_u16();
+        motion.slot = P.r_u16();
+    }
+
+    const EMotionAnim current_animation = static_cast<EMotionAnim>(P.r_u32());
+    net_Import_Sounds(P);
+    if (P.r_bool())
+        ProcessCustomSyncFlag_CL(P.r_u8());
+
+    SControlAnimationData* data = static_cast<SControlAnimationData*>(control().animation().data());
+    IKinematicsAnimated* visual = Visual() ? Visual()->dcast_PKinematicsAnimated() : nullptr;
+    if (!g_Alive() || !data || !visual)
         return;
+
+    SAnimationPart* parts[] = { &data->legs, &data->torso, &data->global };
+    for (u32 i = 0; i < 4; ++i)
+    {
+        const MotionID& motion = motions[i];
+        if (!motion.valid() || motion.slot >= visual->LL_MotionsSlotCount())
+            continue;
+
+        shared_motions definitions = visual->LL_MotionsSlot(motion.slot);
+        if (!definitions.motion_defs() || motion.idx >= definitions.motion_defs()->size())
+            continue;
+
+        CMotionDef* def = visual->LL_GetMotionDef(motion);
+        if (!def)
+            continue;
+
+        if (i < 3)
+        {
+            if (parts[i]->get_motion() == motion)
+                continue;
+            parts[i]->set_motion(motion);
+        }
+        else
+        {
+            if (m_tpScriptAnimation == motion)
+                continue;
+            m_tpScriptAnimation = motion;
+        }
+
+        CBlend* blend = visual->LL_PlayCycle(def->bone_or_part, motion, FALSE,
+            def->Accrue(), def->Falloff(), def->Speed(), FALSE, 0, 0, 0);
+        if (blend)
+            CStepManager::on_animation_start(motion, blend);
     }
 
-    net_update N;
-
-    u8 flags;
-
-    float health;
-    P.r_float(health);
-    SetfHealth(health);
-
-    P.r_u32(N.dwTimeStamp);
-    P.r_u8(flags);
-    P.r_vec3(N.p_pos);
-    P.r_float(N.o_model);
-    P.r_float(N.o_torso.yaw);
-    P.r_float(N.o_torso.pitch);
-    P.r_float(N.o_torso.roll);
-    id_Team = P.r_u8();
-    id_Squad = P.r_u8();
-    id_Group = P.r_u8();
-
-    GameGraph::_GRAPH_ID l_game_vertex_id = ai_location().game_vertex_id();
-    P.r(&l_game_vertex_id, sizeof(l_game_vertex_id));
-    P.r(&l_game_vertex_id, sizeof(l_game_vertex_id));
-
-    if (NET.empty() || (NET.back().dwTimeStamp < N.dwTimeStamp)) {
-        NET.push_back(N);
-        NET_WasInterpolating = true;
+    if (current_animation < eAnimCount && anim().GetCurAnim() != current_animation)
+    {
+        anim().SetCurAnim(current_animation);
+        anim().set_override_animation(current_animation);
     }
-
-    float f1 = 0;
-    if (ai().game_graph().valid_vertex_id(l_game_vertex_id)) {
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.r(&f1, sizeof(f1));
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.r(&f1, sizeof(f1));
-    }
-    else {
-        P.r(&f1, sizeof(f1));
-        P.r(&f1, sizeof(f1));
-    }
-
-    setVisible(true);
-    setEnabled(true);
 }
 
 void CBaseMonster::net_Export_Sounds(NET_Packet& P) {
 #pragma todo("Hozar 2 Hozar: rewrite this to events")
 
     R_ASSERT(m_sv_snd_sync_sound != u8(-1));
-    P << m_sv_snd_sync_flag;
+    P.w_u8(static_cast<u8>(m_sv_snd_sync_flag));
 
     if (CSE_ALifeMonsterBase::eMonsterSound::monster_sound_no == m_sv_snd_sync_flag) {
         return;
     }
 
-    P << m_sv_snd_sync_sound;
+    P.w_u8(m_sv_snd_sync_sound);
 
     if (CSE_ALifeMonsterBase::eMonsterSound::monster_sound_play_with_delay == m_sv_snd_sync_flag) {
-        P << m_sv_snd_sync_sound_delay;
+        P.w_u32(m_sv_snd_sync_sound_delay);
     }
 
     m_sv_snd_sync_sound = 0;
@@ -289,16 +188,16 @@ void CBaseMonster::net_Import_Sounds(NET_Packet& P) {
     CSE_ALifeMonsterBase::eMonsterSound sound_flag = CSE_ALifeMonsterBase::eMonsterSound::monster_sound_no;
     u8 sound_type = 0;
 
-    P >> sound_flag;
+    sound_flag = static_cast<CSE_ALifeMonsterBase::eMonsterSound>(P.r_u8());
 
     if (sound_flag == CSE_ALifeMonsterBase::eMonsterSound::monster_sound_no) {
         return;
     }
 
-    P >> sound_type;
+    P.r_u8(sound_type);
 
     if (sound_flag == CSE_ALifeMonsterBase::eMonsterSound::monster_sound_play_with_delay) {
-        P >> sound_delay;
+        P.r_u32(sound_delay);
     }
 
     sound().play(sound_type, 0, 0, sound_delay);

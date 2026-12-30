@@ -2738,19 +2738,7 @@ void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
     }
 
     if (!IsGameTypeSingle())
-    {
-        const char* item_name = item->m_section_id.c_str();
-        luabind::functor<int> funct;
-        R_ASSERT2(ai().script_engine().functor("inventory_upgrades.how_much_repair", funct, true), make_string<const char*>("Failed to get functor <inventory_upgrades.how_much_repair>, item = %s", item_name));
-        int cost = funct(item_name, item->GetCondition());
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_GAME_EVENT, item->object().ID());
-        P.w_u16(GAME_EVENT_MP_REPAIR);
-        P.w_object_id(item->object().ID());
-        P.w_s32(cost);
-        CGameObject::u_EventSend(P);
         return;
-    }
 
     const char* item_name = item->m_section_id.c_str();
 

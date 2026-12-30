@@ -156,7 +156,7 @@ void CPHSkeleton::Update(u32 dt)
         //(Device.dwTimeGlobal-m_unsplit_time)*phTimefactor>remove_time&&
         m_unsplited_shels.empty())
     {
-        if (obj->Local()) obj->DestroyObject();
+        obj->DestroyObject();
 /*
         NET_Packet			P;
         obj->u_EventGen		(P,GE_DESTROY,obj->ID());

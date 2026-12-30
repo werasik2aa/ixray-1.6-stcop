@@ -734,6 +734,27 @@ bool CEntityCondition::IsLimping() const
     return !!(m_fPower * GetHealth() <= m_limping_threshold);
 }
 
+void CEntityCondition::net_Export(NET_Packet& P)
+{
+    P.w_float(m_fRadiation);
+    P.w_float(m_fPsyHealth);
+    P.w_float(m_fPower);
+    P.w_float(m_fPowerMax);
+    P.w_float(GetHealth());
+    P.w_float(m_fEntityMorale);
+}
+
+void CEntityCondition::net_Import(NET_Packet& P)
+{
+    P.r_float(m_fRadiation);
+    P.r_float(m_fPsyHealth);
+    const float power = P.r_float();
+    SetMaxPower(P.r_float());
+    SetPower(power);
+    SetHealth(P.r_float());
+    P.r_float(m_fEntityMorale);
+}
+
 void CEntityCondition::save(NET_Packet &output_packet)
 {
     const u8 is_alive = u8((GetHealth() > 0.f ? 1 : 0) | (1 << 1));

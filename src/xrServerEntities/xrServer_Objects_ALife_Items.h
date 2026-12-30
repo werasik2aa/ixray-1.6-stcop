@@ -146,6 +146,7 @@ SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeItemWeapon,CSE_ALifeItem)
     u32 timestamp;
     u8 wpn_flags = 0;
     u8 wpn_state = 0;
+    u8 wpn_sstate = 0;
     u8 chamber_ammo_type = 0;
     u16 a_current = 0;
     u16 a_chamber_elapsed = 0;

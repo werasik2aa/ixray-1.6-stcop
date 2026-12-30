@@ -366,19 +366,8 @@ void game_sv_GameState::Create(shared_str &options)
                             "Problem with CTA Team indexes. Propably you have added rpoint of team 0 for cta game type.");
                     }
 
-                    // HACK. USE DM RP POINT FOR FREE MP
-                    if (!(GameType & eGameIDTeamDeathmatch) && (Type() == eGameIDFreeMP))
-                    {
-                        if ((!(GameType & eGameIDDeathmatch) && (Type() == eGameIDDeathmatch)) ||
-                            (!(GameType & eGameIDTeamDeathmatch) && (Type() == eGameIDTeamDeathmatch)) ||
-                            (!(GameType & eGameIDArtefactHunt) && (Type() == eGameIDArtefactHunt)) ||
-                            (!(GameType & eGameIDCaptureTheArtefact) && (Type() == eGameIDCaptureTheArtefact)) ||
-                            (!(GameType & eGameIDFreeMP) && (Type() == eGameIDFreeMP))
-                            )
-                        {
-                            continue;
-                        }
-                    }
+                    if (!(GameType & Type()))
+                        continue;
                 }
                 switch (type)
                 {
@@ -761,9 +750,6 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             CL->ps = createPlayerState(&tNetPacket);
             CL->ps->m_online_time = Level().timeServer();
             CL->ps->DeathTime = Device.dwTimeGlobal;
-
-            if (Level().UseDirectConnection())
-                break;
 
             if (Level().IsDemoPlay())
                 break;

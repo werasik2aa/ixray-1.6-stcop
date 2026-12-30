@@ -2,6 +2,7 @@
 #if defined(IXRAY_UNIT_TEST)
 #include "ViewerSession.h"
 #include "../../Level.h"
+#include "../../NET_Queue.h"
 #include "../../Actor.h"
 #include "../../ai_space.h"
 #include "../../alife_simulator.h"
@@ -863,10 +864,10 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
     {
         CPrimaryEditorContextGuard primary;
         const IClient* client = manager.PrimaryLevel->Server != nullptr ? manager.PrimaryLevel->Server->ID_to_client(ClientID(1)) : nullptr;
-        Msg("! [hud-isolation] client spawn unresolved: id=%u objects=%u viewer-id=%d client=%u local-sv=%u direct=%d client1=%p local=%d pending=%u postponed=%u visuals=%u",
+        Msg("! [hud-isolation] client spawn unresolved: id=%u objects=%u viewer-id=%d client=%u local-sv=%u client1=%p local=%d pending=%u queued=%u visuals=%u",
             u32(PrimaryNpcId), manager.PrimaryLevel->Objects.o_count(), ViewerState.LastSpawnedId, manager.PrimaryLevel->GetClientID().value(),
-            manager.PrimaryLevel->game != nullptr ? manager.PrimaryLevel->game->local_svdpnid.value() : 0, manager.PrimaryLevel->UseDirectConnection(), client,
-            client != nullptr && client->flags.bLocal, manager.PrimaryLevel->PendingSpawnID, u32(manager.PrimaryLevel->m_postponedPackets.size()), u32(manager.PrimaryLevel->m_PendingSpawnVisuals.size()));
+            manager.PrimaryLevel->game != nullptr ? manager.PrimaryLevel->game->local_svdpnid.value() : 0, client,
+            client != nullptr && client->flags.bLocal, manager.PrimaryLevel->PendingSpawnID, u32(manager.PrimaryLevel->game_events->queue.size()), u32(manager.PrimaryLevel->m_PendingSpawnVisuals.size()));
         for (u32 index = 0; index < manager.PrimaryLevel->Objects.o_count(); ++index)
         {
             CObject* candidate = manager.PrimaryLevel->Objects.o_get_by_iterator(index);

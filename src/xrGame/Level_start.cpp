@@ -35,7 +35,6 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
     PROF_EVENT("CLevel::net_Start");
     PROF_MEM_TAG("Level");
     object_factory();
-    WorldTeardown = false;
 
     net_start_result_total = true;
 
@@ -75,7 +74,6 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
         }
     }
     m_caServerOptions = op_server;
-    SetDirectConnection(UseDirectConnection());
     //---------------------------------------------------------------------
     if (!IsDemoPlay())
     {
@@ -103,39 +101,39 @@ bool CLevel::net_Start(const char* op_server, const char* op_client)
     if (LevelDesc.Parallel)
     {
         // Parallel (viewer-driven) session: keep the stock stages, in the stock
-        // order (net_start4's queue surgery inlined), but let the owner pump them.
+        // order (net_start_queue_client's queue surgery inlined), but let the owner pump them.
         SandboxStages.clear();
         SandboxStages.reserve(12);
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start1));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start2));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start3));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_create_server));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_initialize_server));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_prepare_client_options));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_connect));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_wait_connection));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_load_level));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_create_physics));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_send_player_data));
         SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_client_finish));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start5));
-        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start6));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_send_player_ready));
+        SandboxStages.push_back(xr_make_delegate(this, &CLevel::net_start_finish));
         SandboxStageIndex = 0;
         return net_start_result_total;
     }
 
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start1));
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start2));
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start3));
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start4));
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start5));
-    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start6));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_create_server));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_initialize_server));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_prepare_client_options));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_queue_client));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_send_player_ready));
+    g_loading_events.push_back(LOADING_EVENT(this,&CLevel::net_start_finish));
 
     return net_start_result_total;
 }
 
 shared_str level_version(const shared_str &server_options);
 shared_str level_name(const shared_str &server_options);
-bool CLevel::net_start1()
+bool CLevel::net_start_create_server()
 {
-    PROF_EVENT("CLevel::net_start1");
+    PROF_EVENT("CLevel::net_start_create_server");
     GamePersistent().IsLoadTipShown = false;
     shared_str TipLevelName;
     if (!g_dedicated_server && LevelStartInfo::Find(g_pGamePersistent->m_game_params, TipLevelName))
@@ -152,8 +150,6 @@ bool CLevel::net_start1()
         params &p = g_pGamePersistent->m_game_params;
         // Connect
         Server = new xrServer();
-        Server->SetDirectConnection(UseDirectConnection());
-        SetDirectConnection(UseDirectConnection());
 
         if (xr_strcmp(p.m_alife,"alife"))
         {
@@ -208,6 +204,7 @@ void CLevel::ConnectServer()
     }
     Server->SLS_Default();
     map_data.m_name = Server->level_name(m_caServerOptions);
+    xr_strcpy(Server->m_game_description.map_name, map_data.m_name.c_str());
 }
 
 void CLevel::FinishConnectServer()
@@ -216,9 +213,9 @@ void CLevel::FinishConnectServer()
         g_pGamePersistent->LoadTitle(!GamePersistent().IsLoadTipShown, map_data.m_name);
 }
 
-bool CLevel::net_start2()
+bool CLevel::net_start_initialize_server()
 {
-    PROF_EVENT("CLevel::net_start2");
+    PROF_EVENT("CLevel::net_start_initialize_server");
     if (!net_start_result_total || !m_caServerOptions.size())
     {
         return true;
@@ -271,38 +268,10 @@ bool CLevel::net_start2()
     return true;
 }
 
-bool CLevel::net_start3()
+bool CLevel::net_start_prepare_client_options()
 {
-    PROF_EVENT("CLevel::net_start3");
+    PROF_EVENT("CLevel::net_start_prepare_client_options");
     if (!net_start_result_total) return true;
-    //add server port if don't have one in options
-    if (!strstr(m_caClientOptions.c_str(), "port=") && Server)
-    {
-        string64 PortStr;
-        xr_sprintf(PortStr, "/port=%d", Server->GetPort());
-
-        string4096 tmp;
-        xr_strcpy(tmp, m_caClientOptions.c_str());
-        xr_strcat(tmp, PortStr);
-
-        m_caClientOptions = tmp;
-    }
-    //add password string to client, if don't have one
-    if (m_caServerOptions.size()){
-        if (strstr(m_caServerOptions.c_str(), "psw=") && !strstr(m_caClientOptions.c_str(), "psw="))
-        {
-            string64 PasswordStr = "";
-            const char* PSW = strstr(m_caServerOptions.c_str(), "psw=") + 4;
-            if (strchr(PSW, '/'))
-                strncpy_s(PasswordStr, PSW, strchr(PSW, '/') - PSW);
-            else
-                xr_strcpy(PasswordStr, PSW);
-
-            string4096 tmp;
-            xr_sprintf(tmp, "%s/psw=%s", m_caClientOptions.c_str(), PasswordStr);
-            m_caClientOptions = tmp;
-        }
-    }
     //setting players GameSpy CDKey if it comes from command line
     if (strstr(m_caClientOptions.c_str(), "/cdkey="))
     {
@@ -316,9 +285,9 @@ bool CLevel::net_start3()
     return true;
 }
 
-bool CLevel::net_start4()
+bool CLevel::net_start_queue_client()
 {
-    PROF_EVENT("CLevel::net_start4");
+    PROF_EVENT("CLevel::net_start_queue_client");
     if (!net_start_result_total) return true;
 
     g_loading_events.pop_front();
@@ -333,21 +302,27 @@ bool CLevel::net_start4()
     return false;
 }
 
-bool CLevel::net_start5()
+bool CLevel::net_start_send_player_ready()
 {
-    PROF_EVENT("CLevel::net_start5");
-    if (net_start_result_total)
+    PROF_EVENT("CLevel::net_start_send_player_ready");
+    if (net_start_result_total && !IsDemoPlayStarted() && !IsDemoPlayFinished())
     {
         if (game && game->local_player)
         {
-            NET_Packet NP;
-            NP.w_begin(M_CLIENTREADY);
-            game->local_player->net_Export(NP, true);
-            Send(NP,net_flags(true,true));
+            if (Server)
+                Server->game->OnPlayerConnectFinished(GetClientID());
+            else
+            {
+                NET_Packet NP;
+                NP.w_begin(M_CLIENTREADY);
+                game->local_player->net_Export(NP, true);
+                Msg("* [connect] Client [%u] sends M_CLIENTREADY (%u bytes)", GetClientID().value(), NP.w_tell());
+                Send(NP, net_flags(true, true));
+            }
         }
         else
         {
-            Msg("! net_start5: no local player state (degraded load), skipping M_CLIENTREADY payload");
+            Msg("! net_start_send_player_ready: no local player state (degraded load), skipping M_CLIENTREADY payload");
         }
 
         if (OnClient() && Server)
@@ -357,9 +332,9 @@ bool CLevel::net_start5()
     }
     return true;
 }
-bool CLevel::net_start6()
+bool CLevel::net_start_finish()
 {
-    PROF_EVENT("CLevel::net_start6");
+    PROF_EVENT("CLevel::net_start_finish");
     //init bullet manager
     BulletManager().Clear();
     BulletManager().Load();
@@ -385,7 +360,7 @@ bool CLevel::net_start6()
             return true;
         }
 
-        if (!m_server_initialized && !UseDirectConnection() && !g_dedicated_server)
+        if (!m_server_initialized && !Server && !g_dedicated_server)
         {
             DEL_INSTANCE(g_pGameLevel);
             Console->Execute("main_menu on");

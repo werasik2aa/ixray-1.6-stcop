@@ -56,7 +56,6 @@ void restart_all()
 
 CALifeSimulator::CALifeSimulator(xrServer* server, shared_str* command_line) :
     CALifeUpdateManager(server, alife_section),
-    CALifeCombatManager(server, alife_section),
     CALifeSimulatorBase(server, alife_section)
 {
     PROF_EVENT("CALifeSimulator::CALifeSimulator");
@@ -131,28 +130,17 @@ void CALifeSimulator::reload(const char* section)
     CALifeUpdateManager::reload(section);
 }
 
-struct string_prdicate {
-    shared_str m_value;
-
-    inline string_prdicate(shared_str const& value) :
-        m_value(value)
-    {
-    }
-
-    inline bool operator() (std::pair<shared_str,IReader*> const& value) const
-    {
-        return !xr_strcmp(m_value, value.first);
-    }
-}; // struct string_prdicate
-
 IReader const* CALifeSimulator::get_config(shared_str config) const
 {
-    configs_type::iterator const found = std::find_if(m_configs_lru.begin(), m_configs_lru.end(), string_prdicate(config));
-    if (found != m_configs_lru.end()) {
-        configs_type::value_type temp = *found;
-        m_configs_lru.erase(found);
-        m_configs_lru.insert(m_configs_lru.begin(), std::make_pair(temp.first, temp.second));
-        return temp.second;
+    for (auto it = m_configs_lru.begin(); it != m_configs_lru.end(); ++it)
+    {
+        if (it->first != config)
+            continue;
+
+        const configs_type::value_type entry = *it;
+        m_configs_lru.erase(it);
+        m_configs_lru.insert(m_configs_lru.begin(), entry);
+        return entry.second;
     }
 
     string_path file_name;

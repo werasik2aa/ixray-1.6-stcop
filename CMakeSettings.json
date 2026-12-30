@@ -19,11 +19,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -66,11 +61,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "True",
                     "type": "BOOL"
                 },
                 {
@@ -119,11 +109,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -166,11 +151,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "True",
                     "type": "BOOL"
                 },
                 {
@@ -219,11 +199,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -266,11 +241,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "True",
                     "type": "BOOL"
                 },
                 {
@@ -319,11 +289,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -366,11 +331,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "True",
                     "type": "BOOL"
                 },
                 {
@@ -419,11 +379,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -466,11 +421,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "True",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "False",
                     "type": "BOOL"
                 },
                 {
@@ -519,11 +469,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -566,11 +511,6 @@
                 {
                     "name": "IXRAY_EDITORS",
                     "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
-                    "value": "True",
                     "type": "BOOL"
                 },
                 {
@@ -619,11 +559,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -669,11 +604,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "True",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -715,11 +645,6 @@
                 },
                 {
                     "name": "IXRAY_EDITORS",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
                     "value": "False",
                     "type": "BOOL"
                 },
@@ -769,11 +694,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "False",
                     "type": "BOOL"
@@ -815,11 +735,6 @@
                 },
                 {
                     "name": "IXRAY_EDITORS",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
                     "value": "False",
                     "type": "BOOL"
                 },
@@ -869,11 +784,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "True",
                     "type": "BOOL"
@@ -919,11 +829,6 @@
                     "type": "BOOL"
                 },
                 {
-                    "name": "IXRAY_MP",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
                     "name": "IXRAY_COMPRESSOR_ONLY",
                     "value": "True",
                     "type": "BOOL"
@@ -965,11 +870,6 @@
                 },
                 {
                     "name": "IXRAY_EDITORS",
-                    "value": "False",
-                    "type": "BOOL"
-                },
-                {
-                    "name": "IXRAY_MP",
                     "value": "False",
                     "type": "BOOL"
                 },

@@ -40,7 +40,6 @@ XRNETSERVER_API extern char psNET_Name[32];
 XRNETSERVER_API extern int psNET_ServerUpdate;
 XRNETSERVER_API extern int psNET_ServerPending;
 
-XRNETSERVER_API extern bool psNET_direct_connect;
 
 enum
 {

@@ -22,30 +22,15 @@ CALifeObjectRegistry::CALifeObjectRegistry(const char* section)
 
 CALifeObjectRegistry::~CALifeObjectRegistry()
 {
-    const bool worldTeardown = g_pGameLevel != nullptr && Level().IsWorldTeardown();
-    OBJECT_REGISTRY::iterator const B = m_objects.begin();
-    OBJECT_REGISTRY::iterator I = B;
-    OBJECT_REGISTRY::iterator const E = m_objects.end();
-    for (; I != E; ++I)
+    for (const auto& [id, object] : m_objects)
     {
-        CSE_ALifeDynamicObject* object = (*I).second;
-        const bool replica = object->m_alife_simulator && !object->m_alife_simulator->server_ptr();
-        if (!worldTeardown && !replica)
-        {
-            object->on_unregister();
-            continue;
-        }
-        // Other entities may already be gone, so cross-object Lua cleanup is no longer valid.
-        CScriptStoryIDManager::GetInstance().Unregister(object->ID);
-        if (smart_cast<CSE_ALifeMonsterAbstract*>(object) != nullptr)
-            RELATION_REGISTRY().ClearRelations(object->ID);
+        CScriptStoryIDManager::GetInstance().Unregister(id);
+        if (object->cast_monster_abstract())
+            RELATION_REGISTRY().ClearRelations(id);
     }
 
-    for (I = B; I != E; ++I)
-        xr_delete((*I).second);
-
-    m_objects_as_vec.clear();
-    m_objectsNameCache.clear();
+    for (auto& entry : m_objects)
+        xr_delete(entry.second);
 }
 
 void CALifeObjectRegistry::save(IWriter &memory_stream, CSE_ALifeDynamicObject *object, u32 &object_count)

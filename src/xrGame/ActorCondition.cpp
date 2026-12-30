@@ -243,6 +243,9 @@ float CActorCondition::GetZoneMaxPower(ALife::EHitType hit_type) const
 
 void CActorCondition::UpdateCondition()
 {
+    if (OnClient() && m_object != Level().CurrentControlEntity())
+        return;
+
     // FX: Хак для кат-сцен (GODMODE_RT)
     if (!psActorFlags.test(AF_GOD_MODE))
     {
@@ -262,7 +265,7 @@ void CActorCondition::UpdateCondition()
     }
 
     if (!object().g_Alive()) return;
-    if (!object().Local() && m_object != Level().CurrentViewEntity()) return;
+    // The host simulates conditions for remote players as well.
 
     float base_weight = object().MaxCarryWeight();
     float cur_weight = object().inventory().TotalWeight();
@@ -282,7 +285,7 @@ void CActorCondition::UpdateCondition()
             ConditionStand(weightFactor);
         }
 
-        if (IsGameTypeSingleCompatible())
+        if (IsGameTypeSingle())
         {
             float k_max_power = 1.0f + std::min(cur_weight, base_weight) / base_weight
                 + std::max(0.0f, (cur_weight - base_weight) / 10.0f);
@@ -295,7 +298,7 @@ void CActorCondition::UpdateCondition()
         SetMaxPower(1.f);
     }
 
-    if (IsGameTypeSingleCompatible() && !g_dedicated_server)
+    if (IsGameTypeSingle() && !g_dedicated_server && m_object == Level().CurrentViewEntity())
     {
         CEffectorCam* pAlcoholEffector = m_object->Cameras().GetCamEffector((ECamEffectorType)effAlcohol);
         if ((Alcohol.Current > 0.0001f))
@@ -333,20 +336,19 @@ void CActorCondition::UpdateCondition()
                 RemoveEffector(m_object, effPsyHealth);
             }
         }
-        if (EngineExternal().ShadowOfChernobylMode() && fis_zero(GetPsyHealth()))
-        {
-            SetHealth(0.0f);
-        }
     }
+
+    if (OnServer() && EngineExternal().ShadowOfChernobylMode() && fis_zero(GetPsyHealth()))
+        SetHealth(0.0f);
 
     UpdateSleepiness();
 
     inherited::UpdateCondition();
 
-    if (IsGameTypeSingle())
+    if (IsGameTypeSingle() && m_object == Level().CurrentControlEntity())
         UpdateTutorialThresholds();
 
-    if (GetHealth()<0.05f && m_death_effector==nullptr && IsGameTypeSingle())
+    if (GetHealth() < 0.05f && m_death_effector == nullptr && IsGameTypeSingle() && m_object == Level().CurrentControlEntity() && !g_dedicated_server)
     {
         if (pSettings->section_exist("actor_death_effector"))
             m_death_effector = new CActorDeathEffector(this, "actor_death_effector");
@@ -359,7 +361,8 @@ void CActorCondition::UpdateCondition()
             m_death_effector->Stop();
     }
 
-    AffectDamage_InjuriousMaterialAndMonstersInfluence();
+    if (OnServer())
+        AffectDamage_InjuriousMaterialAndMonstersInfluence();
 }
 
 void CActorCondition::UpdateBoosters()
@@ -552,7 +555,7 @@ void CActorCondition::UpdateRadiation()
 
 void CActorCondition::UpdateSatiety()
 {
-    if (!IsGameTypeSingleCompatible())
+    if (!IsGameTypeSingle())
     {
         m_fDeltaPower += (Satiety.PowerBoost + m_fBoostPowerRestore) * m_fDeltaTime;
         return;
@@ -648,7 +651,7 @@ void CActorCondition::UpdateIntoxication()
         }
     }
 
-    if (!IsGameTypeSingleCompatible() || g_dedicated_server)
+    if (!IsGameTypeSingle() || g_dedicated_server)
     {
         return;
     }
@@ -743,7 +746,7 @@ bool CActorCondition::IsCantWalk() const
 
 bool CActorCondition::IsCantWalkWeight()
 {
-    if (IsGameTypeSingleCompatible() && !GodMode())
+    if (IsGameTypeSingle() && !GodMode())
     {
         float max_w = m_object->MaxWalkWeight();
         const SInventoryVolumePenalty volumePenalty = CInventoryVolumeSystem::Get().GetPenalty(object());
@@ -789,6 +792,42 @@ bool CActorCondition::IsLimping() const
     return m_bLimping;
 }
 extern bool g_bShowHudInfo;
+
+void CActorCondition::net_Export(NET_Packet& P)
+{
+    inherited::net_Export(P);
+    P.w_float(Alcohol.Current);
+    P.w_float(Satiety.Current);
+    P.w_float(Thirst.Current);
+    P.w_float(Sleepiness.Current);
+    P.w_float(Intoxication.Current);
+    P.w_float(BleedingSpeed());
+    P.w_u8(IsLimping());
+    P.w_u8(IsCantWalk());
+    P.w_u8(IsCantSprint());
+}
+
+void CActorCondition::net_Import(NET_Packet& P)
+{
+    inherited::net_Import(P);
+    P.r_float(Alcohol.Current);
+    P.r_float(Satiety.Current);
+    P.r_float(Thirst.Current);
+    P.r_float(Sleepiness.Current);
+    P.r_float(Intoxication.Current);
+    P.r_float(m_fNetBleedingSpeed);
+    m_bLimping = P.r_u8() != 0;
+    m_bCantWalk = P.r_u8() != 0;
+    m_bCantSprint = P.r_u8() != 0;
+}
+
+float CActorCondition::BleedingSpeed(int hit_type_mask)
+{
+    if (OnClient() && hit_type_mask == -1 && m_fNetBleedingSpeed >= 0.f)
+        return m_fNetBleedingSpeed;
+
+    return inherited::BleedingSpeed(hit_type_mask);
+}
 
 void CActorCondition::save(NET_Packet &output_packet)
 {
@@ -860,6 +899,7 @@ void CActorCondition::load(IReader &input_packet)
 void CActorCondition::reinit()
 {
     inherited::reinit();
+    m_fNetBleedingSpeed = -1.f;
     m_bLimping = false;
     Satiety.Current = 1.0f;
     Thirst.Current = 1.0f;

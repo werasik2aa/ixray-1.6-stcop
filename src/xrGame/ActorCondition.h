@@ -29,6 +29,7 @@ private:
 private:
     CActor* m_object;
     CActorDeathEffector* m_death_effector;
+    float m_fNetBleedingSpeed = -1.f;
     void UpdateTutorialThresholds();
             void UpdateSatiety();
             void UpdateThirst();
@@ -81,6 +82,10 @@ public:
         VERIFY(m_object);
         return (*m_object);
     }
+
+    void net_Export(NET_Packet& P) override;
+    void net_Import(NET_Packet& P) override;
+    float BleedingSpeed(int hit_type_mask = -1) override;
 
     virtual void save(NET_Packet &output_packet) override;
     virtual void load(IReader &input_packet) override;

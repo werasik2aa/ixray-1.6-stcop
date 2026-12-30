@@ -427,6 +427,7 @@ void CAI_Stalker::LookAtActor(CBoneInstance* HeadBone, float Weight)
 bool CAI_Stalker::net_Spawn(CSE_Abstract* DC)
 {
     PROF_EVENT("CAI_Stalker::net_Spawn");
+    m_visible_players.clear();
     CSE_Abstract *e = (CSE_Abstract*)(DC);
     CSE_ALifeHumanStalker *tpHuman = smart_cast<CSE_ALifeHumanStalker*>(e);
     R_ASSERT(tpHuman);
@@ -890,7 +891,7 @@ void CAI_Stalker::Think()
 
 void CAI_Stalker::SelectAnimation(const Fvector &view, const Fvector &move, float speed)
 {
-    if (!Device.Paused())
+    if (!Device.Paused() && !(OnClient() && Remote()))
         animation().update();
 }
 

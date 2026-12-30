@@ -239,18 +239,13 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
     EnableAll();
     UpdateLists();
 
-    if (!monster && !m_pCar && m_pOthersObject){
+    if (!monster && !m_pCar && m_pOthersObject && !m_pOthersObject->cast_actor()){
         CInfoPortionWrapper *known_info_registry = new CInfoPortionWrapper();
         known_info_registry->registry().init(m_pOthersObject->object_id());
         auto& known_info = known_info_registry->registry().objects();
         for (auto& info : known_info.Data)
         {
-            NET_Packet P;
-            CGameObject::u_EventGen(P,GE_INFO_TRANSFER, m_pOurObject->object_id());
-            P.w_object_id(0);//not used
-            P.w_stringZ(info.info_id); //сообщение
-            P.w_u8(1); //добавление сообщения
-            CGameObject::u_EventSend(P);
+            m_pOurObject->TransferInfo(info.info_id, true);
         }
         known_info.Data.clear();
         xr_delete(known_info_registry);

@@ -68,7 +68,7 @@ bool CLevel::LoadGameGraphResource()
     }
 
     bool loaded = false;
-    if (ai().get_alife() != nullptr && RemoteLevel == nullptr)
+    if (ai().get_alife() != nullptr)
     {
         if (ai().game_graph().header().vertex_count() != 0)
         {
@@ -197,13 +197,7 @@ bool CLevel::LoadAuxiliaryResource(ELevelResource resource)
         return true;
 
     case ELevelResource::LevelScripts:
-        if (RemoteLevel != nullptr)
-        {
-            SetResourceState(resource, EResourceState::NotLoaded);
-            return true;
-        }
-        if (RemoteLevel == nullptr)
-            ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
+        ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
         if (pLevel == nullptr)
         {
             SetResourceState(resource, EResourceState::Missing);
@@ -532,8 +526,7 @@ bool CLevel::SetResourceLoaded(ELevelResource resource, bool load)
             LevelDesc.Resources.set(u32(resource), true);
             return LoadAuxiliaryResource(resource);
         }
-        if (RemoteLevel == nullptr)
-            ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
+        ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
         LevelDesc.Resources.set(u32(resource), false);
         SetResourceState(resource, EResourceState::NotLoaded);
         return true;
@@ -543,7 +536,7 @@ bool CLevel::SetResourceLoaded(ELevelResource resource, bool load)
         {
             if (GetResourceState(resource) == EResourceState::Ready)
                 return true;
-            if (RemoteLevel == nullptr && GetResourceState(ELevelResource::LevelScripts) != EResourceState::Ready && !SetResourceLoaded(ELevelResource::LevelScripts, true))
+            if (GetResourceState(ELevelResource::LevelScripts) != EResourceState::Ready && !SetResourceLoaded(ELevelResource::LevelScripts, true))
             {
                 SetResourceState(resource, EResourceState::Missing);
                 Msg("! Level resource 'hud' requires an initialized level script process");
@@ -583,7 +576,6 @@ bool CLevel::SetResourceLoaded(ELevelResource resource, bool load)
         }
         if (HasLevelResource(ELevelResource::LevelScripts))
         {
-            if (RemoteLevel == nullptr)
             ai().script_engine().remove_script_process(ScriptEngine::eScriptProcessorLevel);
             SetResourceState(ELevelResource::LevelScripts, EResourceState::NotLoaded);
         }

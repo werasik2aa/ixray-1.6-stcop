@@ -235,7 +235,7 @@ void CActor::Check_for_AutoPickUp()
         return;
     }
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         return;
     }

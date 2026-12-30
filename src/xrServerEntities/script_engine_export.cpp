@@ -17,7 +17,7 @@
 #include "../xrScripts/exports/SaveSystem_script.h"
 
 #ifndef XRSE_FACTORY_EXPORTS
-#	include "FreeMP/ScriptEvents.h"
+#	include "ScriptEvents.h"
 #	include "PHSimpleCalls.h"
 #	include "eatable_item.h"
 #	include "RadioactiveZone.h"

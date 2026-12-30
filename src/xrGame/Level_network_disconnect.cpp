@@ -5,6 +5,7 @@
 #include "xrServer.h"
 #include "xrMessages.h"
 #include "game_cl_base.h"
+#include "game_cl_single.h"
 #include "PHCommander.h"
 #include "NET_Queue.h"
 #include "MainMenu.h"
@@ -22,6 +23,8 @@
 #include "ui/UIGameTutorial.h"
 #include "ui/UIPdaWnd.h"
 #include "Actor.h"
+#include "Inventory.h"
+#include "inventory_item.h"
 #include "holder_custom.h"
 #include "ai/monsters/ai_monster_squad_manager.h"
 
@@ -31,82 +34,37 @@ extern bool g_b_ClearGameCaptions;
 
 void CLevel::remove_objects()
 {
-    remove_objects(false);
-}
-
-void CLevel::remove_objects(bool PreserveTeardown)
-{
     PROF_EVENT("remove_objects");
-    // Only the whole-world removal path suppresses cross-object script/squad
-    // notifications. Ordinary ALife switches continue through net_Relcase.
-    struct CTeardownScope
-    {
-        bool& Flag;
-        const bool Previous;
-        const bool Preserve;
-        explicit CTeardownScope(bool& Value, bool PreserveTeardown) : Flag(Value), Previous(Value), Preserve(PreserveTeardown)
-        {
-            Flag = true;
-        }
-        ~CTeardownScope()
-        {
-            Flag = Previous || Preserve;
-        }
-    } TeardownScope(WorldTeardown, PreserveTeardown);
-    if (!TeardownScope.Previous)
-    {
-        monster_squad().ClearLinksForTeardown();
-    }
-    if (!IsGameTypeSingle()) Msg("CLevel::remove_objects - Start");
-    bool b_stored = psDeviceFlags.test(rsDisableObjectsAsCrows);
+    xrCriticalSectionGuard guard(&Engine.Sheduler.UpdateMutex());
 
-    int loop = 5;
-    while (loop)
-    {
-        if (OnServer())
-        {
-            R_ASSERT(Server);
-            Server->SLS_Clear();
-        }
+    monster_squad().ClearLinksForTeardown();
+    if (!IsGameTypeSingle())
+        Msg("CLevel::remove_objects - Start");
 
-        if (OnClient())
-            ClearAllObjects();
+    // Do not run simulation or process queued spawns while discarding the old world.
+    ClearAllObjects();
+    Objects.DestroyQueued();
 
-        for (int i=0; i<20; ++i)
-        {
-            snd_Events.clear();
-            psNET_Flags.set(NETFLAG_MINIMIZEUPDATES,false);
-            // ugly hack for checks that update is twice on frame
-            // we need it since we do updates for checking network messages
-            ++(Device.dwFrame);
-            psDeviceFlags.set(rsDisableObjectsAsCrows,true);
-            ClientReceive();
-            ProcessGameEvents();
-            Objects.Update(false);
-            #ifdef DEBUG
-            Msg("Update objects list...");
-            #endif // #ifdef DEBUG
-            Objects.dump_all_objects();
-        }
+    if (OnServer())
+        Server->SLS_Clear();
 
-        if (Objects.o_count()==0)
-            break;
-        else
-        {
-            --loop;
-            Msg("Objects removal next loop. Active objects count=%d", Objects.o_count());
-        }
+    // Local destruction events and any pending messages refer to the old world.
+    StartProcessQueue();
+    while (net_msg_Retreive())
+        net_msg_Release();
+    EndProcessQueue();
 
-    }
+    game_events->queue.clear();
+    m_PendingSpawnEvent = nullptr;
+    PendingSpawnID = ALife::INVALID_OBJECT_ID;
+    snd_Events.clear();
 
     BulletManager().Clear();
     ph_commander().clear();
     ph_commander_scripts().clear();
-    m_postponedPackets.clear();
 
     space_restriction_manager().clear();
 
-    psDeviceFlags.set(rsDisableObjectsAsCrows, b_stored);
     g_b_ClearGameCaptions = true;
 
     ai().script_engine().collect_all_garbage();
@@ -144,6 +102,12 @@ void CLevel::remove_objects(bool PreserveTeardown)
 
 void CLevel::net_Stop()
 {
+    {
+        xrCriticalSectionGuard guard(&Engine.Sheduler.UpdateMutex());
+        Device.seqFrameMT.Remove(&NetworkProcessor);
+        Device.seqFrame.Remove(&NetworkProcessor);
+    }
+
     PlacementSession.reset();
     bReady = false;
     if (g_hud != nullptr)
@@ -151,7 +115,6 @@ void CLevel::net_Stop()
     Msg("- Disconnect");
     if (BackgroundLoad::GetStage() == EBackgroundLoadStage::Gameplay && Device.dwPrecacheFrame == 0)
         g_pGamePersistent->SaveLearnedModels(name().c_str());
-    m_postponedPackets.clear();
     script_client_events.clear();
 
     if (CurrentGameUI())
@@ -184,12 +147,8 @@ void CLevel::net_Stop()
         SaveDemoInfo();
 
     remove_objects();
-    WorldTeardown = true;
-
-    //WARNING ! remove_objects() uses this flag, so position of this line must e here ..
     game_configured = false;
 
-    IGame_Level::net_Stop();
     IPureClient::Disconnect();
 
     if (Server)
@@ -197,7 +156,13 @@ void CLevel::net_Stop()
         Server->Disconnect();
         xr_delete(Server);
     }
+    else if (game)
+    {
+        if (game_cl_Single* single = game->cast_game_cl_single())
+            single->DestroyALife();
+    }
 
+    IGame_Level::net_Stop();
     ai().script_engine().collect_all_garbage();
 
 
@@ -210,83 +175,62 @@ void CLevel::net_Stop()
 }
 
 
-void CLevel::DestroyConnection()
-{
-    if (!UseLocalTransport())
-    {
-        NetworkClient::DestroyConnection();
-        return;
-    }
-
-    RemoteLevel = nullptr;
-    RemoteClientID.set(0);
-}
-
 void CLevel::ClearAllObjects()
 {
-    u32 CLObjNum = Level().Objects.o_count();
+    PROF_EVENT("CLevel::ClearAllObjects");
 
-    bool ParentFound = true;
+    xr_vector<CObject*> objects;
+    objects.reserve(Objects.o_count());
+    for (u32 i = 0; i < Objects.o_count(); ++i)
+        objects.push_back(Objects.o_get_by_iterator(i));
 
-    while (ParentFound)
+    for (CObject* object : objects)
     {
-        ParentFound = false;
-        for (u32 i=0; i<CLObjNum; i++)
-        {
-            CObject* pObj = Level().Objects.o_get_by_iterator(i);
-            if (pObj->getDestroy() || !pObj->H_Parent()) continue;
-            //-----------------------------------------------------------
-            NET_Packet GEN;
-            GEN.w_begin(M_EVENT);
-            //---------------------------------------------
-            GEN.w_u32(Level().timeServer());
-            GEN.w_u16(GE_OWNERSHIP_REJECT);
-            GEN.w_object_id(pObj->H_Parent()->ID());
-            GEN.w_object_id(pObj->ID());
-            GEN.w_u8(1);
-            game_events->insert(GEN);
-            if (DebugEvents) ProcessGameEvents();
-            //-------------------------------------------------------------
-            ParentFound = true;
-            //-------------------------------------------------------------
-#ifdef DEBUG
-            Msg("Rejection of %s[%d] from %s[%d]", *(pObj->cNameSect()), pObj->ID(), *(pObj->H_Parent()->cNameSect()), pObj->H_Parent()->ID());
-#endif
-        };
-        ProcessGameEvents();
-    };
+        CObject* parent = object->H_Parent();
+        if (!parent)
+            continue;
 
-    CLObjNum = Level().Objects.o_count();
+        NET_Packet P;
+        P.write_start();
+        P.w_object_id(object->ID());
+        P.w_u8(1);
+        P.read_start();
+        cl_Process_Event(parent->ID(), GE_OWNERSHIP_REJECT, P);
 
-    for (u32 i=0; i<CLObjNum; i++)
-    {
-        CObject* pObj = Level().Objects.o_get_by_iterator(i);
-        if (pObj->H_Parent() != nullptr)
+        if (object->H_Parent())
         {
-            if (IsGameTypeSingle())
+            // Broken ownership must still be released before either endpoint is deleted.
+            Msg("! ClearAllObjects: detaching object [%u] from [%u]", object->ID(), parent->ID());
+            if (CInventoryItem* item = object->cast_inventory_item())
             {
-                FATAL("pObj->H_Parent()==nullptr");
-            } else
-            {
-                Msg("! ERROR: object's parent is not nullptr");
+                if (CInventoryItem* parentItem = parent->cast_inventory_item())
+                {
+                    parentItem->m_children.erase(object->ID());
+                    item->m_attach_parent = nullptr;
+                }
             }
+            object->SetTmpPreDestroy(true);
+            object->H_SetParent(nullptr, true);
         }
+    }
 
-        //-----------------------------------------------------------
-        NET_Packet GEN;
-        GEN.w_begin(M_EVENT);
-        //---------------------------------------------
-        GEN.w_u32(Level().timeServer());
-        GEN.w_u16(GE_DESTROY);
-        GEN.w_object_id(pObj->ID());
-        game_events->insert(GEN);
-        if (DebugEvents) ProcessGameEvents();
-        //-------------------------------------------------------------
-        ParentFound = true;
-        //-------------------------------------------------------------
-#ifdef DEBUG
-        Msg("Destruction of %s[%d]", *(pObj->cNameSect()), pObj->ID());
-#endif
-    };
-    ProcessGameEvents();
+    for (CObject* object : objects)
+    {
+        R_ASSERT(!object->H_Parent());
+        if (CInventoryItem* item = object->cast_inventory_item())
+            if (item->m_pInventory)
+                item->m_pInventory->DetachItemOnDestroy(item);
+
+        // A demo spectator has no network entity and survives a replay restart.
+        if (object == m_current_spectator || object->getDestroy())
+            continue;
+
+        if (CGameObject* GO = object->cast_game_object())
+        {
+            Game().OnDestroy(GO);
+            NET_Packet P;
+            GO->OnEvent(P, GE_DESTROY);
+        }
+        object->setDestroy(true);
+    }
 }

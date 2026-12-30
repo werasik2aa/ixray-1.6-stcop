@@ -259,9 +259,6 @@ CLASS_ID game_GameState::getCLASS_ID(const char* game_type_name, bool isServer)
         return (isServer)?TEXT2CLSID("SV_CTA"):TEXT2CLSID("CL_CTA");
         break;
 
-    case eGameIDFreeMP:
-        return (isServer)?TEXT2CLSID("SV_FREE"):TEXT2CLSID("CL_FREE");
-        break;
 
     default:
         return (TEXT2CLSID(""));
@@ -287,7 +284,7 @@ ALife::_TIME_ID game_GameState::GetStartGameTime()
 
 ALife::_TIME_ID game_GameState::GetGameTime()
 {
-    if (ai().get_alife() && ai().alife().initialized())
+    if (OnServer() && ai().get_alife() && ai().alife().initialized())
         return(ai().alife().time_manager().game_time());
 
     return (m_qwStartGameTime + ALife::_TIME_ID(m_fTimeFactor*float(Level().timeServer_Async() - m_qwStartProcessorTime)));
@@ -295,7 +292,7 @@ ALife::_TIME_ID game_GameState::GetGameTime()
 
 float game_GameState::GetGameTimeFactor()
 {
-    if (ai().get_alife() && ai().alife().initialized())
+    if (OnServer() && ai().get_alife() && ai().alife().initialized())
         return(ai().alife().time_manager().time_factor());
 
     return (m_fTimeFactor);
@@ -317,7 +314,7 @@ void game_GameState::SetGameTimeFactor(ALife::_TIME_ID GameTime, const float fTi
 
 ALife::_TIME_ID game_GameState::GetEnvironmentGameTime()
 {
-    if (ai().get_alife() && ai().alife().initialized())
+    if (OnServer() && ai().get_alife() && ai().alife().initialized())
         return (ai().alife().time_manager().game_time());
 
     return (m_qwEStartGameTime + ALife::_TIME_ID(m_fETimeFactor*float(Level().timeServer_Async() - m_qwEStartProcessorTime)));
@@ -325,7 +322,7 @@ ALife::_TIME_ID game_GameState::GetEnvironmentGameTime()
 
 float game_GameState::GetEnvironmentGameTimeFactor()
 {
-    if (ai().get_alife() && ai().alife().initialized())
+    if (OnServer() && ai().get_alife() && ai().alife().initialized())
         return (ai().alife().time_manager().time_factor());
 
     return (m_fETimeFactor);

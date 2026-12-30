@@ -3,6 +3,8 @@
 
 #include "alife_object_registry.h"
 #include "alife_simulator.h"
+#include "xrServer.h"
+#include "xrMessages.h"
 
 CScriptStoryIDManager& CScriptStoryIDManager::GetInstance()
 {
@@ -88,72 +90,138 @@ void CScriptStoryIDManager::script_register(lua_State* L)
 
 void CScriptStoryIDManager::Register(ALife::_OBJECT_ID obj_id, shared_str script_story_id)
 {
+    R_ASSERT(obj_id != ALife::INVALID_OBJECT_ID && script_story_id.size());
     xrSRWLockGuard guard(m_containers_lock);
-    VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    auto Finally = xr_scope_exit([this]()
+
+    const auto by_id = m_containers_by_id.find(obj_id);
+    if (by_id != m_containers_by_id.end())
     {
-        VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    });
-    auto ByIDIt = m_containers_by_id.find(obj_id);
-    auto ByScriptStoryIDIt = m_containers_by_script_story_id.find(script_story_id);
-    if (ByScriptStoryIDIt != m_containers_by_script_story_id.end() && ByScriptStoryIDIt->second != obj_id)
+        R_ASSERT2(by_id->second == script_story_id, "Object already has a different story ID");
+        return;
+    }
+
+    const auto by_story_id = m_containers_by_script_story_id.find(script_story_id);
+    if (by_story_id != m_containers_by_script_story_id.end())
     {
-        auto ObjExist = ai().alife().objects().object(ByScriptStoryIDIt->second);
-        auto ObjNew = ai().alife().objects().object(obj_id);
-        I_ASSERT_M(false,
-            "You are trying to spawn two or more objects with the same story_id [%s]: Old Obj [%d][%s], New obj [%d][%s]",
-            script_story_id.c_str(),
-            ObjExist->ID,
-            ObjExist->name(),
-            std::to_string(ObjNew->ID).c_str(),
-            ObjNew->name()
-            );
+        R_ASSERT2(by_story_id->second == obj_id, "Duplicate script story ID");
+        return;
     }
-    if (ByIDIt != m_containers_by_id.end()){
-        VERIFY(ByScriptStoryIDIt != m_containers_by_script_story_id.end());
-        if (ByScriptStoryIDIt->first != script_story_id){
-            I_ASSERT_M(false,
-                "Object [%d][%s] is already in story_objects_registry with story_id [%s]",
-                ByIDIt->first,
-                script_story_id.c_str(),
-                ByIDIt->second.c_str()
-                );
-        }else
-        {
-            return;
-        }
-    }
-    m_containers_by_id[obj_id] = script_story_id;
-    m_containers_by_script_story_id[script_story_id] = obj_id;
+
+    m_containers_by_id.emplace(obj_id, script_story_id);
+    m_containers_by_script_story_id.emplace(script_story_id, obj_id);
+    m_dirty = true;
 }
 
 void CScriptStoryIDManager::Unregister(ALife::_OBJECT_ID obj_id)
 {
     xrSRWLockGuard guard(m_containers_lock);
-    VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    auto Finally = xr_scope_exit([this]()
-    {
-        VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    });
-    if (m_containers_by_id.contains(obj_id)){
-        auto elem = *m_containers_by_id.find(obj_id);
-        m_containers_by_id.erase(elem.first);
-        m_containers_by_script_story_id.erase(elem.second);
-    }
+    const auto it = m_containers_by_id.find(obj_id);
+    if (it == m_containers_by_id.end())
+        return;
+
+    m_containers_by_script_story_id.erase(it->second);
+    m_containers_by_id.erase(it);
+    m_dirty = true;
 }
 
 void CScriptStoryIDManager::Unregister(const char* script_story_id)
 {
     xrSRWLockGuard guard(m_containers_lock);
-    VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    auto Finally = xr_scope_exit([this]()
+    const auto it = m_containers_by_script_story_id.find(script_story_id);
+    if (it == m_containers_by_script_story_id.end())
+        return;
+
+    m_containers_by_id.erase(it->second);
+    m_containers_by_script_story_id.erase(it);
+    m_dirty = true;
+}
+
+void CScriptStoryIDManager::net_Export(xrServer& server, ClientID id, bool broadcast)
+{
+    decltype(m_containers_by_id) snapshot;
     {
-        VERIFY(m_containers_by_id.size() == m_containers_by_script_story_id.size());
-    });
-    if (m_containers_by_script_story_id.contains(script_story_id)){
-        auto elem = *m_containers_by_script_story_id.find(script_story_id);
-        m_containers_by_id.erase(elem.second);
-        m_containers_by_script_story_id.erase(elem.first);
+        xrSRWLockGuard guard(m_containers_lock);
+        if (broadcast && !m_dirty)
+            return;
+
+        snapshot = m_containers_by_id;
+        if (broadcast)
+            m_dirty = false;
+    }
+
+    NET_Packet P;
+    P.w_begin(M_SV_STORY_IDS);
+    P.w_bool(true);
+
+    for (const auto& [object_id, story_id] : snapshot)
+    {
+        const u32 size = sizeof(ALife::_OBJECT_ID) + story_id.size() + 1;
+        if (size + sizeof(u16) + sizeof(u8) >= NET_PacketBatchSize)
+        {
+            Msg("! Script story ID exceeds network packet limit: %u", object_id);
+            continue;
+        }
+
+        if (P.w_tell() + size >= NET_PacketBatchSize)
+        {
+            if (broadcast)
+                server.SendBroadcast(id, P, net_flags(true, true));
+            else
+                server.SendTo(id, P, net_flags(true, true));
+
+            P.w_begin(M_SV_STORY_IDS);
+            P.w_bool(false);
+        }
+
+        P.w_object_id(object_id);
+        P.w_stringZ(story_id);
+    }
+
+    if (broadcast)
+        server.SendBroadcast(id, P, net_flags(true, true));
+    else
+        server.SendTo(id, P, net_flags(true, true));
+}
+
+void CScriptStoryIDManager::net_Import(NET_Packet& P)
+{
+    if (P.r_eof())
+        return;
+
+    const u8 reset = P.r_u8();
+    if (reset > 1)
+        return;
+
+    xr_vector<std::pair<ALife::_OBJECT_ID, shared_str>> entries;
+    while (!P.r_eof())
+    {
+        if (P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
+            return;
+
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        const char* text = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        if (id == ALife::INVALID_OBJECT_ID || !*text || !memchr(text, 0, P.r_elapsed()))
+            return;
+
+        shared_str story_id;
+        P.r_stringZ(story_id);
+        entries.emplace_back(id, story_id);
+    }
+
+    xrSRWLockGuard guard(m_containers_lock);
+    if (reset)
+    {
+        m_containers_by_id.clear();
+        m_containers_by_script_story_id.clear();
+    }
+
+    for (const auto& [id, story_id] : entries)
+    {
+        if (m_containers_by_id.contains(id) || m_containers_by_script_story_id.contains(story_id))
+            continue;
+
+        m_containers_by_id.emplace(id, story_id);
+        m_containers_by_script_story_id.emplace(story_id, id);
     }
 }
 

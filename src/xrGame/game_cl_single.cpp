@@ -27,28 +27,33 @@ game_cl_Single::game_cl_Single()
 
 game_cl_Single::~game_cl_Single()
 {
-    delete_data(m_alife_simulator);
+    DestroyALife();
+}
+
+void game_cl_Single::DestroyALife()
+{
+    if (m_alife_simulator)
+    {
+        m_alife_simulator->destroy();
+        xr_delete(m_alife_simulator);
+    }
 }
 
 void game_cl_Single::Init()
 {
     inherited::Init();
-    if (OnClient() && !Level().IsDemoPlay() && !Level().UseLocalTransport() && !ai().get_alife() &&
+    if (OnClient() && !Level().IsDemoPlay() && !ai().get_alife() &&
         !xr_strcmp(g_pGamePersistent->m_game_params.m_alife, "alife"))
         m_alife_simulator = new CALifeSimulator(nullptr, &Level().m_caServerOptions);
 }
 
 CUIGameCustom* game_cl_Single::createGameUI()
 {
-    CLASS_ID clsid = CLSID_GAME_UI_SINGLE;
-    CUIGameSP* pUIGame = smart_cast<CUIGameSP*> (NEW_INSTANCE(clsid));
-    R_ASSERT(pUIGame);
-    pUIGame->Load();
-    pUIGame->SetClGame(this);
-    pUIGame->Init(0);
-    pUIGame->Init(1);
-    pUIGame->Init(2);
-    return pUIGame;
+    m_game_ui_custom = smart_cast<CUIGameSP*>(NEW_INSTANCE(CLSID_GAME_UI_SINGLE));
+    R_ASSERT(m_game_ui_custom);
+    m_game_ui_custom->Load();
+    m_game_ui_custom->SetClGame(this);
+    return m_game_ui_custom;
 }
 
 char* game_cl_Single::getTeamSection(int Team)

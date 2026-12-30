@@ -25,5 +25,5 @@ public:
     virtual CCameraBase* cam_Active() { return nullptr; }
 };
 
-extern ENGINE_API IGame_Actor* GActorInterface;
+ENGINE_API IGame_Actor* GetGameActor();
 extern ENGINE_API int psActorSleepTime;

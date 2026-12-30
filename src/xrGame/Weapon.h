@@ -138,7 +138,8 @@ public:
     virtual void OnH_A_Chield() override;
     virtual void OnH_B_Independent(bool just_before_destroy) override;
     virtual void OnH_A_Independent() override;
-    virtual void OnEvent(NET_Packet& P, u16 type) override;// {inherited::OnEvent(P,type);}
+    virtual void SwitchState(u8 S) override;
+    virtual void OnEvent(NET_Packet& P, u16 type) override;
 
     virtual void OnMoveToRuck(const SInvItemPlace& prev) override;
 

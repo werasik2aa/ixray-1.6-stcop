@@ -1,10 +1,17 @@
 #include "StdAfx.h"
-#include "StdAfx.h"
 #include "ai_stalker.h"
 
 #include "ai_object_location.h"
 #include "CharacterPhysicsSupport.h"
 #include "stalker_movement_manager_smart_cover.h"
+#include "stalker_animation_manager.h"
+#include "Inventory.h"
+#include "Weapon.h"
+#include "Actor.h"
+#include "memory_manager.h"
+#include "visual_memory_manager.h"
+#include "xrMessages.h"
+#include "../../../xrEngine/SkeletonMotions.h"
 
 
 void CAI_Stalker::net_Save(NET_Packet& P)
@@ -20,107 +27,221 @@ bool CAI_Stalker::net_SaveRelevant()
 
 void CAI_Stalker::net_Export(NET_Packet& P)
 {
-    if (!IsGameTypeSingle())
-    {
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type != M_CL_UPDATE_OBJECTS && !IsGameTypeSingle())
         return;
-    }
 
-    R_ASSERT(Local());
+    inherited::net_Export(P);
 
-    // export last known packet
-    R_ASSERT(!NET.empty());
-    net_update& N = NET.back();
+    const GameGraph::_GRAPH_ID vertex = ai_location().game_vertex_id();
+    float distance = 0.f;
+    if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
+        distance = Position().distance_to(ai().game_graph().vertex(vertex)->level_point());
 
-    P.w_float(GetfHealth());
-
-    P.w_u32(N.dwTimeStamp);
-    P.w_u8(0);
-    P.w_vec3(N.p_pos);
-    P.w_float(N.o_model);
-    P.w_float(N.o_torso.yaw);
-    P.w_float(N.o_torso.pitch);
-    P.w_float(N.o_torso.roll);
-    P.w_u8(u8(g_Team()));
-    P.w_u8(u8(g_Squad()));
-    P.w_u8(u8(g_Group()));
-
-
-    float f1 = 0;
-    GameGraph::_GRAPH_ID l_game_vertex_id = ai_location().game_vertex_id();
-    P.w(&l_game_vertex_id, sizeof(l_game_vertex_id));
-    P.w(&l_game_vertex_id, sizeof(l_game_vertex_id));
-
-    if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(l_game_vertex_id))
-    {
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.w(&f1, sizeof(f1));
-        f1 = Position().distance_to(ai().game_graph().vertex(l_game_vertex_id)->level_point());
-        P.w(&f1, sizeof(f1));
-    }
-    else
-    {
-        P.w(&f1, sizeof(f1));
-        P.w(&f1, sizeof(f1));
-    }
-
+    P.w_u16(vertex);
+    P.w_u16(vertex);
+    P.w_float(distance);
+    P.w_float(distance);
     P.w_stringZ(m_sStartDialog);
+
+    // ServerSave writes M_UPDATE, whose payload is read by CSE::UPDATE_Read.
+    if (packet_type != M_CL_UPDATE_OBJECTS)
+        return;
+
+    P.w_bool(wounded());
+    P.w_bool(IsTalkEnabled());
+    P.w_float(movement().m_head.current.pitch);
+    P.w_float(movement().m_head.current.yaw);
+
+    P.w_u16(inventory().GetActiveSlot());
+    CInventoryItem* active_item = inventory().ActiveItem();
+    P.w_object_id(active_item ? active_item->object_id() : ALife::INVALID_OBJECT_ID);
+    CWeapon* weapon = active_item ? active_item->cast_weapon() : nullptr;
+    P.w_bool(weapon && weapon->strapped_mode());
+
+    P.w_u16(u16(attached_objects().size()));
+    for (CAttachableItem* item : attached_objects())
+        P.w_object_id(item->item().object_id());
+
+    const MotionID motions[] = {
+        animation().legs().animation(), animation().torso().animation(),
+        animation().head().animation(), animation().global().animation(),
+        animation().script().animation()
+    };
+
+    for (const MotionID& motion : motions)
+    {
+        P.w_u16(motion.idx);
+        P.w_u16(motion.slot);
+    }
+
+    const u32 count_pos = P.w_tell();
+    u16 visible_count = 0;
+    P.w_u16(visible_count);
+    if (g_Alive())
+    {
+        const auto& vision = memory().visual();
+        for (const auto& seen : vision.objects())
+        {
+            const CActor* actor = smart_cast<const CActor*>(seen.m_object);
+            if (actor && vision.visible_now(actor))
+            {
+                P.w_object_id(actor->ID());
+                ++visible_count;
+            }
+        }
+    }
+    P.w_seek(count_pos, &visible_count, sizeof(visible_count));
 }
 
 void CAI_Stalker::net_Import(NET_Packet& P)
 {
-    if (!IsGameTypeSingle())
-    {
+    inherited::net_Import(P);
+
+    const GameGraph::_GRAPH_ID vertex = P.r_u16();
+    P.r_u16(); // previous graph vertex
+    P.r_float();
+    P.r_float();
+    P.r_stringZ(m_sStartDialog);
+    if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
+        ai_location().game_vertex(vertex);
+
+    m_wounded = P.r_bool();
+    if (P.r_bool())
+        EnableTalk();
+    else
+        DisableTalk();
+
+    P.r_float(movement().m_head.current.pitch);
+    P.r_float(movement().m_head.current.yaw);
+
+    const u16 slot = P.r_u16();
+    const ALife::_OBJECT_ID item_id = P.r_object_id();
+    const bool strapped = P.r_bool();
+    const u16 attached_count = P.r_u16();
+    if (attached_count > P.r_elapsed() / sizeof(ALife::_OBJECT_ID))
         return;
+
+    xr_vector<ALife::_OBJECT_ID> attachment_ids(attached_count);
+    for (ALife::_OBJECT_ID& id : attachment_ids)
+        id = P.r_object_id();
+
+    CInventoryItem* item = item_id != ALife::INVALID_OBJECT_ID ? inventory().get_object_by_id(item_id) : nullptr;
+    if (slot != NO_ACTIVE_SLOT && slot <= inventory().LastSlot() && item)
+    {
+        if (inventory().ItemFromSlot(slot) != item)
+        {
+            if (CInventoryItem* old = inventory().ItemFromSlot(slot))
+                inventory().Ruck(old, true);
+            inventory().Slot(slot, item, true, true);
+        }
+
+        if (inventory().ItemFromSlot(slot) != item)
+            item = nullptr;
+    }
+    else
+    {
+        item = nullptr;
     }
 
-    R_ASSERT(Remote());
+    inventory().SetActiveSlot(item ? slot : NO_ACTIVE_SLOT);
+    if (CWeapon* weapon = item ? item->cast_weapon() : nullptr)
+    {
+        weapon->strapped_mode(strapped);
+        if (weapon->IsHidden())
+            weapon->cast_hud_item()->OnStateSwitch(CHUDState::eIdle);
+    }
 
-    P.r_float();
+    // enable() itself attaches/detaches the item on an inventory owner.
+    for (size_t i = m_attached_objects.size(); i > 0; --i)
+    {
+        CAttachableItem* attached_item = m_attached_objects[i - 1];
+        if (std::find(attachment_ids.begin(), attachment_ids.end(), attached_item->item().object_id()) == attachment_ids.end())
+        {
+            attached_item->enable(false);
+            if (attached(&attached_item->item()))
+                detach(&attached_item->item());
+        }
+    }
 
-    P.r_u32();
-    P.r_u8();
-    P.r_vec3();
-    P.r_float();
-    P.r_float();
-    P.r_float();
-    P.r_float();
-    P.r_u8();
-    P.r_u8();
-    P.r_u8();
+    for (ALife::_OBJECT_ID id : attachment_ids)
+    {
+        CInventoryItem* attached_item = inventory().get_object_by_id(id);
+        if (attached_item && !attached(attached_item))
+        {
+            attached_item->cast_attachable_item()->enable(true);
+            if (!attached(attached_item))
+                attach(attached_item);
+        }
+    }
 
-    GameGraph::_GRAPH_ID graph_vertex_id = 0;
-    P.r(&graph_vertex_id, sizeof(GameGraph::_GRAPH_ID));
-    P.r(&graph_vertex_id, sizeof(GameGraph::_GRAPH_ID));
+    MotionID motions[5];
+    for (MotionID& motion : motions)
+    {
+        motion.idx = P.r_u16();
+        motion.slot = P.r_u16();
+    }
 
-    //net_update N;
-    //if (NET.empty() || (NET.back().dwTimeStamp < N.dwTimeStamp))
-    //{
-    //	NET.push_back(N);
-    //	NET_WasInterpolating = true;
-    //}
+    const u16 visible_count = P.r_u16();
+    if (visible_count > P.r_elapsed() / sizeof(ALife::_OBJECT_ID))
+        return;
 
-    P.r_float();
-    P.r_float();
+    m_visible_players.resize(visible_count);
+    for (ALife::_OBJECT_ID& id : m_visible_players)
+        id = P.r_object_id();
 
-    shared_str temp;
-    P.r_stringZ(temp);
+    IKinematicsAnimated* visual = Visual() ? Visual()->dcast_PKinematicsAnimated() : nullptr;
+    if (!g_Alive() || !visual)
+        return;
 
-    setVisible(true);
-    setEnabled(true);
+    CStalkerAnimationPair* channels[] = {
+        &animation().legs(), &animation().torso(), &animation().head(),
+        &animation().global(), &animation().script()
+    };
+
+    for (u32 i = 0; i < 5; ++i)
+    {
+        CStalkerAnimationPair& channel = *channels[i];
+        const MotionID& motion = motions[i];
+
+        if (!motion.valid())
+        {
+            if (channel.animation().valid())
+                channel.reset();
+            continue;
+        }
+
+        if (channel.animation() == motion || motion.slot >= visual->LL_MotionsSlotCount())
+            continue;
+
+        shared_motions definitions = visual->LL_MotionsSlot(motion.slot);
+        if (!definitions.motion_defs() || motion.idx >= definitions.motion_defs()->size())
+            continue;
+
+        channel.animation(motion);
+        CBlend* blend = nullptr;
+        if (channel.global_animation())
+        {
+            for (u16 part = 0; part < MAX_PARTS; ++part)
+            {
+                CBlend* part_blend = visual->LL_PlayCycle(part, motion, FALSE, nullptr, nullptr);
+                if (!blend)
+                    blend = part_blend;
+            }
+        }
+        else
+            blend = visual->PlayCycle(motion, FALSE);
+
+        if (blend && channel.step_dependence())
+            CStepManager::on_animation_start(motion, blend);
+    }
 }
 
-void CAI_Stalker::SyncRead(NET_Packet& Packet)
+bool CAI_Stalker::sees_remote_player(ALife::_OBJECT_ID id) const
 {
-    state_manager.CSE_StateRead(Packet);
-    state_manager.GetState(this);
-}
-
-void CAI_Stalker::SyncWrite(NET_Packet& Packet)
-{
-    state_manager.FillState(this);
-    state_manager.UpdateAIInternal(this);
-
-    state_manager.CSE_StateWrite(Packet);
+    return std::find(m_visible_players.begin(), m_visible_players.end(), id) != m_visible_players.end();
 }
 
 #include "relation_registry.h"
@@ -147,13 +268,13 @@ void SetDataMotion(Motions_NUM& data, const MotionID& motionID, u8 boneID = 0)
 void CAI_Stalker::OnAnimationChangeTorso(const MotionID& motionID, bool mix, bool continue_position, bool m_step_dependence, bool anim_stand)
 {
     Motions_NUM data;
-    state_manager.motions_data.GetTorso(data);
+    m_net_motions.GetTorso(data);
     SetDataMotion(data, motionID);
-    state_manager.motions_data.SetTorso(data);
+    m_net_motions.SetTorso(data);
     if (!g_Alive())
         return;
 
-    if (OnServer())
+    if (OnServer() && !IsGameTypeSingle())
     {
         NET_Packet packet;
         Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
@@ -168,13 +289,13 @@ void CAI_Stalker::OnAnimationChangeTorso(const MotionID& motionID, bool mix, boo
 void CAI_Stalker::OnAnimationChangeHead(const MotionID& motionID, bool mix, bool continue_position, bool m_step_dependence, bool anim_stand)
 {
     Motions_NUM data;
-    state_manager.motions_data.GetHead(data);
+    m_net_motions.GetHead(data);
     SetDataMotion(data, motionID);
-    state_manager.motions_data.SetHead(data);
+    m_net_motions.SetHead(data);
     if (!g_Alive())
         return;
 
-    if (OnServer())
+    if (OnServer() && !IsGameTypeSingle())
     {
         NET_Packet packet;
         Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
@@ -189,13 +310,13 @@ void CAI_Stalker::OnAnimationChangeHead(const MotionID& motionID, bool mix, bool
 void CAI_Stalker::OnAnimationChangeLegs(const MotionID& motionID, bool mix, bool continue_position, bool m_step_dependence, bool anim_stand)
 {
     Motions_NUM data;
-    state_manager.motions_data.GetLegs(data);
+    m_net_motions.GetLegs(data);
     SetDataMotion(data, motionID);
-    state_manager.motions_data.SetLegs(data);
+    m_net_motions.SetLegs(data);
     if (!g_Alive())
         return;
 
-    if (OnServer())
+    if (OnServer() && !IsGameTypeSingle())
     {
         // SCRIPT TO PLAY ANY FASTER
         NET_Packet packet;
@@ -211,18 +332,18 @@ void CAI_Stalker::OnAnimationChangeLegs(const MotionID& motionID, bool mix, bool
 void CAI_Stalker::OnAnimationChangeScript(u8 boneID, const MotionID& motionID, bool mix, bool use_controller, bool local_animation, Fmatrix* target_matrix)
 {
     Motions_NUM data;
-    state_manager.motions_data.GetScript(data);
+    m_net_motions.GetScript(data);
     SetDataMotion(data, motionID, boneID);
     data.motion_matrix = *target_matrix;
     data.AnimationCtrl = use_controller;
-    state_manager.motions_data.SetScript(data);
+    m_net_motions.SetScript(data);
 
 
-    state_manager.motions_data.script_dwReciveTime = Level().timeServer();
+    m_net_motions.script_dwReciveTime = Level().timeServer();
     if (!g_Alive())
         return;
 
-    if (OnServer())
+    if (OnServer() && !IsGameTypeSingle())
     {
         // SCRIPT TO PLAY ANY FASTER
         NET_Packet packet;
@@ -244,10 +365,10 @@ void CAI_Stalker::OnAnimationChangeGlobal(u8 boneID, const MotionID& motionID, b
         return;
 
     Motions_NUM data;
-    state_manager.motions_data.GetGlobal(data);
+    m_net_motions.GetGlobal(data);
     SetDataMotion(data, motionID, boneID);
     data.AnimationCtrl = use_controller;
-    state_manager.motions_data.SetGlobal(data);
+    m_net_motions.SetGlobal(data);
 
     // TODO SYNC FOR GLOBAL (НО Нужно ли ) в Аномалии нужно для Зомби некоторых
 }
@@ -273,41 +394,6 @@ void ApplyBYParts_Event(IKinematicsAnimated* ka, CAI_Stalker* stalker, StalkerMo
     }
 }
 
-void ApplyBYParts(IKinematicsAnimated* ka, CAI_Stalker* stalker, StalkerMotionData& anims, MotionID& motion, u8 bone_part, bool Script)
-{
-    CBlend* m_blend = 0;
-    for (u16 i = 0; i < MAX_PARTS; ++i)
-    {
-        //		if (bone_part != 255)
-        //		if (!(bone_part & (1 << i)))
-        //			continue;
-
-        CBlend* blend = 0;
-        if (!m_blend)
-        {
-            blend = ka->LL_PlayCycle(i, motion, true, 0, 0);
-
-            if (blend && !m_blend)
-                m_blend = blend;
-
-            if (anims.ScriptAnimCtrl && Script)
-            {
-                stalker->UpdateMatrix.set(stalker->XFORM());
-                stalker->create_anim_mov_ctrl(blend, &stalker->UpdateMatrix, true);
-            }
-            else
-            {
-                if (stalker->animation_movement() && !Script)
-                    stalker->animation_movement()->stop();
-            }
-        }
-        else
-        {
-            ka->LL_PlayCycle(i, motion, true, 0, 0);
-        }
-    }
-}
-
 /*
 bone_or_part:
 0: legs
@@ -320,41 +406,6 @@ enum EventTypeSTALKER
     eRecvestIDX = 0,
 };
 
-void CAI_Stalker::ApplyAnimation(StalkerMotionData& anims)
-{
-    IKinematicsAnimated* ka = Visual()->dcast_PKinematicsAnimated();
-    if (!ka)
-        return;
-
-    // Если нет установки анимы в течении 2х сек то ставим
-
-    if (LastUpdateAnims < Device.dwTimeGlobal)
-    {
-        LastUpdateAnims = Device.dwTimeGlobal + 3000;
-        auto blendLegs = ka->LL_PartBlend(0, 0);
-        auto blendTors = ka->LL_PartBlend(1, 0);
-        auto blendHead = ka->LL_PartBlend(2, 0);
-
-        if (!Level().game)
-            return;
-
-        auto data = state_manager.motions_data;
-        bool ALL_UNDEFINED = !data.torso.valid() && !data.head.valid() && !data.legs.valid() && !data.script.valid();
-
-        //|| (blendTors && blendTors->motionID.idx == 602) || (blendLegs && blendLegs->motionID.idx == 602) || (blendHead && blendHead->motionID.idx == 602)
-
-        if (ALL_UNDEFINED)
-        {
-            // Msg("Recvest Sync Packet From NPC: %s", cName().c_str());
-            NET_Packet packet;
-            u_EventGen(packet, GE_STALKER_ANIMATION, ID());
-            packet.w_u32(eRecvestIDX);
-            packet.w_clientID(Level().game->local_svdpnid);
-            u_EventSend(packet);
-        }
-    }
-}
-
 void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
 {
     if (OnServer())
@@ -365,7 +416,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
         if (type == eRecvestIDX)
         {
             Motions_NUM datascript;
-            state_manager.motions_data.GetScript(datascript);
+            m_net_motions.GetScript(datascript);
 
             bool SendScript = false;
             if (animation_movement() && animation_movement()->IsActive() && datascript.id.valid())
@@ -379,7 +430,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                 // LEGS
                 {
                     NET_Packet packet;
-                    state_manager.motions_data.GetLegs(data);
+                    m_net_motions.GetLegs(data);
                     Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(3);
                     packet.w_u16(data.id.idx);
@@ -388,11 +439,11 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                     Level().Server->SendTo(clID, packet, net_flags(true, true));
                 }
 
-                state_manager.motions_data.GetTorso(data);
+                m_net_motions.GetTorso(data);
                 // TORSO
                 {
                     NET_Packet packet;
-                    state_manager.motions_data.GetLegs(data);
+                    m_net_motions.GetLegs(data);
                     Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(1);
                     packet.w_u16(data.id.idx);
@@ -400,11 +451,11 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
                     packet.w_u32(data.IDX);
                     Level().Server->SendTo(clID, packet, net_flags(true, true));
                 }
-                state_manager.motions_data.GetHead(data);
+                m_net_motions.GetHead(data);
                 // HEAD
                 {
                     NET_Packet packet;
-                    state_manager.motions_data.GetLegs(data);
+                    m_net_motions.GetLegs(data);
                     Level().Server->game->u_EventGen(packet, GE_STALKER_ANIMATION, ID());
                     packet.w_u32(2);
                     packet.w_u16(data.id.idx);
@@ -415,7 +466,7 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
             }
             else
             {
-                state_manager.motions_data.GetScript(datascript);
+                m_net_motions.GetScript(datascript);
 
                 // SCRIPT TO PLAY ANY FASTER
                 NET_Packet packet;
@@ -450,9 +501,8 @@ void CAI_Stalker::UpdateScriptAnim(NET_Packet& packet)
     if (!g_Alive())
         return;
 
-    LastUpdateAnims = Device.dwTimeGlobal;
 
-    auto& anims = state_manager.motions_data;
+    auto& anims = m_net_motions;
 
     u32 TYPE = packet.r_u32();
 

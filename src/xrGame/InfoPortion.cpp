@@ -36,24 +36,17 @@ bool INFO_DATA::operator==(shared_str other) const
 
 bool KNOWN_INFO_CONTAINER::HasInfo(shared_str id) const
 {
-    return std::ranges::find(Data, INFO_DATA(id, 0)) != Data.end();
+    return Data.contains(INFO_DATA(id, 0));
 }
 
 void KNOWN_INFO_CONTAINER::AddInfo(shared_str id, ALife::_TIME_ID time)
 {
-    INFO_DATA temp = {id, time};
-    if (std::ranges::find(Data, temp) == Data.end())
-    {
-        Data.emplace(temp);
-    }
+    Data.emplace(id, time);
 }
 
 void KNOWN_INFO_CONTAINER::RemoveInfo(shared_str id)
 {
-    if (auto It = std::ranges::find(Data, INFO_DATA(id, 0)); It != Data.end())
-    {
-        Data.erase(It);
-    }
+    Data.erase(INFO_DATA(id, 0));
 }
 
 const INFO_DATA& KNOWN_INFO_CONTAINER::GetInfo(shared_str id) const

@@ -102,7 +102,6 @@ void CLevel::RestartPlayDemo()
     if (IsDemoPlayStarted())
     {
         remove_objects(); //WARNING ! need to be in DemoPlayStarted mode .
-        //After remove_objects() invokation there where left a serveral (20) UpdateCLs so:
 #ifdef DEBUG
         VERIFY(g_pGameLevel);
         VERIFY(m_current_spectator);

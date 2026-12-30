@@ -12,7 +12,7 @@ source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${SND_SOURCE_ALL_FILES})
 # Apply list
 list(APPEND SND_SRC_FILES ${SND_SOURCE_ALL_FILES})
 
-if(NOT IXRAY_MP)
+if(NOT IXRAY_NETWORK_SUPPORTED)
     list(FILTER SND_SRC_FILES EXCLUDE REGEX "Recorder/*.*")
 endif()
 
@@ -37,7 +37,7 @@ target_link_libraries(xrSound PRIVATE Ogg::ogg)
 target_link_libraries(xrSound PRIVATE Vorbis::vorbis)
 target_link_libraries(xrSound PRIVATE Vorbis::vorbisfile)
 
-if (IXRAY_MP)
+if (IXRAY_NETWORK_SUPPORTED)
     target_link_libraries(xrSound PRIVATE SpeexDSP::SpeexDSP)
     target_link_libraries(xrSound PRIVATE Opus::Opus)
 	target_compile_definitions(xrSound PUBLIC XR_MP_BUILD)

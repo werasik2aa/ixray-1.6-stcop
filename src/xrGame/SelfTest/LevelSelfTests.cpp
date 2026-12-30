@@ -72,6 +72,7 @@ extern CALifeSimulator* alife();
 #include "../RocketLauncher.h"
 #include "../space_restriction_manager.h"
 #include "../InventoryOwner.h"
+#include "../ScriptsSubsystems/StoryID/StoryIDManager.h"
 #include "../script_movement_action.h"
 #include "../script_entity_action.h"
 
@@ -776,17 +777,15 @@ SELFTEST(path_without_graph, false)
 SELFTEST(session_ownership, false)
 {
     CTimer_paused* timer = Device.GetTimerGlobal();
-    IPureClient directClient(timer);
-    IPureClient remoteClient(timer);
-    directClient.SetDirectConnection(true);
-    remoteClient.SetDirectConnection(false);
-    SELFTEST_CHECK(directClient.UseDirectConnection() && !remoteClient.UseDirectConnection(), "client transport modes must be independent");
-
-    IPureServer directServer(timer, false);
-    IPureServer remoteServer(timer, false);
-    directServer.SetDirectConnection(true);
-    remoteServer.SetDirectConnection(false);
-    SELFTEST_CHECK(directServer.UseDirectConnection() && !remoteServer.UseDirectConnection(), "server transport modes must be independent");
+    IPureClient client(timer);
+    IPureClient otherClient(timer);
+    NET_Packet message;
+    message.w_begin(M_SV_CONFIG_FINISHED);
+    client.OnMessage(message.B.data.data(), u32(message.B.data.size()));
+    otherClient.StartProcessQueue();
+    const bool otherQueueEmpty = otherClient.net_msg_Retreive() == nullptr;
+    otherClient.EndProcessQueue();
+    SELFTEST_CHECK(otherQueueEmpty, "client queues must belong to their own session");
 
     ImUtils::Viewer::CViewerSessionManager manager;
     SELFTEST_CHECK(manager.Sessions[0].Index() == 0 && manager.Sessions[1].Index() == 1, "viewer session slots must have stable identities");
@@ -3144,9 +3143,119 @@ SELFTEST(physics_update_packet_layout, false)
     return true;
 }
 
+struct ScriptStoryIDManagerTest
+{
+    static bool Run()
+    {
+        CScriptStoryIDManager manager;
+        manager.Register(1, "stale");
+        NET_Packet P;
+        P.w_begin(M_SV_STORY_IDS);
+        P.w_bool(true);
+        P.w_object_id(0x12345678);
+        P.w_stringZ("first");
+        u16 type;
+        P.r_begin(type);
+        manager.net_Import(P);
+        SELFTEST_CHECK(type == M_SV_STORY_IDS && manager.GetID("first") == 0x12345678, "story ID must preserve the 32-bit object ID");
+        SELFTEST_CHECK(manager.GetID("stale") == ALife::INVALID_OBJECT_ID, "initial story snapshot replaces old entries");
+        manager.Register(0x12345678, "first");
+
+        P.w_begin(M_SV_STORY_IDS);
+        P.w_bool(false);
+        P.w_object_id(456);
+        P.w_stringZ("second");
+        P.r_begin(type);
+        manager.net_Import(P);
+        SELFTEST_CHECK(manager.GetID("first") == 0x12345678 && manager.GetID("second") == 456, "snapshot continuation preserves entries");
+
+        P.w_begin(M_SV_STORY_IDS);
+        P.w_bool(true);
+        P.w_object_id(789);
+        P.w_u8('x');
+        P.r_begin(type);
+        manager.net_Import(P);
+        SELFTEST_CHECK(manager.GetID("first") == 0x12345678, "truncated snapshot must not clear the registry");
+
+        P.w_begin(M_SV_STORY_IDS);
+        P.w_bool(true);
+        P.r_begin(type);
+        manager.net_Import(P);
+        SELFTEST_CHECK(manager.GetID("first") == ALife::INVALID_OBJECT_ID && manager.GetID("second") == ALife::INVALID_OBJECT_ID, "empty snapshot removes old entries");
+        return true;
+    }
+};
+
+SELFTEST(script_story_registry_snapshot, false)
+{
+    return ScriptStoryIDManagerTest::Run();
+}
+
+SELFTEST(object_destroy_packet_flags, false)
+{
+    for (const bool permanent : {false, true})
+    {
+        NET_Packet P;
+        P.w_begin(M_EVENT);
+        P.w_u32(100);
+        P.w_u16(GE_OBJECT_DESTROY);
+        P.w_object_id(0x12345678);
+        P.w_bool(permanent);
+
+        u16 type;
+        P.r_begin(type);
+        SELFTEST_CHECK(type == M_EVENT && P.r_u32() == 100, "destroy event header mismatch");
+        SELFTEST_CHECK(P.r_u16() == GE_OBJECT_DESTROY, "destroy event type mismatch");
+        SELFTEST_CHECK(P.r_object_id() == 0x12345678, "destroy object ID must remain 32-bit");
+        SELFTEST_CHECK(P.r_bool() == permanent && P.r_eof(), "destroy flag must occupy exactly one byte");
+    }
+    return true;
+}
+
+SELFTEST(multipacket_large_payload, false)
+{
+    struct Loopback : MultipacketSender, MultipacketReciever
+    {
+        xr_vector<u8> received;
+        u32 count = 0;
+
+        void _SendTo_LL(const void* data, u32 size, u32, u32) override
+        {
+            RecievePacket(data, size);
+        }
+
+        void _Recieve(const void* data, u32 size, u32) override
+        {
+            const u8* bytes = static_cast<const u8*>(data);
+            received.assign(bytes, bytes + size);
+            ++count;
+        }
+    } loopback;
+
+    for (u32 size : {u32(256), u32(65536), u32(192 * 1024), NET_PacketSizeLimit - 10, NET_PacketSizeLimit})
+    {
+        xr_vector<u8> packet(size);
+        for (u32 i = 2; i < size; ++i)
+            packet[i] = u8(i % 251);
+
+        const u32 before = loopback.count;
+        loopback.SendPacket(packet.data(), size, net_flags(true, true), 0);
+        loopback.FlushSendBuffer(0);
+        SELFTEST_CHECK(loopback.count == before + 1 && loopback.received == packet, "large multipacket payload round trip failed: %u", size);
+    }
+
+    const u32 before = loopback.count;
+    const u8 invalid[] = {NET_TAG_MERGED, 1, 0, 8, 0, NET_TAG_NONCOMPRESSED};
+    loopback.RecievePacket(invalid, sizeof(invalid));
+    SELFTEST_CHECK(loopback.count == before, "oversized decompressed payload was accepted");
+    return true;
+}
+
 SELFTEST(packet_buffer_copy_move, false)
 {
-    for (size_t size : {size_t(1), size_t(NET_PacketSizeLimit - 1), size_t(NET_PacketSizeLimit), size_t(NET_PacketSizeLimit + 1), size_t(NET_PacketSizeLimit * 2)})
+    NET_Packet empty;
+    SELFTEST_CHECK(empty.B.data.data() == nullptr, "empty packet must not allocate memory");
+    for (size_t size : {size_t(1), size_t(256), size_t(257), size_t(16384), size_t(16385), size_t(NET_PacketSizeLimit - 1), size_t(NET_PacketSizeLimit), size_t(NET_PacketSizeLimit + 1), size_t(NET_PacketSizeLimit * 2)})
     {
         NET_Packet_byte_vector original;
         original.resize(size);
@@ -3291,26 +3400,33 @@ SELFTEST(local_transport_roundtrip, false)
 {
     CTimer_paused* timer = Device.GetTimerGlobal();
     IPureClient client(timer);
-    client.SetDirectConnection(false);
-    MSYS_CONFIG config = {};
-    config.sign1 = 0x12071980;
-    config.sign2 = 0x26111975;
-    client.ReceiveLocalPacket(&config, sizeof(config));
-    SELFTEST_CHECK(client.net_isCompleted_Connect(), "local connection control must complete the client connection");
     NET_Packet message;
     message.w_begin(M_SV_CONFIG_FINISHED);
-    client.ReceiveLocalPacket(message.B.data.data(), u32(message.B.data.size()));
-    bool received = false;
+    client.OnMessage(message.B.data.data(), u32(message.B.data.size()));
+    NET_Packet received;
     client.StartProcessQueue();
     if (NET_Packet* packet = client.net_msg_Retreive())
     {
-        u16 type = 0;
-        packet->r_begin(type);
-        received = type == M_SV_CONFIG_FINISHED;
+        received = std::move(*packet);
         client.net_msg_Release();
     }
     client.EndProcessQueue();
-    SELFTEST_CHECK(received, "raw local packets must reach the client message queue without wire framing");
+
+    u8 malformed = 0;
+    client.OnMessage(&malformed, sizeof(malformed));
+    client.OnMessage(message.B.data.data(), u32(message.B.data.size()));
+    client.StartProcessQueue();
+    NET_Packet* second = client.net_msg_Retreive();
+    const bool validSecond = second && second->B.data.size() == sizeof(u16);
+    if (second)
+        client.net_msg_Release();
+    const bool empty = client.net_msg_Retreive() == nullptr;
+    client.EndProcessQueue();
+
+    SELFTEST_CHECK(received.B.data.size() == sizeof(u16), "released packet must retain its data");
+    u16 type = 0;
+    received.r_begin(type);
+    SELFTEST_CHECK(type == M_SV_CONFIG_FINISHED && validSecond && empty, "local queue must retain valid packets and reject malformed ones");
     return true;
 }
 
@@ -3403,6 +3519,32 @@ SELFTEST(spawn_v134_legacy_ids, false)
     SELFTEST_CHECK(loaded.ID_Parent == server.ID_Parent && loaded.ID_Phantom == server.ID_Phantom, "high parent ID and invalid phantom ID must survive version 134 loading");
     SELFTEST_CHECK(loaded.m_tGraphID == server.m_tGraphID, "the actor graph vertex must not be shifted");
     SELFTEST_CHECK(adjusted.r_eof(), "the version 134 writer and reader must consume the same bytes");
+    return true;
+}
+
+SELFTEST(actor_guid_spawn_version, false)
+{
+    CSE_ALifeCreatureActor source("actor");
+    source.ID = 0x12345;
+    source.m_guid = 76561198012345678ULL;
+    source.m_holderID = 0x23456;
+    source.s_flags.assign(M_SPAWN_UPDATE);
+
+    const u16 versions[] = {SPAWN_VERSION_ACTOR_GUID - 1, SPAWN_VERSION};
+    for (const u16 version : versions)
+    {
+        NET_Packet packet;
+        const u16 previousVersion = std::exchange(g_SpawnWriteVersion, version);
+        const xr_scope_exit restoreVersion([previousVersion] { g_SpawnWriteVersion = previousVersion; });
+        source.Spawn_Write(packet, true);
+
+        CSE_ALifeCreatureActor loaded("actor");
+        SELFTEST_CHECK(loaded.Spawn_Read(packet), "actor spawn must load");
+        SELFTEST_CHECK(packet.r_eof(), "actor state must consume the exact packet");
+        SELFTEST_CHECK(loaded.m_holderID == source.m_holderID, "holder ID must not shift");
+        SELFTEST_CHECK(loaded.m_guid == (version >= SPAWN_VERSION_ACTOR_GUID ? source.m_guid : 0), "actor GUID must obey the spawn version");
+    }
+
     return true;
 }
 

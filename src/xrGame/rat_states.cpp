@@ -29,9 +29,7 @@ void rat_state_death::execute()
 
     object().setEnabled(false);
 
-    NET_Packet packet;
-    object().u_EventGen(packet, GE_DESTROY, object().ID());
-    object().u_EventSend(packet);
+    object().DestroyObject();
 }
 
 void rat_state_death::finalize()

@@ -143,11 +143,6 @@ void CDestroyablePhysicsObject::Destroy()
 {
     VERIFY(!physics_world()->Processing());
 
-    if (g_pGamePersistent->GameType() & eGameIDFreeMP)
-    {
-        setVisible(false);
-    }
-
     CObject* cast_initiator = const_cast<CObject*>(FatalHit().initiator());
     const CGameObject *who_object = cast_initiator != nullptr ? cast_initiator->cast_game_object() : nullptr;
     callback(GameObject::eDeath)(lua_game_object(), who_object ? who_object->lua_game_object() : 0);

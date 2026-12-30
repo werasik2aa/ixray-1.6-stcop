@@ -61,6 +61,7 @@ public:
 
     void SingleUpdate(CObject* O);
     void Update(bool bForce);
+    void DestroyQueued();
 
     void net_Register(CObject* O);
     void net_Unregister(CObject* O);

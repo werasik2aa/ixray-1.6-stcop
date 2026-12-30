@@ -9,8 +9,6 @@ class CGameObject;
 class CUIGameCustom;
 class CUI;
 class CUIDialogWnd;
-
-class game_cl_freemp;
 class game_cl_CaptureTheArtefact;
 
 struct SZoneMapEntityData{
@@ -125,7 +123,6 @@ public:
 
     virtual game_cl_Single* cast_game_cl_single() override { return nullptr; }
     virtual game_cl_mp* cast_game_cl_mp() override { return nullptr; }
-    virtual game_cl_freemp* cast_game_cl_freemp() override { return nullptr; }
     virtual game_cl_CaptureTheArtefact* cast_game_cl_capturetheartefact() override { return nullptr; }
     virtual game_cl_Deathmatch* cast_game_cl_deathmatch() override { return nullptr; }
     virtual game_cl_ArtefactHunt* cast_game_cl_artefacthunt() override { return nullptr; }

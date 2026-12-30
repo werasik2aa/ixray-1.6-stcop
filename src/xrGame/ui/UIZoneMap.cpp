@@ -150,7 +150,7 @@ void CUIZoneMap::Init()
         m_clock_wnd->SetWndPos(temp);
     }
 
-    if (IsGameTypeSingleCompatible())
+    if (IsGameTypeSingle())
     {
         if (legacyMapMode)
             return;
@@ -205,7 +205,7 @@ void CUIZoneMap::Update()
 
     const static bool noHUDonMaster = EngineExternal()[EEngineExternalUI::DisableHudRenderingOnMaster];
     bool renderHUD = noHUDonMaster ? g_SingleGameDifficulty < egdStalker : true;
-    if (!(Device.dwFrame % 20) && IsGameTypeSingleCompatible() && renderHUD)
+    if (!(Device.dwFrame % 20) && IsGameTypeSingle() && renderHUD)
     {
         string16 text_str;
         xr_strcpy(text_str, sizeof(text_str), "");

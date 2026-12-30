@@ -213,7 +213,7 @@ void ActorLightPerception::Update(CActor& Player, CCreature& Observer)
         Report(Player, Observer, "no_gunslinger_base");
         return;
     }
-    if (!IsGameTypeSingleCompatible() || !OnServer() || !Observer.g_Alive() || Observer.getDestroy() ||
+    if (!IsGameTypeSingle() || !OnServer() || !Observer.g_Alive() || Observer.getDestroy() ||
         !Player.g_Alive() || Player.getDestroy() || Level().CurrentViewEntity() != &Player ||
         Player.m_bEntityIgnoredByMonsters || !Observer.is_relation_enemy(&Player))
     {

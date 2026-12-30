@@ -71,10 +71,6 @@ void CMonsterSquadManager::update(CEntity *entity)
 
 void CMonsterSquadManager::remove_links(CObject *O)
 {
-    if (g_pGameLevel && Level().IsWorldTeardown())
-    {
-        return;
-    }
     // No polling on ordinary frames. Deduplicate only deletion broadcasts;
     // every recipient continues to remove its own private references.
     if (LinksCleanupFrame != Device.dwFrame)

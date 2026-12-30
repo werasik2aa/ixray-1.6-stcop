@@ -28,8 +28,8 @@ public:
     NET_Compressor();
     ~NET_Compressor();
 
-    u16 compressed_size(const u32& count);
-    u16 Compress(BYTE* dest, const u32& dest_size, BYTE* src, const u32& count); // return size of compressed
-    u16 Decompress(BYTE* dest, const u32& dest_size, BYTE* src, const u32& count); // return size of compressed
+    u32 compressed_size(const u32& count);
+    u32 Compress(BYTE* dest, const u32& dest_size, BYTE* src, const u32& count); // return size of compressed
+    u32 Decompress(BYTE* dest, const u32& dest_size, BYTE* src, const u32& count); // return size of compressed
     void DumpStats(bool brief);
 };

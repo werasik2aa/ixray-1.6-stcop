@@ -23,7 +23,6 @@ struct SLevelServices
     ISpatial_DB* Spatial = nullptr;
     ISpatial_DB* SpatialPhysic = nullptr;
     IRender_interface* Renderer = nullptr;
-    CObject* Actor = nullptr;
 };
 
 ENGINE_API SLevelServices* CurrentLevelServices();

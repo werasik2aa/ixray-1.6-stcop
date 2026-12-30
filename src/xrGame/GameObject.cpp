@@ -105,15 +105,6 @@ void CGameObject::reload(const char* section)
     m_script_clsid = object_factory().script_clsid(CLS_ID);
 }
 
-bool CGameObject::ScriptCallbacksEnabled(CSE_Abstract* spawn) const
-{
-    // Replicated objects already ran authoritative initialization on the server.
-    // Only the linked client's own player binds local gameplay scripts here.
-    if (spawn != nullptr && Level().GetLevelDesc().RemoteTransport && !Level().IsServer() && !spawn->s_flags.is(M_SPAWN_OBJECT_ASPLAYER))
-        return false;
-    return ScriptCallbacksEnabled();
-}
-
 void CGameObject::net_Destroy()
 {
 #ifdef DEBUG
@@ -243,14 +234,6 @@ void CGameObject::OnEvent(NET_Packet& P, u16 type)
         {
             if (H_Parent())
             {
-                if (g_pGameLevel != nullptr && Level().IsWorldTeardown())
-                {
-                    if (CInventoryItem* parent = H_Parent()->cast_inventory_item())
-                        parent->m_children.erase(ID());
-                    H_SetParent(nullptr, true);
-                    setDestroy(true);
-                    break;
-                }
                 Msg("! ERROR (GameObject): GE_DESTROY arrived to object[%d][%s], that has parent[%d][%s], frame[%d]",
                     ID(), cNameSect().c_str(),
                     H_Parent()->ID(), H_Parent()->cName().c_str(), Device.dwFrame);
@@ -396,13 +379,13 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
     }
 
     reload(*cNameSect());
-    if (ScriptCallbacksEnabled(DC))
+    if (ScriptCallbacksEnabled())
     {
         CScriptBinder::reload(*cNameSect());
     }
 
     reinit();
-    if (ScriptCallbacksEnabled(DC))
+    if (ScriptCallbacksEnabled())
     {
         CScriptBinder::reinit();
     }
@@ -492,9 +475,9 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
     {
         Msg("CGameObject::net_Spawn obj %s Before CScriptBinder::net_Spawn %f,%f,%f",PH_DBG_ObjectTrackName(),Position().x,Position().y,Position().z);
     }
-    bool ret = !ScriptCallbacksEnabled(DC) || CScriptBinder::net_Spawn(DC);
+    bool ret = !ScriptCallbacksEnabled() || CScriptBinder::net_Spawn(DC);
 #else
-    return !ScriptCallbacksEnabled(DC) || CScriptBinder::net_Spawn(DC);
+    return !ScriptCallbacksEnabled() || CScriptBinder::net_Spawn(DC);
 #endif
 
 #ifdef DEBUG
@@ -929,7 +912,7 @@ bool CGameObject::NeedToDestroyObject() const
 
 void CGameObject::DestroyObject()
 {
-    if (m_bObjectRemoved)
+    if (OnClient() || m_bObjectRemoved)
     {
         return;
     }
@@ -945,18 +928,15 @@ void CGameObject::DestroyObject()
         Item->SetDropManual(false);
     }
 
-    if (Local())
-    {
-        NET_Packet P;
-        u_EventGen(P, GE_DESTROY, ID());
-        u_EventSend(P);
-    }
+    NET_Packet P;
+    u_EventGen(P, GE_DESTROY, ID());
+    u_EventSend(P);
 }
 
 void CGameObject::shedule_Update(u32 dt)
 {
     //уничтожить
-    if (NeedToDestroyObject())
+    if (OnServer() && NeedToDestroyObject())
     {
 #ifndef MASTER_GOLD
         Msg("--NeedToDestroyObject for [%d][%d]", ID(), Device.dwFrame);
@@ -1033,13 +1013,8 @@ void CGameObject::net_Relcase(CObject* O)
 {
     m_postponed_sound_actions.clear();
     inherited::net_Relcase(O);
-    if (ScriptCallbacksEnabled())
-    {
-        if (ScriptCallbacksEnabled())
-    {
+    if (!getDestroy() && ScriptCallbacksEnabled())
         CScriptBinder::net_Relcase(O);
-    }
-    }
 }
 
 CGameObject::CScriptCallbackExVoid &CGameObject::callback(GameObject::ECallbackType type) const

@@ -140,8 +140,7 @@ void IGame_Level::ReleaseSoundGeometry()
 void IGame_Level::net_Stop()
 {
     StopCollisionStreaming();
-    for (int i=0; i<6; i++)
-        Objects.Update(false);
+    Objects.DestroyQueued();
     // Destroy all objects
     Objects.Unload();
     IR_Release();

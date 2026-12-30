@@ -638,12 +638,12 @@ void CRender::Render()
     const bool HasScopeView = !EditorMode && !IsSecondaryScene && ScopeView.Prepare();
     // Shared item UI is rendered once before any world or HUD passes.
     GRHI->ClearTarget(Target->rt_ui_pda->pRT, ERTColor::Transparent);
-    if (GActorInterface)
+    if (IGame_Actor* actor = GetGameActor())
     {
         Target->u_setrt(Target->rt_ui_pda, 0, 0);
         rmNormal();
 
-        GActorInterface->RenderItemUI();
+        actor->RenderItemUI();
     }
 
     SunShadowsShared = HasScopeView && HasSunLighting();
