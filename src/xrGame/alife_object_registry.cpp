@@ -210,7 +210,12 @@ CSE_ALifeDynamicObject *CALifeObjectRegistry::get_object(IReader &file_stream)
     R_ASSERT2(tpSE_Abstract,"Can't create entity.");
     CSE_ALifeDynamicObject *tpALifeDynamicObject = smart_cast<CSE_ALifeDynamicObject*>(tpSE_Abstract);
     R_ASSERT2(tpALifeDynamicObject,"Non-ALife object in the saved game!");
-    tpALifeDynamicObject->Spawn_Read(tNetPacket);
+    if (!tpALifeDynamicObject->Spawn_Read(tNetPacket))
+    {
+        Msg("! Cannot load ALife object '%s': invalid spawn data (version %u)", s_name, tpALifeDynamicObject->m_wVersion);
+        F_entity_Destroy(tpALifeDynamicObject);
+        return nullptr;
+    }
 
     // Update
     tNetPacket.B.data.resize(file_stream.r_u16());
@@ -253,7 +258,7 @@ CSE_ALifeDynamicObject* CALifeObjectRegistry::get_object(ISaveObject& Object)
     return (tpALifeDynamicObject);
 }
 
-void CALifeObjectRegistry::load(IReader& file_stream)
+bool CALifeObjectRegistry::load(IReader& file_stream)
 {
     Msg("* Loading objects...");
     R_ASSERT2(file_stream.find_chunk(OBJECT_CHUNK_DATA), "Can't find chunk OBJECT_CHUNK_DATA!");
@@ -264,12 +269,23 @@ void CALifeObjectRegistry::load(IReader& file_stream)
     u32 count = file_stream.r_u32();
     for (u32 i = 0; i < count; ++i)
     {
-        auto Temp = get_object(file_stream);
-        add(Temp);
+        CSE_ALifeDynamicObject* object = get_object(file_stream);
+        if (!object)
+        {
+            // Objects are not registered with the simulator until the whole chunk is loaded.
+            for (auto& entry : m_objects)
+                F_entity_Destroy(entry.second);
+            m_objects.clear();
+            m_objects_as_vec.clear();
+            m_objectsNameCache.clear();
+            return false;
+        }
+        add(object);
         pApp->LoadPulse();
     }
 
     Msg("* %d objects are successfully loaded", count);
+    return true;
 }
 
 void CALifeObjectRegistry::SerializeElem(ISaveObject& Object, CSE_ALifeDynamicObject* elem)

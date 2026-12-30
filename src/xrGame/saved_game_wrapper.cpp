@@ -131,6 +131,14 @@ CSavedGameWrapper::CSavedGameWrapper(const char* saved_game_name)
         u32 count = reader.r_u32();
         VERIFY(count > 0);
         CSE_ALifeDynamicObject *object = CALifeObjectRegistry::get_object(reader);
+        if (!object)
+        {
+            xr_free(source_data);
+            m_actor_health = 1.f;
+            m_level_id = _LEVEL_ID(-1);
+            m_level_name = "";
+            return;
+        }
         VERIFY(object->ID == 0);
         CSE_ALifeCreatureActor *actor = smart_cast<CSE_ALifeCreatureActor*>(object);
         VERIFY(actor);

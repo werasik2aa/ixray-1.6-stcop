@@ -146,7 +146,7 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
         xr_strcpy(m_save_name,saveBackup);
 }
 
-void CALifeStorageManager::load(IReader* stream, const char* file_name)
+bool CALifeStorageManager::load(IReader* stream, const char* file_name)
 {
     PROF_EVENT(__FUNCTION__);
     IReader& source = *stream;
@@ -216,7 +216,8 @@ void CALifeStorageManager::load(IReader* stream, const char* file_name)
         }
         {
             PROF_EVENT("ALife load: objects");
-            objects().load(source);
+            if (!objects().load(source))
+                return false;
         }
         {
             PROF_EVENT("ALife load: registry");
@@ -261,15 +262,14 @@ void CALifeStorageManager::load(IReader* stream, const char* file_name)
     }
 
     if (!g_pGameLevel)
-    {
-        return;
-    }
+        return true;
 
     Level().autosave_manager().on_game_loaded();
     if (Level().dynamic_anomaly_manager() != nullptr)
     {
         Level().dynamic_anomaly_manager()->OnGameLoaded();
     }
+    return true;
 }
 
 // Loading a save in game does not reload the level, so the load scope is opened here.
@@ -373,10 +373,11 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
         reload(m_section);
     }
 
+    bool loaded;
     if (EngineExternal()[EEngineExternalSystem::AdvancedSerialization])
     {
         stream->rewind();
-        load(stream, file_name);
+        loaded = load(stream, file_name);
         FS.r_close(stream);
     } else
     {
@@ -385,8 +386,14 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
         rtc_decompress(source_data, source_count, stream->pointer(), stream->length() - 3 * sizeof(u32));
         FS.r_close(stream);
         IReader ReaderStream = IReader(source_data, source_count);
-        load(&ReaderStream, file_name);
+        loaded = load(&ReaderStream, file_name);
         xr_free(source_data);
+    }
+    if (!loaded)
+    {
+        Msg("! %s [%s]", mismatch, file_name);
+        xr_strcpy(m_save_name, saveBackup);
+        return false;
     }
 
     groups().on_after_game_load();

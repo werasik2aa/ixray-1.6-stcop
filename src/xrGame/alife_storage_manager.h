@@ -22,7 +22,7 @@ protected:
     const char* m_section;
 private:
             void prepare_objects_for_save();
-            void load(IReader* stream, const char* file_name);
+            bool load(IReader* stream, const char* file_name);
 
 public:
     xr_vector<u8> marshal_save_data;

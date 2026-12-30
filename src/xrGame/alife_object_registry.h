@@ -106,7 +106,7 @@ public:
                                     CALifeObjectRegistry(const char* section);
     virtual ~CALifeObjectRegistry();
     virtual void save(IWriter &memory_stream);
-            void load(IReader &file_stream);
+            bool load(IReader &file_stream);
             virtual void Serialize(ISaveObject& Object);
     IC void add(CSE_ALifeDynamicObject *object);
     IC void remove(const ALife::_OBJECT_ID &id, bool no_assert = false);
