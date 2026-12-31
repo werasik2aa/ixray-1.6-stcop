@@ -224,16 +224,21 @@ void CLevel::SyncObjectState(CGameObject& object, bool compress)
 
 u32 CLevel::Objects_net_Save(NET_Packet& P, u32 start)
 {
+    NET_Packet saved;
     for (; start < Objects.o_count(); ++start)
     {
         CGameObject* O = smart_cast<CGameObject*>(Objects.o_get_by_iterator(start));
         if (!O || O->getDestroy() || !O->net_SaveRelevant())
             continue;
 
+        // Lua save markers use the packet cursor and assume an individual object.
+        saved.write_start();
+        O->net_Save(saved);
+
         u32 position;
         P.w_chunk_open32(position);
         P.w_object_id(O->ID());
-        O->net_Save(P);
+        P.w(saved.B.data.data(), saved.w_tell());
         P.w_chunk_close32(position);
         if (P.w_tell() >= NET_PacketBatchSize)
             return start + 1;
