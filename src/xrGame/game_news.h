@@ -2,6 +2,9 @@
 
 #include "alife_space.h"
 #include "object_interfaces.h"
+#include "../xrCore/Kernel/xrSyncronize.h"
+
+extern xrCriticalSection g_gameNewsLock;
 
 #define DEFAULT_NEWS_SHOW_TIME	5000
 

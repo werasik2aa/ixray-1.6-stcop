@@ -39,6 +39,7 @@
 
 #include "UIWorldSpace.h"
 #include "PHSoundPlayer.h"
+#include "ParticlesPlayer.h"
 
 extern MagicBox3 MagicMinBox(int iQuantity, const Fvector* akPoint);
 
@@ -231,6 +232,20 @@ void CGameObject::OnEvent(NET_Packet& P, u16 type)
             //---------------------------------------------------------------------------
         }
         break;
+    case GE_TELEKINESIS_PARTICLES:
+    {
+        if (!OnClient())
+            break;
+
+        const bool active = P.r_bool();
+        shared_str section;
+        P.r_stringZ(section);
+        if (active)
+            GetOrCreateComponent<TParticlesPlayer>()->StartParticles(section, Fvector().set(0.f, 0.1f, 0.f), ID());
+        else if (TParticlesPlayer* particles = GetComponent<TParticlesPlayer>())
+            particles->StopParticles(section, BI_NONE, true);
+        break;
+    }
     case GE_DESTROY:
         {
             if (H_Parent())

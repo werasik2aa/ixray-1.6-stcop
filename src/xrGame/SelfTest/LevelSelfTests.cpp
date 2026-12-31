@@ -3347,6 +3347,40 @@ SELFTEST(script_object_id_roundtrip, false)
     return true;
 }
 
+SELFTEST(item_uses_update_tail, false)
+{
+    CSE_ALifeItem source("wpn_ak74");
+    source.m_tClassID = CLSID_IITEM_FOOD;
+    source.ID = 0x12345;
+    source.s_flags.set(M_SPAWN_FLAG_B, true);
+
+    for (u16 version : {u16(139), SPAWN_VERSION})
+    {
+        const u16 previous = std::exchange(g_SpawnWriteVersion, version);
+        const xr_scope_exit restore([previous] { g_SpawnWriteVersion = previous; });
+
+        source.m_iRemainingUses = 1;
+        NET_Packet first;
+        source.Spawn_Write(first, true);
+        source.m_iRemainingUses = 3;
+        NET_Packet second;
+        source.Spawn_Write(second, true);
+        SELFTEST_CHECK(first.B.data == second.B.data, "SPAWN must not include remaining uses");
+        const u32 updateStart = second.w_tell();
+        source.UPDATE_Write(second);
+
+        CSE_ALifeItem loaded("wpn_ak74");
+        loaded.m_tClassID = CLSID_IITEM_FOOD;
+        SELFTEST_CHECK(loaded.Spawn_Read(second), "item spawn must load");
+        SELFTEST_CHECK(loaded.m_iRemainingUses == u8(-1), "SPAWN leaves remaining uses unchanged");
+        SELFTEST_CHECK(second.r_tell() == updateStart, "SPAWN must stop before UPDATE");
+        loaded.UPDATE_Read(second);
+        SELFTEST_CHECK(loaded.m_iRemainingUses == (version >= SPAWN_VERSION_ITEM_USES ? 3 : u8(-1)), "only the new UPDATE contains uses");
+        SELFTEST_CHECK(second.r_eof(), "UPDATE consumes the complete item payload");
+    }
+    return true;
+}
+
 SELFTEST(spawn_unified_client_data, false)
 {
     constexpr u32 Marker = 0x12345678;

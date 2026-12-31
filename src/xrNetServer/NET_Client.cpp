@@ -490,6 +490,11 @@ void IPureClient::SendClientData()
     xr_strcpy(client_data.pass, m_user_pass.c_str());
     xr_strcpy(client_data.server_pass, m_server_pass.c_str());
 
+    SteamNetConnectionInfo_t info;
+    if (!m_steamTransport && m_pInterface->GetConnectionInfo(m_hConnection, &info) &&
+        IsTrustedLANAddress(info.m_addrRemote))
+        client_data.guid = xr_get_machine_guid() & ~NET_LAN_GUID_FLAG;
+
     SendTo_LL(&client_data, sizeof(MSYS_CLIENT_DATA), net_flags(true, true, false, false));
 }
 

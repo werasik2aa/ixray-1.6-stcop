@@ -46,9 +46,9 @@ void CArmorBase::net_Export(NET_Packet& P)
 void CArmorBase::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-    float _cond;
-    P.r_float_q8(_cond, 0.0f, 1.0f);
-    SetCondition(_cond);
+    const float condition = P.r_float_q8(0.0f, 1.0f);
+    if (OnClient())
+        m_fCondition = condition;
 }
 
 void CArmorBase::OnH_A_Chield()

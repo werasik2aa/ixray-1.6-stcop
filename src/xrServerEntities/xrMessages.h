@@ -60,6 +60,7 @@ enum {
     M_ADD_RESTRICTION,
     M_REMOVE_RESTRICTION,
     M_REMOVE_ALL_RESTRICTIONS,
+    M_SV_GAME_NEWS, // server -> client: PDA news history
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -119,7 +120,7 @@ enum {
 
     GE_CHANGE_VISUAL,
     GE_MONEY,
-    GE_SYNC_ALIFEITEM,
+    GE_ITEM_UPDATE_CONDITION,
 
     GEG_PLAYER_ACTIVATE_SLOT,
     GEG_PLAYER_ITEM2SLOT,
@@ -177,6 +178,7 @@ enum {
     GE_PLAYER_ITEM2QSLOT = 88, // client -> server: u8 slot, section string
     GE_INSTALL_UPGRADE_REQUEST = 89,
     GE_INPUT_ACTION = 90, // client -> server: u16 action, u8 pressed
+    GE_TELEKINESIS_PARTICLES = 91, // server -> client: bool active, particle section
 
     GE_FORCEDWORD = u32(-1)
 };

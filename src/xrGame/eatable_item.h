@@ -12,6 +12,7 @@ class CEatableItem : public CInventoryItem
     XGENERATED_BODY()
 private:
     using inherited = CInventoryItem;
+    friend class CInventoryItem;
     void CancelUseAnimation();
 
 protected:
@@ -42,6 +43,8 @@ public:
     virtual bool Useful() const override;
 
     virtual bool net_Spawn(CSE_Abstract* DC) override;
+    virtual void net_Import(NET_Packet& P) override;
+    virtual void net_Export(NET_Packet& P) override;
     virtual void net_Destroy() override;
 
     virtual void OnH_B_Independent(bool just_before_destroy) override;
@@ -66,24 +69,6 @@ public:
     XPROPERTY(LuaCallable)
     u8 GetRemainingUses() const { return m_iRemainingUses; }
     XPROPERTY(LuaCallable)
-    void SetRemainingUses(u8 value)
-    {
-        if (value <= GetMaxUses())
-        {
-            m_iRemainingUses = value;
-        }
-
-        if (IsUsingCondition())
-        {
-            if (GetMaxUses() > 0)
-            {
-                SetCondition(float(m_iRemainingUses) / GetMaxUses());
-            }
-            else
-            {
-                SetCondition(0.0f);
-            }
-        }
-    }
+    void SetRemainingUses(u8 value);
 
 };

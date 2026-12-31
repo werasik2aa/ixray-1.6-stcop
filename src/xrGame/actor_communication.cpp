@@ -2,6 +2,7 @@
 #include "pch_script.h"
 #include "Actor.h"
 #include "xrMessages.h"
+#include "xrServer.h"
 #include "UIGameSP.h"
 #include "alife_registry_wrappers.h"
 #include "map_manager.h"
@@ -94,19 +95,41 @@ void CActor::AddGameTask(const CInfoPortion* info_portion) const
     }
 }
 
-void CActor::AddGameNews(GAME_NEWS_DATA& news_data)
+void CActor::AddGameNews(GAME_NEWS_DATA& news_data, bool broadcast)
 {
     if (!g_AppInfo.IsPrimaryThread())
     {
-        AddGameNews_deffered(news_data, 0);
+        AddGameNews_deffered(news_data, 0, broadcast);
         return;
     }
 
+    xrCriticalSectionGuard guard(g_gameNewsLock);
     GAME_NEWS_VECTOR& news_vector = game_news_registry->registry().objects();
     news_data.receive_time = Level().GetGameTime();
-    news_vector.push_back(news_data);
+    if (!broadcast || this == Actor() || !Level().Server)
+        news_vector.push_back(news_data);
 
-    if (CurrentGameUI())
+    if (broadcast && OnServer() && Level().Server)
+    {
+        // The invalid object ID is reserved for world-wide PDA news.
+        if (ai().get_alife())
+            game_news_registry->registry().objects(ALife::INVALID_OBJECT_ID).push_back(news_data);
+
+        NET_Packet P;
+        P.w_begin(M_GAME_MESSAGE);
+        P.w_bool(false);
+        P.w_bool(true);
+        P.w_stringZ(news_data.news_caption);
+        P.w_stringZ(news_data.news_text);
+        P.w_stringZ(news_data.texture_name);
+        P.w_s32(0);
+        P.w_s32(news_data.show_time);
+        P.w_s32(news_data.m_type);
+        P.w(&news_data.tex_rect, sizeof(Frect));
+        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
+    }
+
+    if (this == Actor() && CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd && CurrentGameUI()->PdaMenu())
     {
         CurrentGameUI()->UIMainIngameWnd->ReceiveNews(&news_data);
         CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::news);
@@ -266,7 +289,7 @@ void CActor::LostPdaContact(CInventoryOwner* pInvOwner)
         CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::contacts);
 }
 
-void CActor::AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay)
+void CActor::AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay, bool broadcast)
 {
     GAME_NEWS_DATA * d = new GAME_NEWS_DATA(news_data);
     //*d = news_data;
@@ -274,25 +297,26 @@ void CActor::AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay)
     m_defferedMessages.push_back(SDefNewsMsg());
     m_defferedMessages.back().news_data = d;
     m_defferedMessages.back().time = Device.dwTimeGlobal+delay;
+    m_defferedMessages.back().broadcast = broadcast;
     std::sort(m_defferedMessages.begin(), m_defferedMessages.end());
 }
 
 void CActor::UpdateDefferedMessages()
 {
-    xr_vector<GAME_NEWS_DATA*> DueMessages;
+    xr_vector<SDefNewsMsg> DueMessages;
     {
         xrCriticalSectionGuard guard(DefferedMessagesLock);
         while (!m_defferedMessages.empty() && m_defferedMessages.back().time <= Device.dwTimeGlobal)
         {
-            DueMessages.push_back(m_defferedMessages.back().news_data);
+            DueMessages.push_back(m_defferedMessages.back());
             m_defferedMessages.pop_back();
         }
     }
 
-    for (GAME_NEWS_DATA* NewsData : DueMessages)
+    for (SDefNewsMsg& message : DueMessages)
     {
-        AddGameNews(*NewsData);
-        xr_delete(NewsData);
+        AddGameNews(*message.news_data, message.broadcast);
+        xr_delete(message.news_data);
     }
 }
 

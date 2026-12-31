@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "ai_rat.h"
+#include "xrMessages.h"
 #include "../../ai_monsters_misc.h"
 #include "../../../../xrPhysics/PhysicsShell.h"
 #include "../../../game_graph.h"
@@ -327,6 +328,14 @@ void CAI_Rat::net_Destroy()
     monster_squad().remove_member((u8)g_Team(),(u8)g_Squad(),(u8)g_Group(),this);
 }
 
+void CAI_Rat::OnEvent(NET_Packet& P, u16 type)
+{
+    if (type == GE_ITEM_UPDATE_CONDITION)
+        CEatableItem::OnEvent(P, type);
+    else
+        inherited::OnEvent(P, type);
+}
+
 void CAI_Rat::net_Export(NET_Packet& P)
 {
     inherited::net_Export(P);
@@ -345,7 +354,7 @@ void CAI_Rat::net_Export(NET_Packet& P)
 void CAI_Rat::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-    if (P.r_elapsed() < 2 * sizeof(u16) + 2 * sizeof(float) + sizeof(u8))
+    if (P.r_elapsed() < 2 * sizeof(u16) + 2 * sizeof(float) + 2 * sizeof(u8))
         return;
     const GameGraph::_GRAPH_ID vertex = P.r_u16();
     P.r_u16();
@@ -359,7 +368,7 @@ void CAI_Rat::net_Import(NET_Packet& P)
     itemMask.common = P.r_u8();
     if (itemMask.common)
     {
-        u32 required = 13 * sizeof(float) + sizeof(u8);
+        u32 required = 13 * sizeof(float) + 2 * sizeof(u8);
         if (!(itemMask.mask & SPHNetState::inventory_item_angular_null))
             required += sizeof(Fvector);
         if (!(itemMask.mask & SPHNetState::inventory_item_linear_null))

@@ -8,6 +8,8 @@
 
 #include "StdAfx.h"
 #include "eatable_item.h"
+#include "xrServer_Objects_ALife_Items.h"
+#include "xrServer.h"
 #include "xrMessages.h"
 #include "physic_item.h"
 #include "Level.h"
@@ -75,23 +77,58 @@ void CEatableItem::Serialize(ISaveObject& Object)
 bool CEatableItem::net_Spawn(CSE_Abstract* DC)
 {
     if (!inherited::net_Spawn(DC))
-    {
         return false;
+
+    CSE_Abstract* state = DC;
+    if (DC && g_pGameLevel && Level().Server)
+        if (CSE_Abstract* entity = Level().Server->ID_to_entity(DC->ID))
+            state = entity;
+
+    if (CSE_ALifeInventoryItem* item = state ? state->cast_inventory_item() : nullptr)
+    {
+        if (item->m_iRemainingUses != u8(-1))
+            m_iRemainingUses = item->m_iRemainingUses;
     }
 
     if (IsUsingCondition())
     {
         if (GetMaxUses() > 0)
         {
-            SetCondition(float(m_iRemainingUses) / GetMaxUses());
+            m_fCondition = float(m_iRemainingUses) / GetMaxUses();
         }
         else
         {
-            SetCondition(0.0f);
+            m_fCondition = 0.0f;
         }
     }
 
+    SyncItemState();
     return true;
+}
+
+void CEatableItem::net_Export(NET_Packet& P)
+{
+    inherited::net_Export(P);
+    P.w_u8(m_iRemainingUses);
+}
+
+void CEatableItem::net_Import(NET_Packet& P)
+{
+    inherited::net_Import(P);
+    P.r_u8(); // Changes are applied by GE_ITEM_UPDATE_CONDITION.
+}
+
+void CEatableItem::SetRemainingUses(u8 value)
+{
+    if (g_pGameLevel && Level().game_configured && object().getReady() && OnClient())
+        return;
+    if (value > GetMaxUses() || value == m_iRemainingUses)
+        return;
+
+    m_iRemainingUses = value;
+    if (IsUsingCondition())
+        m_fCondition = GetMaxUses() ? float(m_iRemainingUses) / GetMaxUses() : 0.0f;
+    SyncItemState();
 }
 
 bool CEatableItem::Useful() const
@@ -203,30 +240,8 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 
     if (!use_animator || !actor)
     {
-        // If uses 255, then skip the decrement for infinite usages
-        if (m_iRemainingUses != u8(-1))
-        {
-            if (m_iRemainingUses > 0)
-            {
-                --m_iRemainingUses;
-            }
-            else
-            {
-                m_iRemainingUses = 0;
-            }
-        }
-
-        if (IsUsingCondition())
-        {
-            if (GetMaxUses() > 0)
-            {
-                SetCondition(float(m_iRemainingUses) / GetMaxUses());
-            }
-            else
-            {
-                SetCondition(0.0f);
-            }
-        }
+        if (m_iRemainingUses != u8(-1) && m_iRemainingUses > 0)
+            SetRemainingUses(m_iRemainingUses - 1);
 
         if (actor == Actor() && CurrentGameUI() && CurrentGameUI()->GetActiveInventoryWindow() && GetMaxUses() > 1)
         {
@@ -256,29 +271,8 @@ void CEatableItem::EatableEffects()
         actor->conditions().ApplyBooster(Booster, m_section_id, false);
     }
 
-    if (m_iRemainingUses != u8(-1))
-    {
-        if (m_iRemainingUses > 0)
-        {
-            --m_iRemainingUses;
-        }
-        else
-        {
-            m_iRemainingUses = 0;
-        }
-    }
-
-    if (IsUsingCondition())
-    {
-        if (GetMaxUses() > 0)
-        {
-            SetCondition(float(m_iRemainingUses) / GetMaxUses());
-        }
-        else
-        {
-            SetCondition(0.0f);
-        }
-    }
+    if (m_iRemainingUses != u8(-1) && m_iRemainingUses > 0)
+        SetRemainingUses(m_iRemainingUses - 1);
 
     if (CurrentGameUI() && CurrentGameUI()->GetActiveInventoryWindow() && GetMaxUses() > 1)
     {

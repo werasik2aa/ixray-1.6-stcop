@@ -98,23 +98,42 @@ void CFlamePoltergeist::create_flame(const CObject* target_object)
         return;
     direction.normalize();
 
-    start_flame(target_object, position, direction);
+    SFlameElement* element = start_flame(target_object, position, direction, ++m_next_flame_id, ePrepare, 0);
     m_time_flame_started = time();
 
     if (Level().Server)
+        SendFlame(*element, BroadcastCID);
+}
+
+void CFlamePoltergeist::SendFlame(const SFlameElement& element, ClientID client)
+{
+    NET_Packet P;
+    poltergeist->u_EventGen(P, GE_POLTERGEIST_FLAME, poltergeist->ID());
+    P.w_u32(element.id);
+    P.w_u8(element.state);
+    P.w_u32(time() - element.time_started);
+    P.w_vec3(element.position);
+    P.w_vec3(element.target_dir);
+    if (client == BroadcastCID)
     {
-        NET_Packet P;
-        poltergeist->u_EventGen(P, GE_POLTERGEIST_FLAME, poltergeist->ID());
-        P.w_vec3(position);
-        P.w_vec3(direction);
         IClient* host = Level().Server->GetServerClient();
         Level().Server->SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
     }
+    else
+        Level().Server->SendTo(client, P, net_flags(true, true));
 }
 
-void CFlamePoltergeist::start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir)
+void CFlamePoltergeist::SyncEffects(ClientID client)
+{
+    for (const SFlameElement* element : m_flames)
+        if (element->state != eStop)
+            SendFlame(*element, client);
+}
+
+CFlamePoltergeist::SFlameElement* CFlamePoltergeist::start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir, u32 id, EFlameState state, u32 elapsed)
 {
     SFlameElement* element = new SFlameElement();
+    element->id = id;
     element->position = position;
     element->target_object = target_object;
     element->target_dir = target_dir;
@@ -126,22 +145,45 @@ void CFlamePoltergeist::start_flame(const CObject* target_object, const Fvector&
     element->particles_object = nullptr;
     element->time_last_hit = 0;
     m_flames.push_back(element);
-    select_state(element, ePrepare);
+    select_state(element, state);
+    element->time_started -= elapsed;
+    return element;
 }
 
 void CFlamePoltergeist::on_event(NET_Packet& P, u16 type)
 {
-    if (!OnClient() || type != GE_POLTERGEIST_FLAME || P.r_elapsed() != 2 * sizeof(Fvector) ||
-        !poltergeist->g_Alive() || m_flames.size() >= m_count)
+    if (!OnClient() || type != GE_POLTERGEIST_FLAME)
         return;
 
+    const u32 id = P.r_u32();
+    const EFlameState state = EFlameState(P.r_u8());
+    const u32 elapsed = P.r_u32();
     Fvector position, direction;
     P.r_vec3(position);
     P.r_vec3(direction);
     if (!_valid(position) || !_valid(direction) || !fsimilar(direction.square_magnitude(), 1.f, 0.01f))
         return;
 
-    start_flame(nullptr, position, direction);
+    if (state != ePrepare && state != eFire)
+        return;
+    if (state == eFire && elapsed >= m_time_fire_play)
+        return;
+
+    for (SFlameElement* element : m_flames)
+    {
+        if (element->id != id)
+            continue;
+        if (element->state < state)
+        {
+            select_state(element, state);
+            element->time_started -= elapsed;
+        }
+        else if (element->state == state && time() - element->time_started < elapsed)
+            element->time_started = time() - elapsed;
+        return;
+    }
+
+    start_flame(nullptr, position, direction, id, state, elapsed);
 }
 
 void CFlamePoltergeist::remove_links(CObject* object)

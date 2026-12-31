@@ -233,10 +233,24 @@ void CSE_ALifeInventoryBox::add_offline(const bool& update_registries)
 
 bool CSE_ALifeItem::keep_saved_data_anyway() const
 {
-    if (!m_alife_simulator || ID_Parent == ALife::INVALID_OBJECT_ID)
+    if (!m_alife_simulator)
         return false;
 
-    return smart_cast<CSE_ALifeCreatureActor*>(alife().objects().object(ID_Parent, true)) != nullptr;
+    const auto& objects = alife().objects();
+    ALife::_OBJECT_ID parent_id = ID_Parent;
+    for (size_t i = 0; i < objects.objects().size(); ++i)
+    {
+        if (parent_id == ALife::INVALID_OBJECT_ID)
+            return false;
+        CSE_ALifeDynamicObject* parent = objects.object(parent_id, true);
+        if (!parent)
+            return false;
+        if (smart_cast<CSE_ALifeCreatureActor*>(parent))
+            return true;
+        parent_id = parent->ID_Parent;
+    }
+
+    return false;
 }
 
 void CSE_ALifeDynamicObject::clear_client_data()

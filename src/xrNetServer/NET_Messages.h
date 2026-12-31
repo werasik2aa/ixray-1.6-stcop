@@ -19,9 +19,23 @@ static_assert(NET_SEND_NO_DELAY == k_nSteamNetworkingSend_NoDelay);
 #pragma pack(push,1)
 
 // Increment whenever an incompatible engine network format is introduced.
-constexpr u32 NET_ENGINE_VERSION = 0x41540006;
+constexpr u32 NET_ENGINE_VERSION = 0x41540009;
 
 #ifdef XR_MP_BUILD
+inline bool IsTrustedLANAddress(const SteamNetworkingIPAddr& address)
+{
+    if (address.IsIPv4())
+    {
+        const u32 ip = address.GetIPv4();
+        return (ip >> 24) == 10 || (ip >> 24) == 127 ||
+            (ip >> 20) == 0xac1 || (ip >> 16) == 0xc0a8 ||
+            (ip >> 16) == 0xa9fe;
+    }
+
+    return address.IsLocalHost() || (address.m_ipv6[0] & 0xfe) == 0xfc ||
+        (address.m_ipv6[0] == 0xfe && (address.m_ipv6[1] & 0xc0) == 0x80);
+}
+
 // net_sv_pending_lim and net_cl_pending_lim count packets, while the library reports queued bytes.
 inline u32 GetPendingPacketsCount(const SteamNetConnectionRealTimeStatus_t& Status)
 {
@@ -56,6 +70,7 @@ struct MSYS_CLIENT_DATA
     string64 server_pass;
     // The obsolete remote process ID occupied this slot in older engines.
     u32 engine_version;
+    u64 guid;
 };
 
 struct MSYS_GAME_DESCRIPTION

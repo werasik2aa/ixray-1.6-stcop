@@ -5,6 +5,8 @@
 #include <limits>
 #include <algorithm>
 
+XRCORE_API u64 xr_get_machine_guid();
+
 #pragma pack(push,1)
 
 constexpr u32 NET_PacketSizeLimit = 512 * 1024;

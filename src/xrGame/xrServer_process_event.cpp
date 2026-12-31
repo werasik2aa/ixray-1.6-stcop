@@ -69,6 +69,26 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
     CSE_Abstract* receiver = ID_to_entity(destination);
     const bool fromHost = SV_Client && sender == SV_Client->ID;
+    if (type == GE_ITEM_UPDATE_CONDITION)
+    {
+        if (!fromHost || !receiver || P.r_elapsed() != sizeof(float) + sizeof(u8))
+            return;
+
+        CSE_ALifeInventoryItem* item = receiver->cast_inventory_item();
+        if (!item)
+            return;
+
+        const float condition = P.r_float();
+        const u8 remaining = P.r_u8();
+        const bool changed = iFloor(item->m_fCondition * 255.f) != iFloor(condition * 255.f) ||
+            item->m_iRemainingUses != remaining;
+        item->m_fCondition = condition;
+        item->m_iRemainingUses = remaining;
+
+        if (changed && g_pGameLevel && Level().game_configured && GetClientsCount() > 1)
+            SendBroadcast(SV_Client->ID, P, MODE);
+        return;
+    }
     if (receiver && fromHost)
         receiver->OnEvent(P, type, timestamp, sender);
 
@@ -94,6 +114,9 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_REPAIR_ITEM:
         {
+            if (!fromHost)
+                break;
+
             CSE_ALifeInventoryItem* iitem = smart_cast<CSE_ALifeInventoryItem*>(receiver);
             if (!iitem)
             {
@@ -519,6 +542,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_BLOODSUCKER_VAMPIRE_STOP:
         case GE_CONTROLLER_PSY_FIRE:
         case GE_PSYDOG_PHANTOM_APPEAR:
+        case GE_TELEKINESIS_PARTICLES:
         case GE_POLTERGEIST_FLAME:
         case GE_MONSTER_HIT_EFFECT:
         {
@@ -689,16 +713,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             game->OnPlayer_Sell_Item(sender, P);
         }
         break;
-        case GE_SYNC_ALIFEITEM:
-        {
-            if (!fromHost || P.r_elapsed() < sizeof(float))
-                break;
-
-            CSE_ALifeItem* item = smart_cast<CSE_ALifeItem*>(receiver);
-            if (item)
-                item->m_fCondition = P.r_float();
-            break;
-        }
         case GE_MONEY:
         {
             if (!fromHost || P.r_elapsed() < sizeof(u32))

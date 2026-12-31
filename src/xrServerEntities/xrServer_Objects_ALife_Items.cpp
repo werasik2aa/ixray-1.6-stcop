@@ -197,6 +197,10 @@ void CSE_ALifeInventoryItem::UPDATE_Serialize(ISaveObject& Object)
 {
     BEGIN_CHUNK(Object,"CSE_ALifeInventoryItem::UPDATE")
     {
+        BEGIN_CHUNK(Object, "CSE_ALifeInventoryItem::remaining_uses")
+        {
+            Object << m_iRemainingUses;
+        }
         Object << m_u8NumItems;
         if (!m_u8NumItems) {
             return;
@@ -339,6 +343,21 @@ void CSE_ALifeItem::STATE_Read(NET_Packet &tNetPacket, u16 size)
     inherited2::STATE_Read(tNetPacket, size);
 }
 
+bool CSE_ALifeItem::has_remaining_uses() const
+{
+    switch (m_tClassID)
+    {
+    case CLSID_IITEM_MEDKIT:
+    case CLSID_IITEM_BANDAGE:
+    case CLSID_IITEM_ANTIRAD:
+    case CLSID_IITEM_FOOD:
+    case CLSID_IITEM_BOTTLE:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
@@ -347,6 +366,9 @@ void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
 #ifdef XRGAME_EXPORTS
     m_last_update_time = Device.dwTimeGlobal;
 #endif // XRGAME_EXPORTS
+
+    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_USES && has_remaining_uses())
+        tNetPacket.w_u8(m_iRemainingUses);
 }
 
 void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
@@ -355,6 +377,9 @@ void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
     inherited2::UPDATE_Read(tNetPacket);
 
     m_physics_disabled = false;
+
+    if (m_wVersion >= SPAWN_VERSION_ITEM_USES && has_remaining_uses())
+        m_iRemainingUses = tNetPacket.r_u8();
 }
 
 void CSE_ALifeItem::STATE_Serialize(ISaveObject& Object)

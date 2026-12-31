@@ -239,6 +239,7 @@ CSE_ALifeDynamicObject* CALifeObjectRegistry::get_object(ISaveObject& Object)
         R_ASSERT2(tpALifeDynamicObject, "Non-ALife object in the saved game!");
         tpALifeDynamicObject->Spawn_Serialize(Object, true);
         tpALifeDynamicObject->UPDATE_Serialize(Object);
+        tpALifeDynamicObject->m_wVersion = SPAWN_VERSION;
     }
 
     VERIFY(tpALifeDynamicObject);

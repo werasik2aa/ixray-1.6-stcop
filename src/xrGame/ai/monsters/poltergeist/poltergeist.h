@@ -202,6 +202,7 @@ public:
     virtual void on_die();
     virtual void on_hit(SHit* pHDS);
     virtual void on_event(NET_Packet& P, u16 type) {}
+    virtual void SyncEffects(ClientID client) {}
     virtual void remove_links(CObject* object) {}
 
     virtual void UpdateCL()
@@ -263,6 +264,7 @@ class CFlamePoltergeist final : public IPolter
 public:
     struct SFlameElement
     {
+        u32 id;
         const CObject* target_object;
         Fvector position;
         Fvector target_dir;
@@ -278,6 +280,7 @@ private:
     using FLAME_ELEMS_IT = FLAME_ELEMS_VEC::iterator;
 
     FLAME_ELEMS_VEC m_flames;
+    u32 m_next_flame_id = 0;
 
 public:
     CFlamePoltergeist(CPoltergeist* polter);
@@ -289,10 +292,12 @@ public:
     void on_die() override;
     void UpdateCL() override;
     void on_event(NET_Packet& P, u16 type) override;
+    void SyncEffects(ClientID client) override;
     void remove_links(CObject* object) override;
 
 private:
-    void start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir);
+    SFlameElement* start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir, u32 id, EFlameState state, u32 elapsed);
+    void SendFlame(const SFlameElement& element, ClientID client);
     void select_state(SFlameElement* elem, EFlameState state);
     bool get_valid_flame_position(const CObject* target_object, Fvector& res_pos);
     void create_flame(const CObject* target_object);

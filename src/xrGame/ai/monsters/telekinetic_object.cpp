@@ -66,6 +66,7 @@ void STelekineticObject::start_object_particles()
     TParticlesPlayer* Player = params.object->GetOrCreateComponent<TParticlesPlayer>();
     Player->StartParticles(particle_sect, Fvector().set(0.0f, 0.1f, 0.0f), params.object->ID());
     HasStartedParticles = true;
+    SyncParticles(BroadcastCID, true);
 }
 
 void STelekineticObject::stop_object_particles()
@@ -78,11 +79,32 @@ void STelekineticObject::stop_object_particles()
     HasStartedParticles = false;
     if (params.object)
     {
+        SyncParticles(BroadcastCID, false);
         if (TParticlesPlayer* Player = params.object->GetComponent<TParticlesPlayer>())
         {
             Player->StopParticles(particle_sect, BI_NONE, true);
         }
     }
+}
+
+void STelekineticObject::SyncParticles(ClientID client, bool active)
+{
+    if (!g_pGameLevel || OnClient() || !Level().Server || !params.object || params.object->getDestroy())
+        return;
+    if (params.telekinesis->cast_telekinesis_telewhirlwind())
+        return;
+
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_TELEKINESIS_PARTICLES, params.object->ID());
+    P.w_bool(active);
+    P.w_stringZ(particle_sect);
+    if (client == BroadcastCID)
+    {
+        IClient* host = Level().Server->GetServerClient();
+        Level().Server->SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+    }
+    else
+        Level().Server->SendTo(client, P, net_flags(true, true));
 }
 
 void STelekineticObject::raise_update()

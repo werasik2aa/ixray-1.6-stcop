@@ -23,6 +23,8 @@
 #include "inventory_upgrade_manager.h"
 #include "inventory_upgrade_root.h"
 #include "character_info.h"
+#include "game_news.h"
+#include "alife_registry_wrappers.h"
 
 CPhraseDialogManager::CPhraseDialogManager(void)
 {
@@ -93,7 +95,26 @@ void CPhraseDialogManager::SayPhrase(DIALOG_SHARED_PTR& phrase_dialog, const sha
         if (!actor)
             actor = other->cast_inventory_owner() ? other->cast_inventory_owner()->cast_actor() : nullptr;
         if (actor && actor->NetDialogActive() && actor->m_net_processing)
-            actor->m_net_answers.push_back({phrase_dialog->GetPhraseText(phrase_id), speaker == actor});
+        {
+            const shared_str text = phrase_dialog->GetPhraseText(phrase_id);
+            actor->m_net_answers.push_back({text, speaker == actor});
+            if (actor != Actor() && text.size())
+            {
+                xrCriticalSectionGuard guard(g_gameNewsLock);
+                CInventoryOwner* owner = speaker->cast_inventory_owner();
+                R_ASSERT(owner);
+                GAME_NEWS_DATA data;
+                data.m_type = GAME_NEWS_DATA::eTalk;
+                data.news_caption = owner->NameReal();
+                xr_string line = "%c[250,255,232,208]#";
+                line += text.c_str();
+                line += "#";
+                data.news_text = line.c_str();
+                data.texture_name = owner->IconName();
+                data.receive_time = Level().GetGameTime();
+                actor->game_news_registry->registry().objects().push_back(data);
+            }
+        }
     }
     bool coninue_talking = CPhraseDialog::SayPhrase(phrase_dialog, phrase_id);
 

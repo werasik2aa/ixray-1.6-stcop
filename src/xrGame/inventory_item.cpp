@@ -10,6 +10,8 @@
 #include "pch_script.h"
 #include "inventory_item.h"
 #include "inventory_item_impl.h"
+#include "eatable_item.h"
+#include "xrServer.h"
 #include "PhysicsShellHolder.h"
 #include "Level.h"
 #include "Actor.h"
@@ -381,10 +383,40 @@ void CInventoryItem::RefreshTranslations()
     BuildDescription();
 }
 
+void CInventoryItem::SetCondition(float value)
+{
+    if (g_pGameLevel && Level().game_configured && object().getReady() && OnClient())
+        return;
+
+    clamp(value, 0.f, 1.f);
+    if (m_fCondition == value)
+        return;
+
+    m_fCondition = value;
+    SyncItemState();
+}
+
 void CInventoryItem::ChangeCondition(float fDeltaCondition)
 {
-    m_fCondition += fDeltaCondition;
-    clamp(m_fCondition, 0.0f, 1.0f);
+    SetCondition(m_fCondition + fDeltaCondition);
+}
+
+void CInventoryItem::SyncItemState()
+{
+    if (!g_pGameLevel || !object().getReady() || !Level().Server)
+        return;
+
+    xrServer* server = Level().Server;
+    IClient* host = server->GetServerClient();
+    if (!host)
+        return;
+
+    CEatableItem* eatable = cast_eatable_item();
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_ITEM_UPDATE_CONDITION, object().ID());
+    P.w_float(m_fCondition);
+    P.w_u8(eatable ? eatable->GetRemainingUses() : u8(-1));
+    server->OnMessage(P, host->ID);
 }
 
 void CInventoryItem::Hit(SHit* pHDS)
@@ -502,7 +534,20 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
     }break;
     case GE_REPAIR_ITEM:
     {
-        SetCondition(1.0f);
+        if (OnServer())
+            SetCondition(1.0f);
+        else
+            m_fCondition = 1.0f;
+    }break;
+    case GE_ITEM_UPDATE_CONDITION:
+    {
+        if (OnServer())
+            break;
+
+        m_fCondition = P.r_float();
+        const u8 remaining = P.r_u8();
+        if (CEatableItem* eatable = cast_eatable_item())
+            eatable->m_iRemainingUses = remaining;
     }break;
     case GE_CHANGE_POS:
     {
@@ -1268,17 +1313,6 @@ void CInventoryItem::net_Export(NET_Packet& P)
     if (object().H_Parent())
     {
         P.w_u8(0);
-
-        //To fix condition not persisting offline for items except weapons
-        //Optimization, as I can't think of very many cases where we need update condition change when item is not actor's
-        if (Actor() && parent_id() == Actor()->ID())
-        {
-            CGameObject* obj = cast_game_object();
-            NET_Packet stpk;
-            obj->u_EventGen(stpk, GE_SYNC_ALIFEITEM, obj->ID());
-            stpk.w_float(m_fCondition);
-            obj->u_EventSend(stpk, net_flags(false));
-        }
 
         return;
     }

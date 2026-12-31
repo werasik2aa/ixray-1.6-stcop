@@ -274,7 +274,7 @@ void xrServer::SendConnectResult(IClient* CL)
     {
 #ifdef XR_MP_BUILD
         ip_address address{};
-        if (!CL->steam_id && GetClientAddress(CL->ID, address) && address.m_data.data && GetBannedClient(address))
+        if ((!CL->guid || (CL->guid & NET_LAN_GUID_FLAG)) && GetClientAddress(CL->ID, address) && address.m_data.data && GetBannedClient(address))
         {
             status = eClientConnectBanned;
             result = "You are banned from this server";
@@ -286,7 +286,13 @@ void xrServer::SendConnectResult(IClient* CL)
         }
         else
 #endif
-        if (!IsReadyToJoin())
+        if (CL->guid && FindClient([CL](const IClient* client)
+            { return client != CL && client->guid == CL->guid && client->flags.bConnected; }))
+        {
+            status = eClientConnectRejected;
+            result = "Player identity already connected";
+        }
+        else if (!IsReadyToJoin())
         {
             status = eClientConnectLevelLoading;
             result = "The host is still loading";
@@ -417,7 +423,7 @@ IClient* xrServer::AttachClient(SClientConnectData* cl_data)
     CL->server = this;
     CL->flags.bConnected = true;
     CL->flags.bVerified = false;
-    CL->steam_id = cl_data->steam_id;
+    CL->guid = cl_data->guid;
     CL->ps = game->createPlayerState(nullptr);
     CL->ps->setName(cl_data->name);
 

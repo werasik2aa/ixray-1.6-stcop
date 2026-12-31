@@ -1042,6 +1042,34 @@ void CBurer::SyncShield()
     Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
 }
 
+void CBurer::SyncEffects(ClientID client)
+{
+    NET_Packet P;
+    if (m_gravi_prepare_target != ALife::INVALID_OBJECT_ID)
+    {
+        u_EventGen(P, GE_BURER_GRAVI_PARTICLES, ID());
+        P.w_bool(true);
+        P.w_object_id(m_gravi_prepare_target);
+        Level().Server->SendTo(client, P, net_flags(true, true));
+    }
+
+    if (gravi_object.active && gravi_object.enemy && !gravi_object.enemy->getDestroy())
+    {
+        u_EventGen(P, GE_BURER_GRAVI_WAVE, ID());
+        P.w_object_id(gravi_object.enemy->ID());
+        P.w_vec3(gravi_object.cur_pos);
+        P.w_vec3(gravi_object.target_pos);
+        Level().Server->SendTo(client, P, net_flags(true, true));
+    }
+
+    if (m_shield_active)
+    {
+        u_EventGen(P, GE_BURER_SHIELD, ID());
+        P.w_bool(true);
+        Level().Server->SendTo(client, P, net_flags(true, true));
+    }
+}
+
 void CBurer::face_enemy()
 {
     if (!EnemyMan.get_enemy())

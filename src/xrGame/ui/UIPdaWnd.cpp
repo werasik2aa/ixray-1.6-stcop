@@ -1164,7 +1164,7 @@ void CUIPdaWnd::UpdateRankingWnd()
         pUIRankingWnd->Update();
 }
 
-void CUIPdaWnd::PdaContentsChanged(pda_section::part type)
+void CUIPdaWnd::PdaContentsChanged(pda_section::part type, bool notify)
 {
     bool changed = true;
     bool flashHud = true;
@@ -1182,7 +1182,8 @@ void CUIPdaWnd::PdaContentsChanged(pda_section::part type)
         if (pUIDiaryWnd)
         {
             pUIDiaryWnd->AddNews();
-            pUIDiaryWnd->MarkNewsAsRead(pUIDiaryWnd->IsShown());
+            if (notify)
+                pUIDiaryWnd->MarkNewsAsRead(pUIDiaryWnd->IsShown());
         }
         if (!pUILogsWnd && !pUIDiaryWnd)
             changed = false;
@@ -1207,7 +1208,7 @@ void CUIPdaWnd::PdaContentsChanged(pda_section::part type)
         changed = false;
     }
 
-    if (!changed)
+    if (!changed || !notify)
         return;
 
     PdaState::MarkUpdated(type);

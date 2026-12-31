@@ -128,6 +128,7 @@ void CServerEntityWrapper::load(IReader &stream)
             auto ObjPtr = CSaveManager::GetInstance().EditorBeginLoad(chunk);
             auto& Obj = *ObjPtr;
             m_object->UPDATE_Serialize(Obj);
+            m_object->m_wVersion = SPAWN_VERSION;
             xr_delete(ObjPtr);
             chunk->close();
         }

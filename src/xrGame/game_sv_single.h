@@ -43,7 +43,7 @@ public:
     void on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src) override;
     void restart_simulator(const char* saved_game_name);
     CSE_ALifeDynamicObject* SpawnPlayer(ClientID id, const char* section, CSE_ALifeDynamicObject* existing);
-    CSE_ALifeDynamicObject* GetPlayer(ClientID id);
+    CSE_ALifeDynamicObject* GetPlayer(ClientID id, bool& duplicate);
     CALifeSimulator* GetAlifeSimulator() const { return m_alife_simulator; }
     void SetSpawnResourceEnabled(bool enabled) { SpawnResourceEnabled = enabled; }
 

@@ -4,6 +4,7 @@
 #include "UICellItem.h"
 #include "Actor.h"
 #include "Inventory.h"
+#include "Level.h"
 
 void CNVG::Load(const char* section)
 {
@@ -11,7 +12,6 @@ void CNVG::Load(const char* section)
     IPowerManager::SetSelfObject(cast_inventory_item(), H_Parent());
     IPowerManager::Load(section, cast_inventory_item());
     m_night_vision_effector_section = pSettings->read_if_exists<str_c>(section, "nightvision_sect", "effector_nightvision_1");
-    m_nvg_effector = Actor()->GetNightVisionEffector();
 }
 
 void CNVG::save(NET_Packet& output_packet)
@@ -47,43 +47,22 @@ void CNVG::Serialize(ISaveObject& Object)
 
 void CNVG::OnFrame()
 {
+    if (!g_pGameLevel || !Ready() || getDestroy())
+        return;
+
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    const bool local = actor && actor == Level().CurrentControlEntity();
+
+    if (!IsNvgEquiped() || !actor || (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f))
+        SetNvgEnabled(false);
+
+    IPowerManager::SetEnabled(IPowerManager::IsAllow() && IsNvgEnabled() && (OnServer() || local));
     IPowerManager::OnFrame();
 
-    if (!IsNvgEquiped())
-    {
-        SetNvgEnabled(false);
-    }
-
-    if (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)
-    {
-        SetNvgEnabled(false);
-    }
-
-    if (m_last_state != IsNvgEnabled())
-    {
-        if (IsNvgEnabled())
-        {
-            OnNvgStart();
-        }
-        else
-        {
-            OnNvgStop();
-        }
-
-        m_last_state = IsNvgEnabled();
-    }
+    if (!g_dedicated_server && local && actor == Level().CurrentViewEntity() && IsNvgEnabled())
+        OnNvgStart();
     else
-    {
-        if (IsNvgEnabled())
-        {
-            OnNvgLoop();
-        }
-    }
-
-    if (IPowerManager::IsAllow())
-    {
-        IPowerManager::SetEnabled(IsNvgEnabled());
-    }
+        OnNvgStop();
 }
 
 void CNVG::UpdateCL()
@@ -134,32 +113,53 @@ void CNVG::NVGSwitch(bool state)
 
 void CNVG::OnNvgStart()
 {
-   // Msg("NVG OnNvgStart");
-    if (!m_nvg_effector->IsActive())
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (!actor)
+        return;
+
+    CNightVisionEffector* effector = actor->GetNightVisionEffector();
+    if (!effector->IsActive())
     {
         const Fcolor Color = pSettings->read_if_exists<Fcolor>(m_night_vision_effector_section, "shader_nvg_color", Fcolor(0.3f, 1.0f, 0.2f));
-        m_nvg_effector->Start(m_night_vision_effector_section, true, Color);
+        effector->Start(m_night_vision_effector_section, true, Color);
+        m_effect_active = true;
     }
-}
-
-void CNVG::OnNvgLoop()
-{
-  //  Msg("NVG OnNvgLoop");
 }
 
 void CNVG::OnNvgStop()
 {
-  //  Msg("NVG OnNvgStop");
-    if (m_nvg_effector->IsActive())
+    if (!m_effect_active)
+        return;
+
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (actor)
     {
-        m_nvg_effector->Stop(100000.0f, true);
+        CNightVisionEffector* effector = actor->GetNightVisionEffector();
+        if (effector->IsActive())
+            effector->Stop(100000.0f, true);
     }
+
+    m_effect_active = false;
+}
+
+void CNVG::OnH_B_Independent(bool just_before_destroy)
+{
+    OnItemDrop();
+    CInventoryItemObject::OnH_B_Independent(just_before_destroy);
+}
+
+void CNVG::net_Destroy()
+{
+    OnItemDrop();
+    CInventoryItemObject::net_Destroy();
 }
 
 void CNVG::OnItemRuck()
 {
-  //  Msg("NVG OnItemRuck");
     SetNvgEquiped(false);
+    SetNvgEnabled(false);
+    IPowerManager::SetEnabled(false);
+    OnNvgStop();
 }
 
 void CNVG::OnItemToSlot()
@@ -170,8 +170,7 @@ void CNVG::OnItemToSlot()
 
 void CNVG::OnItemDrop()
 {
-   // Msg("NVG OnItemDrop");
-    SetNvgEquiped(false);
+    OnItemRuck();
 }
 
 bool CNVG::OnVNGPropertiesBoxForUsing(CUIPropertiesBox* m_UIPropertiesBox)

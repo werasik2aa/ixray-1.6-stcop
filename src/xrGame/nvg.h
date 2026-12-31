@@ -5,8 +5,6 @@
 
 // CLSID_IITEM_NIGHT_VISION D_NVG  NVG_SLOT
 
-class CNightVisionEffector;
-
 XREFLECT(LuaExport, Bases="CGameObject")
 class CNVG final :
     public CInventoryItemObject,
@@ -15,9 +13,8 @@ class CNVG final :
 private:
     bool m_equiped = false;
     bool m_is_enabled = false;
-    bool m_last_state = false;
+    bool m_effect_active = false;
     shared_str m_night_vision_effector_section;
-    CNightVisionEffector* m_nvg_effector;
 
 public:
     XPROPERTY(LuaConstructor)
@@ -29,6 +26,8 @@ public:
     virtual void Serialize(ISaveObject& Object) override;
     virtual void UpdateCL() override;
     virtual void OnFrame() override;
+    virtual void OnH_B_Independent(bool just_before_destroy) override;
+    virtual void net_Destroy() override;
 
     bool IsNvgEnabled() { return m_is_enabled; }
     void SetNvgEnabled(bool state) { m_is_enabled = state; }
@@ -38,7 +37,6 @@ public:
     shared_str GetNightVisionSection() { return m_night_vision_effector_section; }
 
     void OnNvgStart();
-    void OnNvgLoop();
     void OnNvgStop();
 
     bool StartNvg();

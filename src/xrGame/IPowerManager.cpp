@@ -48,7 +48,8 @@ void IPowerManager::Load(const char* section, CInventoryItem* iitem)
 
 PowerBank* IPowerManager::GetPowerBank()
 {
-    if (CActor* act = Actor())
+    CObject* parent = selfObject ? selfObject->cast_game_object()->H_Parent() : nullptr;
+    if (CActor* act = parent ? parent->cast_actor() : nullptr)
     {
         if (CInventoryItem* item_from_slot = act->inventory().ItemFromSlot(POWER_BANK_SLOT))
         {

@@ -81,7 +81,10 @@ void game_sv_Single::OnPlayerConnect(ClientID id_who)
     if (!client || !client->ps || client->owner)
         return;
 
-    CSE_ALifeDynamicObject* player = GetPlayer(id_who);
+    bool duplicate = false;
+    CSE_ALifeDynamicObject* player = GetPlayer(id_who, duplicate);
+    if (duplicate)
+        return;
     if (client == server().GetServerClient())
     {
         client->owner = player;
@@ -150,7 +153,7 @@ CSE_ALifeDynamicObject* game_sv_Single::SpawnPlayer(ClientID id, const char* sec
         if (!actor || !actor->g_Alive() || (Eold->owner && Eold->owner != client && Eold->owner->owner == Eold))
             return nullptr;
 
-        actor->m_guid = client->steam_id;
+        actor->m_guid = client->guid;
         if (Eold->m_bOnline)
         {
             if (server().ID_to_entity(Eold->ID) != Eold)
@@ -197,7 +200,7 @@ CSE_ALifeDynamicObject* game_sv_Single::SpawnPlayer(ClientID id, const char* sec
             // IX-Ray's native spawn path registers ALife, initializes game/story IDs and
             // generates the specific-character supplies of the loaded game edition.
             CALifeSimulatorBase::SSpawnIdentity identity;
-            identity.Guid = client->steam_id;
+            identity.Guid = client->guid;
             entity = alife().spawn_item_online(section, position, levelVertex, gameVertex, id, &identity);
         }
         else
@@ -214,7 +217,7 @@ CSE_ALifeDynamicObject* game_sv_Single::SpawnPlayer(ClientID id, const char* sec
                 actor->m_tGraphID = gameVertex;
             }
             if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(entity))
-                actor->m_guid = client->steam_id;
+                actor->m_guid = client->guid;
             entity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER | M_SPAWN_UPDATE);
             entity = spawn_end(entity, id);
         }
@@ -233,7 +236,7 @@ CSE_ALifeDynamicObject* game_sv_Single::SpawnPlayer(ClientID id, const char* sec
     return Eold;
 }
 
-CSE_ALifeDynamicObject* game_sv_Single::GetPlayer(ClientID id)
+CSE_ALifeDynamicObject* game_sv_Single::GetPlayer(ClientID id, bool& duplicate)
 {
     xrClientData* client = server().ID_to_client(id);
     if (!client)
@@ -252,25 +255,35 @@ CSE_ALifeDynamicObject* game_sv_Single::GetPlayer(ClientID id)
         return nullptr;
     }
 
-    // Steam supplies a stable identity; do not match an unauthenticated LAN client by name.
-    if (!m_alife_simulator || !client->steam_id)
+    // Steam and trusted-LAN identities occupy separate GUID ranges.
+    const u64 guid = client->guid;
+    if (!m_alife_simulator || !guid)
         return nullptr;
 
+    const bool steam = !(guid & NET_LAN_GUID_FLAG);
     string64 storyId;
-    xr_sprintf(storyId, "actor_remote_steam_%llu", static_cast<unsigned long long>(client->steam_id));
+    xr_sprintf(storyId, "actor_remote_steam_%llu", static_cast<unsigned long long>(guid));
     const shared_str identity(storyId);
+    CSE_ALifeCreatureActor* player = nullptr;
     for (const auto& entry : alife().objects().objects())
     {
         CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(entry.second);
         if (!actor || actor == alife().graph().actor())
             continue;
 
-        if (actor->m_guid == client->steam_id ||
-            (!actor->m_guid && actor->m_script_story_ID == identity))
-            return actor;
+        if (actor->m_guid != guid &&
+            !(steam && !actor->m_guid && actor->m_script_story_ID == identity))
+            continue;
+        if (player)
+        {
+            Msg("! Multiple saved actors for client [%u]", id.value());
+            duplicate = true;
+            return nullptr;
+        }
+        player = actor;
     }
 
-    return nullptr;
+    return player;
 }
 
 void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
@@ -319,6 +332,46 @@ void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
             server().SendTo(id_who, P, net_flags(true, true));
         else
             Msg("! Map location snapshot exceeds packet limit");
+
+        {
+            xrCriticalSectionGuard guard(g_gameNewsLock);
+
+            auto& news_registry = alife().registry().get<CGameNewsRegistry>();
+            GAME_NEWS_VECTOR history;
+            if (const auto* news = news_registry.object(ALife::INVALID_OBJECT_ID, true))
+                history = *news;
+            if (const auto* personal = news_registry.object(client->owner->ID, true))
+                history.insert(history.end(), personal->begin(), personal->end());
+            std::stable_sort(history.begin(), history.end(),
+                [](const GAME_NEWS_DATA& a, const GAME_NEWS_DATA& b) { return a.receive_time < b.receive_time; });
+
+            P.w_begin(M_SV_GAME_NEWS);
+            P.w_bool(true);
+            for (const GAME_NEWS_DATA& news : history)
+            {
+                const u32 size = news.news_caption.size() + news.news_text.size() + news.texture_name.size() +
+                    3 + sizeof(u8) + sizeof(u64) + sizeof(s32) + sizeof(Frect);
+                if (size + sizeof(u16) + sizeof(u8) > NET_PacketSizeLimit)
+                {
+                    Msg("! PDA news record exceeds packet limit");
+                    continue;
+                }
+                if (P.w_tell() + size > NET_PacketSizeLimit)
+                {
+                    server().SendTo(id_who, P, net_flags(true, true));
+                    P.w_begin(M_SV_GAME_NEWS);
+                    P.w_bool(false);
+                }
+                P.w_u8(news.m_type);
+                P.w_u64(news.receive_time);
+                P.w_s32(news.show_time);
+                P.w_stringZ(news.news_caption);
+                P.w_stringZ(news.news_text);
+                P.w_stringZ(news.texture_name);
+                P.w(&news.tex_rect, sizeof(Frect));
+            }
+            server().SendTo(id_who, P, net_flags(true, true));
+        }
 
         P.w_begin(M_SV_GAME_TASKS);
         if (Level().GameTaskManager()->net_Export(P))

@@ -146,7 +146,7 @@ void CLevel::OnConnectResult(NET_Packet& P)
             return;
         }
         const u32 version = P.r_u32();
-        if (version != NET_ENGINE_VERSION && !(legacy_demo && (version == 0x41540004 || version == 0x41540005)))
+        if (version != NET_ENGINE_VERSION)
         {
             m_sConnectResult = "Incompatible engine network version";
             Msg("! [connect] %s (expected %08x)", m_sConnectResult.c_str(), NET_ENGINE_VERSION);

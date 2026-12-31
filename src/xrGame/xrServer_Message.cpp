@@ -5,6 +5,9 @@
 #include "xrServer_Objects_ALife_All.h"
 #include "Level.h"
 #include "Actor.h"
+#include "eatable_item.h"
+#include "ai/monsters/poltergeist/poltergeist.h"
+#include "ai/monsters/burer/burer.h"
 #include "game_cl_base.h"
 #include "game_sv_mp.h"
 #include "game_cl_base_weapon_usage_statistic.h"
@@ -209,6 +212,45 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             Msg("* [connect] Server received M_CLIENTREADY from [%u]", sender.value());
             game->OnPlayerConnectFinished(sender);
             CL->net_Ready = true;
+
+            if (CL != SV_Client)
+            {
+                for (u32 i = 0; i < Level().Objects.o_count(); ++i)
+                {
+                    CObject* object = Level().Objects.o_get_by_iterator(i);
+                    if (!object || !object->getReady() || object->getDestroy())
+                        continue;
+
+                    if (CInventoryItem* item = object->cast_inventory_item())
+                    {
+                        if (CEatableItem* eatable = item->cast_eatable_item())
+                        {
+                            NET_Packet state;
+                            CGameObject::u_EventGen(state, GE_ITEM_UPDATE_CONDITION, object->ID());
+                            state.w_float(item->GetCondition());
+                            state.w_u8(eatable->GetRemainingUses());
+                            SendTo(sender, state, net_flags(true, true));
+                        }
+                    }
+
+                    CTelekinesis* telekinesis = nullptr;
+                    if (CPoltergeist* poltergeist = smart_cast<CPoltergeist*>(object))
+                    {
+                        poltergeist->ability()->SyncEffects(sender);
+                        telekinesis = poltergeist;
+                    }
+                    else if (CBurer* burer = smart_cast<CBurer*>(object))
+                    {
+                        burer->SyncEffects(sender);
+                        telekinesis = burer;
+                    }
+
+                    if (telekinesis)
+                        for (STelekineticObject* tele : telekinesis->get_tele_objects())
+                            if (tele->HasStartedParticles)
+                                tele->SyncParticles(sender, true);
+                }
+            }
         }
         break;
         case M_CHANGE_LEVEL:

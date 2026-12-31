@@ -180,7 +180,7 @@ IBannedClient* IPureServer::GetBannedClient(const ip_address& Address)
 void IPureServer::BanClient(IClient* C, u32 BanTime)
 {
     ip_address address{};
-    if (C && !C->steam_id && GetClientAddress(C->ID, address) && address.m_data.data)
+    if (C && (!C->guid || (C->guid & NET_LAN_GUID_FLAG)) && GetClientAddress(C->ID, address) && address.m_data.data)
         BanAddress(address, BanTime);
     else
         Msg("! Cannot ban this client by IP");
@@ -841,7 +841,20 @@ void IPureServer::OnClientDataReceived(ISteamNetworkingSockets* sockets, HSteamN
     SClientConnectData cl_data;
     cl_data.clientID = transport->id;
     if (sockets != m_pInterface)
-        cl_data.steam_id = identity.GetSteamID64();
+    {
+        cl_data.guid = identity.GetSteamID64();
+        if (!cl_data.guid || (cl_data.guid & NET_LAN_GUID_FLAG))
+        {
+            CloseConnection(sockets, connection, EDetailedReason, "Invalid Steam identity");
+            return;
+        }
+    }
+    else if (data->guid && !(data->guid & NET_LAN_GUID_FLAG))
+    {
+        SteamNetConnectionInfo_t info;
+        if (sockets->GetConnectionInfo(connection, &info) && IsTrustedLANAddress(info.m_addrRemote))
+            cl_data.guid = data->guid | NET_LAN_GUID_FLAG;
+    }
 
     if (GetClientByID(cl_data.clientID) != nullptr)
     {
@@ -958,7 +971,7 @@ bool IPureServer::DisconnectClient(IClient* client, LPCSTR detail, enmDisconnect
         return false;
 
     ip_address address{};
-    if (reason == EDetailedReason && !client->steam_id && GetClientAddress(client->ID, address) &&
+    if (reason == EDetailedReason && (!client->guid || (client->guid & NET_LAN_GUID_FLAG)) && GetClientAddress(client->ID, address) &&
         address.m_data.data && GetBannedClient(address))
     {
         reason = EPlayerBanned;

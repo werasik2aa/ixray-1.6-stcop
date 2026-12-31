@@ -107,6 +107,7 @@ struct STelekineticObject
 
     virtual void start_object_particles();
     virtual void stop_object_particles();
+    void SyncParticles(ClientID client, bool active);
 
     virtual void raise(float ph_step);
     virtual void raise_update();

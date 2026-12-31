@@ -101,13 +101,16 @@ protected:
 
 //==============================================================================
 
+// Stored guest GUIDs reserve the top bit for the unverified, LAN-only identity.
+constexpr u64 NET_LAN_GUID_FLAG = u64(1) << 63;
+
 struct SClientConnectData
 {
     ClientID clientID;
     string64 name;
     string64 pass;
     u32 process_id;
-    u64 steam_id = 0;
+    u64 guid = 0;
 
     SClientConnectData()
     {

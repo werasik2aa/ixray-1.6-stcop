@@ -1494,9 +1494,7 @@ bool CWeapon::IsUpdating()
 void CWeapon::net_Export(NET_Packet& P)
 {
     inherited::net_Export(P);
-
-    P.w_float_q8(GetCondition(),0.0f,1.0f);
-
+    P.w_float_q8(GetCondition(), 0.0f, 1.0f);
 
     u8 need_upd = IsUpdating() ? 1 : 0;
     P.w_u8(need_upd);
@@ -1515,10 +1513,9 @@ void CWeapon::net_Export(NET_Packet& P)
 void CWeapon::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-
-    float _cond;
-    P.r_float_q8(_cond, 0.0f, 1.0f);
-    SetCondition(_cond);
+    const float condition = P.r_float_q8(0.0f, 1.0f);
+    if (OnClient())
+        m_fCondition = condition;
 
     u8 flags = 0;
     P.r_u8(flags);

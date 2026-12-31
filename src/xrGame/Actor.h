@@ -215,14 +215,15 @@ protected:
     struct SDefNewsMsg{
         GAME_NEWS_DATA* news_data;
         u32 time;
+        bool broadcast;
         bool operator < (const SDefNewsMsg& other) const {return time>other.time;}
     };
     xr_vector<SDefNewsMsg> m_defferedMessages;
     xrCriticalSection DefferedMessagesLock;
     void UpdateDefferedMessages();
 public:
-    void AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay);
-    virtual void AddGameNews(GAME_NEWS_DATA& news_data);
+    void AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay, bool broadcast = false);
+    virtual void AddGameNews(GAME_NEWS_DATA& news_data, bool broadcast = false);
 protected:
     CActorStatisticMgr* m_statistic_manager;
 public:

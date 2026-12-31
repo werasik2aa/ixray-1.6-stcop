@@ -19,10 +19,13 @@ void CALifeRegistryContainer::load(IReader &file_stream)
 
     m_info_portions.load(file_stream);
     m_character_relations.load(file_stream);
-    if (current_ids)
-        m_game_news.load(file_stream);
-    else
-        m_game_news.load_legacy_object_ids(file_stream);
+    {
+        xrCriticalSectionGuard guard(g_gameNewsLock);
+        if (current_ids)
+            m_game_news.load(file_stream);
+        else
+            m_game_news.load_legacy_object_ids(file_stream);
+    }
     m_specific_characters.load(file_stream);
     m_map_locations.load(file_stream);
     m_game_tasks.load(file_stream);
@@ -39,7 +42,10 @@ void CALifeRegistryContainer::save(IWriter &memory_stream)
 
     m_info_portions.save(memory_stream);
     m_character_relations.save(memory_stream);
-    m_game_news.save(memory_stream);
+    {
+        xrCriticalSectionGuard guard(g_gameNewsLock);
+        m_game_news.save(memory_stream);
+    }
     m_specific_characters.save(memory_stream);
     m_map_locations.save(memory_stream);
     m_game_tasks.save(memory_stream);
@@ -70,6 +76,7 @@ void CALifeRegistryContainer::Serialize(ISaveObject& Object)
 
         BEGIN_CHUNK(Object,"CGameNewsRegistry")
         {
+            xrCriticalSectionGuard guard(g_gameNewsLock);
             m_game_news.serialize(Object);
         }
 

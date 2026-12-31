@@ -18,6 +18,8 @@
 ENGINE_API extern bool turn_nvg;
 ENGINE_API extern Fcolor nvg_color;
 
+static CNightVisionEffector* g_shader_nvg_owner = nullptr;
+
 int g_NightVisionProcedural = 1;
 
 bool CNightVisionEffector::IsProcedural() const
@@ -145,14 +147,18 @@ CNightVisionEffector::~CNightVisionEffector()
     m_pActor = nullptr;
     m_disabled_maps = {};
     m_bNightVisionOn = false;
-    if (ShaderNightVision)
+    if (g_shader_nvg_owner == this)
     {
+        g_shader_nvg_owner = nullptr;
         turn_nvg = false;
     }
 }
 
 void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const Fcolor& color)
 {
+    if (g_shader_nvg_owner && g_shader_nvg_owner != this)
+        g_shader_nvg_owner->Stop(100000.0f, false);
+
     nvg_color = color;
     const u32 Generation = std::min(pSettings->read_if_exists<u32>(sect, "shader_effect_range", 1u), 3u);
     ShaderNightVision = LightingModeIsDynamic() && Generation != 0;
@@ -189,6 +195,7 @@ void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const 
             nvg_color.a = Generation == 3 ? 15.0f : Generation == 2 ? 10.0f
                                                                     : 8.0f;
         }
+        g_shader_nvg_owner = this;
         turn_nvg = true;
     }
     else
@@ -209,16 +216,15 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 
     if (ShaderNightVision)
     {
-        if (turn_nvg)
+        if (g_shader_nvg_owner == this)
         {
+            g_shader_nvg_owner = nullptr;
             turn_nvg = false;
-            if (play_sound)
-            {
-                PlaySounds(eStopSound);
-            }
-
-            m_sounds.StopSound("NightVisionIdleSnd");
         }
+
+        if (play_sound)
+            PlaySounds(eStopSound);
+        m_sounds.StopSound("NightVisionIdleSnd");
         ShaderNightVision = false;
     }
     else
@@ -241,7 +247,7 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 bool CNightVisionEffector::IsActive()
 {
     CEffectorPP* pp = m_pActor->Cameras().GetPPEffector((EEffectorPPType)effNightvision);
-    return pp != nullptr || (ShaderNightVision && turn_nvg);
+    return pp != nullptr || (ShaderNightVision && g_shader_nvg_owner == this && turn_nvg);
 }
 
 void CNightVisionEffector::UpdateTargets(bool Enabled)

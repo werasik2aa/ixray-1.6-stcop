@@ -113,6 +113,17 @@ void CScriptGameObject::AddIconedTalkMessage(const char* caption, const char* te
 
     templ_name = templ_name && *templ_name ? templ_name : "iconed_answer_item";
 
+    xrCriticalSectionGuard guard(g_gameNewsLock);
+    GAME_NEWS_DATA data;
+    data.m_type = GAME_NEWS_DATA::eTalk;
+    data.news_caption = caption;
+    data.news_text = text;
+    data.texture_name = texture_name;
+    data.receive_time = Level().GetGameTime();
+    if (tex_rect)
+        data.tex_rect = *tex_rect;
+    actor->game_news_registry->registry().objects().push_back(data);
+
     if (actor != Actor())
     {
         if (!Level().Server || actor->GetNetID() == u32(-1))
@@ -186,23 +197,6 @@ bool CScriptGameObject::GiveGameNews(const char* caption, const char* news, cons
         type < GAME_NEWS_DATA::eNews || type > GAME_NEWS_DATA::eTalk)
         return false;
 
-    if (Level().Server)
-    {
-        NET_Packet P;
-        P.w_begin(M_GAME_MESSAGE);
-        P.w_bool(false);
-        P.w_bool(tex_rect != nullptr);
-        P.w_stringZ(caption);
-        P.w_stringZ(news);
-        P.w_stringZ(texture_name);
-        P.w_s32(delay);
-        P.w_s32(show_time);
-        P.w_s32(type);
-        if (tex_rect)
-            P.w(tex_rect, sizeof(Frect));
-        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
-    }
-
     // Store the broadcast news in the host player log once.
     if (Actor())
         actor = Actor();
@@ -218,9 +212,9 @@ bool CScriptGameObject::GiveGameNews(const char* caption, const char* news, cons
         data.tex_rect = *tex_rect;
 
     if (delay)
-        actor->AddGameNews_deffered(data, delay);
+        actor->AddGameNews_deffered(data, delay, true);
     else
-        actor->AddGameNews(data);
+        actor->AddGameNews(data, true);
     return true;
 }
 

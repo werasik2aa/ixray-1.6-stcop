@@ -166,7 +166,7 @@ public:
             void TrackRecord(const shared_str& level, const Fvector& position, const char* hint);
             void SetActiveSubdialog_script(const char* section) { SetActiveSubdialog((const shared_str&)section); }
     virtual bool StopAnyMove() override;
-            void PdaContentsChanged(pda_section::part type);
+            void PdaContentsChanged(pda_section::part type, bool notify = true);
 
             void UpdatePda();
             void UpdateRankingWnd();

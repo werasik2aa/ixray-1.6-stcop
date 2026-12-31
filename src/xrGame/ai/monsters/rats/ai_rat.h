@@ -378,7 +378,7 @@ public:
     virtual void OnH_B_Chield() override;
     virtual void OnH_B_Independent();
     virtual void OnH_A_Independent() override;
-    virtual void OnEvent(NET_Packet& P, u16 type) override {inherited::OnEvent(P,type);}
+    virtual void OnEvent(NET_Packet& P, u16 type) override;
     virtual bool Useful() const override;
     virtual bool UsedAI_Locations() override;
     ///////////////////////////////////////////////////////////////////////

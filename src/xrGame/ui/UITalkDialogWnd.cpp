@@ -342,6 +342,7 @@ void CUITalkDialogWnd::AddAnswer(const char* SpeakerName, const char* str, bool 
     }
     news_data.receive_time = Level().GetGameTime();
 
+    xrCriticalSectionGuard guard(g_gameNewsLock);
     Actor()->game_news_registry->registry().objects().push_back(news_data);
 }
 
@@ -352,15 +353,6 @@ void CUITalkDialogWnd::AddIconedAnswer(const char* caption, const char* text, co
     UIAnswersList->AddWindow(itm, true);
     UIAnswersList->ScrollToEnd();
 
-    GAME_NEWS_DATA news_data;
-    news_data.news_caption = caption;
-    news_data.news_text._set(text);
-
-    news_data.m_type = GAME_NEWS_DATA::eTalk;
-    news_data.texture_name = texture_name;
-    news_data.receive_time = Level().GetGameTime();
-
-    Actor()->game_news_registry->registry().objects().push_back(news_data);
 }
 
 void CUITalkDialogWnd::AddIconedAnswer(const char* text, const char* texture_name, Frect texture_rect, const char* templ_name)

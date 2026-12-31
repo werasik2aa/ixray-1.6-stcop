@@ -161,6 +161,7 @@ public:
     void OnEvent(NET_Packet& P, u16 type) override;
     void StartGravi();
     void SyncShield();
+    void SyncEffects(ClientID client);
 
     void UpdateGraviObject();
     void UpdateGraviObjectCL();

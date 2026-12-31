@@ -1,6 +1,8 @@
 #include "stdafx.h"
 
 #include "net_utils.h"
+#include <cstdio>
+#include <string_view>
 
 // ---NET_Packet
 // reading
@@ -554,4 +556,51 @@ void NET_Packet::r_stringZ_s(LPSTR string, u32 const size)
 
     R_ASSERT2(length <= size, "buffer overrun");
     r(string, length);
+}
+// A stable engine-specific identifier, not the raw OS machine ID or an authentication token.
+u64 xr_get_machine_guid()
+{
+    char machine_id[64] = {};
+#if defined(_WIN32)
+    DWORD size = sizeof(machine_id);
+    if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Cryptography", "MachineGuid",
+            RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, machine_id, &size) != ERROR_SUCCESS)
+        return 0;
+#elif defined(__linux__)
+    FILE* file = fopen("/etc/machine-id", "r");
+    if (!file)
+        file = fopen("/var/lib/dbus/machine-id", "r");
+    if (!file)
+        return 0;
+    const bool read = fgets(machine_id, sizeof(machine_id), file) != nullptr;
+    fclose(file);
+    if (!read)
+        return 0;
+#else
+    return 0;
+#endif
+
+    u64 hash = 14695981039346656037ull;
+    for (const char c : std::string_view("ixray-lan-player-v1"))
+        hash = (hash ^ u8(c)) * 1099511628211ull;
+
+    u32 digits = 0;
+    bool nonzero = false;
+    for (char c : machine_id)
+    {
+        if (!c || c == '\r' || c == '\n')
+            break;
+        if (c == '-')
+            continue;
+        if (c >= 'A' && c <= 'F')
+            c += 'a' - 'A';
+        if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f'))
+            return 0;
+        ++digits;
+        nonzero |= c != '0';
+        hash = (hash ^ u8(c)) * 1099511628211ull;
+    }
+    if (digits != 32 || !nonzero)
+        return 0;
+    return hash;
 }

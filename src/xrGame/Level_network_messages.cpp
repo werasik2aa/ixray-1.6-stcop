@@ -13,6 +13,7 @@
 #include "game_news.h"
 #include "ui/UIGameCustom.h"
 #include "ui/UITalkWnd.h"
+#include "ui/UIPdaWnd.h"
 #include "Vehicles/Car/Car.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "ai_space.h"
@@ -257,6 +258,13 @@ void CLevel::ClientReceive()
 
             if (talk_message)
             {
+                if (CActor* actor = Actor())
+                {
+                    data.m_type = GAME_NEWS_DATA::eTalk;
+                    data.receive_time = GetGameTime();
+                    actor->game_news_registry->registry().objects().push_back(data);
+                }
+
                 if (CUIGameCustom* ui = CurrentGameUI(); templ_name.size() && ui && ui->TalkMenu && ui->TalkMenu->IsActiveTalkUi())
                 {
                     if (has_rect)
@@ -281,6 +289,28 @@ void CLevel::ClientReceive()
         case M_SV_MAP_LOCATIONS:
             if (OnClient() && game_configured && ai().get_alife())
                 MapManager().net_Import(P);
+            break;
+        case M_SV_GAME_NEWS:
+            if (OnClient() && Actor())
+            {
+                auto& history = Actor()->game_news_registry->registry().objects();
+                if (P.r_bool())
+                    history.clear();
+                while (!P.r_eof())
+                {
+                    GAME_NEWS_DATA news;
+                    news.m_type = GAME_NEWS_DATA::ENewsKind(P.r_u8());
+                    news.receive_time = P.r_u64();
+                    news.show_time = P.r_s32();
+                    P.r_stringZ(news.news_caption);
+                    P.r_stringZ(news.news_text);
+                    P.r_stringZ(news.texture_name);
+                    P.r(&news.tex_rect, sizeof(Frect));
+                    history.push_back(news);
+                }
+                if (CurrentGameUI() && CurrentGameUI()->PdaMenu())
+                    CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::news, false);
+            }
             break;
         case M_SV_GAME_TASKS:
             if (OnClient() && game_configured && ai().get_alife())

@@ -17,6 +17,8 @@
 
 #include "specific_character.h"
 
+xrCriticalSection g_gameNewsLock;
+
 GAME_NEWS_DATA::GAME_NEWS_DATA()
 {
     m_type = eNews;
@@ -39,6 +41,10 @@ ISaveObject& operator<<(ISaveObject& Object, GAME_NEWS_DATA& Data)
     BEGIN_CHUNK(Object, "GAME_NEWS_DATA")
     {
         Object << Data.m_type << Data.news_caption << Data.news_text << Data.receive_time << Data.texture_name;
+        BEGIN_CHUNK(Object, "Display")
+        {
+            Object << Data.show_time << Data.tex_rect.x1 << Data.tex_rect.y1 << Data.tex_rect.x2 << Data.tex_rect.y2;
+        }
     }
     return Object;
 }

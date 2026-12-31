@@ -348,7 +348,7 @@ public:
     IC float GetCondition() const { return m_fCondition; }
     virtual float GetConditionToShow() const { return GetCondition(); }
     XPROPERTY(LuaCallable)
-    IC void SetCondition(float val) { m_fCondition = val; }
+    void SetCondition(float val);
     void ChangeCondition(float fDeltaCondition);
 
     u16 BaseSlot() const { return m_ItemCurrPlace.base_slot_id; }
@@ -379,6 +379,7 @@ protected:
     u32 m_cost = 0;
     float m_weight = 0.0f;
     float m_fCondition = 1.0f;
+    void SyncItemState();
 
     shared_str m_Description;
 
