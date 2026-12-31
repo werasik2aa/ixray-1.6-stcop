@@ -304,7 +304,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         if (!object->m_bOnline)
         {
             ai().alife().set_switch_centre(Actor()->Position());
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
             ai().alife().clear_switch_centre();
         }
         Msg("* [hud-isolation] bringing the existing ALife NPC %u ('%s') online through the stock switch: level=%u graph=%u position=[%.3f %.3f %.3f] online=%d",
@@ -323,7 +323,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
             position.x += 2.f;
             Actor()->SetActorPosition(position);
             if (!object->m_bOnline && ai().get_alife() != nullptr)
-                ai().get_alife()->update_switch();
+                ai().alife().update_switch();
             Msg("* viewer_test_dialogue: server id=%u online=%d graph=%u used-ai=%d direct-control=%d client=%p", PrimaryNpcId, object->m_bOnline, object->m_tGraphID,
                 object->used_ai_locations(), object->m_bDirectControl, Level().Objects.net_Find(PrimaryNpcId));
             return;
@@ -441,7 +441,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         PrimaryAnomalyId = object->ID;
         Actor()->SetActorPosition(object->o_Position);
         if (ai().get_alife() != nullptr)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
         Msg("* viewer_test_anomaly: existing server zone id=%u section='%s' online=%d client=%p", PrimaryAnomalyId, object->name(), object->m_bOnline, ViewerPrimaryTestDetail::FindAnomaly(PrimaryAnomalyId));
         return;
     }

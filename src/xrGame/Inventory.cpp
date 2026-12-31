@@ -599,6 +599,9 @@ bool CInventory::Slot(u16 slot_id, CInventoryItem* pIItem, bool bNotActivate, bo
 {
     VERIFY(pIItem);
 
+    if (slot_id < FirstSlot() || slot_id > LastSlot())
+        return false;
+
     if (ItemFromSlot(slot_id) == pIItem)
     {
         return false;
@@ -1542,6 +1545,12 @@ CInventoryItem* CInventory::get_object_by_id(ALife::_OBJECT_ID tObjectID)
 
 bool CInventory::Eat(CInventoryItem* pIItem)
 {
+    if (OnClient())
+    {
+        CActor* actor = m_pOwner->cast_actor();
+        return actor && actor == Level().CurrentControlEntity() && ClientEat(pIItem);
+    }
+
     if (!pIItem)
         return false;
     //установить съедобна ли вещь

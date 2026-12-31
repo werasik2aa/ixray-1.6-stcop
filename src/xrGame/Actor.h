@@ -35,6 +35,7 @@ class CGameTaskRegistryWrapper;
 class CGameNewsRegistryWrapper;
 class CCharacterPhysicsSupport;
 class CActorCameraManager;
+class CWalmarkManager;
 // refs
 class ENGINE_API CCameraBase;
 class ENGINE_API CBoneInstance;
@@ -145,6 +146,7 @@ public:
     virtual CPHDestroyable* ph_destroyable() override;
             CHolderCustom* Holder() const {return m_holder;}
     u32 GetNetID() const;
+    void SyncQuickSlot(u8 slot, shared_str section);
             CCar* GetCar() const;
             bool IsInCar() const;
             // A car may forbid weapon aiming. The weapon asks this before it
@@ -332,6 +334,10 @@ protected:
     ref_sound m_rainOnHelmetSnd = {};
 
     xr_vector<const CArtefact*> m_ArtefactsOnBelt;
+    u32 m_artefact_degradation_time = 0;
+    float m_artefact_update_time = 0.f;
+    std::unique_ptr<CWalmarkManager> m_step_wallmarks[2];
+    bool m_left_step = false;
 
 protected:
     // Death
@@ -618,6 +624,15 @@ protected:
     void CorrectActorCameraHeight(float& h);
 
     float m_CurrentFov = 0.f;
+    bool m_forced_first_eye = false;
+    float m_previous_camera_yaw = 0.f;
+    float m_previous_camera_pitch = 0.f;
+    bool m_camera_angles_initialized = false;
+    float m_idle_camera_factor = 1.f;
+    u16 old_slot = 0;
+    bool need_restore_detector = false;
+    string32 m_quick_use_slots[4] = {};
+    bool m_pda_filters[4] = {true, true, true, true};
 
     // Cameras
     CCameraBase* cameras[eacMaxCam];

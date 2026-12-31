@@ -364,7 +364,8 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Ju
         }//(mstate_real&mcAnyMove)
     }//peOnGround || peAtWall
 
-    if (IsGameTypeSingle())
+    if (IsGameTypeSingle() && !g_dedicated_server && this == Level().CurrentControlEntity() &&
+        this == Level().CurrentViewEntity())
     {
         ECamEffectorType anm_id = eCEActorMoving;
         shared_str state_anm;
@@ -450,9 +451,7 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Ju
 
         if (state_anm.size() > 0)
         { //play moving cam effect
-            CActor* control_entity = static_cast<CActor*>(Level().CurrentControlEntity());
-            R_ASSERT2(control_entity, "current control entity is nullptr");
-            CEffectorCam* ec = control_entity->Cameras().GetCamEffector(anm_id);
+            CEffectorCam* ec = Cameras().GetCamEffector(anm_id);
             if (ec == nullptr)
             {
                 string_path eff_name = {};
@@ -460,7 +459,7 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Ju
                 string_path ce_path = {};
                 string_path anm_name = {};
                 xr_strconcat(anm_name, "camera_effects\\actor_move\\", eff_name);
-                if (!control_entity->Cameras().Rig().PlayAnim(anm_name, crcMove, 1.f, false) && FS.exist(ce_path, "$game_anims$", anm_name))
+                if (!Cameras().Rig().PlayAnim(anm_name, crcMove, 1.f, false) && FS.exist(ce_path, "$game_anims$", anm_name))
                 {
                     CAnimatorCamLerpEffectorConst* e = new CAnimatorCamLerpEffectorConst();
                     float factor = 70.0f;
@@ -469,7 +468,7 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Ju
                     e->SetHudAffect(false);
                     e->SetCyclic(false);
                     e->Start(anm_name);
-                    control_entity->Cameras().AddCamEffector(e);
+                    Cameras().AddCamEffector(e);
                 }
             }
         }
@@ -748,7 +747,7 @@ bool CActor::CanMove()
 {
     if (conditions().IsCantWalk())
     {
-        if (mstate_wishful&mcAnyMove)
+        if (!g_dedicated_server && this == Level().CurrentControlEntity() && (mstate_wishful & mcAnyMove))
         {
             if (CurrentGameUI() != nullptr)
             {
@@ -759,7 +758,7 @@ bool CActor::CanMove()
     }else
     if (conditions().IsCantWalkWeight())
     {
-        if (mstate_wishful&mcAnyMove)
+        if (!g_dedicated_server && this == Level().CurrentControlEntity() && (mstate_wishful & mcAnyMove))
         {
             if (CurrentGameUI() != nullptr)
             {

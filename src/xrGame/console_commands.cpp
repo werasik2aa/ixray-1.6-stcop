@@ -3242,6 +3242,24 @@ public:
     }
 };
 
+class CCC_QuickSlot final : public CCC_String
+{
+    u8 slot;
+public:
+    CCC_QuickSlot(const char* name, u8 index) :
+        CCC_String(name, ACTOR_DEFS::g_quick_use_slots[index], sizeof(string32)), slot(index)
+    {
+    }
+
+    void Execute(const char* args) override
+    {
+        if (CActor* actor = Actor())
+            actor->SyncQuickSlot(slot, args);
+        else
+            CCC_String::Execute(args);
+    }
+};
+
 void CCC_RegisterCommands()
 {
     // options
@@ -3776,10 +3794,10 @@ void CCC_RegisterCommands()
 
     * g_last_saved_game = 0;
 
-    CMD3(CCC_String, "slot_0", g_quick_use_slots[0], 32);
-    CMD3(CCC_String, "slot_1", g_quick_use_slots[1], 32);
-    CMD3(CCC_String, "slot_2", g_quick_use_slots[2], 32);
-    CMD3(CCC_String, "slot_3", g_quick_use_slots[3], 32);
+    CMD2(CCC_QuickSlot, "slot_0", 0);
+    CMD2(CCC_QuickSlot, "slot_1", 1);
+    CMD2(CCC_QuickSlot, "slot_2", 2);
+    CMD2(CCC_QuickSlot, "slot_3", 3);
 
     CMD4(CCC_Integer, "keypress_on_start", &g_keypress_on_start, 0, 1);
 

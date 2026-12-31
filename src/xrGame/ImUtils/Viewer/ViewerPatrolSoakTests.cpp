@@ -50,7 +50,7 @@ namespace ViewerPatrolSoakDetail
         destination.y += 1.5f;
         manager->PrimaryActor->SetActorPosition(destination);
         if (ai().get_alife() != nullptr)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
     }
 
     CSE_ALifeDynamicObject* ServerObject(ALife::_OBJECT_ID id)
@@ -409,7 +409,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
     case SViewerPatrolSoakState::EStage::FindSnork:
     {
         if (wait % 60 == 0 && ai().get_alife() != nullptr)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
         CSnork* snork = ViewerPatrolSoakDetail::FindSnorkOnPath(wait != 0 && wait % 300 == 0);
         if (snork == nullptr)
         {
@@ -442,7 +442,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
         CSE_ALifeDynamicObject* serverObject = ViewerPatrolSoakDetail::ServerObject(PatrolSoak.SnorkId);
         CObject* clientObject = Level().Objects.net_Find(PatrolSoak.SnorkId);
         if (wait % 60 == 0 && ai().get_alife() != nullptr)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
         if (serverObject != nullptr && !serverObject->m_bOnline && clientObject == nullptr)
         {
             Msg("* [patrol-soak] snork offline teardown PASS: server offline and client object destroyed");
@@ -458,7 +458,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
     case SViewerPatrolSoakState::EStage::WaitOnline:
     {
         if (wait % 60 == 0 && ai().get_alife() != nullptr)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
         CObject* clientObject = Level().Objects.net_Find(PatrolSoak.SnorkId);
         CGameObject* gameObject = clientObject != nullptr ? clientObject->cast_game_object() : nullptr;
         CBaseMonster* monster = gameObject != nullptr ? gameObject->cast_base_monster() : nullptr;

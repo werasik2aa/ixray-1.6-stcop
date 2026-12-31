@@ -408,7 +408,7 @@ void CActor::BeforeCamUpdate()
     }
 
     const float baseFov = g_base_fov + m_SprintFovFactor * fSprintFactor;
-    if (IsFocused())
+    if (!g_dedicated_server && this == Level().CurrentViewEntity())
         g_fov = baseFov;
     m_CurrentFov = baseFov;
 
@@ -432,7 +432,7 @@ void CActor::BeforeCamUpdate()
 
 void CActor::AfterCamUpdate()
 {
-    if (m_holder || Level().CurrentEntity() != this)
+    if (m_holder || g_dedicated_server || Level().CurrentViewEntity() != this)
     {
         return;
     }
@@ -479,7 +479,7 @@ void CActor::UpdateLensFOV(CWeapon* wpn)
 
 void CActor::UpdateHudFov(bool FirstPersonView)
 {
-    if (this != Level().CurrentControlEntity())
+    if (g_dedicated_server || this != Level().CurrentControlEntity() || this != Level().CurrentViewEntity())
     {
         return;
     }
@@ -649,7 +649,7 @@ void CActor::cam_Update(float dt, float fFOV)
     xform.transform_tiny(CamPivot);
     fFOV = UpdateCameraFocus(CamPivot, fFOV, dt);
 
-    if (Level().CurrentEntity() == this)
+    if (!g_dedicated_server && this == Level().CurrentViewEntity())
     {
         cam_Active()->f_fov = fFOV;
         cam_Active()->Update(CamPivot, dangle);
@@ -677,21 +677,26 @@ void CActor::cam_Update(float dt, float fFOV)
         }
     }
 
-    fCurAVelocity = vPrevCamDir.sub(cam_FirstEye()->vDirection).magnitude() / Device.fTimeDelta;
+    fCurAVelocity = dt > EPS_S ? vPrevCamDir.sub(cam_FirstEye()->vDirection).magnitude() / dt : 0.f;
     vPrevCamDir = cam_FirstEye()->vDirection;
 
     // Высчитываем разницу между предыдущим и текущим Yaw \ Pitch от 1-го лица //--#SM+ Begin#--
-    float& cam_yaw_cur = cam_FirstEye()->yaw;
-    static float cam_yaw_prev = cam_yaw_cur;
+    const float cam_yaw_cur = cam_FirstEye()->yaw;
+    const float cam_pitch_cur = cam_FirstEye()->pitch;
+    if (m_camera_angles_initialized && dt > EPS_S)
+    {
+        fFPCamYawMagnitude = angle_difference_signed(m_previous_camera_yaw, cam_yaw_cur) / dt;
+        fFPCamPitchMagnitude = angle_difference_signed(m_previous_camera_pitch, cam_pitch_cur) / dt;
+    }
+    else
+    {
+        fFPCamYawMagnitude = 0.f;
+        fFPCamPitchMagnitude = 0.f;
+        m_camera_angles_initialized = true;
+    }
 
-    float& cam_pitch_cur = cam_FirstEye()->pitch;
-    static float cam_pitch_prev = cam_pitch_cur;
-
-    fFPCamYawMagnitude = angle_difference_signed(cam_yaw_prev, cam_yaw_cur) / Device.fTimeDelta; // L+ / R-
-    fFPCamPitchMagnitude = angle_difference_signed(cam_pitch_prev, cam_pitch_cur) / Device.fTimeDelta; //U+ / D-
-
-    cam_yaw_prev = cam_yaw_cur;
-    cam_pitch_prev = cam_pitch_cur;
+    m_previous_camera_yaw = cam_yaw_cur;
+    m_previous_camera_pitch = cam_pitch_cur;
     //--#SM+ End#--
 
 #ifdef DEBUG
@@ -704,7 +709,7 @@ void CActor::cam_Update(float dt, float fFOV)
 
     Cameras().UpdateFromCamera(cameras[cam_active == eacLookAt ? eacLookAt : eacFirstEye]);
 
-    if (Level().CurrentEntity() == this)
+    if (!g_dedicated_server && this == Level().CurrentViewEntity())
     {
         if (eacFirstEye == cam_active)
         {

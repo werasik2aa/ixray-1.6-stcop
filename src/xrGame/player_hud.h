@@ -1,4 +1,6 @@
 #pragma once
+
+class CActor;
 #include "firedeps.h"
 
 #include "../Include/xrRender/Kinematics.h"
@@ -811,7 +813,7 @@ public:
     void calc_transform(u16 attach_slot_idx, const Fmatrix& offset, Fmatrix& result, bool forceLegacyTransform = false);
     void tune(Fvector values);
     u32 motion_length(const MotionID& M, const CMotionDef*& md, float speed, IKinematicsAnimated* model);
-    u32 motion_length(const shared_str& anim_name, const shared_str& hud_name, const CMotionDef*& md);
+    u32 motion_length(const shared_str& anim_name, const shared_str& hud_name, const CMotionDef*& md, const CActor* actor);
     void OnMovementChanged(ACTOR_DEFS::EMoveCommand cmd) ;
     void RestoreHandBlends(const char* ignored_part);
 

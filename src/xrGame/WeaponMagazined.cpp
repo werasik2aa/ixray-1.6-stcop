@@ -51,7 +51,7 @@ namespace
 
     void SyncReloadAmmo(CWeaponMagazined& Weapon, CWeaponAmmo* Ammo, const ShotgunLoadState* LoadedAmmo = nullptr)
     {
-        if (IsGameTypeSingle() || !Level().Server)
+        if (OnClient() || !Level().Server)
         {
             return;
         }
@@ -949,7 +949,7 @@ void CWeaponMagazined::UnloadMagazine(bool spawn_ammo)
         m_bJustAfterReload = false;
     }
 
-    if (!IsGameTypeSingle())
+    if (OnServer() && !ammos_to_sync.empty())
     {
         NET_Packet P;
         CGameObject::u_EventGen(P, GE_WPN_UPDATE_AMMO, ID());
@@ -957,7 +957,8 @@ void CWeaponMagazined::UnloadMagazine(bool spawn_ammo)
         P.w_u32(ammos_to_sync.size());
         for (_it = ammos_to_sync.begin(); ammos_to_sync.end() != _it; ++_it)
         {
-            P << _it->first << _it->second;
+            P.w_object_id(_it->first);
+            P.w_u16(_it->second);
         }
         CGameObject::u_EventSend(P);
     }
@@ -1145,7 +1146,7 @@ bool CWeaponMagazined::HaveCartridgeInInventory(u8 cnt)
 
 u8 CWeaponMagazined::AddCartridge(u8 cnt)
 {
-    const bool SyncShotgunReload = !IsGameTypeSingle() && (cast_weapon_shotgun() || cast_weapon_auto_shotgun()) && !cast_weapon_rg6();
+    const bool SyncShotgunReload = (cast_weapon_shotgun() || cast_weapon_auto_shotgun()) && !cast_weapon_rg6();
     if (SyncShotgunReload && OnClient())
     {
         return 0;
@@ -3824,8 +3825,20 @@ void CWeaponMagazined::OnEvent(NET_Packet& P, u16 type)
     }break;
     case GE_WPN_UPDATE_AMMO:
     {
-        u32 count = P.r_u32();
-        for (u16 i = 0; i < count; ++i)
+        if (OnServer() || P.r_elapsed() < sizeof(u32))
+            break;
+
+        const u32 count = P.r_u32();
+        constexpr u32 ItemSize = sizeof(ALife::_OBJECT_ID) + sizeof(u16);
+        constexpr u32 LoadedAmmoSize = 2 * sizeof(u8) + 2 * sizeof(u16);
+        if (count > P.r_elapsed() / ItemSize)
+            break;
+
+        const u32 tail = P.r_elapsed() - count * ItemSize;
+        if (tail != 0 && tail != LoadedAmmoSize)
+            break;
+
+        for (u32 i = 0; i < count; ++i)
         {
             ALife::_OBJECT_ID id;
             id = P.r_object_id();
@@ -3837,8 +3850,7 @@ void CWeaponMagazined::OnEvent(NET_Packet& P, u16 type)
                 pA->SetBoxCurr(boxSize);
             }
         }
-        constexpr u32 LoadedAmmoSize = 2 * sizeof(u8) + 2 * sizeof(u16);
-        if (OnClient() && P.r_elapsed() >= LoadedAmmoSize)
+        if (tail == LoadedAmmoSize)
         {
             const u8 MagazineType = P.r_u8();
             const u16 MagazineCount = P.r_u16();

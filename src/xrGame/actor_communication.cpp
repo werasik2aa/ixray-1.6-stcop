@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "Actor.h"
+#include "xrMessages.h"
 #include "UIGameSP.h"
 #include "alife_registry_wrappers.h"
 #include "map_manager.h"
@@ -155,6 +156,8 @@ void CActor::OnDisableInfo(shared_str info_id) const
 
 void CActor::ReceivePhrase(DIALOG_SHARED_PTR& phrase_dialog)
 {
+    if (this != Actor())
+        return;
     //только если находимся в режиме single
     if (CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
         return;
@@ -207,6 +210,12 @@ void CActor::TryToTalk()
 
 void CActor::RunTalkDialog(CInventoryOwner* talk_partner, bool disable_break)
 {
+    if (talk_partner && (OnClient() || this != Actor()))
+    {
+        NetDialogRequest(talk_partner, GE_DIALOG_OPEN, disable_break);
+        return;
+    }
+
     CUIGameCustom* GameUi = CurrentGameUI();
     if (!talk_partner || !GameUi)
     {

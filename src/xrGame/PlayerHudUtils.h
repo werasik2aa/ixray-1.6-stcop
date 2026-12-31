@@ -1,6 +1,7 @@
 #pragma once
 
-float CalcMotionSpeed(const shared_str& anim_name);
+class CActor;
+float CalcMotionSpeed(const shared_str& anim_name, const CActor* actor);
 void ResetHudRetargetSources();
 
 namespace HudRotation

@@ -11,9 +11,6 @@ public:
     bool net_Relevant() override;
     void UpdateCL() override;
     void shedule_Update(u32 time_delta) override;
-    void IR_OnKeyboardHold(int dik) override;
-    void IR_OnMouseMove(int dx, int dy) override;
-    void IR_OnMouseWheel(int direction) override;
     void StopAnyMove() override;
     void PH_B_CrPr() override;
     void PH_I_CrPr() override;

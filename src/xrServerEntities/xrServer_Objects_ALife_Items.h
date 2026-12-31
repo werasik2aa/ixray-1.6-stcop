@@ -89,6 +89,9 @@ virtual CSE_Abstract *cast_abstract() override {return this;};
 virtual CSE_ALifeInventoryItem *cast_inventory_item() override {return this;};
 virtual bool Net_Relevant() override;
 virtual void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;
+#ifdef XRGAME_EXPORTS
+virtual bool keep_saved_data_anyway() const override;
+#endif
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeItemTorch,CSE_ALifeItem)

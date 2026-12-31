@@ -573,6 +573,10 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     if (!CInventoryOwner::net_Spawn(DC)) return false;
     if (!inherited::net_Spawn(DC)) return false;
 
+    if (OnClient() && this == Actor())
+        for (u32 i = 0; i < std::size(m_quick_use_slots); ++i)
+            xr_strcpy(g_quick_use_slots[i], m_quick_use_slots[i]);
+
     CSE_ALifeTraderAbstract *pTA = smart_cast<CSE_ALifeTraderAbstract*>(e);
     set_money(pTA->m_dwMoney, false);
 
@@ -1540,34 +1544,57 @@ ACTOR_DEFS::SMemoryPos*				CActor::FindMemoryPos (u32 Time)
 };
 */
 
+void CActor::SyncQuickSlot(u8 slot, shared_str section)
+{
+    if (slot >= std::size(m_quick_use_slots) || section.size() >= sizeof(m_quick_use_slots[slot]))
+        return;
+
+    const char* name = section.size() ? *section : "";
+    if (*name && (!pSettings->section_exist(name) ||
+        !pSettings->line_exist(name, "inv_grid_x") || !pSettings->line_exist(name, "inv_grid_y") ||
+        !pSettings->line_exist(name, "inv_grid_width") || !pSettings->line_exist(name, "inv_grid_height") ||
+        !pSettings->line_exist(name, "visual")))
+        return;
+
+    xr_strcpy(m_quick_use_slots[slot], name);
+    if (this != Actor())
+        return;
+
+    xr_strcpy(g_quick_use_slots[slot], name);
+    if (OnServer())
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_PLAYER_ITEM2QSLOT, ID());
+    P.w_u8(slot);
+    P.w_stringZ(name);
+    Level().Send(P, net_flags(true, true));
+}
+
 void CActor::save(NET_Packet& output_packet)
 {
     inherited::save(output_packet);
     CInventoryOwner::save(output_packet);
     output_packet.w_u8(u8(m_bOutBorder));
-    CUITaskWnd* task_wnd = HUD().GetGameUI()->PdaMenu()->pUITaskWnd;
+    const bool localActor = !g_dedicated_server && this == Actor();
+    CUIGameCustom* ui = localActor ? CurrentGameUI() : nullptr;
+    CUITaskWnd* task_wnd = ui && ui->PdaMenu() ? ui->PdaMenu()->pUITaskWnd : nullptr;
     if (task_wnd)
     {
-        output_packet.w_u8(task_wnd->IsTreasuresEnabled() ? 1 : 0);
-        output_packet.w_u8(task_wnd->IsQuestNpcsEnabled() ? 1 : 0);
-        output_packet.w_u8(task_wnd->IsSecondaryTasksEnabled() ? 1 : 0);
-        output_packet.w_u8(task_wnd->IsPrimaryObjectsEnabled() ? 1 : 0);
+        m_pda_filters[0] = task_wnd->IsTreasuresEnabled();
+        m_pda_filters[1] = task_wnd->IsQuestNpcsEnabled();
+        m_pda_filters[2] = task_wnd->IsSecondaryTasksEnabled();
+        m_pda_filters[3] = task_wnd->IsPrimaryObjectsEnabled();
     }
-    else
-    {
-        output_packet.w_u8(1);
-        output_packet.w_u8(1);
-        output_packet.w_u8(1);
-        output_packet.w_u8(1);
-    }
+    for (bool enabled : m_pda_filters)
+        output_packet.w_u8(enabled ? 1 : 0);
 
     cam_Active()->save(output_packet);
     output_packet.w_u8(cam_active);
 
-    output_packet.w_stringZ(g_quick_use_slots[0]);
-    output_packet.w_stringZ(g_quick_use_slots[1]);
-    output_packet.w_stringZ(g_quick_use_slots[2]);
-    output_packet.w_stringZ(g_quick_use_slots[3]);
+    const auto& quickSlots = localActor ? g_quick_use_slots : m_quick_use_slots;
+    for (const auto& slot : quickSlots)
+        output_packet.w_stringZ(slot);
 
     output_packet.w_u32(m_statMoneyEarned);
     output_packet.w_u32(m_statMoneySpent);
@@ -1576,7 +1603,10 @@ void CActor::save(NET_Packet& output_packet)
     output_packet.w_u32(m_statDeaths);
     output_packet.w_u32(m_statHelpWounded);
 
-    Level().MapManager().SaveSpotFilter(output_packet);
+    if (localActor)
+        Level().MapManager().SaveSpotFilter(output_packet);
+    else
+        CMapSpotFilter().Save(output_packet);
 
     //output_packet.w_u8(u8(m_inventory_disabled));
     //output_packet.w_u8(u8(m_pda_disabled));
@@ -1589,31 +1619,32 @@ void CActor::load(IReader& input_packet)
     inherited::load(input_packet);
     CInventoryOwner::load(input_packet);
     m_bOutBorder=!!(input_packet.r_u8());
-    CUITaskWnd* task_wnd = HUD().GetGameUI()->PdaMenu()->pUITaskWnd;
+    const bool localActor = !g_dedicated_server && this == Actor() &&
+        (!OnClient() || this != Level().CurrentControlEntity());
+    for (bool& enabled : m_pda_filters)
+        enabled = !!input_packet.r_u8();
+
+    CUIGameCustom* ui = localActor ? CurrentGameUI() : nullptr;
+    CUITaskWnd* task_wnd = ui && ui->PdaMenu() ? ui->PdaMenu()->pUITaskWnd : nullptr;
     if (task_wnd)
     {
-        task_wnd->TreasuresEnabled(!!input_packet.r_u8());
-        task_wnd->QuestNpcsEnabled(!!input_packet.r_u8());
-        task_wnd->SecondaryTasksEnabled(!!input_packet.r_u8());
-        task_wnd->PrimaryObjectsEnabled(!!input_packet.r_u8());
+        task_wnd->TreasuresEnabled(m_pda_filters[0]);
+        task_wnd->QuestNpcsEnabled(m_pda_filters[1]);
+        task_wnd->SecondaryTasksEnabled(m_pda_filters[2]);
+        task_wnd->PrimaryObjectsEnabled(m_pda_filters[3]);
         task_wnd->SyncLegacySpotFilters();
-    }
-    else
-    {
-        input_packet.r_u8();
-        input_packet.r_u8();
-        input_packet.r_u8();
-        input_packet.r_u8();
     }
     cam_Active()->load(input_packet);
     cam_Set(EActorCameras(input_packet.r_u8()));
 
     //need_quick_slot_reload = true;
 
-    input_packet.r_stringZ(g_quick_use_slots[0], sizeof(g_quick_use_slots[0]));
-    input_packet.r_stringZ(g_quick_use_slots[1], sizeof(g_quick_use_slots[1]));
-    input_packet.r_stringZ(g_quick_use_slots[2], sizeof(g_quick_use_slots[2]));
-    input_packet.r_stringZ(g_quick_use_slots[3], sizeof(g_quick_use_slots[3]));
+    for (u32 i = 0; i < 4; ++i)
+    {
+        input_packet.r_stringZ(m_quick_use_slots[i], sizeof(m_quick_use_slots[i]));
+        if (localActor)
+            xr_strcpy(g_quick_use_slots[i], m_quick_use_slots[i]);
+    }
 
     constexpr u32 actorStatsBlockSize = sizeof(u32) * 5 + sizeof(float);
     if (input_packet.tell() + actorStatsBlockSize <= input_packet.length())
@@ -1636,7 +1667,10 @@ void CActor::load(IReader& input_packet)
     }
     m_isMoneyStatInitialized = true;
 
-    Level().MapManager().LoadSpotFilter(input_packet);
+    if (localActor)
+        Level().MapManager().LoadSpotFilter(input_packet);
+    else
+        CMapSpotFilter().Load(input_packet);
 
     //set_inventory_disabled(!!input_packet.r_u8());
     //set_pda_disabled(!!input_packet.r_u8());
@@ -1655,30 +1689,29 @@ void CActor::Serialize(ISaveObject& Object)
         CInventoryOwner::Serialize(Object);
         Object << m_bOutBorder;
 
+        const bool localActor = !g_dedicated_server && this == Actor();
         BEGIN_CHUNK(Object,"CActor::PDA")
         {
-            CUITaskWnd* task_wnd = HUD().GetGameUI()->PdaMenu()->pUITaskWnd;
-            bool Value;
-            if (Object.IsSave()) {
-
-                Value = task_wnd->IsTreasuresEnabled();
-                Object << Value;
-                Value = task_wnd->IsQuestNpcsEnabled();
-                Object << Value;
-                Value = task_wnd->IsSecondaryTasksEnabled();
-                Object << Value;
-                Value = task_wnd->IsPrimaryObjectsEnabled();
-                Object << Value;
+            CUIGameCustom* ui = localActor ? CurrentGameUI() : nullptr;
+            CUITaskWnd* task_wnd = ui && ui->PdaMenu() ? ui->PdaMenu()->pUITaskWnd : nullptr;
+            if (Object.IsSave() && task_wnd)
+            {
+                m_pda_filters[0] = task_wnd->IsTreasuresEnabled();
+                m_pda_filters[1] = task_wnd->IsQuestNpcsEnabled();
+                m_pda_filters[2] = task_wnd->IsSecondaryTasksEnabled();
+                m_pda_filters[3] = task_wnd->IsPrimaryObjectsEnabled();
             }
-            else {
-                Object << Value;
-                task_wnd->TreasuresEnabled(Value);
-                Object << Value;
-                task_wnd->QuestNpcsEnabled(Value);
-                Object << Value;
-                task_wnd->SecondaryTasksEnabled(Value);
-                Object << Value;
-                task_wnd->PrimaryObjectsEnabled(Value);
+
+            for (bool& enabled : m_pda_filters)
+                Object << enabled;
+
+            if (!Object.IsSave() && task_wnd)
+            {
+                task_wnd->TreasuresEnabled(m_pda_filters[0]);
+                task_wnd->QuestNpcsEnabled(m_pda_filters[1]);
+                task_wnd->SecondaryTasksEnabled(m_pda_filters[2]);
+                task_wnd->PrimaryObjectsEnabled(m_pda_filters[3]);
+                task_wnd->SyncLegacySpotFilters();
             }
         }
 
@@ -1694,7 +1727,15 @@ void CActor::Serialize(ISaveObject& Object)
 
         BEGIN_CHUNK(Object,"CActor::Quickslots")
         {
-            Object << g_quick_use_slots;
+            if (Object.IsSave() && localActor)
+                for (u32 i = 0; i < 4; ++i)
+                    xr_strcpy(m_quick_use_slots[i], g_quick_use_slots[i]);
+
+            Object << m_quick_use_slots;
+
+            if (!Object.IsSave() && localActor)
+                for (u32 i = 0; i < 4; ++i)
+                    xr_strcpy(g_quick_use_slots[i], m_quick_use_slots[i]);
         }
 
         BEGIN_CHUNK(Object,"CActor::DisabledStatuses")

@@ -2315,6 +2315,7 @@ void CUIActorMenuBase::Show(bool status)
 
     if (!status)
     {
+        m_net_trade_queue.clear();
         return;
     }
 

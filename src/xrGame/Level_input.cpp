@@ -104,7 +104,7 @@ void CLevel::IR_OnMouseWheel(int direction)
     if (InputDisabled || !bReady) return;
 
     /* avo: script callback */
-    if (Actor()) Actor()->callback(GameObject::eMouseWheel)(direction);
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY())) actor->callback(GameObject::eMouseWheel)(direction);
     /* avo: end */
 
     if (CurrentGameUI() && CurrentGameUI()->IR_UIOnMouseWheel(direction)) return;
@@ -143,7 +143,7 @@ void CLevel::IR_OnMouseMove(int dx, int dy)
     if ((InputDisabled && MouseMoveDisabled) || !bReady) return;
 
     /* avo: script callback */
-    if (Actor()) Actor()->callback(GameObject::eMouseMove)(dx, dy);
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY())) actor->callback(GameObject::eMouseMove)(dx, dy);
     /* avo: end */
 
     if (CurrentGameUI() && CurrentGameUI()->IR_UIOnMouseMove(dx,dy)) return;
@@ -167,9 +167,9 @@ void CLevel::IR_OnGyroscopeMove(Fvector3 value)
     }
 
     /* avo: script callback */
-    if (Actor())
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY()))
     {
-        Actor()->callback(GameObject::eMouseMove)(value.x, value.y);
+        actor->callback(GameObject::eMouseMove)(value.x, value.y);
     }
     /* avo: end */
 
@@ -197,9 +197,9 @@ void CLevel::IR_OnTouchpadMove(Fvector2 value)
     }
 
     /* avo: script callback */
-    if (Actor())
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY()))
     {
-        Actor()->callback(GameObject::eMouseMove)(value.x, value.y);
+        actor->callback(GameObject::eMouseMove)(value.x, value.y);
     }
     /* avo: end */
 
@@ -300,8 +300,8 @@ void CLevel::IR_OnKeyboardPress(int key)
         return;
     }
 
-    if (Actor())
-        Actor()->callback(GameObject::eKeyPress)(key);
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY()))
+        actor->callback(GameObject::eKeyPress)(key);
 
     switch (_curr)
     {
@@ -714,8 +714,8 @@ void CLevel::IR_OnKeyboardRelease(int key)
 #endif //DEBUG
         ) return;
 
-    if (Actor())
-        Actor()->callback(GameObject::eKeyRelease)(key);
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY()))
+        actor->callback(GameObject::eKeyRelease)(key);
 
     if (!UIForwardsInput && CURRENT_ENTITY())
     {
@@ -746,9 +746,9 @@ void CLevel::IR_OnKeyboardHold(int key)
         return;
     }
 
-    if (Actor())
+    if (CActor* actor = smart_cast<CActor*>(CURRENT_ENTITY()))
     {
-        Actor()->callback(GameObject::eKeyHold)(key);
+        actor->callback(GameObject::eKeyHold)(key);
     }
 
 #ifdef DEBUG

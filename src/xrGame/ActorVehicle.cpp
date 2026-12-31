@@ -28,7 +28,6 @@
 #include "pch_script.h"
 #include "game_object_space.h"
 
-extern bool need_restore_detector;
 #include "script_game_object.h"
 #include "../xrScripts/script_callback_ex.h"
 

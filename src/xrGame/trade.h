@@ -51,7 +51,7 @@ public:
 
     void OnPerformTrade(u32 money_get, u32 money_put);
 
-    void TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree=false);
+    bool TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree=false);
 
     CInventoryOwner* GetPartner();
     CTrade* GetPartnerTrade();

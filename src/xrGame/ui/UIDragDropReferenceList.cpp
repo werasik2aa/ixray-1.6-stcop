@@ -64,7 +64,7 @@ bool CUIDragDropReferenceList::SetItem(CUICellItem* itm, Fvector2 abs_pos)
         }
 
         if (old_itm)
-            RemoveItem(old_itm, false);
+            inherited::RemoveItem(old_itm, false);
         SetItem(itm, dest_cell_pos);
     }
 
@@ -100,7 +100,7 @@ bool CUIDragDropReferenceList::SetItemAtQuickSlotCell(CUICellItem* itm, u8 slotI
 
         if (old_itm != nullptr)
         {
-            RemoveItem(old_itm, false);
+            inherited::RemoveItem(old_itm, false);
         }
         SetItem(itm, dest_cell_pos);
     }
@@ -167,7 +167,8 @@ CUICellItem* CUIDragDropReferenceList::RemoveItem(CUICellItem* itm, bool force_r
     if (vec2.x!=-1&&vec2.y!=-1)
     {
         u8 index = u8(vec2.x);
-        xr_strcpy(ACTOR_DEFS::g_quick_use_slots[index], "");
+        if (CActor* actor = Actor())
+            actor->SyncQuickSlot(index, "");
         m_references[index]->SetTextureColor(color_rgba(255,255,255,0));
     }
     inherited::RemoveItem(itm, force_root);
@@ -243,17 +244,12 @@ void CUIDragDropReferenceList::OnItemDBClick(CUIWindow* w, void* pData)
     if (it != m_references.end())
     {
         u8 index = u8(it - m_references.begin());
-        CObject* current_entity = Level().CurrentViewEntity();
-        if (CActor* actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr)
+        if (CActor* actor = Actor())
         {
-            CInventoryItem* itm = actor->inventory().GetAny(ACTOR_DEFS::g_quick_use_slots[index]);
-            if (itm)
-            {
-                inherited::RemoveItem(GetCellAt(Ivector2().set(index, 0)).m_item, false);
-            }
+            if (CUICellItem* item = GetCellAt(Ivector2().set(index, 0)).m_item)
+                inherited::RemoveItem(item, false);
+            actor->SyncQuickSlot(index, "");
         }
-
-        xr_strcpy(ACTOR_DEFS::g_quick_use_slots[index], "");
         (*it)->SetTextureColor(color_rgba(255, 255, 255, 0));
     }
 }
@@ -278,8 +274,7 @@ void CUIDragDropReferenceList::OnItemDrop(CUIWindow* w, void* pData)
         return;
     }
 
-    CObject* current_entity = Level().CurrentViewEntity();
-    if (CActor* actor = current_entity != nullptr ? current_entity->cast_actor() : nullptr)
+    if (CActor* actor = Actor())
     {
         Ivector2 vec = PickCell(GetUICursor().GetCursorPosition());
         if (vec.x != -1 && vec.y != -1)
@@ -288,9 +283,12 @@ void CUIDragDropReferenceList::OnItemDrop(CUIWindow* w, void* pData)
             if (vec2.x != -1 && vec2.y != -1)
             {
                 u8 index = u8(vec2.x);
-                shared_str tmp = ACTOR_DEFS::g_quick_use_slots[vec.x];
-                xr_strcpy(ACTOR_DEFS::g_quick_use_slots[vec.x], ACTOR_DEFS::g_quick_use_slots[index]);
-                xr_strcpy(ACTOR_DEFS::g_quick_use_slots[index], tmp.c_str());
+                if (index != vec.x)
+                {
+                    shared_str tmp = ACTOR_DEFS::g_quick_use_slots[vec.x];
+                    actor->SyncQuickSlot(u8(vec.x), ACTOR_DEFS::g_quick_use_slots[index]);
+                    actor->SyncQuickSlot(index, tmp);
+                }
                 ReloadReferences(actor);
                 return;
             }

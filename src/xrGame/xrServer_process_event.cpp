@@ -3,6 +3,7 @@
 #include "xrServer.h"
 #include "xrMessages.h"
 #include "xrServer_Objects_ALife_All.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "Level.h"
 #include "game_cl_base.h"
 #include "game_sv_mp.h"
@@ -171,24 +172,84 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             }
             break;
         }
-        case GE_ZONE_STATE_CHANGE:
-        case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
+        case GE_PLAYER_ITEM2QSLOT:
+        {
+            xrClientData* client = ID_to_client(sender);
+            if (!client || !client->net_Ready || !client->net_Accepted ||
+                client->owner != receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
+                break;
+
+            if (P.r_elapsed() < 2 || P.r_elapsed() > 1 + sizeof(string32))
+                break;
+
+            const u32 position = P.r_tell();
+            const u8 slot = P.r_u8();
+            const char* section = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (slot >= 4 || memchr(section, 0, P.r_elapsed()) != section + P.r_elapsed() - 1)
+                break;
+
+            P.r_seek(position);
+            Level().cl_Process_Event(destination, type, P);
+            break;
+        }
         case GEG_PLAYER_ITEM2SLOT:
         case GEG_PLAYER_ITEM2BELT:
         case GEG_PLAYER_ITEM2RUCK:
+        {
+            const u32 size = sizeof(ALife::_OBJECT_ID) + (type == GEG_PLAYER_ITEM2SLOT ? sizeof(u16) : 0);
+            if (!receiver || !SV_Client || P.r_elapsed() != size)
+                break;
+
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                    break;
+            }
+
+            CSE_Abstract* item = ID_to_entity(P.r_object_id());
+            if (!item || item->ID_Parent != destination || !item->cast_inventory_item())
+                break;
+
+            SendTo(SV_Client->ID, P, MODE);
+        }
+        break;
+        case GE_ZONE_STATE_CHANGE:
+        case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         case GE_GRENADE_EXPLODE:
         case GE_WPN_UNLOAD_AMMO:
-        case GE_WPN_UPDATE_AMMO:
-        case GEG_PLAYER_START_HUD_ANIMATOR:
         {
             SendBroadcast(BroadcastCID, P, MODE);
         }
         break;
+        case GEG_PLAYER_START_HUD_ANIMATOR:
+            if (fromHost && receiver && receiver->owner && !P.r_eof())
+                SendTo(receiver->owner->ID, P, MODE);
+            break;
+        case GE_WPN_UPDATE_AMMO:
+            if (fromHost && SV_Client)
+                SendBroadcast(SV_Client->ID, P, MODE);
+            break;
         case GEG_PLAYER_ACTIVATEARTEFACT:
         {
-            Process_event_activate(P, sender, timestamp, destination, P.r_object_id(), true);
-            break;
-        };
+            if (!receiver || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
+                break;
+
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                    break;
+            }
+
+            const ALife::_OBJECT_ID item_id = P.r_object_id();
+            CSE_Abstract* item = ID_to_entity(item_id);
+            if (!smart_cast<CSE_ALifeItemArtefact*>(item) || item->ID_Parent != destination)
+                break;
+
+            Process_event_activate(P, sender, timestamp, destination, item_id, true);
+        }
+        break;
         case GE_INV_ACTION:
         {
             xrClientData* CL = ID_to_client(sender);
@@ -220,6 +281,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (!CL || (CL != SV_Client && (!CL->net_Accepted ||
                 (type != GE_TRADE_BUY && receiver->owner != CL))))
                 break;
+            if (IsGameTypeSingle() && type == GE_TRADE_BUY && CL != SV_Client && CL->owner != receiver)
+            {
+                CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(receiver);
+                if ((creature && creature->g_Alive()) || smart_cast<CSE_ALifeTrader*>(receiver) ||
+                    receiver->m_tClassID == CLSID_TRADE_STORAGE_BOX)
+                    break;
+            }
             Process_event_ownership(P, sender, destination, type == GE_OWNERSHIP_TAKE_MP_FORCED);
             break;
         }
@@ -236,6 +304,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             {
                 CSE_Abstract* parent = ID_to_entity(receiver->ID_Parent);
                 if (!parent || parent->owner != CL)
+                    break;
+            }
+            if (IsGameTypeSingle() && type == GE_TRADE_SELL && CL != SV_Client && CL->owner != receiver)
+            {
+                CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(receiver);
+                if ((creature && creature->g_Alive()) || smart_cast<CSE_ALifeTrader*>(receiver) ||
+                    receiver->m_tClassID == CLSID_TRADE_STORAGE_BOX)
                     break;
             }
             Process_event_reject(P, sender, timestamp, destination, P.r_object_id());
@@ -492,6 +567,29 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 #endif
         }
         break;
+        case GE_DIALOG_OPEN:
+        case GE_DIALOG_SELECT:
+        case GE_DIALOG_CLOSE:
+        case GE_TRADE_TECHNIC_OPEN:
+        case GE_TRADE_ITEM_SELLBUY:
+        {
+            xrClientData* CL = ID_to_client(sender);
+            if (!receiver || !SV_Client || !CL || CL == SV_Client || !CL->net_Ready ||
+                !CL->net_Accepted || CL->owner != receiver)
+                break;
+
+            u32 expected = sizeof(ALife::_OBJECT_ID);
+            if (type == GE_DIALOG_SELECT)
+                expected += sizeof(u32) + sizeof(u16);
+            else if (type == GE_DIALOG_OPEN || type == GE_TRADE_TECHNIC_OPEN)
+                expected += sizeof(u8);
+            else if (type == GE_TRADE_ITEM_SELLBUY)
+                expected += sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8);
+
+            if (P.r_elapsed() == expected)
+                SendTo(SV_Client->ID, P, MODE);
+        }
+        break;
         case GEG_PLAYER_ACTIVATE_SLOT:
         {
             if (!receiver || !SV_Client || P.r_elapsed() != sizeof(u16))
@@ -509,6 +607,20 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GEG_PLAYER_ITEM_EAT:
         {
+            if (!receiver || !SV_Client || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
+                break;
+
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                    break;
+            }
+
+            CSE_Abstract* item = ID_to_entity(P.r_object_id());
+            if (!item || item->ID_Parent != destination)
+                break;
+
             SendTo(SV_Client->ID, P, net_flags(true, true));
 #ifdef SLOW_VERIFY_ENTITIES
             VERIFY(verify_entities());
@@ -517,10 +629,9 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GEG_PLAYER_USE_BOOSTER:
         {
-            if (receiver && receiver->owner && (receiver->owner != SV_Client))
+            if (fromHost && receiver && receiver->owner && receiver->owner != SV_Client &&
+                P.r_elapsed() == sizeof(ALife::_OBJECT_ID))
             {
-                NET_Packet tmp_packet;
-                CGameObject::u_EventGen(tmp_packet, GEG_PLAYER_USE_BOOSTER, receiver->ID);
                 SendTo(receiver->owner->ID, P, net_flags(true, true));
             }
         }
@@ -556,12 +667,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             SendBroadcast(BroadcastCID, P, MODE);
             break;
         }
+        case GE_STALKER_DIALOG:
+            if (fromHost)
+                SendBroadcast(BroadcastCID, P, MODE);
+            break;
         case GE_STALKER_ANIMATION:
             if (fromHost && SV_Client)
                 SendBroadcast(SV_Client->ID, P, MODE);
-            break;
-        case GE_STALKER_DIALOG:
-            SendBroadcast(BroadcastCID, P, MODE);
             break;
         case GE_FREEZE_OBJECT:
         {

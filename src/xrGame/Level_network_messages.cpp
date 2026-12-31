@@ -8,6 +8,9 @@
 //#include "Physics.h"
 #include "xrServer.h"
 #include "Actor.h"
+#include "game_news.h"
+#include "ui/UIGameCustom.h"
+#include "ui/UITalkWnd.h"
 #include "Vehicles/Car/Car.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "ai_space.h"
@@ -230,6 +233,59 @@ void CLevel::ClientReceive()
         {
             if (OnClient() && ai().get_alife())
                 ai().alife().net_Import(P);
+            break;
+        }
+        case M_COOP_DIALOG:
+            if (OnClient() && CurrentGameUI() && CurrentGameUI()->TalkMenu)
+                CurrentGameUI()->TalkMenu->net_Import(P);
+            break;
+        case M_GAME_MESSAGE:
+        {
+            const bool talk_message = P.r_bool();
+            const bool has_rect = P.r_bool();
+            GAME_NEWS_DATA data;
+            P.r_stringZ(data.news_caption);
+            P.r_stringZ(data.news_text);
+            P.r_stringZ(data.texture_name);
+
+            shared_str templ_name;
+            s32 delay = 0;
+            if (talk_message)
+                P.r_stringZ(templ_name);
+            else
+            {
+                delay = P.r_s32();
+                const s32 show_time = P.r_s32();
+                const s32 type = P.r_s32();
+                if (delay < 0 || show_time < 0 || type < GAME_NEWS_DATA::eNews || type > GAME_NEWS_DATA::eTalk)
+                    break;
+
+                data.m_type = GAME_NEWS_DATA::ENewsKind(type);
+                if (show_time)
+                    data.show_time = show_time;
+            }
+
+            if (has_rect)
+                P.r(&data.tex_rect, sizeof(Frect));
+            R_ASSERT(P.r_eof());
+
+            if (talk_message)
+            {
+                if (CUIGameCustom* ui = CurrentGameUI(); templ_name.size() && ui && ui->TalkMenu && ui->TalkMenu->IsActiveTalkUi())
+                {
+                    if (has_rect)
+                        ui->TalkMenu->AddIconedMessage(*data.news_text, *data.texture_name, data.tex_rect, *templ_name);
+                    else
+                        ui->TalkMenu->AddIconedMessage(*data.news_caption, *data.news_text, *data.texture_name, *templ_name);
+                }
+            }
+            else if (CActor* actor = Actor())
+            {
+                if (delay)
+                    actor->AddGameNews_deffered(data, delay);
+                else
+                    actor->AddGameNews(data);
+            }
             break;
         }
         case M_SV_STORY_IDS:

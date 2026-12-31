@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
-#include "xrServer_Objects_ALife.h"
+#include "xrServer_Objects_ALife_All.h"
 #include "alife_simulator.h"
 #include "alife_schedule_registry.h"
 #include "alife_graph_registry.h"
@@ -230,14 +230,24 @@ void CSE_ALifeInventoryBox::add_offline(const bool& update_registries)
     CSE_ALifeDynamicObjectVisual::add_offline(update_registries);
 }
 
+bool CSE_ALifeItem::keep_saved_data_anyway() const
+{
+    if (!m_alife_simulator || ID_Parent == ALife::INVALID_OBJECT_ID)
+        return false;
+
+    return smart_cast<CSE_ALifeCreatureActor*>(alife().objects().object(ID_Parent, true)) != nullptr;
+}
+
 void CSE_ALifeDynamicObject::clear_client_data()
 {
+    if (keep_saved_data_anyway())
+        return;
+
 #ifdef DEBUG
     if (!client_data.empty())
         Msg("CSE_ALifeDynamicObject::switch_offline: client_data is cleared for [%d][%s]",ID,name_replace());
 #endif // DEBUG
-    if (!keep_saved_data_anyway())
-        client_data.clear();
+    client_data.clear();
 }
 
 void CSE_ALifeDynamicObject::on_failed_switch_online()

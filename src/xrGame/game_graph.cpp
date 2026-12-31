@@ -336,7 +336,7 @@ bool CGameGraph::AppendLevelVertices(
                 Error = "AppendLevelVertices: no alife simulator";
                 return false;
             }
-            const shared_str& SpawnName = ai().get_alife()->spawns().get_spawn_name();
+            const shared_str& SpawnName = ai().alife().spawns().get_spawn_name();
             if (!SpawnName.size() || !FS.exist(SpawnPath, "$game_spawn$", *SpawnName, ".spawn"))
             {
                 Error = "AppendLevelVertices: cannot resolve the active spawn file";

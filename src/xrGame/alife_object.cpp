@@ -19,7 +19,7 @@ void CSE_ALifeObject::spawn_supplies()
 {
     spawn_supplies(*m_ini_string);
 
-    if (ai().get_alife()->objects().object(ID, true))
+    if (ai().alife().objects().object(ID, true))
     {
         spawn_build();
     }
@@ -43,7 +43,7 @@ void CSE_ALifeObject::spawn_build(const char* build)
         return;
     }
 
-    if (ID_Parent != ALife::_OBJECT_ID(-1) && smart_cast<CSE_ALifeInventoryItem*>(ai().get_alife()->objects().object(ID_Parent, true)))
+    if (ID_Parent != ALife::_OBJECT_ID(-1) && smart_cast<CSE_ALifeInventoryItem*>(ai().alife().objects().object(ID_Parent, true)))
     {
         return;
     }

@@ -1788,6 +1788,15 @@ bool CSE_ALifeCreatureActor::Net_Relevant()
     return true;
 }
 
+CSE_ALifeCreatureActorMP::CSE_ALifeCreatureActorMP(const char* section) : CSE_ALifeCreatureActor(section)
+{
+}
+
+bool CSE_ALifeCreatureActorMP::Net_Relevant()
+{
+    return m_bOnline;
+}
+
 
 
 void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)

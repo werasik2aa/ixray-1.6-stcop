@@ -230,7 +230,7 @@ void CObjectFactory::register_classes()
     add<CUIGameCTA> (CLSID_GAME_UI_CAPTURETHEARTEFACT ,"game_ui_capture_the_artefact");
 
 #	ifndef NO_SINGLE
-    ADD_MP(CActorMP,CActorMP,CSE_ALifeCreatureActor,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
+    ADD_MP(CActorMP,CActorMP,CSE_ALifeCreatureActorMP,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
 #	else // #ifndef NO_SINGLE
         ADD(CActorMP,CSE_ActorMP ,CLSID_OBJECT_ACTOR ,"actor");
 #	endif // #ifndef NO_SINGLE

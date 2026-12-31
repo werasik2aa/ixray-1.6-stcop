@@ -22,6 +22,8 @@
 #include "game_base_space.h"
 #include "xrServer.h"
 #include "xrServer_Objects.h"
+#include "ui/UIGameCustom.h"
+#include "ui/UIActorMenuBase.h"
 #include "Vehicles/Car/Car.h"
 #include "../xrEngine/Engine.h"
 #ifdef DEBUG
@@ -36,6 +38,25 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     ALife::_OBJECT_ID id;
     switch (type)
     {
+    case GE_TRADE_ITEM_SELLBUY:
+        if (OnServer())
+            NetDialogEvent(P, type);
+        else if (this == Actor() && P.r_elapsed() == 2 * sizeof(ALife::_OBJECT_ID) + sizeof(u8))
+        {
+            const ALife::_OBJECT_ID partner = P.r_object_id();
+            const ALife::_OBJECT_ID item = P.r_object_id();
+            const bool accepted = P.r_bool();
+            if (CurrentGameUI() && CurrentGameUI()->GetTradeMenu())
+                CurrentGameUI()->GetTradeMenu()->OnTradeResult(partner, item, accepted);
+        }
+        break;
+    case GE_DIALOG_OPEN:
+    case GE_DIALOG_SELECT:
+    case GE_DIALOG_CLOSE:
+    case GE_TRADE_TECHNIC_OPEN:
+        if (OnServer())
+            NetDialogEvent(P, type);
+        break;
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {
@@ -230,18 +251,13 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         break;
     case GEG_PLAYER_START_HUD_ANIMATOR:
     {
+        if (this != Level().CurrentControlEntity() || g_dedicated_server || !g_Alive() || !HudAnimator() || P.r_eof())
+            break;
+
         shared_str animator_section;
         P.r_stringZ(animator_section);
-
-        if (!g_Alive())
-        {
-            break;
-        }
-
-        if (HudAnimator())
-        {
+        if (animator_section.size())
             HudAnimator()->ItemAnimator()->StartAnimator(animator_section);
-        }
     }
     break;
     case GEG_PLAYER_ITEM2SLOT:
@@ -250,43 +266,77 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GEG_PLAYER_ITEM_EAT:
     case GEG_PLAYER_ACTIVATEARTEFACT:
     {
-        id = P.r_object_id();
-        CObject* Obj = Level().Objects.net_Find(id);
-        if (!Obj || Obj->getDestroy())
+        const u32 size = sizeof(ALife::_OBJECT_ID) + (type == GEG_PLAYER_ITEM2SLOT ? sizeof(u16) : 0);
+        if (P.r_elapsed() != size || (OnServer() && !g_Alive()))
             break;
 
-        if (!IsGameTypeSingle() && !g_Alive())
-        {
-            Msg("! WARNING: dead player [%d][%s] can't use items [%d][%s]",
-                ID(), Name(), Obj->ID(), Obj->cNameSect().c_str());
+        id = P.r_object_id();
+        CObject* Obj = Level().Objects.net_Find(id);
+        if (!Obj || Obj->getDestroy() || Obj->H_Parent() != this)
             break;
-        }
 
         CInventoryItem* item = Obj->cast_inventory_item();
         if (!item)
             break;
 
-        switch (type)
+        if (type == GEG_PLAYER_ACTIVATEARTEFACT)
         {
-        case GEG_PLAYER_ACTIVATEARTEFACT:
-            if (CArtefact* artefact = Obj->cast_artefact())
+            if (CArtefact* artefact = Obj->cast_artefact(); artefact && artefact->CanBeActivated())
                 artefact->ActivateArtefact();
             break;
-        case GEG_PLAYER_ITEM2SLOT:
-            inventory().Slot(P.r_u16(), item);
+        }
+
+        if (type == GEG_PLAYER_ITEM_EAT)
+        {
+            if (g_Alive() && OnServer())
+                inventory().Eat(item);
             break;
+        }
+
+        bool placed = false;
+        u16 slot = NO_ACTIVE_SLOT;
+        switch (type)
+        {
+        case GEG_PLAYER_ITEM2SLOT:
+        {
+            slot = P.r_u16();
+            if (slot < inventory().FirstSlot() || slot > inventory().LastSlot())
+                break;
+
+            CInventoryItem* occupied = inventory().ItemFromSlot(slot);
+            placed = occupied == item || (!occupied && inventory().Slot(slot, item, false, OnClient()));
+        }
+        break;
         case GEG_PLAYER_ITEM2BELT:
-            inventory().Belt(item);
+            placed = inventory().InBelt(item) || inventory().Belt(item, OnClient());
             break;
         case GEG_PLAYER_ITEM2RUCK:
-            inventory().Ruck(item);
+            placed = inventory().InRuck(item) || inventory().Ruck(item, OnClient());
             break;
-        case GEG_PLAYER_ITEM_EAT:
-            inventory().Eat(item);
-            break;
+        }
+
+        if (placed && OnServer())
+        {
+            NET_Packet packet;
+            u_EventGen(packet, type, ID());
+            packet.w_object_id(id);
+            if (type == GEG_PLAYER_ITEM2SLOT)
+                packet.w_u16(slot);
+            Level().Server->SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
         }
     }
     break;
+    case GE_PLAYER_ITEM2QSLOT:
+    {
+        if (OnServer())
+        {
+            const u8 slot = P.r_u8();
+            shared_str section;
+            P.r_stringZ(section);
+            SyncQuickSlot(slot, section);
+        }
+        break;
+    }
     case GEG_PLAYER_ACTIVATE_SLOT:
         {
             if (OnServer() && P.r_elapsed() == sizeof(u16))

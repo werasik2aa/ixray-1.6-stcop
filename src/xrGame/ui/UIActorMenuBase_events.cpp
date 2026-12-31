@@ -106,7 +106,7 @@ void CUIActorMenuBase::SendEvent_Item2Slot(CInventoryItem* pItem, ALife::_OBJECT
     }
 
     NET_Packet P;
-    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2SLOT, pItem->object().H_Parent()->ID());
+    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2SLOT, recipient);
     P.w_object_id(pItem->object().ID());
     P.w_u16(slot_id);
     CGameObject::u_EventSend(P);
@@ -127,7 +127,7 @@ void CUIActorMenuBase::SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT
     }
 
     NET_Packet P;
-    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2BELT, pItem->object().H_Parent()->ID());
+    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2BELT, recipient);
     P.w_object_id(pItem->object().ID());
     CGameObject::u_EventSend(P);
     clear_highlight_lists();
@@ -147,7 +147,7 @@ void CUIActorMenuBase::SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT
     }
 
     NET_Packet P;
-    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2RUCK, pItem->object().H_Parent()->ID());
+    CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2RUCK, recipient);
     P.w_object_id(pItem->object().ID());
     CGameObject::u_EventSend(P);
     clear_highlight_lists();
@@ -792,6 +792,12 @@ void CUIActorMenuBase::DonateCurrentItem(CUICellItem* cell_item)
         return;
     //-Alundaio
 
+    if (OnClient())
+    {
+        QueueNetTrade(item, true, true);
+        return;
+    }
+
     CUICellItem* itm = invlist->RemoveItem(cell_item, false);
 
     GetPartnerTrade()->TransferItem(item, true, true);
@@ -1248,7 +1254,7 @@ bool CUIActorMenuBase::ToActorTrade(CUICellItem* itm, bool b_use_cursor_pos)
         }else
             new_owner = GetTradeActorList();
 
-        if (IsGameTypeSingle() && old_owner_type != iActorBag)
+        if (OnServer() && IsGameTypeSingle() && old_owner_type != iActorBag)
         {
             GetInventoryOwner()->inventory().Ruck(iitem, false);
         }
@@ -1484,7 +1490,8 @@ bool CUIActorMenuBase::ToDeadBodyBag(CUICellItem* itm, bool b_use_cursor_pos)
 
 bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
 {
-    if (!itm || !m_pQuickSlot)
+    CActor* actor = Actor();
+    if (!actor || GetInventoryOwner() != actor || !itm || !m_pQuickSlot)
         return false;
     CInventoryItem* iitem = (CInventoryItem*)itm->m_pData;
     CEatableItemObject* eat_item = smart_cast<CEatableItemObject*>(iitem);
@@ -1504,7 +1511,7 @@ bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
     CUICellItem* slotCellItem = create_cell_item(iitem);
     if (m_pQuickSlot->SetItem(slotCellItem, GetUICursor().GetCursorPosition()))
     {
-        xr_strcpy(ACTOR_DEFS::g_quick_use_slots[slot_idx], iitem->m_section_id.c_str());
+        actor->SyncQuickSlot(slot_idx, iitem->m_section_id);
         return false;
     }
 
@@ -1514,7 +1521,8 @@ bool CUIActorMenuBase::ToQuickSlot(CUICellItem* itm)
 
 bool CUIActorMenuBase::ToQuickSlotAt(CUICellItem* itm, u8 slotIndex)
 {
-    if (!itm || !GetInventoryOwner() || !m_pQuickSlot || slotIndex > 3)
+    CActor* actor = Actor();
+    if (!actor || GetInventoryOwner() != actor || !itm || !m_pQuickSlot || slotIndex > 3)
     {
         return false;
     }
@@ -1545,7 +1553,7 @@ bool CUIActorMenuBase::ToQuickSlotAt(CUICellItem* itm, u8 slotIndex)
     CUICellItem* slotCellItem = create_cell_item(iitem);
     if (m_pQuickSlot->SetItemAtQuickSlotCell(slotCellItem, slotIndex))
     {
-        xr_strcpy(ACTOR_DEFS::g_quick_use_slots[slotIndex], iitem->m_section_id.c_str());
+        actor->SyncQuickSlot(slotIndex, iitem->m_section_id);
         return true;
     }
 
@@ -1558,11 +1566,27 @@ void CUIActorMenuBase::TransferItems(CUIDragDropListEx* pSellList, CUIDragDropLi
     if (!IsGameTypeSingle())
         return;
 
+    if (OnClient())
+    {
+        for (u32 i = 0; i < pSellList->ItemsCount(); ++i)
+        {
+            CUICellItem* cell = pSellList->GetItemIdx(i);
+            QueueNetTrade(static_cast<CInventoryItem*>(cell->m_pData), bBuying);
+            for (u32 j = 0; j < cell->ChildsCount(); ++j)
+                QueueNetTrade(static_cast<CInventoryItem*>(cell->Child(j)->m_pData), bBuying);
+        }
+        return;
+    }
+
     while (pSellList->ItemsCount())
     {
         CUICellItem* cell_item = pSellList->RemoveItem(pSellList->GetItemIdx(0), false);
         CInventoryItem* item = (CInventoryItem*)cell_item->m_pData;
-        pTrade->TransferItem(item, bBuying);
+        if (!pTrade->TransferItem(item, bBuying))
+        {
+            pSellList->SetItem(cell_item);
+            break;
+        }
 
         if (bBuying)
         {
@@ -1580,4 +1604,84 @@ void CUIActorMenuBase::TransferItems(CUIDragDropListEx* pSellList, CUIDragDropLi
     }
     pTrade->pThis.inv_owner->set_money(pTrade->pThis.inv_owner->get_money(), true);
     pTrade->pPartner.inv_owner->set_money(pTrade->pPartner.inv_owner->get_money(), true);
+}
+
+void CUIActorMenuBase::QueueNetTrade(CInventoryItem* item, bool buying, bool free)
+{
+    if (!item || !GetPartnerTrade())
+        return;
+    const ALife::_OBJECT_ID id = item->object_id();
+    for (const NetTradeRequest& request : m_net_trade_queue)
+        if (request.item == id)
+            return;
+
+    const bool idle = m_net_trade_queue.empty();
+    m_net_trade_queue.push_back({id, buying, free});
+    if (idle)
+        SendNextNetTrade();
+}
+
+void CUIActorMenuBase::SendNextNetTrade()
+{
+    if (!IsShown() || GetMenuMode() != mmTrade || !GetPartnerTrade())
+    {
+        m_net_trade_queue.clear();
+        return;
+    }
+
+    while (!m_net_trade_queue.empty())
+    {
+        const NetTradeRequest& request = m_net_trade_queue.front();
+        CObject* object = Level().Objects.net_Find(request.item);
+        CInventoryItem* item = object ? object->cast_inventory_item() : nullptr;
+        if (item)
+        {
+            GetPartnerTrade()->TransferItem(item, request.buying, request.free);
+            return;
+        }
+        m_net_trade_queue.pop_front();
+    }
+}
+
+void CUIActorMenuBase::OnTradeResult(ALife::_OBJECT_ID partner, ALife::_OBJECT_ID item_id, bool accepted)
+{
+    if (!IsShown() || GetMenuMode() != mmTrade || !GetPartner() || GetPartner()->object_id() != partner ||
+        m_net_trade_queue.empty() || m_net_trade_queue.front().item != item_id)
+        return;
+
+    m_net_trade_queue.pop_front();
+    SetCurrentItem(nullptr);
+    {
+        CUIDragDropListEx* lists[] = {GetTradeActorList(), GetTradePartnerList()};
+        CUIDragDropListEx* bags[] = {GetTradeActorBagList(), GetTradePartnerBagList()};
+        for (u32 n = 0; n < 2; ++n)
+        {
+            for (u32 i = 0; i < lists[n]->ItemsCount(); ++i)
+            {
+                CUICellItem* cell = lists[n]->GetItemIdx(i);
+                CUICellItem* found = nullptr;
+                if (static_cast<CInventoryItem*>(cell->m_pData)->object_id() == item_id)
+                    found = cell;
+                else
+                {
+                    for (u32 j = 0; j < cell->ChildsCount(); ++j)
+                        if (static_cast<CInventoryItem*>(cell->Child(j)->m_pData)->object_id() == item_id)
+                            found = cell->Child(j);
+                }
+                if (found)
+                {
+                    CUICellItem* removed = lists[n]->RemoveItem(found, false);
+                    if (accepted)
+                        xr_delete(removed);
+                    else
+                        bags[n]->SetItem(removed);
+                    break;
+                }
+            }
+        }
+    }
+
+    UpdateItemsPlace();
+    UpdatePrices();
+    SendNextNetTrade();
 }

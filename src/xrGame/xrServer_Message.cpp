@@ -289,10 +289,17 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_PLAYER_FIRE:
         {
-            if (game)
-            {
-                game->OnPlayerFire(sender, P);
-            }
+            if (!game || !CL || !CL->owner || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
+                break;
+            if (CL != SV_Client && (!CL->net_Ready || !CL->net_Accepted))
+                break;
+
+            const u32 position = P.r_tell();
+            if (P.r_object_id() != CL->owner->ID)
+                break;
+
+            P.r_seek(position);
+            game->OnPlayerFire(sender, P);
         }
         break;
         case M_REMOTE_CONTROL_AUTH:

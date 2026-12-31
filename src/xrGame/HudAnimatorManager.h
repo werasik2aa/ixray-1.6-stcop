@@ -28,6 +28,7 @@ protected:
     bool m_bIsPlaying = false;
     bool m_bHideUI = true;
     bool m_bBlendMovement = false;
+    float m_hide_speed_factor = 1.f;
 
     float m_fHudFov = 0.0f;
     float m_fHudFovFactor = 1.0f;
@@ -64,6 +65,7 @@ public:
     void SetSection(const shared_str& new_section) { m_section = new_section; }
     shared_str GetSection() const { return m_section; }
     bool IsActive() const { return m_bIsPlaying || m_bNeedActivated; }
+    float HideSpeedFactor() const { return m_hide_speed_factor; }
     virtual void StopAnimator();
     virtual float GetHudFov() const;
     virtual bool CanSprint() const { return m_bCanSprint; }
@@ -210,6 +212,7 @@ class CHudAnimatorManager
     CHudAnimatorBase* m_current_animator = nullptr;
     CHudAnimatorBase* m_target_animator = nullptr;
 
+    bool m_force_hide_items = false;
     bool m_bRestoreDevice = false;
     u8 m_iRestoreSlot = 0;
 

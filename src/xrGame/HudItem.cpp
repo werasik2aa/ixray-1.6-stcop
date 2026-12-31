@@ -819,7 +819,7 @@ bool CHudItem::HudAnimationExist(const shared_str& anim_name, bool only_for_acto
     }
     else
     {
-        bool res = g_player_hud->motion_length(anim_name, HudSection(), m_current_motion_def) != -1;
+        bool res = g_player_hud->motion_length(anim_name, HudSection(), m_current_motion_def, smart_cast<CActor*>(object().H_Parent())) != -1;
         m_current_motion_def = nullptr;
         return res;
     }
@@ -924,7 +924,7 @@ u32 CHudItem::PlayHUDMotion_noCB(const shared_str& motion_name, EHudMixType bMix
     else
     {
         m_started_rnd_anim_idx = 0;
-        return g_player_hud->motion_length(motion_name, HudSection(), m_current_motion_def);
+        return g_player_hud->motion_length(motion_name, HudSection(), m_current_motion_def, smart_cast<CActor*>(object().H_Parent()));
     }
 }
 

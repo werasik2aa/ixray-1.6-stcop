@@ -324,11 +324,6 @@ bool CLevel::net_start_send_player_ready()
         {
             Msg("! net_start_send_player_ready: no local player state (degraded load), skipping M_CLIENTREADY payload");
         }
-
-        if (OnClient() && Server)
-        {
-            Server->SLS_Clear();
-        }
     }
     return true;
 }

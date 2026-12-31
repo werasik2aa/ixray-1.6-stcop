@@ -88,6 +88,7 @@ void CUIActorMenu::InitTradeMode()
 
 void CUIActorMenu::DeInitTradeMode()
 {
+    m_net_trade_queue.clear();
     if (m_actor_trade)
     {
         m_actor_trade->StopTrade();

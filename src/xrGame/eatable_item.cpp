@@ -167,7 +167,7 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
     CActor* actor = IO->cast_actor();
 
     const SEatableItemDesc& Desc = EatableDesc();
-    bool use_animator = Desc.m_sUseAnimator.size() > 0;
+    const bool use_animator = Desc.m_sUseAnimator.size() > 0 && !g_dedicated_server && actor == Actor();
 
     if (!use_animator || !actor)
     {
@@ -193,7 +193,7 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
         }
     }
 
-    if (!IsGameTypeSingle() && OnServer())
+    if (OnServer())
     {
         NET_Packet tmp_packet;
         CGameObject::u_EventGen(tmp_packet, GEG_PLAYER_USE_BOOSTER, entity_alive->ID());
@@ -228,7 +228,7 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
             }
         }
 
-        if (CurrentGameUI()->GetActiveInventoryWindow() && GetMaxUses() > 1)
+        if (actor == Actor() && CurrentGameUI() && CurrentGameUI()->GetActiveInventoryWindow() && GetMaxUses() > 1)
         {
             CurrentGameUI()->GetActiveInventoryWindow()->RefreshCurrentItemCell();
         }

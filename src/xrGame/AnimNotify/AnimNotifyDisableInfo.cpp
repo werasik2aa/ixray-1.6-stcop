@@ -15,7 +15,7 @@ void CAnimNotifyDisableInfo::Construct(const CInifile& ini, const char* sect)
 
 void CAnimNotifyDisableInfo::Execute(IRenderVisual* visual, u16 bone_id)
 {
-    auto known_info = ai().get_alife()->registry().get<CInfoPortionRegistry>().object(0, true);
+    auto known_info = ai().alife().registry().get<CInfoPortionRegistry>().object(0, true);
     VERIFY(known_info);
     known_info->RemoveInfo(Info);
 }

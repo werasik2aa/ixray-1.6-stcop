@@ -219,6 +219,15 @@ protected:
     void BindDragDropListEvents(CUIDragDropListEx* lst);
 
     void TransferItems(CUIDragDropListEx* pSellList, CUIDragDropListEx* pBuyList, CTrade* pTrade, bool bBuying);
+    void QueueNetTrade(CInventoryItem* item, bool buying, bool free = false);
+    void SendNextNetTrade();
+    struct NetTradeRequest
+    {
+        ALife::_OBJECT_ID item;
+        bool buying;
+        bool free;
+    };
+    xr_deque<NetTradeRequest> m_net_trade_queue;
 
     xr_vector<EDDListType> m_allowed_drops [iListTypeMax];
     bool AllowItemDrops(EDDListType from, EDDListType to);
@@ -408,6 +417,7 @@ public:
     virtual void UpdateActor() {}
 
     void OnInventoryAction(CInventoryItem* pItem, u16 action_type);
+    void OnTradeResult(ALife::_OBJECT_ID partner, ALife::_OBJECT_ID item, bool accepted);
     virtual void Show(bool status) override;
     virtual void Update() override;
 

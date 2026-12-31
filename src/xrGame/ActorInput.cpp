@@ -101,6 +101,9 @@ static bool IsCarSuppressedWeaponAction(int bind, const CCar* Car)
 
 void CActor::IR_OnKeyboardPress(int dik)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -146,7 +149,7 @@ void CActor::IR_OnKeyboardPress(int dik)
         {
             if ((mstate_wishful & mcLookout) && !IsGameTypeSingle()) return;
             //-----------------------------
-            if (OnServer())
+            if (!IsGameTypeSingle() && this == Level().CurrentControlEntity() && g_Alive())
             {
                 NET_Packet P;
                 P.w_begin(M_PLAYER_FIRE);
@@ -398,6 +401,9 @@ void CActor::IR_OnKeyboardPress(int dik)
 
 void CActor::IR_OnMouseWheel(int direction)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -446,6 +452,9 @@ void CActor::IR_OnMouseWheel(int direction)
 
 void CActor::IR_OnKeyboardRelease(int dik)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     auto bind = get_binded_action(dik);
     if (bind == kFREE_LOOK)
     {
@@ -575,6 +584,9 @@ void CActor::IR_OnKeyboardRelease(int dik)
 
 void CActor::IR_OnKeyboardHold(int dik)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     auto bind = get_binded_action(dik);
     if (IsCameraFocusInputLocked())
     {
@@ -831,6 +843,9 @@ float CActor::GetLookFovScale(const CWeapon* Weapon) const
 
 void CActor::IR_OnMouseMove(int dx, int dy)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -901,6 +916,9 @@ void CActor::IR_OnMouseMove(int dx, int dy)
 
 void CActor::IR_OnGyroscopeMove(Fvector3 value)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -948,6 +966,9 @@ void CActor::IR_OnGyroscopeMove(Fvector3 value)
 
 void CActor::IR_OnTouchpadMove(Fvector2 value)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -995,6 +1016,9 @@ void CActor::IR_OnTouchpadMove(Fvector2 value)
 
 void CActor::IR_GamepadUpdateStick(int id, Fvector2 value)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -1121,6 +1145,9 @@ void CActor::IR_GamepadUpdateStick(int id, Fvector2 value)
 u32 gamepad_crouch_time_global = 0;
 void CActor::IR_GamepadKeyPress(int id)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -1366,6 +1393,9 @@ void CActor::IR_GamepadKeyPress(int id)
 
 void CActor::IR_GamepadKeyRelease(int id)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     auto bind = get_binded_action(id);
 
     if (Remote())
@@ -1447,6 +1477,9 @@ void CActor::IR_GamepadKeyRelease(int id)
 
 void CActor::IR_GamepadKeyHold(int id)
 {
+    if (g_dedicated_server || this != Level().CurrentControlEntity())
+        return;
+
     if (IsCameraFocusInputLocked())
     {
         return;
@@ -1526,17 +1559,27 @@ void CActor::IR_GamepadKeyHold(int id)
 
 void CActor::StartAnimator(const shared_str& section)
 {
-    if (IsGameTypeSingle())
+    if (!section.size())
+        return;
+
+    if (!g_dedicated_server && this == Level().CurrentControlEntity())
     {
-        HudAnimator()->ItemAnimator()->StartAnimator(section);
+        if (HudAnimator())
+            HudAnimator()->ItemAnimator()->StartAnimator(section);
+        return;
     }
-    else
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GEG_PLAYER_START_HUD_ANIMATOR, ID());
-        P.w_stringZ(section);
-        CGameObject::u_EventSend(P);
-    }
+
+    if (OnClient() || !Level().Server)
+        return;
+
+    const u32 net_id = GetNetID();
+    if (net_id == u32(-1))
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GEG_PLAYER_START_HUD_ANIMATOR, ID());
+    P.w_stringZ(section);
+    Level().Server->SendTo(ClientID(net_id), P, net_flags(true, true));
 }
 
 static bool IsKeyPressed(int dik)
@@ -1559,7 +1602,10 @@ static bool IsActionKeyPressed(const EGameActions& EGameAction)
 
 bool CActor::IsActionKeyPressedInGame(const EGameActions& EGameAction) const
 {
-    return !IsCameraFocusInputLocked() && IsActionKeyPressed(EGameAction) && !Console->bVisible && CurrentGameUI() != nullptr && !CurrentGameUI()->TopInputReceiver() && g_pGameLevel && g_pGameLevel->Cameras().GetCamEffector(cefDemo) == nullptr && (g_pGameLevel->IsParallel() || (!load_screen_renderer.IsActive() && !GImGUIManager->IsCapturingInputs()));
+    if (!g_pGameLevel || g_dedicated_server || this != Level().CurrentControlEntity())
+        return false;
+
+    return !IsCameraFocusInputLocked() && IsActionKeyPressed(EGameAction) && !Console->bVisible && CurrentGameUI() != nullptr && !CurrentGameUI()->TopInputReceiver() && g_pGameLevel->Cameras().GetCamEffector(cefDemo) == nullptr && (g_pGameLevel->IsParallel() || (!load_screen_renderer.IsActive() && !GImGUIManager->IsCapturingInputs()));
 }
 
 void CActor::SetActorKeyRepeatFlag(ACTOR_DEFS::EActorKeyflags mask, bool state, bool ignore_suicide)
@@ -2081,9 +2127,8 @@ void CActor::set_input_external_handler(CActorInputHandler *handler)
     if (handler)
         mstate_wishful = 0;
 
-    // release fire button
     if (handler)
-        IR_OnKeyboardRelease(get_binded_action(kWPN_FIRE));
+        inventory().Action(kWPN_FIRE, CMD_STOP);
 
     // Keep both sides of the binding in sync.
     if (m_input_external_handler)
@@ -2929,7 +2974,7 @@ void CActor::ActorQuickSlotUse(int cmd)
 
         if (best_itm != nullptr)
         {
-            IsGameTypeSingle() ? inventory().Eat(best_itm) : inventory().ClientEat(best_itm);
+            inventory().Eat(best_itm);
 
             if (CurrentGameUI() != nullptr)
             {

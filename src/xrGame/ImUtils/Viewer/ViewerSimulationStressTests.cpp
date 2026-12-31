@@ -581,7 +581,7 @@ bool ImUtils::Viewer::CViewerSession::StartScriptedJobs()
         return false;
     }
     SimulationStress.JobOriginalCanSwitchOffline = serverObject->can_switch_offline();
-    ai().get_alife()->set_switch_offline(SimulationStress.JobNpcId, false);
+    ai().alife().set_switch_offline(SimulationStress.JobNpcId, false);
     SimulationStress.JobOriginalInvulnerable = selectedNpc->invulnerable();
     selectedNpc->invulnerable(true);
     SimulationStress.ScriptedJobsActive = true;
@@ -679,7 +679,7 @@ bool ImUtils::Viewer::CViewerSession::RestoreScriptedJobs()
             if (stalker != nullptr)
                 stalker->invulnerable(SimulationStress.JobOriginalInvulnerable);
             if (ai().get_alife() != nullptr)
-                ai().get_alife()->set_switch_offline(npcId, SimulationStress.JobOriginalCanSwitchOffline);
+                ai().alife().set_switch_offline(npcId, SimulationStress.JobOriginalCanSwitchOffline);
             SimulationStress.ScriptedJobsActive = false;
             SimulationStress.RestorePending = false;
             SimulationStress.RestoreWaitTicks = 0;
@@ -729,9 +729,9 @@ bool ImUtils::Viewer::CViewerSession::RestoreScriptedJobs()
             Msg("* [simulation-stress] waiting for offline NPC %u to return online", npcId);
         }
         ViewerPatrolSoakDetail::MoveActor(serverObject->o_Position);
-        ai().get_alife()->set_switch_online(npcId, true);
+        ai().alife().set_switch_online(npcId, true);
         if (SimulationStress.RestoreWaitTicks % 60 == 0)
-            ai().get_alife()->update_switch();
+            ai().alife().update_switch();
         if (++SimulationStress.RestoreWaitTicks > 1800)
         {
             SimulationStress.RestorePending = false;
@@ -749,7 +749,7 @@ bool ImUtils::Viewer::CViewerSession::RestoreScriptedJobs()
         const luabind::object storage = database["storage"];
         const luabind::object npcStorage = storage[npcId];
         stalker->invulnerable(SimulationStress.JobOriginalInvulnerable);
-        ai().get_alife()->set_switch_offline(npcId, SimulationStress.JobOriginalCanSwitchOffline);
+        ai().alife().set_switch_offline(npcId, SimulationStress.JobOriginalCanSwitchOffline);
         npcStorage["gulag_name"] = originalGulag.c_str();
         luabind::functor<void> callback;
         const char* function = originalSection.empty() ? "xr_logic.configure_schemes" : "xr_logic.switch_to_section";
@@ -870,7 +870,7 @@ void ImUtils::Viewer::CViewerSession::TickSimulationStressTest()
         return;
     CPrimaryEditorContextGuard primaryContext;
     if (SimulationStress.ScriptedJobsActive && SimulationStress.JobNpcId != ALife::INVALID_OBJECT_ID && ai().get_alife() != nullptr)
-        ai().get_alife()->set_switch_offline(SimulationStress.JobNpcId, false);
+        ai().alife().set_switch_offline(SimulationStress.JobNpcId, false);
     if (SimulationStress.RestorePending)
     {
         if (!RestoreScriptedJobs())

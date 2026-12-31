@@ -21,19 +21,17 @@ player_hud* g_player_hud2 = nullptr;
 
 Fvector _ancor_pos;
 Fvector _wpn_root_pos;
-extern float AnimatorHideSpeedFactor;
 extern bool g_camera_anims;
 
-float CalcMotionSpeed(const shared_str& anim_name)
+float CalcMotionSpeed(const shared_str& anim_name, const CActor* actor)
 {
     if (!IsGameTypeSingle() && (anim_name == "anm_show" || anim_name == "anm_hide"))
     {
         return 2.0f;
     }
-    CActor* actor = smart_cast<CActor*>(Level().CurrentControlEntity());
     if (actor && actor->HudAnimator() && actor->HudAnimator()->TargetAnimator())
     {
-        return AnimatorHideSpeedFactor;
+        return actor->HudAnimator()->TargetAnimator()->HideSpeedFactor();
     }
     return 1.0f;
 }
@@ -1114,7 +1112,8 @@ u32 attachable_hud_item::anim_play(const shared_str& anm_name_b, EHudMixType bMi
         rnd_idx = u8(-1);
     }
 
-    float speed = CalcMotionSpeed(anm_name_b) * anm->m_anim_speed;
+    CActor* actor = m_parent_hud_item ? smart_cast<CActor*>(m_parent_hud_item->object().H_Parent()) : nullptr;
+    float speed = CalcMotionSpeed(anm_name_b, actor) * anm->m_anim_speed;
 
     bool need_mix_hands = bMixIn >= EHudMixType::eMixHands;
 
@@ -1284,12 +1283,9 @@ u32 attachable_hud_item::anim_play(const shared_str& anm_name_b, EHudMixType bMi
     g_player_hud->CycleMode = {};
 
     R_ASSERT2(m_parent_hud_item, "parent hud item is nullptr");
-    CPhysicItem& parent_object = m_parent_hud_item->object();
-
-    if (!WorldHud && IsGameTypeSingle() && parent_object.H_Parent() == Level().CurrentControlEntity())
+    if (!WorldHud && IsGameTypeSingle() && !g_dedicated_server && actor &&
+        actor == Level().CurrentControlEntity() && actor == Level().CurrentViewEntity())
     {
-        CActor* current_actor = static_cast<CActor*>(Level().CurrentControlEntity());
-        VERIFY(current_actor);
 
         if (g_camera_anims && (m_attach_place_idx == 1 && g_player_hud->attached_item(0) == nullptr || m_attach_place_idx == 0))
         {
@@ -1298,9 +1294,9 @@ u32 attachable_hud_item::anim_play(const shared_str& anm_name_b, EHudMixType bMi
             xr_strconcat(anm_name, "camera_effects\\weapon\\", M.name.c_str(), ".anm");
             if (CCameraRig::Enabled())
             {
-                if (!current_actor->Cameras().Rig().PlayAnim(anm_name, crcMotion, speed, false))
+                if (!actor->Cameras().Rig().PlayAnim(anm_name, crcMotion, speed, false))
                 {
-                    current_actor->Cameras().Rig().StopChannel(crcMotion);
+                    actor->Cameras().Rig().StopChannel(crcMotion);
                 }
             }
             else if (FS.exist(ce_path, "$game_anims$", anm_name))
@@ -1310,7 +1306,7 @@ u32 attachable_hud_item::anim_play(const shared_str& anm_name_b, EHudMixType bMi
                 e->SetHudAffect(false);
                 e->SetCyclic(false);
                 e->Start(anm_name);
-                current_actor->Cameras().AddCamEffector(e);
+                actor->Cameras().AddCamEffector(e);
             }
         }
     }
@@ -2243,9 +2239,9 @@ void player_hud::render_hud()
 
 #include "../xrEngine/motion.h"
 
-u32 player_hud::motion_length(const shared_str& anim_name, const shared_str& hud_name, const CMotionDef*& md)
+u32 player_hud::motion_length(const shared_str& anim_name, const shared_str& hud_name, const CMotionDef*& md, const CActor* actor)
 {
-    float speed = CalcMotionSpeed(anim_name);
+    float speed = CalcMotionSpeed(anim_name, actor);
     attachable_hud_item* pi = create_hud_item(hud_name);
     player_hud_motion* pm = pi->m_hand_motions.find_motion(anim_name);
     if (!pm)
@@ -3658,7 +3654,7 @@ void player_hud::FinishDefaultLoad(bool IsEarly)
 
 animator_item* player_hud::create_animator_item(CHudAnimatorBase* animator, const shared_str& section)
 {
-    if (m_animator_item && m_animator_item->m_section != section)
+    if (m_animator_item && (m_animator_item->m_section != section || m_animator_item->m_animator != animator))
     {
         xr_delete(m_animator_item);
     }
@@ -3820,10 +3816,11 @@ u32 animator_item::anim_play(const shared_str& anm_name_b, bool bMixIn, const CM
 
     IsPlaying = true;
 
-    if (Level().CurrentControlEntity())
+    CActor* current_actor = smart_cast<CActor*>(Level().CurrentControlEntity());
+    if (!g_dedicated_server && current_actor && current_actor == Level().CurrentViewEntity() &&
+        current_actor->HudAnimator() && (current_actor->HudAnimator()->CurrentAnimator() == m_animator ||
+        current_actor->HudAnimator()->TargetAnimator() == m_animator))
     {
-        CActor* current_actor = static_cast<CActor*>(Level().CurrentControlEntity());
-        VERIFY(current_actor);
         string_path ce_path;
         string_path anm_name;
         xr_strconcat(anm_name, "camera_effects\\weapon\\", M.name.c_str(), ".anm");

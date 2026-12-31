@@ -123,6 +123,7 @@ void export_classes(lua_State *L)
     CSE_ALifeMonsterAbstract::script_register(L);
     CSE_ALifeMonsterBase::script_register(L);
     CSE_ALifeCreatureActor::script_register(L);
+    CSE_ALifeCreatureActorMP::script_register(L);
     CSE_ALifeCreatureCrow::script_register(L);
     CSE_ALifeCreaturePhantom::script_register(L);
     CSE_ALifeMonsterRat::script_register(L);

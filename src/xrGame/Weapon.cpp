@@ -3247,7 +3247,7 @@ void CWeapon::ReturnAmmoToInventory(xr_map<shared_str, u16>& ammo, xr_map<ALife:
                     }
                 }
 
-                if (ammos_to_sync && !IsGameTypeSingle())
+                if (ammos_to_sync && OnServer())
                 {
                     (*ammos_to_sync)[weaponAmmo->ID()] = weaponAmmo->m_boxCurr;
                 }

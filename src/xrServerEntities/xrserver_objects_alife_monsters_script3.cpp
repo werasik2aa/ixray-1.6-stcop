@@ -27,6 +27,24 @@ void CSE_ALifeCreatureActor::script_register(lua_State *L)
     ];
 }
 
+static void player_guid(const CSE_ALifeCreatureActorMP* actor, u32& high, u32& low)
+{
+    high = static_cast<u32>(actor->m_guid >> 32);
+    low = static_cast<u32>(actor->m_guid);
+}
+
+void CSE_ALifeCreatureActorMP::script_register(lua_State* L)
+{
+    module(L)[
+        luabind_class_creature1(
+            CSE_ALifeCreatureActorMP,
+            "cse_alife_creature_actor_mp",
+            CSE_ALifeCreatureActor
+        )
+        .def("player_guid", &player_guid, luabind::pure_out_value<2>() + luabind::pure_out_value<3>())
+    ];
+}
+
 void CSE_ALifeTorridZone::script_register(lua_State *L)
 {
     module(L)[

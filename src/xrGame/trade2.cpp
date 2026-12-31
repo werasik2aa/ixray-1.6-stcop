@@ -11,6 +11,8 @@
 #include "character_info.h"
 #include "relation_registry.h"
 #include "Level.h"
+#include "xrServer.h"
+#include "xrServer_Objects.h"
 #include "script_game_object.h"
 #include "game_object_space.h"
 #include "trade_parameters.h"
@@ -76,22 +78,89 @@ bool CTrade::CanTrade()
     return true;
 }
 
-void CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
+bool CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
 {
+    if (!pItem || !pThis.inv_owner || !pPartner.inv_owner)
+        return false;
+
+    CActor* actor = pPartner.inv_owner->cast_actor();
+    if (OnClient())
+    {
+        if (!actor || actor != Actor())
+            return false;
+        NET_Packet P;
+        CGameObject::u_EventGen(P, GE_TRADE_ITEM_SELLBUY, actor->ID());
+        P.w_object_id(pThis.inv_owner->object_id());
+        P.w_object_id(pItem->object_id());
+        P.w_bool(bBuying);
+        P.w_bool(bFree);
+        Level().Send(P, net_flags(true, true));
+        return false;
+    }
+
+    // Guest requests are accepted only for the actual source parent in the
+    // server registry: repeated requests cannot charge twice before local GE processing.
+    const bool guest = actor && actor != Actor();
+    CInventoryOwner* seller = bBuying ? pPartner.inv_owner : pThis.inv_owner;
+    CInventoryOwner* buyer = bBuying ? pThis.inv_owner : pPartner.inv_owner;
+    if (guest)
+    {
+        CSE_Abstract* entry = Level().Server->ID_to_entity(pItem->object_id());
+        CObject* parent = pItem->object().H_Parent();
+        if (!entry || !parent || entry->ID_Parent != parent->ID() ||
+            pItem->object().getDestroy() || !pItem->CanTrade())
+            return false;
+
+        if (parent->ID() != seller->object_id())
+        {
+            if (bBuying)
+                return false;
+            const auto& storages = seller->inventory().GetExternalStorages();
+            if (std::none_of(storages.begin(), storages.end(),
+                [parent](const auto& storage) { return storage.second && storage.second->ID() == parent->ID(); }))
+                return false;
+        }
+
+        if (!buyer->inventory().GetTraderExternalStorageMode() && !buyer->inventory().CanTakeItem(pItem))
+            return false;
+
+        if (bBuying && !bFree)
+        {
+            if (pItem->GetCondition() < buyer->trade_parameters().buy_item_condition_factor)
+                return false;
+            bool enabled = false;
+            const char* callback = nullptr;
+            LoadCallbackGlobals(enabled, callback, "OnCanMoveToPartner");
+            if (enabled)
+            {
+                luabind::functor<bool> can_move;
+                const float item_weight = pItem->m_pInventory ? pItem->m_pInventory->CalcItemWeight(pItem) : pItem->Weight();
+                if (!callback || !ai().script_engine().functor(callback, can_move, true) ||
+                    !can_move(pThis.base->lua_game_object(), pItem->object().lua_game_object(), 0.f, 0.f,
+                        item_weight, buyer->inventory().CalcTotalWeight(), buyer->MaxCarryWeight()))
+                    return false;
+            }
+        }
+
+        if (bFree)
+        {
+            // The requesting client cannot make a purchase free.
+            bool enabled = false;
+            const char* callback = nullptr;
+            LoadCallbackGlobals(enabled, callback, "OnDonateCurrentItem");
+            luabind::functor<bool> donate;
+            if (!bBuying || !enabled || !callback || !ai().script_engine().functor(callback, donate, true) ||
+                !donate(pThis.base->lua_game_object(), pItem->object().lua_game_object()))
+                return false;
+        }
+    }
     // сумма сделки учитывая ценовой коэффициент
     // актер цену не говорит никогда, все делают за него
     u32 dwTransferMoney = GetItemPrice(pItem, bBuying, bFree);
-
-    if (bBuying)
-    {
-        pPartner.inv_owner->on_before_sell(pItem);
-        pThis.inv_owner->on_before_buy(pItem);
-    }
-    else
-    {
-        pThis.inv_owner->on_before_sell(pItem);
-        pPartner.inv_owner->on_before_buy(pItem);
-    }
+    if (guest && ((!bFree && !dwTransferMoney) ||
+        (!buyer->InfinitiveMoney() && buyer->get_money() < dwTransferMoney) ||
+        seller->get_money() > u32(-1) - dwTransferMoney))
+        return false;
 
     CGameObject* O1 = pPartner.inv_owner->cast_game_object();
     CGameObject* O2 = pThis.inv_owner->cast_game_object();
@@ -121,12 +190,24 @@ void CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
         auto CastedInv = O2->cast_inventory_owner();
         if (IVERIFY(CastedInv))
         {
-            auto Inv = CastedInv->inventory();
+            CInventory& Inv = CastedInv->inventory();
             if (Inv.GetTraderExternalStorageMode())
             {
                 O2 = Inv.FindSuitableStorage(pItem->m_section_id);
+                if (!O2)
+                    return false;
             }
         }
+    }
+
+    seller->on_before_sell(pItem);
+    buyer->on_before_buy(pItem);
+
+    if (guest)
+    {
+        CSE_Abstract* entry = Level().Server->ID_to_entity(pItem->object_id());
+        if (!entry || entry->ID_Parent != O1->ID() || pItem->object().getDestroy())
+            return false;
     }
 
     NET_Packet P;
@@ -134,13 +215,11 @@ void CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
     P.w_object_id(pItem->object().ID());
     O1->u_EventSend(P);
 
-    if (bBuying)
+    if (guest)
     {
-        pPartner.inv_owner->set_money(pPartner.inv_owner->get_money() + dwTransferMoney, false);
-    }
-    else
-    {
-        pThis.inv_owner->set_money(pThis.inv_owner->get_money() + dwTransferMoney, false);
+        CSE_Abstract* entry = Level().Server->ID_to_entity(pItem->object_id());
+        if (!entry || entry->ID_Parent != ALife::INVALID_OBJECT_ID)
+            return false;
     }
 
     // взять у партнера
@@ -148,13 +227,31 @@ void CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
     P.w_object_id(pItem->object().ID());
     O2->u_EventSend(P);
 
+    if (guest)
+    {
+        CSE_Abstract* entry = Level().Server->ID_to_entity(pItem->object_id());
+        if (!entry || entry->ID_Parent != O2->ID())
+        {
+            if (entry && entry->ID_Parent == ALife::INVALID_OBJECT_ID)
+            {
+                O1->u_EventGen(P, GE_TRADE_BUY, O1->ID());
+                P.w_object_id(pItem->object_id());
+                O1->u_EventSend(P);
+            }
+            return false;
+        }
+    }
+
+    seller->set_money(seller->get_money() + dwTransferMoney, false);
     if (bBuying)
     {
-        pThis.inv_owner->set_money(pThis.inv_owner->get_money() - dwTransferMoney, false);
+        const u32 money = pThis.inv_owner->get_money();
+        pThis.inv_owner->set_money(money >= dwTransferMoney ? money - dwTransferMoney : 0, false);
     }
     else
     {
-        pPartner.inv_owner->set_money(pPartner.inv_owner->get_money() - dwTransferMoney, false);
+        const u32 money = pPartner.inv_owner->get_money();
+        pPartner.inv_owner->set_money(money >= dwTransferMoney ? money - dwTransferMoney : 0, false);
     }
 
 
@@ -170,8 +267,17 @@ void CTrade::TransferItem(CInventoryItem* pItem, bool bBuying, bool bFree)
     if ((pPartner.type == TT_ACTOR) || (pThis.type == TT_ACTOR))
     {
         bool bDir = (pThis.type != TT_ACTOR) && bBuying;
-        Actor()->callback(GameObject::eTradeSellBuyItem)(pItem->object().lua_game_object(), bDir, dwTransferMoney);
+        CActor* tradingActor = pPartner.type == TT_ACTOR ? pPartner.inv_owner->cast_actor() : pThis.inv_owner->cast_actor();
+        if (tradingActor)
+            tradingActor->callback(GameObject::eTradeSellBuyItem)(pItem->object().lua_game_object(), bDir, dwTransferMoney);
     }
+    if (guest)
+    {
+        OnPerformTrade(bBuying ? 0 : dwTransferMoney, bBuying ? dwTransferMoney : 0);
+        pThis.inv_owner->set_money(pThis.inv_owner->get_money(), true);
+        pPartner.inv_owner->set_money(pPartner.inv_owner->get_money(), true);
+    }
+    return true;
 }
 
 CInventory& CTrade::GetTradeInv(SInventoryOwner owner)

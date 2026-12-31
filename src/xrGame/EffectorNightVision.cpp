@@ -33,17 +33,15 @@ void CNightVisionEffector::ApplyPostprocess() const
 
 void CNightVisionEffector::SwitchNightVision()
 {
-    if (OnClient())
-    {
-        return;
-    }
-
     SwitchNightVision(!m_bNightVisionOn);
 }
 
 void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
 {
-    CInventoryItem* item_nvg_slot = Actor()->inventory().ItemFromSlot(NVG_SLOT);
+    if (!g_pGameLevel || g_dedicated_server || m_pActor != Level().CurrentControlEntity())
+        return;
+
+    CInventoryItem* item_nvg_slot = m_pActor->inventory().ItemFromSlot(NVG_SLOT);
     CNVG* oCNVG = (item_nvg_slot != nullptr) ? smart_cast<CNVG*>(item_nvg_slot) : nullptr;
 
     if (!vision_on)

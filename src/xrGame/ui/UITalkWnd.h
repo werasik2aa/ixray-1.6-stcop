@@ -49,6 +49,7 @@ public:
     void NeedUpdateQuestions();
     bool IsActiveTalkUi();
     void InitOthersStartDialog();
+    void net_Import(NET_Packet& P);
     virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action) override;
     virtual bool OnGamepadKeyAction(int id, EUIMessages gamepad_action) override;
     virtual bool OnGamepadKeyHold(int id) override;
@@ -80,6 +81,10 @@ protected:
     CPhraseDialogManager* m_pOthersDialogManager;
 
     bool m_bNeedToUpdateQuestions;
+    u32 m_net_revision = 0;
+    u16 m_net_question_count = 0;
+    bool m_net_waiting = false;
+    bool m_net_closing = false;
 
     DIALOG_SHARED_PTR m_pCurrentDialog;
     IGame_Level* TalkLevel = nullptr;

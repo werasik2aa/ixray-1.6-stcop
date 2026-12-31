@@ -144,11 +144,6 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     if (net_start_result_total)
     {
         Server->game->OnPlayerConnectFinished(GetClientID());
-
-        if (OnClient() && Server)
-        {
-            Server->SLS_Clear();
-        }
     }
 
     BulletManager().Clear();

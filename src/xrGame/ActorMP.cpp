@@ -51,6 +51,9 @@ void CActorMP::UpdateCL()
     inventory().Update();
     CEntityAlive::UpdateCL();
 
+    if (OnServer() && EngineExternal()[EEngineExternalGame::ArtefactDegradation])
+        UpdateConditionArtefacts();
+
     if (character_physics_support())
         character_physics_support()->in_UpdateCL();
 
@@ -108,30 +111,16 @@ void CActorMP::shedule_Update(u32 time_delta)
 
     setSVU(OnServer());
     if (OnServer())
+    {
         CEntityAlive::shedule_Update(time_delta);
+        if (m_holder || (getEnabled() && Ready()))
+            UpdateArtefactsOnBeltAndOutfit();
+    }
     else
         CEntity::shedule_Update(time_delta);
 
     if (character_physics_support())
         character_physics_support()->in_shedule_Update(time_delta);
-}
-
-void CActorMP::IR_OnKeyboardHold(int dik)
-{
-    if (this == Level().CurrentControlEntity())
-        inherited::IR_OnKeyboardHold(dik);
-}
-
-void CActorMP::IR_OnMouseMove(int dx, int dy)
-{
-    if (this == Level().CurrentControlEntity())
-        inherited::IR_OnMouseMove(dx, dy);
-}
-
-void CActorMP::IR_OnMouseWheel(int direction)
-{
-    if (this == Level().CurrentControlEntity())
-        inherited::IR_OnMouseWheel(direction);
 }
 
 void CActorMP::StopAnyMove()
@@ -172,29 +161,19 @@ void CActorMP::Die(CObject *killer)
     inherited::Die(killer);
 }
 
-void CActorMP::use_booster(NET_Packet &packet)
+void CActorMP::use_booster(NET_Packet& packet)
 {
-    if (OnServer())
+    if (OnServer() || this != Level().CurrentControlEntity() ||
+        packet.r_elapsed() != sizeof(ALife::_OBJECT_ID))
         return;
 
-    ALife::_OBJECT_ID tmp_booster_id;
-    tmp_booster_id = packet.r_object_id();
-    CObject* tmp_booster = Level().Objects.net_Find(tmp_booster_id);
-    VERIFY2(tmp_booster, "using unknown or deleted booster");
-    if (!tmp_booster)
-    {
-        Msg("! ERROR: trying to use unkown booster object, ID = %d", tmp_booster_id);
+    const ALife::_OBJECT_ID id = packet.r_object_id();
+    CObject* object = Level().Objects.net_Find(id);
+    CEatableItem* item = object ? object->cast_eatable_item() : nullptr;
+    if (!item || object->getDestroy() || object->H_Parent() != this)
         return;
-    }
 
-    CEatableItem* tmp_eatable = tmp_booster->cast_eatable_item();
-    VERIFY2(tmp_eatable, "using not eatable object");
-    if (!tmp_eatable)
-    {
-        Msg("! ERROR: trying to use not eatable object, ID = %d", tmp_booster_id);
-        return;
-    }
-    tmp_eatable->UseBy(this);
+    item->UseBy(this);
 }
 
 void CActorMP::On_SetEntity()

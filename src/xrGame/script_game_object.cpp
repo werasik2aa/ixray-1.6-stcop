@@ -1098,6 +1098,8 @@ bool CScriptGameObject::IsActorOutdoors() const
 
 void CScriptGameObject::StartTrade(CScriptGameObject* obj)
 {
+    if (!obj)
+        return;
     if (CActor* actor = obj->object().cast_actor())
     {
         CInventoryOwner* pActorInv = smart_cast<CInventoryOwner*>(actor);
@@ -1108,7 +1110,9 @@ void CScriptGameObject::StartTrade(CScriptGameObject* obj)
         if (!pOtherOwner)
             return;
 
-        if (CurrentGameUI())
+        if (OnClient() || actor != Actor())
+            actor->NetDialogRequest(pOtherOwner, GE_TRADE_TECHNIC_OPEN, false);
+        else if (CurrentGameUI())
             CurrentGameUI()->StartTrade(pActorInv, pOtherOwner);
     }
 }
@@ -1125,7 +1129,9 @@ void CScriptGameObject::StartUpgrade(CScriptGameObject* obj)
         if (!pOtherOwner)
             return;
 
-        if (CurrentGameUI())
+        if (OnClient() || actor != Actor())
+            actor->NetDialogRequest(pOtherOwner, GE_TRADE_TECHNIC_OPEN, true);
+        else if (CurrentGameUI())
             CurrentGameUI()->StartUpgrade(pActorInv, pOtherOwner);
     }
 }

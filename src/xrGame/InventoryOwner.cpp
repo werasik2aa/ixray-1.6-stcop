@@ -242,7 +242,7 @@ bool CInventoryOwner::net_Spawn(CSE_Abstract* DC)
                             CastedOwner->inventory().AddExternalStorage(storage_story_id, CastedStorage);
                         }
                     };
-                    ai().get_alife()->objects().BindAction(EAlifeActionCallbackType::CESpawned, ID,
+                    ai().alife().objects().BindAction(EAlifeActionCallbackType::CESpawned, ID,
                         new SAlifeActionTradeStorageSpawned{elem.first, DC->ID, ID});
                 }
             }
@@ -261,6 +261,15 @@ void CInventoryOwner::DetachTalkPartner()
     {
         partner->m_pTalkPartner = nullptr;
         partner->m_bTalking = false;
+    }
+
+    if (OnServer())
+    {
+        CActor* speaker = cast_actor();
+        if (!speaker && partner)
+            speaker = partner->cast_actor();
+        if (speaker && speaker != Actor() && speaker->NetDialogActive())
+            speaker->NetDialogStopped();
     }
 }
 
@@ -449,6 +458,18 @@ void CInventoryOwner::SetTalking(bool talking)
 
 void CInventoryOwner::StopTalk()
 {
+    if (OnServer())
+    {
+        CActor* speaker = cast_actor();
+        if (!speaker && m_pTalkPartner)
+            speaker = m_pTalkPartner->cast_actor();
+        if (speaker && speaker != Actor() && speaker->NetDialogActive())
+        {
+            DetachTalkPartner();
+            return;
+        }
+    }
+
     m_pTalkPartner = nullptr;
     m_bTalking = false;
 

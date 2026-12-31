@@ -351,6 +351,7 @@ virtual bool can_save()const override {return true;}
 virtual void spawn_supplies() override;
 virtual void add_online(const bool &update_registries) override;
 virtual void add_offline(const bool &update_registries) override;
+virtual bool keep_saved_data_anyway() const override { return true; }
 #endif
 #ifndef MASTER_GOLD
 virtual bool match_configuration() const override;
@@ -360,6 +361,15 @@ virtual CSE_ALifeTraderAbstract *cast_trader_abstract() override {return this;};
 public:
 virtual bool Net_Relevant() override;
 SERVER_ENTITY_DECLARE_END
+
+class CSE_ALifeCreatureActorMP : public CSE_ALifeCreatureActor
+{
+public:
+    explicit CSE_ALifeCreatureActorMP(const char* section);
+    bool Net_Relevant() override;
+
+    DECLARE_SCRIPT_REGISTER_FUNCTION
+};
 
 SERVER_ENTITY_DECLARE_BEGIN(CSE_ALifeCreatureCrow,CSE_ALifeCreatureAbstract)
                                     CSE_ALifeCreatureCrow(const char* caSection);

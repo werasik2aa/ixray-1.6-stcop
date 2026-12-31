@@ -23,6 +23,7 @@ class CSE_ALifeObject;
 class CSE_ALifeDynamicObject;
 class CSE_ALifeSmartZone;
 class CSE_ALifeCreatureActor;
+class CSE_ALifeCreatureActorMP;
 class CALifeSimulator;
 class CALifeSmartTerrainTask;
 
@@ -129,6 +130,7 @@ void CObjectFactory::export_classes(lua_State* L)
     ScriptFactoryDetail::ResetClassCache<CSE_ALifeDynamicObject>();
     ScriptFactoryDetail::ResetClassCache<CSE_ALifeSmartZone>();
     ScriptFactoryDetail::ResetClassCache<CSE_ALifeCreatureActor>();
+    ScriptFactoryDetail::ResetClassCache<CSE_ALifeCreatureActorMP>();
     ScriptFactoryDetail::ResetClassCache<CALifeSimulator>();
     ScriptFactoryDetail::ResetClassCache<CALifeSmartTerrainTask>();
     extern void export_classes(lua_State * L);

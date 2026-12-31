@@ -661,7 +661,7 @@ void CWeaponMagazinedWGrenade::state_Fire(float dt)
 
     CCustomRocket* Rocket = getCurrentRocket();
     CExplosiveRocket* pGrenade = Rocket ? Rocket->cast_explosive_rocket() : nullptr;
-    if (!pGrenade && OnServer() && !IsGameTypeSingle() && AmmoType.MagazineType < m_ammoTypes.size())
+    if (!pGrenade && OnServer() && AmmoType.MagazineType < m_ammoTypes.size())
     {
         const char* AmmoSection = m_ammoTypes[AmmoType.MagazineType].c_str();
         if (pSettings->line_exist(AmmoSection, "fake_grenade_name"))

@@ -30,6 +30,7 @@ void CAI_PhraseDialogManager::ReceivePhrase(DIALOG_SHARED_PTR& phrase_dialog)
 #include "UIGameSP.h"
 #include "Level.h"
 #include "ui/UITalkWnd.h"
+#include "Actor.h"
 
 void CAI_PhraseDialogManager::AnswerPhrase(DIALOG_SHARED_PTR& phrase_dialog)
 {
@@ -69,9 +70,13 @@ void CAI_PhraseDialogManager::AnswerPhrase(DIALOG_SHARED_PTR& phrase_dialog)
 
         shared_str phrase_id = phrase_dialog->PhraseList()[phrase_num]->GetID();
 
-        if (CurrentGameUI() == nullptr)
-            return;
-        CurrentGameUI()->TalkMenu->AddAnswer(phrase_dialog->GetPhraseText(phrase_id), pInvOwner->NameReal());
+        CActor* actor = pOthersIO->cast_actor();
+        if (!actor || !actor->NetDialogActive())
+        {
+            if (CurrentGameUI() == nullptr || !CurrentGameUI()->TalkMenu)
+                return;
+            CurrentGameUI()->TalkMenu->AddAnswer(phrase_dialog->GetPhraseText(phrase_id), pInvOwner->NameReal());
+        }
 
         CPhraseDialogManager::SayPhrase(phrase_dialog, phrase_id);
     }

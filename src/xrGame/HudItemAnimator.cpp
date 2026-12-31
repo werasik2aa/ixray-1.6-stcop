@@ -10,7 +10,6 @@
 #include "Actor.h"
 #include "ActorEffector.h"
 
-extern bool m_AnimatorForceHideItems;
 
 void CHudItemAnimator::StopAnimator()
 {
@@ -47,7 +46,7 @@ void CHudItemAnimator::Update()
             {
                 if (state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHidden && state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHiding)
                 {
-                    if (m_AnimatorForceHideItems)
+                    if (m_manager->ForceHideItems())
                     {
                         state_animator->StopAnimator();
                     }
@@ -64,7 +63,7 @@ void CHudItemAnimator::Update()
                 u16 slot = m_manager->Parent()->inventory().GetActiveSlot();
                 m_manager->SlotToRestore() = slot;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     m_manager->Parent()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
                     active_item->SwitchState(CHUDState::EHudStates::eHidden);
@@ -81,7 +80,7 @@ void CHudItemAnimator::Update()
             {
                 m_manager->RestoreDevice() = true;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     dev->SwitchState(CHUDState::EHudStates::eHidden);
                     dev->SetState(CHUDState::EHudStates::eHidden);
@@ -100,6 +99,9 @@ void CHudItemAnimator::Update()
 
 void CHudItemAnimator::StartAnimator(const shared_str& section)
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     if (m_bNeedActivated || m_bIsPlaying)
     {
         return;
@@ -338,6 +340,9 @@ void CBackpackAnimator::OnAnimationEnd(u8 state)
 
 void CBackpackAnimator::SwitchAnimator()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     if (GetState() == eIdle)
     {
         SetState(eHiding);
@@ -426,7 +431,7 @@ void CBurnAnimator::Update()
             {
                 if (state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHidden && state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHiding)
                 {
-                    if (m_AnimatorForceHideItems)
+                    if (m_manager->ForceHideItems())
                     {
                         state_animator->StopAnimator();
                     }
@@ -443,7 +448,7 @@ void CBurnAnimator::Update()
                 u16 slot = m_manager->Parent()->inventory().GetActiveSlot();
                 m_manager->SlotToRestore() = slot;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     m_manager->Parent()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
                     active_item->SwitchState(CHUDState::EHudStates::eHidden);
@@ -460,7 +465,7 @@ void CBurnAnimator::Update()
             {
                 m_manager->RestoreDevice() = true;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     dev->SwitchState(CHUDState::EHudStates::eHidden);
                     dev->SetState(CHUDState::EHudStates::eHidden);
@@ -599,6 +604,9 @@ void CBurnAnimator::OnAnimationEnd()
 
 void CBurnAnimator::StartAnimator()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     if (m_bNeedActivated || m_bIsPlaying)
     {
         return;

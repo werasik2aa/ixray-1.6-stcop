@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "UITalkWnd.h"
+#include <cstdlib>
 #include "UITalkDialogWnd.h"
 
 #include "../Actor.h"
@@ -8,6 +9,7 @@
 #include "../PDA.h"
 #include "../../xrServerEntities/character_info.h"
 #include "../Level.h"
+#include "../xrMessages.h"
 
 #include "../PhraseDialog.h"
 #include "../PhraseDialogManager.h"
@@ -109,7 +111,8 @@ void CUITalkWnd::InitTalkDialog()
     UITalkDialogWnd->ClearAll();
     UITalkDialogWnd->ResetQuestionSelection();
 
-    InitOthersStartDialog();
+    if (OnServer())
+        InitOthersStartDialog();
     if (!IsShown() || !m_pActor)
     {
         return;
@@ -151,6 +154,11 @@ void CUITalkWnd::NeedUpdateQuestions()
 
 void CUITalkWnd::UpdateQuestions()
 {
+    if (OnClient())
+    {
+        m_bNeedToUpdateQuestions = false;
+        return;
+    }
     UITalkDialogWnd->ClearQuestions();
 
     //если нет активного диалога, то
@@ -363,8 +371,19 @@ void CUITalkWnd::Show(bool status)
         if (UITalkDialogWnd != nullptr)
             UITalkDialogWnd->Hide();
 
-        if (m_pActor != nullptr && m_pActor->IsTalking())
+        if (OnClient() && m_net_revision && m_pActor && m_pOthersInvOwner)
+        {
+            NET_Packet P;
+            CGameObject::u_EventGen(P, GE_DIALOG_CLOSE, m_pActor->ID());
+            P.w_object_id(PartnerId);
+            m_net_closing = true;
+            Level().Send(P, net_flags(true, true));
+            m_pActor->DetachTalkPartner();
+        }
+        else if (m_pActor != nullptr && m_pActor->IsTalking())
             m_pActor->StopTalk();
+        m_net_revision = 0;
+        m_net_waiting = false;
         ClearDialogueReferences();
     }
 }
@@ -391,6 +410,25 @@ void CUITalkWnd::RestoreTalkEffects()
 void CUITalkWnd::AskQuestion()
 {
     if (m_bNeedToUpdateQuestions) return;//quick dblclick:(
+    if (OnClient())
+    {
+        if (m_net_waiting || !m_net_revision || !ValidateTalkContext())
+            return;
+        char* end = nullptr;
+        const char* id = UITalkDialogWnd->m_ClickedQuestionID.c_str();
+        const unsigned long index = std::strtoul(id, &end, 10);
+        if (!id[0] || *end || index >= m_net_question_count)
+            return;
+        NET_Packet P;
+        CGameObject::u_EventGen(P, GE_DIALOG_SELECT, m_pActor->ID());
+        P.w_object_id(PartnerId);
+        P.w_u32(m_net_revision);
+        P.w_u16(u16(index));
+        m_net_waiting = true;
+        Level().Send(P, net_flags(true, true));
+        return;
+    }
+
     shared_str phrase_id;
 
     //игрок выбрал тему разговора
@@ -452,6 +490,11 @@ void CUITalkWnd::SwitchToTrade()
 {
     if (m_pOurInvOwner->IsTradeEnabled() && m_pOthersInvOwner->IsTradeEnabled())
     {
+        if (OnClient())
+        {
+            m_pActor->NetDialogRequest(m_pOthersInvOwner, GE_TRADE_TECHNIC_OPEN, false);
+            return;
+        }
         UITalkDialogWnd->Hide();
         CurrentGameUI()->StartTrade(m_pOurInvOwner, m_pOthersInvOwner);
         StopSnd();
@@ -462,6 +505,11 @@ void CUITalkWnd::SwitchToUpgrade()
 {
     if (CurrentGameUI() && m_pOurInvOwner->IsTradeEnabled() && m_pOthersInvOwner->IsTradeEnabled())
     {
+        if (OnClient())
+        {
+            m_pActor->NetDialogRequest(m_pOthersInvOwner, GE_TRADE_TECHNIC_OPEN, true);
+            return;
+        }
         UITalkDialogWnd->Hide();
         CurrentGameUI()->StartUpgrade(m_pOurInvOwner, m_pOthersInvOwner);
     }
@@ -683,4 +731,97 @@ void CUITalkWnd::OnPartnerDestroy(CInventoryOwner* owner)
         HideDialog();
 
     m_pOthersInvOwner = nullptr;
+}
+
+void CUITalkWnd::net_Import(NET_Packet& P)
+{
+    if (!OnClient() || !Actor() || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(u32) + 2 * sizeof(u8))
+        return;
+
+    const ALife::_OBJECT_ID partner_id = P.r_object_id();
+    const u32 revision = P.r_u32();
+    const bool disable_break = P.r_bool();
+    const u8 menu = P.r_u8();
+    CActor* actor = Actor();
+
+    if (partner_id == ALife::INVALID_OBJECT_ID)
+    {
+        m_net_revision = 0;
+        m_net_waiting = false;
+        m_net_closing = false;
+        if (actor->IsTalking())
+            actor->DetachTalkPartner();
+        if (IsShown())
+            HideDialog();
+        return;
+    }
+
+    CObject* partner_object = Level().Objects.net_Find(partner_id);
+    CInventoryOwner* npc = partner_object ? partner_object->cast_inventory_owner() : nullptr;
+    if (!npc || partner_object->getDestroy())
+    {
+        NET_Packet close;
+        CGameObject::u_EventGen(close, GE_DIALOG_CLOSE, actor->ID());
+        close.w_object_id(partner_id);
+        Level().Send(close, net_flags(true, true));
+        return;
+    }
+
+    if (m_net_closing)
+        return;
+
+    if (!IsShown())
+    {
+        if (auto* receiver = CurrentGameUI()->TopInputReceiver())
+            receiver->HideDialog();
+        actor->StartTalk(npc);
+        npc->StartTalk(actor, false);
+        CurrentGameUI()->StartTalk(disable_break);
+    }
+
+    if (!ValidateTalkContext() || PartnerId != partner_id)
+        return;
+
+    b_disable_break = disable_break;
+    m_net_revision = revision;
+    m_net_waiting = false;
+
+    const u16 answers = P.r_u16();
+    for (u16 i = 0; i < answers; ++i)
+    {
+        const bool by_actor = P.r_bool();
+        shared_str text;
+        P.r_stringZ(text);
+        AddAnswer(text, by_actor ? m_pOurInvOwner->NameReal() : m_pOthersInvOwner->NameReal());
+    }
+
+    UITalkDialogWnd->ClearQuestions();
+    m_net_question_count = P.r_u16();
+    for (u16 i = 0; i < m_net_question_count; ++i)
+    {
+        shared_str text;
+        SPhraseInfo info;
+        P.r_stringZ(text);
+        P.r_stringZ(info.sIconName);
+        info.bUseIconLtx = P.r_bool();
+        info.bFinalizer = P.r_bool();
+        string16 id;
+        xr_sprintf(id, "%u", unsigned(i));
+        AddQuestion(text, id, i, info);
+    }
+    UITalkDialogWnd->SetFirstQuestionSelected();
+    UITalkDialogWnd->ScrollSelectionIntoView();
+    m_bNeedToUpdateQuestions = false;
+
+    if (menu == 1)
+    {
+        UITalkDialogWnd->Hide();
+        CurrentGameUI()->StartTrade(actor, npc);
+        StopSnd();
+    }
+    else if (menu == 2)
+    {
+        UITalkDialogWnd->Hide();
+        CurrentGameUI()->StartUpgrade(actor, npc);
+    }
 }

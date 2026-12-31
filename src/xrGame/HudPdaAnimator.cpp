@@ -9,7 +9,6 @@
 #include "UIPdaWnd.h"
 #include "../xrEngine/xr_input.h"
 
-extern bool m_AnimatorForceHideItems;
 
 CHudPdaAnimator::CHudPdaAnimator(CHudAnimatorManager* manager, const shared_str& section) : CHudStateAnimator(manager)
 {
@@ -84,7 +83,7 @@ void CHudPdaAnimator::Update()
             {
                 if (state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHidden && state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHiding)
                 {
-                    if (m_AnimatorForceHideItems)
+                    if (m_manager->ForceHideItems())
                     {
                         state_animator->StopAnimator();
                     }
@@ -101,7 +100,7 @@ void CHudPdaAnimator::Update()
                 u16 slot = m_manager->Parent()->inventory().GetActiveSlot();
                 m_manager->SlotToRestore() = slot;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     m_manager->Parent()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
                     active_item->SwitchState(CHUDState::EHudStates::eHidden);
@@ -118,7 +117,7 @@ void CHudPdaAnimator::Update()
             {
                 m_manager->RestoreDevice() = true;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     dev->SwitchState(CHUDState::EHudStates::eHidden);
                     dev->SetState(CHUDState::EHudStates::eHidden);
@@ -352,6 +351,9 @@ float CHudPdaAnimator::GetHudFov() const
 
 void CHudPdaAnimator::SwitchAnimator()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     if (GetState() == eIdle)
     {
         SetState(eHiding);

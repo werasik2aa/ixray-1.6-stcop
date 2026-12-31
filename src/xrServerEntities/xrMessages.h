@@ -54,6 +54,8 @@ enum {
     M_SV_MAP_LOCATIONS,
     M_SV_GAME_TASKS,
     M_SV_CAR_SEAT_RESULT,
+    M_COOP_DIALOG = 48,
+    M_GAME_MESSAGE, // server -> client: script news / iconed talk
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -155,9 +157,15 @@ enum {
     GE_STALKER_ANIMATION,
     GE_OBJECT_DESTROY = 72, // server to client: bool permanent (true = remove CSE, false = offline)
 
+    GE_DIALOG_OPEN = 80,
+    GE_DIALOG_SELECT,
+    GE_DIALOG_CLOSE,
+    GE_TRADE_ITEM_SELLBUY,
+    GE_TRADE_TECHNIC_OPEN,
     GE_PSYDOG_PHANTOM_APPEAR = 85,
     GE_POLTERGEIST_FLAME = 86,
     GE_MONSTER_HIT_EFFECT = 87,
+    GE_PLAYER_ITEM2QSLOT = 88, // client -> server: u8 slot, section string
 
     GE_FORCEDWORD = u32(-1)
 };

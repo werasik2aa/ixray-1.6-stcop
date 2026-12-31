@@ -144,6 +144,8 @@ void CTrade::StartTradeEx(CInventoryOwner* pInvOwner)
 
 void CTrade::TradeCB(bool bStart)
 {
+    if (OnClient())
+        return;
     if (bStart)
     {
         if (pThis.type == TT_TRADER)
@@ -160,6 +162,8 @@ void CTrade::TradeCB(bool bStart)
 
 void CTrade::OnPerformTrade(u32 money_get, u32 money_put)
 {
+    if (OnClient())
+        return;
     if (pThis.type == TT_TRADER)
     {
         pThis.base->cast_trader()->callback(GameObject::eTradePerformTradeOperation)(money_get, money_put);

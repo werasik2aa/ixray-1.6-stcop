@@ -15,6 +15,8 @@
 #include "InventoryBox.h"
 #include "EffectorNightVision.h"
 #include "Level.h"
+#include "xrServer.h"
+#include "game_news.h"
 #include "../xrEngine/date_time.h"
 #include "UIGameSP.h"
 #include "restricted_object.h"
@@ -78,40 +80,65 @@ bool CScriptGameObject::DisableInfoPortion(const char* info_id)
     return false;
 }
 
-void _AddIconedTalkMessage(const char* text, const char* texture_name, const Frect& tex_rect, const char* templ_name)
+void CScriptGameObject::AddIconedTalkMessage(const char* text, const char* texture_name, const char* templ_name)
 {
-    CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(CurrentGameUI());
-    if (!pGameSP)
-        return;
-
-    if (pGameSP->TalkMenu->IsActiveTalkUi())
-    {
-        pGameSP->TalkMenu->AddIconedMessage(text, texture_name, tex_rect, templ_name ? templ_name : "iconed_answer_item");
-    }
+    AddIconedTalkMessage("", text, texture_name, templ_name);
 }
 
 void CScriptGameObject::AddIconedTalkMessage(const char* text, const char* texture_name, Frect tex_rect, const char* templ_name)
 {
-    return _AddIconedTalkMessage(text,
-        texture_name,
-        tex_rect,
-        templ_name);
-}
-
-void _AddIconedTalkMessage(const char* caption, const char* text, const char* texture_name, const char* templ_name)
-{
-    if (CUIGameCustom* current_ui = CurrentGameUI())
-    {
-        if (current_ui->TalkMenu->IsActiveTalkUi())
-        {
-            current_ui->TalkMenu->AddIconedMessage(caption, text, texture_name, templ_name ? templ_name : "iconed_answer_item");
-        }
-    }
+    AddIconedTalkMessage("", text, texture_name, templ_name, &tex_rect);
 }
 
 void CScriptGameObject::AddIconedTalkMessage(const char* caption, const char* text, const char* texture_name, const char* templ_name)
 {
-    _AddIconedTalkMessage(caption, text, texture_name, templ_name);
+    AddIconedTalkMessage(caption, text, texture_name, templ_name, nullptr);
+}
+
+void CScriptGameObject::AddIconedTalkMessage(const char* caption, const char* text, const char* texture_name, const char* templ_name, const Frect* tex_rect)
+{
+    if (OnClient())
+        return;
+
+    CActor* actor = object().cast_actor();
+    if (!actor)
+    {
+        ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError,
+            "CScriptGameObject::AddIconedTalkMessage: expected actor");
+        return;
+    }
+
+    if (!caption || !text || !texture_name || !*texture_name)
+        return;
+
+    templ_name = templ_name && *templ_name ? templ_name : "iconed_answer_item";
+
+    if (actor != Actor())
+    {
+        if (!Level().Server || actor->GetNetID() == u32(-1))
+            return;
+
+        NET_Packet P;
+        P.w_begin(M_GAME_MESSAGE);
+        P.w_bool(true);
+        P.w_bool(tex_rect != nullptr);
+        P.w_stringZ(caption);
+        P.w_stringZ(text);
+        P.w_stringZ(texture_name);
+        P.w_stringZ(templ_name);
+        if (tex_rect)
+            P.w(tex_rect, sizeof(Frect));
+        Level().Server->SendTo(ClientID(actor->GetNetID()), P, net_flags(true, true));
+        return;
+    }
+
+    if (CUIGameCustom* ui = CurrentGameUI(); ui && ui->TalkMenu && ui->TalkMenu->IsActiveTalkUi())
+    {
+        if (tex_rect)
+            ui->TalkMenu->AddIconedMessage(text, texture_name, *tex_rect, templ_name);
+        else
+            ui->TalkMenu->AddIconedMessage(caption, text, texture_name, templ_name);
+    }
 }
 
 xrTime CScriptGameObject::GetInfoTime(const char* info_id)
@@ -127,9 +154,6 @@ xrTime CScriptGameObject::GetInfoTime(const char* info_id)
         return xrTime(0);
 }
 
-void _give_news(const char* caption, const char* news, const char* texture_name, int delay, int show_time, int type);
-bool _give_news(const char* news, const char* texture_name, const Frect& tex_rect, int delay, int show_time);
-
 void CScriptGameObject::GiveGameNews(const char* caption, const char* news, const char* texture_name, int delay, int show_time)
 {
     GiveGameNews(caption, news, texture_name, delay, show_time, 0);
@@ -137,55 +161,66 @@ void CScriptGameObject::GiveGameNews(const char* caption, const char* news, cons
 
 void CScriptGameObject::GiveGameNews(const char* caption, const char* news, const char* texture_name, int delay, int show_time, int type)
 {
-    _give_news(caption, news, texture_name, delay, show_time, type);
+    GiveGameNews(caption, news, texture_name, delay, show_time, type, nullptr);
 }
 
 bool CScriptGameObject::GiveGameNews(const char* news, const char* texture_name, Frect tex_rect, int delay, int show_time)
 {
-    return _give_news(news,
-        texture_name,
-        tex_rect,
-        delay,
-        show_time);
+    return GiveGameNews("", news, texture_name, delay, show_time, 0, &tex_rect);
 }
 
-void _give_news(const char* caption, const char* text, const char* texture_name, int delay, int show_time, int type)
+bool CScriptGameObject::GiveGameNews(const char* caption, const char* news, const char* texture_name, int delay, int show_time, int type, const Frect* tex_rect)
 {
-    GAME_NEWS_DATA news_data;
-    news_data.m_type = (GAME_NEWS_DATA::ENewsKind)type;
-    news_data.news_caption = caption;
-    news_data.news_text = text;
-    if (show_time != 0)
-        news_data.show_time = show_time;// override default
+    CActor* actor = object().cast_actor();
+    if (!actor)
+    {
+        ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError,
+            "CScriptGameObject::GiveGameNews: expected actor");
+        return false;
+    }
 
-    VERIFY(xr_strlen(texture_name) > 0);
+    if (OnClient())
+        return false;
 
-    news_data.texture_name = texture_name;
+    if (!texture_name || !*texture_name || !news || !caption || delay < 0 || show_time < 0 ||
+        type < GAME_NEWS_DATA::eNews || type > GAME_NEWS_DATA::eTalk)
+        return false;
 
-    if (delay == 0)
-        Actor()->AddGameNews(news_data);
+    if (Level().Server)
+    {
+        NET_Packet P;
+        P.w_begin(M_GAME_MESSAGE);
+        P.w_bool(false);
+        P.w_bool(tex_rect != nullptr);
+        P.w_stringZ(caption);
+        P.w_stringZ(news);
+        P.w_stringZ(texture_name);
+        P.w_s32(delay);
+        P.w_s32(show_time);
+        P.w_s32(type);
+        if (tex_rect)
+            P.w(tex_rect, sizeof(Frect));
+        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
+    }
+
+    // Store the broadcast news in the host player log once.
+    if (Actor())
+        actor = Actor();
+
+    GAME_NEWS_DATA data;
+    data.m_type = GAME_NEWS_DATA::ENewsKind(type);
+    data.news_caption = caption;
+    data.news_text = news;
+    data.texture_name = texture_name;
+    if (show_time)
+        data.show_time = show_time;
+    if (tex_rect)
+        data.tex_rect = *tex_rect;
+
+    if (delay)
+        actor->AddGameNews_deffered(data, delay);
     else
-        Actor()->AddGameNews_deffered(news_data, delay);
-}
-
-bool _give_news(const char* text, const char* texture_name, const Frect& tex_rect, int delay, int show_time)
-{
-    GAME_NEWS_DATA news_data;
-    news_data.news_text = text;
-    if (show_time != 0)
-        news_data.show_time = show_time;// override default
-
-    VERIFY(xr_strlen(texture_name) > 0);
-
-    news_data.texture_name = texture_name;
-    news_data.tex_rect = tex_rect;
-
-
-    if (delay == 0)
-        Actor()->AddGameNews(news_data);
-    else
-        Actor()->AddGameNews_deffered(news_data, delay);
-
+        actor->AddGameNews(data);
     return true;
 }
 

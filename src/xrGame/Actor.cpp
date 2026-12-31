@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "Actor.h"
+#include "wallmark_manager.h"
 #include "Torch.h"
 #include "EffectorNightVision.h"
 #include "Weapons/Components/ScopeBrightness.h"
@@ -66,8 +67,6 @@
 
 
 
-u16 old_slot = 0;
-bool need_restore_detector = false;
 
 using namespace luabind;
 
@@ -92,6 +91,10 @@ ENGINE_API extern float psHUD_FOV;
 
 void CActor::OnFrame()
 {
+    if (g_dedicated_server || !g_pGameLevel || this != Level().CurrentControlEntity() ||
+        this != Level().CurrentViewEntity() || !g_player_hud)
+        return;
+
     if (THudVertexAssignedPatricles* HudVertexAssignedPatricles = GetComponent<THudVertexAssignedPatricles>())
     {
         HudVertexAssignedPatricles->OnFrame();
@@ -271,9 +274,6 @@ CActor::~CActor()
     xr_delete(m_night_vision);
     xr_delete(m_hud_animator);
     m_rainOnHelmetSnd.destroy();
-
-    old_slot = NO_ACTIVE_SLOT;
-    need_restore_detector = false;
 
     ActiveControllers.clear();
 }
@@ -947,7 +947,7 @@ void CActor::Hit(SHit* pHDS)
         }
     }
 
-    if (Level().CurrentControlEntity() == this)
+    if (!g_dedicated_server && Level().CurrentControlEntity() == this)
     {
         pInput->feedback(65535 * pHDS->damage(), 65535 * pHDS->damage(), 0.1f);
     }
@@ -1178,7 +1178,7 @@ void CActor::HitMark(float P,
 {
     // hit marker
     if ( /*(hit_type==ALife::eHitTypeFireWound||hit_type==ALife::eHitTypeWound_2) && */
-            g_Alive() && Local() && (Level().CurrentEntity()==this))
+            g_Alive() && !g_dedicated_server && g_hud && Level().CurrentViewEntity() == this)
     {
         HUD().HitMarked(0, P, dir);
         Cameras().Rig().OnHit(P);
@@ -1241,26 +1241,13 @@ void CActor::HitMark(float P,
 void CActor::FootStepCallback(float power, bool b_play, bool b_on_ground, bool b_hud_view)
 {
     static bool EnableStepWallmarks = EngineExternal()[EEngineExternalGame::EnableActorStepWallmarks];
-    if (EnableStepWallmarks)
+    if (EnableStepWallmarks && !g_dedicated_server)
     {
-        u16 mtl_idx = Actor()->material().last_material_idx();
+        u16 mtl_idx = material().last_material_idx();
         if (mtl_idx != GAMEMTL_NONE_IDX)
         {
-            static CWalmarkManager m_wallmark_r;
-            static CWalmarkManager m_wallmark_l;
-            static bool inited = false;
-            static bool left_step = false;
-
-            static shared_str RightSect = EngineExternal().WallmarkRight().c_str();
-            static shared_str LeftSect = EngineExternal().WallmarkLeft().c_str();
-            if (!inited)
-            {
-                m_wallmark_r.m_owner = this;
-                m_wallmark_l.m_owner = this;
-                m_wallmark_r.Load(RightSect.c_str());
-                m_wallmark_l.Load(LeftSect.c_str());
-                inited = true;
-            }
+            static const shared_str RightSect = EngineExternal().WallmarkRight().c_str();
+            static const shared_str LeftSect = EngineExternal().WallmarkLeft().c_str();
 
             auto GetBonePos = [this](shared_str bone_name)
             {
@@ -1277,16 +1264,16 @@ void CActor::FootStepCallback(float power, bool b_play, bool b_on_ground, bool b
             {
                 if (MaterialName == mtl->m_Name)
                 {
-                    if (left_step)
+                    const shared_str& section = m_left_step ? RightSect : LeftSect;
+                    auto& wallmarks = m_step_wallmarks[m_left_step ? 1 : 0];
+                    if (!wallmarks)
                     {
-                        m_wallmark_r.PlaceWallmarks(GetBonePos("bip01_r_toe0"), RightSect);
-                        left_step = false;
+                        wallmarks = std::make_unique<CWalmarkManager>();
+                        wallmarks->m_owner = this;
+                        wallmarks->Load(section.c_str());
                     }
-                    else
-                    {
-                        m_wallmark_l.PlaceWallmarks(GetBonePos("bip01_l_toe0"), LeftSect);
-                        left_step = true;
-                    }
+                    wallmarks->PlaceWallmarks(GetBonePos(m_left_step ? "bip01_r_toe0" : "bip01_l_toe0"), section);
+                    m_left_step = !m_left_step;
 
                     break;
                 }
@@ -1561,7 +1548,7 @@ void CActor::g_Physics(Fvector& _accel, float jump, float dt)
             SwitchOutBorder(new_border_state);
         }
 #ifndef MASTER_GOLD
-        if (psActorFlags.test(AF_NO_CLIP))
+        if (!g_dedicated_server && this == Level().CurrentControlEntity() && psActorFlags.test(AF_NO_CLIP))
         {
             character_physics_support()->movement()->SetNonInteractive(true);
             character_physics_support()->movement()->SetVelocity(Fvector().set(0.f,0.f,0.f));
@@ -1617,8 +1604,6 @@ void CActor::g_Physics(Fvector& _accel, float jump, float dt)
     }
 }
 
-float NET_Jump = 0;
-static bool bLook_cam_fp_zoom = false;
 extern ENGINE_API int m_look_cam_fp_zoom;
 
 void CActor::PlayRainOnHelmetSound()
@@ -1787,7 +1772,11 @@ void CActor::UpdateCL()
         UpdateSuicide(dt);
     }
 
-    g_player_hud->UpdateWeaponOffset(dt);
+    const bool localPlayer = !g_dedicated_server && this == Level().CurrentControlEntity();
+    const bool currentView = !g_dedicated_server && this == Level().CurrentViewEntity();
+    if (localPlayer && currentView && g_player_hud)
+        g_player_hud->UpdateWeaponOffset(dt);
+
     ProcessKeys(item);
 
     if (_jitter_time_remains > dt)
@@ -1828,7 +1817,7 @@ void CActor::UpdateCL()
 
     // A save can put the actor in a car before the outfit's hand model loads.
     // Allow the pending HUD load there, but leave slot and detector control to the car.
-    if (!g_player_hud->m_need_reload && (!m_holder || GetCar()) && !HudAnimator()->IsAnyAnimatorActive())
+    if (localPlayer && currentView && g_player_hud && !g_player_hud->m_need_reload && (!m_holder || GetCar()) && !HudAnimator()->IsAnyAnimatorActive())
     {
         if (!m_holder && (item != nullptr || dev != nullptr))
         {
@@ -1932,8 +1921,11 @@ void CActor::UpdateCL()
     CWeapon* pWeapon = item != nullptr ? item->cast_weapon() : nullptr;
     CMissile* pMissile = item != nullptr ? item->cast_missile() : nullptr;
 
-    PickupModeUpdate();
-    PickupModeUpdate_COD();
+    if (localPlayer && currentView)
+    {
+        PickupModeUpdate();
+        PickupModeUpdate_COD();
+    }
 
     // No HUD (HUD-less session): an empty query drives the same "not looking at
     // anything" path below instead of dereferencing the missing HUD.
@@ -1941,7 +1933,7 @@ void CActor::UpdateCL()
     collide::rq_result& RQ = g_hud ? HUD().GetCurrentRayQuery() : EmptyRQ;
     const static bool isMonstersInventory = EngineExternal()[EEngineExternalGame::EnableMonstersInventory];
 
-    if (!input_external_handler_installed() && RQ.valid() && !RQ.IsStatic() && RQ.GetDynamic()->getVisible() && RQ.range < CHUDTarget::PICKUP_DISTANCE &&
+    if (localPlayer && currentView && !input_external_handler_installed() && RQ.valid() && !RQ.IsStatic() && RQ.GetDynamic()->getVisible() && RQ.range < CHUDTarget::PICKUP_DISTANCE &&
         !(HudAnimator() && HudAnimator()->PdaAnimator() && HudAnimator()->PdaAnimator()->IsActive()))
     {
         m_pObjectWeLookingAt = const_cast<CObject*>(RQ.GetDynamic())->cast_game_object();
@@ -2142,14 +2134,15 @@ void CActor::UpdateCL()
 
     // The seat-switch and cabin-door quick help complement the object action.
     // Both are only useful from a seat in the first-person view.
-    if (m_sDefaultObjAction.size() == 0 && IsInCar())
+    if (localPlayer && currentView && m_sDefaultObjAction.size() == 0 && IsInCar())
     {
         UpdateCarActionHint();
     }
 
-    Check_for_AutoPickUp();
+    if (localPlayer)
+        Check_for_AutoPickUp();
 
-    if (IsFocused())
+    if (localPlayer && currentView && g_player_hud)
     {
         g_player_hud->UpdateBareSprint();
     }
@@ -2158,7 +2151,7 @@ void CActor::UpdateCL()
     cam_Update(Device.fTimeDelta, m_CurrentFov);
     AfterCamUpdate();
 
-    if (Level().CurrentEntity() == this)
+    if (currentView)
     {
         psHUD_Flags.set(HUD_CROSSHAIR_RT2, true);
         psHUD_Flags.set(HUD_DRAW_RT, true);
@@ -2227,7 +2220,7 @@ void CActor::UpdateCL()
 
             if (g_SingleGameDifficulty == egdNovice)
             {
-                if (CurrentGameUI() != nullptr)
+                if (localPlayer && CurrentGameUI() != nullptr)
                 {
                     SDrawStaticStruct* s = CurrentGameUI()->AddCustomStatic("gunsl_messenger", true);
                     s->SetText(g_pStringTable->translate("gunsl_actor_burned").c_str());
@@ -2239,7 +2232,7 @@ void CActor::UpdateCL()
         }
     }
 
-    if (IsFocused())
+    if (currentView)
     {
         Device.hudViewportData.ActorHealth = GetfHealth();
         Device.hudViewportData.ActorOutfitCondition = GetOutfit() != nullptr ? GetOutfit()->GetCondition() : -1.0f;
@@ -2273,20 +2266,20 @@ void CActor::UpdateCL()
 
             SetZoomAimingMode(true);
             // Force switch to first-person for zooming
-            if (m_look_cam_fp_zoom == 1 && !bLook_cam_fp_zoom && cam_active == eacLookAt) {
+            if (localPlayer && m_look_cam_fp_zoom == 1 && !m_forced_first_eye && cam_active == eacLookAt) {
                 cam_Set(eacFirstEye);
-                bLook_cam_fp_zoom = true;
+                m_forced_first_eye = true;
             }
         }
         else {
             // Switch back to third-person if was forced
-            if (bLook_cam_fp_zoom && cam_active == eacFirstEye) {
+            if (localPlayer && m_forced_first_eye && cam_active == eacFirstEye) {
                 cam_Set(eacLookAt);
-                bLook_cam_fp_zoom = false;
+                m_forced_first_eye = false;
             }
         }
 
-        if (Level().CurrentEntity() && ID()==Level().CurrentEntity()->ID())
+        if (currentView)
         {
             float fire_disp_full = pWeapon->GetFireDispersion(true, true);
             m_fdisp_controller.SetDispertion(fire_disp_full);
@@ -2320,7 +2313,7 @@ void CActor::UpdateCL()
     }
     else
     {
-        if (Level().CurrentEntity() && ID()==Level().CurrentEntity()->ID())
+        if (currentView)
         {
             if (g_hud)
             {
@@ -2338,9 +2331,9 @@ void CActor::UpdateCL()
             Device.hudViewportData.ScopeAberration = 0.0f;
 
             // Switch back to third-person if was forced
-            if (bLook_cam_fp_zoom && cam_active == eacFirstEye) {
+            if (localPlayer && m_forced_first_eye && cam_active == eacFirstEye) {
                 cam_Set(eacLookAt);
-                bLook_cam_fp_zoom = false;
+                m_forced_first_eye = false;
             }
         }
     }
@@ -2348,7 +2341,7 @@ void CActor::UpdateCL()
     CCustomOutfit* pOutfit = GetOutfit();
     bool shouldPlayHelmetSound = pHelmet != nullptr || (pOutfit != nullptr && !pOutfit->IsHelmetAvailable());
 
-    if (shouldPlayHelmetSound)
+    if (currentView && shouldPlayHelmetSound)
     {
         PlayRainOnHelmetSound();
     }
@@ -2358,7 +2351,7 @@ void CActor::UpdateCL()
     }
 
     UpdateDefferedMessages();
-    if (EngineExternal()[EEngineExternalGame::ArtefactDegradation])
+    if (OnServer() && EngineExternal()[EEngineExternalGame::ArtefactDegradation])
     {
         UpdateConditionArtefacts();
     }
@@ -2385,11 +2378,11 @@ void CActor::UpdateCL()
     Fmatrix trans;
     Cameras().hud_camera_Matrix(trans);
 
-    if (IsFocused())
+    if (localPlayer && currentView && g_player_hud)
     {
         g_player_hud->update(trans);
 
-        if (!Level().IsParallel() && Level().CurrentEntity() == this && Device.ScopeView.IsViewRequested(Device.dwFrame))
+        if (!Level().IsParallel() && Device.ScopeView.IsViewRequested(Device.dwFrame))
         {
             if (attachable_hud_item* ScopeHudItem = item ? item->HudItemData() : nullptr)
             {
@@ -2412,7 +2405,7 @@ void CActor::UpdateCL()
 
     clamp(fSprintFactor, 0.0f, 1.0f);
 
-    if (!pInput->GetControllerMode() && !(mstate_real & mcAnyMove))
+    if (localPlayer && !pInput->GetControllerMode() && !(mstate_real & mcAnyMove))
     {
         leftStickThreshold.set(0.f, 0.f);
     }
@@ -2420,7 +2413,8 @@ void CActor::UpdateCL()
 
 void CActor::UpdatePlayerHud()
 {
-    if (IsFocused())
+    if (!g_dedicated_server && g_player_hud && this == Level().CurrentControlEntity() &&
+        this == Level().CurrentViewEntity())
     {
         CInventoryItem* pInvItem = inventory().ActiveItem();
         if (pInvItem)
@@ -2460,23 +2454,21 @@ void CActor::UpdateCameraIdleAnimation()
         return;
     }
 
-    static float idle_camera_factor = 1.0f;
-
     if ((mstate_real & ACTOR_DEFS::EMoveCommand::mcAnyMove) != 0 || IsZoomAimingMode() || !g_camera_anims)
     {
-        idle_camera_factor -= Device.fTimeDelta / 0.6f;
+        m_idle_camera_factor -= Device.fTimeDelta / 0.6f;
     }
     else
     {
-        idle_camera_factor += Device.fTimeDelta / 0.6f;
+        m_idle_camera_factor += Device.fTimeDelta / 0.6f;
     }
 
-    clamp(idle_camera_factor, 0.0f, 1.0f);
+    clamp(m_idle_camera_factor, 0.0f, 1.0f);
 
     // The camera manager owns and deletes its effectors, so look the idle one up every frame.
     if (CEffectorCam* Idle = Cameras().GetCamEffector((ECamEffectorType)42069))
     {
-        static_cast<CAnimatorCamLerpEffectorConst*>(Idle)->SetFactor(idle_camera_factor);
+        static_cast<CAnimatorCamLerpEffectorConst*>(Idle)->SetFactor(m_idle_camera_factor);
     }
     else
     {
@@ -2573,17 +2565,18 @@ void CActor::UpdatePlayerView()
     setVisible(has_visible, has_shadow_only);
 
     float dt = Device.fTimeDelta;
+    float jump = 0.f;
 
     // Check controls, create accel, prelimitary setup "mstate_real"
     //----------- for E3 -----------------------------
     if (Level().CurrentControlEntity() == this && !Level().IsDemoPlay())
         //------------------------------------------------
     {
-        g_cl_CheckControls(mstate_wishful, NET_SavedAccel, NET_Jump, dt);
+        g_cl_CheckControls(mstate_wishful, NET_SavedAccel, jump, dt);
         g_cl_Orientate(mstate_real, dt);
         g_Orientate(mstate_real, dt);
 
-        g_Physics(NET_SavedAccel, NET_Jump, dt);
+        g_Physics(NET_SavedAccel, jump, dt);
 
         g_cl_ValidateMState(dt, mstate_wishful);
         g_SetAnimation(mstate_real);
@@ -2630,7 +2623,7 @@ void CActor::UpdatePlayerView()
         {
             g_sv_Orientate(mstate_real, dt);
             g_Orientate(mstate_real, dt);
-            g_Physics(NET_SavedAccel, NET_Jump, dt);
+            g_Physics(NET_SavedAccel, jump, dt);
             if (!m_bInInterpolation)
                 g_cl_ValidateMState(dt, mstate_wishful);
             g_SetAnimation(mstate_real);
@@ -2642,8 +2635,6 @@ void CActor::UpdatePlayerView()
         mstate_old = mstate_real;
     }
 
-    NET_Jump = 0;
-
     if (this == Level().CurrentViewEntity())
     {
         UpdateMotionIcon(mstate_real);
@@ -2651,12 +2642,10 @@ void CActor::UpdatePlayerView()
 }
 void CActor::UpdateConditionArtefacts()
 {
-    static u32 _tmr = 0;
-
-    if (_tmr && Device.dwTimeGlobal < _tmr)
+    if (!OnServer() || (m_artefact_degradation_time && Device.dwTimeGlobal < m_artefact_degradation_time))
         return;
 
-    _tmr = Device.dwTimeGlobal + 2000;
+    m_artefact_degradation_time = Device.dwTimeGlobal + 2000;
 
     for (CInventoryItem* item : inventory().m_belt)
     {
@@ -2807,9 +2796,11 @@ void CActor::UpdateWoundedSounds()
         return;
     }
 
-    const bool IsLocalActor = this == Level().CurrentControlEntity() || this == Level().CurrentEntity();
-    if (!IsLocalActor)
+    if (this != Level().CurrentViewEntity())
     {
+        m_HeavyBreathSnd.stop();
+        m_BloodSnd.stop();
+        m_DangerSnd.stop();
         return;
     }
 
@@ -2942,15 +2933,17 @@ void CActor::shedule_Update(u32 DT)
     }
 
     //эффектор включаемый при ходьбе
-    if (!pCamBobbing)
+    if (!g_dedicated_server && this == Level().CurrentViewEntity())
     {
-        pCamBobbing = new CEffectorBobbing();
-        Cameras().AddCamEffector(pCamBobbing);
+        if (!pCamBobbing)
+        {
+            pCamBobbing = new CEffectorBobbing();
+            Cameras().AddCamEffector(pCamBobbing);
+        }
+
+        pCamBobbing->SetState(CCameraRig::BobbingEnabled() ? 0 : mstate_real, conditions().IsLimping(), IsZoomAimingMode());
+        UpdateCameraIdleAnimation();
     }
-
-    pCamBobbing->SetState(CCameraRig::BobbingEnabled() ? 0 : mstate_real, conditions().IsLimping(), IsZoomAimingMode());
-
-    UpdateCameraIdleAnimation();
 
     UpdateWoundedSounds();
 
@@ -2958,7 +2951,7 @@ void CActor::shedule_Update(u32 DT)
     {
         UpdatePlayerView();
     }
-    else if (!load_screen_renderer.IsActive())
+    else if (!g_dedicated_server && this == Level().CurrentControlEntity() && !load_screen_renderer.IsActive())
     {
         GGamepadService->UpdateLEDByHP(GetfHealth());
     }
@@ -3559,21 +3552,19 @@ void CActor::MoveArtefactBelt(const CArtefact* artefact, bool on_belt)
 
 void CActor::UpdateArtefactsOnBeltAndOutfit()
 {
-    static float update_time = 0;
+    if (OnClient() && this != Level().CurrentControlEntity())
+        return;
+
     const static bool enableSleepiness = EngineExternal()[EEngineExternalGame::EnableSleepiness];
 
     float f_update_time = 0;
 
-    if (update_time<ARTEFACTS_UPDATE_TIME)
-    {
-        update_time += conditions().fdelta_time();
+    m_artefact_update_time += conditions().fdelta_time();
+    if (m_artefact_update_time < ARTEFACTS_UPDATE_TIME)
         return;
-    }
-    else
-    {
-        f_update_time = update_time;
-        update_time = 0.0f;
-    }
+
+    f_update_time = m_artefact_update_time;
+    m_artefact_update_time = 0.f;
 
     for (CInventoryItem* const item : inventory().m_belt)
     {
@@ -4078,7 +4069,7 @@ void CActor::On_SetEntity()
 
 bool CActor::unlimited_ammo()
 {
-    return !!psActorFlags.test(AF_UNLIMITED_AMMO);
+    return !g_dedicated_server && this == Actor() && psActorFlags.test(AF_UNLIMITED_AMMO);
 }
 
 CCustomDevice* CActor::GetDevice(bool in_slot)

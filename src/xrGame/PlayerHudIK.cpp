@@ -3448,7 +3448,7 @@ static void hud_sprint_camera(const attachable_hud_item* Item, const char* Alias
     const player_hud_motion* Motion = It != Anims.end() && It->m_base_name.size() != 0 ? &*It : nullptr;
     string_path Camera;
     xr_strconcat(Camera, "camera_effects\\weapon\\", Motion != nullptr ? Motion->m_base_name.c_str() : "", ".anm");
-    if (Motion != nullptr && Rig->PlayAnim(Camera, crcSprint, CalcMotionSpeed(Alias) * Motion->m_anim_speed, false, { Power, Power, Power }, { Power, Power, Power }))
+    if (Motion != nullptr && Rig->PlayAnim(Camera, crcSprint, CalcMotionSpeed(Alias, smart_cast<CActor*>(Level().CurrentControlEntity())) * Motion->m_anim_speed, false, { Power, Power, Power }, { Power, Power, Power }))
     {
         Rig->SeekChannel(crcSprint, Phase);
     }

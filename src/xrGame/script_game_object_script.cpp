@@ -702,7 +702,7 @@ void CScriptGameObject::script_register(lua_State *L)
             .def("give_game_news", (bool (CScriptGameObject::*)(const char*,const char*,Frect,int,int))(&CScriptGameObject::GiveGameNews))
 
             .def("give_talk_message", (void (CScriptGameObject::*)(const char*,const char*,Frect,const char*))(&CScriptGameObject::AddIconedTalkMessage))
-            .def("give_talk_message", (void (CScriptGameObject::*)(const char*,const char*,const char*))(&CScriptGameObject::AddIconedTalkMessage_old))//old version, must remove!
+            .def("give_talk_message", (void (CScriptGameObject::*)(const char*,const char*,const char*))(&CScriptGameObject::AddIconedTalkMessage))
             .def("give_talk_message2", (void (CScriptGameObject::*)(const char*,const char*,const char*,const char*))(&CScriptGameObject::AddIconedTalkMessage))
 
             .def("has_info", &CScriptGameObject::HasInfo)

@@ -12,8 +12,6 @@
 #include "ai_space.h"
 #include "../../xrScripts/script_engine.h"
 
-bool m_AnimatorForceHideItems = false;
-float AnimatorHideSpeedFactor = 1.0f;
 
 CHudAnimatorBase::~CHudAnimatorBase()
 {
@@ -39,7 +37,7 @@ void CHudAnimatorBase::Load()
     m_sLuaStartCallback = pSettings->read_if_exists<str_c>(m_section, "start_lua_callback", "null");
     m_sLuaEndCallback = pSettings->read_if_exists<str_c>(m_section, "end_lua_callback", "null");
 
-    AnimatorHideSpeedFactor = pSettings->read_if_exists<float>(m_section, "hide_speed_factor", 1.0f);
+    m_hide_speed_factor = pSettings->read_if_exists<float>(m_section, "hide_speed_factor", 1.0f);
 
     pSettings->r_bool_nullable(m_section, "use_blending_movement", m_bBlendMovement);
 }
@@ -47,12 +45,21 @@ void CHudAnimatorBase::Load()
 void CHudAnimatorBase::StopAnimator()
 {
     CDofManager::StopAction(DofSource);
-    m_bIsPlaying = false;
-    m_manager->Parent()->set_inventory_disabled(false);
-    m_manager->Parent()->set_pda_disabled(false);
-    g_player_hud->delete_animator_item();
+    if (IsActive() || m_manager->CurrentAnimator() == this || m_manager->TargetAnimator() == this)
+    {
+        m_manager->Parent()->set_inventory_disabled(false);
+        m_manager->Parent()->set_pda_disabled(false);
+    }
 
-    m_manager->SetCurrentAnimator(nullptr);
+    m_bIsPlaying = false;
+    m_bNeedActivated = false;
+    if (g_player_hud && g_player_hud->GetAnimator() && g_player_hud->GetAnimator()->m_animator == this)
+        g_player_hud->delete_animator_item();
+
+    if (m_manager->CurrentAnimator() == this)
+        m_manager->SetCurrentAnimator(nullptr);
+    if (m_manager->TargetAnimator() == this)
+        m_manager->SetTargetAnimator(nullptr);
 
     m_left_callback.clear();
     m_left2_callback.clear();
@@ -315,7 +322,7 @@ void CHudStateAnimator::Update()
                 {
                     if (state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHidden && state_animator->GetState() != CHudStateAnimator::EAnimatorStates::eHiding)
                     {
-                        if (m_AnimatorForceHideItems)
+                        if (m_manager->ForceHideItems())
                         {
                             state_animator->StopAnimator();
                         }
@@ -333,7 +340,7 @@ void CHudStateAnimator::Update()
                 u16 slot = m_manager->Parent()->inventory().GetActiveSlot();
                 m_manager->SlotToRestore() = slot;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     m_manager->Parent()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
                     active_item->SwitchState(CHUDState::EHudStates::eHidden);
@@ -350,7 +357,7 @@ void CHudStateAnimator::Update()
             {
                 m_manager->RestoreDevice() = true;
 
-                if (m_AnimatorForceHideItems)
+                if (m_manager->ForceHideItems())
                 {
                     dev->SwitchState(CHUDState::EHudStates::eHidden);
                     dev->SetState(CHUDState::EHudStates::eHidden);
@@ -784,6 +791,9 @@ void CHudStateAnimator::PlayAnimDeviceSwitch()
 
 void CHudStateAnimator::SwitchAnimator()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     if (GetState() == eIdle)
     {
         SetState(eHiding);
@@ -825,6 +835,9 @@ void CHudStateAnimator::SwitchAnimator()
 
 void CHudStateAnimator::ShowStateAnimator(const shared_str& section)
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     m_section = section;
 
     m_sLuaModifySect = pSettings->read_if_exists<str_c>(m_section, "modify_sect_lua_callback", "null");
@@ -861,6 +874,9 @@ void CHudStateAnimator::ShowStateAnimator(const shared_str& section)
 
 void CHudStateAnimator::HideStateAnimator()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud || m_manager->Parent() != g_pGameLevel->CurrentControlEntity())
+        return;
+
     SetState(eHiding);
 }
 
@@ -915,6 +931,7 @@ CHudAnimatorManager::CHudAnimatorManager(CActor* actor) : m_actor(actor)
 CHudAnimatorManager::~CHudAnimatorManager()
 {
     xr_delete(m_item_animator);
+    xr_delete(m_hud_state_animator);
     xr_delete(m_backpack_animator);
     xr_delete(m_pda_animator);
     xr_delete(m_burn_animator);
@@ -926,6 +943,10 @@ CHudAnimatorManager::~CHudAnimatorManager()
 
 void CHudAnimatorManager::Update()
 {
+    if (!g_pGameLevel || g_dedicated_server || !g_player_hud ||
+        Parent() != g_pGameLevel->CurrentControlEntity() || Parent() != g_pGameLevel->CurrentViewEntity())
+        return;
+
     if (ItemAnimator() != nullptr)
     {
         ItemAnimator()->Update();
@@ -997,7 +1018,7 @@ void CHudAnimatorManager::StopGetAnimator()
 
 bool& CHudAnimatorManager::ForceHideItems()
 {
-    return m_AnimatorForceHideItems;
+    return m_force_hide_items;
 }
 
 void CHudAnimatorManager::OnMovementChanged()
