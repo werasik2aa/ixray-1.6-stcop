@@ -170,15 +170,13 @@ namespace
         return IsUTF8(Name.c_str()) ? xr_string(Name.c_str()) : Platform::ANSI_TO_UTF8(Name.c_str());
     }
 
-    void MoveItem(ALife::_OBJECT_ID from, ALife::_OBJECT_ID to, ALife::_OBJECT_ID what)
+    void MoveItem(ALife::_OBJECT_ID from, ALife::_OBJECT_ID to, ALife::_OBJECT_ID what, const char* bone = "")
     {
         NET_Packet P;
-        CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, from);
-        P << what;
-        CGameObject::u_EventSend(P);
-
-        CGameObject::u_EventGen(P, GE_OWNERSHIP_TAKE, to);
-        P << what;
+        CGameObject::u_EventGen(P, GE_ATTACHMENT_MOVE, to);
+        P.w_object_id(from);
+        P.w_object_id(what);
+        P.w_stringZ(bone);
         CGameObject::u_EventSend(P);
     }
 
@@ -221,12 +219,11 @@ namespace
 
         if (CInventoryItem* item = FindInInventory(actor, section))
         {
-            item->m_attach_request = slot.Bone;
-            MoveItem(actor->ID(), slot.Owner->object_id(), item->object_id());
+            MoveItem(actor->ID(), slot.Owner->object_id(), item->object_id(), slot.Bone.c_str());
             return;
         }
 
-        if (psActorFlags.test(AF_GOD_MODE))
+        if (OnServer() && psActorFlags.test(AF_GOD_MODE))
         {
             CALifeSimulator__spawn_item_build(ai().get_alife(), section.c_str(), actor->Position(), actor->ai_location().level_vertex_id(), actor->ai_location().game_vertex_id(), slot.Owner->object_id(), nullptr, slot.Bone.c_str());
         }

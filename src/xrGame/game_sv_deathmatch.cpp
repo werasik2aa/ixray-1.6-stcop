@@ -901,6 +901,7 @@ void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, 
                 NET_Packet P;
                 u_EventGen(P, GE_ADDON_CHANGE, pWeapon->ID());
                 P.w_u8(NewAddons);
+                P.w_u8(pSWeapon ? pSWeapon->cur_scope : 0);
                 u_EventSend(P);
             }
         }

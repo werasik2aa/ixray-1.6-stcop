@@ -33,6 +33,7 @@ protected:
 
 private:
     inline bool can_use_dynamic_lights();
+    void SetSwitched(bool light_on);
 
 public:
     CTorch();
@@ -54,6 +55,8 @@ public:
     virtual void OnMoveToSlot(const SInvItemPlace& prev) override;
     virtual void OnMoveToRuck(const SInvItemPlace& prev) override;
     virtual void UpdateCL() override;
+    virtual void OnFrame() override;
+    virtual void OnEvent(NET_Packet& P, u16 type) override;
 
     void Switch();
     void Switch(bool light_on);
@@ -72,7 +75,7 @@ public:
     enum EStats
     {
         eTorchActive = (1 << 0),
-        eAttached = (1 << 1)
+        eAttached = (1 << 2)
     };
 
 public:

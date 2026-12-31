@@ -106,15 +106,13 @@ bool IsInSubtree(CInventoryItem* Item, CInventoryItem* Root)
     return false;
 }
 
-void SendMove(ALife::_OBJECT_ID From, ALife::_OBJECT_ID To, ALife::_OBJECT_ID What)
+void SendMove(ALife::_OBJECT_ID From, ALife::_OBJECT_ID To, ALife::_OBJECT_ID What, const char* Bone = "")
 {
     NET_Packet P;
-    CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, From);
+    CGameObject::u_EventGen(P, GE_ATTACHMENT_MOVE, To);
+    P.w_object_id(From);
     P.w_object_id(What);
-    CGameObject::u_EventSend(P);
-
-    CGameObject::u_EventGen(P, GE_OWNERSHIP_TAKE, To);
-    P.w_object_id(What);
+    P.w_stringZ(Bone);
     CGameObject::u_EventSend(P);
 }
 
@@ -404,8 +402,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
                 continue;
             }
 
-            Placement.Item->m_attach_request = Placement.Bone;
-            SendMove(Owner->ID(), Placement.Owner->object_id(), Placement.Item->object_id());
+            SendMove(Owner->ID(), Placement.Owner->object_id(), Placement.Item->object_id(), Placement.Bone.c_str());
             Placed.push_back(Placement.Item);
             UsedSlots.push_back(Key);
             It = Pending.erase(It);
@@ -453,8 +450,7 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
         SendMove(Owner->object_id(), Holder->ID(), Occupant->object_id());
     }
 
-    Part->m_attach_request = Bone;
-    SendMove(Holder->ID(), Owner->object_id(), Part->object_id());
+    SendMove(Holder->ID(), Owner->object_id(), Part->object_id(), Bone.c_str());
     return true;
 }
 

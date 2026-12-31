@@ -8,6 +8,7 @@
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrEngine/EngineAPI.h"
 #include "Inventory.h"
+#include "Level.h"
 
 static constexpr float TORCH_INERTION_SPEED_MAX = 7.5f;
 static constexpr float TORCH_INERTION_SPEED_MIN = 0.5f;
@@ -101,35 +102,86 @@ void CTorch::Load(const char* section)
 
 void CTorch::Switch()
 {
-    if (OnClient())
-    {
-        return;
-    }
-
-    bool bActive = !m_switched_on;
-    Switch(bActive);
-
-    if (CActor* pA = smart_cast<CActor*>(H_Parent()))
-    {
-        if (!m_switched_on)
-        {
-            if (m_sounds.FindSoundItem("soundActivate", false))
-            {
-                m_sounds.PlaySound("soundActivate", pA->Position(), pA, !!pA->HUDview());
-            }
-        }
-        else if (m_switched_on)
-        {
-            if (m_sounds.FindSoundItem("soundDeactivate", false))
-            {
-                m_sounds.PlaySound("soundDeactivate", pA->Position(), pA, !!pA->HUDview());
-            }
-        }
-    }
+    Switch(!m_switched_on);
 }
 
 void CTorch::Switch(bool light_on)
 {
+    if (light_on == m_switched_on || !g_pGameLevel || getDestroy())
+        return;
+
+    if (OnClient() && (!H_Parent() || H_Parent() != Level().CurrentControlEntity()))
+        return;
+
+    if (OnServer())
+    {
+        if (light_on && (!H_Parent() || (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+            return;
+
+        SetSwitched(light_on);
+    }
+
+    if (!getReady())
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_DEVICE_SWITCH, ID());
+    P.w_bool(light_on);
+    u_EventSend(P, net_flags(true, true));
+}
+
+void CTorch::OnEvent(NET_Packet& P, u16 type)
+{
+    if (type == GE_DEVICE_SWITCH)
+    {
+        if (OnClient())
+        {
+            SetSwitched(P.r_bool());
+            return;
+        }
+
+        if (!getReady() || getDestroy())
+            return;
+
+        bool state = P.r_bool();
+        const ALife::_OBJECT_ID ownerID = P.r_object_id();
+        CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+        const bool previous = m_switched_on;
+        if (actor && actor->ID() == ownerID && actor->g_Alive())
+        {
+            if (state && (!actor->inventory().InSlot(this) ||
+                (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+                state = false;
+
+            Switch(state);
+        }
+
+        // Switch sends a changed state. Otherwise return the authoritative value.
+        if (previous == m_switched_on)
+        {
+            NET_Packet response;
+            u_EventGen(response, GE_DEVICE_SWITCH, ID());
+            response.w_bool(m_switched_on);
+            u_EventSend(response, net_flags(true, true));
+        }
+        return;
+    }
+
+    inherited::OnEvent(P, type);
+}
+
+void CTorch::SetSwitched(bool light_on)
+{
+    if (light_on != m_switched_on && !g_dedicated_server)
+    {
+        if (CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr)
+        {
+            const char* sound = light_on ? "soundActivate" : "soundDeactivate";
+            if (m_sounds.FindSoundItem(sound, false))
+                m_sounds.PlaySound(sound, actor->Position(), actor, !!actor->HUDview());
+        }
+    }
+
     if (light_on && !m_switched_on)
     {
         Beam.Reset();
@@ -208,7 +260,7 @@ bool CTorch::net_Spawn(CSE_Abstract* DC)
         OmniColor = clr_o;
 
         //включить/выключить фонарик
-        Switch(torch->m_active);
+        SetSwitched(torch->m_active);
         VERIFY(!torch->m_active || (torch->ID_Parent != ALife::INVALID_OBJECT_ID));
 
         m_delta_h = PI_DIV_2 - atan((range * 0.5f) / std::abs(TORCH_OFFSET.x));
@@ -219,7 +271,7 @@ bool CTorch::net_Spawn(CSE_Abstract* DC)
 
 void CTorch::net_Destroy()
 {
-    Switch(false);
+    SetSwitched(false);
     inherited::net_Destroy();
 }
 
@@ -231,9 +283,24 @@ void CTorch::OnH_A_Chield()
 
 void CTorch::OnH_B_Independent(bool just_before_destroy)
 {
+    if (g_pGameLevel && OnServer() && !just_before_destroy)
+        Switch(false);
+    SetSwitched(false);
     inherited::OnH_B_Independent(just_before_destroy);
-    Switch(false);
     m_sounds.StopAllSounds();
+}
+
+void CTorch::OnFrame()
+{
+    if (!g_pGameLevel || !getReady() || getDestroy())
+        return;
+
+    if (OnServer() && m_switched_on && (!H_Parent() ||
+        (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+        Switch(false);
+
+    IPowerManager::SetEnabled(m_switched_on && (OnServer() || (H_Parent() && H_Parent() == Level().CurrentControlEntity())));
+    IPowerManager::OnFrame();
 }
 
 void CTorch::UpdateCL()
@@ -241,12 +308,7 @@ void CTorch::UpdateCL()
     PROF_EVENT("CTorch::UpdateCL")
     inherited::UpdateCL();
 
-    IPowerManager::SetEnabled(m_switched_on);
-
-    if (m_switched_on && IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0)
-        Switch();
-
-    if (!m_switched_on)
+    if (!m_switched_on || g_dedicated_server)
         return;
 
     CBoneInstance& BI = PKinematics(Visual())->LL_GetBoneInstance(guid_bone);
@@ -402,10 +464,7 @@ void CTorch::UpdateCL()
         {
             M.mul(XFORM(), BI.mTransform);
 
-            m_switched_on = false;
-            light_render->set_active(false);
-            light_omni->set_active(false);
-            glow_render->set_active(false);
+            SetSwitched(false);
         }
     }
 
@@ -482,14 +541,7 @@ void CTorch::net_Export(NET_Packet& P)
 void CTorch::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-
-    BYTE F = P.r_u8();
-    bool new_m_switched_on = !!(F & eTorchActive);
-
-    if (new_m_switched_on != m_switched_on)
-    {
-        Switch(new_m_switched_on);
-    }
+    P.r_u8(); // Switch state is sent reliably by GE_DEVICE_SWITCH.
 }
 
 bool CTorch::can_be_attached() const
@@ -506,7 +558,7 @@ bool CTorch::can_be_attached() const
 void CTorch::afterDetach()
 {
     inherited::afterDetach();
-    Switch(false);
+    SetSwitched(false);
 }
 
 void CTorch::renderable_Render()

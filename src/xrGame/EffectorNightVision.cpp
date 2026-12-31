@@ -18,7 +18,6 @@
 ENGINE_API extern bool turn_nvg;
 ENGINE_API extern Fcolor nvg_color;
 
-static CNightVisionEffector* g_shader_nvg_owner = nullptr;
 
 int g_NightVisionProcedural = 1;
 
@@ -40,7 +39,8 @@ void CNightVisionEffector::SwitchNightVision()
 
 void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
 {
-    if (!g_pGameLevel || g_dedicated_server || m_pActor != Level().CurrentControlEntity())
+    if (!g_pGameLevel || g_dedicated_server || m_pActor != Level().CurrentControlEntity() ||
+        m_pActor != Level().CurrentViewEntity())
         return;
 
     CInventoryItem* item_nvg_slot = m_pActor->inventory().ItemFromSlot(NVG_SLOT);
@@ -51,11 +51,10 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
         if (IsActive())
         {
             Stop(100000.0f, use_sounds);
-            if (oCNVG)
-            {
-                oCNVG->StopNvg();
-            }
         }
+
+        if (oCNVG)
+            oCNVG->StopNvg();
 
         m_bNightVisionOn = false;
 
@@ -102,10 +101,7 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
     }
     else if (oCNVG)
     {
-        if (oCNVG->StartNvg())
-        {
-            m_bNightVisionOn = true;
-        }
+        oCNVG->StartNvg();
     }
 
 
@@ -144,20 +140,18 @@ CNightVisionEffector::CNightVisionEffector(CActor* actor)
 CNightVisionEffector::~CNightVisionEffector()
 {
     m_sounds.StopAllSounds();
+    if (ShaderNightVision && (!g_pGameLevel || m_pActor == Level().CurrentViewEntity()))
+        turn_nvg = false;
+
     m_pActor = nullptr;
     m_disabled_maps = {};
     m_bNightVisionOn = false;
-    if (g_shader_nvg_owner == this)
-    {
-        g_shader_nvg_owner = nullptr;
-        turn_nvg = false;
-    }
 }
 
 void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const Fcolor& color)
 {
-    if (g_shader_nvg_owner && g_shader_nvg_owner != this)
-        g_shader_nvg_owner->Stop(100000.0f, false);
+    if (!g_pGameLevel || g_dedicated_server || m_pActor != Level().CurrentViewEntity())
+        return;
 
     nvg_color = color;
     const u32 Generation = std::min(pSettings->read_if_exists<u32>(sect, "shader_effect_range", 1u), 3u);
@@ -195,7 +189,6 @@ void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const 
             nvg_color.a = Generation == 3 ? 15.0f : Generation == 2 ? 10.0f
                                                                     : 8.0f;
         }
-        g_shader_nvg_owner = this;
         turn_nvg = true;
     }
     else
@@ -216,11 +209,8 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 
     if (ShaderNightVision)
     {
-        if (g_shader_nvg_owner == this)
-        {
-            g_shader_nvg_owner = nullptr;
+        if (!g_pGameLevel || m_pActor == Level().CurrentViewEntity())
             turn_nvg = false;
-        }
 
         if (play_sound)
             PlaySounds(eStopSound);
@@ -247,7 +237,7 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 bool CNightVisionEffector::IsActive()
 {
     CEffectorPP* pp = m_pActor->Cameras().GetPPEffector((EEffectorPPType)effNightvision);
-    return pp != nullptr || (ShaderNightVision && g_shader_nvg_owner == this && turn_nvg);
+    return pp != nullptr || (ShaderNightVision && g_pGameLevel && m_pActor == Level().CurrentViewEntity() && turn_nvg);
 }
 
 void CNightVisionEffector::UpdateTargets(bool Enabled)

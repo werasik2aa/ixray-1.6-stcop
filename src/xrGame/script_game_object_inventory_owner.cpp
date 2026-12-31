@@ -2174,7 +2174,7 @@ void CScriptGameObject::Weapon_AddonAttach(CScriptGameObject* item)
         return;
     }
 
-    CInventoryItem* pItm = item->object().cast_inventory_item();
+    CInventoryItem* pItm = item ? item->object().cast_inventory_item() : nullptr;
     if (!pItm)
     {
         ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CWeaponMagazined : trying to attach non-CInventoryItem!");
@@ -2183,7 +2183,17 @@ void CScriptGameObject::Weapon_AddonAttach(CScriptGameObject* item)
 
     if (weapon->CanAttach(pItm))
     {
-        weapon->Attach(pItm);
+        if (OnClient())
+        {
+            NET_Packet P;
+            CGameObject::u_EventGen(P, GE_ADDON_ATTACH, weapon->ID());
+            P.w_object_id(pItm->object_id());
+            CGameObject::u_EventSend(P);
+        }
+        else
+        {
+            weapon->Attach(pItm);
+        }
     }
 }
 
@@ -2193,7 +2203,20 @@ void CScriptGameObject::Weapon_AddonDetach(const char* item_section, bool b_spaw
     {
         if (weapon->CanDetach(item_section))
         {
-            weapon->Detach(item_section, b_spawn_item);
+            if (OnClient())
+            {
+                if (b_spawn_item)
+                {
+                    NET_Packet P;
+                    CGameObject::u_EventGen(P, GE_ADDON_DETACH, weapon->ID());
+                    P.w_stringZ(item_section);
+                    CGameObject::u_EventSend(P);
+                }
+            }
+            else
+            {
+                weapon->Detach(item_section, b_spawn_item);
+            }
         }
     }
     else
@@ -2207,7 +2230,11 @@ void CScriptGameObject::Weapon_SetCurrentScope(u8 type)
     CWeaponMagazined* weapon = object().cast_weapon_magazined();
     if (weapon != nullptr)
     {
-        weapon->m_cur_scope = type;
+        if (OnServer() && type < weapon->m_scopes.size())
+        {
+            weapon->ApplyAddonState(weapon->GetAddonsState(), type);
+            weapon->SyncAddonState();
+        }
     }
     else
     {
@@ -2231,17 +2258,12 @@ void CScriptGameObject::AddonsAttacher(u8 addons, u8 scope_idx)
 {
     if (CWeaponMagazined* weapon = object().cast_weapon_magazined())
     {
-        weapon->SetAddonsState(addons);
-
-        if (addons & CSE_ALifeItemWeapon::EWeaponAddonState::eWeaponAddonScope)
+        if (OnServer())
         {
-            weapon->m_cur_scope = scope_idx;
+            const u8 scope = (addons & CSE_ALifeItemWeapon::eWeaponAddonScope) ? scope_idx : 0;
+            weapon->ApplyAddonState(addons, scope);
+            weapon->SyncAddonState();
         }
-
-        weapon->InitAddons();
-        weapon->UpdateAddonsVisibility();
-        weapon->UpdateHUDAddonsVisibility();
-        weapon->ProcessScope();
     }
     else
     {

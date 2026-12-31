@@ -1510,6 +1510,36 @@ void CWeapon::net_Export(NET_Packet& P)
     P.w_u16((u16)iAmmoChamberElapsed);
 }
 
+void CWeapon::ApplyAddonState(u8 flags, u8 scope)
+{
+    if (scope != 0 && scope >= m_scopes.size())
+        return;
+
+    if (flags == m_flagsAddOnState && scope == m_cur_scope)
+        return;
+
+    m_flagsAddOnState = flags;
+    m_cur_scope = scope;
+
+    UpdateAltScope();
+    UpdateAddonsVisibility();
+    UpdateHUDAddonsVisibility();
+    ProcessScope();
+    InitAddons();
+}
+
+void CWeapon::SyncAddonState()
+{
+    if (!g_pGameLevel || !Level().Server || !getReady() || getDestroy())
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_ADDON_CHANGE, ID());
+    P.w_u8(m_flagsAddOnState);
+    P.w_u8(m_cur_scope);
+    u_EventSend(P);
+}
+
 void CWeapon::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
@@ -1527,12 +1557,6 @@ void CWeapon::net_Import(NET_Packet& P)
     u8 NewAddonState;
     P.r_u8(NewAddonState);
 
-    m_flagsAddOnState = NewAddonState;
-
-    UpdateAddonsVisibility();
-    UpdateHUDAddonsVisibility();
-    ProcessScope();
-
     u8 wstate;
     P.r_u8(AmmoType.data);
     P.r_u8(wstate);
@@ -1546,11 +1570,13 @@ void CWeapon::net_Import(NET_Packet& P)
 
     float RTZoom;
     P.r_float(RTZoom);
-    m_fRTZoomFactor = RTZoom;
 
     u8 scope;
     P.r_u8(scope);
-    m_cur_scope = scope;
+    if (OnClient())
+        ApplyAddonState(NewAddonState, scope);
+
+    m_fRTZoomFactor = RTZoom;
 
     u8 chamber_type;
     P.r_u8(chamber_type);
@@ -1756,13 +1782,14 @@ void CWeapon::OnEvent(NET_Packet& P, u16 type)
         }
         case GE_ADDON_CHANGE:
         {
-            P.r_u8(m_flagsAddOnState);
-            InitAddons();
-            UpdateAddonsVisibility();
-            UpdateHUDAddonsVisibility();
-            ProcessScope();
+            if (P.r_elapsed() != 2 * sizeof(u8))
+                break;
+
+            const u8 flags = P.r_u8();
+            const u8 scope = P.r_u8();
+            ApplyAddonState(flags, scope);
+            break;
         }
-        break;
         default:
         {
             inherited::OnEvent(P, type);
@@ -6059,7 +6086,8 @@ bool CWeapon::ScopeFit(CScope* pScope) const
 
     for (const shared_str& scope : m_scopes)
     {
-        if (scope == pScope->cNameSect() || (pSettings->line_exist(scope, "scope_name") && pSettings->r_string(scope, "scope_name") == pScope->cNameSect()))
+        const shared_str name = bUseAltScope || !pSettings->line_exist(scope, "scope_name") ? scope : shared_str(pSettings->r_string(scope, "scope_name"));
+        if (name == pScope->cNameSect())
         {
             return true;
         }

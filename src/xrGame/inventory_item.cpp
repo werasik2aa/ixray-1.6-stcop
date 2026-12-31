@@ -11,6 +11,7 @@
 #include "inventory_item.h"
 #include "inventory_item_impl.h"
 #include "eatable_item.h"
+#include "Weapon.h"
 #include "xrServer.h"
 #include "PhysicsShellHolder.h"
 #include "Level.h"
@@ -401,6 +402,24 @@ void CInventoryItem::ChangeCondition(float fDeltaCondition)
     SetCondition(m_fCondition + fDeltaCondition);
 }
 
+void CInventoryItem::Repair()
+{
+    if (OnClient())
+        return;
+
+    SetCondition(1.0f);
+    if (CWeapon* weapon = cast_weapon())
+    {
+        weapon->SetMisfireStatus(false);
+        if (weapon->GetState() == CWeapon::eIdle)
+            weapon->SwitchState(CWeapon::eIdle);
+    }
+
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_REPAIR_ITEM, object_id());
+    CGameObject::u_EventSend(P);
+}
+
 void CInventoryItem::SyncItemState()
 {
     if (!g_pGameLevel || !object().getReady() || !Level().Server)
@@ -503,21 +522,33 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
     {
     case GE_ADDON_ATTACH:
     {
-        ALife::_OBJECT_ID ItemID;
-        ItemID = P.r_object_id();
-        CObject* finded_addon = Level().Objects.net_Find(ItemID);
-        CInventoryItem* ItemToAttach = finded_addon != nullptr ? finded_addon->cast_inventory_item() : nullptr;
-        if (ItemToAttach == nullptr)
-        {
+        if (OnClient() || object().object_removed() || P.r_elapsed() != 2 * sizeof(ALife::_OBJECT_ID))
             break;
-        }
-        Attach(ItemToAttach);
+
+        CObject* addon = Level().Objects.net_Find(P.r_object_id());
+        const ALife::_OBJECT_ID owner = P.r_object_id();
+        CInventoryItem* item = addon ? addon->cast_inventory_item() : nullptr;
+        if (!item || item->object().getDestroy() || item->object().object_removed() || parent_id() != owner || item->parent_id() != owner)
+            break;
+
+        if (CanAttach(item))
+            Attach(item);
     }break;
     case GE_ADDON_DETACH:
     {
-        string64 i_name = {};
-        P.r_stringZ(i_name);
-        Detach(i_name, true);
+        if (OnClient() || object().object_removed() || P.r_elapsed() < 2 + sizeof(ALife::_OBJECT_ID) ||
+            P.r_elapsed() > sizeof(string64) + sizeof(ALife::_OBJECT_ID))
+            break;
+
+        const u32 nameSize = P.r_elapsed() - sizeof(ALife::_OBJECT_ID);
+        const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        if (memchr(name, 0, nameSize) != name + nameSize - 1)
+            break;
+
+        shared_str section;
+        P.r_stringZ(section);
+        if (parent_id() == P.r_object_id() && CanDetach(section.c_str()))
+            Detach(section.c_str(), true);
     }break;
 
     case GE_INSTALL_UPGRADE:
@@ -534,10 +565,12 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
     }break;
     case GE_REPAIR_ITEM:
     {
-        if (OnServer())
-            SetCondition(1.0f);
-        else
+        if (OnClient())
+        {
             m_fCondition = 1.0f;
+            if (CWeapon* weapon = cast_weapon())
+                weapon->SetMisfireStatus(false);
+        }
     }break;
     case GE_ITEM_UPDATE_CONDITION:
     {
@@ -577,10 +610,19 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         if (!child)
             break;
 
+        const bool exactBone = !P.r_eof();
+        if (exactBone)
+        {
+            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (P.r_elapsed() > sizeof(string128) || memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
+                break;
+            P.r_stringZ(child->m_attach_request);
+        }
+
         O->H_SetParent(m_object);
         m_children[id] = child;
         child->m_attach_parent = this;
-        AttachChild(child);
+        AttachChild(child, exactBone);
         AttachRoot()->NotifyAttachment(child, true);
     }break;
     case GE_OWNERSHIP_REJECT:
@@ -600,13 +642,11 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         child->UpdateAttachPlacement();
         child->m_attach_bone = nullptr;
         child->m_attach_bone_id = BI_NONE;
-        if (!just_before_destroy)
-        {
-            child->SyncAttachBone();
-        }
         child->ReleaseHudMirrors();
         m_children.erase(id);
         O->H_SetParent(nullptr, just_before_destroy);
+        if (!just_before_destroy)
+            child->SyncAttachBone();
     }break;
     }
 }
@@ -714,7 +754,7 @@ void CInventoryItem::DetachConflicts(CInventoryItem* item)
     }
 }
 
-void CInventoryItem::AttachChild(CInventoryItem* child)
+void CInventoryItem::AttachChild(CInventoryItem* child, bool exactBone)
 {
     const shared_str& section = child->object().cNameSect();
 
@@ -743,7 +783,7 @@ void CInventoryItem::AttachChild(CInventoryItem* child)
             continue;
         }
 
-        if (!CanAttachChild(child, bone) || (use_request && bone != request->first))
+        if (!CanAttachChild(child, bone) || ((exactBone || use_request) && (!use_request || bone != request->first)))
         {
             continue;
         }
@@ -754,7 +794,8 @@ void CInventoryItem::AttachChild(CInventoryItem* child)
     }
 
     child->UpdateAttachPlacement();
-    child->SyncAttachBone();
+    if (!exactBone || OnClient())
+        child->SyncAttachBone();
 
     if (!child->m_attach_bone.size())
     {
@@ -764,11 +805,18 @@ void CInventoryItem::AttachChild(CInventoryItem* child)
 
 void CInventoryItem::SyncAttachBone()
 {
-    CSE_ALifeDynamicObject* server_object = ai().get_alife() ? ai().alife().objects().object(object_id(), true) : nullptr;
-    if (CSE_ALifeInventoryItem* server_item = server_object ? server_object->cast_inventory_item() : nullptr)
+    if (OnServer() && Level().Server)
     {
-        server_item->m_attach_bone = m_attach_bone;
+        CSE_Abstract* entity = Level().Server->ID_to_entity(object_id());
+        if (entity && entity->ID_Parent == parent_id())
+            if (CSE_ALifeInventoryItem* item = entity->cast_inventory_item())
+                item->m_attach_bone = m_attach_bone;
+        return;
     }
+
+    CSE_ALifeDynamicObject* entity = ai().get_alife() ? ai().alife().objects().object(object_id(), true) : nullptr;
+    if (CSE_ALifeInventoryItem* item = entity ? entity->cast_inventory_item() : nullptr)
+        item->m_attach_bone = m_attach_bone;
 }
 
 void CInventoryItem::ReleaseHudMirrors()

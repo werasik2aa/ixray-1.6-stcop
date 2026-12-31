@@ -719,6 +719,12 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
     ALife::_OBJECT_ID id;
     switch (type)
     {
+    case GE_ADDON_CHANGE:
+        inherited::OnEvent(P, type);
+        if (m_bGrenadeMode && !IsGrenadeLauncherAttached())
+            PerformSwitchGL();
+        break;
+
     case GE_WPN_UNLOAD_AMMO:
     {
         if (OnClient() || P.r_elapsed() != sizeof(u8))
@@ -889,7 +895,7 @@ bool CWeaponMagazinedWGrenade::CanAttach(CInventoryItem* pIItem)
 {
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
-    if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && 0 == (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) && m_sGrenadeLauncherName == pIItem->object().cNameSect())
+    if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && !IsGrenadeLauncherAttached() && m_sGrenadeLauncherName == pIItem->object().cNameSect() && (!m_bRestGlSil || !m_muzzle || !m_muzzle->ItemDesc().m_silencer))
     {
         return true;
     }
@@ -909,9 +915,12 @@ bool CWeaponMagazinedWGrenade::CanDetach(const char* item_section_name)
 
 bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
 {
+    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().object_removed() || !CanAttach(pIItem))
+        return false;
+
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
-    if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && 0 == (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) && m_sGrenadeLauncherName == pIItem->object().cNameSect())
+    if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && !IsGrenadeLauncherAttached() && m_sGrenadeLauncherName == pIItem->object().cNameSect() && (!m_bRestGlSil || !m_muzzle || !m_muzzle->ItemDesc().m_silencer))
     {
         if (m_bRestGlSil && IsSilencerAttachable() && IsSilencerAttached())
         {
@@ -922,10 +931,7 @@ bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
 
         CRocketLauncher::m_fLaunchSpeed = pGrenadeLauncher->GetGrenadeVel();
 
-        if (OnServer())
-        {
-            pIItem->object().DestroyObject();
-        }
+        pIItem->object().DestroyObject();
 
         InitAddons();
         UpdateAddonsVisibility();
@@ -937,6 +943,7 @@ bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
             PlayAnimIdle();
         }
 
+        SyncAddonState();
         return true;
     }
 
@@ -945,6 +952,9 @@ bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
 
 bool CWeaponMagazinedWGrenade::Detach(const char* item_section_name, bool b_spawn_item)
 {
+    if (OnClient() || !CanDetach(item_section_name))
+        return false;
+
     if (IsGrenadeLauncherAttachable() && 0 != (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) && m_sGrenadeLauncherName == item_section_name)
     {
         m_flagsAddOnState &= ~CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher;
@@ -969,6 +979,7 @@ bool CWeaponMagazinedWGrenade::Detach(const char* item_section_name, bool b_spaw
 
         m_fGrenadeAttachedRecoil = 1.0f;
 
+        SyncAddonState();
         return CInventoryItemObject::Detach(item_section_name, b_spawn_item);
     }
 

@@ -2297,6 +2297,9 @@ bool CActor::HeadLightsActive()
 
 void CActor::ToggleHeadLights()
 {
+    if (this != Level().CurrentControlEntity())
+        return;
+
     const bool target = !HeadLightsActive();
 
     if (CHelmet* helmet = GetHelmet())
@@ -2308,10 +2311,8 @@ void CActor::ToggleHeadLights()
         }
     }
 
-    if (CTorch* torch = HeadTorch(); torch && torch->IsSwitched() != target)
-    {
-        torch->Switch();
-    }
+    if (CTorch* torch = HeadTorch())
+        torch->Switch(target);
 }
 
 void CActor::SwitchTorch()

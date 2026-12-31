@@ -2878,7 +2878,7 @@ bool CWeaponMagazined::CanAttach(CInventoryItem* pIItem)
     CSilencer* pSilencer = pIItem->cast_addon_silencer();
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
-    if (pScope && IsScopeAttachable())
+    if (pScope && IsScopeAttachable() && m_sights.empty())
     {
         if (IsScopeAttached() && pIItem->object().cNameSect() == GetScopeName())
         {
@@ -2887,11 +2887,11 @@ bool CWeaponMagazined::CanAttach(CInventoryItem* pIItem)
 
         return ScopeFit(pScope);
     }
-    else if (pSilencer && IsSilencerAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonSilencer) == 0 && (m_sSilencerName == pIItem->object().cNameSect()))
+    else if (pSilencer && IsSilencerAttachable() && !IsSilencerAttached() && (m_sSilencerName == pIItem->object().cNameSect()) && (!m_bRestGlSil || !m_grenade_launcher))
     {
         return true;
     }
-    else if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) == 0 && (m_sGrenadeLauncherName == pIItem->object().cNameSect()))
+    else if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && !IsGrenadeLauncherAttached() && (m_sGrenadeLauncherName == pIItem->object().cNameSect()) && (!m_bRestGlSil || !m_muzzle || !m_muzzle->ItemDesc().m_silencer))
     {
         return true;
     }
@@ -2901,9 +2901,9 @@ bool CWeaponMagazined::CanAttach(CInventoryItem* pIItem)
 
 bool CWeaponMagazined::CanDetach(const char* item_section_name)
 {
-    if (IsScopeAttachable() && 0 != (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonScope))
+    if (IsScopeAttachable() && m_sights.empty() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonScope) && GetScopeName() == item_section_name)
     {
-        return GetScopeName() == item_section_name;
+        return true;
     }
     else if (IsSilencerAttachable() && 0 != (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonSilencer) && (m_sSilencerName == item_section_name))
     {
@@ -2919,13 +2919,16 @@ bool CWeaponMagazined::CanDetach(const char* item_section_name)
 
 bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
 {
+    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().object_removed() || !CanAttach(pIItem))
+        return false;
+
     bool result = false;
 
     CScope* pScope = pIItem->cast_addon_scope();
     CSilencer* pSilencer = pIItem->cast_addon_silencer();
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();
 
-    if (pScope && IsScopeAttachable())
+    if (pScope && IsScopeAttachable() && m_sights.empty())
     {
         if (IsScopeAttached())
         {
@@ -2934,15 +2937,17 @@ bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
 
         for (SCOPES_VECTOR_IT it = m_scopes.begin(); it != m_scopes.end(); it++)
         {
-            if (bUseAltScope ? *it == pIItem->object().cNameSect() : pSettings->line_exist(*it, "scope_name") && pSettings->r_string(*it, "scope_name") == pIItem->object().cNameSect())
+            const shared_str section = bUseAltScope || !pSettings->line_exist(*it, "scope_name") ? *it : shared_str(pSettings->r_string(*it, "scope_name"));
+            if (section == pIItem->object().cNameSect())
             {
                 m_cur_scope = u8(it - m_scopes.begin());
+                break;
             }
         }
         m_flagsAddOnState |= CSE_ALifeItemWeapon::eWeaponAddonScope;
         result = true;
     }
-    else if (pSilencer && IsSilencerAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonSilencer) == 0 && (m_sSilencerName == pIItem->object().cNameSect()))
+    else if (pSilencer && IsSilencerAttachable() && !IsSilencerAttached() && (m_sSilencerName == pIItem->object().cNameSect()) && (!m_bRestGlSil || !m_grenade_launcher))
     {
         if (m_bRestGlSil && IsGrenadeLauncherAttachable() && IsGrenadeLauncherAttached())
         {
@@ -2952,7 +2957,7 @@ bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
         m_flagsAddOnState |= CSE_ALifeItemWeapon::eWeaponAddonSilencer;
         result = true;
     }
-    else if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) == 0 && (m_sGrenadeLauncherName == pIItem->object().cNameSect()))
+    else if (pGrenadeLauncher && IsGrenadeLauncherAttachable() && !IsGrenadeLauncherAttached() && (m_sGrenadeLauncherName == pIItem->object().cNameSect()) && (!m_bRestGlSil || !m_muzzle || !m_muzzle->ItemDesc().m_silencer))
     {
         if (m_bRestGlSil && IsSilencerAttachable() && IsSilencerAttached())
         {
@@ -2968,33 +2973,34 @@ bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
         return inherited::Attach(pIItem);
     }
 
-    if (OnServer())
-    {
-        pIItem->object().DestroyObject();
-    }
+    pIItem->object().DestroyObject();
 
     UpdateAltScope();
     UpdateAddonsVisibility();
     UpdateHUDAddonsVisibility();
     ProcessScope();
     InitAddons();
+    SyncAddonState();
 
     return true;
 }
 
 bool CWeaponMagazined::Detach(const char* item_section_name, bool b_spawn_item)
 {
-    if (IsScopeAttachable() && IsScopeAttached() && GetScopeName() == item_section_name)
+    if (OnClient() || !CanDetach(item_section_name))
+        return false;
+
+    if (IsScopeAttachable() && m_sights.empty() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonScope) && GetScopeName() == item_section_name)
     {
         m_flagsAddOnState &= ~CSE_ALifeItemWeapon::eWeaponAddonScope;
         m_cur_scope = 0;
         UpdateAltScope();
     }
-    else if (IsSilencerAttachable() && IsSilencerAttached() && m_sSilencerName == item_section_name)
+    else if (IsSilencerAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonSilencer) && m_sSilencerName == item_section_name)
     {
         m_flagsAddOnState &= ~CSE_ALifeItemWeapon::eWeaponAddonSilencer;
     }
-    else if (IsGrenadeLauncherAttachable() && IsGrenadeLauncherAttached() && m_sGrenadeLauncherName == item_section_name)
+    else if (IsGrenadeLauncherAttachable() && (m_flagsAddOnState & CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher) && m_sGrenadeLauncherName == item_section_name)
     {
         m_flagsAddOnState &= ~CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher;
     }
@@ -3007,6 +3013,7 @@ bool CWeaponMagazined::Detach(const char* item_section_name, bool b_spawn_item)
     UpdateHUDAddonsVisibility();
     ProcessScope();
     InitAddons();
+    SyncAddonState();
 
     return CInventoryItemObject::Detach(item_section_name, b_spawn_item);
 }

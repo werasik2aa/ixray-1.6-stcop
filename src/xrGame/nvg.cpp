@@ -53,13 +53,14 @@ void CNVG::OnFrame()
     CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
     const bool local = actor && actor == Level().CurrentControlEntity();
 
-    if (!IsNvgEquiped() || !actor || (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f))
-        SetNvgEnabled(false);
+    if (OnServer() && IsNvgEnabled() && (!IsNvgEquiped() || !actor ||
+        (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+        NVGSwitch(false);
 
     IPowerManager::SetEnabled(IPowerManager::IsAllow() && IsNvgEnabled() && (OnServer() || local));
     IPowerManager::OnFrame();
 
-    if (!g_dedicated_server && local && actor == Level().CurrentViewEntity() && IsNvgEnabled())
+    if (!g_dedicated_server && local && actor == Level().CurrentViewEntity() && IsNvgEquiped() && IsNvgEnabled())
         OnNvgStart();
     else
         OnNvgStop();
@@ -72,42 +73,73 @@ void CNVG::UpdateCL()
 
 bool CNVG::StartNvg()
 {
-    if (!IsNvgEnabled())
-    {
-        SetNvgEnabled(true);
-
-        return true;
-    }
-
- //   Msg("skip start nvg");
-    return false;
+    return NVGSwitch(true);
 }
 
 bool CNVG::StopNvg()
 {
-    if (IsNvgEnabled())
-    {
-        SetNvgEnabled(false);
-
-        return true;
-    }
-
-  //  Msg("skip stop nvg");
-    return false;
+    return NVGSwitch(false);
 }
 
-void CNVG::NVGSwitch(bool state)
+bool CNVG::NVGSwitch(bool state)
 {
-    if (state)
+    if (state == IsNvgEnabled() || !g_pGameLevel || !getReady() || getDestroy())
+        return false;
+
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (OnClient() && (!actor || actor != Level().CurrentControlEntity()))
+        return false;
+
+    if (OnServer())
     {
-      //  Msg("NVG NVGSWitch ON");
-        StartNvg();
+        if (state && (!actor || !actor->g_Alive() || !IsNvgEquiped() ||
+            (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+            return false;
+
+        SetNvgEnabled(state);
     }
-    else
+
+    NET_Packet P;
+    u_EventGen(P, GE_DEVICE_SWITCH, ID());
+    P.w_bool(state);
+    u_EventSend(P, net_flags(true, true));
+    return true;
+}
+
+void CNVG::OnEvent(NET_Packet& P, u16 type)
+{
+    if (type == GE_DEVICE_SWITCH)
     {
-       // Msg("NVG NVGSWitch OFF");
-        StopNvg();
+        if (OnClient())
+        {
+            SetNvgEnabled(P.r_bool());
+            return;
+        }
+
+        if (!getReady() || getDestroy())
+            return;
+
+        bool state = P.r_bool();
+        const ALife::_OBJECT_ID ownerID = P.r_object_id();
+        CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+        if (actor && actor->ID() == ownerID && actor->g_Alive())
+        {
+            if (state && (!IsNvgEquiped() || !actor->inventory().InSlot(this) ||
+                (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
+                state = false;
+
+            if (NVGSwitch(state))
+                return;
+        }
+
+        NET_Packet response;
+        u_EventGen(response, GE_DEVICE_SWITCH, ID());
+        response.w_bool(IsNvgEnabled());
+        u_EventSend(response, net_flags(true, true));
+        return;
     }
+
+    CInventoryItemObject::OnEvent(P, type);
 }
 
 

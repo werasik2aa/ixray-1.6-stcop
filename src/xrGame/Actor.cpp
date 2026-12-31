@@ -4065,6 +4065,12 @@ void CActor::On_SetEntity()
         pOutfit->ApplySkinModel(this, true, true);
 }
 
+void CActor::On_LostEntity()
+{
+    if (m_night_vision && m_night_vision->GetStatus())
+        m_night_vision->Stop(100000.0f, false);
+}
+
 bool CActor::unlimited_ammo()
 {
     return !g_dedicated_server && this == Actor() && psActorFlags.test(AF_UNLIMITED_AMMO);

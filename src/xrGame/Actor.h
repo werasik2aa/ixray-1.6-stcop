@@ -1098,7 +1098,7 @@ public:
 
 public:
     void On_SetEntity() override;
-    void On_LostEntity() override {}
+    void On_LostEntity() override;
 
             void DisableHitMarks(bool disable) {m_disabled_hitmarks = disable;}
             bool DisableHitMarks() const {return m_disabled_hitmarks;}

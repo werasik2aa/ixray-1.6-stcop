@@ -26,6 +26,7 @@ public:
     virtual void Serialize(ISaveObject& Object) override;
     virtual void UpdateCL() override;
     virtual void OnFrame() override;
+    virtual void OnEvent(NET_Packet& P, u16 type) override;
     virtual void OnH_B_Independent(bool just_before_destroy) override;
     virtual void net_Destroy() override;
 
@@ -41,7 +42,7 @@ public:
 
     bool StartNvg();
     bool StopNvg();
-    void NVGSwitch(bool state);
+    bool NVGSwitch(bool state);
 
 
     void OnItemRuck();

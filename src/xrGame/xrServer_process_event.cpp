@@ -24,6 +24,8 @@
 #include "alife_object_registry.h"
 #include "game_sv_single.h"
 #include "InventoryOwner.h"
+#include "Actor.h"
+#include "Inventory.h"
 
 #include "ui/UIInventoryUtilities.h"
 
@@ -94,6 +96,39 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
     switch (type)
     {
+        case GE_DEVICE_SWITCH:
+        {
+            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(u8))
+                break;
+
+            CSE_ALifeItemTorch* torch = smart_cast<CSE_ALifeItemTorch*>(receiver);
+            if (!torch && receiver->m_tClassID != CLSID_IITEM_NIGHT_VISION)
+                break;
+
+            const u8 enabled = P.r_u8();
+            if (enabled > 1)
+                break;
+
+            if (fromHost)
+            {
+                if (torch)
+                    torch->m_active = enabled != 0;
+
+                SendBroadcast(SV_Client->ID, P, MODE);
+                break;
+            }
+
+            xrClientData* client = ID_to_client(sender);
+            if (!client || !client->net_Ready || !client->net_Accepted || !client->flags.bConnected ||
+                !client->owner || !smart_cast<CSE_ALifeCreatureActor*>(client->owner) ||
+                receiver->ID_Parent != client->owner->ID)
+                break;
+
+            // The game thread owns the inventory, light and camera effect.
+            P.w_object_id(client->owner->ID);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
+            break;
+        }
         case GE_CLEAR_SAVED_BONES:
         {
             auto po = smart_cast<CSE_PHSkeleton*>(receiver);
@@ -114,16 +149,17 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_REPAIR_ITEM:
         {
-            if (!fromHost)
+            if (!fromHost || !receiver || !P.r_eof())
                 break;
 
-            CSE_ALifeInventoryItem* iitem = smart_cast<CSE_ALifeInventoryItem*>(receiver);
-            if (!iitem)
-            {
+            CSE_ALifeInventoryItem* item = receiver->cast_inventory_item();
+            if (!item)
                 break;
-            }
-            iitem->m_fCondition = 1.0f;
-            SendBroadcast(BroadcastCID, P, net_flags(true, true));
+
+            item->m_fCondition = 1.0f;
+            if (CSE_ALifeItemWeapon* weapon = smart_cast<CSE_ALifeItemWeapon*>(receiver))
+                weapon->misfire = 0;
+            SendBroadcast(SV_Client->ID, P, MODE);
         }
         break;
         case GE_WPN_STATE_CHANGE:
@@ -527,12 +563,62 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             VERIFY(verify_entities());
         }
         break;
+        case GE_ATTACHMENT_MOVE:
+            Process_attachment_move(P, sender, timestamp, destination);
+            break;
         case GE_ADDON_ATTACH:
         case GE_ADDON_DETACH:
         {
-            SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            if (!SV_Client || !g_pGameLevel || !receiver || !receiver->cast_item_weapon())
+                break;
+
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
+                    !CL->owner || receiver->ID_Parent != CL->owner->ID)
+                    break;
+            }
+
+            if (type == GE_ADDON_ATTACH)
+            {
+                if (P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
+                    break;
+
+                CSE_Abstract* addon = ID_to_entity(P.r_object_id());
+                if (!addon || addon == receiver || !addon->cast_inventory_item() ||
+                    addon->ID_Parent != receiver->ID_Parent)
+                    break;
+            }
+            else
+            {
+                if (P.r_elapsed() < 2 || P.r_elapsed() > sizeof(string64))
+                    break;
+
+                const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+                if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
+                    break;
+            }
+
+            // Only the local game thread receives the validated request and rechecks ownership.
+            P.w_object_id(receiver->ID_Parent);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
+            break;
         }
-        break;
+        case GE_ADDON_CHANGE:
+        {
+            if (!fromHost || !receiver || P.r_elapsed() != 2 * sizeof(u8))
+                break;
+
+            CSE_ALifeItemWeapon* weapon = receiver->cast_item_weapon();
+            if (!weapon)
+                break;
+
+            weapon->m_addon_flags.assign(P.r_u8());
+            weapon->cur_scope = P.r_u8();
+            SendBroadcast(SV_Client->ID, P, MODE);
+            break;
+        }
         case GE_PSEUDO_GIGANT_KICK:
         case GE_BURER_GRAVI_PARTICLES:
         case GE_BURER_GRAVI_WAVE:
@@ -632,6 +718,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_TRADE_TECHNIC_OPEN:
         case GE_TRADE_ITEM_SELLBUY:
         case GE_INSTALL_UPGRADE_REQUEST:
+        case GE_REPAIR_ITEM_REQUEST:
         {
             xrClientData* CL = ID_to_client(sender);
             if (!receiver || !SV_Client || !CL || CL == SV_Client || !CL->net_Ready ||
@@ -645,8 +732,8 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                     break;
                 const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell() + ids);
                 const u32 length = P.r_elapsed() - ids;
-                if (memchr(name, 0, length) == name + length - 1 && *name)
-                    SendTo(SV_Client->ID, P, MODE);
+                if (g_pGameLevel && memchr(name, 0, length) == name + length - 1 && *name)
+                    Level().OnMessage(P.B.data.data(), P.B.data.size());
                 break;
             }
 
@@ -657,9 +744,11 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 expected += sizeof(u8);
             else if (type == GE_TRADE_ITEM_SELLBUY)
                 expected += sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8);
+            else if (type == GE_REPAIR_ITEM_REQUEST)
+                expected += sizeof(ALife::_OBJECT_ID);
 
-            if (P.r_elapsed() == expected)
-                SendTo(SV_Client->ID, P, MODE);
+            if (g_pGameLevel && P.r_elapsed() == expected)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case GEG_PLAYER_ACTIVATE_SLOT:

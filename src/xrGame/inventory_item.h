@@ -288,7 +288,7 @@ public:
     virtual void OnAttachmentDec(CInventoryItem* item) {}
 
     bool CanAttachChild(CInventoryItem* child, const shared_str& bone) const;
-    void AttachChild(CInventoryItem* child);
+    void AttachChild(CInventoryItem* child, bool exactBone = false);
     void CollectConflicts(CInventoryItem* item, xr_vector<CInventoryItem*>& conflicts) const;
     void DetachConflicts(CInventoryItem* item);
 
@@ -350,6 +350,7 @@ public:
     XPROPERTY(LuaCallable)
     void SetCondition(float val);
     void ChangeCondition(float fDeltaCondition);
+    void Repair();
 
     u16 BaseSlot() const { return m_ItemCurrPlace.base_slot_id; }
     u16 CurrSlot() const { return m_ItemCurrPlace.slot_id; }

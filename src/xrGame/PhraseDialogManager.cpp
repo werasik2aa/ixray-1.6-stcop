@@ -435,50 +435,94 @@ void CPhraseDialogManager::NetDialogEvent(NET_Packet& P, u16 type)
     if (!actor || actor == Actor() || actor->getDestroy())
         return;
 
-    if (type == GE_INSTALL_UPGRADE_REQUEST)
+    if (type == GE_INSTALL_UPGRADE_REQUEST || type == GE_REPAIR_ITEM_REQUEST)
     {
-        if (P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
+        const bool repair = type == GE_REPAIR_ITEM_REQUEST;
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
             return;
+
         const ALife::_OBJECT_ID item_id = P.r_object_id();
-        const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-        if (P.r_elapsed() > 256 || memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
-            return;
         shared_str upgrade_id;
-        P.r_stringZ(upgrade_id);
+        if (repair)
+        {
+            if (!P.r_eof())
+                return;
+        }
+        else
+        {
+            if (P.r_eof() || P.r_elapsed() > 256)
+                return;
+            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1 || !*name)
+                return;
+            P.r_stringZ(upgrade_id);
+        }
+
         CObject* item_object = Level().Objects.net_Find(item_id);
         CInventoryItem* item = item_object ? item_object->cast_inventory_item() : nullptr;
         bool accepted = false;
         if (item && !item_object->getDestroy() && npc && !object->getDestroy() &&
             npc_id == m_net_partner && actor->GetTalkPartner() == npc && actor->g_Alive() &&
             npc->is_alive() && npc->IsInvUpgradeEnabled() && item_object->H_Parent() == actor &&
-            actor->Position().distance_to_sqr(object->Position()) <= 4.5f * 4.5f &&
-            Level().Server && Level().m_upgrade_manager)
+            actor->Position().distance_to_sqr(object->Position()) <= 4.5f * 4.5f && Level().Server)
         {
             CSE_Abstract* entity = Level().Server->ID_to_entity(item_id);
-            auto& manager = *Level().m_upgrade_manager;
-            auto* root = manager.get_root(item->m_section_id);
-            if (entity && entity->ID_Parent == actor->ID() && root && root->contain_upgrade(upgrade_id) &&
-                manager.get_upgrade(upgrade_id) && !item->has_upgrade(upgrade_id))
+            auto* manager = Level().m_upgrade_manager;
+            auto* root = !repair && manager ? manager->get_root(item->m_section_id) : nullptr;
+            const float condition = item->GetCondition();
+            const char* section = item->m_section_id.c_str();
+            const bool valid_repair = repair && condition >= 0.f && condition <= 0.99f &&
+                (!item->cast_eatable_item() || pSettings->read_if_exists<bool>(section, "allow_repair", false));
+            const bool valid_upgrade = root && root->contain_upgrade(upgrade_id) &&
+                manager->get_upgrade(upgrade_id) && !item->has_upgrade(upgrade_id);
+
+            if (entity && entity->cast_inventory_item() && entity->ID_Parent == actor->ID() &&
+                (valid_repair || valid_upgrade))
             {
                 m_net_processing = true;
                 {
                     DialogActorScope scope(actor, npc, false);
+                    const char* mechanic = npc->CharacterInfo().Profile().c_str();
+
+                    // Initialize the same mechanic pricing context used by SetupUpgradeItem.
+                    luabind::functor<void> discount;
+                    if (ai().script_engine().functor("inventory_upgrades.mech_discount", discount, true))
+                        discount(1.f);
                     luabind::functor<bool> can_upgrade;
-                    if (ai().script_engine().functor("inventory_upgrades.can_upgrade_item", can_upgrade, true) &&
-                        can_upgrade(item->m_section_id.c_str(), npc->CharacterInfo().Profile().c_str(),
-                            npc->cast_game_object()->cNameSect_str()))
+                    if (ai().script_engine().functor("inventory_upgrades.can_upgrade_item", can_upgrade, true))
                     {
-                        accepted = manager.upgrade_install(*item, upgrade_id, false);
-                        luabind::functor<void> effect;
-                        if (accepted && ai().script_engine().functor("inventory_upgrades.effect_upgrade_item", effect, true))
-                            effect(item->object().lua_game_object(), upgrade_id);
+                        const bool upgrade_allowed = can_upgrade(section, mechanic, npc->cast_game_object()->cNameSect_str());
+                        if (repair)
+                        {
+                            luabind::functor<bool> can_repair;
+                            luabind::functor<void> effect;
+                            if (ai().script_engine().functor("inventory_upgrades.can_repair_item", can_repair, true) &&
+                                ai().script_engine().functor("inventory_upgrades.effect_repair_item", effect, true) &&
+                                can_repair(section, condition, mechanic))
+                            {
+                                // No price or condition comes from the client: native script checks and charges the guest.
+                                effect(section, condition);
+                                if (!item_object->getDestroy() && item_object->H_Parent() == actor)
+                                    item->Repair();
+                                accepted = true;
+                            }
+                        }
+                        else if (upgrade_allowed)
+                        {
+                            accepted = manager->upgrade_install(*item, upgrade_id, false);
+                            luabind::functor<void> effect;
+                            if (accepted && ai().script_engine().functor("inventory_upgrades.effect_upgrade_item", effect, true))
+                                effect(item->object().lua_game_object(), upgrade_id);
+                        }
                     }
                 }
                 m_net_processing = false;
+                if (actor->GetTalkPartner() != npc)
+                    NetDialogStopped();
             }
         }
         NET_Packet reply;
-        CGameObject::u_EventGen(reply, GE_INSTALL_UPGRADE_REQUEST, actor->ID());
+        CGameObject::u_EventGen(reply, type, actor->ID());
         reply.w_object_id(npc_id);
         reply.w_object_id(item_id);
         reply.w_bool(accepted);

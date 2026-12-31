@@ -470,8 +470,10 @@ void CUIActorMenuBase::AttachAddon(CInventoryItem* item_to_upgrade)
         P.w_object_id(CurrentIItem()->object().ID());
         CGameObject::u_EventSend(P);
     }
-
-    item_to_upgrade->Attach(CurrentIItem());
+    else
+    {
+        item_to_upgrade->Attach(CurrentIItem());
+    }
 
     SetCurrentItem(nullptr);
 }

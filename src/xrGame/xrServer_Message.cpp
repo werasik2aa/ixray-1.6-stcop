@@ -6,6 +6,8 @@
 #include "Level.h"
 #include "Actor.h"
 #include "eatable_item.h"
+#include "Torch.h"
+#include "nvg.h"
 #include "ai/monsters/poltergeist/poltergeist.h"
 #include "ai/monsters/burer/burer.h"
 #include "game_cl_base.h"
@@ -231,6 +233,16 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                             state.w_u8(eatable->GetRemainingUses());
                             SendTo(sender, state, net_flags(true, true));
                         }
+                    }
+
+                    CTorch* torch = object->cast_torch();
+                    CNVG* nvg = smart_cast<CNVG*>(object);
+                    if (torch || nvg)
+                    {
+                        NET_Packet state;
+                        CGameObject::u_EventGen(state, GE_DEVICE_SWITCH, object->ID());
+                        state.w_bool(torch ? torch->IsSwitched() : nvg->IsNvgEnabled());
+                        SendTo(sender, state, net_flags(true, true));
                     }
 
                     CTelekinesis* telekinesis = nullptr;

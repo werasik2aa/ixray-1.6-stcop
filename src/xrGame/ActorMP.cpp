@@ -188,6 +188,7 @@ void CActorMP::On_SetEntity()
 
 void CActorMP::On_LostEntity()
 {
+    inherited::On_LostEntity();
     if (!IsGameTypeSingle())
         psCamInert = prev_cam_inert_value;
 }

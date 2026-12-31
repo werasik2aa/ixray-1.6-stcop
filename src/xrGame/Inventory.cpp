@@ -1023,6 +1023,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
         case kWPN_FIREMODE_NEXT:
         case kWPN_FIREMODE_PREV:
         case kWPN_ZOOM:
+        case kWPN_ZOOM_ALTER:
         case kTORCH:
         case kNIGHT_VISION:
         {

@@ -380,6 +380,10 @@ bool CUIActorMenuBase::CanUpgradeItem(CInventoryItem* item)
     const char* partner = GetPartner() ? GetPartner()->CharacterInfo().Profile().c_str() : Actor()->CharacterInfo().Profile().c_str();
     const char* section = GetPartner() ? GetPartner()->cast_game_object()->cNameSect_str() : Actor()->cast_game_object()->cNameSect_str();
 
+    luabind::functor<void> discount;
+    if (ai().script_engine().functor("inventory_upgrades.mech_discount", discount, true))
+        discount(1.f);
+
     luabind::functor<bool> funct;
     R_ASSERT2(
         ai().script_engine().functor("inventory_upgrades.can_upgrade_item", funct, true),
@@ -2818,7 +2822,9 @@ void CUIActorMenuBase::OnMesBoxYes(CUIWindow*, void*)
         }
         else
         {
-            m_pUpgradeWnd->OnMesBoxYes();
+            CInventoryItem* item = get_upgrade_item();
+            if (item && (OnClient() || CanUpgradeItem(item)))
+                m_pUpgradeWnd->OnMesBoxYes();
         }
         break;
     case mmDeadBodySearch:
@@ -2854,19 +2860,41 @@ void CUIActorMenuBase::OnMesBoxNo(CUIWindow*, void*)
 
 void CUIActorMenuBase::RepairEffect_CurItem()
 {
-    CInventoryItem* item = CurrentIItem();
-    if (!item)
+    CInventoryItem* item = get_upgrade_item();
+    if (!item || !Actor() || item->object().H_Parent() != Actor())
+        return;
+
+    if (OnClient())
     {
+        if (!GetPartner())
+            return;
+
+        NET_Packet P;
+        CGameObject::u_EventGen(P, GE_REPAIR_ITEM_REQUEST, Actor()->ID());
+        P.w_object_id(GetPartner()->object_id());
+        P.w_object_id(item->object_id());
+        CGameObject::u_EventSend(P);
         return;
     }
 
     const char* item_name = item->m_section_id.c_str();
+    const float condition = item->GetCondition();
+    if (!(condition >= 0.f && condition <= 0.99f) ||
+        (item->cast_eatable_item() && !pSettings->read_if_exists<bool>(item_name, "allow_repair", false)))
+        return;
+
+    CanUpgradeItem(item); // Set the mechanic context again; a guest may have visited another mechanic.
+    const char* mechanic = GetPartner() ? GetPartner()->CharacterInfo().Profile().c_str() : Actor()->CharacterInfo().Profile().c_str();
+    luabind::functor<bool> can_repair;
+    R_ASSERT(ai().script_engine().functor("inventory_upgrades.can_repair_item", can_repair, true));
+    if (!can_repair(item_name, condition, mechanic))
+        return;
 
     luabind::functor<void> funct;
     R_ASSERT(ai().script_engine().functor("inventory_upgrades.effect_repair_item", funct, true));
-    funct(item_name, item->GetCondition());
+    funct(item_name, condition);
 
-    item->SetCondition(1.0f);
+    item->Repair();
     UpdateConditionProgressBars();
     SeparateUpgradeItem();
     CUICellItem* itm = CurrentItem();
@@ -2874,15 +2902,6 @@ void CUIActorMenuBase::RepairEffect_CurItem()
     if (itm)
     {
         itm->UpdateConditionProgressBar();
-    }
-
-    if (CWeapon* wpn = item->cast_weapon())
-    {
-        wpn->SetMisfireStatus(false);
-        if (wpn->GetState() == CWeapon::eIdle)
-        {
-            wpn->SwitchState(CWeapon::eIdle);
-        }
     }
 }
 
@@ -2894,7 +2913,10 @@ void CUIActorMenuBase::OnUpgradeResult(ALife::_OBJECT_ID partner, ALife::_OBJECT
     if (accepted)
     {
         UpdateActor();
+        UpdateConditionProgressBars();
         SeparateUpgradeItem();
+        if (CUICellItem* cell = CurrentItem())
+            cell->UpdateConditionProgressBar();
     }
     m_pUpgradeWnd->UpdateAllUpgrades();
 }

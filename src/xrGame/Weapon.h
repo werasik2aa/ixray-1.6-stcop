@@ -429,6 +429,8 @@ public:
     const shared_str GetScopeName() const;
     const shared_str GetSilencerName() const;
     void UpdateAltScope();
+    void ApplyAddonState(u8 flags, u8 scope);
+    void SyncAddonState();
     shared_str GetNameWithAttachmentScope();
     bool bReloadSectionScope(const char* section);
     bool bLoadAltScopesParams(const char* section);

@@ -8,6 +8,8 @@
 #include "GrenadeLauncher.h"
 #include "Inventory.h"
 #include "CustomDevice.h"
+#include "ActorHelmet.h"
+#include "TacticalFlashLaser.h"
 #include "Level.h"
 #include "../xrEngine/xr_level_controller.h"
 #include "FoodItem.h"
@@ -39,6 +41,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     switch (type)
     {
     case GE_INSTALL_UPGRADE_REQUEST:
+    case GE_REPAIR_ITEM_REQUEST:
         if (OnServer())
             NetDialogEvent(P, type);
         else if (this == Actor() && P.r_elapsed() == 2 * sizeof(ALife::_OBJECT_ID) + sizeof(u8))
@@ -237,6 +240,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             case kWPN_FIREMODE_NEXT:
             case kWPN_FIREMODE_PREV:
             case kWPN_ZOOM:
+            case kWPN_ZOOM_ALTER:
             case kWPN_1:
             case kWPN_2:
             case kWPN_3:
@@ -260,7 +264,18 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 break;
             case kTORCH:
                 if (!inventory().Action(cmd, flags) && (flags & CMD_START))
-                    ToggleHeadLights();
+                {
+                    // CTorch gets its explicit state through GE_DEVICE_SWITCH.
+                    if (CHelmet* helmet = GetHelmet())
+                    {
+                        const bool target = !HeadLightsActive();
+                        for (CTacticalFlashLaser* light : helmet->m_lights)
+                        {
+                            light->SwitchTorch(target);
+                            light->SwitchLaser(target);
+                        }
+                    }
+                }
                 break;
             case kDETECTOR:
                 if (!inventory().Action(cmd, flags) && (flags & CMD_START))
