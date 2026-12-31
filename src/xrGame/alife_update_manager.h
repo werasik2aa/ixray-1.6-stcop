@@ -21,6 +21,7 @@ class CALifeUpdateManager :
 {
 private:
     void replicate_restriction(u16 event, ALife::_OBJECT_ID id, RestrictionSpace::ERestrictorTypes type, ALife::_OBJECT_ID restriction = ALife::INVALID_OBJECT_ID);
+    void update_client_restrictions(ALife::_OBJECT_ID id, RestrictionSpace::ERestrictorTypes type, const xr_vector<ALife::_OBJECT_ID>& ids, bool add);
     bool m_first_time;
     bool m_isOnBeforeChangeLevel = false;
     const char* m_onBeforeChangeLevelName = {};
@@ -82,7 +83,7 @@ public:
             void set_interactive(ALife::_OBJECT_ID id, bool value);
             void jump_to_level(const char* level_name) const;
             void teleport_object(ALife::_OBJECT_ID id, GameGraph::_GRAPH_ID game_vertex_id, u32 level_vertex_id, const Fvector &position);
-            void add_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type);
-            void remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type);
+            void add_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type, ALife::_OBJECT_ID restriction_id);
+            void remove_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type, ALife::_OBJECT_ID restriction_id);
             void remove_all_restrictions(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type);
 };

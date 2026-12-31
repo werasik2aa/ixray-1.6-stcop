@@ -479,60 +479,9 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 {
     CALifeSimulator* alife = OnClient() ? ai().get_alife() : nullptr;
 
-    if (type == GE_ADD_RESTRICTION || type == GE_REMOVE_RESTRICTION || type == GE_REMOVE_ALL_RESTRICTIONS)
+    switch (type)
     {
-        if (!alife)
-            return;
-
-        const bool all = type == GE_REMOVE_ALL_RESTRICTIONS;
-        if (P.r_elapsed() != (all ? sizeof(u8) : sizeof(ALife::_OBJECT_ID) + sizeof(u8)))
-            return;
-
-        const ALife::_OBJECT_ID id = all ? ALife::INVALID_OBJECT_ID : P.r_object_id();
-        const auto restriction_type = RestrictionSpace::ERestrictorTypes(P.r_u8());
-        if (restriction_type != RestrictionSpace::eRestrictorTypeIn && restriction_type != RestrictionSpace::eRestrictorTypeOut)
-            return;
-
-        auto* creature = smart_cast<CSE_ALifeCreatureAbstract*>(alife->objects().object(dest, true));
-        if (!creature)
-            return;
-
-        const bool out = restriction_type == RestrictionSpace::eRestrictorTypeOut;
-        xr_vector<ALife::_OBJECT_ID> ids;
-        if (all)
-        {
-            ids = out ? creature->m_dynamic_out_restrictions : creature->m_dynamic_in_restrictions;
-            alife->remove_all_restrictions(dest, restriction_type);
-        }
-        else
-        {
-            ids.push_back(id);
-            if (type == GE_ADD_RESTRICTION)
-            {
-                if (!smart_cast<CSE_ALifeSpaceRestrictor*>(alife->objects().object(id, true)))
-                    return;
-                alife->add_restriction(dest, id, restriction_type);
-            }
-            else
-                alife->remove_restriction(dest, id, restriction_type);
-        }
-
-        if (CObject* object = Objects.net_Find(dest))
-        {
-            if (CCreature* npc = object->cast_creature(); npc && !npc->getDestroy())
-            {
-                const xr_vector<ALife::_OBJECT_ID> empty;
-                auto& restrictions = npc->movement().restrictions();
-                if (type == GE_ADD_RESTRICTION)
-                    restrictions.add_restrictions(out ? ids : empty, out ? empty : ids);
-                else
-                    restrictions.remove_restrictions(out ? ids : empty, out ? empty : ids);
-            }
-        }
-        return;
-    }
-
-    if (type == GE_OBJECT_DESTROY)
+    case GE_OBJECT_DESTROY:
     {
         if (P.r_elapsed() < sizeof(u8))
             return;
@@ -573,11 +522,16 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
         return;
     }
 
+    case GE_DESTROY:
+        if (alife)
+            alife->set_offline(dest);
+        break;
+    default:
+        break;
+    }
+
     if (alife)
     {
-        if (type == GE_DESTROY)
-            alife->set_offline(dest);
-
         if (CSE_ALifeDynamicObject* object = alife->objects().object(dest, true))
         {
             const u32 pos = P.r_tell();
@@ -641,6 +595,15 @@ void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u1
             PROF_EVENT("M_EVENT");
             cl_Process_Event(dest, type, P);
         }break;
+    case M_SAVE_PACKET_OBJECTS:
+        Objects_net_Load(P);
+        break;
+    case M_ADD_RESTRICTION:
+    case M_REMOVE_RESTRICTION:
+    case M_REMOVE_ALL_RESTRICTIONS:
+        if (game)
+            game->OnEvent(pktype, P);
+        break;
     case M_STATISTIC_UPDATE:
         {
             PROF_EVENT("M_STATISTIC_UPDATE");

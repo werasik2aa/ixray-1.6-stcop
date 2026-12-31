@@ -46,12 +46,9 @@ void CAI_Stalker::OnEvent(NET_Packet& P, u16 type)
             CInventoryItem* inventoryItem = _O->cast_inventory_item();
             if (inventoryItem && inventory().CanTakeItem(inventoryItem))
             {
-                if (IsGameTypeSingle())
+				if (IsGameTypeSingle() && Actor())
                 {
-                    if (CActor* actor = Actor())
-                    {
-                        actor->TryRegisterHelpWounded(this, inventoryItem);
-                    }
+					Actor()->TryRegisterHelpWounded(this, inventoryItem);
                 }
 
                 O->H_SetParent(this);

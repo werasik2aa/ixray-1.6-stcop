@@ -268,13 +268,13 @@ shared_str CRestrictedObject::base_out_restrictions() const
 IC void CRestrictedObject::add_object_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restrictor_type)
 {
     if (OnServer() && ai().get_alife())
-        ai().alife().add_restriction(object().ID(), id, restrictor_type);
+        ai().alife().add_restriction(object().ID(), restrictor_type, id);
 }
 
 IC void CRestrictedObject::remove_object_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restrictor_type)
 {
     if (OnServer() && ai().get_alife())
-        ai().alife().remove_restriction(object().ID(), id, restrictor_type);
+        ai().alife().remove_restriction(object().ID(), restrictor_type, id);
 }
 
 template <typename P, bool value>

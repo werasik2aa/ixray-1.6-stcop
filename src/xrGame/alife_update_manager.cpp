@@ -19,6 +19,9 @@
 #include "ef_storage.h"
 #include "xrServer.h"
 #include "Level.h"
+#include "Creature.h"
+#include "movement_manager.h"
+#include "restricted_object.h"
 #include "graph_engine.h"
 #include "../xrEngine/x_ray.h"
 #include "restriction_space.h"
@@ -594,17 +597,35 @@ void CALifeUpdateManager::replicate_restriction(u16 event, ALife::_OBJECT_ID id,
         return;
 
     NET_Packet P;
-    P.w_begin(M_EVENT);
-    P.w_u32(Level().timeServer());
-    P.w_u16(event);
+    P.w_begin(event);
     P.w_object_id(id);
-    if (event != GE_REMOVE_ALL_RESTRICTIONS)
-        P.w_object_id(restriction);
     P.w_u8(u8(type));
+    if (event != M_REMOVE_ALL_RESTRICTIONS)
+        P.w_object_id(restriction);
     m_server->SendBroadcast(m_server->GetServerClient()->ID, P, net_flags(true, true));
 }
 
-void CALifeUpdateManager::add_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type)
+void CALifeUpdateManager::update_client_restrictions(ALife::_OBJECT_ID id, RestrictionSpace::ERestrictorTypes type,
+    const xr_vector<ALife::_OBJECT_ID>& ids, bool add)
+{
+    if (!g_pGameLevel || !OnClient() || ids.empty())
+        return;
+
+    CObject* object = Level().Objects.net_Find(id);
+    CCreature* creature = object ? object->cast_creature() : nullptr;
+    if (!creature || creature->getDestroy())
+        return;
+
+    const xr_vector<ALife::_OBJECT_ID> empty;
+    const bool out = type == RestrictionSpace::eRestrictorTypeOut;
+    auto& restrictions = creature->movement().restrictions();
+    if (add)
+        restrictions.add_restrictions(out ? ids : empty, out ? empty : ids);
+    else
+        restrictions.remove_restrictions(out ? ids : empty, out ? empty : ids);
+}
+
+void CALifeUpdateManager::add_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type, ALife::_OBJECT_ID restriction_id)
 {
     if (restriction_type != RestrictionSpace::eRestrictorTypeIn &&
         restriction_type != RestrictionSpace::eRestrictorTypeOut)
@@ -620,14 +641,16 @@ void CALifeUpdateManager::add_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_I
 
     auto& restrictions = restriction_type == RestrictionSpace::eRestrictorTypeIn ?
         creature->m_dynamic_in_restrictions : creature->m_dynamic_out_restrictions;
-    if (std::find(restrictions.begin(), restrictions.end(), restriction_id) != restrictions.end())
-        return;
-
-    restrictions.push_back(restriction_id);
-    replicate_restriction(GE_ADD_RESTRICTION, id, restriction_type, restriction_id);
+    if (std::find(restrictions.begin(), restrictions.end(), restriction_id) == restrictions.end())
+    {
+        restrictions.push_back(restriction_id);
+        replicate_restriction(M_ADD_RESTRICTION, id, restriction_type, restriction_id);
+    }
+    if (!m_server)
+        update_client_restrictions(id, restriction_type, {restriction_id}, true);
 }
 
-void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type)
+void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type, ALife::_OBJECT_ID restriction_id)
 {
     if (restriction_type != RestrictionSpace::eRestrictorTypeIn &&
         restriction_type != RestrictionSpace::eRestrictorTypeOut)
@@ -639,10 +662,10 @@ void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJEC
 
     auto& restrictions = restriction_type == RestrictionSpace::eRestrictorTypeIn ?
         creature->m_dynamic_in_restrictions : creature->m_dynamic_out_restrictions;
-    if (!std::erase(restrictions, restriction_id))
-        return;
-
-    replicate_restriction(GE_REMOVE_RESTRICTION, id, restriction_type, restriction_id);
+    if (std::erase(restrictions, restriction_id))
+        replicate_restriction(M_REMOVE_RESTRICTION, id, restriction_type, restriction_id);
+    if (!m_server)
+        update_client_restrictions(id, restriction_type, {restriction_id}, false);
 }
 
 void CALifeUpdateManager::remove_all_restrictions(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type)
@@ -660,6 +683,15 @@ void CALifeUpdateManager::remove_all_restrictions(ALife::_OBJECT_ID id, const Re
     if (restrictions.empty())
         return;
 
-    restrictions.clear();
-    replicate_restriction(GE_REMOVE_ALL_RESTRICTIONS, id, restriction_type);
+    if (m_server)
+    {
+        restrictions.clear();
+        replicate_restriction(M_REMOVE_ALL_RESTRICTIONS, id, restriction_type);
+    }
+    else
+    {
+        xr_vector<ALife::_OBJECT_ID> removed = std::move(restrictions);
+        restrictions.clear();
+        update_client_restrictions(id, restriction_type, removed, false);
+    }
 }

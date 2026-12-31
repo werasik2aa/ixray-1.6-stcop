@@ -8,6 +8,7 @@
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_time_manager.h"
+#include "xrMessages.h"
 
 using namespace luabind;
 
@@ -59,6 +60,35 @@ CUIGameCustom* game_cl_Single::createGameUI()
 char* game_cl_Single::getTeamSection(int Team)
 {
     return nullptr;
+}
+
+void game_cl_Single::OnEvent(u16 event, NET_Packet& P)
+{
+    CALifeSimulator* alife = OnClient() ? ai().get_alife() : nullptr;
+    if (!alife || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(u8))
+        return;
+
+    const ALife::_OBJECT_ID id = P.r_object_id();
+	const RestrictionSpace::ERestrictorTypes type = RestrictionSpace::ERestrictorTypes(P.r_u8());
+
+    switch (event)
+	{
+		case M_ADD_RESTRICTION:
+		{
+			alife->add_restriction(id, type, P.r_object_id());
+			break;
+		}
+		case M_REMOVE_RESTRICTION:
+		{
+			alife->remove_restriction(id, type, P.r_object_id());
+			break;
+		}
+		case M_REMOVE_ALL_RESTRICTIONS:
+		{
+			alife->remove_all_restrictions(id, type);
+			break;
+		}
+    }
 }
 
 void game_cl_Single::OnDifficultyChanged()

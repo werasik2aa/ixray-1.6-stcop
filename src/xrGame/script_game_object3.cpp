@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
+#include "Level.h"
 #include "pch_script.h"
 #include "Actor.h"
 #include "script_game_object.h"
@@ -50,6 +51,17 @@
 #include "../xrEngine/string_table.h"
 #include "ActorHelmet.h"
 #include "antigas.h"
+
+void CScriptGameObject::net_Sync(bool compress)
+{
+    if (g_pGameLevel && OnServer())
+        Level().SyncObjectState(object(), compress);
+}
+
+void CScriptGameObject::net_Sync()
+{
+    net_Sync(false);
+}
 
 namespace MemorySpace {
     struct CVisibleObject;

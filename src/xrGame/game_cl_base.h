@@ -71,6 +71,7 @@ public:
     virtual bool OnKeyboardRelease(int key);
 
                 void OnGameMessage(NET_Packet& P);
+    virtual void OnEvent(u16 event, NET_Packet& P) {}
 
     virtual char* getTeamSection(int Team){return NULL;}
 

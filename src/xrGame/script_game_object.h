@@ -215,7 +215,10 @@ public:
             CScriptEntityAction *GetCurrentAction() const;
             void AddAction(const CScriptEntityAction *tpEntityAction, bool bHighPriority = false);
             void ResetActionQueue();
+            void net_Sync(bool compress);
+            void net_Sync();
     // Actor only
+            u32 GetNetID() const;
             void SetActorPosition(Fvector pos);
             void SetActorDirection(float dir);
             void CameraMove(float YawOffset); // FNAS

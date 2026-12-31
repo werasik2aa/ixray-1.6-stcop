@@ -1364,14 +1364,9 @@ void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventory
 
 void CActor::Die(CObject* who)
 {
-    if (IsGameTypeSingle())
-    {
-        ++m_statDeaths;
-        ++m_pdaRankingStatRevision;
-    }
-
     if (GetCar())
         detach_Vehicle(true);
+
     ResetCameraFocus();
     SpatialComponent->type &= ~ESPATIAL_TYPE::ACTOR_ALIVE;
     SpatialComponent->type |= ESPATIAL_TYPE::ACTOR_DEAD;
@@ -1449,7 +1444,7 @@ void CActor::Die(CObject* who)
                     item->SetDropManual(true);
                     continue;
                 }
-            };
+            }
         }
     }
 
@@ -1490,6 +1485,9 @@ void CActor::Die(CObject* who)
 
     mstate_wishful &= ~mcAnyMove;
     mstate_real &= ~mcAnyMove;
+
+    m_statDeaths++;
+	m_pdaRankingStatRevision++;
 
     DestroyComponent<TSndShockEffector>();
 }

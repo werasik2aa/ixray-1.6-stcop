@@ -256,7 +256,7 @@ void CLevel::SpawnDemoSpectator()
     specentity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER | M_SPAWN_OBJECT_PHANTOM); //M_SPAWN_OBJECT_PHANTOM is ONLY to indicate thath this is a fake spectator
     tmp_sv_game->assign_RP(specentity, Level().game->local_player);
 
-    g_sv_Spawn(specentity);
+    clobject_Spawn(specentity);
 
     F_entity_Destroy(specentity);
 }

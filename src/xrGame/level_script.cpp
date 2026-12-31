@@ -1438,6 +1438,37 @@ int get_g_actor_id()
     return Actor()->ID();
 }
 
+void RPC(const char* name, const char* data, bool only_to_server, u32 network_id)
+{
+    if (!g_pGameLevel || !Level().game_configured || !name || !data || (!only_to_server && OnClient()))
+        return;
+
+    const size_t name_size = xr_strlen(name);
+    const size_t data_size = xr_strlen(data);
+    if (!name_size || name_size > 128 || data_size > 32768 || (!only_to_server && network_id == u32(-1)))
+        return;
+
+    NET_Packet P;
+    P.w_begin(M_RPC);
+    P.w_u32(only_to_server ? u32(-1) : network_id);
+    P.w_u16(u16(name_size));
+    P.w_u16(u16(data_size));
+    P.w(name, u32(name_size));
+    if (data_size)
+        P.w(data, u32(data_size));
+    Level().Send(P, net_flags(true, true));
+}
+
+void RPC(const char* name, const char* data, bool only_to_server)
+{
+    RPC(name, data, only_to_server, 0);
+}
+
+u32 get_local_netid()
+{
+    return g_pGameLevel && Actor() ? Actor()->GetNetID() : u32(-1);
+}
+
 void send_script_event_to_client(u32 cleintId, NET_Packet& P)
 {
     R_ASSERT2(OnServer(), "Avaliable only on server");
@@ -1877,6 +1908,9 @@ void CLevel::script_register(lua_State *L)
     ],
     module(L,"level")
     [
+        def("RPC", (void (*)(const char*, const char*, bool))&RPC),
+        def("RPC", (void (*)(const char*, const char*, bool, u32))&RPC),
+        def("getnetid", &get_local_netid),
         class_<enum_exporter<ESPATIAL_TYPE>>("e_spatial_type")
             .enum_("e_spatial_types")
             [

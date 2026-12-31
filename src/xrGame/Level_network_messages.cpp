@@ -1,4 +1,6 @@
 #include "StdAfx.h"
+#include "pch_script.h"
+#include "../xrScripts/script_engine.h"
 #include "Entity.h"
 #include "xrServer_Objects.h"
 #include "Level.h"
@@ -90,7 +92,8 @@ void CLevel::ClientReceive()
                 continue;
 
             P.r_begin(m_type);
-            if (m_type != M_SV_SPAWNS && m_type != M_CL_UPDATE_OBJECTS && m_type != M_SV_UPDATE_OBJECTS)
+            if (m_type != M_SV_SPAWNS && m_type != M_CL_UPDATE_OBJECTS &&
+                m_type != M_SV_UPDATE_OBJECTS && m_type != M_SAVE_PACKET_OBJECTS)
                 continue;
         }
 
@@ -416,8 +419,16 @@ void CLevel::ClientReceive()
                 CurrentGameUI()->AddHudMessage("st_game_saved", game_name.c_str(), "game_saved");
             break;
         }
+        case M_ADD_RESTRICTION:
+        case M_REMOVE_RESTRICTION:
+        case M_REMOVE_ALL_RESTRICTIONS:
+            game_events->insert(P);
+            break;
         case M_SAVE_PACKET_OBJECTS:
-            Objects_net_Load(P);
+            if (HasPendingGameEvents())
+                game_events->insert(P);
+            else
+                Objects_net_Load(P);
             break;
         case M_CLIENT_CONNECT_RESULT:
             {
@@ -460,6 +471,38 @@ void CLevel::ClientReceive()
                 game_events->insert(P);
                 if (DebugEvents) ProcessGameEvents();
             }break;
+        case M_RPC:
+        {
+            if (!game_configured || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u16))
+                break;
+
+            const ALife::_OBJECT_ID sender = P.r_object_id();
+            const u16 name_size = P.r_u16();
+            const u16 data_size = P.r_u16();
+            if (!name_size || name_size > 128 || data_size > 32768 ||
+                P.r_elapsed() != u32(name_size) + data_size)
+                break;
+
+            lua_State* L = ai().script_engine().lua();
+            if (!L)
+                break;
+            const int top = lua_gettop(L);
+            lua_getglobal(L, "OnRPC");
+            if (lua_isfunction(L, -1))
+            {
+                const char* data = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+                lua_pushnumber(L, sender);
+                lua_pushlstring(L, data, name_size);
+                lua_pushlstring(L, data + name_size, data_size);
+                if (lua_pcall(L, 3, 0, 0) != 0)
+                {
+                    const char* error = lua_tostring(L, -1);
+                    Msg("! RPC: %s", error ? error : "Lua callback failed");
+                }
+            }
+            lua_settop(L, top);
+            break;
+        }
         case M_SCRIPT_EVENT:
         {
             if (OnClient())

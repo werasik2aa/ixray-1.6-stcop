@@ -23,6 +23,7 @@ public :
 
     virtual game_cl_Single* cast_game_cl_single() override { return this; }
 
+    void OnEvent(u16 event, NET_Packet& P) override;
     void OnDifficultyChanged();
 };
 

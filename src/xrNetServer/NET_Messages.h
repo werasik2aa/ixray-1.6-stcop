@@ -19,7 +19,7 @@ static_assert(NET_SEND_NO_DELAY == k_nSteamNetworkingSend_NoDelay);
 #pragma pack(push,1)
 
 // Increment whenever an incompatible engine network format is introduced.
-constexpr u32 NET_ENGINE_VERSION = 0x41540001;
+constexpr u32 NET_ENGINE_VERSION = 0x41540004;
 
 #ifdef XR_MP_BUILD
 // net_sv_pending_lim and net_cl_pending_lim count packets, while the library reports queued bytes.

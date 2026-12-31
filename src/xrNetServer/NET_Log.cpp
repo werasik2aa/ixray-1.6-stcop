@@ -52,6 +52,10 @@ string64 PacketName[] = {
     "RESERVED",
     "M_COOP_DIALOG",
     "M_GAME_MESSAGE",
+    "M_RPC",
+    "M_ADD_RESTRICTION",
+    "M_REMOVE_RESTRICTION",
+    "M_REMOVE_ALL_RESTRICTIONS",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

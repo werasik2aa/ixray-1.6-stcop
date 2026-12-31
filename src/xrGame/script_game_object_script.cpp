@@ -466,6 +466,9 @@ void CScriptGameObject::script_register(lua_State *L)
 
             .def("head_orientation", &CScriptGameObject::head_orientation)
 
+            .def("getnetid", &CScriptGameObject::GetNetID)
+            .def("net_sync", (void (CScriptGameObject::*)())&CScriptGameObject::net_Sync)
+            .def("net_sync", (void (CScriptGameObject::*)(bool))&CScriptGameObject::net_Sync)
             .def("set_actor_position", &CScriptGameObject::SetActorPosition)
             .def("set_actor_direction", &CScriptGameObject::SetActorDirection)
             .def("camera_move", &CScriptGameObject::CameraMove) // FNAS

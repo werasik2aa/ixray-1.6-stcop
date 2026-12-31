@@ -9,9 +9,9 @@ class NET_Event
 {
 public:
     u16 pktype;
-    u32 timestamp;
-    u16 type;
-    ALife::_OBJECT_ID destination;
+    u32 timestamp = 0;
+    u16 type = 0;
+    ALife::_OBJECT_ID destination = ALife::INVALID_OBJECT_ID;
     xr_vector<u8> data;
 public:
     void import(NET_Packet& P)
@@ -32,6 +32,10 @@ public:
                 P.r_u16(type);
                 destination = P.r_object_id();
             }break;
+        case M_SAVE_PACKET_OBJECTS:
+        case M_ADD_RESTRICTION:
+        case M_REMOVE_RESTRICTION:
+        case M_REMOVE_ALL_RESTRICTIONS:
         case M_STATISTIC_UPDATE:
         case M_FILE_TRANSFER:
         case M_GAME_EVENT:

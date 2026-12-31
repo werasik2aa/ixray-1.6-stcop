@@ -525,13 +525,14 @@ public:
     void UpdateSVCL();
     u32 Objects_net_Save(NET_Packet& P, u32 start);
     void Objects_net_Load(NET_Packet& P);
+    void SyncObjectState(CGameObject& object, bool compress = false);
     void CompressPacket(NET_Packet& P);
     bool DecompressPacket(NET_Packet& P);
     void SendPlayerState();
     virtual void Send(NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0);
 
     void g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos); // only ask server
-    void g_sv_Spawn(CSE_Abstract* E); // server reply/command spawning
+    void clobject_Spawn(CSE_Abstract* E); // server reply/command spawning
 
     // Save/Load/State
     void SLS_Load(const char* name); // Game Load

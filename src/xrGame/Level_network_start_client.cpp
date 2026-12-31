@@ -307,6 +307,7 @@ bool CLevel::net_start_client_send_player_data()
             g_player_hud->FinishDefaultLoad();
         g_pGamePersistent->ObjectPool.FinishPrefetch();
     }
+
     if (connected_to_server)
     {
         if (!g_dedicated_server)
@@ -321,6 +322,7 @@ bool CLevel::net_start_client_send_player_data()
             Device.m_pRender->DeferredLoad(false);
             Device.m_pRender->ResourcesDeferredUpload();
         }
+
         deny_m_spawn = true;
         player_state_sent = true;
         SendPlayerState();
@@ -346,6 +348,7 @@ bool CLevel::net_start_client_finish()
                 pApp->LoadEnd();
             return true;
         }
+
         if (!g_dedicated_server && g_hud && LevelDesc.Resources.test(u32(ELevelResource::Hud)))
         {
             PROF_EVENT("client6: HUD");
@@ -378,13 +381,14 @@ bool CLevel::net_start_client_finish()
     }
 
     net_start_result_total = connected_to_server;
-
     if (net_start_result_total && game_configured)
         ProcessGameEvents(false);
+
     if (!LevelDesc.Parallel)
     {
         PROF_EVENT("client6: LoadEnd");
         pApp->LoadEnd();
     }
+
     return true;
 }

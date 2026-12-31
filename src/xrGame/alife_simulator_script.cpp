@@ -237,7 +237,7 @@ void add_in_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monste
     if (OnClient())
         return;
 
-    alife->add_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeIn);
+    alife->add_restriction(monster->ID, RestrictionSpace::eRestrictorTypeIn, id);
 }
 
 void add_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
@@ -245,7 +245,7 @@ void add_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monst
     if (OnClient())
         return;
 
-    alife->add_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeOut);
+    alife->add_restriction(monster->ID, RestrictionSpace::eRestrictorTypeOut, id);
 }
 
 void remove_in_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
@@ -253,7 +253,7 @@ void remove_in_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *mon
     if (OnClient())
         return;
 
-    alife->remove_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeIn);
+    alife->remove_restriction(monster->ID, RestrictionSpace::eRestrictorTypeIn, id);
 }
 
 void remove_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
@@ -261,7 +261,7 @@ void remove_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *mo
     if (OnClient())
         return;
 
-    alife->remove_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeOut);
+    alife->remove_restriction(monster->ID, RestrictionSpace::eRestrictorTypeOut, id);
 }
 
 u32 get_level_id(CALifeSimulator *self_)

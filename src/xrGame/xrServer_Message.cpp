@@ -418,6 +418,51 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
                 AddDelayedPacket(P, sender);
         }
         break;
+        case M_RPC:
+        {
+            if (!g_pGameLevel || !Level().game_configured || !SV_Client || !CL ||
+                !CL->flags.bConnected || !CL->net_Accepted || !CL->net_Ready)
+                break;
+
+            if (P.r_elapsed() < sizeof(u32) + 2 * sizeof(u16))
+                break;
+
+            const u32 target = P.r_u32();
+            const u32 start = P.r_tell();
+            const u16 name_size = P.r_u16();
+            const u16 data_size = P.r_u16();
+            if (!name_size || name_size > 128 || data_size > 32768 ||
+                P.r_elapsed() != u32(name_size) + data_size)
+                break;
+
+            // Only the host can target/broadcast to other clients. Guests request an action on the host.
+            if (CL != SV_Client && (!CL->owner || target != u32(-1)))
+                break;
+
+            NET_Packet action;
+            action.w_begin(M_RPC);
+            action.w_object_id(CL->owner ? CL->owner->ID : ALife::INVALID_OBJECT_ID);
+            action.w(P.B.data.data() + start, u32(P.B.data.size() - start));
+            if (target == u32(-1))
+                SendTo(SV_Client->ID, action, net_flags(true, true));
+            else if (target)
+            {
+                xrClientData* recipient = ID_to_client(ClientID(target));
+                if (recipient && recipient->flags.bConnected && recipient->net_Accepted && recipient->net_Ready)
+                    SendTo(recipient->ID, action, net_flags(true, true));
+            }
+            else
+            {
+                auto send = [&](IClient* client)
+                {
+                    xrClientData* recipient = static_cast<xrClientData*>(client);
+                    if (recipient != SV_Client && recipient->flags.bConnected && recipient->net_Accepted && recipient->net_Ready)
+                        SendTo(recipient->ID, action, net_flags(true, true));
+                };
+                ForEachClientDo(send);
+            }
+            break;
+        }
         case M_SCRIPT_EVENT:
         {
             OnScriptEvent(P, sender);

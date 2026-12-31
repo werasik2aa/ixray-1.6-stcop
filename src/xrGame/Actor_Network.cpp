@@ -285,7 +285,6 @@ void CActor::net_Export(NET_Packet& P) // export to server
 void CActor::net_Import(NET_Packet& P) // import from server
 {
     net_update N;
-    const bool client = OnClient();
 
     N.fHealth = P.r_float();
     P.r_u32(N.dwTimeStamp);
@@ -308,7 +307,7 @@ void CActor::net_Import(NET_Packet& P) // import from server
     const float radiation = P.r_float();
     N.weapon = P.r_u8();
 
-    if (client)
+    if (OnClient())
     {
         if (registered_member())
         {
@@ -340,7 +339,7 @@ void CActor::net_Import(NET_Packet& P) // import from server
         cam_Active()->pitch = N.o_torso.pitch;
     }
 
-    const bool localClient = client && Local();
+    const bool localClient = OnClient() && Local();
     bool updateVisibility = false;
 
     if (localClient)

@@ -420,17 +420,9 @@ void CObjectList::net_Import(NET_Packet& P)
     }
 }
 
-/*
-CObject* CObjectList::net_Find(u16 ID)
-{
-
-    xr_map<u32,CObject*>::iterator	it = map_NETID.find(ID);
-    return (it==map_NETID.end())?0:it->second;
-}
-*/
 void CObjectList::Load()
 {
-    R_ASSERT(/*map_NETID.empty() &&*/ objects_active.empty() && destroy_queue.empty() && objects_sleeping.empty());
+    R_ASSERT(objects_active.empty() && destroy_queue.empty() && objects_sleeping.empty());
 }
 
 void CObjectList::Unload()

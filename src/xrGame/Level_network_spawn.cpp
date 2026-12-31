@@ -234,13 +234,13 @@ void CLevel::seobject_spawn(NET_Packet& P)
             }
 
             if (!offline)
-                g_sv_Spawn(E);
+                clobject_Spawn(E);
             return; // ALife owns this SE now.
         }
     }
 
     if (!offline)
-        g_sv_Spawn(E);
+        clobject_Spawn(E);
     F_entity_Destroy(E);
 }
 
@@ -277,50 +277,36 @@ void CLevel::g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos)
 #	include "ai_debug.h"
 #endif // DEBUG
 
-void CLevel::g_sv_Spawn(CSE_Abstract* E)
+void CLevel::clobject_Spawn(CSE_Abstract* E)
 {
-    //-----------------------------------------------------------------
-//	CTimer		T(false);
-
-#ifdef DEBUG
-//	Msg					("* CLIENT: Spawn: %s, ID=%d", *E->s_name, E->ID);
-#endif
-
-    // A parallel (viewer) session must never spawn an object outside its own
-    // bounds: the shared in-proc net layer can misroute a foreign (e.g. the
-    // primary session's) spawn event into this level's queue, and spawning it
-    // here would corrupt this session's physics/AI state.
     if (LevelDesc.Parallel)
     {
         Fbox box = ObjectSpace.GetBoundingVolume();
-        box.grow(5.f); // small margin: exact-boundary spawns are legal
+        box.grow(5.f);
         if (!box.contains(E->o_Position))
         {
-            Msg("! [sandbox] dropping misrouted spawn '%s' at [%.1f %.1f %.1f] (outside this level's bounds)", *E->s_name, E->o_Position.x, E->o_Position.y, E->o_Position.z);
+            Msg("! Spawn outside level bounds: '%s'", *E->s_name);
             return;
         }
     }
 
-    // Client spawn
-//	T.Start		();
     const shared_str serverSection = E->s_name;
-    if (IsGameTypeSingle() &&
-        (serverSection == "actor" || serverSection == "mp_actor") && pSettings->section_exist("mp_actor"))
+    if (IsGameTypeSingle() && (serverSection == "actor" || serverSection == "mp_actor") &&
+        pSettings->section_exist("mp_actor"))
     {
         E->s_name = E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER) ? "actor" : "mp_actor";
     }
 
     CObject* O = Objects.Create(*E->s_name);
-
-    bool bSpawned = false;
+    bool spawned = false;
     if (O)
     {
-        PROF_EVENT("g_sv_Spawn: net_Spawn");
-        bSpawned = O->net_Spawn(E);
+        PROF_EVENT("clobject_Spawn: net_Spawn");
+        spawned = O->net_Spawn(E);
     }
     E->s_name = serverSection;
 
-    if (!bSpawned)
+    if (!spawned)
     {
         if (O)
         {
@@ -330,79 +316,56 @@ void CLevel::g_sv_Spawn(CSE_Abstract* E)
                 client_spawn_manager().clear(O->ID());
             Objects.Destroy(O);
         }
-        Msg("! Failed to spawn entity '%s'",*E->s_name);
+        Msg("! Failed to spawn entity '%s'", *E->s_name);
         return;
-    } else {
-        if (!g_dedicated_server)
-            client_spawn_manager().callback(O);
-        //Msg			("--spawn--SPAWN: %f ms",1000.f*T.GetAsync());
+    }
 
-        if ((E->s_flags.is(M_SPAWN_OBJECT_LOCAL)) &&
-            (E->s_flags.is(M_SPAWN_OBJECT_ASPLAYER)))
+    if (!g_dedicated_server)
+        client_spawn_manager().callback(O);
+
+    if (E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
+    {
+        if (IsDemoPlayStarted())
         {
-            if (IsDemoPlayStarted())
+            if (E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
             {
-                if (E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
-                {
-                    SetControlEntity(O);
-                    SetEntity(O); //do not switch !!!
-                    SetDemoSpectator(O);
-                }
-            } else
-            {
-                if (CurrentEntity() != nullptr)
-                {
-                    CGameObject* pGO = CurrentEntity()->cast_game_object();
-                    if (pGO)
-                    {
-                        pGO->On_B_NotCurrentEntity();
-                    }
-                }
                 SetControlEntity(O);
-                SetEntity(O); //do not switch !!!
+                SetEntity(O);
+                SetDemoSpectator(O);
             }
         }
-
-        if (ALife::INVALID_OBJECT_ID != E->ID_Parent)
+        else
         {
-            /*
-            // Generate ownership-event
-            NET_Packet			GEN;
-            GEN.w_begin			(M_EVENT);
-            GEN.w_u32			(E->m_dwSpawnTime);//-NET_Latency);
-            GEN.w_u16			(GE_OWNERSHIP_TAKE);
-            GEN.w_u16			(E->ID_Parent);
-            GEN.w_u16			(u16(O->ID()));
-            game_events->insert	(GEN);
-            /*/
-            NET_Packet GEN;
-            GEN.write_start();
-            GEN.read_start();
-            GEN.w_object_id(O->ID());
-            cl_Process_Event(E->ID_Parent, GE_OWNERSHIP_TAKE, GEN);
-            //*/
-        }
-
-        if (auto* Alife = ai().get_alife())
-        {
-            Alife->objects().TriggerActions(EAlifeActionCallbackType::CESpawned, E->ID);
+            if (CurrentEntity())
+            {
+                if (CGameObject* current = CurrentEntity()->cast_game_object())
+                    current->On_B_NotCurrentEntity();
+            }
+            SetControlEntity(O);
+            SetEntity(O);
         }
     }
 
-    /*if (E->s_flags.is(M_SPAWN_UPDATE)) {
-        NET_Packet				temp;
-        temp.B.count			= 0;
-        E->UPDATE_Write			(temp);
-        if (temp.B.count > 0)
-        {
-            temp.r_seek				(0);
-            O->net_Import			(temp);
-        }
-        }*/ //:(
+    if (E->ID_Parent != ALife::INVALID_OBJECT_ID)
+    {
+        NET_Packet P;
+        P.write_start();
+        P.w_object_id(O->ID());
+        P.read_start();
+        cl_Process_Event(E->ID_Parent, GE_OWNERSHIP_TAKE, P);
+    }
 
-    //---------------------------------------------------------
+    if (auto* alife = ai().get_alife())
+        alife->objects().TriggerActions(EAlifeActionCallbackType::CESpawned, E->ID);
+
     Game().OnSpawn(O);
     O->net_AfterSpawn(E);
+
+    if (OnServer())
+    {
+        if (CGameObject* object = O->cast_game_object())
+            SyncObjectState(*object);
+    }
 }
 
 CSE_Abstract *CLevel::spawn_item(const char* section, const Fvector &position, u32 level_vertex_id, ALife::_OBJECT_ID parent_id, bool return_item)
@@ -474,7 +437,7 @@ void CLevel::ProcessGameSpawns()
     {
         CSE_Abstract* E = game_spawn_queue.front();
 
-        g_sv_Spawn(E);
+        clobject_Spawn(E);
 
         F_entity_Destroy(E);
 

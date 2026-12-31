@@ -196,6 +196,31 @@ void CLevel::Objects_net_Load(NET_Packet& P)
     }
 }
 
+void CLevel::SyncObjectState(CGameObject& object, bool compress)
+{
+    if (!Server || !OnServer() || object.getDestroy() || !Server->ID_to_entity(object.ID()))
+        return;
+
+    NET_Packet P;
+    P.w_begin(M_SAVE_PACKET_OBJECTS);
+    u32 position;
+    P.w_chunk_open32(position);
+    P.w_object_id(object.ID());
+    object.net_Save(P);
+    P.w_chunk_close32(position);
+
+    u16 type;
+    P.r_begin(type);
+    Objects_net_Load(P);
+    IClient* host = Server->GetServerClient();
+    if (!host || Server->GetClientsCount() <= 1)
+        return;
+
+    if (compress)
+        CompressPacket(P);
+    Server->SendBroadcast(host->ID, P, net_flags(true, true));
+}
+
 u32 CLevel::Objects_net_Save(NET_Packet& P, u32 start)
 {
     for (; start < Objects.o_count(); ++start)

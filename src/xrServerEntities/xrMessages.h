@@ -56,6 +56,10 @@ enum {
     M_SV_CAR_SEAT_RESULT,
     M_COOP_DIALOG = 48,
     M_GAME_MESSAGE, // server -> client: script news / iconed talk
+    M_RPC, // script action request/result
+    M_ADD_RESTRICTION,
+    M_REMOVE_RESTRICTION,
+    M_REMOVE_ALL_RESTRICTIONS,
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -73,11 +77,7 @@ enum {
     GE_DESTROY_REJECT, // GE_DESTROY + GE_OWNERSHIP_REJECT
     // 10 reserved (former teleport object request)
 
-    GE_ADD_RESTRICTION = 11, // server -> client
-    GE_REMOVE_RESTRICTION,
-    GE_REMOVE_ALL_RESTRICTIONS,
-
-
+    // 11-13 reserved (restrictions now use M_* messages)
 
     GE_INFO_TRANSFER = 15, //transfer _new_ info on PDA
 

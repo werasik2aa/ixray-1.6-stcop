@@ -3537,7 +3537,7 @@ void LevelInspector::DrawAIPaths()
         return;
     CFrustum& view_base = ::Render->ViewBase;
     Fvector& cam_pos = Device.vCameraPosition;
-    g_SpatialSpace->q_sphere(m_objects, 0, ESPATIAL_TYPE::AI_ALIVE, cam_pos, ai().get_alife()->online_distance());
+    g_SpatialSpace->q_sphere(m_objects, 0, ESPATIAL_TYPE::AI_ALIVE, cam_pos, ai().alife().online_distance());
     for (ISpatialShared& spatial : m_objects)
     {
         if (!spatial.get()) continue;

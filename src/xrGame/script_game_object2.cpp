@@ -381,6 +381,14 @@ void CScriptGameObject::RestoreDefaultStartDialog()
     }
 }
 
+u32 CScriptGameObject::GetNetID() const
+{
+    const CActor* actor = object().cast_actor();
+    if (!actor)
+        return u32(-1);
+    return actor->GetNetID();
+}
+
 void CScriptGameObject::SetActorPosition(Fvector pos)
 {
     if (CActor* actor = object().cast_actor())
