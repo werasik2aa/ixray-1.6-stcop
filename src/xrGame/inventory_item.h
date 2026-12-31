@@ -380,7 +380,6 @@ protected:
     u32 m_cost = 0;
     float m_weight = 0.0f;
     float m_fCondition = 1.0f;
-    void SyncItemState();
 
     shared_str m_Description;
 

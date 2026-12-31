@@ -9,6 +9,7 @@
 #include "../xrEngine/EngineAPI.h"
 #include "Inventory.h"
 #include "Level.h"
+#include "xrServer.h"
 
 static constexpr float TORCH_INERTION_SPEED_MAX = 7.5f;
 static constexpr float TORCH_INERTION_SPEED_MIN = 0.5f;
@@ -119,6 +120,23 @@ void CTorch::Switch(bool light_on)
             return;
 
         SetSwitched(light_on);
+        if (!getReady())
+            return;
+
+        xrServer* server = Level().Server;
+        CSE_ALifeItemTorch* torch = smart_cast<CSE_ALifeItemTorch*>(server->ID_to_entity(ID()));
+        if (!torch)
+            return;
+        torch->m_active = m_switched_on;
+
+        if (IClient* host = server->GetServerClient())
+        {
+            NET_Packet P;
+            u_EventGen(P, GE_DEVICE_SWITCH, ID());
+            P.w_bool(m_switched_on);
+            server->SendBroadcast(host->ID, P, net_flags(true));
+        }
+        return;
     }
 
     if (!getReady())
@@ -159,10 +177,13 @@ void CTorch::OnEvent(NET_Packet& P, u16 type)
         // Switch sends a changed state. Otherwise return the authoritative value.
         if (previous == m_switched_on)
         {
-            NET_Packet response;
-            u_EventGen(response, GE_DEVICE_SWITCH, ID());
-            response.w_bool(m_switched_on);
-            u_EventSend(response, net_flags(true, true));
+            if (IClient* host = Level().Server->GetServerClient())
+            {
+                NET_Packet response;
+                u_EventGen(response, GE_DEVICE_SWITCH, ID());
+                response.w_bool(m_switched_on);
+                Level().Server->SendBroadcast(host->ID, response, net_flags(true));
+            }
         }
         return;
     }

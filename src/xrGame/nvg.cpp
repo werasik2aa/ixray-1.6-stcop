@@ -5,6 +5,7 @@
 #include "Actor.h"
 #include "Inventory.h"
 #include "Level.h"
+#include "xrServer.h"
 
 void CNVG::Load(const char* section)
 {
@@ -102,7 +103,10 @@ bool CNVG::NVGSwitch(bool state)
     NET_Packet P;
     u_EventGen(P, GE_DEVICE_SWITCH, ID());
     P.w_bool(state);
-    u_EventSend(P, net_flags(true, true));
+    if (OnClient())
+        u_EventSend(P, net_flags(true, true));
+    else if (IClient* host = Level().Server->GetServerClient())
+        Level().Server->SendBroadcast(host->ID, P, net_flags(true, true));
     return true;
 }
 
@@ -135,7 +139,8 @@ void CNVG::OnEvent(NET_Packet& P, u16 type)
         NET_Packet response;
         u_EventGen(response, GE_DEVICE_SWITCH, ID());
         response.w_bool(IsNvgEnabled());
-        u_EventSend(response, net_flags(true, true));
+        if (IClient* host = Level().Server->GetServerClient())
+            Level().Server->SendBroadcast(host->ID, response, net_flags(true, true));
         return;
     }
 

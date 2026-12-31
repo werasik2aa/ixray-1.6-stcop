@@ -4,6 +4,7 @@
 #include "Actor.h"
 #include "Inventory.h"
 #include "Level.h"
+#include "xrServer.h"
 
 void CTacticalFlashLaser::Load(const char* section)
 {
@@ -88,13 +89,17 @@ bool CTacticalFlashLaser::Switch(u8 flags, u8 mask)
     NET_Packet P;
     u_EventGen(P, GE_DEVICE_SWITCH, ID());
     if (OnServer())
+    {
         P.w_u8(LightFlags());
+        if (IClient* host = Level().Server->GetServerClient())
+            Level().Server->SendBroadcast(host->ID, P, net_flags(true, true));
+    }
     else
     {
         P.w_u8(flags);
         P.w_u8(mask);
+        u_EventSend(P, net_flags(true, true));
     }
-    u_EventSend(P, net_flags(true, true));
     return true;
 }
 
@@ -132,7 +137,8 @@ void CTacticalFlashLaser::OnEvent(NET_Packet& P, u16 type)
     NET_Packet response;
     u_EventGen(response, GE_DEVICE_SWITCH, ID());
     response.w_u8(LightFlags());
-    u_EventSend(response, net_flags(true, true));
+    if (IClient* host = Level().Server->GetServerClient())
+        Level().Server->SendBroadcast(host->ID, response, net_flags(true, true));
 }
 
 void CTacticalFlashLaser::SwitchLaser(bool status)

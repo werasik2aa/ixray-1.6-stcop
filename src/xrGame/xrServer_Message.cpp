@@ -226,12 +226,11 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
 
                     if (CInventoryItem* item = object->cast_inventory_item())
                     {
-                        if (CEatableItem* eatable = item->cast_eatable_item())
+                        if (item->cast_eatable_item())
                         {
                             NET_Packet state;
                             CGameObject::u_EventGen(state, GE_ITEM_UPDATE_CONDITION, object->ID());
                             state.w_float(item->GetCondition());
-                            state.w_u8(eatable->GetRemainingUses());
                             SendTo(sender, state, net_flags(true, true));
                         }
                     }

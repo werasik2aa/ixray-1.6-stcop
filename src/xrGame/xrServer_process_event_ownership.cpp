@@ -105,7 +105,6 @@ void xrServer::Perform_transfer(NET_Packet& PR, NET_Packet& PT, CSE_Abstract* wh
 {
     // Sanity check
     R_ASSERT(what && from && to);
-    R_ASSERT(from != to);
     R_ASSERT(what->ID_Parent == from->ID);
     u32 time = Device.dwTimeGlobal;
 
@@ -154,14 +153,12 @@ bool xrServer::IsObjectValidOnHost(ALife::_OBJECT_ID id)
     return object && object->cast_game_object() && !object->getDestroy() && !object->getDestroyPending();
 }
 
-CSE_ALifeCreatureActor* xrServer::GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden)
+CSE_Abstract* xrServer::GetInventoryOwner(CSE_Abstract* entity, CSE_Abstract* forbidden)
 {
     for (size_t i = 0; entity && entity != forbidden && i < entities.size(); ++i)
     {
-        if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(entity))
-            return actor;
         if (!entity->cast_inventory_item())
-            break;
+            return entity;
         entity = ID_to_entity(entity->ID_Parent);
     }
     return nullptr;

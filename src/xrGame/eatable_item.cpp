@@ -84,11 +84,8 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
         if (CSE_Abstract* entity = Level().Server->ID_to_entity(DC->ID))
             state = entity;
 
-    if (CSE_ALifeInventoryItem* item = state ? state->cast_inventory_item() : nullptr)
-    {
-        if (item->m_iRemainingUses != u8(-1))
-            m_iRemainingUses = item->m_iRemainingUses;
-    }
+    CSE_ALifeInventoryItem* item = smart_cast<CSE_ALifeInventoryItem*>(state);
+	if (item) m_iRemainingUses = item->m_iRemainingUses;
 
     if (IsUsingCondition())
     {
@@ -102,7 +99,6 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
         }
     }
 
-    SyncItemState();
     return true;
 }
 
@@ -115,7 +111,13 @@ void CEatableItem::net_Export(NET_Packet& P)
 void CEatableItem::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-    P.r_u8(); // Changes are applied by GE_ITEM_UPDATE_CONDITION.
+    const u8 uses = P.r_u8();
+    if (OnClient() && m_iRemainingUses != uses)
+    {
+        m_iRemainingUses = uses;
+        if (IsUsingCondition())
+            m_fCondition = GetMaxUses() ? float(m_iRemainingUses) / GetMaxUses() : 0.f;
+    }
 }
 
 void CEatableItem::SetRemainingUses(u8 value)
@@ -128,7 +130,19 @@ void CEatableItem::SetRemainingUses(u8 value)
     m_iRemainingUses = value;
     if (IsUsingCondition())
         m_fCondition = GetMaxUses() ? float(m_iRemainingUses) / GetMaxUses() : 0.0f;
-    SyncItemState();
+
+    if (!g_pGameLevel || OnClient() || !object().getReady() || !Level().Server)
+        return;
+
+    xrServer* server = Level().Server;
+    CSE_Abstract* entity = server->ID_to_entity(object_id());
+    CSE_ALifeInventoryItem* item = entity ? entity->cast_inventory_item() : nullptr;
+    if (!item)
+        return;
+
+    item->m_iRemainingUses = value;
+    if (IsUsingCondition())
+        item->m_fCondition = m_fCondition;
 }
 
 bool CEatableItem::Useful() const

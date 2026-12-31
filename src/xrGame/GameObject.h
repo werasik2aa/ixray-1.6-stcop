@@ -230,7 +230,7 @@ public:
     virtual void load(IReader &input_packet) override;
     virtual void Serialize(ISaveObject& Object) override;
 
-    virtual bool net_Relevant() override { return getLocal(); } // send messages only if active and local
+    virtual bool net_Relevant() override;
     virtual void spatial_move() override;
     virtual bool Ready() override { return getReady(); } // update only if active and fully initialized by/for network
 //	virtual float			renderable_Ambient	();

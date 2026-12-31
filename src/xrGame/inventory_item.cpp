@@ -392,7 +392,28 @@ void CInventoryItem::SetCondition(float value)
         return;
 
     m_fCondition = value;
-    SyncItemState();
+    if (!g_pGameLevel || OnClient() || !object().getReady() || !Level().Server)
+        return;
+
+    xrServer* server = Level().Server;
+    CSE_Abstract* entity = server->ID_to_entity(object_id());
+    CSE_ALifeInventoryItem* item = entity ? entity->cast_inventory_item() : nullptr;
+    if (!item)
+        return;
+
+    const bool changed = iFloor(item->m_fCondition * 255.f) != iFloor(value * 255.f);
+    item->m_fCondition = value;
+
+    if (cast_weapon() || cast_outfit() || cast_helmet())
+        return;
+
+    if (!changed || !Level().game_configured || server->GetClientsCount() <= 1 || !server->GetServerClient())
+        return;
+
+    NET_Packet P;
+    object().u_EventGen(P, GE_ITEM_UPDATE_CONDITION, object_id());
+    P.w_float(value);
+    server->SendBroadcast(server->GetServerClient()->ID, P, net_flags(true));
 }
 
 void CInventoryItem::ChangeCondition(float fDeltaCondition)
@@ -416,24 +437,6 @@ void CInventoryItem::Repair()
     NET_Packet P;
     CGameObject::u_EventGen(P, GE_REPAIR_ITEM, object_id());
     CGameObject::u_EventSend(P);
-}
-
-void CInventoryItem::SyncItemState()
-{
-    if (!g_pGameLevel || !object().getReady() || !Level().Server)
-        return;
-
-    xrServer* server = Level().Server;
-    IClient* host = server->GetServerClient();
-    if (!host)
-        return;
-
-    CEatableItem* eatable = cast_eatable_item();
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_ITEM_UPDATE_CONDITION, object().ID());
-    P.w_float(m_fCondition);
-    P.w_u8(eatable ? eatable->GetRemainingUses() : u8(-1));
-    server->OnMessage(P, host->ID);
 }
 
 void CInventoryItem::Hit(SHit* pHDS)
@@ -575,10 +578,8 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         if (OnServer())
             break;
 
-        m_fCondition = P.r_float();
-        const u8 remaining = P.r_u8();
-        if (CEatableItem* eatable = cast_eatable_item())
-            eatable->m_iRemainingUses = remaining;
+        P.r_float(m_fCondition);
+        clamp(m_fCondition, 0.f, 1.f);
     }break;
     case GE_CHANGE_POS:
     {

@@ -966,6 +966,12 @@ void CGameObject::shedule_Update(u32 dt)
     }
 }
 
+bool CGameObject::net_Relevant()
+{
+    return getLocal() || (g_pGameLevel && OnServer() &&
+        (cast_eatable_item() || cast_weapon() || cast_outfit() || cast_helmet()));
+}
+
 bool CGameObject::net_SaveRelevant()
 {
     return (CScriptBinder::net_SaveRelevant());

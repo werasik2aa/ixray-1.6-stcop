@@ -1167,23 +1167,19 @@ void CInventory::ActiveWeapon(u16 slot)
 
 void CInventory::Update()
 {
-    if (OnServer())
+    if (m_iActiveSlot != m_iNextActiveSlot)
     {
-        if (m_iActiveSlot != m_iNextActiveSlot)
+        CInventoryItem* next_item = ItemFromSlot(m_iNextActiveSlot);
+        if (OnServer())
         {
-            CObject* pActor_owner = m_pOwner != nullptr ? m_pOwner->cast_game_object()->dcast_CObject() : nullptr;
-            if (Level().CurrentViewEntity() == pActor_owner)
-            {
-                if ((m_iNextActiveSlot != NO_ACTIVE_SLOT) && ItemFromSlot(m_iNextActiveSlot) && !g_player_hud->allow_activation(ItemFromSlot(m_iNextActiveSlot)->cast_hud_item()))
-                {
-                    return;
-                }
-            }
+            CObject* owner = m_pOwner ? m_pOwner->cast_game_object()->dcast_CObject() : nullptr;
+            if (Level().CurrentViewEntity() == owner && next_item &&
+                !g_player_hud->allow_activation(next_item->cast_hud_item()))
+                return;
 
-            if (ActiveItem() != nullptr)
+            if (CInventoryItem* active_item = ActiveItem())
             {
-                CHudItem* hi = ActiveItem()->cast_hud_item();
-
+                CHudItem* hi = active_item->cast_hud_item();
                 if (!hi->IsHidden())
                 {
                     if (hi->GetState() == CHUDState::eIdle && hi->GetNextState() == CHUDState::eIdle)
@@ -1194,40 +1190,42 @@ void CInventory::Update()
                 }
             }
 
-            if (m_pNewGrenade != nullptr && ItemFromSlot(m_pNewGrenade->BaseSlot()))
-                m_iNextActiveSlot = m_pNewGrenade->BaseSlot();
-
-            if (GetNextActiveSlot() != NO_ACTIVE_SLOT)
+            if (m_pNewGrenade && ItemFromSlot(m_pNewGrenade->BaseSlot()))
             {
-                CInventoryItem* tmp_next_active = ItemFromSlot(GetNextActiveSlot());
-                if (tmp_next_active)
-                {
-                    if (m_pNewGrenade != nullptr && tmp_next_active == ItemFromSlot(m_pNewGrenade->BaseSlot()))
-                    {
-                        Ruck(ItemFromSlot(m_pNewGrenade->BaseSlot()));
-                        Slot(m_pNewGrenade->BaseSlot(), m_pNewGrenade);
-                        m_pNewGrenade = nullptr;
-                    }
-
-                    if (IsSlotBlocked(tmp_next_active))
-                    {
-                        Activate(m_iActiveSlot);
-                        return;
-                    }
-                    else
-                    {
-                        tmp_next_active->ActivateItem();
-                    }
-                }
+                const u16 slot = m_pNewGrenade->BaseSlot();
+                m_iNextActiveSlot = slot;
+                Ruck(ItemFromSlot(slot));
+                Slot(slot, m_pNewGrenade);
+                m_pNewGrenade = nullptr;
+                next_item = ItemFromSlot(m_iNextActiveSlot);
             }
 
-            m_iActiveSlot = GetNextActiveSlot();
+            if (next_item)
+            {
+                if (IsSlotBlocked(next_item))
+                {
+                    Activate(m_iActiveSlot);
+                    return;
+                }
+                next_item->ActivateItem();
+            }
+        }
+        else if (m_iNextActiveSlot != NO_ACTIVE_SLOT && !next_item)
+        {
+            // The slot update may arrive before its item.
+            UpdateDropCallback();
+            return;
         }
 
-        if ((GetNextActiveSlot() != NO_ACTIVE_SLOT) && ActiveItem() && ActiveItem()->cast_hud_item() && ActiveItem()->cast_hud_item()->IsHidden())
-        {
-            ActiveItem()->ActivateItem();
-        }
+        m_iActiveSlot = m_iNextActiveSlot;
+    }
+
+    // The host drives HUD state events; a replica only applies the confirmed slot.
+    if (OnServer())
+    {
+        if (CInventoryItem* item = ActiveItem())
+            if (CHudItem* hud = item->cast_hud_item(); hud && hud->IsHidden())
+                item->ActivateItem();
     }
 
     UpdateDropCallback();

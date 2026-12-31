@@ -327,9 +327,8 @@ void CActor::net_Import(NET_Packet& P) // import from server
 
         SetfRadiation(radiation);
 
-        // The host advances inventory and HUD states; mirror its confirmed slot.
         if (N.weapon <= inventory().LastSlot())
-            inventory().SetActiveSlot(u16(N.weapon));
+            inventory().SetNextActiveSlot(u16(N.weapon));
     }
 
     if (Level().IsDemoPlay())

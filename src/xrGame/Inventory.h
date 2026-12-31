@@ -126,6 +126,7 @@ public:
     IC u16 GetNextActiveSlot() const { return m_iNextActiveSlot; }
 
     void SetActiveSlot(u16 ActiveSlot) { m_iActiveSlot = m_iNextActiveSlot = ActiveSlot; }
+    void SetNextActiveSlot(u16 slot) { m_iNextActiveSlot = slot; }
 
     IC bool IsSlotsUseful() const { return m_bSlotsUseful; }
     void SetSlotsUseful(bool slots_useful) { m_bSlotsUseful = slots_useful; }

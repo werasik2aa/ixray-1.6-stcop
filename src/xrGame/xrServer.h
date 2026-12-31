@@ -134,7 +134,7 @@ public:
     void Process_update(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
     bool IsObjectValidOnHost(ALife::_OBJECT_ID id);
-    CSE_ALifeCreatureActor* GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden = nullptr);
+    CSE_Abstract* GetInventoryOwner(CSE_Abstract* entity, CSE_Abstract* forbidden = nullptr);
     void Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced = false);
     bool Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);
     void Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, NET_Packet* pEPack);
