@@ -29,6 +29,7 @@
 #include "Vehicles/Car/Car.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
+#include "relation_registry.h"
 #include "ai/monsters/ai_monster_squad_manager.h"
 
 #include "../xrPhysics/PhysicsCommon.h"
@@ -130,6 +131,7 @@ void CLevel::UpdateSVCL()
         if (server_time - m_lastALifeUpdate >= 10000)
         {
             m_lastALifeUpdate = server_time;
+            RELATION_REGISTRY::net_Export();
             if (ai().get_alife())
             {
                 const auto& objects = ai().alife().objects().objects();

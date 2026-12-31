@@ -233,10 +233,10 @@ void CFlamePoltergeist::update_schedule()
         switch (elem->state) {
         case ePrepare:
             // check if time_out
-            if (elem->time_started + m_time_fire_delay < time()) select_state(elem,eFire);
+            if (time() - elem->time_started > m_time_fire_delay) select_state(elem,eFire);
             break;
         case eFire:
-            if (elem->time_started + m_time_fire_play < time()) select_state(elem,eStop);
+            if (time() - elem->time_started > m_time_fire_play) select_state(elem,eStop);
             else {
 
                 // check if we need test hit to enemy

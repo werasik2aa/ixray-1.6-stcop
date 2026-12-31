@@ -63,8 +63,11 @@ void STelekineticObject::start_object_particles()
         return;
     }
 
-    TParticlesPlayer* Player = params.object->GetOrCreateComponent<TParticlesPlayer>();
-    Player->StartParticles(particle_sect, Fvector().set(0.0f, 0.1f, 0.0f), params.object->ID());
+    if (!g_dedicated_server)
+    {
+        TParticlesPlayer* Player = params.object->GetOrCreateComponent<TParticlesPlayer>();
+        Player->StartParticles(particle_sect, Fvector().set(0.0f, 0.1f, 0.0f), params.object->ID());
+    }
     HasStartedParticles = true;
     SyncParticles(BroadcastCID, true);
 }
@@ -80,9 +83,10 @@ void STelekineticObject::stop_object_particles()
     if (params.object)
     {
         SyncParticles(BroadcastCID, false);
-        if (TParticlesPlayer* Player = params.object->GetComponent<TParticlesPlayer>())
+        if (!g_dedicated_server)
         {
-            Player->StopParticles(particle_sect, BI_NONE, true);
+            if (TParticlesPlayer* Player = params.object->GetComponent<TParticlesPlayer>())
+                Player->StopParticles(particle_sect, BI_NONE, true);
         }
     }
 }

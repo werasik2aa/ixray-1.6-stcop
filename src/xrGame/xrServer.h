@@ -7,7 +7,6 @@ using NetworkServer = IPureServerSteam;
 using NetworkServer = IPureServer;
 #endif
 #include "game_sv_base.h"
-#include "xrClientsPool.h"
 #include "ScriptEvents.h"
 
 class CSE_Abstract;
@@ -119,9 +118,6 @@ public:
     ALife::_OBJECT_ID PerformIDgen(ALife::_OBJECT_ID ID);
     void FreeID(ALife::_OBJECT_ID ID, u32 time);
     ALife::_OBJECT_ID TopValidID();
-#ifdef DEBUG
-    bool IsIDUsed(ALife::_OBJECT_ID ID);
-#endif
 
     bool net_Export(xrClientData* CL, NET_Packet& P);
     void ServerSave(bool broadcast = true, bool forceLegacy = false);
@@ -142,7 +138,6 @@ public:
 
     void SendConnectResult(IClient* CL);
 protected:
-    xrClientsPool m_disconnected_clients;
     bool CheckAdminRights(const shared_str& user, const shared_str& pass, string512& reason);
 
 
@@ -160,10 +155,8 @@ public:
     virtual u32 OnMessage(NET_Packet& P, ClientID sender) override; // Non-Zero means broadcasting with "flags" as returned
     virtual void OnCL_Connected(IClient* CL) override;
     virtual void OnCL_Disconnected(IClient* CL) override;
-    virtual bool OnCL_QueryHost() override;
     virtual void SendTo_LL(ClientID ID, void* data, u32 size, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0) override;
     virtual void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE) override;
-            void ClearDisconnectedPool() { m_disconnected_clients.Clear(); }
 
     void DetachClient(IClient* CL) override;
 
@@ -184,7 +177,6 @@ public:
     bool UnloadSpawnResource();
     void SLS_Clear();
     void SLS_Save(IWriter& fs);
-    void SLS_Load(IReader& fs);
             shared_str level_name(const shared_str &server_options) const;
             shared_str level_version(const shared_str &server_options) const;
     static const char* get_map_download_url(const char* level_name, const char* level_version);
@@ -192,7 +184,6 @@ public:
     IClient* AttachClient(SClientConnectData* cl_data) override;
     bool IsDedicated() const {return m_bDedicated;}
 
-    virtual void Assign_ServerType(string512& res) override {}
     const shared_str& GetHostName() const { return m_host_name; }
 
     virtual void GetServerInfo(CServerInfo* si) override;

@@ -456,7 +456,6 @@ public:
     virtual bool net_Start(const char* op_server, const char* op_client);
     virtual void net_Save(const char* name);
     virtual void net_Stop();
-    virtual bool net_Start_client(const char* name);
     virtual void net_Update();
 
 
@@ -525,10 +524,6 @@ public:
     void g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos); // only ask server
     void clobject_Spawn(CSE_Abstract* E); // server reply/command spawning
 
-    // Save/Load/State
-    void SLS_Load(const char* name); // Game Load
-    void SLS_Default(); // Default/Editor Load
-
     IC CSpaceRestrictionManager &space_restriction_manager();
     IC CSeniorityHierarchyHolder &seniority_holder();
     IC CClientSpawnManager &client_spawn_manager();
@@ -586,16 +581,11 @@ public:
     ALife::_TIME_ID GetEnvironmentGameTime() const override;
     static_assert(std::is_same_v<ALife::_TIME_ID, u64>, "Please, change return type of GetEnvironmentGameTime in IGame_Level and CGameLevel accordingly");
 
-    //игровое время в отформатированном виде
-    void GetGameDateTime(u32& year, u32& month, u32& day, u32& hours, u32& mins, u32& secs, u32& milisecs);
-
     float GetGameTimeFactor();
     void SetGameTimeFactor(const float fTimeFactor);
     void SetGameTimeFactor(ALife::_TIME_ID GameTime, const float fTimeFactor);
 
 
-    // gets current daytime [0..23]
-    u8 GetDayTime();
     u32 GetGameDayTimeMS();
     float GetGameDayTimeSec();
     float GetEnvironmentGameDayTimeSec() const override;

@@ -159,7 +159,6 @@ void game_sv_mp::OnRoundStart()
     ready_clearer tmp_functor;
     m_server->ForEachClientDo(tmp_functor);
     m_async_stats_request_time = 0;
-    m_server->ClearDisconnectedPool();
 
 
     // 1. We have to destroy all delayed events

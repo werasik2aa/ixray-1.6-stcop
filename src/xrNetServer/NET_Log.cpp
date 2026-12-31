@@ -57,6 +57,7 @@ string64 PacketName[] = {
     "M_REMOVE_RESTRICTION",
     "M_REMOVE_ALL_RESTRICTIONS",
     "M_SV_GAME_NEWS",
+    "M_SV_RELATION_UPDATE",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

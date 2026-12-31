@@ -61,6 +61,7 @@ enum {
     M_REMOVE_RESTRICTION,
     M_REMOVE_ALL_RESTRICTIONS,
     M_SV_GAME_NEWS, // server -> client: PDA news history
+    M_SV_RELATION_UPDATE = 55, // server -> client: ALife relations and character values
 
     MSG_FORCEDWORD = u32(-1)
 };

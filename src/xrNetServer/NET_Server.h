@@ -249,13 +249,11 @@ public:
 #endif
 
     // extended functionality
-    virtual bool OnCL_QueryHost() { return true; }
     virtual u32 OnMessage(NET_Packet& P, ClientID sender) { return 0; } // Non-Zero means broadcasting with "flags" as returned
 
     virtual void DetachClient(IClient* CL) {}
 
 
-    virtual void Assign_ServerType(string512& res) {}
     virtual void GetServerInfo(CServerInfo* si) {}
 
 

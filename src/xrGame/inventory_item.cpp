@@ -754,6 +754,7 @@ void CInventoryItem::DetachConflicts(CInventoryItem* item)
             continue;
         }
 
+        const shared_str oldBone = conflict->m_attach_bone;
         NotifyAttachment(conflict, false);
         conflict->m_attach_bone = nullptr;
 
@@ -762,17 +763,24 @@ void CInventoryItem::DetachConflicts(CInventoryItem* item)
             continue;
         }
 
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, conflict->parent_id());
-        P.w_object_id(conflict->object_id());
-        CGameObject::u_EventSend(P);
+        CSE_Abstract* entity = Level().Server->ID_to_entity(conflict->object_id());
+        CSE_ALifeInventoryItem* serverItem = entity ? entity->cast_inventory_item() : nullptr;
+        if (!serverItem || entity->ID_Parent != conflict->parent_id() || serverItem->m_attach_bone != oldBone)
+            continue;
 
+        NET_Packet P;
         if (CObject* owner = object().H_Parent())
         {
-            CGameObject::u_EventGen(P, GE_OWNERSHIP_TAKE, owner->ID());
+            CGameObject::u_EventGen(P, GE_ATTACHMENT_TAKE, owner->ID());
             P.w_object_id(conflict->object_id());
-            CGameObject::u_EventSend(P);
+            P.w_stringZ("");
         }
+        else
+        {
+            CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, conflict->parent_id());
+            P.w_object_id(conflict->object_id());
+        }
+        CGameObject::u_EventSend(P);
     }
 }
 

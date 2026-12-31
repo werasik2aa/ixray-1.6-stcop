@@ -65,16 +65,6 @@ bool xrServer::IsReadyToJoin()
     return Level().game_configured;
 }
 
-bool xrServer::OnCL_QueryHost()
-{
-    if (IsGameTypeSingle())
-    {
-        return false;
-    }
-
-    return (GetClientsCount() != 0);
-}
-
 shared_str xrServer::level_name(const shared_str& server_options) const
 {
     return (game->level_name(server_options));

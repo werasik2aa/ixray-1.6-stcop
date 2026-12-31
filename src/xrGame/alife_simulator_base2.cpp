@@ -22,6 +22,7 @@
 #include "Level.h"
 #include "map_manager.h"
 #include "xrServer.h"
+#include "xrMessages.h"
 #include "game_sv_base.h"
 
 using namespace ALife;
@@ -185,6 +186,83 @@ void CALifeSimulatorBase::net_Import(NET_Packet& P)
         }
         P.r_seek(start + size);
     }
+}
+
+void CALifeSimulatorBase::OnEvent(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P, u32 time, ClientID sender)
+{
+    CSE_ALifeDynamicObject* parent = objects().object(dest, true);
+    const u32 pos = P.r_tell();
+
+    switch (type)
+    {
+    case GE_OWNERSHIP_TAKE:
+    case GE_TRADE_BUY:
+    case GE_ATTACHMENT_TAKE:
+    {
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+            break;
+
+        CSE_ALifeDynamicObject* child = objects().object(P.r_object_id(), true);
+        if (!child || child->ID == dest)
+            break;
+
+        CSE_ALifeInventoryItem* item = child->cast_inventory_item();
+        if (child->ID_Parent != dest)
+        {
+            if (CSE_ALifeDynamicObject* previous = objects().object(child->ID_Parent, true))
+                std::erase(previous->children, child->ID);
+
+            if (item)
+                graph().remove(child, child->m_tGraphID);
+
+            child->ID_Parent = dest;
+        }
+
+        if (parent && std::ranges::find(parent->children, child->ID) == parent->children.end())
+            parent->children.push_back(child->ID);
+
+        if (item && type == GE_ATTACHMENT_TAKE)
+            P.r_stringZ(item->m_attach_bone);
+        break;
+    }
+    case GE_OWNERSHIP_REJECT:
+    case GE_TRADE_SELL:
+    case GE_LAUNCH_ROCKET:
+    case GE_DESTROY_REJECT:
+    {
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+            break;
+
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        if (parent)
+            std::erase(parent->children, id);
+
+        CSE_ALifeDynamicObject* child = objects().object(id, true);
+        if (child && child->ID_Parent == dest)
+        {
+            child->ID_Parent = ALife::INVALID_OBJECT_ID;
+
+            if (CSE_ALifeInventoryItem* item = child->cast_inventory_item())
+            {
+                item->m_attach_bone = nullptr;
+                if (parent)
+                    parent->detach(item, nullptr, false, false);
+                graph().update(child);
+            }
+        }
+
+        if (type == GE_DESTROY_REJECT)
+            set_offline(id);
+        break;
+    }
+    default:
+        break;
+    }
+
+    P.r_seek(pos);
+    if (parent)
+        parent->OnEvent(P, type, time, sender);
+    P.r_seek(pos);
 }
 
 void CALifeSimulatorBase::set_offline(ALife::_OBJECT_ID id)

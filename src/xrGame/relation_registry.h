@@ -4,7 +4,9 @@
 //////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/client_id.h"
 
+class NET_Packet;
 class CRelationRegistryWrapper;
 
 class CInventoryOwner;
@@ -130,6 +132,8 @@ public:
     const shared_str& GetSpotName(ALife::ERelationType& type);
     static CRelationRegistryWrapper& relation_registry();
     static void clear_relation_registry();
+    static void net_Export(ClientID recipient = ClientID(0));
+    static void net_Import(NET_Packet& P);
 private:
     static CRelationRegistryWrapper *m_relation_registry;
 };

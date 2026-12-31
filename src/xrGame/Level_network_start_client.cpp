@@ -22,10 +22,6 @@
 #include "PHCommander.h"
 #include "physics_game.h"
 
-bool CLevel::net_Start_client(const char* options)
-{
-    return false;
-}
 #include "../xrEngine/string_table.h"
 bool CLevel::net_start_client_connect()
 {

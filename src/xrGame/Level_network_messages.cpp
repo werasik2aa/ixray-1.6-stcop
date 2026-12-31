@@ -22,6 +22,7 @@
 #include "alife_registry_wrappers.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
+#include "relation_registry.h"
 #include "saved_game_wrapper.h"
 #include "level_graph.h"
 #include "file_transfer.h"
@@ -330,6 +331,10 @@ void CLevel::ClientReceive()
             }
             break;
         }
+        case M_SV_RELATION_UPDATE:
+            if (OnClient() && game_configured)
+                RELATION_REGISTRY::net_Import(P);
+            break;
         case M_SERVER_INFO_PORTIONS:
         {
             if (!OnClient() || !ai().get_alife() || P.r_eof())

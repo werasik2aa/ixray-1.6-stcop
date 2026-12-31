@@ -50,11 +50,3 @@ ALife::_OBJECT_ID xrServer::TopValidID()
     xrCriticalSectionGuard g(m_idCS);
     return m_used_ids.empty() ? 0 : *m_used_ids.rbegin() + 1;
 }
-
-#ifdef DEBUG
-bool xrServer::IsIDUsed(ALife::_OBJECT_ID ID)
-{
-    xrCriticalSectionGuard g(m_idCS);
-    return m_used_ids.contains(ID);
-}
-#endif

@@ -113,6 +113,7 @@ public:
             void set_offline(ALife::_OBJECT_ID id);
             u32 net_Export(NET_Packet& P, u32 start, u32 end) const;
             void net_Import(NET_Packet& P);
+            void OnEvent(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P, u32 time, ClientID sender);
             void release(CSE_Abstract *object, bool alife_query = true);
             void create(CSE_ALifeDynamicObject *&object, CSE_ALifeDynamicObject *spawn_object, const ALife::_SPAWN_ID &spawn_id);
             void create(CSE_ALifeObject *object);

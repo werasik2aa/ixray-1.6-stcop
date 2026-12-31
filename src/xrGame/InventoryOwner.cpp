@@ -609,6 +609,8 @@ ALife::_OBJECT_ID CInventoryOwner::object_id() const
 
 void CInventoryOwner::SetCommunity(s32 new_community)
 {
+    if (g_pGameLevel && Level().game_configured && OnClient())
+        return;
     CEntityAlive* EA = cast_entity_alive();
     VERIFY(EA);
 
@@ -644,6 +646,8 @@ void CInventoryOwner::SetCommunity(s32 new_community)
 
 void CInventoryOwner::SetRank(s32 rank)
 {
+    if (g_pGameLevel && Level().game_configured && OnClient())
+        return;
     CEntityAlive* EA = cast_entity_alive();
     VERIFY(EA);
 
@@ -670,6 +674,8 @@ void CInventoryOwner::ChangeRank(s32 delta)
 
 void CInventoryOwner::SetReputation(s32 reputation)
 {
+    if (g_pGameLevel && Level().game_configured && OnClient())
+        return;
     CEntityAlive* EA = cast_entity_alive();
     VERIFY(EA);
 

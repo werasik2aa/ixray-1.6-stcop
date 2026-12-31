@@ -532,14 +532,7 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
     }
 
     if (alife)
-    {
-        if (CSE_ALifeDynamicObject* object = alife->objects().object(dest, true))
-        {
-            const u32 pos = P.r_tell();
-            object->OnEvent(P, type, timeServer(), GetClientID());
-            P.r_seek(pos);
-        }
-    }
+        alife->OnEvent(dest, type, P, timeServer(), GetClientID());
 
     CObject* object = Objects.net_Find(dest);
     CGameObject* GO = object ? object->cast_game_object() : nullptr;
@@ -560,8 +553,6 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
         const u32 pos = P.r_tell();
         const ALife::_OBJECT_ID id = P.r_object_id();
         P.r_seek(pos);
-        if (alife)
-            alife->set_offline(id);
 
         CObject* child = Objects.net_Find(id);
         CGameObject* GD = child ? child->cast_game_object() : nullptr;
@@ -1554,14 +1545,6 @@ ALife::_TIME_ID CLevel::GetEnvironmentGameTime() const
     return (game->GetEnvironmentGameTime());
 }
 
-u8 CLevel::GetDayTime()
-{
-    u32 dummy32, hours;
-    GetGameDateTime(dummy32, dummy32, dummy32, hours, dummy32, dummy32, dummy32);
-    VERIFY(hours<256);
-    return u8(hours);
-}
-
 float CLevel::GetGameDayTimeSec()
 {
     return (float(s64(GetGameTime() % (24*60*60*1000)))/1000.f);
@@ -1589,11 +1572,6 @@ void CLevel::SetEnvironmentTimeFactor(const float fTimeFactor)
 float CLevel::GetEnvironmentGameDayTimeSec() const
 {
     return (float(s64(GetEnvironmentGameTime() % (24*60*60*1000)))/1000.f);
-}
-
-void CLevel::GetGameDateTime(u32& year, u32& month, u32& day, u32& hours, u32& mins, u32& secs, u32& milisecs)
-{
-    split_time(GetGameTime(), year, month, day, hours, mins, secs, milisecs);
 }
 
 float CLevel::GetGameTimeFactor()

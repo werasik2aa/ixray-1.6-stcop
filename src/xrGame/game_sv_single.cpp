@@ -17,6 +17,7 @@
 #include "Level.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
+#include "relation_registry.h"
 #include "Actor.h"
 #include "CustomDevice.h"
 #include "ui/UIGameCustom.h"
@@ -320,6 +321,7 @@ void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
 
     if (client != server().GetServerClient() && m_alife_simulator)
     {
+        RELATION_REGISTRY::net_Export(id_who);
         NET_Packet P;
         P.w_begin(M_SERVER_INFO_PORTIONS);
         P.w_u8(true); // First packet replaces the guest's story registry.

@@ -434,7 +434,6 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
         {
             return false;
         }
-        SendMove(Holder->ID(), Part->object_id());
     }
 
     if (CInventoryItem* Occupant = FindAttached(Owner, Bone))
