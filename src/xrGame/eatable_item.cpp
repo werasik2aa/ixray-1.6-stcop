@@ -10,6 +10,7 @@
 #include "eatable_item.h"
 #include "xrServer_Objects_ALife_Items.h"
 #include "xrServer.h"
+#include "../xrCore/Kernel/EngineExternal.h"
 #include "xrMessages.h"
 #include "physic_item.h"
 #include "Level.h"
@@ -79,8 +80,18 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
     if (!inherited::net_Spawn(DC))
         return false;
 
-    CSE_ALifeInventoryItem* item = smart_cast<CSE_ALifeInventoryItem*>(DC);
-	if (item) m_iRemainingUses = item->m_iRemainingUses;
+    if (OnServer() && Level().Server)
+    {
+        CSE_Abstract* entity = Level().Server->ID_to_entity(object_id());
+        CSE_ALifeInventoryItem* item = entity ? entity->cast_inventory_item() : nullptr;
+        if (item)
+        {
+            if (item->m_iRemainingUses != u8(-1))
+                m_iRemainingUses = item->m_iRemainingUses;
+            else if (m_iRemainingUses != GetMaxUses())
+                item->m_iRemainingUses = m_iRemainingUses;
+        }
+    }
 
     if (IsUsingCondition())
     {
@@ -95,24 +106,6 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
     }
 
     return true;
-}
-
-void CEatableItem::net_Export(NET_Packet& P)
-{
-    inherited::net_Export(P);
-    P.w_u8(m_iRemainingUses);
-}
-
-void CEatableItem::net_Import(NET_Packet& P)
-{
-    inherited::net_Import(P);
-    const u8 uses = P.r_u8();
-    if (OnClient() && m_iRemainingUses != uses)
-    {
-        m_iRemainingUses = uses;
-        if (IsUsingCondition())
-            m_fCondition = GetMaxUses() ? float(m_iRemainingUses) / GetMaxUses() : 0.f;
-    }
 }
 
 void CEatableItem::SetRemainingUses(u8 value)
@@ -138,6 +131,23 @@ void CEatableItem::SetRemainingUses(u8 value)
     item->m_iRemainingUses = value;
     if (IsUsingCondition())
         item->m_fCondition = m_fCondition;
+
+    // Keep the legacy client_data if a partially used item goes offline.
+    if (Level().game_configured && !EngineExternal()[EEngineExternalSystem::AdvancedSerialization] && (value || !CanDelete()))
+    {
+        NET_Packet saved;
+        object().net_Save(saved);
+        saved.read_start();
+        entity->load(saved);
+    }
+
+    if (!Level().game_configured || server->GetClientsCount() <= 1 || !server->GetServerClient())
+        return;
+
+    NET_Packet P;
+    object().u_EventGen(P, GE_ITEM_UPDATE_REMAINUSE, object_id());
+    P.w_u8(value);
+    Level().SendBroadcast(server->GetServerClient()->ID, P, net_flags(true, true));
 }
 
 bool CEatableItem::Useful() const

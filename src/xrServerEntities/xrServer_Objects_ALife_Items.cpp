@@ -343,21 +343,6 @@ void CSE_ALifeItem::STATE_Read(NET_Packet &tNetPacket, u16 size)
     inherited2::STATE_Read(tNetPacket, size);
 }
 
-bool CSE_ALifeItem::has_remaining_uses() const
-{
-    switch (m_tClassID)
-    {
-    case CLSID_IITEM_MEDKIT:
-    case CLSID_IITEM_BANDAGE:
-    case CLSID_IITEM_ANTIRAD:
-    case CLSID_IITEM_FOOD:
-    case CLSID_IITEM_BOTTLE:
-        return true;
-    default:
-        return false;
-    }
-}
-
 void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited1::UPDATE_Write(tNetPacket);
@@ -367,13 +352,8 @@ void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
     m_last_update_time = Device.dwTimeGlobal;
 #endif // XRGAME_EXPORTS
 
-    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_UPDATE)
-    {
-        if (has_remaining_uses())
-            tNetPacket.w_u8(m_iRemainingUses);
-        else if (m_tClassID == CLSID_EQUIPMENT_HELMET)
-            tNetPacket.w_float_q8(m_fCondition, 0.0f, 1.0f);
-    }
+    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_UPDATE && m_tClassID == CLSID_EQUIPMENT_HELMET)
+        tNetPacket.w_float_q8(m_fCondition, 0.0f, 1.0f);
 }
 
 void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
@@ -383,13 +363,8 @@ void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
 
     m_physics_disabled = false;
 
-    if (m_wVersion >= SPAWN_VERSION_ITEM_UPDATE)
-    {
-        if (has_remaining_uses())
-            m_iRemainingUses = tNetPacket.r_u8();
-        else if (m_tClassID == CLSID_EQUIPMENT_HELMET)
-            tNetPacket.r_float_q8(m_fCondition, 0.0f, 1.0f);
-    }
+    if (m_wVersion >= SPAWN_VERSION_ITEM_UPDATE && m_tClassID == CLSID_EQUIPMENT_HELMET)
+        tNetPacket.r_float_q8(m_fCondition, 0.0f, 1.0f);
 }
 
 void CSE_ALifeItem::STATE_Serialize(ISaveObject& Object)

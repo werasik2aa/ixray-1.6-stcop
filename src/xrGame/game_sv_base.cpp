@@ -15,6 +15,7 @@
 #include "alife_simulator.h"
 #include "debug_renderer.h"
 #include "inventory_item.h"
+#include "eatable_item.h"
 #include "Torch.h"
 #include "nvg.h"
 #include "TacticalFlashLaser.h"
@@ -399,8 +400,12 @@ void game_sv_GameState::OnPlayerConnectFinished(ClientID id_who)
 
         if (CInventoryItem* item = object->cast_inventory_item())
         {
-            if (item->cast_eatable_item())
+            if (CEatableItem* eatable = item->cast_eatable_item())
             {
+                u_EventGen(P, GE_ITEM_UPDATE_REMAINUSE, object->ID());
+                P.w_u8(eatable->GetRemainingUses());
+                m_server->SendTo(id_who, P, net_flags(true, true));
+
                 u_EventGen(P, GE_ITEM_UPDATE_CONDITION, object->ID());
                 P.w_float(item->GetCondition());
             }

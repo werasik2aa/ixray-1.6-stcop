@@ -80,7 +80,6 @@ SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeItem,CSE_ALifeDynamicObjectVisual,CSE_ALifeInventoryItem)
     bool m_physics_disabled;
-    bool has_remaining_uses() const;
 
                                     CSE_ALifeItem(const char* caSection);
 virtual ~CSE_ALifeItem() override;

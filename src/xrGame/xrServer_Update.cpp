@@ -150,11 +150,18 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
         if (CSE_Abstract* E = ID_to_entity(P.r_object_id()))
         {
             E->net_Ready = true;
+            const u32 start = P.r_tell();
             P.r_set_limit(end);
             E->UPDATE_Read(P);
             P.r_set_limit(0);
 
-            R_ASSERT2(P.r_tell() == end, "Server object update payload mismatch");
+            if (P.r_tell() != end)
+            {
+                Msg("! Server update mismatch: [%s][%s][%u] version=%u, read=%u, expected=%u",
+                    E->name_replace(), *E->s_name, E->ID, E->m_wVersion, P.r_tell() - start, end - start);
+                xrLogger::FlushLog();
+                R_ASSERT2(P.r_tell() == end, "Server object update payload mismatch");
+            }
         }
         P.r_seek(end);
     }

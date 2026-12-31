@@ -416,6 +416,9 @@ virtual CSE_Abstract *base() override;
 virtual const CSE_Abstract *base() const override;
 virtual CSE_Abstract *cast_abstract() override {return this;};
 virtual CSE_ALifeInventoryItem *cast_inventory_item() override {return this;};
+#ifdef XRGAME_EXPORTS
+virtual bool keep_saved_data_anyway() const override { return m_iRemainingUses != u8(-1) || inherited1::keep_saved_data_anyway(); }
+#endif
 
 SERVER_ENTITY_DECLARE_END
 

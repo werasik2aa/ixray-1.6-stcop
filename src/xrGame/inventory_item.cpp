@@ -582,6 +582,19 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
                 weapon->SetMisfireStatus(false);
         }
     }break;
+    case GE_ITEM_UPDATE_REMAINUSE:
+    {
+        if (OnClient())
+        {
+            CEatableItem* eatable = cast_eatable_item();
+            if (!eatable)
+                break;
+
+            eatable->m_iRemainingUses = P.r_u8();
+            if (IsUsingCondition())
+                m_fCondition = eatable->GetMaxUses() ? float(eatable->m_iRemainingUses) / eatable->GetMaxUses() : 0.f;
+        }
+    }break;
     case GE_ITEM_UPDATE_CONDITION:
     {
         if (OnServer())

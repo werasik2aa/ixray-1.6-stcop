@@ -233,6 +233,9 @@ void CSE_ALifeInventoryBox::add_offline(const bool& update_registries)
 
 bool CSE_ALifeItem::keep_saved_data_anyway() const
 {
+    if (m_iRemainingUses != u8(-1))
+        return true;
+
     if (!m_alife_simulator)
         return false;
 

@@ -195,6 +195,13 @@ void CALifeSimulatorBase::OnEvent(ALife::_OBJECT_ID dest, u16 type, NET_Packet& 
 
     switch (type)
     {
+    case GE_ITEM_UPDATE_REMAINUSE:
+        if (parent)
+        {
+            if (CSE_ALifeInventoryItem* item = parent->cast_inventory_item())
+                item->m_iRemainingUses = P.r_u8();
+        }
+        break;
     case GE_OWNERSHIP_TAKE:
     case GE_TRADE_BUY:
     case GE_ATTACHMENT_TAKE:

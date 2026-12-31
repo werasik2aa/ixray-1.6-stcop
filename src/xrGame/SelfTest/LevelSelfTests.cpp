@@ -3362,12 +3362,14 @@ SELFTEST(item_uses_update_tail, false)
         source.m_iRemainingUses = 1;
         NET_Packet first;
         source.Spawn_Write(first, true);
+        source.UPDATE_Write(first);
         source.m_iRemainingUses = 3;
         NET_Packet second;
         source.Spawn_Write(second, true);
-        SELFTEST_CHECK(first.B.data == second.B.data, "SPAWN must not include remaining uses");
         const u32 updateStart = second.w_tell();
         source.UPDATE_Write(second);
+        SELFTEST_CHECK(first.B.data.size() == second.B.data.size() &&
+            memcmp(first.B.data.data(), second.B.data.data(), first.B.data.size()) == 0, "SPAWN and UPDATE must not include remaining uses");
 
         CSE_ALifeItem loaded("wpn_ak74");
         loaded.m_tClassID = CLSID_IITEM_FOOD;
@@ -3375,7 +3377,7 @@ SELFTEST(item_uses_update_tail, false)
         SELFTEST_CHECK(loaded.m_iRemainingUses == u8(-1), "SPAWN leaves remaining uses unchanged");
         SELFTEST_CHECK(second.r_tell() == updateStart, "SPAWN must stop before UPDATE");
         loaded.UPDATE_Read(second);
-        SELFTEST_CHECK(loaded.m_iRemainingUses == (version >= SPAWN_VERSION_ITEM_UPDATE ? 3 : u8(-1)), "only the new UPDATE contains uses");
+        SELFTEST_CHECK(loaded.m_iRemainingUses == u8(-1), "UPDATE leaves uses for client_data and the event");
         SELFTEST_CHECK(second.r_eof(), "UPDATE consumes the complete item payload");
     }
     return true;

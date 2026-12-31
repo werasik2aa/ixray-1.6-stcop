@@ -182,6 +182,7 @@ enum {
     GE_REPAIR_ITEM_REQUEST = 92, // client -> server: mechanic and item IDs
     GE_DEVICE_SWITCH = 93, // torch/NVG: bool; detector: state request; tactical: flags + mask, reply flags
     GE_ATTACHMENT_TAKE = 94, // destination entity, attachment ID, bone
+    GE_ITEM_UPDATE_REMAINUSE = 95, // server -> client: u8 remaining uses
 
     GE_FORCEDWORD = u32(-1)
 };
