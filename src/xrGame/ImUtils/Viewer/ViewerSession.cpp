@@ -306,7 +306,7 @@ void RenderParallelPass(CLevel* level)
         if (level->game != nullptr)
         {
             level->game->OnRender();
-            if (g_actor != nullptr && g_actor->g_Alive() && level->WorldSpaceUIManager != nullptr)
+            if (Actor() != nullptr && Actor()->g_Alive() && level->WorldSpaceUIManager != nullptr)
                 level->WorldSpaceUIManager->OnRender();
             if (level->HasLevelResource(ELevelResource::Hud) && g_hud != nullptr)
             {
@@ -588,7 +588,7 @@ CViewerSession& EnsureViewerSession(u32 index)
     if (g_pGameLevel != nullptr && !g_pGameLevel->IsParallel())
     {
         manager.PrimaryLevel = static_cast<CLevel*>(g_pGameLevel);
-        ViewerSessionDetail::CapturePrimaryServices(*manager.PrimaryLevel, g_actor, g_player_hud, g_hud, g_pGameCustom);
+        ViewerSessionDetail::CapturePrimaryServices(*manager.PrimaryLevel, Actor(), g_player_hud, g_hud, g_pGameCustom);
     }
     if (manager.PrimaryAiSpace == nullptr)
     {
@@ -614,7 +614,7 @@ void RestoreViewerPrimaryContext()
         manager->PrimaryLevel = static_cast<CLevel*>(g_pGameLevel);
         if (manager->PrimaryPlayerHud == nullptr)
             manager->PrimaryPlayerHud = g_player_hud;
-        ViewerSessionDetail::CapturePrimaryServices(*manager->PrimaryLevel, g_actor, manager->PrimaryPlayerHud, g_hud, g_pGameCustom);
+        ViewerSessionDetail::CapturePrimaryServices(*manager->PrimaryLevel, Actor(), manager->PrimaryPlayerHud, g_hud, g_pGameCustom);
     }
     g_hud = manager->PrimaryHud;
     g_pGameCustom = manager->PrimaryGameUI;
@@ -712,11 +712,11 @@ CLevelSlotGuard::CLevelSlotGuard(CViewerSession* session, CLevel* level, bool pr
         Render = sceneRenderer;
     PrevLevel = g_pGameLevel;
     g_pGameLevel = level;
-    PrevActor = g_actor;
+    PrevActor = Actor();
     CActor* primaryActor = PrevLevel == level ? PrevActor : nullptr;
     if (session == nullptr && ViewerSessionDetail::Manager != nullptr && ViewerSessionDetail::Manager->PrimaryLevel == level)
         primaryActor = ViewerSessionDetail::Manager->PrimaryActor;
-    g_actor = session != nullptr ? session->SessionActor : primaryActor;
+    SetCurrentActor(session != nullptr ? session->SessionActor : primaryActor);
     PrevAiSpace = g_ai_space;
     g_ai_space = session != nullptr ? session->SessionAiSpace : level->Services.AI;
     PrevScriptEngine = g_pScriptEngine;
@@ -789,7 +789,7 @@ CLevelSlotGuard::~CLevelSlotGuard()
         // Capture whatever this scope produced or cleared (the actor's
         // net_Spawn binds the globals, net_Destroy clears them; load stages
         // create/destroy the physics world).
-        Session->SessionActor = g_actor;
+        Session->SessionActor = Actor();
         Session->SessionPhysicsWorld = GetCurrentPhysicsWorld();
         if (Session->SessionHudManager != nullptr)
             Session->SessionGameUI = Session->SessionHudManager->GetGameUI();
@@ -808,7 +808,7 @@ CLevelSlotGuard::~CLevelSlotGuard()
     }
     else
     {
-        ViewerSessionDetail::CapturePrimaryServices(*SlotLevel, g_actor, g_player_hud, g_hud, g_pGameCustom);
+        ViewerSessionDetail::CapturePrimaryServices(*SlotLevel, Actor(), g_player_hud, g_hud, g_pGameCustom);
     }
     pApp->Level_Current = PrevLevelCurrent;
     if (PrevLevelAliasHasAdd)
@@ -837,7 +837,7 @@ CLevelSlotGuard::~CLevelSlotGuard()
         }
     }
     g_pGameLevel = PrevLevel;
-    g_actor = PrevActor;
+    SetCurrentActor(PrevActor);
     g_ai_space = PrevAiSpace;
     g_pScriptEngine = PrevScriptEngine;
     SetCurrentPhysicsWorld(PrevPhysicsWorld);
@@ -2004,9 +2004,9 @@ void CViewerSession::TickInternal()
 
     UpdateArmActor();
 
-    if (!ViewerState.Primary && g_actor != nullptr)
+    if (!ViewerState.Primary && Actor() != nullptr)
     {
-        g_actor->UpdatePlayerHud();
+        Actor()->UpdatePlayerHud();
     }
 
     // A parallel session is not on any engine sequence: pump it here, on the
@@ -2404,7 +2404,7 @@ bool CViewerSession::SpawnActorNow()
 
     // Mirror of game_sv_mp::SpawnPlayer minus assign_RP (no respawn points in a
     // sandbox): the ASPLAYER flag makes the client bind this object as the
-    // local player (g_actor), exactly like a real game.
+    // local player (Actor()), exactly like a real game.
     entity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER);
 
     CSE_Abstract* spawned = svGame->spawn_end(entity, clientId);

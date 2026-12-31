@@ -8,6 +8,9 @@ class CUIXml;
 class IUISequenceVideoItem;
 class IGame_Level;
 
+void start_tutorial(const char* name);
+void stop_tutorial();
+
 class CUISequencer final :
     public pureFrame,
     public pureRender,

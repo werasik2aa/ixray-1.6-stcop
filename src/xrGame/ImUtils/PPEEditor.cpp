@@ -866,7 +866,7 @@ private:
 
 void PPEEditor_PlayInGame(CImGuiPPEGameState* pState)
 {
-    if (pState == nullptr || g_actor == nullptr)
+    if (pState == nullptr || Actor() == nullptr)
     {
         return;
     }
@@ -879,7 +879,7 @@ void PPEEditor_PlayInGame(CImGuiPPEGameState* pState)
 
 void PPEEditor_StopInGame()
 {
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         return;
     }
@@ -895,12 +895,12 @@ void PPEEditor_StopInGame()
 
 bool PPEEditor_IsPlayingInGame()
 {
-    return g_actor && Actor()->Cameras().GetPPEffector((EEffectorPPType)_kPPEEditorPreviewEffectorID) != nullptr;
+    return Actor() && Actor()->Cameras().GetPPEffector((EEffectorPPType)_kPPEEditorPreviewEffectorID) != nullptr;
 }
 
 void PPEEditor_SetCyclicInGame(bool cyclic)
 {
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         return;
     }
@@ -916,7 +916,7 @@ void PPEEditor_SetCyclicInGame(bool cyclic)
 
 void PPEEditor_SetCmTextureInGame(const char* name)
 {
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         return;
     }
@@ -953,9 +953,9 @@ void PPEEditor_StopPreviewIfMine(SPPEditorUIState& state)
 // when the editor is shut down
 void PPEEditor_DestroyPreviewEffector()
 {
-    if (g_actor)
+    if (Actor())
     {
-        g_actor->Cameras().RemovePPEffector((EEffectorPPType)_kPPEEditorPreviewEffectorID);
+        Actor()->Cameras().RemovePPEffector((EEffectorPPType)_kPPEEditorPreviewEffectorID);
     }
 }
 #endif
@@ -2489,7 +2489,7 @@ void RenderPPEEditor()
                 if (
                     g_pGameLevel &&
                     ai().get_alife() &&
-                    g_actor
+                    Actor()
                 )
                 {
                     CActor* pPlayer = Actor();

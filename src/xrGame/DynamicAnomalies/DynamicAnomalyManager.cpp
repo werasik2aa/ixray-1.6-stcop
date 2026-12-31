@@ -457,7 +457,7 @@ void CDynamicAnomalyManager::Tick()
     {
         return;
     }
-    if (!IsGameTypeSingle() || g_actor == nullptr || Device.dwPrecacheFrame != 0)
+    if (!IsGameTypeSingle() || Actor() == nullptr || Device.dwPrecacheFrame != 0)
     {
         return;
     }

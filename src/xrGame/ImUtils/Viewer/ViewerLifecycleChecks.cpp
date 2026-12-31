@@ -10,14 +10,13 @@
 #include "../../AnomalyZone.h"
 #include "../../ui/UIGameCustom.h"
 #include "../../ui/UITalkWnd.h"
+#include "../../ui/UIGameTutorial.h"
 #include "../../saved_game_wrapper.h"
 #include "../../../xrEngine/ImGuiManager.h"
 #include "../../../xrEngine/xr_collide_form.h"
 #include "imgui_internal.h"
 
 extern CUIGameCustom* CurrentGameUI();
-extern void start_tutorial(const char* name);
-extern void stop_tutorial();
 
 namespace ViewerLifecycleDetail
 {
@@ -568,7 +567,7 @@ namespace ImUtils::Viewer
         if (++Lifecycle.CheckWait > 2400)
         {
             Msg("! [lifecycle] gameplay stall check=%u wait=%u npc=%u actor=%p ready=%d level=%s", Lifecycle.CheckIndex, Lifecycle.CheckWait, PrimaryNpcId,
-                g_actor, ViewerLifecycleDetail::PrimaryReady(), g_pGameLevel != nullptr ? g_pGameLevel->name().c_str() : "<null>");
+                Actor(), ViewerLifecycleDetail::PrimaryReady(), g_pGameLevel != nullptr ? g_pGameLevel->name().c_str() : "<null>");
             FinishLifecycleTest(false, "primary gameplay probe timed out");
             return;
         }
@@ -586,7 +585,7 @@ namespace ImUtils::Viewer
         case 2:
         {
             CUIGameCustom* ui = CurrentGameUI();
-            if (!g_actor->IsTalking() || ui == nullptr || ui->TalkMenu == nullptr || !ui->TalkMenu->IsActiveTalkUi())
+            if (!Actor()->IsTalking() || ui == nullptr || ui->TalkMenu == nullptr || !ui->TalkMenu->IsActiveTalkUi())
             {
                 FinishLifecycleTest(false, "real dialogue did not open with the viewer active");
                 return;
@@ -595,7 +594,7 @@ namespace ImUtils::Viewer
             break;
         }
         case 3:
-            if (g_actor->IsTalking())
+            if (Actor()->IsTalking())
                 return;
             command("quest_start");
             break;
@@ -642,11 +641,11 @@ namespace ImUtils::Viewer
             const CAnomalyZone* zone = gameObject != nullptr ? gameObject->cast_anomaly_zone() : nullptr;
             if (zone == nullptr)
                 return;
-            if (!SZoneObjectInfo::get(const_cast<CAnomalyZone*>(zone), g_actor))
+            if (!SZoneObjectInfo::get(const_cast<CAnomalyZone*>(zone), Actor()))
             {
                 if (Lifecycle.CheckWait % 120 == 0)
                 {
-                    const Fvector& actorPosition = g_actor->Position();
+                    const Fvector& actorPosition = Actor()->Position();
                     const Fvector& zonePosition = zone->Position();
                     Msg("* [lifecycle] anomaly wait actor=[%.3f %.3f %.3f] zone=[%.3f %.3f %.3f] radius=%.3f", VPUSH(actorPosition), VPUSH(zonePosition), zone->CFORM()->getRadius());
                 }
@@ -656,7 +655,7 @@ namespace ImUtils::Viewer
             break;
         }
         case 10:
-            if (!g_actor->g_Alive())
+            if (!Actor()->g_Alive())
             {
                 FinishLifecycleTest(false, "primary actor died during the anomaly probe");
                 return;

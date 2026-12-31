@@ -17,8 +17,6 @@
 #include "Level.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
-#include "Actor.h"
-#include "Vehicles/Car/Car.h"
 
 game_sv_Single::game_sv_Single()
 {
@@ -67,43 +65,6 @@ void game_sv_Single::OnCreate(ALife::_OBJECT_ID id_who)
 
 void game_sv_Single::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 {
-    if (type == GAME_EVENT_CAR_SEAT)
-    {
-        xrClientData* client = server().ID_to_client(sender);
-        if (!client || client == server().GetServerClient() || !client->net_Ready ||
-            !client->net_Accepted || !client->owner || P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + sizeof(u8))
-            return;
-
-        const ALife::_OBJECT_ID carID = P.r_object_id();
-        const u8 seat = P.r_u8();
-        CCar* car = smart_cast<CCar*>(Level().Objects.net_Find(carID));
-        CActor* actor = smart_cast<CActor*>(Level().Objects.net_Find(client->owner->ID));
-        if (car && actor && !car->getDestroy() && !actor->getDestroy() && actor->g_Alive())
-        {
-            if (seat == CCar::ExitSeat)
-            {
-                if (actor->Holder() == car && !car->ExitLocked())
-                    car->ApplyReportedSeat(seat, actor->ID());
-            }
-            else if (actor->Holder() == car ||
-                (!actor->Holder() && car->HasFreeSeat() && !car->EnterLocked() &&
-                    actor->Position().distance_to(car->Position()) <= car->Radius() + 5.f))
-            {
-                car->ApplyReportedSeat(actor->Holder() == car ? seat : CCar::AutoSeat, actor->ID());
-            }
-        }
-
-        if (!car)
-            return;
-        NET_Packet result;
-        result.w_begin(M_SV_CAR_SEAT_RESULT);
-        result.w_object_id(carID);
-        result.w_u32(Level().timeServer());
-        car->WriteSeats(result);
-        server().SendTo(sender, result, net_flags(true, true));
-        return;
-    }
-
     if (type != GAME_EVENT_PLAYER_READY)
         inherited::OnEvent(P, type, time, sender);
 }
@@ -489,69 +450,6 @@ bool game_sv_Single::load_game(NET_Packet &net_packet, ClientID sender)
 
 void game_sv_Single::reload_game(NET_Packet &net_packet, ClientID sender)
 {
-}
-
-void game_sv_Single::switch_distance(NET_Packet &net_packet, ClientID sender)
-{
-    if (!ai().get_alife())
-        return;
-
-    alife().set_switch_distance(net_packet.r_float());
-}
-
-void game_sv_Single::teleport_object(NET_Packet &net_packet, ALife::_OBJECT_ID id)
-{
-    if (!ai().get_alife())
-        return;
-
-    GameGraph::_GRAPH_ID game_vertex_id;
-    u32 level_vertex_id;
-    Fvector position;
-
-    net_packet.r(&game_vertex_id,sizeof(game_vertex_id));
-    net_packet.r(&level_vertex_id,sizeof(level_vertex_id));
-    net_packet.r_vec3(position);
-
-    alife().teleport_object(id,game_vertex_id,level_vertex_id,position);
-}
-
-void game_sv_Single::add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-    if (!ai().get_alife())
-        return;
-
-    ALife::_OBJECT_ID restriction_id;
-    restriction_id = packet.r_object_id();
-
-    RestrictionSpace::ERestrictorTypes restriction_type;
-    packet.r(&restriction_type,sizeof(restriction_type));
-
-    alife().add_restriction(id,restriction_id,restriction_type);
-}
-
-void game_sv_Single::remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-    if (!ai().get_alife())
-        return;
-
-    ALife::_OBJECT_ID restriction_id;
-    restriction_id = packet.r_object_id();
-
-    RestrictionSpace::ERestrictorTypes restriction_type;
-    packet.r(&restriction_type,sizeof(restriction_type));
-
-    alife().remove_restriction(id,restriction_id,restriction_type);
-}
-
-void game_sv_Single::remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-    if (!ai().get_alife())
-        return;
-
-    RestrictionSpace::ERestrictorTypes restriction_type;
-    packet.r(&restriction_type,sizeof(restriction_type));
-
-    alife().remove_all_restrictions(id,restriction_type);
 }
 
 void game_sv_Single::sls_default()

@@ -175,7 +175,7 @@ CMapLocation* CMapManager::AddMapLocation(const shared_str& spot_type, ALife::_O
     Locations().emplace_back(spot_type, id);
     Locations().back().location = l;
     ApplySpotFilterOnAdd(*l);
-    if (g_actor)
+    if (Actor())
         Actor()->callback(GameObject::eMapLocationAdded)(spot_type.c_str(), id);
 
     return l;

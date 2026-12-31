@@ -81,7 +81,7 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
     {
         auto SaveObj = CSaveManager::GetInstance().BeginSave();
         SGameInfoFast info;
-        info.m_actor_health = g_actor ? g_actor->GetfHealth() : 0;
+        info.m_actor_health = Actor() ? Actor()->GetfHealth() : 0;
         info.m_game_time = ai().alife().time_manager().game_time();
         auto map_name = Level().name(); // TODO: get actual level name
         info.m_level_name = map_name.size() ? map_name.c_str() : "Start";

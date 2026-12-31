@@ -74,7 +74,7 @@ void CAutosaveManager::shedule_Update(u32 dt)
         return;
     }
 
-    if (Device.dwPrecacheFrame || !g_actor || !ready_for_autosave() || !Actor()->g_Alive()) {
+    if (Device.dwPrecacheFrame || !Actor() || !ready_for_autosave() || !Actor()->g_Alive()) {
         delay_autosave();
         return;
     }

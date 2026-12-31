@@ -228,12 +228,12 @@ namespace
 
         CInventoryItem* find_item_matching_target() const
         {
-            if (!g_actor || !m_target_section.size())
+            if (!Actor() || !m_target_section.size())
             {
                 return nullptr;
             }
 
-            for (CInventoryItem* item : g_actor->inventory().m_all)
+            for (CInventoryItem* item : Actor()->inventory().m_all)
             {
                 if (item_matches_target(item))
                 {
@@ -266,9 +266,9 @@ namespace
                 return;
             }
 
-            if (g_actor)
+            if (Actor())
             {
-                for (CInventoryItem* item : g_actor->inventory().m_all)
+                for (CInventoryItem* item : Actor()->inventory().m_all)
                 {
                     if (item_matches_target(item))
                     {
@@ -313,7 +313,7 @@ namespace
 
         void validate_target()
         {
-            if (!m_target_item || !g_actor)
+            if (!m_target_item || !Actor())
             {
                 return;
             }
@@ -584,7 +584,7 @@ namespace
 
     void CImGui3dIconAdjust::draw_inventory_list()
     {
-        if (!g_actor)
+        if (!Actor())
         {
             ImGui::TextWrapped("Inventory is not available.");
             return;
@@ -598,7 +598,7 @@ namespace
             u32 count = 0;
         };
 
-        CInventory& inventory = g_actor->inventory();
+        CInventory& inventory = Actor()->inventory();
 
         ImGui::SetNextItemWidth(-1.0f);
         ImGui::InputTextWithHint("##3d_icons_filter", "Filter by section or name", m_filter, sizeof(m_filter));

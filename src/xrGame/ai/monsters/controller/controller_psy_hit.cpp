@@ -368,7 +368,6 @@ bool check_actor_visibility(const Fvector trace_from, const Fvector trace_to, CO
 
 } // namespace detail
 
-extern CActor* g_actor;
 
 bool CControllerPsyHit::see_enemy(CActor* pA)
 {

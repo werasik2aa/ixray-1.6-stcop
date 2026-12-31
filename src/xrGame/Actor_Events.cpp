@@ -22,33 +22,11 @@
 #include "game_base_space.h"
 #include "xrServer.h"
 #include "xrServer_Objects.h"
-#include "game_sv_single.h"
+#include "Vehicles/Car/Car.h"
 #include "../xrEngine/Engine.h"
 #ifdef DEBUG
 #include "PHDebug.h"
 #endif
-
-namespace
-{
-void RestoreWorldItemPhysics(CObject* Obj)
-{
-    if (Obj == nullptr || Obj->H_Parent() != nullptr)
-    {
-        return;
-    }
-
-    CGameObject* gameObject = Obj->cast_game_object();
-    CPhysicsShellHolder* shellHolder = gameObject != nullptr ? gameObject->cast_physics_shell_holder() : nullptr;
-    if (shellHolder == nullptr || shellHolder->PPhysicsShell() != nullptr)
-    {
-        return;
-    }
-
-    Obj->setVisible(true);
-    Obj->setEnabled(true);
-    shellHolder->setup_physic_shell();
-}
-}
 
 void CActor::OnEvent(NET_Packet& P, u16 type)
 {
@@ -58,22 +36,6 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     ALife::_OBJECT_ID id;
     switch (type)
     {
-    case GE_GAME_EVENT:
-    {
-        if (!OnServer() || !IsGameTypeSingle() || P.r_elapsed() < sizeof(u16))
-            break;
-        if (P.r_u16() != GAME_EVENT_CAR_SEAT)
-            break;
-
-        xrCriticalSectionGuard guard(&Engine.Sheduler.UpdateMutex());
-        xrServer* server = Level().Server;
-        if (!server)
-            break;
-        CSE_Abstract* entity = server->ID_to_entity(ID());
-        if (entity && entity->owner)
-            server->game->OnEvent(P, GAME_EVENT_CAR_SEAT, Level().timeServer(), entity->owner->ID);
-        break;
-    }
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {
@@ -125,7 +87,16 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             {
                 if (IsGameTypeSingle())
                 {
-                    RestoreWorldItemPhysics(Obj);
+                    if (!Obj->H_Parent())
+                    {
+                        CPhysicsShellHolder* shellHolder = _GO->cast_physics_shell_holder();
+                        if (shellHolder && !shellHolder->PPhysicsShell())
+                        {
+                            Obj->setVisible(true);
+                            Obj->setEnabled(true);
+                            shellHolder->setup_physic_shell();
+                        }
+                    }
                     Level().m_feel_deny.feel_touch_deny(Obj, 1000);
                 }
                 else
@@ -318,11 +289,8 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     break;
     case GEG_PLAYER_ACTIVATE_SLOT:
         {
-            u16 slot_id;
-            P.r_u16(slot_id);
-
-            inventory().Activate(slot_id);
-
+            if (OnServer() && P.r_elapsed() == sizeof(u16))
+                inventory().Activate(P.r_u16());
         }
         break;
 
@@ -362,41 +330,69 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         }
         break;
     case GEG_PLAYER_ATTACH_HOLDER:
-        {
-            ALife::_OBJECT_ID id_;
-            id_ = P.r_object_id();
-            CObject* O = Level().Objects.net_Find(id_);
-            if (!O){
-                Msg("! Error: No object to attach holder [%d]", id_);
-                break;
-            }
-            CHolderCustom* holder = O->cast_holder_custom();
-            if (!holder || (IsGameTypeSingle() && holder->cast_car()))
-                break;
-            VERIFY(m_holder==nullptr);
-            if (!holder->Engaged())
-            {
-                use_Holder(holder);
-            }
-
-        }
-        break;
     case GEG_PLAYER_DETACH_HOLDER:
+    {
+        const bool attach = type == GEG_PLAYER_ATTACH_HOLDER;
+        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+            break;
+
+        const ALife::_OBJECT_ID holderID = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(holderID);
+        CHolderCustom* holder = object ? object->cast_holder_custom() : nullptr;
+        if (!holder)
         {
-            if (m_holder == nullptr)
+            Msg("! Holder event: invalid holder [%u]", holderID);
+            break;
+        }
+
+        if (IsGameTypeSingle())
+        {
+            if (CCar* car = holder->cast_car())
             {
+                if (!OnServer() || P.r_elapsed() != sizeof(u32) + (attach ? sizeof(u8) : 0))
+                    break;
+
+                const u8 seat = attach ? P.r_u8() : CCar::ExitSeat;
+                if (attach && seat == CCar::ExitSeat)
+                    break;
+
+                ClientID sender;
+                P.r_clientID(sender);
+
+                xrCriticalSectionGuard guard(&Engine.Sheduler.UpdateMutex());
+                xrServer* server = Level().Server;
+                if (!server)
+                    break;
+
+                if (GetNetID() != sender.value())
+                    break;
+
+                car->ApplyReportedSeat(seat, this);
+
+                NET_Packet result;
+                result.w_begin(M_SV_CAR_SEAT_RESULT);
+                result.w_object_id(holderID);
+                result.w_u32(Level().timeServer());
+                car->WriteSeats(result);
+                server->SendTo(sender, result, net_flags(true, true));
                 break;
             }
+        }
 
-            if (IsGameTypeSingle() && m_holder->cast_car())
-                break;
-            ALife::_OBJECT_ID id_;
-            id_ = P.r_object_id();
-            CGameObject* GO = m_holder->cast_game_object();
-            VERIFY(id_ == GO->ID());
+        if (!P.r_eof())
+            break;
+
+        if (attach)
+        {
+            if (!m_holder && !holder->Engaged())
+                use_Holder(holder);
+        }
+        else if (m_holder == holder)
+        {
             use_Holder(nullptr);
         }
         break;
+    }
     case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         {
             OnPlayHeadShotParticle(P);

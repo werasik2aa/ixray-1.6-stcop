@@ -144,6 +144,7 @@ public:
     virtual CCharacterPhysicsSupport* character_physics_support() const override {return m_pPhysics_support;}
     virtual CPHDestroyable* ph_destroyable() override;
             CHolderCustom* Holder() const {return m_holder;}
+    u32 GetNetID() const;
             CCar* GetCar() const;
             bool IsInCar() const;
             // A car may forbid weapon aiming. The weapon asks this before it
@@ -153,7 +154,6 @@ public:
             // camera on foot, or a passenger car view outside the first person.
             bool IsThirdPersonAimView() const;
             void UpdateCarActionHint();
-            CObject* GetCarObject() const;
             Fvector GetCarNearestPoint(const Fvector& Point) const;
             void HitCar(CObject* who, float value, float impulse, const Fvector& dir, ALife::EHitType hit_type) const;
     bool IsMutantBiteBlocked() const;
@@ -227,15 +227,13 @@ public:
     virtual void StartTalk(CInventoryOwner* talk_partner);
             void RunTalkDialog(CInventoryOwner* talk_partner, bool disable_break);
     CActorStatisticMgr& StatisticMgr() const {return *m_statistic_manager;}
-            void OnMoneyChanged(u32 previousMoney, u32 newMoney);
-            void AddDistanceMeters(float deltaMeters);
-            void RegisterHeadshotKill();
-            void RegisterPlayerDeath();
-            void RegisterHelpWounded();
+    void set_money(u32 amount, bool bSendEvent) override;
+    void RegisterHeadshotKill()
+    {
+        ++m_statHeadshots;
+        ++m_pdaRankingStatRevision;
+    }
             void TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventoryItem* item);
-            static void ResetDeathStatCarryOver();
-            void OnDeathStatLoadedFromSave(u32 savedDeaths);
-            void OnDeathStatSavedToGame();
             u32 GetStatMoneyEarned() const { return m_statMoneyEarned; }
             u32 GetStatMoneySpent() const { return m_statMoneySpent; }
             float GetStatDistanceMeters() const { return m_statDistanceMeters; }
@@ -324,13 +322,11 @@ protected:
     float m_statDistanceMeters = 0.0f;
     u32 m_statHeadshots = 0;
     u32 m_statDeaths = 0;
-    u32 m_statDeathsSavedInLastLoad = 0;
     u32 m_statHelpWounded = 0;
     ALife::_OBJECT_ID m_lastHelpWoundedStalkerId = ALife::INVALID_OBJECT_ID;
     u32 m_lastHelpWoundedGameTime = 0;
     u32 m_pdaRankingStatRevision = 0;
     bool m_isMoneyStatInitialized = false;
-            void BumpPdaRankingStatRevision();
     Fvector m_lastStatPosition = {};
     bool m_hasLastStatPosition = false;
     ref_sound m_rainOnHelmetSnd = {};
@@ -844,12 +840,6 @@ protected:
     bool NET_WasInterpolating; // previous update was by interpolation or by extrapolation
     u32 NET_Time; // local time when movement interpolation starts
 
-    //---------------------------------------------
-    void net_Import_Base(NET_Packet& P);
-    void net_Import_Physic(NET_Packet& P);
-    void net_Import_Base_proceed();
-    void net_Import_Physic_proceed();
-    //---------------------------------------------
 
 
 
@@ -896,7 +886,6 @@ protected:
 
     PH_STATES m_States;
     u16 m_u16NumBones;
-    void net_ExportDeadBody(NET_Packet &P);
     //---------------------------------------------
     void CalculateInterpolationParams();
     //---------------------------------------------
@@ -1216,6 +1205,6 @@ IC CActorCondition &CActor::conditions() const{ VERIFY(m_entity_condition); retu
 extern Fvector g_start_position;
 extern int g_start_game_vertex_id;
 extern shared_str g_start_position_smart;
-extern CActor* g_actor;
 CActor* Actor();
+void SetCurrentActor(CActor* actor);
 extern const float s_fFallTime;

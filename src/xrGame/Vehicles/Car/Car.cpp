@@ -5914,7 +5914,7 @@ void CCar::UpdatePhDataObjects(float Step)
             Fmatrix m_inv;
             m_inv.invert(XFORM());
             m_inv.transform_tiny(position_in_bone_space, Device.vCameraPosition_saved);
-            float impulse_factor = m_pPhysicsShell->getMass() * .5f + 100.f + g_actor->character_physics_support()->movement()->GetMass();
+            float impulse_factor = m_pPhysicsShell->getMass() * .5f + 100.f + Actor()->character_physics_support()->movement()->GetMass();
             m_pPhysicsShell->applyImpulseTrace(position_in_bone_space, Device.vCameraDirection_saved, impulse_factor);
         }
         b_event_drag_activated = false;

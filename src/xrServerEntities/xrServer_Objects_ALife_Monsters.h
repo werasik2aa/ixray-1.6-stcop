@@ -331,8 +331,12 @@ SERVER_ENTITY_DECLARE_BEGIN3(CSE_ALifeCreatureActor,CSE_ALifeCreatureAbstract,CS
 //	PH_STATES						m_DeadStates;
 
     // статический массив - 6 float(вектора пределов квантизации) + m_u16NumItems*(7 u8) (позиция и поворот кости)
-    u8 m_BoneDataSize;
-    char m_DeadBodyData[1024];
+    static constexpr u16 MaxDeadBodyBones = 128;
+    static constexpr u8 DeadBodyBoneSize = 10;
+    static constexpr u32 DeadBodyBoundsSize = 2 * sizeof(Fvector);
+
+    u8 m_BoneDataSize = 0;
+    xr_vector<char> m_DeadBodyData;
     ///////////////////////////////////////////
                                     CSE_ALifeCreatureActor(const char* caSection);
 virtual ~CSE_ALifeCreatureActor() override;

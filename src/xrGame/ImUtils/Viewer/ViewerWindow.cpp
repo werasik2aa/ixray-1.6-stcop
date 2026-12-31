@@ -790,10 +790,10 @@ namespace ViewerWindowDetail
             }
             const shared_str name = g_pGameLevel->name();
             const FS_Path* alias = FS.get_path("$level$");
-            const Fvector position = g_actor != nullptr ? g_actor->Position() : Fvector().set(0.f, 0.f, 0.f);
+            const Fvector position = Actor() != nullptr ? Actor()->Position() : Fvector().set(0.f, 0.f, 0.f);
             Msg("* viewer_primary: level='%s' alias='%s' id=%u ready=%d actor=%p pos=[%.3f %.3f %.3f] ai=%p physics=%p environment=%p",
                 name ? name.c_str() : "<unnamed>", alias->m_Add != nullptr ? alias->m_Add : "<root>", unsigned(pApp->Level_Current),
-                int(g_pGameLevel->bReady), g_actor, position.x, position.y, position.z, g_ai_space, GetCurrentPhysicsWorld(), g_pGamePersistent->pEnvironment);
+                int(g_pGameLevel->bReady), Actor(), position.x, position.y, position.z, g_ai_space, GetCurrentPhysicsWorld(), g_pGamePersistent->pEnvironment);
         }
     };
 

@@ -137,7 +137,7 @@ public:
     void SetName(const char* name) { m_game_name = name; }
     const char* IconName() const { return CharacterInfo().IconName().c_str(); }
     u32 get_money() const { return m_money; }
-    void set_money(u32 amount, bool bSendEvent);
+    virtual void set_money(u32 amount, bool bSendEvent);
     bool is_alive();
 
 protected:

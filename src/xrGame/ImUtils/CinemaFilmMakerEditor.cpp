@@ -4379,9 +4379,9 @@ void CCinemaFilmMakerManager::UpdateMasterCamera()
     CameraState->Orientation = orientation;
     CameraState->Fov = active->Curves[6].empty() ? active->Fov : std::clamp(ParticleCurveValue(active->Curves[6], localTime, 90.0f), 1.0f, 179.0f);
     ApplyCinemaCameraShakes(*active, localTime, CameraState->Position, CameraState->Orientation);
-    if (initializeCamera && g_actor && g_actor->cam_Active())
+    if (initializeCamera && Actor() && Actor()->cam_Active())
     {
-        g_pGameLevel->Cameras().UpdateFromCamera(g_actor->cam_Active());
+        g_pGameLevel->Cameras().UpdateFromCamera(Actor()->cam_Active());
     }
 }
 
@@ -5266,7 +5266,7 @@ void CCinemaFilmMakerManager::UpdateActorTrim(SCinemaActor& actor)
 
 static void CinemaFireShot(SCinemaActor& actor)
 {
-    if (g_actor == nullptr || g_pGameLevel == nullptr || pSettings == nullptr || actor.ItemSection.size() == 0 || actor.Object.ItemVisual == nullptr)
+    if (Actor() == nullptr || g_pGameLevel == nullptr || pSettings == nullptr || actor.ItemSection.size() == 0 || actor.Object.ItemVisual == nullptr)
     {
         return;
     }
@@ -5318,7 +5318,7 @@ static void CinemaFireShot(SCinemaActor& actor)
     direction.normalize();
     CCartridge cartridge;
     cartridge.Load(ammo, 0);
-    Level().BulletManager().AddBullet(position, direction, speed, power, impulse, g_actor->ID(), g_actor->ID(), ALife::eHitTypeFireWound, distance, cartridge, pSettings->read_if_exists<float>(section, "air_resistance_factor", 1.0f), true);
+    Level().BulletManager().AddBullet(position, direction, speed, power, impulse, Actor()->ID(), Actor()->ID(), ALife::eHitTypeFireWound, distance, cartridge, pSettings->read_if_exists<float>(section, "air_resistance_factor", 1.0f), true);
 }
 
 static constexpr bool CinemaCrossedShot(float shot, float from, float to, bool forward)
@@ -5660,10 +5660,10 @@ bool CCinemaFilmMakerManager::AddActorInFront(const char* visual)
     Fvector position = Device.vCameraPosition;
     Fvector direction = Device.vCameraDirection;
 
-    if (!SpawnFromCamera && g_actor != nullptr)
+    if (!SpawnFromCamera && Actor() != nullptr)
     {
-        position = g_actor->Position();
-        direction = g_actor->Direction();
+        position = Actor()->Position();
+        direction = Actor()->Direction();
     }
 
     direction.normalize_safe();
@@ -10640,10 +10640,10 @@ void CCinemaFilmMakerManager::DrawParticleBrowser()
     {
         Fvector position = Device.vCameraPosition;
         Fvector direction = Device.vCameraDirection;
-        if (!SpawnFromCamera && g_actor != nullptr)
+        if (!SpawnFromCamera && Actor() != nullptr)
         {
-            position = g_actor->Position();
-            direction = g_actor->Direction();
+            position = Actor()->Position();
+            direction = Actor()->Direction();
         }
         direction.normalize_safe();
         position.mad(direction, 3.0f);
@@ -12089,10 +12089,10 @@ void CCinemaFilmMakerManager::DrawLightTab()
         SCinemaLight light;
         light.Position = Device.vCameraPosition;
         Fvector direction = Device.vCameraDirection;
-        if (!SpawnFromCamera && g_actor != nullptr)
+        if (!SpawnFromCamera && Actor() != nullptr)
         {
-            light.Position = g_actor->Position();
-            direction = g_actor->Direction();
+            light.Position = Actor()->Position();
+            direction = Actor()->Direction();
         }
         direction.normalize_safe();
         light.Position.mad(direction, 3.0f);

@@ -974,7 +974,7 @@ void ImUtils::Viewer::CViewerSession::TickSimulationStressTest()
         SimulationStress.PreviousScheduledPasses = updates.ScheduledPasses;
         ai().script_engine().StartScriptCoverage();
         SimulationStress.ScriptCoverageStarted = true;
-        if (!ViewerPatrolSoakDetail::CheckActionOwnership(*g_actor))
+        if (!ViewerPatrolSoakDetail::CheckActionOwnership(*Actor()))
         {
             FinishSimulationStressTest(false, "shared patrol ownership validation failed");
             return;

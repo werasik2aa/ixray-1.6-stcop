@@ -278,7 +278,6 @@ bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
 void CALifeUpdateManager::new_game(const char* save_name)
 {
     PROF_EVENT(__FUNCTION__);
-    CActor::ResetDeathStatCarryOver();
     CGamedataReloader::Instance().Reset();
     g_pGamePersistent->SetLoadStageTitle("st_creating_new_game");
     g_pGamePersistent->LoadTitle();
@@ -552,144 +551,78 @@ void CALifeUpdateManager::teleport_object(ALife::_OBJECT_ID id, GameGraph::_GRAP
         monster_abstract->m_tNextGraphID = object->m_tGraphID;
 }
 
+void CALifeUpdateManager::replicate_restriction(u16 event, ALife::_OBJECT_ID id, RestrictionSpace::ERestrictorTypes type, ALife::_OBJECT_ID restriction)
+{
+    if (!g_pGameLevel || !m_server || !m_server->GetServerClient())
+        return;
+
+    NET_Packet P;
+    P.w_begin(M_EVENT);
+    P.w_u32(Level().timeServer());
+    P.w_u16(event);
+    P.w_object_id(id);
+    if (event != GE_REMOVE_ALL_RESTRICTIONS)
+        P.w_object_id(restriction);
+    P.w_u8(u8(type));
+    m_server->SendBroadcast(m_server->GetServerClient()->ID, P, net_flags(true, true));
+}
+
 void CALifeUpdateManager::add_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type)
 {
-    CSE_ALifeDynamicObject *object = objects().object(id,true);
-    if (!object) {
-        Msg("! cannot add restriction with id %d to the entity with id %d, because there is no creature with the specified id",restriction_id,id);
+    if (restriction_type != RestrictionSpace::eRestrictorTypeIn &&
+        restriction_type != RestrictionSpace::eRestrictorTypeOut)
+        return;
+
+    auto* creature = smart_cast<CSE_ALifeCreatureAbstract*>(objects().object(id, true));
+    auto* restrictor = smart_cast<CSE_ALifeSpaceRestrictor*>(objects().object(restriction_id, true));
+    if (!creature || !restrictor)
+    {
+        Msg("! cannot add restriction [%u] to creature [%u]", restriction_id, id);
         return;
     }
 
-    CSE_ALifeDynamicObject *object_restrictor = objects().object(restriction_id,true);
-    if (!object_restrictor) {
-        Msg("! cannot add restriction with id %d to the entity with id %d, because there is no space restrictor with the specified id",restriction_id,id);
+    auto& restrictions = restriction_type == RestrictionSpace::eRestrictorTypeIn ?
+        creature->m_dynamic_in_restrictions : creature->m_dynamic_out_restrictions;
+    if (std::find(restrictions.begin(), restrictions.end(), restriction_id) != restrictions.end())
         return;
-    }
 
-    CSE_ALifeCreatureAbstract *creature = smart_cast<CSE_ALifeCreatureAbstract*>(object);
-    if (!creature) {
-        Msg("! cannot add restriction with id %d to the entity with id %d, because there is an object with the specified id, but it is not a creature",restriction_id,id);
-        return;
-    }
-
-    CSE_ALifeSpaceRestrictor *restrictor = smart_cast<CSE_ALifeSpaceRestrictor*>(object_restrictor);
-    if (!restrictor) {
-        Msg("! cannot add restriction with id %d to the entity with id %d, because there is an object with the specified id, but it is not a space restrictor",restriction_id,id);
-        return;
-    }
-
-    switch (restriction_type) {
-        case RestrictionSpace::eRestrictorTypeOut : {
-#ifdef DEBUG
-            if (std::find(creature->m_dynamic_out_restrictions.begin(),creature->m_dynamic_out_restrictions.end(),restriction_id) != creature->m_dynamic_out_restrictions.end()) {
-                Msg("! cannot add out-restriction with id %d, name %s to the entity with id %d, name %s, because it is already added",restriction_id,restrictor->name_replace(),id,creature->name_replace());
-                return;
-            }
-#endif
-
-            creature->m_dynamic_out_restrictions.push_back(restriction_id);
-
-            break;
-        }
-        case RestrictionSpace::eRestrictorTypeIn : {
-#ifdef DEBUG
-            if (std::find(creature->m_dynamic_in_restrictions.begin(),creature->m_dynamic_in_restrictions.end(),restriction_id) != creature->m_dynamic_in_restrictions.end()) {
-                Msg("! cannot add in-restriction with id %d, name %s to the entity with id %d, name %s, because it is already added",restriction_id,restrictor->name_replace(),id,creature->name_replace());
-                Msg("! Please report this log file to Lain");
-                return;
-            }
-#endif
-
-            creature->m_dynamic_in_restrictions.push_back(restriction_id);
-
-            break;
-        }
-        default : {
-            Msg("! Invalid restriction type!");
-            return;
-        }
-    }
+    restrictions.push_back(restriction_id);
+    replicate_restriction(GE_ADD_RESTRICTION, id, restriction_type, restriction_id);
 }
 
 void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJECT_ID restriction_id, const RestrictionSpace::ERestrictorTypes &restriction_type)
 {
-    CSE_ALifeDynamicObject *object = objects().object(id,true);
-    if (!object) {
-        Msg("! cannot remove restriction with id %d to the entity with id %d, because there is no creature with the specified id",restriction_id,id);
+    if (restriction_type != RestrictionSpace::eRestrictorTypeIn &&
+        restriction_type != RestrictionSpace::eRestrictorTypeOut)
         return;
-    }
 
-    CSE_ALifeDynamicObject *object_restrictor = objects().object(restriction_id,true);
-    if (!object_restrictor) {
-        Msg("! cannot remove restriction with id %d to the entity with id %d, because there is no space restrictor with the specified id",restriction_id,id);
+    auto* creature = smart_cast<CSE_ALifeCreatureAbstract*>(objects().object(id, true));
+    if (!creature)
         return;
-    }
 
-    CSE_ALifeCreatureAbstract *creature = smart_cast<CSE_ALifeCreatureAbstract*>(object);
-    if (!creature) {
-        Msg("! cannot remove restriction with id %d to the entity with id %d, because there is an object with the specified id, but it is not a creature",restriction_id,id);
+    auto& restrictions = restriction_type == RestrictionSpace::eRestrictorTypeIn ?
+        creature->m_dynamic_in_restrictions : creature->m_dynamic_out_restrictions;
+    if (!std::erase(restrictions, restriction_id))
         return;
-    }
 
-    CSE_ALifeSpaceRestrictor *restrictor = smart_cast<CSE_ALifeSpaceRestrictor*>(object_restrictor);
-    if (!restrictor) {
-        Msg("! cannot remove restriction with id %d to the entity with id %d, because there is an object with the specified id, but it is not a space restrictor",restriction_id,id);
-        return;
-    }
-
-    switch (restriction_type) {
-        case RestrictionSpace::eRestrictorTypeOut : {
-            xr_vector<ALife::_OBJECT_ID>::iterator I = std::find(creature->m_dynamic_out_restrictions.begin(),creature->m_dynamic_out_restrictions.end(),restriction_id);
-            if (I == creature->m_dynamic_out_restrictions.end()) {
-                Msg("~ cannot remove restriction with id [%d][%s] to the entity with id [%d][%s], because it is not added",restriction_id,object_restrictor->name_replace(),id,object->name_replace());
-                return;
-            }
-
-            creature->m_dynamic_out_restrictions.erase(I);
-
-            break;
-        }
-        case RestrictionSpace::eRestrictorTypeIn : {
-            xr_vector<ALife::_OBJECT_ID>::iterator I = std::find(creature->m_dynamic_in_restrictions.begin(),creature->m_dynamic_in_restrictions.end(),restriction_id);
-            if (I == creature->m_dynamic_in_restrictions.end()) {
-                Msg("~ cannot remove restriction with id [%d][%s] to the entity with id [%d][%s], because it is not added",restriction_id,object_restrictor->name_replace(),id,object->name_replace());
-                return;
-            }
-
-            creature->m_dynamic_in_restrictions.erase(I);
-
-            break;
-        }
-        default : {
-            Msg("! Invalid restriction type!");
-            return;
-        }
-    }
+    replicate_restriction(GE_REMOVE_RESTRICTION, id, restriction_type, restriction_id);
 }
 
 void CALifeUpdateManager::remove_all_restrictions(ALife::_OBJECT_ID id, const RestrictionSpace::ERestrictorTypes &restriction_type)
 {
-    CSE_ALifeDynamicObject *object = objects().object(id,true);
-    if (!object) {
-        Msg("! cannot remove restrictions to the entity with id %d, because there is no creature with the specified id",id);
+    if (restriction_type != RestrictionSpace::eRestrictorTypeIn &&
+        restriction_type != RestrictionSpace::eRestrictorTypeOut)
         return;
-    }
 
-    CSE_ALifeCreatureAbstract *creature = smart_cast<CSE_ALifeCreatureAbstract*>(object);
-    if (!creature) {
-        Msg("! cannot remove restriction to the entity with id %d, because there is an object with the specified id, but it is not a creature",id);
+    auto* creature = smart_cast<CSE_ALifeCreatureAbstract*>(objects().object(id, true));
+    if (!creature)
         return;
-    }
 
-    switch (restriction_type) {
-        case RestrictionSpace::eRestrictorTypeOut : {
-            creature->m_dynamic_out_restrictions.clear();
-            break;
-        }
-        case RestrictionSpace::eRestrictorTypeIn : {
-            creature->m_dynamic_in_restrictions.clear();
-            break;
-        }
-        default : NODEFAULT;
-    }
+    auto& restrictions = restriction_type == RestrictionSpace::eRestrictorTypeIn ?
+        creature->m_dynamic_in_restrictions : creature->m_dynamic_out_restrictions;
+    if (restrictions.empty())
+        return;
+
+    restrictions.clear();
+    replicate_restriction(GE_REMOVE_ALL_RESTRICTIONS, id, restriction_type);
 }

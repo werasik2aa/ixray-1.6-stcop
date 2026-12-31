@@ -16,6 +16,7 @@
 #include "../../../item_manager.h"
 #include "../../../sound_player.h"
 #include "../../../Actor.h"
+#include "../../../Vehicles/Car/Car.h"
 
 using namespace RatSpace;
 
@@ -38,7 +39,7 @@ void CAI_Rat::Exec_Action(float /**dt/**/)
                     CActor* Actor = entity_alive->cast_actor();
                     const bool InCar = Actor != nullptr && Actor->IsInCar();
                     const bool BlockedInCar = InCar && Actor->IsMutantBiteBlocked();
-                    CObject* Car = BlockedInCar ? Actor->GetCarObject() : nullptr;
+                    CObject* Car = BlockedInCar ? Actor->GetCar() : nullptr;
 
                     const Fvector Target = InCar ? Actor->GetCarNearestPoint(Position()) : entity_alive->Position();
                     Fvector tDirection;

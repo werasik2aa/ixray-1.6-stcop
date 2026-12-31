@@ -56,8 +56,6 @@ namespace ImUtils::Viewer::ViewerSessionDetail
     bool FindLocalClientID(xrServer* server, ClientID& out);
 }
 
-extern void start_tutorial(const char* name);
-extern void stop_tutorial();
 extern CUIGameCustom* CurrentGameUI();
 
 namespace ViewerLifecycleDetail
@@ -69,7 +67,7 @@ namespace ViewerPrimaryTestDetail
 {
     bool Ready()
     {
-        if (g_pGameLevel == nullptr || g_pGameLevel->IsParallel() || !g_pGameLevel->bReady || g_actor == nullptr || !g_actor->g_Alive())
+        if (g_pGameLevel == nullptr || g_pGameLevel->IsParallel() || !g_pGameLevel->bReady || Actor() == nullptr || !Actor()->g_Alive())
         {
             Msg("! viewer_primary_test: a live primary actor is required");
             return false;
@@ -216,7 +214,7 @@ namespace ViewerPrimaryTestDetail
             if (zone == nullptr || zone->cast_zone_campfire() != nullptr || !zone->IsEnabled() || zone->ZoneState() == CAnomalyZone::eZoneStateDisabled ||
                 zone->CFORM() == nullptr || zone->getDestroy() || zone->CFORM()->getRadius() <= 0.1f)
                 continue;
-            const float distance = zone->Position().distance_to_sqr(g_actor->Position());
+            const float distance = zone->Position().distance_to_sqr(Actor()->Position());
             if (distance < nearestDistance)
             {
                 nearest = zone;
@@ -236,7 +234,7 @@ namespace ViewerPrimaryTestDetail
         {
             if (object == nullptr || object->cast_anomalous_zone() == nullptr || object->m_bOnline)
                 continue;
-            const float distance = object->o_Position.distance_to_sqr(g_actor->Position());
+            const float distance = object->o_Position.distance_to_sqr(Actor()->Position());
             if (distance < nearestDistance)
             {
                 nearest = object;
@@ -293,7 +291,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         }
         if (Level().Server == nullptr || Level().Server->game == nullptr)
             return;
-        CSE_ALifeDynamicObject* object = ViewerPrimaryTestDetail::FindServerStalker(g_actor);
+        CSE_ALifeDynamicObject* object = ViewerPrimaryTestDetail::FindServerStalker(Actor());
         if (object == nullptr)
         {
             Msg("! [hud-isolation] no live or offline ALife NPC is available for the primary HUD fixture");
@@ -302,10 +300,10 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         PrimaryNpcId = object->ID;
         Fvector position = object->o_Position;
         position.x += 2.f;
-        g_actor->SetActorPosition(position);
+        Actor()->SetActorPosition(position);
         if (!object->m_bOnline)
         {
-            ai().alife().set_switch_centre(g_actor->Position());
+            ai().alife().set_switch_centre(Actor()->Position());
             ai().get_alife()->update_switch();
             ai().alife().clear_switch_centre();
         }
@@ -323,7 +321,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
             PrimaryNpcId = object->ID;
             Fvector position = object->o_Position;
             position.x += 2.f;
-            g_actor->SetActorPosition(position);
+            Actor()->SetActorPosition(position);
             if (!object->m_bOnline && ai().get_alife() != nullptr)
                 ai().get_alife()->update_switch();
             Msg("* viewer_test_dialogue: server id=%u online=%d graph=%u used-ai=%d direct-control=%d client=%p", PrimaryNpcId, object->m_bOnline, object->m_tGraphID,
@@ -357,20 +355,20 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         }
         Fvector position = object->Position();
         position.x += 1.5f;
-        g_actor->SetActorPosition(position);
-        g_actor->RunTalkDialog(partner, false);
+        Actor()->SetActorPosition(position);
+        Actor()->RunTalkDialog(partner, false);
         CUIGameCustom* ui = CurrentGameUI();
         const bool shown = ui != nullptr && ui->TalkMenu != nullptr && ui->TalkMenu->IsActiveTalkUi();
-        Msg("* viewer_test_dialogue: talking=%d ui-shown=%d partner=%u", g_actor->IsTalking(), shown, PrimaryNpcId);
+        Msg("* viewer_test_dialogue: talking=%d ui-shown=%d partner=%u", Actor()->IsTalking(), shown, PrimaryNpcId);
         return;
     }
     if (0 == _stricmp(operation, "dialogue_stop"))
     {
-        if (g_actor->IsTalking())
-            g_actor->StopTalk();
+        if (Actor()->IsTalking())
+            Actor()->StopTalk();
         CUIGameCustom* ui = CurrentGameUI();
         const bool shown = ui != nullptr && ui->TalkMenu != nullptr && ui->TalkMenu->IsActiveTalkUi();
-        Msg("* viewer_test_dialogue: closed=%d ui-shown=%d", !g_actor->IsTalking(), shown);
+        Msg("* viewer_test_dialogue: closed=%d ui-shown=%d", !Actor()->IsTalking(), shown);
         return;
     }
     if (0 == _stricmp(operation, "tutorial_start"))
@@ -414,7 +412,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
     }
     if (0 == _stricmp(operation, "quest_complete"))
     {
-        g_actor->GiveInfoPortion("zat_b30_barmen_got_af");
+        Actor()->GiveInfoPortion("zat_b30_barmen_got_af");
         ViewerPrimaryTestDetail::QuestStatus();
         return;
     }
@@ -441,7 +439,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
             return;
         }
         PrimaryAnomalyId = object->ID;
-        g_actor->SetActorPosition(object->o_Position);
+        Actor()->SetActorPosition(object->o_Position);
         if (ai().get_alife() != nullptr)
             ai().get_alife()->update_switch();
         Msg("* viewer_test_anomaly: existing server zone id=%u section='%s' online=%d client=%p", PrimaryAnomalyId, object->name(), object->m_bOnline, ViewerPrimaryTestDetail::FindAnomaly(PrimaryAnomalyId));
@@ -455,7 +453,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
             Msg("! viewer_test_anomaly: client zone is unavailable");
             return;
         }
-        g_actor->SetActorPosition(zone->Position());
+        Actor()->SetActorPosition(zone->Position());
         Msg("* viewer_test_anomaly: entered id=%u section='%s'", PrimaryAnomalyId, zone->cNameSect().c_str());
         return;
     }
@@ -467,9 +465,9 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
             Msg("! viewer_test_anomaly: client zone is unavailable");
             return;
         }
-        const bool inside = SZoneObjectInfo::get(zone, g_actor);
+        const bool inside = SZoneObjectInfo::get(zone, Actor());
         Msg("* viewer_test_anomaly: inside=%d zone-state=%d actor-alive=%d primary-objects=%u", inside,
-            int(zone->ZoneState()), g_actor->g_Alive(), Level().Objects.o_count());
+            int(zone->ZoneState()), Actor()->g_Alive(), Level().Objects.o_count());
         return;
     }
     if (0 == _stricmp(operation, "anomaly_leave"))
@@ -479,7 +477,7 @@ void ImUtils::Viewer::CViewerSession::PrimaryTestNow(const char* args)
         {
             Fvector position = zone->Position();
             position.z += 12.f;
-            g_actor->SetActorPosition(position);
+            Actor()->SetActorPosition(position);
         }
         Msg("* viewer_test_anomaly: left id=%u", PrimaryAnomalyId);
         PrimaryAnomalyId = ALife::INVALID_OBJECT_ID;
@@ -521,7 +519,7 @@ namespace ViewerLifecycleDetail
         const CLevel* primary = ImUtils::Viewer::ViewerSessionDetail::Manager != nullptr ? ImUtils::Viewer::ViewerSessionDetail::Manager->PrimaryLevel : nullptr;
         if (primary == nullptr && g_pGameLevel != nullptr && !g_pGameLevel->IsParallel())
             primary = static_cast<const CLevel*>(g_pGameLevel);
-        const CActor* actor = ImUtils::Viewer::ViewerSessionDetail::Manager != nullptr ? ImUtils::Viewer::ViewerSessionDetail::Manager->PrimaryActor : g_actor;
+        const CActor* actor = ImUtils::Viewer::ViewerSessionDetail::Manager != nullptr ? ImUtils::Viewer::ViewerSessionDetail::Manager->PrimaryActor : Actor();
         return primary != nullptr && !primary->IsParallel() && primary->bReady && actor != nullptr && actor->g_Alive() &&
             (allowLoading || !load_screen_renderer.IsActive()) && (g_pGamePersistent->m_pMainMenu == nullptr || !g_pGamePersistent->m_pMainMenu->IsActive());
     }
@@ -881,12 +879,12 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
     {
         CPrimaryEditorContextGuard primary;
         const SLevelServices& services = manager.PrimaryLevel->Services;
-        if (g_pGameLevel != manager.PrimaryLevel || g_actor != manager.PrimaryActor || g_ai_space != services.AI || GetCurrentPhysicsWorld() != services.Physics ||
+        if (g_pGameLevel != manager.PrimaryLevel || Actor() != manager.PrimaryActor || g_ai_space != services.AI || GetCurrentPhysicsWorld() != services.Physics ||
             g_SpatialSpace != services.Spatial || g_SpatialSpacePhysic != services.SpatialPhysic || g_pGamePersistent->pEnvironment != services.Environment ||
             g_hud != manager.PrimaryHud || g_pGameCustom != manager.PrimaryGameUI)
         {
             Msg("! [primary-context] level=%p/%p actor=%p/%p ai=%p/%p physics=%p/%p spatial=%p/%p environment=%p/%p hud=%p/%p ui=%p/%p",
-                g_pGameLevel, manager.PrimaryLevel, g_actor, manager.PrimaryActor, g_ai_space, services.AI, GetCurrentPhysicsWorld(), services.Physics,
+                g_pGameLevel, manager.PrimaryLevel, Actor(), manager.PrimaryActor, g_ai_space, services.AI, GetCurrentPhysicsWorld(), services.Physics,
                 g_SpatialSpace, services.Spatial, g_pGamePersistent->pEnvironment, services.Environment, g_hud, manager.PrimaryHud, g_pGameCustom, manager.PrimaryGameUI);
             return -1;
         }

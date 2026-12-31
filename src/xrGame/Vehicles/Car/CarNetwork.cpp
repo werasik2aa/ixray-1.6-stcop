@@ -439,17 +439,15 @@ void CCar::RequestSeat(CActor* actor, u8 seat)
         return;
 
     NET_Packet P;
-    CGameObject::u_EventGen(P, GE_GAME_EVENT, actor->ID());
-    P.w_u16(GAME_EVENT_CAR_SEAT);
+    CGameObject::u_EventGen(P, seat == ExitSeat ? GEG_PLAYER_DETACH_HOLDER : GEG_PLAYER_ATTACH_HOLDER, actor->ID());
     P.w_object_id(ID());
-    P.w_u8(seat);
+    if (seat != ExitSeat)
+        P.w_u8(seat);
     CGameObject::u_EventSend(P);
 }
 
-bool CCar::ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner)
+bool CCar::ApplyReportedSeat(u8 wire_seat, CActor* actor)
 {
-    CObject* object = Level().Objects.net_Find(owner);
-    CActor* actor = object ? object->cast_actor() : nullptr;
     if (!actor || !m_pPhysicsShell || !m_pPhysicsShell->isActive() || getDestroy())
         return false;
 
@@ -457,12 +455,23 @@ bool CCar::ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner)
     {
         if (actor->Holder() != this || SeatOf(actor) == InvalidSeat)
             return false;
+        if (OnServer() && (ExitLocked() || actor->getDestroy() || !actor->g_Alive()))
+            return false;
+
         actor->detach_Vehicle(true);
         return true;
     }
 
     if (actor->getDestroy() || !actor->g_Alive() || (actor->Holder() && actor->Holder() != this))
         return false;
+    if (OnServer() && !actor->Holder())
+    {
+        if (EnterLocked() || !(actor->Position().distance_to(Position()) <= Radius() + 5.f))
+            return false;
+
+        wire_seat = AutoSeat;
+    }
+
     if (wire_seat == AutoSeat && actor->Holder() == this)
         return true;
     const s16 seat = wire_seat == AutoSeat ? FreeSeat() : s16(wire_seat) - 1;
@@ -517,13 +526,17 @@ void CCar::ApplySeatSnapshot(const xr_vector<ALife::_OBJECT_ID>& seats, u32 stam
     {
         CActor* actor = SeatOccupant(seat);
         if (actor && actor->ID() != seats[seat + 1])
-            ApplyReportedSeat(ExitSeat, actor->ID());
+            ApplyReportedSeat(ExitSeat, actor);
     }
     for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
     {
         const ALife::_OBJECT_ID id = seats[seat + 1];
         if (id != ALife::INVALID_OBJECT_ID)
-            ApplyReportedSeat(u8(seat + 1), id);
+        {
+            CObject* object = Level().Objects.net_Find(id);
+            if (CActor* actor = object ? object->cast_actor() : nullptr)
+                ApplyReportedSeat(u8(seat + 1), actor);
+        }
     }
 }
 

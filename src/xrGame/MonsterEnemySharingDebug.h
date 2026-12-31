@@ -750,13 +750,13 @@ public:
                 continue;
             }
             const Fvector Center = Monster->Center();
-            if (Marker.Sight && g_actor && Monster->EnemyMan.see_enemy_now(g_actor))
+            if (Marker.Sight && Actor() && Monster->EnemyMan.see_enemy_now(Actor()))
             {
                 Primitives.append_sphere(Center, std::max(.5f, Monster->Radius()) + .05f, color_rgba(70, 255, 70, 255), 0);
             }
-            if (Marker.CloseDetection && g_actor && !Monster->EnemyTrackingLive &&
-                Monster->EnemyCloseDetectionRadius > 0.f && Monster->EnemyMan.is_enemy(g_actor) &&
-                Monster->Position().distance_to_sqr(g_actor->Position()) <=
+            if (Marker.CloseDetection && Actor() && !Monster->EnemyTrackingLive &&
+                Monster->EnemyCloseDetectionRadius > 0.f && Monster->EnemyMan.is_enemy(Actor()) &&
+                Monster->Position().distance_to_sqr(Actor()->Position()) <=
                     Monster->EnemyCloseDetectionRadius * Monster->EnemyCloseDetectionRadius)
             {
                 Primitives.append_sphere(Center, std::max(.5f, Monster->Radius()) + .85f, color_rgba(255, 255, 255, 255), 0);

@@ -248,7 +248,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        CCar* car = (g_actor && g_actor->Holder()) ? g_actor->Holder()->cast_car() : nullptr;
+        CCar* car = (Actor() && Actor()->Holder()) ? Actor()->Holder()->cast_car() : nullptr;
         if (!car)
         {
             Msg("! rs_car_repair: sit in a car first");
@@ -270,7 +270,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        CCar* car = (g_actor && g_actor->Holder()) ? g_actor->Holder()->cast_car() : nullptr;
+        CCar* car = (Actor() && Actor()->Holder()) ? Actor()->Holder()->cast_car() : nullptr;
         if (!car)
         {
             Msg("! rs_car_refuel: sit in a car first");
@@ -409,22 +409,18 @@ class CCC_ALifeSwitchDistance : public IConsole_Command {
 public:
     CCC_ALifeSwitchDistance(const char* N) : IConsole_Command(N) { }
 
-    virtual void Execute(const char* args) override
+    void Execute(const char* args) override
     {
-        if ((IsGameTypeSingle()) && ai().get_alife()) {
-            float id1 = 0.0f;
-            sscanf(args, "%f", &id1);
-            if (id1 < 2.0f)
-                Msg("Invalid online distance! (%.4f)", id1);
-            else {
-                NET_Packet P;
-                P.w_begin(M_SWITCH_DISTANCE);
-                P.w_float(id1);
-                Level().Send(P, net_flags(true, true));
-            }
+        if (!g_pGameLevel || !OnServer() || !ai().get_alife())
+            return;
+
+        float distance = 0.f;
+        if (sscanf(args, "%f", &distance) != 1 || !_valid(distance) || distance < 2.f)
+        {
+            Msg("Invalid online distance! (%.4f)", distance);
+            return;
         }
-        else
-            Log("!Not a single player game!");
+        ai().alife().set_switch_distance(distance);
     }
 };
 
@@ -434,7 +430,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        if ((IsGameTypeSingle()) && ai().get_alife())
+        if (g_pGameLevel && OnServer() && ai().get_alife())
         {
             int id1 = 0;
             sscanf(args, "%d", &id1);
@@ -455,7 +451,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        if ((IsGameTypeSingle()) && ai().get_alife()) {
+        if (g_pGameLevel && OnServer() && ai().get_alife()) {
             int id1 = 0;
             sscanf(args, "%d", &id1);
             Level().Server->game->alife().objects_per_update(id1);
@@ -471,7 +467,7 @@ public:
 
     virtual void Execute(const char* args) override
     {
-        if ((IsGameTypeSingle()) && ai().get_alife()) {
+        if (g_pGameLevel && OnServer() && ai().get_alife()) {
             float id1 = 0;
             sscanf(args, "%f", &id1);
             clamp(id1, .1f, 1.f);
@@ -509,8 +505,8 @@ public:
         FS.update_path(fn, "$game_saves$", fn_);
 
         g_pGameLevel->Cameras().AddCamEffector(new CDemoRecord(fn));
-        if (g_actor)
-            g_pGameLevel->Cameras().UpdateFromCamera(g_actor->cam_Active());
+        if (Actor())
+            g_pGameLevel->Cameras().UpdateFromCamera(Actor()->cam_Active());
     }
 };
 
@@ -560,8 +556,8 @@ public:
             xr_strconcat(fn, args, ".xrdemo");
             FS.update_path(fn, "$game_saves$", fn);
             g_pGameLevel->Cameras().AddCamEffector(new CDemoPlay(fn, 1.0f, loops));
-            if (g_actor)
-                g_pGameLevel->Cameras().UpdateFromCamera(g_actor->cam_Active());
+            if (Actor())
+                g_pGameLevel->Cameras().UpdateFromCamera(Actor()->cam_Active());
         }
     }
 };
@@ -639,7 +635,7 @@ public:
             Msg("! Only the host can save the game");
             return;
         }
-        if (!g_actor || !Actor()->g_Alive())
+        if (!Actor() || !Actor()->g_Alive())
         {
             Msg("cannot make saved game because actor is dead :(");
             return;
@@ -1253,7 +1249,7 @@ public:
 
     void Execute(const char*) override
     {
-        CCar* Car = g_actor ? g_actor->GetCar() : nullptr;
+        CCar* Car = Actor() ? Actor()->GetCar() : nullptr;
         auto* Shell = Car ? Car->PPhysicsShell() : nullptr;
         if (!Shell)
         {

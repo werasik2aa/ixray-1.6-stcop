@@ -683,10 +683,6 @@ void game_sv_GameState::reload_game(NET_Packet &net_packet, ClientID sender)
 {
 }
 
-void game_sv_GameState::switch_distance(NET_Packet &net_packet, ClientID sender)
-{
-}
-
 void game_sv_GameState::OnHit(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P)
 {
     CSE_Abstract* e_hitter = m_server->ID_to_entity(id_hitter);
@@ -910,22 +906,6 @@ RPoint game_sv_GameState::getRP(u16 team_idx, u32 rp_idx)
     return rpoints[team_idx][rp_idx];
     else
         return RPoint();
-}
-
-void game_sv_GameState::teleport_object(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-}
-
-void game_sv_GameState::add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-}
-
-void game_sv_GameState::remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
-}
-
-void game_sv_GameState::remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id)
-{
 }
 
 void game_sv_GameState::MapRotation_AddMap(const char* MapName, const char* MapVer)

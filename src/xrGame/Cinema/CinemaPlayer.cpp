@@ -1509,9 +1509,9 @@ void Player::RestoreDofSwitch()
 
 void Player::FlushCamera()
 {
-    if (Camera && Camera->IsAttached && g_pGameLevel && !g_pGameLevel->IsParallel() && (Device.Paused() || g_pGameLevel->Cameras().GetCamEffector(cefDemo) != Effector) && g_actor && g_actor->cam_Active())
+    if (Camera && Camera->IsAttached && g_pGameLevel && !g_pGameLevel->IsParallel() && (Device.Paused() || g_pGameLevel->Cameras().GetCamEffector(cefDemo) != Effector) && Actor() && Actor()->cam_Active())
     {
-        g_pGameLevel->Cameras().UpdateFromCamera(g_actor->cam_Active());
+        g_pGameLevel->Cameras().UpdateFromCamera(Actor()->cam_Active());
     }
 }
 

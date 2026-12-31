@@ -813,7 +813,7 @@ if (!g_pGameLevel)
         }
 #ifndef MASTER_GOLD
         if (Level().CurrentViewEntity() && IsGameTypeSingle()) {
-            if (!g_actor || (g_actor->ID() != Level().CurrentViewEntity()->ID()))
+            if (!Actor() || (Actor()->ID() != Level().CurrentViewEntity()->ID()))
             {
                 CObject* current_view_entity = Level().CurrentViewEntity();
                 CCreature *custom_monster = current_view_entity != nullptr ? current_view_entity->cast_creature() : nullptr;
@@ -823,7 +823,7 @@ if (!g_pGameLevel)
             else
             {
                 CCameraBase* C = nullptr;
-                if (g_actor)
+                if (Actor())
                 {
                     if (!Actor()->Holder())
                         C = Actor()->cam_Active();
@@ -871,7 +871,7 @@ if (!g_pGameLevel)
             }
         }
 #else // MASTER_GOLD
-        if (g_actor && IsGameTypeSingle())
+        if (Actor() && IsGameTypeSingle())
         {
             CCameraBase* C = nullptr;
             if (!Actor()->Holder())

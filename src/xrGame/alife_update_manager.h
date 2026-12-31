@@ -20,6 +20,7 @@ class CALifeUpdateManager :
     public ISheduled
 {
 private:
+    void replicate_restriction(u16 event, ALife::_OBJECT_ID id, RestrictionSpace::ERestrictorTypes type, ALife::_OBJECT_ID restriction = ALife::INVALID_OBJECT_ID);
     bool m_first_time;
     bool m_isOnBeforeChangeLevel = false;
     const char* m_onBeforeChangeLevelName = {};

@@ -37,7 +37,6 @@
 class CLevel;
 class CScriptIniFile;
 class CActor;
-extern CActor* g_actor;
 class CAI_Space;
 class IPHWorld;
 class xrServer;
@@ -722,7 +721,7 @@ namespace ImUtils::Viewer
     // RAII slot lending: gameplay code resolves the level through the global
     // g_pGameLevel/Level() even mid-load, so a parallel session borrows the slot
     // for the duration of its pump/tick/spawn and restores it on scope exit.
-    // The same lending covers the actor global (g_actor),
+    // The same lending covers the actor global (Actor()),
     // the AI space (g_ai_space) and the physics world
     // (GetCurrentPhysicsWorld): a parallel session owns its own instances of each, and the
     // rest of the engine (menu, primary game, HUD update in on_idle) never

@@ -81,11 +81,6 @@ extern float cammera_into_collision_shift ;
 
 string32 ACTOR_DEFS::g_quick_use_slots[4]={0, 0, 0, 0};
 //skeleton
-
-constexpr float maxActorStatDistanceStepMeters = 100.0f;
-
-
-
 static Fbox bbStandBox;
 static Fbox bbCrouchBox;
 static Fvector vFootCenter;
@@ -556,11 +551,6 @@ void CActor::UpdateCarActionHint()
     default:
         break;
     }
-}
-
-CObject* CActor::GetCarObject() const
-{
-    return GetCar();
 }
 
 Fvector CActor::GetCarNearestPoint(const Fvector& Point) const
@@ -1329,14 +1319,12 @@ void CActor::HitSignal(float perc, Fvector& vLocalDir, CObject* who, s16 element
     }
 }
 
-void start_tutorial(const char* name);
-void CActor::BumpPdaRankingStatRevision()
+void CActor::set_money(u32 amount, bool bSendEvent)
 {
-    ++m_pdaRankingStatRevision;
-}
+    const u32 previousMoney = get_money();
+    CInventoryOwner::set_money(amount, bSendEvent);
+    const u32 newMoney = get_money();
 
-void CActor::OnMoneyChanged(u32 previousMoney, u32 newMoney)
-{
     if (!m_isMoneyStatInitialized)
     {
         m_isMoneyStatInitialized = true;
@@ -1346,63 +1334,13 @@ void CActor::OnMoneyChanged(u32 previousMoney, u32 newMoney)
     if (newMoney > previousMoney)
     {
         m_statMoneyEarned += (newMoney - previousMoney);
-        BumpPdaRankingStatRevision();
+        ++m_pdaRankingStatRevision;
     }
     else if (newMoney < previousMoney)
     {
         m_statMoneySpent += (previousMoney - newMoney);
-        BumpPdaRankingStatRevision();
+        ++m_pdaRankingStatRevision;
     }
-}
-
-void CActor::AddDistanceMeters(float deltaMeters)
-{
-    if (deltaMeters > 0.0f)
-    {
-        m_statDistanceMeters += deltaMeters;
-    }
-}
-
-void CActor::RegisterHeadshotKill()
-{
-    ++m_statHeadshots;
-    BumpPdaRankingStatRevision();
-}
-
-namespace
-{
-u32 s_deathStatCarryOver = 0;
-constexpr u32 helpWoundedDedupMs = 3000;
-} // namespace
-
-void CActor::ResetDeathStatCarryOver()
-{
-    s_deathStatCarryOver = 0;
-}
-
-void CActor::OnDeathStatLoadedFromSave(u32 savedDeaths)
-{
-    m_statDeathsSavedInLastLoad = savedDeaths;
-    m_statDeaths = m_statDeathsSavedInLastLoad + s_deathStatCarryOver;
-}
-
-void CActor::OnDeathStatSavedToGame()
-{
-    ResetDeathStatCarryOver();
-    m_statDeathsSavedInLastLoad = m_statDeaths;
-}
-
-void CActor::RegisterPlayerDeath()
-{
-    ++s_deathStatCarryOver;
-    m_statDeaths = m_statDeathsSavedInLastLoad + s_deathStatCarryOver;
-    BumpPdaRankingStatRevision();
-}
-
-void CActor::RegisterHelpWounded()
-{
-    ++m_statHelpWounded;
-    BumpPdaRankingStatRevision();
 }
 
 void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventoryItem* item)
@@ -1422,7 +1360,8 @@ void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventory
         return;
     }
 
-    const auto stalkerId = targetStalker->ID();
+    constexpr u32 helpWoundedDedupMs = 3000;
+    const ALife::_OBJECT_ID stalkerId = targetStalker->ID();
     const u32 now = Device.dwTimeGlobal;
     if (stalkerId == m_lastHelpWoundedStalkerId
         && now - m_lastHelpWoundedGameTime < helpWoundedDedupMs)
@@ -1432,11 +1371,18 @@ void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventory
 
     m_lastHelpWoundedStalkerId = stalkerId;
     m_lastHelpWoundedGameTime = now;
-    RegisterHelpWounded();
+    ++m_statHelpWounded;
+    ++m_pdaRankingStatRevision;
 }
 
 void CActor::Die(CObject* who)
 {
+    if (IsGameTypeSingle())
+    {
+        ++m_statDeaths;
+        ++m_pdaRankingStatRevision;
+    }
+
     if (GetCar())
         detach_Vehicle(true);
     ResetCameraFocus();
@@ -2018,7 +1964,8 @@ void CActor::UpdateCL()
         {
             // The car the actor is sitting in is not an interaction target:
             // do not offer its door, trunk or usable-bone actions from inside.
-            const bool LookingAtOccupiedCar = IsInCar() && m_pObjectWeLookingAt == GetCarObject();
+            CCar* Car = GetCar();
+            const bool LookingAtOccupiedCar = Car && m_pObjectWeLookingAt == Car;
 
             if (LookingAtOccupiedCar)
             {
@@ -2979,10 +2926,11 @@ void CActor::shedule_Update(u32 DT)
     {
         if (m_hasLastStatPosition)
         {
+            constexpr float maxActorStatDistanceStepMeters = 100.0f;
             const float deltaMeters = Position().distance_to(m_lastStatPosition);
             if (deltaMeters > 0.0f && deltaMeters < maxActorStatDistanceStepMeters)
             {
-                AddDistanceMeters(deltaMeters);
+                m_statDistanceMeters += deltaMeters;
             }
         }
         m_lastStatPosition.set(Position());
@@ -3078,27 +3026,14 @@ void CActor::renderable_Render()
     VERIFY(_valid(XFORM()));
 }
 
-namespace
-{
-float PdaFontXScale()
-{
-    const float uiKx = UI().get_current_kx();
-    if (uiKx <= EPS_S)
-    {
-        return 1.f;
-    }
-
-    const float xScale = CHudPdaAnimator::GetPDAScreen_kx() / uiKx;
-    return std::clamp(xScale, 0.5f, 2.0f);
-}
-} // namespace
-
 void CActor::RenderItemUI()
 {
     CHudPdaAnimator* pdaAnimator = HudAnimator()->PdaAnimator();
     if (pdaAnimator != nullptr && pdaAnimator->IsActive())
     {
-        CFontScaleScope fontScale(PdaFontXScale());
+        const float uiKx = UI().get_current_kx();
+        const float xScale = uiKx <= EPS_S ? 1.f : std::clamp(CHudPdaAnimator::GetPDAScreen_kx() / uiKx, 0.5f, 2.0f);
+        CFontScaleScope fontScale(xScale);
 
         if (CurrentGameUI() == nullptr)
         {

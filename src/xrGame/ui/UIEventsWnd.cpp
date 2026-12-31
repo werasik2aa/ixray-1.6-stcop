@@ -189,7 +189,7 @@ void CUIEventsWnd::ReloadList(bool bClearOnly)
     m_SubtaskItemList.clear();
     if (bClearOnly) return;
 
-    if (!g_actor) return;
+    if (!Actor()) return;
     vGameTasks& tasks = Level().GameTaskManager()->GetGameTasks();
     vGameTasks::iterator it = tasks.begin();
     CGameTask* task = nullptr;

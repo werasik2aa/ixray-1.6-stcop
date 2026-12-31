@@ -25,9 +25,9 @@ enum {
     M_RELOAD_GAME,
     M_SAVE_GAME,
     M_SAVE_PACKET_OBJECTS,
-    M_SWITCH_DISTANCE,
+    // 18 reserved (former switch distance request)
 
-    M_GAMEMESSAGE,
+    M_GAMEMESSAGE = 19,
     M_EVENT_PACK,
     M_CLIENT_CONNECT_RESULT,
 
@@ -69,9 +69,9 @@ enum {
     GE_ASSIGN_KILLER, //
     GE_DESTROY, // authorative client request for entity-destroy
     GE_DESTROY_REJECT, // GE_DESTROY + GE_OWNERSHIP_REJECT
-    GE_TELEPORT_OBJECT,
+    // 10 reserved (former teleport object request)
 
-    GE_ADD_RESTRICTION,
+    GE_ADD_RESTRICTION = 11, // server -> client
     GE_REMOVE_RESTRICTION,
     GE_REMOVE_ALL_RESTRICTIONS,
 
@@ -218,10 +218,7 @@ enum EGameMessages { //game_cl <----> game_sv messages
     GAME_EVENT_PLAYERS_INFO_REPLY,
 
     //-----------------------------------------
-    GAME_EVENT_CAR_SEAT = GAME_EVENT_PLAYERS_INFO_REPLY + 7, // preserve the old seat event ID
-
-    //-----------------------------------------
-    GAME_EVENT_SCRIPT_BEGINS_FROM = GAME_EVENT_CAR_SEAT + 2, // don't add messages after this
+    GAME_EVENT_SCRIPT_BEGINS_FROM = 54, // old IDs reserved; don't add messages after this
     GAME_EVENT_FORCEDWORD = u32(-1)
 };
 

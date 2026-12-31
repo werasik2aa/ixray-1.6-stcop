@@ -2404,11 +2404,11 @@ void LevelInspector::DrawLevelGraph()
         return;
 
     CachedNode* selected_nodes[6] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-    if (m_flags.test(ESCENE_FLAGS::ESF_DRAW_SELECTION) && m_selection_flags.test(ESELECTION_FLAGS::ESLF_LG) && RQR.r_count() && RQ.IsStatic() && g_actor)
+    if (m_flags.test(ESCENE_FLAGS::ESF_DRAW_SELECTION) && m_selection_flags.test(ESELECTION_FLAGS::ESLF_LG) && RQR.r_count() && RQ.IsStatic() && Actor())
     {
         Fvector search_pos;
         search_pos.mad(RD.start, RD.dir, RD.range+0.1f);
-        u32 tv_id = lgraph.vertex(g_actor->ai_location().level_vertex_id(), search_pos);
+        u32 tv_id = lgraph.vertex(Actor()->ai_location().level_vertex_id(), search_pos);
         if (lgraph.valid_vertex_id(tv_id))
         {
             Fvector node_pos = lgraph.vertex_position(tv_id);
@@ -3663,7 +3663,7 @@ void LevelInspector::DrawObjects()
 
             if (GO->Visual() && m_flags.test(ESCENE_FLAGS::ESF_DRAW_OBJECTS))
             {
-                if (!m_skeleton_flags.test(ESKELETON_INFO::ESI_ACTOR) && g_actor == GO->cast_actor())
+                if (!m_skeleton_flags.test(ESKELETON_INFO::ESI_ACTOR) && Actor() == GO->cast_actor())
                 {
                     continue;
                 }

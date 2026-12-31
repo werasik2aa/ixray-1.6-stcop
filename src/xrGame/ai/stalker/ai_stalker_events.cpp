@@ -48,7 +48,7 @@ void CAI_Stalker::OnEvent(NET_Packet& P, u16 type)
             {
                 if (IsGameTypeSingle())
                 {
-                    if (CActor* actor = g_actor)
+                    if (CActor* actor = Actor())
                     {
                         actor->TryRegisterHelpWounded(this, inventoryItem);
                     }

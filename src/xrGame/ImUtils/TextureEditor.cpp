@@ -904,7 +904,7 @@ void RenderTextureEditor()
         g_imgui_texture_editor.is_init = true;
     }
 
-    bool is_in_game = g_actor && ai().get_alife() && g_pGameLevel;
+    bool is_in_game = Actor() && ai().get_alife() && g_pGameLevel;
 
     bool checkbox_about_treat_settings_was_updated = false;
 

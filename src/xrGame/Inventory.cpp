@@ -825,10 +825,8 @@ bool CInventory::Ruck(CInventoryItem* pIItem, bool strict_placement)
 
 void CInventory::Activate(u16 slot, bool bForce, bool ForceHide)
 {
-    if (!OnServer())
-    {
+    if (!OnServer() || slot > LastSlot())
         return;
-    }
 
     if (CActor* actor = m_pOwner->cast_actor())
     {

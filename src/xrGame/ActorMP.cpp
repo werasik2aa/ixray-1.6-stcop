@@ -215,60 +215,21 @@ void CActorMP::On_LostEntity()
 
 void CActorMP::PH_B_CrPr()
 {
-    if (!IsGameTypeSingle() || this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
-    {
+    if (!g_Alive() || !IsGameTypeSingle() ||
+        this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
         inherited::PH_B_CrPr();
-        return;
-    }
-
-    if (CrPr_IsActivated() || CrPr_GetActivationStep() > physics_world()->StepsNum() || g_Alive())
-        return;
-    if (m_u16NumBones != m_States.size() || m_u16NumBones != PHGetSyncItemsNumber() || m_States.empty())
-        return;
-
-    CrPr_SetActivated(true);
-    PHUnFreeze();
 }
 
 void CActorMP::PH_I_CrPr()
 {
-    if (!IsGameTypeSingle() || this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
-    {
+    if (!g_Alive() || !IsGameTypeSingle() ||
+        this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
         inherited::PH_I_CrPr();
-        return;
-    }
-
-    if (!CrPr_IsActivated())
-        return;
-
-    if (m_u16NumBones == m_States.size() && m_u16NumBones == PHGetSyncItemsNumber())
-    {
-        for (u16 i = 0; i < m_u16NumBones; ++i)
-        {
-            SPHNetState state;
-            SPHNetState& mstate = m_States[i];
-            CPHSynchronize* pSyncObj = PHGetSyncItem(i);
-            R_ASSERT2(pSyncObj, make_string<const char*>("PHGetSyncItem returned NULL for bone %d", i));
-            pSyncObj->get_State(state);
-            state.position = mstate.position;
-            state.previous_position = mstate.previous_position;
-            state.quaternion = mstate.quaternion;
-            state.previous_quaternion = mstate.previous_quaternion;
-            state.linear_vel = mstate.linear_vel;
-            state.enabled = mstate.enabled;
-            pSyncObj->set_State(state);
-        }
-    }
 }
 
 void CActorMP::PH_A_CrPr()
 {
-    if (!IsGameTypeSingle() || this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
-    {
+    if (!g_Alive() || !IsGameTypeSingle() ||
+        this == Level().CurrentControlEntity() || this == Level().CurrentViewEntity())
         inherited::PH_A_CrPr();
-        return;
-    }
-
-    if (CrPr_IsActivated())
-        m_States.clear();
 }

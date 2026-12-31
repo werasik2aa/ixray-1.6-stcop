@@ -26,6 +26,7 @@
 #include "../../../sound_player.h"
 #include "../../../Level.h"
 #include "../../../Actor.h"
+#include "../../../Vehicles/Car/Car.h"
 #include "../../../EncyclopediaCatalog.h"
 #include "../state_manager.h"
 #include "../controlled_entity.h"
@@ -1081,7 +1082,7 @@ CObject* CBaseMonster::GetEnemyCarObject()
 {
     const CEntityAlive* Enemy = EnemyMan.get_enemy();
     CActor* Actor = Enemy != nullptr ? const_cast<CEntityAlive*>(Enemy)->cast_actor() : nullptr;
-    return Actor != nullptr ? Actor->GetCarObject() : nullptr;
+    return Actor != nullptr ? Actor->GetCar() : nullptr;
 }
 
 Fvector CBaseMonster::GetEnemyAttackPosition()
@@ -1121,7 +1122,7 @@ void CBaseMonster::DebugCarTarget()
     CarDebugNextLog = Device.dwTimeGlobal + 1000;
 
     const CActor* EnemyActor = const_cast<CEntityAlive*>(E)->cast_actor();
-    CObject* Car = A->GetCarObject();
+    CObject* Car = A->GetCar();
     const Fvector Nearest = GetEnemyAttackPosition();
     const Fvector Track = EnemyMan.GetTrackingPosition();
     const Fvector PathTarget = path().get_target_set();

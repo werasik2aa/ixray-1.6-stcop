@@ -312,7 +312,7 @@ void CInventoryOwner::load(IReader& input_packet)
     CharacterInfo().load(input_packet);
     load_data(m_game_name_str, input_packet);
     load_data(m_money, input_packet);
-    if (g_actor != nullptr && object_id() != Actor()->object_id())
+    if (Actor() != nullptr && object_id() != Actor()->object_id())
     {
         m_game_name = TranslateName(m_game_name_str.c_str());
     }
@@ -331,7 +331,7 @@ void CInventoryOwner::Serialize(ISaveObject& Object)
         m_tmp_active_slot_num = active_slot;
         CharacterInfo().Serialize(Object);
         Object << m_game_name_str << m_money;
-        if (!Object.IsSave() && g_actor != nullptr && object_id() != Actor()->object_id())
+        if (!Object.IsSave() && Actor() != nullptr && object_id() != Actor()->object_id())
         {
             m_game_name = TranslateName(m_game_name_str.c_str());
         }
@@ -846,8 +846,6 @@ bool CInventoryOwner::AllowItemToTrade(CInventoryItem const* item, const SInvIte
 
 void CInventoryOwner::set_money(u32 amount, bool bSendEvent)
 {
-    const u32 previousMoney = m_money;
-
     if (InfinitiveMoney())
     {
         m_money = std::max(m_money, amount);
@@ -855,11 +853,6 @@ void CInventoryOwner::set_money(u32 amount, bool bSendEvent)
     else
     {
         m_money = amount;
-    }
-
-    if (CActor* actor = cast_actor())
-    {
-        actor->OnMoneyChanged(previousMoney, m_money);
     }
 
     if (bSendEvent)

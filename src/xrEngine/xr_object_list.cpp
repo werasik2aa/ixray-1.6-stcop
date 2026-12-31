@@ -409,7 +409,9 @@ void CObjectList::net_Import(NET_Packet& P)
         const u32 end = P.r_tell() + size;
         if (CObject* object = net_Find(P.r_object_id()))
         {
+            P.r_set_limit(end);
             object->net_Import(P);
+            P.r_set_limit(0);
             if (g_Dump_Import_Obj)
                 Msg("* %s : %u", *object->cNameSect(), size);
         }

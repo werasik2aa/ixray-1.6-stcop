@@ -43,6 +43,9 @@
 #include "patrol_path_storage.h"
 #include "../xrEngine/date_time.h"
 #include "space_restriction_manager.h"
+#include "Creature.h"
+#include "movement_manager.h"
+#include "restricted_object.h"
 #include "seniority_hierarchy_holder.h"
 #include "space_restrictor.h"
 #include "client_spawn_manager.h"
@@ -476,6 +479,59 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 {
     CALifeSimulator* alife = OnClient() ? ai().get_alife() : nullptr;
 
+    if (type == GE_ADD_RESTRICTION || type == GE_REMOVE_RESTRICTION || type == GE_REMOVE_ALL_RESTRICTIONS)
+    {
+        if (!alife)
+            return;
+
+        const bool all = type == GE_REMOVE_ALL_RESTRICTIONS;
+        if (P.r_elapsed() != (all ? sizeof(u8) : sizeof(ALife::_OBJECT_ID) + sizeof(u8)))
+            return;
+
+        const ALife::_OBJECT_ID id = all ? ALife::INVALID_OBJECT_ID : P.r_object_id();
+        const auto restriction_type = RestrictionSpace::ERestrictorTypes(P.r_u8());
+        if (restriction_type != RestrictionSpace::eRestrictorTypeIn && restriction_type != RestrictionSpace::eRestrictorTypeOut)
+            return;
+
+        auto* creature = smart_cast<CSE_ALifeCreatureAbstract*>(alife->objects().object(dest, true));
+        if (!creature)
+            return;
+
+        const bool out = restriction_type == RestrictionSpace::eRestrictorTypeOut;
+        xr_vector<ALife::_OBJECT_ID> ids;
+        if (all)
+        {
+            ids = out ? creature->m_dynamic_out_restrictions : creature->m_dynamic_in_restrictions;
+            alife->remove_all_restrictions(dest, restriction_type);
+        }
+        else
+        {
+            ids.push_back(id);
+            if (type == GE_ADD_RESTRICTION)
+            {
+                if (!smart_cast<CSE_ALifeSpaceRestrictor*>(alife->objects().object(id, true)))
+                    return;
+                alife->add_restriction(dest, id, restriction_type);
+            }
+            else
+                alife->remove_restriction(dest, id, restriction_type);
+        }
+
+        if (CObject* object = Objects.net_Find(dest))
+        {
+            if (CCreature* npc = object->cast_creature(); npc && !npc->getDestroy())
+            {
+                const xr_vector<ALife::_OBJECT_ID> empty;
+                auto& restrictions = npc->movement().restrictions();
+                if (type == GE_ADD_RESTRICTION)
+                    restrictions.add_restrictions(out ? ids : empty, out ? empty : ids);
+                else
+                    restrictions.remove_restrictions(out ? ids : empty, out ? empty : ids);
+            }
+        }
+        return;
+    }
+
     if (type == GE_OBJECT_DESTROY)
     {
         if (P.r_elapsed() < sizeof(u8))
@@ -711,13 +767,13 @@ void CLevel::OnFrame()
                 if (CBaseMonster* Monster = Object->cast_base_monster())
                 {
                     ++Alive;
-                    if (!Monster->MonsterPeaceful && Monster->EnemyMemory.KnowsPlayer(g_actor))
+                    if (!Monster->MonsterPeaceful && Monster->EnemyMemory.KnowsPlayer(Actor()))
                     {
                         ++PlayerKnown;
-                        PlayerFirstShared += Monster->EnemyMemory.PlayerWasFirstShared(g_actor) ? 1 : 0;
-                        PlayerShared += Monster->EnemyMemory.PlayerWasShared(g_actor) ? 1 : 0;
+                        PlayerFirstShared += Monster->EnemyMemory.PlayerWasFirstShared(Actor()) ? 1 : 0;
+                        PlayerShared += Monster->EnemyMemory.PlayerWasShared(Actor()) ? 1 : 0;
                     }
-                    PlayerVisible += !Monster->MonsterPeaceful && g_actor && Monster->EnemyMan.see_enemy_now(g_actor) ? 1 : 0;
+                    PlayerVisible += !Monster->MonsterPeaceful && Actor() && Monster->EnemyMan.see_enemy_now(Actor()) ? 1 : 0;
                     Peaceful += Monster->MonsterPeaceful ? 1 : 0;
                     const CEntityAlive* Enemy = Monster->EnemyMan.get_enemy();
                     Combat += Enemy && Enemy->g_Alive() && !Enemy->getDestroy() ? 1 : 0;
@@ -1089,7 +1145,7 @@ void CLevel::OnRender()
     //Device.Statistic->TEST1.End();
     // c
 
-    if (g_actor && g_actor->g_Alive() && WorldSpaceUIManager)
+    if (Actor() && Actor()->g_Alive() && WorldSpaceUIManager)
     {
         WorldSpaceUIManager->OnRender();
     }

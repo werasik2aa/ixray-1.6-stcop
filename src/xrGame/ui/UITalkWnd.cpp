@@ -290,7 +290,7 @@ void CUITalkWnd::Update()
         HideDialog();
         return;
     }
-    if (g_actor && !m_pActor->IsTalking())
+    if (Actor() && !m_pActor->IsTalking())
     {
         StopTalk();
         return;

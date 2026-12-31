@@ -2432,7 +2432,7 @@ public:
     bool SwitchSeat(s16 seat);
     bool ApplySeat(CActor* actor, s16 seat);
     void RequestSeat(CActor* actor, u8 seat);
-    bool ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner);
+    bool ApplyReportedSeat(u8 wire_seat, CActor* actor);
     void WriteSeats(NET_Packet& P) const;
     bool ReadSeats(NET_Packet& P, xr_vector<ALife::_OBJECT_ID>& seats) const;
     void ApplySeatSnapshot(const xr_vector<ALife::_OBJECT_ID>& seats, u32 stamp);

@@ -298,7 +298,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
                 FinishPatrolSoakTest(false, "the primary level is not Zaton");
                 return;
             }
-            PatrolSoak.StartPosition = g_actor->Position();
+            PatrolSoak.StartPosition = Actor()->Position();
             PatrolSoak.GodModeAtStart = GodMode();
             PatrolSoak.GodModeCaptured = true;
             psActorFlags.set(AF_GOD_MODE, true);
@@ -332,7 +332,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
     {
     case SViewerPatrolSoakState::EStage::Prepare:
     {
-        if (ai().get_alife() == nullptr || !ViewerPatrolSoakDetail::CheckActionOwnership(*g_actor))
+        if (ai().get_alife() == nullptr || !ViewerPatrolSoakDetail::CheckActionOwnership(*Actor()))
         {
             FinishPatrolSoakTest(false, "shared patrol ownership checks failed");
             return;
@@ -465,7 +465,7 @@ void ImUtils::Viewer::CViewerSession::TickPatrolSoakTest()
         if (monster != nullptr && monster->g_Alive() && ViewerPatrolSoakDetail::IsSnorkOnPath(monster))
         {
             Msg("* [patrol-soak] snork online respawn PASS: id=%u path restored", PatrolSoak.SnorkId);
-            monster->Die(g_actor);
+            monster->Die(Actor());
             monster->setDestroy(true);
             PatrolSoak.Stage = SViewerPatrolSoakState::EStage::WaitDestroyed;
             PatrolSoak.Wait = 0;

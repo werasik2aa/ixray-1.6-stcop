@@ -20,10 +20,10 @@ CBlend* PlayMotionByParts(IKinematicsAnimated* sa, MotionID motion_ID, bool bMix
 
 static IKinematicsAnimated* ActorKinematics()
 {
-    if (g_actor == nullptr || g_actor->Visual() == nullptr)
+    if (Actor() == nullptr || Actor()->Visual() == nullptr)
         return nullptr;
 
-    return g_actor->Visual()->dcast_PKinematicsAnimated();
+    return Actor()->Visual()->dcast_PKinematicsAnimated();
 }
 
 static bool IsCompatible(IKinematics* source, IKinematics* target)
@@ -375,7 +375,7 @@ void CActorAnimationManager::reload()
     played_source = "";
     played_fx = false;
 
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
         return;
 
     CActor* actor = Actor();
@@ -706,7 +706,7 @@ void CActorAnimationManager::remove_playlist(s32 index)
 
 void CActorAnimationManager::play(const SSource& source, const SAnimation& animation, bool playlist)
 {
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         return;
     }
@@ -824,7 +824,7 @@ void CActorAnimationManager::set_override(bool value)
 {
     override_mode = value;
 
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         return;
     }
@@ -838,7 +838,7 @@ void CActorAnimationManager::set_override(bool value)
 
 void CActorAnimationManager::draw()
 {
-    if (g_actor == nullptr)
+    if (Actor() == nullptr)
     {
         ImGui::TextDisabled("No actor in the level");
         return;

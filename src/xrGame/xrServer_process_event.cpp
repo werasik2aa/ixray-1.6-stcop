@@ -88,17 +88,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 break;
 
             const u16 game_event_type = P.r_u16();
-            if (game_event_type == GAME_EVENT_CAR_SEAT)
-            {
-                xrClientData* client = ID_to_client(sender);
-                if (client && client->net_Ready && client->net_Accepted && !fromHost &&
-                    receiver && client->owner == receiver && SV_Client && game->Type() == eGameIDSingle)
-                {
-                    // Attach/detach manipulates live actors, physics and UI on the game thread.
-                    SendTo(SV_Client->ID, P, MODE);
-                }
-                break;
-            }
             game->AddDelayedEvent(P, game_event_type, timestamp, sender);
         }
         break;
@@ -146,10 +135,44 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 SendTo(SV_Client->ID, P, MODE);
             break;
         }
-        case GE_ZONE_STATE_CHANGE:
-        case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         case GEG_PLAYER_ATTACH_HOLDER:
         case GEG_PLAYER_DETACH_HOLDER:
+        {
+            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
+                break;
+
+            CSE_Abstract* holder = ID_to_entity(P.r_object_id());
+            if (!holder)
+                break;
+
+            if (game->Type() == eGameIDSingle && smart_cast<CSE_ALifeCar*>(holder))
+            {
+                const bool attach = type == GEG_PLAYER_ATTACH_HOLDER;
+                if (P.r_elapsed() != (attach ? sizeof(u8) : 0))
+                    break;
+
+                if (fromHost || !SV_Client || !receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
+                    break;
+
+                xrClientData* client = ID_to_client(sender);
+                if (!client || client->owner != receiver || receiver->owner != client)
+                    break;
+
+                if (!client->flags.bConnected || !client->net_Ready || !client->net_Accepted)
+                    break;
+
+                // Keep the authenticated sender in the local game-thread event.
+                P.w_clientID(sender);
+                SendTo(SV_Client->ID, P, MODE);
+            }
+            else if (P.r_eof())
+            {
+                SendBroadcast(BroadcastCID, P, MODE);
+            }
+            break;
+        }
+        case GE_ZONE_STATE_CHANGE:
+        case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         case GEG_PLAYER_ITEM2SLOT:
         case GEG_PLAYER_ITEM2BELT:
         case GEG_PLAYER_ITEM2RUCK:
@@ -466,6 +489,20 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         }
         break;
         case GEG_PLAYER_ACTIVATE_SLOT:
+        {
+            if (!receiver || !SV_Client || P.r_elapsed() != sizeof(u16))
+                break;
+
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                    break;
+            }
+
+            SendTo(SV_Client->ID, P, MODE);
+        }
+        break;
         case GEG_PLAYER_ITEM_EAT:
         {
             SendTo(SV_Client->ID, P, net_flags(true, true));
@@ -489,26 +526,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             game->OnPlayer_Sell_Item(sender, P);
         }
         break;
-        case GE_TELEPORT_OBJECT:
-        {
-            game->teleport_object(P, destination);
-        }
-        break;
-        case GE_ADD_RESTRICTION:
-        {
-            game->add_restriction(P, destination);
-        }
-        break;
-        case GE_REMOVE_RESTRICTION:
-        {
-            game->remove_restriction(P, destination);
-        }
-        break;
-        case GE_REMOVE_ALL_RESTRICTIONS:
-        {
-            game->remove_all_restrictions(P, destination);
-        }
-        break;
         case GE_SYNC_ALIFEITEM:
         {
             if (!fromHost || P.r_elapsed() < sizeof(float))
@@ -526,7 +543,10 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
             CSE_ALifeTraderAbstract* trader = smart_cast<CSE_ALifeTraderAbstract*>(receiver);
             if (!trader)
+            {
+                Msg("! [Server] GE_MONEY: object [%u] %s", destination, receiver ? "is not a trader" : "not found");
                 break;
+            }
 
             trader->m_dwMoney = P.r_u32();
             SendBroadcast(BroadcastCID, P, MODE);

@@ -168,7 +168,7 @@ bool CCar::IsLocalDriver(CActor* Driver) const
 {
     // Only the local view entity may hide its first-person body. In
     // multiplayer, viewers and NPC-driven cars keep the driver visible.
-    return Driver != nullptr && (Driver == g_actor || Driver->IsMyCamera());
+    return Driver != nullptr && (Driver == Actor() || Driver->IsMyCamera());
 }
 
 bool CCar::FirstPersonLegsActive(bool FirstPerson) const

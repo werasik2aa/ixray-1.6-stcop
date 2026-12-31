@@ -33,7 +33,6 @@ void CMonsterEnemyMemory::init_external(CBaseMonster *M, TTime mem_time)
     time_memory = mem_time;
 }
 
-extern CActor* g_actor;
 
 u32 CMonsterEnemyMemory::GetMemoryTime() const
 {
@@ -318,15 +317,15 @@ void CMonsterEnemyMemory::update()
             DebugSawActor = false;
             DebugDetectedCloseActor = false;
         }
-        const bool SeesActor = g_actor && monster->EnemyMan.see_enemy_now(g_actor);
+        const bool SeesActor = Actor() && monster->EnemyMan.see_enemy_now(Actor());
         if (SeesActor != DebugSawActor)
         {
             MonsterEnemySharingDebug().Mark(*monster, true, SeesActor);
         }
         DebugSawActor = SeesActor;
-        const bool DetectedCloseActor = g_actor && !monster->EnemyTrackingLive &&
-            monster->EnemyCloseDetectionRadius > 0.f && monster->EnemyMan.is_enemy(g_actor) &&
-            monster->Position().distance_to_sqr(g_actor->Position()) <=
+        const bool DetectedCloseActor = Actor() && !monster->EnemyTrackingLive &&
+            monster->EnemyCloseDetectionRadius > 0.f && monster->EnemyMan.is_enemy(Actor()) &&
+            monster->Position().distance_to_sqr(Actor()->Position()) <=
                 monster->EnemyCloseDetectionRadius * monster->EnemyCloseDetectionRadius;
         if (DetectedCloseActor != DebugDetectedCloseActor)
         {
@@ -345,7 +344,7 @@ void CMonsterEnemyMemory::update()
         !monster->EnemyTrackingLive;
 
     const bool SharingEnabled = EngineExternal()[EEngineExternalMonstersLogic::EnableMonsterFactionEnemySharingIsolation];
-    const bool SeesActorNow = SharingEnabled && g_actor && monster->EnemyMan.see_enemy_now(g_actor);
+    const bool SeesActorNow = SharingEnabled && Actor() && monster->EnemyMan.see_enemy_now(Actor());
     const bool ReacquiredActor = SeesActorNow && !OwnSawActor;
     OwnSawActor = SeesActorNow;
     ActorSeenBefore = SharingEnabled && (ActorSeenBefore || SeesActorNow);
@@ -394,19 +393,19 @@ void CMonsterEnemyMemory::update()
         SoundElem sound;
         bool dangerous;
         monster->SoundMemory.GetSound(sound, dangerous);
-        if (g_actor && dangerous && Device.dwTimeGlobal < sound.time + 2000)
+        if (Actor() && dangerous && Device.dwTimeGlobal < sound.time + 2000)
         {
             CObject* cast_who = const_cast<CObject*>(sound.who);
             if (CEntityAlive const* enemy = cast_who != nullptr ? cast_who->cast_entity_alive() : nullptr)
             {
-                const Fvector& SoundPosition = g_actor->Position();
+                const Fvector& SoundPosition = Actor()->Position();
                 float const xz_dist = monster->Position().distance_to_xz(SoundPosition);
                 float const y_dist = std::abs(monster->Position().y - SoundPosition.y);
 
                 if (monster->CCreature::useful(&monster->memory().enemy(), enemy) &&
                      y_dist < 10 &&
                      xz_dist < monster->get_feel_enemy_who_made_sound_max_distance() &&
-                     g_actor->memory().visual().visible_now(monster))
+                     Actor()->memory().visual().visible_now(monster))
                 {
                     add_enemy(enemy);
 
@@ -486,17 +485,17 @@ void CMonsterEnemyMemory::update()
     }
 
     float const feel_enemy_max_distance = monster->get_feel_enemy_max_distance();
-    if (g_actor && !SnapshotTracking)
+    if (Actor() && !SnapshotTracking)
     {
-        float const xz_dist = monster->Position().distance_to_xz(g_actor->Position());
-        float const y_dist = std::abs(monster->Position().y - g_actor->Position().y);
+        float const xz_dist = monster->Position().distance_to_xz(Actor()->Position());
+        float const y_dist = std::abs(monster->Position().y - Actor()->Position().y);
 
         if (xz_dist < feel_enemy_max_distance &&
              y_dist < 10 &&
-             monster->memory().enemy().is_useful(g_actor) &&
-             g_actor->memory().visual().visible_now(monster))
+             monster->memory().enemy().is_useful(Actor()) &&
+             Actor()->memory().visual().visible_now(monster))
         {
-            add_enemy(g_actor);
+            add_enemy(Actor());
         }
     }
 
@@ -509,7 +508,7 @@ void CMonsterEnemyMemory::update()
         float dist = monster->Position().distance_to(it->second.position);
         it->second.danger = (1 + relation_value*relation_value*relation_value) / (1 + dist);
     }
-    const CEntityAlive* Urgent = ReacquiredActor ? g_actor : nullptr;
+    const CEntityAlive* Urgent = ReacquiredActor ? Actor() : nullptr;
     if (SharingEnabled)
     {
         for (auto& Entry : m_objects)

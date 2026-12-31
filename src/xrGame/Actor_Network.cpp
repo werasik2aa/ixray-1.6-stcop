@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "pch_script.h"
+#include <limits>
 #include "Actor.h"
 #include "xrMessages.h"
 #include "CActorAuraPostEffectsBalancer.h"
@@ -63,11 +64,43 @@ bool net_cl_inputguaranteed = false;
 int g_start_game_vertex_id = 0;
 shared_str g_start_position_smart = nullptr;
 Fvector g_start_position {};
-CActor* g_actor = nullptr;
+static CActor* g_actor = nullptr;
 
 CActor* Actor()
 {
     return g_actor;
+}
+
+void SetCurrentActor(CActor* actor)
+{
+    g_actor = actor;
+}
+
+u32 CActor::GetNetID() const
+{
+    if (!g_pGameLevel)
+        return u32(-1);
+
+    if (Level().CurrentControlEntity() == this)
+        return Level().GetClientID().value();
+
+    if (Level().Server)
+    {
+        CSE_Abstract* entity = Level().Server->ID_to_entity(ID());
+        xrClientData* client = entity ? entity->owner : nullptr;
+        if (client && client->owner == entity && client->flags.bConnected)
+            return client->ID.value();
+    }
+    else if (Level().game)
+    {
+        for (const auto& [clientID, state] : Game().players)
+        {
+            if (state && state->GameID == ID())
+                return clientID.value();
+        }
+    }
+
+    return u32(-1);
 }
 
 IGame_Actor* CLevel::GetActorInterface() const
@@ -77,80 +110,6 @@ IGame_Actor* CLevel::GetActorInterface() const
 
 //--------------------------------------------------------------------
 //--------------------------------------------------------------------
-void CActor::net_Export(NET_Packet& P) // export to server
-{
-    // Relay the owner's latest pose, not the host's already interpolated pose.
-    const net_update* owner_update = IsGameTypeSingle() && OnServer() && g_Alive() && !m_holder &&
-        this != Level().CurrentControlEntity() && !NET.empty() ? &NET.back() : nullptr;
-    // CSE_ALifeCreatureAbstract
-    u8 flags = 0;
-    P.w_float(GetfHealth());
-    P.w_u32(Level().timeServer());
-    P.w_u8(flags);
-    P.w_vec3(owner_update ? owner_update->p_pos : Position());
-
-    P.w_float(angle_normalize(owner_update ? owner_update->o_model : r_model_yaw));
-    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.yaw : unaffected_r_torso.yaw));
-    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.pitch : unaffected_r_torso.pitch));
-    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.roll : unaffected_r_torso.roll));
-    P.w_u8(u8(g_Team()));
-    P.w_u8(u8(g_Squad()));
-    P.w_u8(u8(g_Group()));
-
-    u16 ms = u16((owner_update ? owner_update->mstate : mstate_real) & 0x0000ffff);
-    P.w_u16(ms);
-    P.w_sdir(owner_update ? owner_update->p_accel : NET_SavedAccel);
-    Fvector v = owner_update ? owner_update->p_velocity : character_physics_support()->movement()->GetVelocity();
-    P.w_sdir(v);
-    P.w_float(g_Radiation());
-
-    P.w_u8(u8(inventory().GetActiveSlot()));
-    /////////////////////////////////////////////////
-    u16 NumItems = PHGetSyncItemsNumber();
-
-    if (H_Parent() || (IsGameTypeSingle()) || ((NumItems > 1) && OnClient()))
-        NumItems = 0;
-
-    if (!g_Alive()) NumItems = 0;
-    else if (NumItems > 1) NumItems = 1;
-
-    P.w_u16(NumItems);
-    if (NumItems && g_Alive())
-    {
-        SPHNetState State;
-
-        CPHSynchronize* pSyncObj = nullptr;
-        pSyncObj = PHGetSyncItem(0);
-        pSyncObj->get_State(State);
-
-        P.w_u8(State.enabled);
-
-        P.w_vec3(State.angular_vel);
-        P.w_vec3(State.linear_vel);
-
-        P.w_vec3(State.force);
-        P.w_vec3(State.torque);
-
-        P.w_vec3(State.position);
-
-        P.w_float(State.quaternion.x);
-        P.w_float(State.quaternion.y);
-        P.w_float(State.quaternion.z);
-        P.w_float(State.quaternion.w);
-    }
-    else if (NumItems)
-    {
-        net_ExportDeadBody(P);
-    }
-
-    u16 packet_type = M_UPDATE;
-    if (P.B.data.size() >= sizeof(packet_type))
-        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
-
-    if (OnServer() && packet_type == M_CL_UPDATE_OBJECTS)
-        conditions().net_Export(P);
-}
-
 void w_vec_q8(NET_Packet& P, const Fvector& vec, const Fvector& min, const Fvector& max);
 void w_qt_q8(NET_Packet& P, const Fquaternion& q);
 
@@ -209,147 +168,182 @@ static void UpdateLimits(Fvector &p, Fvector& min, Fvector& max)
     }
 }
 
-void CActor::net_ExportDeadBody(NET_Packet &P)
+void CActor::net_Export(NET_Packet& P) // export to server
 {
-    /////////////////////////////
-    Fvector min,max;
+    const bool alive = g_Alive();
+    // Relay the owner's latest pose, not the host's already interpolated pose.
+    const net_update* owner_update = nullptr;
+    if (OnServer() && this != Level().CurrentControlEntity() && alive && !m_holder && !NET.empty())
+        owner_update = &NET.back();
+    // CSE_ALifeCreatureAbstract
+    u8 flags = 0;
+    P.w_float(GetfHealth());
+    P.w_u32(Level().timeServer());
+    P.w_u8(flags);
+    P.w_vec3(owner_update ? owner_update->p_pos : Position());
 
-    min.set(F_MAX,F_MAX,F_MAX);
-    max.set(-F_MAX,-F_MAX,-F_MAX);
-    /////////////////////////////////////
-    u16 bones_number = PHGetSyncItemsNumber();
-    for (u16 i=0;i<bones_number;i++)
+    P.w_float(angle_normalize(owner_update ? owner_update->o_model : r_model_yaw));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.yaw : unaffected_r_torso.yaw));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.pitch : unaffected_r_torso.pitch));
+    P.w_float(angle_normalize(owner_update ? owner_update->o_torso.roll : unaffected_r_torso.roll));
+    P.w_u8(u8(g_Team()));
+    P.w_u8(u8(g_Squad()));
+    P.w_u8(u8(g_Group()));
+
+    u16 ms = u16((owner_update ? owner_update->mstate : mstate_real) & 0x0000ffff);
+    P.w_u16(ms);
+    P.w_sdir(owner_update ? owner_update->p_accel : NET_SavedAccel);
+    Fvector v = owner_update ? owner_update->p_velocity : character_physics_support()->movement()->GetVelocity();
+    P.w_sdir(v);
+    P.w_float(g_Radiation());
+
+    P.w_u8(u8(inventory().GetActiveSlot()));
+    /////////////////////////////////////////////////
+    const u16 count = H_Parent() ? 0 : PHGetSyncItemsNumber();
+    u16 NumItems = 0;
+    if (alive)
     {
-        SPHNetState state;
-        PHGetSyncItem(i)->get_State(state);
-
-        Fvector& p=state.position;
-        UpdateLimits(p, min, max);
-
-        Fvector px =state.linear_vel;
-        px.div(10.0f);
-        px.add(state.position);
-        UpdateLimits(px, min, max);
-    };
-
-    P.w_u8(10);
-    P.w_vec3(min);
-    P.w_vec3(max);
-
-    for (u16 i=0;i<bones_number;i++)
+        if (!IsGameTypeSingle() && count && (OnServer() || count == 1))
+            NumItems = 1;
+    }
+    else if (OnServer() && count > 1 && count <= CSE_ALifeCreatureActor::MaxDeadBodyBones)
     {
-        SPHNetState state;
-        PHGetSyncItem(i)->get_State(state);
-//		state.net_Save(P,min,max);
-        w_vec_q8(P,state.position,min,max);
-        w_qt_q8(P,state.quaternion);
+        NumItems = count;
+    }
 
-        //---------------------------------
-        Fvector px =state.linear_vel;
-        px.div(10.0f);
-        px.add(state.position);
-        w_vec_q8(P,px,min,max);
-    };
-}
+    P.w_u16(NumItems);
+    if (NumItems == 1)
+    {
+        SPHNetState State;
 
-void CActor::net_Import(NET_Packet& P) // import from server
-{
-    //-----------------------------------------------
-    net_Import_Base(P);
-    //-----------------------------------------------
+        CPHSynchronize* pSyncObj = nullptr;
+        pSyncObj = PHGetSyncItem(0);
+        pSyncObj->get_State(State);
 
-    m_u16NumBones = P.r_u16();
-    if (m_u16NumBones)
-        net_Import_Physic(P);
+        P.w_u8(State.enabled);
+
+        P.w_vec3(State.angular_vel);
+        P.w_vec3(State.linear_vel);
+
+        P.w_vec3(State.force);
+        P.w_vec3(State.torque);
+
+        P.w_vec3(State.position);
+
+        P.w_float(State.quaternion.x);
+        P.w_float(State.quaternion.y);
+        P.w_float(State.quaternion.z);
+        P.w_float(State.quaternion.w);
+    }
+    else if (NumItems > 1)
+    {
+        xr_vector<SPHNetState> states(NumItems);
+        Fvector min, max;
+        min.set(flt_max, flt_max, flt_max);
+        max.set(-flt_max, -flt_max, -flt_max);
+
+        for (u16 i = 0; i < NumItems; ++i)
+        {
+            CPHSynchronize* sync = PHGetSyncItem(i);
+            R_ASSERT(sync);
+            sync->get_State(states[i]);
+            const SPHNetState& state = states[i];
+            Fvector projected;
+            projected.mad(state.position, state.linear_vel, 0.1f);
+            min.min(state.position);
+            min.min(projected);
+            max.max(state.position);
+            max.max(projected);
+        }
+
+        const float padding = std::max(0.01f,
+            std::max(min.magnitude(), max.magnitude()) * std::numeric_limits<float>::epsilon());
+        min.sub(padding);
+        max.add(padding);
+        P.w_u8(CSE_ALifeCreatureActor::DeadBodyBoneSize);
+        P.w_vec3(min);
+        P.w_vec3(max);
+
+        for (const SPHNetState& state : states)
+        {
+            Fvector projected;
+            projected.mad(state.position, state.linear_vel, 0.1f);
+            w_vec_q8(P, state.position, min, max);
+            w_qt_q8(P, state.quaternion);
+            w_vec_q8(P, projected, min, max);
+        }
+    }
 
     u16 packet_type = M_UPDATE;
     if (P.B.data.size() >= sizeof(packet_type))
         memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
 
-    if (OnClient() && packet_type == M_CL_UPDATE_OBJECTS && P.r_elapsed() >= 12 * sizeof(float) + 3 * sizeof(u8))
-        conditions().net_Import(P);
+    if (OnServer() && packet_type == M_CL_UPDATE_OBJECTS)
+        conditions().net_Export(P);
 }
 
-void CActor::net_Import_Base(NET_Packet& P)
+void CActor::net_Import(NET_Packet& P) // import from server
 {
     net_update N;
+    const bool client = OnClient();
 
-    u8 flags;
-    u16 tmp;
-
-    //CSE_ALifeCreatureAbstract
-    float health;
-    P.r_float(health);
-    N.fHealth = health;
-    //----------- for E3 -----------------------------
-    if (OnClient())
-    {
-        game_PlayerState* player = !IsGameTypeSingle() ? Game().GetPlayerByGameID(ID()) : nullptr;
-        if (!player || !player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE) || GetfHealth() < health)
-            SetfHealth(health);
-    }
-    //------------------------------------------------
+    N.fHealth = P.r_float();
     P.r_u32(N.dwTimeStamp);
-    //---------------------------------------------
-
-    //---------------------------------------------
-
-    P.r_u8(flags);
+    P.r_u8(); // CSE flags
     P.r_vec3(N.p_pos);
-    P.r_float /*r_angle8*/ (N.o_model);
-    P.r_float /*r_angle8*/ (N.o_torso.yaw);
-    P.r_float /*r_angle8*/ (N.o_torso.pitch);
-    P.r_float /*r_angle8*/ (N.o_torso.roll);
+    P.r_float(N.o_model);
+    P.r_float(N.o_torso.yaw);
+    P.r_float(N.o_torso.pitch);
+    P.r_float(N.o_torso.roll);
 
-    if (N.o_torso.roll > PI) N.o_torso.roll -= PI_MUL_2;
+    if (N.o_torso.roll > PI)
+        N.o_torso.roll -= PI_MUL_2;
 
     const u8 team = P.r_u8();
     const u8 squad = P.r_u8();
     const u8 group = P.r_u8();
-    if (OnClient())
+    N.mstate = P.r_u16();
+    P.r_sdir(N.p_accel);
+    P.r_sdir(N.p_velocity);
+    const float radiation = P.r_float();
+    N.weapon = P.r_u8();
+
+    if (client)
     {
-        id_Team = team;
-        id_Squad = squad;
-        id_Group = group;
+        if (registered_member())
+        {
+            if (g_Alive())
+                ChangeTeam(team, squad, group);
+        }
+        else
+        {
+            id_Team = team;
+            id_Squad = squad;
+            id_Group = group;
+        }
+
+        game_PlayerState* player = IsGameTypeSingle() ? nullptr : Game().GetPlayerByGameID(ID());
+        if (!player || !player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE) || GetfHealth() < N.fHealth)
+            SetfHealth(N.fHealth);
+
+        SetfRadiation(radiation);
+
+        // The host advances inventory and HUD states; mirror its confirmed slot.
+        if (N.weapon <= inventory().LastSlot())
+            inventory().SetActiveSlot(u16(N.weapon));
     }
 
     if (Level().IsDemoPlay())
     {
-        unaffected_r_torso.yaw = N.o_torso.yaw;
-        unaffected_r_torso.pitch = N.o_torso.pitch;
-        unaffected_r_torso.roll = N.o_torso.roll;
-
+        unaffected_r_torso = N.o_torso;
         cam_Active()->yaw = -N.o_torso.yaw;
         cam_Active()->pitch = N.o_torso.pitch;
     }
 
-    P.r_u16(tmp); N.mstate = u32(tmp);
-    P.r_sdir(N.p_accel);
-    P.r_sdir(N.p_velocity);
-    float fRRadiation;
-    P.r_float(fRRadiation);
+    const bool localClient = client && Local();
+    bool updateVisibility = false;
 
-    if (OnClient())
-    {
-        SetfRadiation(fRRadiation);
-    }
-
-    u8 ActiveSlot = P.r_u8();
-    N.weapon = ActiveSlot;
-
-    if (OnClient())
-    {
-        if (ActiveSlot == NO_ACTIVE_SLOT)
-        {
-            inventory().SetActiveSlot(NO_ACTIVE_SLOT);
-        }
-        else if (inventory().GetActiveSlot() != u16(ActiveSlot))
-        {
-            inventory().Activate(ActiveSlot);
-        }
-    }
-
-    if (Local() && OnClient())
+    if (localClient)
     {
         if (this == Level().CurrentControlEntity() && g_Alive() && !m_holder && _valid(N.p_pos) &&
             Position().distance_to_sqr(N.p_pos) > 100.f)
@@ -363,10 +357,8 @@ void CActor::net_Import_Base(NET_Packet& P)
             m_bInInterpolation = false;
             m_bInterpolate = false;
         }
-        return;
     }
-
-    if (IsGameTypeSingle() && this != Level().CurrentControlEntity() && this != Level().CurrentViewEntity())
+    else if (IsGameTypeSingle() && this != Level().CurrentControlEntity() && this != Level().CurrentViewEntity())
     {
         if (NET.size() != 2 || !NET_Time)
         {
@@ -379,97 +371,65 @@ void CActor::net_Import_Base(NET_Packet& P)
             NET.push_back(NET_Last);
             NET.front().dwTimeStamp = N.dwTimeStamp - NET_Latency;
             NET.push_back(N);
+            updateVisibility = true;
         }
         else
         {
             const s32 interval = s32(N.dwTimeStamp - NET.back().dwTimeStamp);
-            if (interval < 0)
-                return;
-            if (interval == 0)
+            if (interval > 0)
             {
-                NET.back() = N;
-                return;
+                NET_Last.p_pos = Position();
+                NET.front() = NET_Last;
+                NET.front().dwTimeStamp = NET.back().dwTimeStamp;
+                updateVisibility = true;
             }
 
-            NET_Last.p_pos = Position();
-            NET.front() = NET_Last;
-            NET.front().dwTimeStamp = NET.back().dwTimeStamp;
-            NET.back() = N;
+            if (interval >= 0)
+                NET.back() = N;
         }
-        NET_Time = Device.dwTimeGlobal;
-        net_Import_Base_proceed();
-        return;
-    }
 
-    NET_Time = 0;
-    if (!NET.empty() && N.dwTimeStamp < NET.back().dwTimeStamp)
-        return;
-
-    if (!NET.empty() && N.dwTimeStamp == NET.back().dwTimeStamp)
-    {
-        NET.back() = N;
+        if (updateVisibility)
+            NET_Time = Device.dwTimeGlobal;
     }
     else
     {
-        NET.push_back(N);
-        if (NET.size()>5) NET.pop_front();
+        NET_Time = 0;
+        if (NET.empty() || N.dwTimeStamp >= NET.back().dwTimeStamp)
+        {
+            if (!NET.empty() && N.dwTimeStamp == NET.back().dwTimeStamp)
+                NET.back() = N;
+            else
+            {
+                NET.push_back(N);
+                if (NET.size() > 5)
+                    NET.pop_front();
+            }
+
+            updateVisibility = true;
+        }
     }
 
-    net_Import_Base_proceed();
-}
-
-void CActor::net_Import_Base_proceed()
-{
-    if (g_Alive())
+    if (updateVisibility && g_Alive())
     {
         if (!IsInCar())
-        {
             setVisible(!HUDview());
-        }
+
         setEnabled(true);
     }
-    //---------------------------------------------
 
-    if (Remote())
-        return;
-}
-
-void CActor::net_Import_Physic(NET_Packet& P)
-{
+    m_u16NumBones = P.r_u16();
     m_States.clear();
-    if (m_u16NumBones != 1)
+    net_update_A N_A;
+
+    if (m_u16NumBones == 1)
     {
-        Fvector min, max;
-
-        P.r_u8();
-        P.r_vec3(min);
-        P.r_vec3(max);
-
-        for (u16 i=0; i<m_u16NumBones; i++)
+        if (P.r_elapsed() < sizeof(u8) + 19 * sizeof(float))
         {
-            SPHNetState state, stateL;
-            PHGetSyncItem(i)->get_State(state);
-            r_vec_q8(P, stateL.position, min, max);
-            r_qt_q8(P, stateL.quaternion);
-            //---------------------------------------
-            r_vec_q8(P, stateL.linear_vel, min, max);
-            stateL.linear_vel.sub(stateL.position);
-            stateL.linear_vel.mul(10.0f);
-            //---------------------------------------
-            state.position = stateL.position;
-            state.previous_position = stateL.position;
-            state.quaternion = stateL.quaternion;
-            state.previous_quaternion = stateL.quaternion;
-            state.linear_vel = stateL.linear_vel;
-            //---------------------------------------
-            m_States.push_back(state);
-        };
-    }
-    else
-    {
-        net_update_A N_A;
+            m_u16NumBones = 0;
+            return;
+        }
 
-        P.r_u8(*((u8*)&(N_A.State.enabled)));
+        N_A.State.enabled = P.r_u8() != 0;
 
         P.r_vec3(N_A.State.angular_vel);
         P.r_vec3(N_A.State.linear_vel);
@@ -484,40 +444,91 @@ void CActor::net_Import_Physic(NET_Packet& P)
         P.r_float(N_A.State.quaternion.z);
         P.r_float(N_A.State.quaternion.w);
 
-        if (!NET.empty())
-            N_A.dwTimeStamp = NET.back().dwTimeStamp;
-        else
-            N_A.dwTimeStamp = Level().timeServer();
+        N_A.dwTimeStamp = NET.empty() ? Level().timeServer() : NET.back().dwTimeStamp;
 
         N_A.State.previous_position = N_A.State.position;
         N_A.State.previous_quaternion = N_A.State.quaternion;
-        //----------- for E3 -----------------------------
-        if (Local() && OnClient() || !g_Alive()) return;
-//		if (g_Alive() && (Remote() || OnServer()))
-        {
-            //-----------------------------------------------
-            if (!NET_A.empty() && N_A.dwTimeStamp < NET_A.back().dwTimeStamp) return;
-            if (!NET_A.empty() && N_A.dwTimeStamp == NET_A.back().dwTimeStamp)
-            {
-                NET_A.back() = N_A;
-            }
-            else
-            {
-                VERIFY(valid_pos(N_A.State.position,ph_boundaries()));
-                NET_A.push_back(N_A);
-                if (NET_A.size()>5) NET_A.pop_front();
-            }
-
-            if (!NET_A.empty()) m_bInterpolate = true;
-        }
     }
-    //-----------------------------------------------
-    net_Import_Physic_proceed();
-    //-----------------------------------------------
-}
+    else if (m_u16NumBones > 1)
+    {
+        if (P.r_eof())
+        {
+            m_u16NumBones = 0;
+            return;
+        }
 
-void CActor::net_Import_Physic_proceed()
-{
+        const u8 boneSize = P.r_u8();
+        const u32 bodySize = CSE_ALifeCreatureActor::DeadBodyBoundsSize + u32(boneSize) * m_u16NumBones;
+        if (OnServer() || m_u16NumBones > CSE_ALifeCreatureActor::MaxDeadBodyBones ||
+            boneSize != CSE_ALifeCreatureActor::DeadBodyBoneSize || bodySize > P.r_elapsed())
+        {
+            m_u16NumBones = 0;
+            return;
+        }
+
+        Fvector min, max;
+        P.r_vec3(min);
+        P.r_vec3(max);
+        if (!_valid(min) || !_valid(max) || min.x > max.x || min.y > max.y || min.z > max.z)
+        {
+            m_u16NumBones = 0;
+            return;
+        }
+
+        m_States.resize(m_u16NumBones);
+        for (SPHNetState& state : m_States)
+        {
+            r_vec_q8(P, state.position, min, max);
+            r_qt_q8(P, state.quaternion);
+            r_vec_q8(P, state.linear_vel, min, max);
+            state.linear_vel.sub(state.position);
+            state.linear_vel.mul(10.f);
+            state.enabled = true;
+
+            state.quaternion.normalize();
+            state.previous_quaternion = state.quaternion;
+            state.previous_position = state.position;
+        }
+
+        NET.clear();
+        NET_A.clear();
+        NET_Time = 0;
+        m_bInInterpolation = false;
+        m_bInterpolate = false;
+    }
+
+    const bool alive = g_Alive();
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+
+    if (OnClient() && packet_type == M_CL_UPDATE_OBJECTS && P.r_elapsed() >= 12 * sizeof(float) + 3 * sizeof(u8))
+        conditions().net_Import(P);
+
+    if (!m_u16NumBones)
+        return;
+
+    if (m_u16NumBones == 1)
+    {
+        if (localClient || !alive)
+            return;
+
+        if (!NET_A.empty() && N_A.dwTimeStamp < NET_A.back().dwTimeStamp)
+            return;
+
+        if (!NET_A.empty() && N_A.dwTimeStamp == NET_A.back().dwTimeStamp)
+            NET_A.back() = N_A;
+        else
+        {
+            VERIFY(valid_pos(N_A.State.position, ph_boundaries()));
+            NET_A.push_back(N_A);
+            if (NET_A.size() > 5)
+                NET_A.pop_front();
+        }
+
+        m_bInterpolate = true;
+    }
+
     Level().AddObject_To_Objects4CrPr(this);
     CrPr_SetActivated(false);
     CrPr_SetActivationStep(0);
@@ -1133,26 +1144,29 @@ void CActor::PH_B_CrPr() // actions & operations before physic correction-predic
     }
     else
     {
-        if (PHGetSyncItemsNumber() != m_u16NumBones || m_States.empty()) return;
-        CrPr_SetActivated(true);
+        if (!OnClient() || !PPhysicsShell() || !PPhysicsShell()->isActive() ||
+            PHGetSyncItemsNumber() != m_u16NumBones || m_States.size() != m_u16NumBones || m_States.empty())
+            return;
 
+        CrPr_SetActivated(true);
         PHUnFreeze();
 
-        for (u16 i=0; i<m_u16NumBones; i++)
+        for (u16 i = 0; i < m_u16NumBones; ++i)
         {
-            SPHNetState state, stateL;
-            PHGetSyncItem(i)->get_State(state);
-            stateL = m_States[i];
-            //---------------------------------------
-            state.position = stateL.position;
-            state.previous_position = stateL.previous_position;
-            state.quaternion = stateL.quaternion;
-            state.previous_quaternion = stateL.previous_quaternion;
-            state.linear_vel = stateL.linear_vel;
-            state.enabled = true;
-            //---------------------------------------
-            PHGetSyncItem(i)->set_State(state);
-        };
+            CPHSynchronize* sync = PHGetSyncItem(i);
+            R_ASSERT(sync);
+
+            SPHNetState state;
+            sync->get_State(state);
+            const SPHNetState& received = m_States[i];
+            state.position = received.position;
+            state.previous_position = received.previous_position;
+            state.quaternion = received.quaternion;
+            state.previous_quaternion = received.previous_quaternion;
+            state.linear_vel = received.linear_vel;
+            state.enabled = received.enabled;
+            sync->set_State(state);
+        }
     }
 }
 
@@ -1172,6 +1186,19 @@ void CActor::PH_I_CrPr() // actions & operations between two phisic prediction s
         pSyncObj->get_State(RecalculatedState);
         ////////////////////////////////////
     }
+    else
+    {
+        if (Level().InterpolationDisabled() || PHGetSyncItemsNumber() != m_States.size() ||
+            m_u16NumBones != m_States.size())
+        {
+            m_States.clear();
+            CrPr_SetActivated(false);
+            return;
+        }
+
+        for (u16 i = 0; i < m_u16NumBones; ++i)
+            PHGetSyncItem(i)->get_State(m_States[i]);
+    }
 }
 
 void CActor::PH_A_CrPr()
@@ -1180,7 +1207,18 @@ void CActor::PH_A_CrPr()
 //	if (!m_bHasUpdate) return;
 //	m_bHasUpdate = false;
     if (!CrPr_IsActivated()) return;
-    if (!g_Alive()) return;
+    if (!g_Alive())
+    {
+        if (PHGetSyncItemsNumber() == m_States.size() && m_u16NumBones == m_States.size())
+        {
+            for (u16 i = 0; i < m_u16NumBones; ++i)
+                PHGetSyncItem(i)->set_State(m_States[i]);
+        }
+
+        m_States.clear();
+        CrPr_SetActivated(false);
+        return;
+    }
     ////////////////////////////////////
     CPHSynchronize* pSyncObj = nullptr;
     pSyncObj = PHGetSyncItem(0);
@@ -1535,7 +1573,6 @@ void CActor::save(NET_Packet& output_packet)
     output_packet.w_u32(m_statMoneySpent);
     output_packet.w_float(m_statDistanceMeters);
     output_packet.w_u32(m_statHeadshots);
-    OnDeathStatSavedToGame();
     output_packet.w_u32(m_statDeaths);
     output_packet.w_u32(m_statHelpWounded);
 
@@ -1585,7 +1622,7 @@ void CActor::load(IReader& input_packet)
         m_statMoneySpent = input_packet.r_u32();
         m_statDistanceMeters = input_packet.r_float();
         m_statHeadshots = input_packet.r_u32();
-        OnDeathStatLoadedFromSave(input_packet.r_u32());
+        m_statDeaths = input_packet.r_u32();
         m_statHelpWounded = input_packet.r_u32();
     }
     else
@@ -1594,7 +1631,7 @@ void CActor::load(IReader& input_packet)
         m_statMoneySpent = 0;
         m_statDistanceMeters = 0.0f;
         m_statHeadshots = 0;
-        OnDeathStatLoadedFromSave(0);
+        m_statDeaths = 0;
         m_statHelpWounded = 0;
     }
     m_isMoneyStatInitialized = true;

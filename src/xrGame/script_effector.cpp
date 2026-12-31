@@ -28,7 +28,7 @@ bool CScriptEffector::process(SPPInfo *pp)
 
 void CScriptEffector::Add()
 {
-    if (g_actor)
+    if (Actor())
     {
         Actor()->Cameras().AddPPEffector(this);
     }
@@ -36,7 +36,7 @@ void CScriptEffector::Add()
 
 void CScriptEffector::Remove()
 {
-    if (g_actor)
+    if (Actor())
     {
         Actor()->Cameras().RemovePPEffector(m_tEffectorType);
     }

@@ -20,7 +20,7 @@ string64 PacketName[] = {
     "M_RELOAD_GAME",
     "M_SAVE_GAME",
     "M_SAVE_PACKET_OBJECTS",
-    "M_SWITCH_DISTANCE",
+    "RESERVED",
     "M_GAMEMESSAGE",
     "M_EVENT_PACK",
     "M_CLIENT_CONNECT_RESULT",

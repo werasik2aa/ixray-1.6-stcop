@@ -3,6 +3,7 @@
 #include "client_id.h"
 #include "../xrEngine/AI/alife_space.h"
 #include <limits>
+#include <algorithm>
 
 #pragma pack(push,1)
 
@@ -143,6 +144,7 @@ public:
 
     void construct(const void* data, unsigned size)
                     {
+                        r_limit = 0;
                         B.data.resize(size);
                         memcpy(B.data.data(), data, size);
                     }
@@ -151,11 +153,20 @@ public:
     u32 r_pos;
     u32 timeReceive;
     bool w_allow;
+private:
+    u32 r_limit = 0;
+    IC u32 r_end() const
+    {
+        const u32 size = u32(B.data.size());
+        return r_limit ? std::min(size, r_limit) : size;
+    }
+    u32 r_stringZ_size();
+
 public:
     NET_Packet():inistream(nullptr),r_pos(0),timeReceive(0),w_allow(true) {}
     // writing - main
-    IC void write_start() { B.data.clear(); INI_W(move_begin());}
-    IC void w_begin(u16 type) { B.data.clear(); w_u16(type);}
+    IC void write_start() { r_limit = 0; B.data.clear(); INI_W(move_begin());}
+    IC void w_begin(u16 type) { r_limit = 0; B.data.clear(); w_u16(type);}
 
     struct W_guard{
         bool* guarded;
@@ -326,15 +337,20 @@ public:
     u32 r_begin(u16& type);
     void r_seek(u32 pos);
     u32 r_tell();
+    IC void r_set_limit(u32 end)
+    {
+        R_ASSERT(!end || (end >= r_pos && end <= r_end()));
+        r_limit = end;
+    }
 
     IC void r(void* p, u32 count)
     {
         R_ASSERT(inistream==NULL);
         VERIFY(p && count);
-        R_ASSERT(r_pos <= B.data.size() && count <= B.data.size() - r_pos);
+        R_ASSERT(r_pos <= r_end() && count <= r_end() - r_pos);
         CopyMemory(p,B.data.data() + r_pos,count);
         r_pos += count;
-        VERIFY(r_pos<=B.data.size());
+        VERIFY(r_pos <= r_end());
     }
     bool r_eof();
     u32 r_elapsed();

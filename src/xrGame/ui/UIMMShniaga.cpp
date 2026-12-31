@@ -103,7 +103,7 @@ void CUIMMShniaga::InitShniaga(CUIXml& xml_doc, const char* path)
     else {
         if (IsGameTypeSingle()) {
             VERIFY(Actor());
-            if (g_actor && !Actor()->g_Alive())
+            if (Actor() && !Actor()->g_Alive())
                 CreateList(m_buttons, xml_doc, "menu_main_single_dead");
             else
                 CreateList(m_buttons, xml_doc, "menu_main_single");

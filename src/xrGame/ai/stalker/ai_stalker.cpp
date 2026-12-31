@@ -360,7 +360,7 @@ void CAI_Stalker::LookAtActor(CBoneInstance* HeadBone, float Weight)
 {
     const static bool EnableLook = EngineExternal()[EEngineExternalGame::EnableNPCLookAtActor];
 
-    if (!EnableLook || !m_bHeadRotate || !g_Alive() || wounded() || !g_actor)
+    if (!EnableLook || !m_bHeadRotate || !g_Alive() || wounded() || !Actor())
     {
         HeadLookOrientation.set(0.f, 0.f, 0.f);
         HeadLookTime = u32(-1);
@@ -375,14 +375,14 @@ void CAI_Stalker::LookAtActor(CBoneInstance* HeadBone, float Weight)
         HeadLookTime = Device.dwTimeGlobal;
 
         Fvector TargetOrientation = {0.f, 0.f, 0.f};
-        if (Weight > 0.f && g_actor->Position().distance_to_sqr(Position()) <= 16.f && memory().visual().visible_right_now(g_actor))
+        if (Weight > 0.f && Actor()->Position().distance_to_sqr(Position()) <= 16.f && memory().visual().visible_right_now(Actor()))
         {
-            Fvector ActorLookPosition = g_actor->cam_FirstEye()->Position();
-            if (!g_actor->HUDview())
+            Fvector ActorLookPosition = Actor()->cam_FirstEye()->Position();
+            if (!Actor()->HUDview())
             {
                 Fmatrix ActorHead;
-                PKinematics(g_actor->Visual())->Bone_GetAnimPos(ActorHead, u16(g_actor->m_head), u8(-1), false);
-                ActorHead.mulA_43(g_actor->XFORM());
+                PKinematics(Actor()->Visual())->Bone_GetAnimPos(ActorHead, u16(Actor()->m_head), u8(-1), false);
+                ActorHead.mulA_43(Actor()->XFORM());
                 ActorLookPosition = ActorHead.c;
             }
 

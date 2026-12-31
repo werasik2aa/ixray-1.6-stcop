@@ -36,12 +36,7 @@ public:
     void save_game(NET_Packet &net_packet, ClientID sender) override;
     bool load_game(NET_Packet &net_packet, ClientID sender) override;
     void reload_game(NET_Packet &net_packet, ClientID sender) override;
-    void switch_distance(NET_Packet &net_packet, ClientID sender) override;
     bool CanHaveFriendlyFire() override {return false;}
-    void teleport_object(NET_Packet &packet, ALife::_OBJECT_ID id) override;
-    void add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id) override;
-    void remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id) override;
-    void remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id) override;
     bool custom_sls_default() override {return !!m_alife_simulator;}
     void sls_default() override;
     shared_str level_name(const shared_str &server_options) const override;

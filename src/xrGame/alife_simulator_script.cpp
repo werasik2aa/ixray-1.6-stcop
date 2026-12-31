@@ -234,21 +234,33 @@ void kill_entity1(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster)
 
 void add_in_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
 {
+    if (OnClient())
+        return;
+
     alife->add_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeIn);
 }
 
 void add_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
 {
+    if (OnClient())
+        return;
+
     alife->add_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeOut);
 }
 
 void remove_in_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
 {
+    if (OnClient())
+        return;
+
     alife->remove_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeIn);
 }
 
 void remove_out_restriction(CALifeSimulator *alife, CSE_ALifeMonsterAbstract *monster, ALife::_OBJECT_ID id)
 {
+    if (OnClient())
+        return;
+
     alife->remove_restriction(monster->ID,id,RestrictionSpace::eRestrictorTypeOut);
 }
 

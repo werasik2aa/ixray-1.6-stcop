@@ -80,8 +80,7 @@ void CEntity::Die(CObject* who)
     VERIFY(m_registered_member);
     m_registered_member = false;
 
-    if (OnServer())
-        Level().seniority_holder().team(g_Team()).squad(g_Squad()).group(g_Group()).unregister_member(this);
+    Level().seniority_holder().team(g_Team()).squad(g_Squad()).group(g_Group()).unregister_member(this);
 }
 
 //обновление состояния
@@ -268,7 +267,6 @@ void CEntity::KillEntity(ALife::_OBJECT_ID whoID, bool bypass_actor_check /*AVO:
         }
 #endif // MASTER_GOLD
 
-        ActorEntity->RegisterPlayerDeath();
         ActorEntity->use_HolderEx(nullptr, true);
         ActorEntity->callback(GameObject::eActorBeforeDeath)(whoID);
         return;

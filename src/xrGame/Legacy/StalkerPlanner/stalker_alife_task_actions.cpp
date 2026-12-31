@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "stalker_alife_task_actions.h"
+#include "Actor.h"
 #include "ai/stalker/ai_stalker.h"
 #include "ai/trader/ai_trader.h"
 #include "inventory_item.h"
@@ -82,7 +83,7 @@ void CStalkerActionSolveZonePuzzle::initialize()
         object().movement().set_body_state(eBodyStateStand);
         object().movement().set_movement_type(eMovementTypeStand);
         object().movement().set_mental_state(eMentalStateDanger);
-        object().sight().setup(CSightAction(g_actor,true));
+        object().sight().setup(CSightAction(Actor(),true));
 //		object().sight().setup						(CSightAction(SightManager::eSightTypeCurrentDirection));
 #	else
 //		object().movement().set_mental_state		(eMentalStateDanger);
@@ -126,7 +127,7 @@ void CStalkerActionSolveZonePuzzle::execute()
         object().CObjectHandler::set_goal(eObjectActionIdle,object().best_weapon());
 #else
 #	if 1
-//		object().throw_target					(g_actor->Position(), g_actor);
+//		object().throw_target					(Actor()->Position(), Actor());
 //		if (object().throw_enabled()) {
     //			object().CObjectHandler::set_goal	(eObjectActionFire1,object().inventory().ItemFromSlot(GRENADE_SLOT));
 //			return;
@@ -258,8 +259,8 @@ void CStalkerActionSmartTerrain::execute()
     object().movement().set_body_state(eBodyStateStand);
     object().movement().set_movement_type(eMovementTypeStand);
     object().movement().set_mental_state(eMentalStateDanger);
-    object().sight().setup(CSightAction(g_actor,true));
-    object().throw_target(g_actor->Position(), g_actor);
+    object().sight().setup(CSightAction(Actor(),true));
+    object().throw_target(Actor()->Position(), Actor());
     if (object().throw_enabled()) {
         object().CObjectHandler::set_goal(eObjectActionFire1,object().inventory().ItemFromSlot(GRENADE_SLOT));
         return;

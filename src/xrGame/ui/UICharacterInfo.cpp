@@ -415,7 +415,7 @@ void CUICharacterInfo::UpdateRelation()
         return;
     }
 
-    if (g_actor == nullptr || Actor()->ID() == m_ownerID || !hasOwner())
+    if (Actor() == nullptr || Actor()->ID() == m_ownerID || !hasOwner())
     {
         if (m_icons[eRelationCaption])
         m_icons[eRelationCaption]->Show(false);

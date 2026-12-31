@@ -294,11 +294,11 @@ void LevelInspector::DrawLevelGraphStreaming()
 
     u32 selectedId = u32(-1);
     u32 selectedNeighbors[4] = { u32(-1), u32(-1), u32(-1), u32(-1) };
-    if (m_flags.test(ESF_DRAW_SELECTION) && m_selection_flags.test(ESLF_LG) && RQR.r_count() && !RQ.valid() && g_actor != nullptr)
+    if (m_flags.test(ESF_DRAW_SELECTION) && m_selection_flags.test(ESLF_LG) && RQR.r_count() && !RQ.valid() && Actor() != nullptr)
     {
         Fvector searchPosition;
         searchPosition.mad(RD.start, RD.dir, RD.range + .1f);
-        selectedId = graph.vertex(g_actor->ai_location().level_vertex_id(), searchPosition);
+        selectedId = graph.vertex(Actor()->ai_location().level_vertex_id(), searchPosition);
         if (graph.valid_vertex_id(selectedId))
         {
             Fvector position = graph.vertex_position(selectedId);

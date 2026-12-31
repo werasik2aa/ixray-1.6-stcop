@@ -1396,7 +1396,7 @@ void RenderHUDAdjustManager()
     if (imgui_hud_adjust_manager.is_initialized == false)
         return;
 
-    if (!g_actor)
+    if (!Actor())
         return;
 
     if (!g_player_hud)

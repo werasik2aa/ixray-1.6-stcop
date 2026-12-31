@@ -174,7 +174,7 @@ void NET_Packet::r_seek(u32 pos)
 {
     INI_ASSERT(r_seek)
     // Seeking to the end is valid: scripts rewind empty packets with r_seek(0).
-    R_ASSERT(pos <= B.data.size());
+    R_ASSERT(pos <= r_end());
     r_pos = pos;
 }
 
@@ -187,19 +187,19 @@ u32 NET_Packet::r_tell()
 bool NET_Packet::r_eof()
 {
     INI_ASSERT(r_eof)
-    return (r_pos>=B.data.size());
+    return r_pos >= r_end();
 }
 
 u32 NET_Packet::r_elapsed()
 {
     INI_ASSERT(r_elapsed)
-    return (B.data.size()-r_pos);
+    return r_pos <= r_end() ? r_end() - r_pos : 0;
 }
 
 void NET_Packet::r_advance(u32 size)
 {
     INI_ASSERT(r_advance)
-    R_ASSERT(r_pos <= B.data.size() && size <= B.data.size() - r_pos);
+    R_ASSERT(r_pos <= r_end() && size <= r_end() - r_pos);
     r_pos += size;
 }
 
@@ -427,27 +427,51 @@ void NET_Packet::r_sdir(Fvector& A)
     A.mul(s);
 }
 
+u32 NET_Packet::r_stringZ_size()
+{
+    const u32 remaining = r_elapsed();
+    if (remaining)
+    {
+        const auto* data = B.data.data() + r_pos;
+        const auto* end = static_cast<const BYTE*>(memchr(data, 0, remaining));
+        if (end)
+            return u32(end - data) + 1;
+    }
+
+    // A malformed object string must not consume the next object's chunk.
+    r_pos = r_end();
+    return 0;
+}
+
 void NET_Packet::r_stringZ(LPSTR S)
 {
     if (!inistream)
     {
-        const char* data = (const char*)(B.data.data() + r_pos);
-        size_t len = xr_strlen(data);
-        r(S, (u32)len + 1);
+        const u32 size = r_stringZ_size();
+        if (size)
+            r(S, size);
+        else
+            S[0] = 0;
     }
     else
-    {
-        inistream->r_string(S, 4096);//???
-    }
+        inistream->r_string(S, 4096);
 }
 
 void NET_Packet::r_stringZ(xr_string& dest)
 {
     if (!inistream)
     {
-        dest = (const char*)(B.data.data() + r_pos);
-        r_advance(u32(dest.size()+1));
-    }else{
+        const u32 size = r_stringZ_size();
+        if (!size)
+        {
+            dest.clear();
+            return;
+        }
+        dest = reinterpret_cast<const char*>(B.data.data() + r_pos);
+        r_advance(size);
+    }
+    else
+    {
         string4096 buff;
         inistream->r_string(buff, sizeof(buff));
         dest = buff;
@@ -458,9 +482,17 @@ void NET_Packet::r_stringZ(shared_str& dest)
 {
     if (!inistream)
     {
-        dest = (const char*)(B.data.data() + r_pos);
-        r_advance(dest.size()+1);
-    }else{
+        const u32 size = r_stringZ_size();
+        if (!size)
+        {
+            dest = "";
+            return;
+        }
+        dest = reinterpret_cast<const char*>(B.data.data() + r_pos);
+        r_advance(size);
+    }
+    else
+    {
         string4096 buff;
         inistream->r_string(buff, sizeof(buff));
         dest = buff;
@@ -471,12 +503,12 @@ void NET_Packet::skip_stringZ()
 {
     if (!inistream)
     {
-        const char* data = (const char*)(B.data.data() + r_pos);
-        u32 len = xr_strlen(data);
-        r_advance(len + 1);
-    } else {
-        inistream->skip_stringZ();
+        const u32 size = r_stringZ_size();
+        if (size)
+            r_advance(size);
     }
+    else
+        inistream->skip_stringZ();
 }
 
 void NET_Packet::r_matrix(Fmatrix& M)
@@ -502,8 +534,14 @@ void NET_Packet::r_stringZ_s(LPSTR string, u32 const size)
         return;
     }
 
-    const char* data = (const char*)(B.data.data() + r_pos);
-    u32 length = xr_strlen(data);
-    R_ASSERT2((length + 1) <= size, "buffer overrun");
-    r(string, length + 1);
+    const u32 length = r_stringZ_size();
+    if (!length)
+    {
+        if (size)
+            string[0] = 0;
+        return;
+    }
+
+    R_ASSERT2(length <= size, "buffer overrun");
+    r(string, length);
 }

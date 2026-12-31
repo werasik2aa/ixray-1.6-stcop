@@ -2033,7 +2033,7 @@ bool CScriptGameObject::SetWorldObjectBoneVisibility(const char* boneName, bool 
 // FFx0001 ++
 void CScriptGameObject::SetActorSleepiness(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorSleepiness(value);
     }
@@ -2042,7 +2042,7 @@ void CScriptGameObject::SetActorSleepiness(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorSatiety(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorSatiety(value);
     }
@@ -2051,7 +2051,7 @@ void CScriptGameObject::SetActorSatiety(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorThirst(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorThirst(value);
     }
@@ -2060,7 +2060,7 @@ void CScriptGameObject::SetActorThirst(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorHealth(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorHealth(value);
     }
@@ -2069,7 +2069,7 @@ void CScriptGameObject::SetActorHealth(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorPower(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorPower(value);
     }
@@ -2078,7 +2078,7 @@ void CScriptGameObject::SetActorPower(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorRadiation(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorRadiation(value);
     }
@@ -2087,7 +2087,7 @@ void CScriptGameObject::SetActorRadiation(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorPsyHealth(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorPsyHealth(value);
     }
@@ -2096,7 +2096,7 @@ void CScriptGameObject::SetActorPsyHealth(float value)
 // FFx0001 ++
 void CScriptGameObject::SetActorMorale(float value)
 {
-    if (CActor* obj = g_actor)
+    if (CActor* obj = Actor())
     {
         obj->SetActorMorale(value);
     }

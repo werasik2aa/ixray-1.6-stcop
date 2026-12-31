@@ -1802,6 +1802,8 @@ void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)
 
     ////////////////////////////////////////////////////
     tNetPacket.r_u16(m_u16NumItems);
+    m_BoneDataSize = 0;
+    m_DeadBodyData.clear();
 
     if (!m_u16NumItems) return;
 
@@ -1824,13 +1826,25 @@ void CSE_ALifeCreatureActor::UPDATE_Read(NET_Packet &tNetPacket)
 
         return;
     }
-    ////////////// Import dead body ////////////////////
-    Msg("A mi ni hera tut ne chitaem (m_u16NumItems == %d)",m_u16NumItems);
+    if (tNetPacket.r_eof())
     {
-        m_BoneDataSize = tNetPacket.r_u8();
-        u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
-        tNetPacket.r(m_DeadBodyData, BodyDataSize);
+        m_u16NumItems = 0;
+        return;
     }
+
+    m_BoneDataSize = tNetPacket.r_u8();
+    const u32 bodySize = DeadBodyBoundsSize + u32(m_BoneDataSize) * m_u16NumItems;
+    if (bodySize > tNetPacket.r_elapsed() || m_u16NumItems > MaxDeadBodyBones ||
+        m_BoneDataSize != DeadBodyBoneSize)
+    {
+        tNetPacket.r_advance(std::min(bodySize, tNetPacket.r_elapsed()));
+        m_u16NumItems = 0;
+        m_BoneDataSize = 0;
+        return;
+    }
+
+    m_DeadBodyData.resize(bodySize);
+    tNetPacket.r(m_DeadBodyData.data(), bodySize);
 }
 void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
 {
@@ -1842,11 +1856,17 @@ void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
     tNetPacket.w_float(fRadiation);
     tNetPacket.w_u8(weapon);
     ////////////////////////////////////////////////////
-    tNetPacket.w_u16(m_u16NumItems);
-    if (!m_u16NumItems)
+    u16 count = m_u16NumItems;
+    const u32 bodySize = DeadBodyBoundsSize + u32(m_BoneDataSize) * count;
+    if (count > 1 && (count > MaxDeadBodyBones || m_DeadBodyData.size() < bodySize ||
+        m_BoneDataSize != DeadBodyBoneSize))
+        count = 0;
+
+    tNetPacket.w_u16(count);
+    if (!count)
         return;
 
-    if (m_u16NumItems == 1)
+    if (count == 1)
     {
         tNetPacket.w_u8(m_AliveState.enabled);
 
@@ -1865,12 +1885,8 @@ void CSE_ALifeCreatureActor::UPDATE_Write(NET_Packet &tNetPacket)
 
         return;
     }
-    ////////////// Export dead body ////////////////////
-    {
-        tNetPacket.w_u8(m_BoneDataSize);
-        u32 BodyDataSize = 24 + m_BoneDataSize*m_u16NumItems;
-        tNetPacket.w(m_DeadBodyData, BodyDataSize);
-    }
+    tNetPacket.w_u8(m_BoneDataSize);
+    tNetPacket.w(m_DeadBodyData.data(), bodySize);
 }
 
 void CSE_ALifeCreatureActor::STATE_Serialize(ISaveObject& Object)
@@ -1916,8 +1932,22 @@ void CSE_ALifeCreatureActor::UPDATE_Serialize(ISaveObject& Object)
             BEGIN_CHUNK(Object,"CSE_ALifeCreatureActor::UPDATE::m_u16NumItems::dead_body")
             {
                 Object << m_BoneDataSize;
-                VERIFY(m_BoneDataSize <= 1024);
                 Object << m_DeadBodyData;
+                if (!Object.IsSave())
+                {
+                    const u32 bodySize = DeadBodyBoundsSize + u32(m_BoneDataSize) * m_u16NumItems;
+                    if (m_u16NumItems > MaxDeadBodyBones || m_DeadBodyData.size() < bodySize ||
+                        m_BoneDataSize != DeadBodyBoneSize)
+                    {
+                        m_u16NumItems = 0;
+                        m_BoneDataSize = 0;
+                        m_DeadBodyData.clear();
+                    }
+                    else
+                    {
+                        m_DeadBodyData.resize(bodySize);
+                    }
+                }
             }
         }
     }

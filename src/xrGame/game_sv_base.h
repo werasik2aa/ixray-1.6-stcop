@@ -169,7 +169,6 @@ public:
     virtual void save_game(NET_Packet &net_packet, ClientID sender);
     virtual bool load_game(NET_Packet &net_packet, ClientID sender);
     virtual void reload_game(NET_Packet &net_packet, ClientID sender);
-    virtual void switch_distance(NET_Packet &net_packet, ClientID sender);
 
                 void AddDelayedEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender);
                 void ProcessDelayedEvent();
@@ -180,10 +179,6 @@ public:
 
     virtual bool isFriendlyFireEnabled() {return false;}
     virtual bool CanHaveFriendlyFire() = 0;
-    virtual void teleport_object(NET_Packet &packet, ALife::_OBJECT_ID id);
-    virtual void add_restriction(NET_Packet &packet, ALife::_OBJECT_ID id);
-    virtual void remove_restriction(NET_Packet &packet, ALife::_OBJECT_ID id);
-    virtual void remove_all_restrictions(NET_Packet &packet, ALife::_OBJECT_ID id);
     virtual bool custom_sls_default() {return false;}
     virtual void sls_default() {}
     virtual shared_str level_name(const shared_str &server_options) const;

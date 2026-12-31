@@ -124,6 +124,7 @@ private:
 
 public:
     IC ALife::_OBJECT_ID killer_id() const {return m_killer_id;};
+    IC bool registered_member() const { return m_registered_member; }
 
 public:
     virtual void on_before_change_team();

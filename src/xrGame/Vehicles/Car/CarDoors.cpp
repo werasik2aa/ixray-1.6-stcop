@@ -3159,11 +3159,11 @@ void drag_callback(void* ptr)
     if (Device.Paused()) return;
     if (!g_pGameLevel) return;
     if (!g_pGameLevel->CurrentEntity()) return;
-    if (!g_actor) return;
+    if (!Actor()) return;
 
     Sleep(150);
 
-    if (!g_pGameLevel || !g_pGameLevel->CurrentEntity() || !g_actor) return;
+    if (!g_pGameLevel || !g_pGameLevel->CurrentEntity() || !Actor()) return;
     CCar* pCar = smart_cast<CCar*>(Level().Objects.net_Find(CarId));
     if (!pCar || pCar->getDestroy()) return;
 
@@ -3181,7 +3181,7 @@ CCar::SDoor* CCar::GetNearestDoor(Fvector look_pos, Fvector look_dir, bool speci
     // the local actor sitting in this car: the occupant still needs the door
     // toggle, and a NULL result there falls through to Exit() and throws the
     // actor out instead of closing the aimed door.
-    const bool LocalActorInside = g_actor != nullptr && g_actor->GetCar() == this;
+    const bool LocalActorInside = Actor() != nullptr && Actor()->GetCar() == this;
     if (!LocalActorInside && pInput->iGetAsyncKeyState(SDL_SCANCODE_LSHIFT))
     {
         if (!special)
@@ -3190,7 +3190,7 @@ CCar::SDoor* CCar::GetNearestDoor(Fvector look_pos, Fvector look_dir, bool speci
             bool HasPick = Level().ObjectSpace.RayPick(look_pos, look_dir, 1.5f, collide::rqtObject, RQ, Level().CurrentControlEntity());
             if (HasPick && !RQ.IsStatic() && RQ.GetDynamic() == this)
             {
-                if (!Owner() && m_pPhysicsShell && g_actor)
+                if (!Owner() && m_pPhysicsShell && Actor())
                 {
                     if (!drag_activated)
                         thread_spawn(drag_callback,"drag_callback",0,reinterpret_cast<void*>(static_cast<size_t>(ID())));
@@ -4000,7 +4000,7 @@ void CCar::RecalculateExitPosition(CActor* actor)
 
 CCar::SDoor* GNearestDoor(CCar* pcar, xr_map<u16,CCar::SDoor> &doors, bool SkipBusyGroups)
 {
-    if (!pcar || !g_actor)
+    if (!pcar || !Actor())
         return nullptr;
 
     Fvector center;

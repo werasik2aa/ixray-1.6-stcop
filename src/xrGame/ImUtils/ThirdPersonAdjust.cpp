@@ -125,7 +125,7 @@ void Render3rdAdjust()
         return;
     }
 
-    if (!g_actor)
+    if (!Actor())
     {
         return;
     }

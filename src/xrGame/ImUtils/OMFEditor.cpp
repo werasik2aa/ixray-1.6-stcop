@@ -1616,7 +1616,7 @@ void RenderToolsOMFEditorWindow()
     }
 
     ImUtils::Viewer::CPrimaryEditorContextGuard editorContext;
-    CActor* actor = g_pGameLevel != nullptr && ai().get_alife() != nullptr && g_actor != nullptr ? Actor() : nullptr;
+    CActor* actor = g_pGameLevel != nullptr && ai().get_alife() != nullptr ? Actor() : nullptr;
     CInventoryItem* active = actor != nullptr && actor->GetfHealth() > 0.001f ? actor->inventory().ActiveItem() : nullptr;
     CHudItem* hud_item = active != nullptr ? active->cast_hud_item() : nullptr;
     attachable_hud_item* item = hud_item != nullptr && g_player_hud != nullptr ? hud_item->HudItemData() : nullptr;

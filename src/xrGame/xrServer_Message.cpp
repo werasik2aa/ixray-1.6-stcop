@@ -208,12 +208,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             CL->net_Ready = true;
         }
         break;
-        case M_SWITCH_DISTANCE:
-        {
-            if (SV_Client && sender == SV_Client->ID)
-                game->switch_distance(P, sender);
-        }
-        break;
         case M_CHANGE_LEVEL:
         {
             if (game->change_level(P, sender))

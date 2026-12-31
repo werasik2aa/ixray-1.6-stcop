@@ -18,7 +18,7 @@
 #include "game_level_cross_table.h"
 #include "detail_path_manager.h"
 #include "patrol_path_manager.h"
-#include "xrMessages.h"
+#include "alife_simulator.h"
 #include "ai_object_location.h"
 #include "Creature.h"
 #include "location_manager.h"
@@ -328,15 +328,12 @@ bool CMovementManager::actual_all() const
 
 void CMovementManager::teleport(u32 game_vertex_id)
 {
-    NET_Packet net_packet;
-    GameGraph::_GRAPH_ID _game_vertex_id = (GameGraph::_GRAPH_ID)game_vertex_id;
-    u32 _level_vertex_id = ai().game_graph().vertex(_game_vertex_id)->level_vertex_id();
-    Fvector position = ai().game_graph().vertex(_game_vertex_id)->level_point();
-    object().u_EventGen(net_packet,GE_TELEPORT_OBJECT,object().ID());
-    net_packet.w(&_game_vertex_id,sizeof(_game_vertex_id));
-    net_packet.w(&_level_vertex_id,sizeof(_level_vertex_id));
-    net_packet.w_vec3(position);
-    Level().Send(net_packet,net_flags(true,true));
+    if (OnClient() || !ai().get_alife())
+        return;
+
+    const auto id = GameGraph::_GRAPH_ID(game_vertex_id);
+    const auto* vertex = ai().game_graph().vertex(id);
+    ai().alife().teleport_object(object().ID(), id, vertex->level_vertex_id(), vertex->level_point());
 }
 
 void CMovementManager::clear_path()
