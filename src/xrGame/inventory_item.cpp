@@ -434,9 +434,18 @@ void CInventoryItem::Repair()
             weapon->SwitchState(CWeapon::eIdle);
     }
 
+    xrServer* server = Level().Server;
+    CSE_Abstract* entity = server->ID_to_entity(object_id());
+    if (!entity)
+        return;
+    if (CSE_ALifeInventoryItem* item = entity->cast_inventory_item())
+        item->m_fCondition = 1.f;
+    if (CSE_ALifeItemWeapon* weapon = entity->cast_item_weapon())
+        weapon->misfire = 0;
+
     NET_Packet P;
     CGameObject::u_EventGen(P, GE_REPAIR_ITEM, object_id());
-    CGameObject::u_EventSend(P);
+    server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
 }
 
 void CInventoryItem::Hit(SHit* pHDS)

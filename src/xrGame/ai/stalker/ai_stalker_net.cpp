@@ -288,7 +288,7 @@ void CAI_Stalker::OnAnimationChangeTorso(const MotionID& motionID, bool mix, boo
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
         packet.w_u32(data.IDX);
-        Level().Server->game->u_EventSend(packet);
+        Level().SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
     }
 }
 
@@ -309,7 +309,7 @@ void CAI_Stalker::OnAnimationChangeHead(const MotionID& motionID, bool mix, bool
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
         packet.w_u32(data.IDX);
-        Level().Server->game->u_EventSend(packet);
+        Level().SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
     }
 }
 
@@ -331,7 +331,7 @@ void CAI_Stalker::OnAnimationChangeLegs(const MotionID& motionID, bool mix, bool
         packet.w_u16(data.id.idx);
         packet.w_u16(data.id.slot);
         packet.w_u32(data.IDX);
-        Level().Server->game->u_EventSend(packet);
+        Level().SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
     }
 }
 
@@ -361,7 +361,7 @@ void CAI_Stalker::OnAnimationChangeScript(u8 boneID, const MotionID& motionID, b
         packet.w_u8(data.boneID);
         packet.w_u8(data.AnimationCtrl);
         packet.w_matrix(*target_matrix);
-        Level().Server->game->u_EventSend(packet);
+        Level().SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
     }
 }
 

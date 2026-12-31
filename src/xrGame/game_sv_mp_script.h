@@ -23,7 +23,7 @@ public:
 
     virtual void OnPlayerKillPlayer(ClientID id_killer, ClientID id_killed){}
     void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P) override {} //игрок получил Hit
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) override {return true;} // true=allow ownership, false=denied
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override {return true;} // true=allow ownership, false=denied
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override {}
 
 protected:

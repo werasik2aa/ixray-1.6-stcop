@@ -103,10 +103,7 @@ bool CNVG::NVGSwitch(bool state)
     NET_Packet P;
     u_EventGen(P, GE_DEVICE_SWITCH, ID());
     P.w_bool(state);
-    if (OnClient())
-        u_EventSend(P, net_flags(true, true));
-    else if (IClient* host = Level().Server->GetServerClient())
-        Level().Server->SendBroadcast(host->ID, P, net_flags(true, true));
+    Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
     return true;
 }
 
@@ -123,12 +120,18 @@ void CNVG::OnEvent(NET_Packet& P, u16 type)
         if (!getReady() || getDestroy())
             return;
 
-        bool state = P.r_bool();
+        if (P.r_elapsed() != sizeof(u8) + sizeof(ALife::_OBJECT_ID))
+            return;
+        u8 state = P.r_u8();
+        if (state > 1)
+            return;
+
         const ALife::_OBJECT_ID ownerID = P.r_object_id();
-        CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
-        if (actor && actor->ID() == ownerID && actor->g_Alive())
+        CObject* parent = H_Parent();
+        CInventoryOwner* owner = parent ? parent->cast_inventory_owner() : nullptr;
+        if (owner && parent->ID() == ownerID)
         {
-            if (state && (!IsNvgEquiped() || !actor->inventory().InSlot(this) ||
+            if (state && (!IsNvgEquiped() || !owner->inventory().InSlot(this) ||
                 (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
                 state = false;
 
@@ -139,8 +142,7 @@ void CNVG::OnEvent(NET_Packet& P, u16 type)
         NET_Packet response;
         u_EventGen(response, GE_DEVICE_SWITCH, ID());
         response.w_bool(IsNvgEnabled());
-        if (IClient* host = Level().Server->GetServerClient())
-            Level().Server->SendBroadcast(host->ID, response, net_flags(true, true));
+        Level().SendBroadcast(Level().GetClientID(), response, net_flags(true, true));
         return;
     }
 

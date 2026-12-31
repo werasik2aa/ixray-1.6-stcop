@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "TacticalFlashLaser.h"
 #include "HudTorchLight.h"
-#include "Actor.h"
+#include "InventoryOwner.h"
 #include "Inventory.h"
 #include "Level.h"
 #include "xrServer.h"
@@ -88,18 +88,10 @@ bool CTacticalFlashLaser::Switch(u8 flags, u8 mask)
 
     NET_Packet P;
     u_EventGen(P, GE_DEVICE_SWITCH, ID());
-    if (OnServer())
-    {
-        P.w_u8(LightFlags());
-        if (IClient* host = Level().Server->GetServerClient())
-            Level().Server->SendBroadcast(host->ID, P, net_flags(true, true));
-    }
-    else
-    {
-        P.w_u8(flags);
+    P.w_u8(OnServer() ? LightFlags() : flags);
+    if (OnClient())
         P.w_u8(mask);
-        u_EventSend(P, net_flags(true, true));
-    }
+    Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
     return true;
 }
 
@@ -111,25 +103,28 @@ void CTacticalFlashLaser::OnEvent(NET_Packet& P, u16 type)
         return;
     }
 
-    const u8 flags = P.r_u8();
     if (OnClient())
     {
-        ApplyLights(flags);
+        ApplyLights(P.r_u8());
         return;
     }
 
-    if (!getReady() || getDestroy())
+    if (!getReady() || getDestroy() || P.r_elapsed() != 2 * sizeof(u8) + sizeof(ALife::_OBJECT_ID))
         return;
 
+    const u8 flags = P.r_u8();
     const u8 mask = P.r_u8();
+    if (!mask || mask > eBoth || (flags & ~mask))
+        return;
+
     const ALife::_OBJECT_ID ownerID = P.r_object_id();
     CInventoryItem* root = AttachRoot();
     CObject* parent = root != this ? root->object().H_Parent() : nullptr;
-    CActor* actor = parent ? parent->cast_actor() : nullptr;
-    if (actor && actor->ID() == ownerID && actor->g_Alive())
+    CInventoryOwner* owner = parent ? parent->cast_inventory_owner() : nullptr;
+    if (owner && parent->ID() == ownerID)
     {
-        const bool equipped = (root->cast_helmet() && actor->inventory().InSlot(root)) ||
-            (root->cast_weapon() && actor->inventory().ActiveItem() == root);
+        const bool equipped = (root->cast_helmet() && owner->inventory().InSlot(root)) ||
+            (root->cast_weapon() && owner->inventory().ActiveItem() == root);
         if (Switch(equipped ? flags : 0, mask))
             return;
     }
@@ -137,8 +132,7 @@ void CTacticalFlashLaser::OnEvent(NET_Packet& P, u16 type)
     NET_Packet response;
     u_EventGen(response, GE_DEVICE_SWITCH, ID());
     response.w_u8(LightFlags());
-    if (IClient* host = Level().Server->GetServerClient())
-        Level().Server->SendBroadcast(host->ID, response, net_flags(true, true));
+    Level().SendBroadcast(Level().GetClientID(), response, net_flags(true, true));
 }
 
 void CTacticalFlashLaser::SwitchLaser(bool status)

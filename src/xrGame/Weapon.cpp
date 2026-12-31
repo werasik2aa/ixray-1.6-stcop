@@ -1533,11 +1533,19 @@ void CWeapon::SyncAddonState()
     if (!g_pGameLevel || !Level().Server || !getReady() || getDestroy())
         return;
 
+    xrServer* server = Level().Server;
+    CSE_Abstract* entity = server->ID_to_entity(ID());
+    CSE_ALifeItemWeapon* weapon = entity ? entity->cast_item_weapon() : nullptr;
+    if (!weapon)
+        return;
+
+    weapon->m_addon_flags.assign(m_flagsAddOnState);
+    weapon->cur_scope = m_cur_scope;
     NET_Packet P;
     u_EventGen(P, GE_ADDON_CHANGE, ID());
     P.w_u8(m_flagsAddOnState);
     P.w_u8(m_cur_scope);
-    u_EventSend(P);
+    server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
 }
 
 void CWeapon::net_Import(NET_Packet& P)
@@ -5725,7 +5733,7 @@ void CWeapon::UnloadChamber(bool spawn_ammo)
                 P.w_object_id(box.first);
                 P.w_u16(box.second);
             }
-            CGameObject::u_EventSend(P);
+            Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
         }
     }
 

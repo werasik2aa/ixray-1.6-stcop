@@ -9,6 +9,8 @@
 
 #include "ParticlesObject.h"
 #include "xrMessages.h"
+#include "Level.h"
+#include "xrServer.h"
 
 static constexpr float BREAK_POWER = 5.0f;
 
@@ -74,11 +76,11 @@ void CBottleItem::Hit(SHit* pHDS)
     if (pHDS->damage()>BREAK_POWER)
     {
         //Generate Expode event
-        if (Local())
+        if (OnServer() && Local())
         {
             NET_Packet P;
             u_EventGen(P,GE_GRENADE_EXPLODE,ID());
-            u_EventSend(P);
+            Level().SendBroadcast(P, net_flags(true, true));
         }
     }
 }

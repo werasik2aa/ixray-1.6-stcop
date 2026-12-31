@@ -520,6 +520,8 @@ public:
     bool DecompressPacket(NET_Packet& P);
     void SendPlayerState();
     virtual void Send(NET_Packet& P, u32 dwFlags=NET_SEND_RELIABLE, u32 dwTimeout=0);
+    void SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags = NET_SEND_RELIABLE);
+    void SendBroadcast(NET_Packet& P, u32 dwFlags = NET_SEND_RELIABLE);
 
     void g_cl_Spawn(const char* name, u8 rp, u16 flags, Fvector pos); // only ask server
     void clobject_Spawn(CSE_Abstract* E); // server reply/command spawning

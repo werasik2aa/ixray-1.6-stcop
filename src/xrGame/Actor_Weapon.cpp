@@ -12,6 +12,7 @@
 #include "Weapon.h"
 #include "map_manager.h"
 #include "Level.h"
+#include "xrServer.h"
 #include "CharacterPhysicsSupport.h"
 #include "EffectorShot.h"
 #include "WeaponMagazined.h"
@@ -272,19 +273,30 @@ void CActor::SetCantRunState(bool bDisable)
     {
         NET_Packet P;
         u_EventGen(P, GEG_PLAYER_DISABLE_SPRINT, ID());
-        P.w_s8(bDisable?1:-1);
-        u_EventSend(P);
+        P.w_s8(bDisable ? 1 : -1);
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+        const ClientID owner(GetNetID());
+        if (owner.value() != u32(-1) && owner != Level().GetClientID())
+            Level().Server->SendTo(owner, P, net_flags(true, true));
     }
 }
 void CActor::SetWeaponHideState(u16 State, bool bSet)
 {
-    if (g_Alive() && (OnServer() || Level().CurrentControlEntity() == this))
+    if ((g_Alive() || (OnServer() && !bSet)) && (OnServer() || Level().CurrentControlEntity() == this))
     {
         NET_Packet P;
         u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, ID());
         P.w_u16(State);
-        P.w_u8(u8(bSet));
-        u_EventSend(P);
+        P.w_bool(bSet);
+        if (OnServer())
+        {
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
+            const ClientID owner(GetNetID());
+            if (owner.value() != u32(-1) && owner != Level().GetClientID())
+                Level().Server->SendTo(owner, P, net_flags(true, true));
+        }
+        else
+            Level().SendBroadcast(P, net_flags(true, true));
     }
 }
 

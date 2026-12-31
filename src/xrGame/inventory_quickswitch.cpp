@@ -166,7 +166,10 @@ bool CInventory::ActivateNextItemInActiveSlot()
         R_ASSERT(res);
         current_item->object().u_EventGen(P, GEG_PLAYER_ITEM2RUCK, current_item->object().H_Parent()->ID());
         P.w_object_id(current_item->object().ID());
-        current_item->object().u_EventSend(P);
+        if (OnServer())
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
+        else
+            current_item->object().u_EventSend(P);
     }
 
     res = Slot(m_iActiveSlot, new_item);
@@ -174,12 +177,18 @@ bool CInventory::ActivateNextItemInActiveSlot()
     new_item->object().u_EventGen(P, GEG_PLAYER_ITEM2SLOT, new_item->object().H_Parent()->ID());
     P.w_object_id(new_item->object().ID());
     P.w_u16(m_iActiveSlot);
-    new_item->object().u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        new_item->object().u_EventSend(P);
 
     //activate
     new_item->object().u_EventGen(P, GEG_PLAYER_ACTIVATE_SLOT, new_item->object().H_Parent()->ID());
     P.w_u16(m_iActiveSlot);
-    new_item->object().u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        new_item->object().u_EventSend(P);
 
     //	Msg( "Weapon change" );
     return true;

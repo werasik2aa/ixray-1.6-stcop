@@ -11,6 +11,7 @@
 #include "../xrEngine/LightAnimLibrary.h"
 #include "../xrEngine/EngineAPI.h"
 #include "Level.h"
+#include "xrServer.h"
 #include "game_cl_base.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrEngine/xr_collide_form.h"
@@ -1764,7 +1765,7 @@ void CAnomalyZone::SwitchZoneState(EZoneState new_state)
         NET_Packet P;
         u_EventGen(P,GE_ZONE_STATE_CHANGE,ID());
         P.w_u8(u8(new_state));
-        u_EventSend(P);
+        Level().SendBroadcast(P, net_flags(true, true));
     }
 
     m_iPreviousStateTime = m_iStateTime = 0;
@@ -2001,10 +2002,7 @@ void CAnomalyZone::UpdateOnOffState()
 void CAnomalyZone::GoDisabledState()
 {
     //switch to disable
-    NET_Packet P;
-    u_EventGen(P,GE_ZONE_STATE_CHANGE,ID());
-    P.w_u8(u8(eZoneStateDisabled));
-    u_EventSend(P);
+    SwitchZoneState(eZoneStateDisabled);
 
     for (SZoneObjectInfo& info : m_ObjectInfoMap)
         exit_Zone(info);
@@ -2015,11 +2013,7 @@ void CAnomalyZone::GoDisabledState()
 
 void CAnomalyZone::GoEnabledState()
 {
-        //switch to idle
-        NET_Packet P;
-        u_EventGen(P,GE_ZONE_STATE_CHANGE,ID());
-        P.w_u8(u8(eZoneStateIdle));
-        u_EventSend(P);
+    SwitchZoneState(eZoneStateIdle);
 }
 
 bool CAnomalyZone::feel_touch_on_contact(CObject *O)

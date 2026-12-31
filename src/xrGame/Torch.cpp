@@ -129,14 +129,6 @@ void CTorch::Switch(bool light_on)
             return;
         torch->m_active = m_switched_on;
 
-        if (IClient* host = server->GetServerClient())
-        {
-            NET_Packet P;
-            u_EventGen(P, GE_DEVICE_SWITCH, ID());
-            P.w_bool(m_switched_on);
-            server->SendBroadcast(host->ID, P, net_flags(true));
-        }
-        return;
     }
 
     if (!getReady())
@@ -145,7 +137,7 @@ void CTorch::Switch(bool light_on)
     NET_Packet P;
     u_EventGen(P, GE_DEVICE_SWITCH, ID());
     P.w_bool(light_on);
-    u_EventSend(P, net_flags(true, true));
+    Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
 }
 
 void CTorch::OnEvent(NET_Packet& P, u16 type)
@@ -161,13 +153,19 @@ void CTorch::OnEvent(NET_Packet& P, u16 type)
         if (!getReady() || getDestroy())
             return;
 
-        bool state = P.r_bool();
+        if (P.r_elapsed() != sizeof(u8) + sizeof(ALife::_OBJECT_ID))
+            return;
+        u8 state = P.r_u8();
+        if (state > 1)
+            return;
+
         const ALife::_OBJECT_ID ownerID = P.r_object_id();
-        CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+        CObject* parent = H_Parent();
+        CInventoryOwner* owner = parent ? parent->cast_inventory_owner() : nullptr;
         const bool previous = m_switched_on;
-        if (actor && actor->ID() == ownerID && actor->g_Alive())
+        if (owner && parent->ID() == ownerID)
         {
-            if (state && (!actor->inventory().InSlot(this) ||
+            if (state && (!owner->inventory().InSlot(this) ||
                 (IPowerManager::IsAllow() && IPowerManager::GetLeftPowerValue() <= 0.f)))
                 state = false;
 
@@ -177,13 +175,10 @@ void CTorch::OnEvent(NET_Packet& P, u16 type)
         // Switch sends a changed state. Otherwise return the authoritative value.
         if (previous == m_switched_on)
         {
-            if (IClient* host = Level().Server->GetServerClient())
-            {
-                NET_Packet response;
-                u_EventGen(response, GE_DEVICE_SWITCH, ID());
-                response.w_bool(m_switched_on);
-                Level().Server->SendBroadcast(host->ID, response, net_flags(true));
-            }
+            NET_Packet response;
+            u_EventGen(response, GE_DEVICE_SWITCH, ID());
+            response.w_bool(m_switched_on);
+            Level().SendBroadcast(Level().GetClientID(), response, net_flags(true, true));
         }
         return;
     }

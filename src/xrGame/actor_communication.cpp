@@ -126,7 +126,7 @@ void CActor::AddGameNews(GAME_NEWS_DATA& news_data, bool broadcast)
         P.w_s32(news_data.show_time);
         P.w_s32(news_data.m_type);
         P.w(&news_data.tex_rect, sizeof(Frect));
-        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
+        Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
     }
 
     if (this == Actor() && CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd && CurrentGameUI()->PdaMenu())

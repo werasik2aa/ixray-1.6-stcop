@@ -1205,14 +1205,6 @@ void game_cl_Deathmatch::OnPlayerFlagsChanged(game_PlayerState* ps)
     pActor->conditions().SetCanBeHarmedState(!ps->testFlag(GAME_PLAYER_FLAG_INVINCIBLE));
 }
 
-void game_cl_Deathmatch::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT_ID ID_what)
-{
-    NET_Packet P;
-    u_EventGen(P, GE_OWNERSHIP_TAKE_MP_FORCED, ID_who);
-    P.w_object_id(ID_what);
-    u_EventSend(P);
-}
-
 const shared_str game_cl_Deathmatch::GetTeamMenu(s16 team)
 {
     return TEAM0_MENU;

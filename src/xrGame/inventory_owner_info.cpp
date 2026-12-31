@@ -10,6 +10,7 @@
 #include <string_view>
 #include "GameObject.h"
 #include "xrMessages.h"
+#include "xrServer.h"
 #include "ai_space.h"
 #include "ai_debug.h"
 #include "alife_simulator.h"
@@ -54,18 +55,16 @@ void CInventoryOwner::OnEvent(NET_Packet& P, u16 type)
     break;
     case GE_INFO_TRANSFER:
     {
-        if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8))
+        if (P.r_elapsed() < 3)
             break;
 
-        P.r_object_id(); // Legacy source object ID.
         const char* text = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-        const char* end = static_cast<const char*>(memchr(text, 0, P.r_elapsed() - 1));
-        if (!end || end == text)
+        if (memchr(text, 0, P.r_elapsed() - 1) != text + P.r_elapsed() - 2)
             break;
 
         shared_str info_id;
         P.r_stringZ(info_id);
-        const bool add_info = P.r_u8() != 0;
+        const bool add_info = P.r_bool();
 
         CInventoryOwner* owner = this;
         if (IsGameTypeSingle() && cast_actor())
@@ -186,11 +185,33 @@ void CInventoryOwner::TransferInfo(shared_str info_id, bool add_info) const
         return;
 
     NET_Packet P;
+    if (OnServer() && IsGameTypeSingle() && ai().get_alife() && object == Actor())
+    {
+        // Shared story information belongs to registry 0, not to a network actor ID.
+        xrServer* server = Level().Server;
+        IClient* host = server->GetServerClient();
+        if (!host || server->GetClientsCount() <= 1)
+            return;
+
+        P.w_begin(M_SERVER_INFO_PORTIONS);
+        P.w_u8(add_info ? 0 : 2);
+        P.w_stringZ(info_id);
+        P.w_u64(Level().GetGameTime());
+        server->SendBroadcast(host->ID, P, net_flags(true, true));
+        return;
+    }
+
     CGameObject::u_EventGen(P, GE_INFO_TRANSFER, object->ID());
-    P.w_object_id(object->ID());
     P.w_stringZ(info_id);
-    P.w_u8(add_info);
-    Level().Send(P, net_flags(true, true));
+    P.w_bool(add_info);
+    if (OnServer())
+    {
+        xrServer* server = Level().Server;
+        if (IClient* host = server->GetServerClient())
+            server->SendBroadcast(host->ID, P, net_flags(true, true));
+    }
+    else
+        Level().Send(P, net_flags(true, true));
 }
 bool CInventoryOwner::HasInfo(shared_str info_id) const
 {

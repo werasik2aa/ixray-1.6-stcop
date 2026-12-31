@@ -633,7 +633,7 @@ bool game_sv_TeamDeathmatch::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *item)
                 CSE_Abstract *e_child_item = m_server->ID_to_entity(item->children.back());
                 if (e_child_item)
                 {
-                    if (!OnTouch(actor->ID, e_child_item->ID, false))
+                    if (!OnTouch(actor->ID, e_child_item->ID))
                     {
                         NET_Packet P;
                         u_EventGen(P,GE_OWNERSHIP_REJECT, item->ID);
@@ -736,7 +736,7 @@ void game_sv_TeamDeathmatch::OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *item
 }
 
 
-bool game_sv_TeamDeathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
+bool game_sv_TeamDeathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {
     CSE_ActorMP *e_who = smart_cast<CSE_ActorMP*>(m_server->ID_to_entity(eid_who));
     if (!e_who)

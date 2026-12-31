@@ -74,7 +74,7 @@ namespace
             Packet.w_u8(LoadedAmmo->ChamberType);
             Packet.w_u16(LoadedAmmo->ChamberCount);
         }
-        CGameObject::u_EventSend(Packet, net_flags(true, true));
+        Level().SendBroadcast(Level().GetClientID(), Packet, net_flags(true, true));
     }
 }
 
@@ -970,7 +970,7 @@ void CWeaponMagazined::UnloadMagazine(bool spawn_ammo)
             P.w_object_id(_it->first);
             P.w_u16(_it->second);
         }
-        CGameObject::u_EventSend(P);
+        Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
     }
 
     if (GetState() == eIdle)

@@ -490,7 +490,7 @@ void game_sv_ArtefactHunt::LoadTeams()
     LoadTeamData("artefacthunt_team2");
 }
 
-bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
+bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {
     CSE_Abstract* e_who = m_server->ID_to_entity(eid_who); VERIFY(e_who);
     CSE_Abstract* e_what = m_server->ID_to_entity(eid_what); VERIFY(e_what);
@@ -561,7 +561,7 @@ bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID 
             //---------------------------------------------------------------
         }
     }
-    return inherited::OnTouch(eid_who, eid_what, bForced);
+    return inherited::OnTouch(eid_who, eid_what);
 }
 
 void game_sv_ArtefactHunt::OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)

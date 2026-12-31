@@ -3,6 +3,7 @@
 #include "PhysicsShellHolder.h"
 #include "xrServer_Objects_ALife.h"
 #include "Level.h"
+#include "xrServer.h"
 #include "../xrPhysics/PHDefs.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "PHSynchronize.h"
@@ -330,9 +331,12 @@ void CPHSkeleton::RestoreNetState(CSE_PHSkeleton* po)
 
 void CPHSkeleton::ClearSavedBones()
 {
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_CLEAR_SAVED_BONES, PPhysicsShellHolder()->ID());
-    CGameObject::u_EventSend(P);
+    if (OnClient())
+        return;
+
+    CSE_Abstract* entity = Level().Server->ID_to_entity(PPhysicsShellHolder()->ID());
+    if (CSE_PHSkeleton* skeleton = smart_cast<CSE_PHSkeleton*>(entity))
+        skeleton->saved_bones.bones.clear();
 }
 
 void CPHSkeleton::ClearUnsplited()

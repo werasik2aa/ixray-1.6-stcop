@@ -1624,7 +1624,7 @@ void game_sv_CaptureTheArtefact::ReSpawnArtefacts()
 }
 
 // true=allow ownership, false=denied
-bool game_sv_CaptureTheArtefact::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced)
+bool game_sv_CaptureTheArtefact::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target)
 {
     CSE_ActorMP *e_who = smart_cast<CSE_ActorMP*>(m_server->ID_to_entity(eid_who));
 
@@ -1745,7 +1745,7 @@ bool game_sv_CaptureTheArtefact::OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *i
                 CSE_Abstract *e_child_item = m_server->ID_to_entity(item->children.back());
                 if (e_child_item)
                 {
-                    if (!OnTouch(actor->ID, e_child_item->ID, false))
+                    if (!OnTouch(actor->ID, e_child_item->ID))
                     {
                         NET_Packet P;
                         u_EventGen(P,GE_OWNERSHIP_REJECT, item->ID);

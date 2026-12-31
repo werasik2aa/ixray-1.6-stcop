@@ -90,7 +90,10 @@ void CUIActorMenuBase::SendEvent_ActivateSlot(u16 slot, ALife::_OBJECT_ID recipi
     NET_Packet P;
     CGameObject::u_EventGen(P, GEG_PLAYER_ACTIVATE_SLOT, recipient);
     P.w_u16(slot);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     clear_highlight_lists();
 }
 
@@ -109,7 +112,10 @@ void CUIActorMenuBase::SendEvent_Item2Slot(CInventoryItem* pItem, ALife::_OBJECT
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2SLOT, recipient);
     P.w_object_id(pItem->object().ID());
     P.w_u16(slot_id);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     clear_highlight_lists();
 
     PlaySnd(eItemToSlot);
@@ -129,7 +135,10 @@ void CUIActorMenuBase::SendEvent_Item2Belt(CInventoryItem* pItem, ALife::_OBJECT
     NET_Packet P;
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2BELT, recipient);
     P.w_object_id(pItem->object().ID());
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     clear_highlight_lists();
 
     PlaySnd(eItemToBelt);
@@ -149,7 +158,10 @@ void CUIActorMenuBase::SendEvent_Item2Ruck(CInventoryItem* pItem, ALife::_OBJECT
     NET_Packet P;
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2RUCK, recipient);
     P.w_object_id(pItem->object().ID());
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     clear_highlight_lists();
 
     PlaySnd(eItemToRuck);
@@ -169,7 +181,10 @@ void CUIActorMenuBase::SendEvent_Item_Eat(CInventoryItem* pItem, ALife::_OBJECT_
     NET_Packet P;
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM_EAT, recipient);
     P.w_object_id(pItem->object().ID());
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     clear_highlight_lists();
 }
 
@@ -329,7 +344,10 @@ void CUIActorMenuBase::UnloadWeapon(CWeaponMagazined* pWpn)
     NET_Packet P;
     CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, pWpn->ID());
     P.w_u8(0);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
 }
 
 void CUIActorMenuBase::UnloadWeaponItem(CWeaponMagazined* pWpn)
@@ -340,7 +358,10 @@ void CUIActorMenuBase::UnloadWeaponItem(CWeaponMagazined* pWpn)
     NET_Packet P;
     CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, pWpn->ID());
     P.w_u8(2); // Magazine and chamber.
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
 }
 
 void CUIActorMenuBase::AppendMissingActorBagItems()

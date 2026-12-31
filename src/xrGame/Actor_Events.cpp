@@ -326,7 +326,7 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             packet.w_object_id(id);
             if (type == GEG_PLAYER_ITEM2SLOT)
                 packet.w_u16(slot);
-            Level().Server->SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
+            Level().SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
         }
     }
     break;

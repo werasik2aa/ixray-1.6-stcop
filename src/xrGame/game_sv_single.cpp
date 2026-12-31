@@ -405,7 +405,7 @@ void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
     signal_Syncronize();
 }
 
-bool game_sv_Single::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
+bool game_sv_Single::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {
     CSE_Abstract* e_who = m_server->ID_to_entity(eid_who); VERIFY(e_who);
     CSE_Abstract* e_what = m_server->ID_to_entity(eid_what); VERIFY(e_what);

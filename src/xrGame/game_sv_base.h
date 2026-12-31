@@ -149,7 +149,7 @@ public:
     virtual bool OnPreCreate(CSE_Abstract* E) {return true;}
     virtual void OnCreate(ALife::_OBJECT_ID id_who) {}
     virtual void OnPostCreate(ALife::_OBJECT_ID id_who) {}
-    virtual bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) = 0; // true=allow ownership, false=denied
+    virtual bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) = 0; // true=allow ownership, false=denied
     virtual void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) = 0;
     virtual bool OnActivate(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) {return true;}
 

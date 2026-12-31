@@ -373,6 +373,14 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
         pIItem->m_ItemCurrPlace.type = eItemPlaceUndefined;
     }
 
+    if (!IsGameTypeSingle() && pIItem->cast_weapon())
+    {
+        const u16 slot = pIItem->CurrPlace() == eItemPlaceSlot ?
+            pIItem->CurrSlot() : InventoryResolveSidearmEquipSlot(pIItem);
+        if (ItemFromSlot(slot))
+            pIItem->m_ItemCurrPlace.type = eItemPlaceRuck;
+    }
+
     bool result = false;
     switch (pIItem->m_ItemCurrPlace.type)
     {
@@ -1021,7 +1029,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
         }break;
 
         case kDETECTOR:
-            break; // The device requests its visibility through GE_WPN_STATE_CHANGE.
+            break; // The device requests its visibility through GE_DEVICE_SWITCH.
         case kWPN_NEXT:
         case kWPN_RELOAD:
         case kWPN_FIRE:
@@ -1650,7 +1658,10 @@ bool CInventory::ClientEat(CInventoryItem* pIItem)
     NET_Packet P;
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM_EAT, pIItem->parent_id());
     P.w_object_id(pIItem->object().ID());
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
     return true;
 }
 

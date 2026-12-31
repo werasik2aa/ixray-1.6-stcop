@@ -902,7 +902,8 @@ void game_sv_Deathmatch::CheckItem(game_PlayerState* ps, CInventoryItem* pItem, 
                 u_EventGen(P, GE_ADDON_CHANGE, pWeapon->ID());
                 P.w_u8(NewAddons);
                 P.w_u8(pSWeapon ? pSWeapon->cur_scope : 0);
-                u_EventSend(P);
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
+                m_server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
             }
         }
         //---------------------------------------------------
@@ -1488,7 +1489,7 @@ void game_sv_Deathmatch::StartAnomalies(int AnomalySet)
 #endif
 }
 
-bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced)
+bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what)
 {
     CSE_Abstract* e_who = m_server->ID_to_entity(eid_who); VERIFY(e_who);
     CSE_Abstract* e_what = m_server->ID_to_entity(eid_what); VERIFY(e_what);
@@ -1497,47 +1498,8 @@ bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID ei
     if (A)
     {
         // Actor touches something
-        CSE_ALifeItemWeapon* W = e_what->cast_item_weapon();
-        if (W)
-        {
-            // Weapon
-            auto& C = A->children;
-            u8 slot = W->get_slot();
-            for (auto it : C)
-            {
-                CSE_Abstract* Et = m_server->ID_to_entity(it);
-                if (!Et)
-                {
-                    continue;
-                }
-                CSE_ALifeItemWeapon* T = Et->cast_item_weapon();
-                if (!T)
-                {
-                    continue;
-                }
-                if (slot == T->get_slot())
-                {
-                    if (bForced)
-                    {
-                        // We've found same slot occupied - disallow ownership
-                        //-----------------------------------------------------
-                        NET_Packet P;
-                        u_EventGen(P,GE_OWNERSHIP_REJECT,eid_who);
-                        P.w_object_id(T->ID);
-                        Level().Send(P,net_flags(true,true));
-                        //-----------------------------------------------------
-                        u_EventGen(P,GE_OWNERSHIP_TAKE,eid_who);
-                        P.w_object_id(eid_what);
-                        Level().Send(P,net_flags(true,true));
-                        //-----------------------------------------------------
-                    }
-                    return false;
-                }
-            }
-
-            // Weapon slot empty - ownership OK
+        if (e_what->cast_item_weapon())
             return true;
-        }
 
         CSE_ALifeItemAmmo* pIAmmo = e_what->cast_item_ammo();
         if (pIAmmo)
@@ -1577,7 +1539,7 @@ bool game_sv_Deathmatch::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID ei
                         CSE_Abstract *e_child_item = m_server->ID_to_entity(e_what->children.back());
                         if (e_child_item)
                         {
-                            if (!OnTouch(eid_who, e_child_item->ID, false))
+                            if (!OnTouch(eid_who, e_child_item->ID))
                             {
                                 NET_Packet P;
                                 u_EventGen(P,GE_OWNERSHIP_REJECT,e_what->ID);

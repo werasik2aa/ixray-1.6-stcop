@@ -13,6 +13,7 @@
 #include "../xrScripts/script_engine.h"
 #include "AI_PhraseDialogManager.h"
 #include "xrServer_Objects_ALife_Monsters.h"
+#include "xrServer.h"
 #include "alife_registry_wrappers.h"
 #include "relation_registry.h"
 #include "ai_object_location.h"
@@ -880,10 +881,19 @@ void CInventoryOwner::set_money(u32 amount, bool bSendEvent)
     if (bSendEvent)
     {
         CGameObject* object = cast_game_object();
+        xrServer* server = Level().Server;
+        CSE_ALifeTraderAbstract* trader = smart_cast<CSE_ALifeTraderAbstract*>(server->ID_to_entity(object->ID()));
+        if (!trader)
+        {
+            Msg("! [Server] GE_MONEY: object [%u] is not a trader", object->ID());
+            return;
+        }
+
+        trader->m_dwMoney = m_money;
         NET_Packet packet;
         object->u_EventGen(packet, GE_MONEY, object->ID());
         packet.w_u32(m_money);
-        object->u_EventSend(packet);
+        server->SendBroadcast(Level().GetClientID(), packet, net_flags(true, true));
     }
 }
 
@@ -904,11 +914,14 @@ void CInventoryOwner::deadbody_can_take(bool status)
 
     m_deadbody_can_take = status;
 
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_INV_OWNER_STATUS, object_id());
-    P.w_u8((m_deadbody_can_take) ? 1 : 0);
-    P.w_u8((m_deadbody_closed) ? 1 : 0);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+    {
+        if (CSE_ALifeTraderAbstract* owner = smart_cast<CSE_ALifeTraderAbstract*>(Level().Server->ID_to_entity(object_id())))
+        {
+            owner->m_deadbody_can_take = m_deadbody_can_take;
+            owner->m_deadbody_closed = m_deadbody_closed;
+        }
+    }
 }
 
 void CInventoryOwner::deadbody_closed(bool status)
@@ -920,9 +933,12 @@ void CInventoryOwner::deadbody_closed(bool status)
 
     m_deadbody_closed = status;
 
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_INV_OWNER_STATUS, object_id());
-    P.w_u8((m_deadbody_can_take) ? 1 : 0);
-    P.w_u8((m_deadbody_closed) ? 1 : 0);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+    {
+        if (CSE_ALifeTraderAbstract* owner = smart_cast<CSE_ALifeTraderAbstract*>(Level().Server->ID_to_entity(object_id())))
+        {
+            owner->m_deadbody_can_take = m_deadbody_can_take;
+            owner->m_deadbody_closed = m_deadbody_closed;
+        }
+    }
 }

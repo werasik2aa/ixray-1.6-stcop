@@ -128,7 +128,7 @@ public:
     virtual void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P) override; //игрок получил Hit
     virtual void OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS);
 
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
 
     bool OnPreCreate(CSE_Abstract* E) override;

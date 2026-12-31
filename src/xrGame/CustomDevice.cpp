@@ -308,9 +308,9 @@ void CCustomDevice::SwitchState(u8 S)
     {
         // Visibility is authoritative; only the holder requests a transition.
         NET_Packet P;
-        u_EventGen(P, GE_WPN_STATE_CHANGE, ID());
+        u_EventGen(P, GE_DEVICE_SWITCH, ID());
         P.w_u8(S);
-        u_EventSend(P);
+        Level().SendBroadcast(Level().GetClientID(), P, net_flags(true));
         SetNextState(S);
         if (S == eHidden)
             OnStateSwitch(S);
@@ -324,10 +324,14 @@ void CCustomDevice::SwitchState(u8 S)
 
 void CCustomDevice::OnEvent(NET_Packet& P, u16 type)
 {
-    if (type == GE_WPN_STATE_CHANGE && OnServer() &&
-        P.r_elapsed() == sizeof(u8) + sizeof(ALife::_OBJECT_ID))
+    if (type == GE_DEVICE_SWITCH && OnServer())
     {
+        if (P.r_elapsed() != sizeof(u8) + sizeof(ALife::_OBJECT_ID))
+            return;
+
         const u8 state = P.r_u8();
+        if (state != eShowing && state != eHiding && state != eHidden)
+            return;
         const ALife::_OBJECT_ID owner_id = P.r_object_id();
         CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
         if (!actor || actor->ID() != owner_id || !Level().Server || actor->GetNetID() == u32(-1))

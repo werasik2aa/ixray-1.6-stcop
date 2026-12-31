@@ -77,8 +77,7 @@ enum EClientConnectResult : u8
 enum {
     GE_RESPAWN,
     GE_OWNERSHIP_TAKE, // DUAL: Client request for ownership of an item
-    GE_OWNERSHIP_TAKE_MP_FORCED,
-    GE_OWNERSHIP_REJECT, // DUAL: Client request ownership rejection
+    GE_OWNERSHIP_REJECT = 3, // DUAL: Client request ownership rejection
     GE_TRANSFER_AMMO, // DUAL: Take ammo out of weapon for our weapon
     GE_HIT, //
     GE_DIE, //
@@ -180,7 +179,7 @@ enum {
     GE_INPUT_ACTION = 90, // client -> server: u16 action, u8 pressed
     GE_TELEKINESIS_PARTICLES = 91, // server -> client: bool active, particle section
     GE_REPAIR_ITEM_REQUEST = 92, // client -> server: mechanic and item IDs
-    GE_DEVICE_SWITCH = 93, // torch/NVG: bool; tactical: flags + request mask, reply flags
+    GE_DEVICE_SWITCH = 93, // torch/NVG: bool; detector: state request; tactical: flags + mask, reply flags
     GE_ATTACHMENT_TAKE = 94, // destination entity, attachment ID, bone
 
     GE_FORCEDWORD = u32(-1)

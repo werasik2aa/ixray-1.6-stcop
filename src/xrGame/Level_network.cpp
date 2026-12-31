@@ -253,6 +253,25 @@ void CLevel::Send(NET_Packet& P, u32 dwFlags, u32 dwTimeout)
     IPureClient::Send(P, dwFlags, dwTimeout);
 }
 
+void CLevel::SendBroadcast(ClientID exclude, NET_Packet& P, u32 dwFlags)
+{
+    if (IsDemoPlay())
+        return;
+
+    if (!Server)
+    {
+        IPureClient::Send(P, dwFlags);
+        return;
+    }
+
+    Server->SendBroadcast(exclude, P, dwFlags);
+}
+
+void CLevel::SendBroadcast(NET_Packet& P, u32 dwFlags)
+{
+    SendBroadcast(BroadcastCID, P, dwFlags);
+}
+
 void CLevel::net_Update()
 {
     if (IsDemoPlay())

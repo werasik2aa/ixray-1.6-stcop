@@ -164,7 +164,7 @@ CSE_Abstract* xrServer::GetInventoryOwner(CSE_Abstract* entity, CSE_Abstract* fo
     return nullptr;
 }
 
-void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced)
+void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent)
 {
     if (!g_pGameLevel)
         return;
@@ -194,16 +194,11 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_O
             return;
     }
 
-    if (!game->OnTouch(id_parent, id_entity, bForced))
+    if (!game->OnTouch(id_parent, id_entity))
         return;
 
     e_entity->ID_Parent = id_parent;
     e_parent->children.push_back(id_entity);
-    if (bForced)
-    {
-        const u16 Type = GE_OWNERSHIP_TAKE;
-        P.w_seek(sizeof(u16) + sizeof(u32), &Type, sizeof(Type));
-    }
     SendBroadcast(BroadcastCID, P, net_flags(true, true, false, true));
 }
 

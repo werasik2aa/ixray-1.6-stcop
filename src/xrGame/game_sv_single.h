@@ -22,7 +22,7 @@ public:
     void OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender) override;
     void OnPlayerConnect(ClientID id_who) override;
     void OnPlayerConnectFinished(ClientID id_who) override;
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
 
     // Main

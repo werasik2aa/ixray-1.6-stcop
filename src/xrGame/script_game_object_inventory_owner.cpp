@@ -494,16 +494,25 @@ void CScriptGameObject::MakeItemActive(CScriptGameObject* pItem)
     {
         CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2RUCK, owner->object_id());
         P.w_object_id(item_in_slot->object().ID());
-        CGameObject::u_EventSend(P);
+        if (OnServer())
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
+        else
+            CGameObject::u_EventSend(P);
     }
     CGameObject::u_EventGen(P, GEG_PLAYER_ITEM2SLOT, owner->object_id());
     P.w_object_id(item->object().ID());
     P.w_u16(slot);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
 
     CGameObject::u_EventGen(P, GEG_PLAYER_ACTIVATE_SLOT, owner->object_id());
     P.w_u16(slot);
-    CGameObject::u_EventSend(P);
+    if (OnServer())
+        Level().OnMessage(P.B.data.data(), P.B.data.size());
+    else
+        CGameObject::u_EventSend(P);
 
 }
 

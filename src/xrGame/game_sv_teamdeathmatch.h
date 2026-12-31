@@ -72,7 +72,7 @@ public:
                 bool OnTouchItem(CSE_ActorMP *actor, CSE_Abstract *item);
                 void OnDetachItem(CSE_ActorMP *actor, CSE_Abstract *item);
 
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
 
     virtual void OnObjectEnterTeamBase(ALife::_OBJECT_ID id, u16 zone_team);

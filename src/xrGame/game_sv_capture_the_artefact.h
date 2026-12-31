@@ -251,7 +251,7 @@ public:
     void OnPlayerHitPlayer(ALife::_OBJECT_ID id_hitter, ALife::_OBJECT_ID id_hitted, NET_Packet& P) override;
     virtual void OnPlayerHitPlayer_Case(game_PlayerState* ps_hitter, game_PlayerState* ps_hitted, SHit* pHitS);
 
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target, bool bForced = false) override; // true=allow ownership, false=denied
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override; // true=allow ownership, false=denied
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override;
     bool OnActivate(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_target) override;
     void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender) override;

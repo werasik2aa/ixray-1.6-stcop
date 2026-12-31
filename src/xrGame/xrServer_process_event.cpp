@@ -68,60 +68,28 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
     P.r_u16(type);
     destination = P.r_object_id();
 
-    if (type == GE_OBJECT_DESTROY)
-        return; // Only the server may remove an ALife replica.
-
     CSE_Abstract* receiver = ID_to_entity(destination);
-    const bool fromHost = SV_Client && sender == SV_Client->ID;
-    if (receiver && fromHost)
-        receiver->OnEvent(P, type, timestamp, sender);
-
     switch (type)
     {
+        case GE_OBJECT_DESTROY:
+            break; // Server-generated event, never handled as a request.
         case GE_DEVICE_SWITCH:
         {
-            if (fromHost || !receiver || !SV_Client || !g_pGameLevel)
+            if (!receiver || !receiver->cast_inventory_item() || !g_pGameLevel)
                 break;
 
-            CSE_ALifeItemTorch* torch = smart_cast<CSE_ALifeItemTorch*>(receiver);
-            const bool tactical = receiver->m_tClassID == TEXT2CLSID("W_FL_LS");
-            if (!torch && !tactical && receiver->m_tClassID != CLSID_IITEM_NIGHT_VISION)
-                break;
-
-            if (P.r_elapsed() != (tactical ? 2 * sizeof(u8) : sizeof(u8)))
-                break;
-
-            const u32 payload = P.r_tell();
-            const u8 enabled = P.r_u8();
-            if (enabled > (tactical ? 3 : 1))
-                break;
-
-            if (tactical)
-            {
-                const u8 mask = P.r_u8();
-                if (!mask || mask > 3 || (enabled & ~mask))
-                    break;
-            }
-
-            CSE_Abstract* owner = tactical ? GetInventoryOwner(receiver) : ID_to_entity(receiver->ID_Parent);
+            CSE_Abstract* owner = GetInventoryOwner(receiver);
             xrClientData* client = owner ? owner->owner : nullptr;
             if (!client || client->ID != sender || client->owner != owner)
                 break;
             if (!client->net_Accepted || !client->flags.bConnected)
                 break;
 
+            if (P.r_elapsed() < sizeof(u8) || P.r_elapsed() > 2 * sizeof(u8))
+                break;
+
             P.w_object_id(owner->ID);
-            P.r_seek(payload);
-            Level().cl_Process_Event(destination, type, P);
-            break;
-        }
-        case GE_CLEAR_SAVED_BONES:
-        {
-            auto po = smart_cast<CSE_PHSkeleton*>(receiver);
-            if (po != nullptr)
-            {
-                po->saved_bones.bones.clear();
-            }
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
             break;
         }
         case GE_GAME_EVENT:
@@ -133,75 +101,17 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             game->AddDelayedEvent(P, game_event_type, timestamp, sender);
         }
         break;
-        case GE_REPAIR_ITEM:
-        {
-            if (!fromHost || !receiver || !P.r_eof())
-                break;
-
-            CSE_ALifeInventoryItem* item = receiver->cast_inventory_item();
-            if (!item)
-                break;
-
-            item->m_fCondition = 1.0f;
-            if (CSE_ALifeItemWeapon* weapon = smart_cast<CSE_ALifeItemWeapon*>(receiver))
-                weapon->misfire = 0;
-            SendBroadcast(SV_Client->ID, P, MODE);
-        }
-        break;
         case GE_WPN_STATE_CHANGE:
-        {
-            if (fromHost)
-            {
-                SendBroadcast(BroadcastCID, P, MODE);
-                break;
-            }
-
-            if (!receiver || !receiver->cast_item_detector() || !SV_Client || !g_pGameLevel ||
-                P.r_elapsed() != sizeof(u8))
-                break;
-
-            xrClientData* client = ID_to_client(sender);
-            if (!client || !client->flags.bConnected || !client->net_Ready || !client->net_Accepted ||
-                !client->owner || !smart_cast<CSE_ALifeCreatureActor*>(client->owner) ||
-                receiver->ID_Parent != client->owner->ID)
-                break;
-
-            const u8 state = P.r_u8();
-            if (state != CHUDState::eShowing && state != CHUDState::eHiding && state != CHUDState::eHidden)
-                break;
-
-            // The game thread verifies the actual equipped device and changes its HUD state.
-            P.w_object_id(client->owner->ID);
-            Level().OnMessage(P.B.data.data(), P.B.data.size());
+            if (receiver)
+                receiver->OnEvent(P, type, timestamp, sender);
+            SendBroadcast(BroadcastCID, P, MODE);
             break;
-        }
         case GE_INFO_TRANSFER:
         {
-            if (!receiver || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8))
-                break;
-
-            const ALife::_OBJECT_ID source = P.r_object_id();
-            const char* text = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-            const char* end = static_cast<const char*>(memchr(text, 0, P.r_elapsed() - 1));
-            if (!end || end == text)
-                break;
-
-            if (!fromHost)
-            {
-                xrClientData* client = ID_to_client(sender);
-                if (!client || !client->net_Accepted || !client->net_Ready || client->owner != receiver ||
-                    !smart_cast<CSE_ALifeCreatureActor*>(receiver) ||
-                    (source != destination && source != 0))
-                    break;
-            }
-
-            if (CInventoryOwner::IsLocalInfo(shared_str(text)))
-                break;
-
-            if (fromHost)
-                SendBroadcast(BroadcastCID, P, MODE);
-            else if (SV_Client)
-                SendTo(SV_Client->ID, P, MODE);
+            xrClientData* client = ID_to_client(sender);
+            if (g_pGameLevel && receiver && client && client->net_Accepted &&
+                client->net_Ready && client->owner == receiver)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             break;
         }
         case GEG_PLAYER_ATTACH_HOLDER:
@@ -220,7 +130,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 if (P.r_elapsed() != (attach ? sizeof(u8) : 0))
                     break;
 
-                if (fromHost || !SV_Client || !receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
+                if (!SV_Client || !g_pGameLevel || !receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
                     break;
 
                 xrClientData* client = ID_to_client(sender);
@@ -232,7 +142,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
                 // Keep the authenticated sender in the local game-thread event.
                 P.w_clientID(sender);
-                SendTo(SV_Client->ID, P, MODE);
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             }
             else if (P.r_eof())
             {
@@ -250,14 +160,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (P.r_elapsed() < 2 || P.r_elapsed() > 1 + sizeof(string32))
                 break;
 
-            const u32 position = P.r_tell();
             const u8 slot = P.r_u8();
             const char* section = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
             if (slot >= 4 || memchr(section, 0, P.r_elapsed()) != section + P.r_elapsed() - 1)
                 break;
 
-            P.r_seek(position);
-            Level().cl_Process_Event(destination, type, P);
+            if (g_pGameLevel)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             break;
         }
         case GEG_PLAYER_ITEM2SLOT:
@@ -265,66 +174,45 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GEG_PLAYER_ITEM2RUCK:
         {
             const u32 size = sizeof(ALife::_OBJECT_ID) + (type == GEG_PLAYER_ITEM2SLOT ? sizeof(u16) : 0);
-            if (!receiver || !SV_Client || P.r_elapsed() != size)
+            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != size)
                 break;
 
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
-                    break;
-            }
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL) break;
+
+            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                break;
 
             CSE_Abstract* item = ID_to_entity(P.r_object_id());
             if (!item || item->ID_Parent != destination || !item->cast_inventory_item())
                 break;
 
-            SendTo(SV_Client->ID, P, MODE);
-        }
-        break;
-        case GE_ZONE_STATE_CHANGE:
-        case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
-            SendBroadcast(BroadcastCID, P, MODE);
-            break;
-        case GE_GRENADE_EXPLODE:
-        {
-            if (fromHost || !smart_cast<CSE_ALifeHelicopter*>(receiver))
-                SendBroadcast(BroadcastCID, P, MODE);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case GE_WPN_UNLOAD_AMMO:
         {
-            if (!SV_Client || !receiver || !receiver->cast_item_weapon() || P.r_elapsed() != sizeof(u8) || P.r_u8() > 3)
+            if (!SV_Client || !g_pGameLevel || !receiver || !receiver->cast_item_weapon() || P.r_elapsed() != sizeof(u8) || P.r_u8() > 3)
                 break;
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->owner ||
-                    receiver->ID_Parent != CL->owner->ID)
-                    break;
-            }
-            SendTo(SV_Client->ID, P, MODE);
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL)
+                break;
+            if (!CL->net_Ready || !CL->net_Accepted || !CL->owner ||
+                receiver->ID_Parent != CL->owner->ID)
+                break;
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
-        case GEG_PLAYER_START_HUD_ANIMATOR:
-            if (fromHost && receiver && receiver->owner && !P.r_eof())
-                SendTo(receiver->owner->ID, P, MODE);
-            break;
-        case GE_WPN_UPDATE_AMMO:
-            if (fromHost && SV_Client)
-                SendBroadcast(SV_Client->ID, P, MODE);
-            break;
         case GEG_PLAYER_ACTIVATEARTEFACT:
         {
             if (!receiver || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
                 break;
 
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
-                    break;
-            }
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL)
+                break;
+            if (CL != SV_Client && (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver))
+                break;
 
             const ALife::_OBJECT_ID item_id = P.r_object_id();
             CSE_Abstract* item = ID_to_entity(item_id);
@@ -337,22 +225,22 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_INPUT_ACTION:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (!SV_Client || !CL || CL == SV_Client || !CL->net_Ready || !CL->net_Accepted ||
+            if (!CL || !CL->net_Ready || !CL->net_Accepted ||
                 CL->owner != receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver) ||
                 P.r_elapsed() != sizeof(u16) + sizeof(u8))
                 break;
 
             const u16 action = P.r_u16();
             const u8 pressed = P.r_u8();
-            if (action < kLASTACTION && pressed <= 1)
-                SendTo(SV_Client->ID, P, MODE);
+            if (g_pGameLevel && action < kLASTACTION && pressed <= 1)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case GE_INV_ACTION:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (CL && CL->owner && CL->net_Ready && CL->net_Accepted && CL->owner == receiver && SV_Client)
-                SendTo(SV_Client->ID, P, net_flags(true));
+            if (CL && CL->owner && CL->net_Ready && CL->net_Accepted && CL->owner == receiver && g_pGameLevel)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case GE_RESPAWN:
@@ -371,7 +259,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_TRADE_BUY:
         case GE_OWNERSHIP_TAKE:
-        case GE_OWNERSHIP_TAKE_MP_FORCED:
         {
             if (!receiver || P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
                 break;
@@ -391,7 +278,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                     receiver->m_tClassID == CLSID_TRADE_STORAGE_BOX)
                     break;
             }
-            Process_event_ownership(P, sender, destination, type == GE_OWNERSHIP_TAKE_MP_FORCED);
+            Process_event_ownership(P, sender, destination);
             break;
         }
         case GE_TRADE_SELL:
@@ -594,19 +481,19 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 break;
 
             CSE_Abstract* from = ID_to_entity(part->ID_Parent);
-            CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(GetInventoryOwner(from, part));
-            if (!actor || !actor->g_Alive() || GetInventoryOwner(receiver, part) != actor)
+            CSE_Abstract* owner = GetInventoryOwner(from, part);
+            if (!owner || GetInventoryOwner(receiver, part) != owner)
                 break;
-            if (CL != SV_Client && CL->owner != actor)
+            if (CL != SV_Client && CL->owner != owner)
                 break;
             if (!IsObjectValidOnHost(from->ID) || !IsObjectValidOnHost(destination) || !IsObjectValidOnHost(id))
                 break;
             if (std::ranges::find(from->children, id) == from->children.end())
                 break;
-            if (from == receiver && (receiver == actor || item->m_attach_bone == bone))
+            if (from == receiver && (receiver == owner || item->m_attach_bone == bone))
                 break;
 
-            if (receiver == actor)
+            if (receiver == owner)
             {
                 if (bone.size())
                     break;
@@ -614,8 +501,8 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             else
             {
                 CObject* object = Level().Objects.net_Find(destination);
-                CInventoryItem* owner = object ? object->cast_inventory_item() : nullptr;
-                if (!owner || !owner->ItemDesc().CanAttach(bone, part->s_name))
+                CInventoryItem* target = object ? object->cast_inventory_item() : nullptr;
+                if (!target || !target->ItemDesc().CanAttach(bone, part->s_name))
                     break;
 
                 bool occupied = false;
@@ -652,13 +539,12 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (!SV_Client || !g_pGameLevel || !receiver || !receiver->cast_item_weapon())
                 break;
 
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
-                    !CL->owner || receiver->ID_Parent != CL->owner->ID)
-                    break;
-            }
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL)
+                break;
+            if (!CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
+                !CL->owner || receiver->ID_Parent != CL->owner->ID)
+                break;
 
             if (type == GE_ADDON_ATTACH)
             {
@@ -685,105 +571,22 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             Level().OnMessage(P.B.data.data(), P.B.data.size());
             break;
         }
-        case GE_ADDON_CHANGE:
-        {
-            if (!fromHost || !receiver || P.r_elapsed() != 2 * sizeof(u8))
-                break;
-
-            CSE_ALifeItemWeapon* weapon = receiver->cast_item_weapon();
-            if (!weapon)
-                break;
-
-            weapon->m_addon_flags.assign(P.r_u8());
-            weapon->cur_scope = P.r_u8();
-            SendBroadcast(SV_Client->ID, P, MODE);
-            break;
-        }
-        case GE_PSEUDO_GIGANT_KICK:
-        case GE_BURER_GRAVI_PARTICLES:
-        case GE_BURER_GRAVI_WAVE:
-        case GE_BURER_SHIELD:
-        case GE_BURER_SHIELD_HIT:
-        case GE_BLOODSUCKER_VAMPIRE_START:
-        case GE_BLOODSUCKER_VAMPIRE_STOP:
-        case GE_CONTROLLER_PSY_FIRE:
-        case GE_PSYDOG_PHANTOM_APPEAR:
-        case GE_TELEKINESIS_PARTICLES:
-        case GE_POLTERGEIST_FLAME:
-        case GE_MONSTER_HIT_EFFECT:
-        {
-            if (fromHost && SV_Client)
-                SendTo(SV_Client->ID, P, MODE);
-        }
-        break;
         case GE_CHANGE_POS:
         {
-            SendTo(SV_Client->ID, P, net_flags(true, true));
+            if (g_pGameLevel)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
-        case GE_INSTALL_UPGRADE:
-        {
-            CSE_ALifeInventoryItem* iitem = smart_cast<CSE_ALifeInventoryItem*>(receiver);
-            if (!fromHost || !iitem || !P.r_elapsed() || P.r_elapsed() > 256)
-                break;
-            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
-                break;
-            shared_str upgrade_id;
-            P.r_stringZ(upgrade_id);
-            if (!iitem->has_upgrade(upgrade_id))
-            {
-                iitem->add_upgrade(upgrade_id);
-                SendBroadcast(SV_Client->ID, P, MODE);
-            }
-        }
-        break;
-        case GE_INV_BOX_STATUS:
-        {
-            u8 can_take, closed;
-            P.r_u8(can_take);
-            P.r_u8(closed);
-            shared_str tip_text;
-            P.r_stringZ(tip_text);
-
-            CSE_ALifeInventoryBox* box = smart_cast<CSE_ALifeInventoryBox*>(receiver);
-            if (!box)
-            {
-                break;
-            }
-            box->m_can_take = (can_take == 1);
-            box->m_closed = (closed == 1);
-            box->m_tip_text._set(tip_text);
-        }
-        break;
-        case GE_INV_OWNER_STATUS:
-        {
-            u8 can_take, closed;
-            P.r_u8(can_take);
-            P.r_u8(closed);
-
-            CSE_ALifeTraderAbstract* iowner = smart_cast<CSE_ALifeTraderAbstract*>(receiver);
-            if (!iowner)
-            {
-                break;
-            }
-            iowner->m_deadbody_can_take = (can_take == 1);
-            iowner->m_deadbody_closed = (closed == 1);
-        }
-        break;
-
-        case GEG_PLAYER_DISABLE_SPRINT:
         case GEG_PLAYER_WEAPON_HIDE_STATE:
         {
             if (!receiver || !receiver->owner)
                 break;
 
-            const bool fromServer = SV_Client && sender == SV_Client->ID;
-            if (!fromServer && (type == GEG_PLAYER_DISABLE_SPRINT || sender != receiver->owner->ID))
+            if (sender != receiver->owner->ID)
                 break;
 
-            if (SV_Client)
-                SendTo(SV_Client->ID, P, net_flags(true, true));
+            if (g_pGameLevel)
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             if (receiver->owner != SV_Client)
                 SendTo(receiver->owner->ID, P, net_flags(true, true));
 
@@ -801,7 +604,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_REPAIR_ITEM_REQUEST:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (!receiver || !SV_Client || !CL || CL == SV_Client || !CL->net_Ready ||
+            if (!receiver || !CL || !CL->net_Ready ||
                 !CL->net_Accepted || CL->owner != receiver)
                 break;
 
@@ -833,48 +636,37 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GEG_PLAYER_ACTIVATE_SLOT:
         {
-            if (!receiver || !SV_Client || P.r_elapsed() != sizeof(u16))
+            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(u16))
                 break;
 
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
-                    break;
-            }
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL)
+                break;
+            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                break;
 
-            SendTo(SV_Client->ID, P, MODE);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case GEG_PLAYER_ITEM_EAT:
         {
-            if (!receiver || !SV_Client || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
+            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
                 break;
 
-            if (!fromHost)
-            {
-                xrClientData* CL = ID_to_client(sender);
-                if (!CL || !CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
-                    break;
-            }
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL)
+                break;
+            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+                break;
 
             CSE_Abstract* item = ID_to_entity(P.r_object_id());
             if (!item || item->ID_Parent != destination)
                 break;
 
-            SendTo(SV_Client->ID, P, net_flags(true, true));
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
 #ifdef SLOW_VERIFY_ENTITIES
             VERIFY(verify_entities());
 #endif
-        }
-        break;
-        case GEG_PLAYER_USE_BOOSTER:
-        {
-            if (fromHost && receiver && receiver->owner && receiver->owner != SV_Client &&
-                P.r_elapsed() == sizeof(ALife::_OBJECT_ID))
-            {
-                SendTo(receiver->owner->ID, P, net_flags(true, true));
-            }
         }
         break;
         case GEG_PLAYER_ITEM_SELL:
@@ -882,37 +674,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             game->OnPlayer_Sell_Item(sender, P);
         }
         break;
-        case GE_MONEY:
-        {
-            if (!fromHost || P.r_elapsed() < sizeof(u32))
-                break;
-
-            CSE_ALifeTraderAbstract* trader = smart_cast<CSE_ALifeTraderAbstract*>(receiver);
-            if (!trader)
-            {
-                Msg("! [Server] GE_MONEY: object [%u] %s", destination, receiver ? "is not a trader" : "not found");
-                break;
-            }
-
-            trader->m_dwMoney = P.r_u32();
-            SendBroadcast(BroadcastCID, P, MODE);
-            break;
-        }
-        case GE_STALKER_DIALOG:
-            if (fromHost)
-                SendBroadcast(BroadcastCID, P, MODE);
-            break;
-        case GE_STALKER_ANIMATION:
-            if (fromHost && SV_Client)
-                SendBroadcast(SV_Client->ID, P, MODE);
-            break;
-        case GE_FREEZE_OBJECT:
-        {
-            xrClientData* CL = ID_to_client(sender);
-            if (receiver && CL && !fromHost && receiver->owner == CL)
-                receiver->OnEvent(P, type, timestamp, sender);
-            break;
-        }
         case GE_REQUEST_PLAYERS_INFO:
         {
             SendPlayersInfo(sender);

@@ -19,6 +19,8 @@
 #include "inventory_upgrade_manager.h"
 #include "inventory_upgrade.h"
 #include "Level.h"
+#include "xrServer.h"
+#include "xrServer_Objects_ALife_Items.h"
 #include "WeaponMagazinedWGrenade.h"
 #include "Silencer.h"
 #include "GrenadeLauncher.h"
@@ -55,10 +57,17 @@ void CInventoryItem::add_upgrade(const shared_str& upgrade_id, bool loading)
 
         if (!loading && OnServer())
         {
+            xrServer* server = Level().Server;
+            CSE_Abstract* entity = server->ID_to_entity(object_id());
+            CSE_ALifeInventoryItem* item = entity ? entity->cast_inventory_item() : nullptr;
+            if (!item || item->has_upgrade(upgrade_id))
+                return;
+
+            item->add_upgrade(upgrade_id);
             NET_Packet P;
             CGameObject::u_EventGen(P, GE_INSTALL_UPGRADE, object_id());
             P.w_stringZ(upgrade_id);
-            CGameObject::u_EventSend(P);
+            server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
         }
     }
 }
@@ -260,25 +269,28 @@ void CInventoryItem::pre_install_upgrade()
             // Send unload event
             CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, weapon->ID());
             P.w_u8(1); // full unload
-            CGameObject::u_EventSend(P);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
 
             if (weapon->IsScopeAttachable() && weapon->IsScopeAttached())
             {
                 CGameObject::u_EventGen(P, GE_ADDON_DETACH, weapon->ID());
                 P.w_stringZ(weapon->GetScopeName().c_str());
-                CGameObject::u_EventSend(P);
+                P.w_object_id(weapon->parent_id());
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             }
             if (weapon->IsSilencerAttachable() && weapon->IsSilencerAttached())
             {
                 CGameObject::u_EventGen(P, GE_ADDON_DETACH, weapon->ID());
                 P.w_stringZ(weapon->GetSilencerName().c_str());
-                CGameObject::u_EventSend(P);
+                P.w_object_id(weapon->parent_id());
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             }
             if (weapon->IsGrenadeLauncherAttachable() && weapon->IsGrenadeLauncherAttached())
             {
                 CGameObject::u_EventGen(P, GE_ADDON_DETACH, weapon->ID());
                 P.w_stringZ(weapon->GetGrenadeLauncherName().c_str());
-                CGameObject::u_EventSend(P);
+                P.w_object_id(weapon->parent_id());
+                Level().OnMessage(P.B.data.data(), P.B.data.size());
             }
         }
     }

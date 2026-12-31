@@ -2,6 +2,8 @@
 #include "pch_script.h"
 #include "InventoryBox.h"
 #include "Level.h"
+#include "xrServer.h"
+#include "xrServer_Objects_ALife.h"
 #include "../xrScripts/script_callback_ex.h"
 #include "ui/UIActorMenu.h"
 #include "UIGameCustom.h"
@@ -163,12 +165,15 @@ void CInventoryBox::set_closed(bool status, const char* reason)
 
 void CInventoryBox::SE_update_status()
 {
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_INV_BOX_STATUS, ID());
-    P.w_u8((m_can_take) ? 1 : 0);
-    P.w_u8((m_closed) ? 1 : 0);
-    P.w_stringZ(tip_text());
-    CGameObject::u_EventSend(P);
+    if (OnClient())
+        return;
+
+    if (CSE_ALifeInventoryBox* box = smart_cast<CSE_ALifeInventoryBox*>(Level().Server->ID_to_entity(ID())))
+    {
+        box->m_can_take = m_can_take;
+        box->m_closed = m_closed;
+        box->m_tip_text._set(tip_text());
+    }
 }
 
 void CTradeStorageBox::Load(LPCSTR section)

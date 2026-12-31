@@ -16,6 +16,7 @@
 #include "Actor.h"
 #include "ActorEffector.h"
 #include "Level.h"
+#include "xrServer.h"
 #include "Level_Bullet_Manager.h"
 #include "xrMessages.h"
 #include "../xrEngine/GameMtlLib.h"
@@ -653,10 +654,10 @@ void CExplosive::GenExplodeEvent(const Fvector& pos, const Fvector& normal)
 
     NET_Packet P;
     cast_game_object()->u_EventGen(P,GE_GRENADE_EXPLODE,cast_game_object()->ID());
-    P << Initiator();
+    P.w_object_id(Initiator());
     P.w_vec3(pos);
     P.w_vec3(normal);
-    cast_game_object()->u_EventSend(P);
+    Level().SendBroadcast(P, net_flags(true, true));
 
     //m_bExplodeEventSent = true;
     m_explosion_flags.set(flExplodEventSent,true);

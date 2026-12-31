@@ -1249,7 +1249,7 @@ public:
         Level().m_caServerOptions = options.c_str();
         NET_Packet P;
         P.w_begin(M_CHANGE_LEVEL_GAME);
-        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
+        Level().SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
         Level().Server->Flush_Clients_Buffers();
         Level().MakeReconnect();
     }

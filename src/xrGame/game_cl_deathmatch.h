@@ -154,7 +154,6 @@ public:
     virtual u8 GetTeamCount() override { return 1; }
 
     virtual void OnPlayerFlagsChanged(game_PlayerState* ps) override;
-    virtual void SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT_ID ID_what) override;
 
     virtual void OnGameRoundStarted() override;
     virtual void UpdateMapLocations() override;

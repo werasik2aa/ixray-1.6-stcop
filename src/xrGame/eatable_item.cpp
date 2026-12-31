@@ -246,10 +246,15 @@ bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 
     if (OnServer())
     {
-        NET_Packet tmp_packet;
-        CGameObject::u_EventGen(tmp_packet, GEG_PLAYER_USE_BOOSTER, entity_alive->ID());
-        tmp_packet.w_object_id(object_id());
-        Level().Send(tmp_packet);
+        xrServer* server = Level().Server;
+        CSE_Abstract* entity = server->ID_to_entity(entity_alive->ID());
+        if (entity && entity->owner && entity->owner != server->GetServerClient())
+        {
+            NET_Packet tmp_packet;
+            CGameObject::u_EventGen(tmp_packet, GEG_PLAYER_USE_BOOSTER, entity_alive->ID());
+            tmp_packet.w_object_id(object_id());
+            server->SendTo(entity->owner->ID, tmp_packet, net_flags(true, true));
+        }
     }
 
     if (!use_animator || !actor)

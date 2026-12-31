@@ -603,11 +603,7 @@ void CControllerPsyHit::death_glide_start()
     controller->CControlledActor::install(actor);
     controller->CControlledActor::dont_need_turn();
 
-    NET_Packet P;
-    actor->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, actor->ID());
-    P.w_u16(INV_STATE_BLOCK_ALL);
-    P.w_bool(true);
-    actor->u_EventSend(P);
+    actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
     m_blocked = true;
 
     controller->SendPsyState(actor, CController::ePsyPull);
@@ -654,11 +650,7 @@ void CControllerPsyHit::stop(bool finished)
 
     if (m_blocked && actor && OnServer())
     {
-        NET_Packet P;
-        actor->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, actor->ID());
-        P.w_u16(INV_STATE_BLOCK_ALL);
-        P.w_bool(false);
-        actor->u_EventSend(P);
+        actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
     }
 
     if (m_blocked && controller->CControlledActor::is_controlling())

@@ -101,7 +101,7 @@ public:
 
     void OnArtefactOnBase(ClientID id_who);
 
-    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what, bool bForced = false) override;
+    bool OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
     void OnDetach(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_what) override;
     void OnCreate(ALife::_OBJECT_ID id_who) override;
 

@@ -2217,7 +2217,7 @@ void CActor::OnCriticalHitHealthLoss()
                 P.w_s16(m_s16LastHittedElement);
                 P.w_dir(m_vLastHitDir);
                 P.w_vec3(m_vLastHitPos);
-                u_EventSend(P);
+                Level().SendBroadcast(P, net_flags(true, true));
                 //-------------------------------
             }
         } else if ((m_s16LastHittedElement == m_eye_left) || (m_s16LastHittedElement == m_eye_right))
