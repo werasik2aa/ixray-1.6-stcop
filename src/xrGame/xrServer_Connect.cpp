@@ -141,35 +141,20 @@ bool xrServer::net_Export(xrClientData* CL, NET_Packet& P)
         NET_Packet object_packet;
         if (CL == SV_Client)
         {
-            if (spActor && obj->s_name == "actor")
+			if (spActor && obj->s_name == "actor" && obj->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
                 CL->owner = obj;
 
             obj->owner = CL;
             obj->Spawn_Write(object_packet, !spActor || spActor == CL->owner);
             obj->UPDATE_Write(object_packet);
         }
-        else
-        {
-            if (CSE_ALifeDynamicObject* dynamic_object = obj->cast_alife_dynamic_object())
-            {
-                CSE_ALifeOnlineOfflineGroup* group = dynamic_object->cast_online_offline_group();
-                if (group && ai().get_alife())
-                {
-                    for (const auto& member : group->squad_members())
-                        if (!self(self, ai().alife().objects().object(member.first, true)))
-                        {
-                            obj->s_flags = save;
-                            return false;
-                        }
-                }
-
-                const bool offline = !dynamic_object->m_bOnline || group || dynamic_object->cast_group_abstract();
-                obj->s_flags.set(M_SPAWN_OFFLINE, offline);
-            }
-
-            obj->Spawn_Write(object_packet, obj->owner == CL || obj == CL->owner);
-            obj->UPDATE_Write(object_packet);
-        }
+		else
+		{
+			const bool offline = !obj->m_bOnline || obj->cast_online_offline_group() || obj->cast_group_abstract();
+			obj->s_flags.set(M_SPAWN_OFFLINE, offline);
+			obj->Spawn_Write(object_packet, FALSE);
+			obj->UPDATE_Write(object_packet);
+		}
 
         obj->s_flags = save;
 

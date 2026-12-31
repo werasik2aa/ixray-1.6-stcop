@@ -56,18 +56,12 @@ void CALifeGraphRegistry::update(CSE_ALifeDynamicObject *object)
         return;
 
     CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(object);
-    const bool server = !g_pGameLevel || OnServer();
-    if (server && actor && (actor->m_guid || smart_cast<CSE_ALifeCreatureActorMP*>(actor)))
-        actor = nullptr;
-    if (actor && !m_actor && object->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
-    {
-        m_actor = actor;
-        if (server && g_start_game_vertex_id)
-        {
-            m_actor->m_tGraphID = g_start_game_vertex_id;
-            m_actor->o_Position = g_start_position;
-        }
-    }
+	if (actor && !m_actor && object->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
+	{
+		m_actor = actor;
+		m_actor->m_tGraphID = g_start_game_vertex_id;
+		m_actor->o_Position = g_start_position;
+	}
 
     if (m_actor && !m_level)
         setup_current_level();

@@ -64,17 +64,13 @@ void CLevel::UpdateSVCL()
             pActor->net_Export(P);
             Send(P, net_flags(false, false, false, true));
 
-            CHolderCustom* vehicle = pActor->Holder();
-            CGameObject* holder = vehicle ? vehicle->cast_game_object() : nullptr;
-            CCar* car = vehicle ? vehicle->cast_car() : nullptr;
-            if (holder && (!car || car->GetDriverID() == pActor->ID()))
+			CCar* car = smart_cast<CCar*>(pActor->Holder());
+			if (car && car->GetDriverID() == pActor->ID())
             {
                 NET_Packet P;
                 P.w_begin(M_CL_UPDATE_1OBJECT);
-                P.w_object_id(holder->ID());
-                if (car)
-                    P.w_object_id(pActor->ID());
-                holder->net_Export(P);
+				P.w_object_id(car->ID());
+				car->net_Export(P);
                 Send(P, net_flags(false, false, false, true));
             }
         }

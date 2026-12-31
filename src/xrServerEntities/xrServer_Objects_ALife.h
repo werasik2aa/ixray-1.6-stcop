@@ -122,7 +122,6 @@ public:
     typedef CSE_Abstract inherited;
     GameGraph::_GRAPH_ID m_tGraphID;
     float m_fDistance;
-    bool m_bOnline;
     bool m_bDirectControl;
     u32 m_tNodeID;
     flags32 m_flags;

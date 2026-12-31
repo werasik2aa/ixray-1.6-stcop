@@ -75,6 +75,7 @@ private:
     LPSTR s_name_replace;
 
 public:
+	bool m_bOnline;
     bool net_Ready;
 
     u16 m_wVersion;

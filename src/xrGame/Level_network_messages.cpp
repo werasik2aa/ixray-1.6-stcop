@@ -386,20 +386,10 @@ void CLevel::ClientReceive()
         }
         case M_CL_UPDATE_1OBJECT:
         {
-            if (OnClient() || P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
-                break;
-
             const ALife::_OBJECT_ID id = P.r_object_id();
             CGameObject* O = smart_cast<CGameObject*>(Objects.net_Find(id));
             if (!O || O->getDestroy())
                 break;
-
-            if (CCar* car = O->cast_car())
-            {
-                // The seat may have changed while the packet was queued.
-                if (P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) || P.r_object_id() != car->GetDriverID())
-                    break;
-            }
 
             O->net_Import(P);
             if (!O->cast_actor() || !physics_world())
@@ -423,8 +413,7 @@ void CLevel::ClientReceive()
             break;
         case M_SV_CONFIG_FINISHED:
             {
-                if (!game_configured)
-                    Msg("* [connect] Client [%u] received M_SV_CONFIG_FINISHED", GetClientID().value());
+                Msg("* [connect] Client [%u] received M_SV_CONFIG_FINISHED", GetClientID().value());
                 game_configured = true;
             }break;
         case M_GAME_EVENT:
@@ -451,13 +440,14 @@ void CLevel::ClientReceive()
             return;
         case M_SAVE_GAME:
         {
-            if (OnServer() || P.r_elapsed() < 2 || P.r_elapsed() > sizeof(string_path))
+            if (OnServer())
                 break;
-            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1 || !valid_saved_game_name(name))
-                break;
-            shared_str game_name;
+
+            xr_string game_name;
             P.r_stringZ(game_name);
+            if (game_name.empty())
+				game_name = "unnamed";
+
             Msg("* Game saved by host: %s", game_name.c_str());
             if (CurrentGameUI() && EngineExternal()[EEngineExternalUI::UseSavedGameStatic])
                 CurrentGameUI()->AddHudMessage("st_game_saved", game_name.c_str(), "game_saved");

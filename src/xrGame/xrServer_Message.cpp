@@ -174,22 +174,19 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CL_UPDATE_1OBJECT:
         {
-            if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
-                !g_pGameLevel || Level().Server != this || P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
+            if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->owner || !g_pGameLevel)
                 break;
 
-            const ALife::_OBJECT_ID id = P.r_object_id();
+            ALife::_OBJECT_ID id = P.r_object_id();
             CSE_Abstract* entity = ID_to_entity(id);
-            if (!entity)
-                break;
+			if (!entity)
+			{
+				Msg("! Failed to find entity with ID %u", id);
+				break;
+			}
 
-            if (CSE_ALifeCar* car = smart_cast<CSE_ALifeCar*>(entity))
-            {
-                if (!CL->owner || car->DriverID != CL->owner->ID ||
-                    P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) || P.r_object_id() != car->DriverID)
-                    break;
-            }
-            else if (entity->owner != CL)
+            CSE_ALifeCar* car = smart_cast<CSE_ALifeCar*>(entity);
+			if (car && car->DriverID != CL->owner->ID)
                 break;
 
             Level().OnMessage(P.B.data.data(), P.B.data.size());
@@ -197,7 +194,8 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_GAME_EVENT:
         {
-            SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            SendBroadcast(SV_Client->ID, P, net_flags(true, true));
+			Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
         case M_CLIENTREADY:
