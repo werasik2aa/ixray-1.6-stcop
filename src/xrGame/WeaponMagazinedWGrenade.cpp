@@ -721,10 +721,12 @@ void CWeaponMagazinedWGrenade::OnEvent(NET_Packet& P, u16 type)
     {
     case GE_WPN_UNLOAD_AMMO:
     {
-        UnloadMagazine();
-
-        u8 full_unload = P.r_u8();
-        if (full_unload && IsGrenadeLauncherAttached())
+        if (OnClient() || P.r_elapsed() != sizeof(u8))
+            break;
+        const u8 mode = P.r_u8();
+        P.r_seek(P.r_tell() - sizeof(u8));
+        inherited::OnEvent(P, type);
+        if (mode == 1 && IsGrenadeLauncherAttached())
         {
             PerformSwitchGL();
             UnloadMagazine();
@@ -818,6 +820,8 @@ void CWeaponMagazinedWGrenade::ReloadMagazine()
 void CWeaponMagazinedWGrenade::UnloadMagazine(bool spawn_ammo)
 {
     inherited::UnloadMagazine(spawn_ammo);
+    if (OnClient() && spawn_ammo)
+        return;
 
     if (m_bGrenadeMode)
     {

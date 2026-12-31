@@ -15,6 +15,7 @@
 #include "../../xrUI/UIXmlInit.h"
 
 #include "../Actor.h"
+#include "../Level.h"
 #include "../../xrScripts/script_process.h"
 #include "../Inventory.h"
 
@@ -447,6 +448,23 @@ void CUIInventoryUpgradeWnd::AskUsing(const char* text, const char* upgrade_name
 
 void CUIInventoryUpgradeWnd::OnMesBoxYes()
 {
+    if (!m_inv_item)
+        return;
+
+    if (OnClient())
+    {
+        CUIActorMenuBase* menu = smart_cast<CUIActorMenuBase*>(m_pParentWnd);
+        if (!menu || !menu->GetPartner() || !Actor() || m_inv_item->object().H_Parent() != Actor())
+            return;
+        NET_Packet P;
+        CGameObject::u_EventGen(P, GE_INSTALL_UPGRADE_REQUEST, Actor()->ID());
+        P.w_object_id(menu->GetPartner()->object_id());
+        P.w_object_id(m_inv_item->object_id());
+        P.w_stringZ(m_cur_upgrade_id);
+        CGameObject::u_EventSend(P);
+        return;
+    }
+
     if (Level().m_upgrade_manager->upgrade_install(*m_inv_item, m_cur_upgrade_id, false))
     {
         VERIFY(m_pParentWnd);

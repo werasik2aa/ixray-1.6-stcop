@@ -84,6 +84,7 @@ bool IPureClient::Connect(const char* options)
     net_Syncronised = false;
     net_Disconnected = false;
     net_TimeDelta = 0;
+    m_server_update_rate = 0;
 
     if (!CreateConnection(connectOpt))
     {
@@ -208,10 +209,10 @@ bool IPureClient::net_HasBandwidth()
     if (net_Disconnected)
         return false;
 
-    if (psNET_ClientUpdate != 0) dwInterval = 1000 / psNET_ClientUpdate;
+    if (m_server_update_rate != 0) dwInterval = 1000 / m_server_update_rate;
     if (psNET_Flags.test(NETFLAG_MINIMIZEUPDATES)) dwInterval = 1000; // approx 3 times per second
 
-    if (0 != psNET_ClientUpdate && (dwTime - net_Time_LastUpdate) > dwInterval)
+    if (0 != m_server_update_rate && (dwTime - net_Time_LastUpdate) >= dwInterval)
     {
         R_ASSERT(IsConnectionInit());
 
@@ -484,7 +485,7 @@ void IPureClient::SendClientData()
     MSYS_CLIENT_DATA client_data = {};
     client_data.sign1 = 0x02281488;
     client_data.sign2 = 0x01488228;
-    client_data.process_id = Platform::GetCurrentProcessId();
+    client_data.engine_version = NET_ENGINE_VERSION;
     xr_strcpy(client_data.name, m_user_name.c_str());
     xr_strcpy(client_data.pass, m_user_pass.c_str());
     xr_strcpy(client_data.server_pass, m_server_pass.c_str());

@@ -5654,6 +5654,17 @@ void CWeapon::DeleteAmmoInChamber()
 
 void CWeapon::UnloadChamber(bool spawn_ammo)
 {
+    if (spawn_ammo && OnClient())
+    {
+        if (H_Parent() && H_Parent() == Actor())
+        {
+            NET_Packet P;
+            u_EventGen(P, GE_WPN_UNLOAD_AMMO, ID());
+            P.w_u8(3); // Chamber only.
+            u_EventSend(P);
+        }
+        return;
+    }
     xr_map<shared_str, u16> l_ammo;
 
     while (!m_chamber.empty())
@@ -5678,13 +5689,27 @@ void CWeapon::UnloadChamber(bool spawn_ammo)
 
     if (spawn_ammo)
     {
-        ReturnAmmoToInventory(l_ammo);
+        xr_map<ALife::_OBJECT_ID, u16> changed;
+        if (OnServer())
+            ReturnAmmoToInventory(l_ammo, &changed);
+        if (OnServer() && !changed.empty())
+        {
+            NET_Packet P;
+            CGameObject::u_EventGen(P, GE_WPN_UPDATE_AMMO, ID());
+            P.w_u32(changed.size());
+            for (const auto& box : changed)
+            {
+                P.w_object_id(box.first);
+                P.w_u16(box.second);
+            }
+            CGameObject::u_EventSend(P);
+        }
     }
 
-    if (IsGameTypeSingle() && ParentIsActor())
+    if (OnServer() && IsGameTypeSingle() && H_Parent())
     {
-        int AC = GetSuitableAmmoTotal();
-        Actor()->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), AC);
+        if (CActor* owner = H_Parent()->cast_actor())
+            owner->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), GetSuitableAmmoTotal());
     }
 
     if (!spawn_ammo)

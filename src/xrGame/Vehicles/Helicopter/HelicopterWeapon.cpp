@@ -24,6 +24,27 @@ CHelicopter::BoneMGunCallbackY(CBoneInstance *B)
 
 void CHelicopter::OnEvent(NET_Packet& P, u16 type)
 {
+    if (type == GE_GRENADE_EXPLODE)
+    {
+        if (P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + 6 * sizeof(float) ||
+            (OnServer() && !m_exploded) || CExplosive::IsExploded())
+            return;
+
+        const u32 payload = P.r_tell();
+        P.r_object_id();
+        const Fvector position = P.r_vec3();
+        const Fvector normal = P.r_vec3();
+        P.r_seek(payload);
+        if (!_valid(position) || !_valid(normal) || fis_zero(normal.square_magnitude()))
+            return;
+
+        // The authoritative explosion event can precede the crash snapshot.
+        EnterCrashState();
+        EnterExplodedState();
+        CExplosive::OnEvent(P, type);
+        return;
+    }
+
     inherited::OnEvent(P,type);
     CExplosive::OnEvent(P,type);
     ALife::_OBJECT_ID id;

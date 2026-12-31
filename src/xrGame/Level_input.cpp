@@ -237,6 +237,47 @@ bool CLevel::IR_WantKeyChords()
     return !CurrentGameUI() || !CurrentGameUI()->TopInputReceiver();
 }
 
+void CLevel::OnActorInput(int key, bool gamepad, bool pressed, EGameActions action)
+{
+    const auto input = std::make_pair(gamepad, key);
+    CActor* actor = Actor();
+
+    if (pressed)
+    {
+        if (g_dedicated_server || IsParallel() || IsDemoPlayStarted() || !actor ||
+            actor != CurrentControlEntity() || !actor->g_Alive() || action >= kLASTACTION)
+            return;
+
+        if (!m_pressed_actions.emplace(input, std::make_pair(actor->ID(), action)).second)
+            return;
+    }
+    else
+    {
+        auto it = m_pressed_actions.find(input);
+        if (it == m_pressed_actions.end())
+            return;
+
+        const auto [actor_id, original_action] = it->second;
+        m_pressed_actions.erase(it);
+        if (!actor || actor->ID() != actor_id || actor->getDestroy() || !bReady || !game)
+            return;
+
+        action = original_action;
+    }
+
+    if (IsServer())
+    {
+        actor->callback(pressed ? GameObject::eActionPress : GameObject::eActionRelease)(int(action));
+        return;
+    }
+
+    NET_Packet P;
+    actor->u_EventGen(P, GE_INPUT_ACTION, actor->ID());
+    P.w_u16(u16(action));
+    P.w_bool(pressed);
+    Send(P, net_flags(true, true));
+}
+
 void CLevel::IR_OnKeyboardPress(int key)
 {
     auto _curr = get_binded_action(key, agAny);
@@ -664,6 +705,8 @@ void CLevel::IR_OnKeyboardPress(int key)
     if (bindConsoleCmds.execute(key))
         return;
 
+    OnActorInput(key, false, true, get_binded_action(key));
+
     if (!UIForwardsInput && CURRENT_ENTITY())
     {
         IInputReceiver* IR = smart_cast<IInputReceiver*> (smart_cast<CGameObject*>(CURRENT_ENTITY()));
@@ -692,6 +735,8 @@ void CLevel::IR_OnKeyboardPress(int key)
 
 void CLevel::IR_OnKeyboardRelease(int key)
 {
+    OnActorInput(key, false, false);
+
     auto bind = get_binded_action(key, agAny);
     if (PlacementSession && bReady && !Device.dwPrecacheFrame && ScriptPlacement::Input(*this, ScriptPlacement::Release, key, int(bind)))
     {
@@ -934,6 +979,8 @@ void CLevel::IR_GamepadKeyPress(int id)
     if (IsPausedForInput())
         return;
 
+    OnActorInput(id, true, true, get_binded_action(id));
+
     if (CURRENT_ENTITY())
     {
         IInputReceiver* IR = smart_cast<IInputReceiver*> (smart_cast<CGameObject*>(CURRENT_ENTITY()));
@@ -976,6 +1023,8 @@ void CLevel::IR_GamepadKeyHold(int id)
 
 void CLevel::IR_GamepadKeyRelease(int id)
 {
+    OnActorInput(id, true, false);
+
     auto bind = get_binded_action(id, agAny);
     if (bind != kNOTBINDED)
     {

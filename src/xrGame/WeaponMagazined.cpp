@@ -903,6 +903,17 @@ bool CWeaponMagazined::IsAmmoAvailable()
 
 void CWeaponMagazined::UnloadMagazine(bool spawn_ammo)
 {
+    if (spawn_ammo && OnClient())
+    {
+        if (H_Parent() && H_Parent() == Actor())
+        {
+            NET_Packet P;
+            u_EventGen(P, GE_WPN_UNLOAD_AMMO, ID());
+            P.w_u8(0);
+            u_EventSend(P);
+        }
+        return;
+    }
     if (!IsGrenadeMode())
     {
         SetMisfireStatus(false);
@@ -932,13 +943,14 @@ void CWeaponMagazined::UnloadMagazine(bool spawn_ammo)
 
     if (spawn_ammo)
     {
-        ReturnAmmoToInventory(l_ammo, &ammos_to_sync);
+        if (OnServer())
+            ReturnAmmoToInventory(l_ammo, &ammos_to_sync);
     }
 
-    if (IsGameTypeSingle() && ParentIsActor())
+    if (OnServer() && IsGameTypeSingle() && H_Parent())
     {
-        int AC = GetSuitableAmmoTotal();
-        Actor()->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), AC);
+        if (CActor* owner = H_Parent()->cast_actor())
+            owner->callback(GameObject::eOnWeaponMagazineEmpty)(lua_game_object(), GetSuitableAmmoTotal());
     }
 
     if (!spawn_ammo)
@@ -3820,8 +3832,23 @@ void CWeaponMagazined::OnEvent(NET_Packet& P, u16 type)
     {
     case GE_WPN_UNLOAD_AMMO:
     {
-        u8 ignore = P.r_u8();
-        UnloadMagazine();
+        if (OnClient() || P.r_elapsed() != sizeof(u8))
+            break;
+        const u8 mode = P.r_u8();
+        if (mode != 3)
+            UnloadMagazine();
+        if ((mode == 2 || mode == 3) && !IsGrenadeMode())
+        {
+            UnloadChamber();
+            m_bHaveShell = false;
+            m_bNeedPumpState = false;
+        }
+        if (!IsGrenadeMode())
+        {
+            const ShotgunLoadState loaded{AmmoType.MagazineType, u16(AmmoElapsed.MagazineElapsed),
+                m_ChamberAmmoType, u16(iAmmoChamberElapsed)};
+            SyncReloadAmmo(*this, nullptr, &loaded);
+        }
     }break;
     case GE_WPN_UPDATE_AMMO:
     {

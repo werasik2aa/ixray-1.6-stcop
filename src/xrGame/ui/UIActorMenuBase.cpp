@@ -2886,6 +2886,19 @@ void CUIActorMenuBase::RepairEffect_CurItem()
     }
 }
 
+void CUIActorMenuBase::OnUpgradeResult(ALife::_OBJECT_ID partner, ALife::_OBJECT_ID item, bool accepted)
+{
+    if (GetMenuMode() != mmUpgrade || !GetPartner() || GetPartner()->object_id() != partner ||
+        !m_pUpgradeWnd || !CurrentIItem() || CurrentIItem()->object_id() != item)
+        return;
+    if (accepted)
+    {
+        UpdateActor();
+        SeparateUpgradeItem();
+    }
+    m_pUpgradeWnd->UpdateAllUpgrades();
+}
+
 void CUIActorMenuBase::SeparateUpgradeItem()
 {
     VERIFY(m_upgrade_selected);

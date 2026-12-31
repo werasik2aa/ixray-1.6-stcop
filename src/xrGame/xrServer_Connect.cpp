@@ -17,6 +17,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <functional>
+#include <algorithm>
 
 #pragma warning(pop)
 #include "alife_simulator.h"
@@ -268,6 +269,9 @@ void xrServer::SendConnectResult(IClient* CL)
         }
         else
             P.w_stringZ(Level().m_caServerOptions);
+
+        P.w_u32(NET_ENGINE_VERSION);
+        P.w_u8(u8(std::clamp(psNET_ServerUpdate, 0, 100)));
     }
 
     Msg("* [connect] Server sends M_CLIENT_CONNECT_RESULT to [%u]: %s", CL->ID.value(), result);

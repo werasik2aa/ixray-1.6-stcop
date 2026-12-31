@@ -46,7 +46,7 @@ void CLevel::UpdateSVCL()
         return;
 
     u32 server_time = timeServer();
-    const int update_rate = Server ? psNET_ServerUpdate : psNET_ClientUpdate;
+    const int update_rate = Server ? psNET_ServerUpdate : m_server_update_rate;
     if (update_rate <= 0) return;
 
     u32 update_interval = 10000 / update_rate;

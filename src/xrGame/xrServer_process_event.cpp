@@ -216,10 +216,26 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_ZONE_STATE_CHANGE:
         case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
+            SendBroadcast(BroadcastCID, P, MODE);
+            break;
         case GE_GRENADE_EXPLODE:
+        {
+            if (fromHost || !smart_cast<CSE_ALifeHelicopter*>(receiver))
+                SendBroadcast(BroadcastCID, P, MODE);
+        }
+        break;
         case GE_WPN_UNLOAD_AMMO:
         {
-            SendBroadcast(BroadcastCID, P, MODE);
+            if (!SV_Client || !receiver || !receiver->cast_item_weapon() || P.r_elapsed() != sizeof(u8) || P.r_u8() > 3)
+                break;
+            if (!fromHost)
+            {
+                xrClientData* CL = ID_to_client(sender);
+                if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->owner ||
+                    receiver->ID_Parent != CL->owner->ID)
+                    break;
+            }
+            SendTo(SV_Client->ID, P, MODE);
         }
         break;
         case GEG_PLAYER_START_HUD_ANIMATOR:
@@ -248,6 +264,20 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 break;
 
             Process_event_activate(P, sender, timestamp, destination, item_id, true);
+        }
+        break;
+        case GE_INPUT_ACTION:
+        {
+            xrClientData* CL = ID_to_client(sender);
+            if (!SV_Client || !CL || CL == SV_Client || !CL->net_Ready || !CL->net_Accepted ||
+                CL->owner != receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver) ||
+                P.r_elapsed() != sizeof(u16) + sizeof(u8))
+                break;
+
+            const u16 action = P.r_u16();
+            const u8 pressed = P.r_u8();
+            if (action < kLASTACTION && pressed <= 1)
+                SendTo(SV_Client->ID, P, MODE);
         }
         break;
         case GE_INV_ACTION:
@@ -503,14 +533,19 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_INSTALL_UPGRADE:
         {
+            CSE_ALifeInventoryItem* iitem = smart_cast<CSE_ALifeInventoryItem*>(receiver);
+            if (!fromHost || !iitem || !P.r_elapsed() || P.r_elapsed() > 256)
+                break;
+            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
+                break;
             shared_str upgrade_id;
             P.r_stringZ(upgrade_id);
-            CSE_ALifeInventoryItem* iitem = smart_cast<CSE_ALifeInventoryItem*>(receiver);
-            if (!iitem)
+            if (!iitem->has_upgrade(upgrade_id))
             {
-                break;
+                iitem->add_upgrade(upgrade_id);
+                SendBroadcast(SV_Client->ID, P, MODE);
             }
-            iitem->add_upgrade(upgrade_id);
         }
         break;
         case GE_INV_BOX_STATUS:
@@ -572,11 +607,24 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_DIALOG_CLOSE:
         case GE_TRADE_TECHNIC_OPEN:
         case GE_TRADE_ITEM_SELLBUY:
+        case GE_INSTALL_UPGRADE_REQUEST:
         {
             xrClientData* CL = ID_to_client(sender);
             if (!receiver || !SV_Client || !CL || CL == SV_Client || !CL->net_Ready ||
                 !CL->net_Accepted || CL->owner != receiver)
                 break;
+
+            if (type == GE_INSTALL_UPGRADE_REQUEST)
+            {
+                constexpr u32 ids = 2 * sizeof(ALife::_OBJECT_ID);
+                if (P.r_elapsed() <= ids || P.r_elapsed() > ids + 256)
+                    break;
+                const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell() + ids);
+                const u32 length = P.r_elapsed() - ids;
+                if (memchr(name, 0, length) == name + length - 1 && *name)
+                    SendTo(SV_Client->ID, P, MODE);
+                break;
+            }
 
             u32 expected = sizeof(ALife::_OBJECT_ID);
             if (type == GE_DIALOG_SELECT)

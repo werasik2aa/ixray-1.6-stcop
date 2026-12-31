@@ -95,6 +95,23 @@ void CLevel::OnConnectResult(NET_Packet& P)
     shared_str server_options;
     P.r_stringZ(server_options);
 
+    if (!IsDemoPlay() || P.r_elapsed() != 0)
+    {
+        if (P.r_elapsed() != sizeof(u32) + sizeof(u8) || P.r_u32() != NET_ENGINE_VERSION)
+        {
+            m_sConnectResult = "Incompatible engine network version";
+            Msg("! [connect] %s (expected %08x)", m_sConnectResult.c_str(), NET_ENGINE_VERSION);
+            return;
+        }
+
+        m_server_update_rate = P.r_u8();
+        if (m_server_update_rate > 100)
+        {
+            m_sConnectResult = "Invalid server update rate";
+            return;
+        }
+    }
+
     if (OnClient() && !IsDemoPlay())
     {
         const char* options = server_options.c_str();

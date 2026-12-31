@@ -152,14 +152,15 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
     if (!inherited::net_Spawn(DC))
         return (false);
 
-    CPHSkeleton::Spawn(DC);
-    if (OnServer())
-        for (u32 i = 0; i < 4; ++i)
-            CRocketLauncher::SpawnRocket(*m_sRocketSection, cast_game_object());
-
-    // assigning m_animator here
     CSE_ALifeHelicopter* heli = smart_cast<CSE_ALifeHelicopter*>(DC);
     VERIFY(heli);
+    const bool saved_explosion = heli->_flags.test(eSaveExploded);
+    const bool saved_crash = heli->_flags.test(eSaveDead) || saved_explosion;
+    const bool saved_flame = heli->_flags.test(eSaveFlame);
+    CPHSkeleton::Spawn(DC);
+    if (OnServer() && !saved_crash)
+        for (u32 i = 0; i < 4; ++i)
+            CRocketLauncher::SpawnRocket(*m_sRocketSection, cast_game_object());
 
     R_ASSERT(Visual()&&PKinematics(Visual()));
     IKinematics* K = PKinematics(Visual());
@@ -211,7 +212,7 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
     m_bind_y.set(matrices[m_rotate_y_bone].c);
 
     IKinematicsAnimated *A = Visual()->dcast_PKinematicsAnimated();
-    if (A) {
+    if (A && !saved_crash) {
         A->PlayCycle(*heli->startup_animation);
         K->CalculateBones(true);
     }
@@ -239,6 +240,17 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
     TurnEngineSound(false);
     if (pUserData->section_exist("destroyed"))
         CPHDestroyable::Load(pUserData,"destroyed");
+
+    if (saved_crash)
+        EnterCrashState(true);
+    if (saved_explosion)
+    {
+        EnterExplodedState();
+        HideExplosive();
+    }
+    else if (saved_flame)
+        StartFlame();
+
 #ifdef DEBUG
     Device.seqRender.Add(this,REG_PRIORITY_LOW-1);
 #endif
@@ -282,7 +294,17 @@ void CHelicopter::SpawnInitPhysics(CSE_Abstract *D)
 void CHelicopter::net_Save(NET_Packet& P)
 {
     inherited::net_Save(P);
+    const u32 flags_pos = P.w_tell();
     CPHSkeleton::SaveNetState(P);
+
+    u8 flags = P.B.data[flags_pos] & ~eSaveMask;
+    if (m_dead)
+        flags |= eSaveDead;
+    if (m_exploded)
+        flags |= eSaveExploded;
+    if (m_flame_started)
+        flags |= eSaveFlame;
+    P.w_seek(flags_pos, &flags, sizeof(flags));
 }
 
 float GetCurrAcc(float V0, float V1, float dist, float a0, float a1);
@@ -377,9 +399,12 @@ void CHelicopter::UpdateCL()
 {
     inherited::UpdateCL();
     CExplosive::UpdateCL();
-    if (PPhysicsShell() && (state() == CHelicopter::eDead)){
-
-        PPhysicsShell()->InterpolateGlobalTransform(&XFORM());
+    if (m_exploded)
+        return;
+    if (m_dead)
+    {
+        if (PPhysicsShell())
+            PPhysicsShell()->InterpolateGlobalTransform(&XFORM());
 
         IKinematics* K = PKinematics(Visual());
         K->CalculateBones();
@@ -441,7 +466,7 @@ void CHelicopter::shedule_Update(u32 time_delta)
     else
         CPHSkeleton::Update(time_delta);
 
-    if (state() != CHelicopter::eDead)
+    if (!m_dead && !m_exploded)
     {
         for (u32 i = getRocketCount(); i < 4; ++i)
             CRocketLauncher::SpawnRocket(*m_sRocketSection, this);
@@ -527,7 +552,7 @@ void CHelicopter::net_Relcase(CObject* O)
 
 // SPHNetState::net_Export(P,mask) with both velocities present.
 static constexpr u32 HeliPhysicsStateSize = sizeof(u8) + (5 * 3 + 4) * sizeof(float);
-static constexpr u32 HeliUpdateHeaderSize = sizeof(u32) + 7 * sizeof(float) + sizeof(u16);
+static constexpr u32 HeliUpdateHeaderSize = sizeof(u32) + 7 * sizeof(float) + sizeof(u8) + sizeof(u16);
 
 void CHelicopter::UpdateNetworkTransform()
 {
@@ -548,66 +573,98 @@ void CHelicopter::UpdateNetworkTransform()
         m_net_interp_duration = 0;
 }
 
+
 void CHelicopter::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
 
-    if (P.r_elapsed() < HeliUpdateHeaderSize)
+    if (!OnClient() || P.r_elapsed() < HeliUpdateHeaderSize)
         return;
 
     const u32 time = P.r_u32();
     const Fvector position = P.r_vec3();
     const Fvector angles = P.r_vec3();
     const float health = P.r_float();
+    const u8 flags = P.r_u8();
     const u16 count = P.r_u16();
     const u32 data_size = u32(count) * HeliPhysicsStateSize;
+    const bool dead = !!(flags & eNetDead);
+    const bool exploded = !!(flags & eNetExploded);
+    const bool hidden = !!(flags & eNetHidden);
 
-    if (data_size > P.r_elapsed() || !OnClient() ||
-        (m_has_net_update && s32(time - m_net_update_time) <= 0) ||
+    // Death is a script-controlled transition on the host, not a health threshold.
+    // An explosion event can arrive before an older unreliable movement snapshot.
+    if ((flags & ~eNetMask) || (exploded && !dead) || (hidden && !exploded) ||
+        (count && (!dead || exploded)) || data_size > P.r_elapsed() ||
+        (m_dead && !dead) || (m_exploded && !exploded) ||
+        (m_has_net_update && s32(time - m_net_update_time) < 0) ||
+        (m_has_net_update && time == m_net_update_time && dead == m_dead && exploded == m_exploded) ||
         !_valid(position) || !_valid(angles) || !_valid(health))
         return;
 
-    const u32 end = P.r_tell() + data_size;
-    if (count && m_dead && state() == eDead && PPhysicsShell() &&
-        PPhysicsShell()->isActive() && physics_world() && count == PHGetSyncItemsNumber())
+    xr_vector<SPHNetState> states(count);
+    for (SPHNetState& item : states)
     {
-        xr_vector<SPHNetState> states(count);
-        for (SPHNetState& item : states)
-        {
-            const u8 mask = P.r_u8();
-            if (mask & ~SPHNetState::inventory_item_state_enabled)
-                return;
-            item.net_Import(P, mask, SPAWN_VERSION);
-            if (!_valid(item.position) || !_valid(item.quaternion) ||
-                !_valid(item.linear_vel) || !_valid(item.angular_vel) ||
-                !_valid(item.force) || !_valid(item.torque) || fis_zero(item.quaternion.magnitude()))
-                return;
-            item.quaternion.normalize();
-        }
+        const u8 mask = P.r_u8();
+        if (mask & ~SPHNetState::inventory_item_state_enabled)
+            return;
+        item.net_Import(P, mask, SPAWN_VERSION);
+        if (!_valid(item.position) || !_valid(item.quaternion) ||
+            !_valid(item.linear_vel) || !_valid(item.angular_vel) ||
+            !_valid(item.force) || !_valid(item.torque) || fis_zero(item.quaternion.magnitude()))
+            return;
+        item.quaternion.normalize();
+    }
+
+    const bool entering_crash = dead && !m_dead;
+    if (entering_crash)
+    {
+        // Start the replica's dynamic shell at the authoritative crash pose,
+        // not the previous (possibly interpolated) flying transform.
+        m_net_position_start = Position();
+        XFORM().getHPB(m_net_angles_start.x, m_net_angles_start.y, m_net_angles_start.z);
+        m_net_position_target = position;
+        m_net_angles_target = angles;
+        m_net_interp_duration = 0;
+        UpdateNetworkTransform();
+        EnterCrashState();
+    }
+
+    SetfHealth(dead ? std::min(health, 0.f) : health);
+    const u32 duration = m_has_net_update ? time - m_net_update_time : 0;
+    m_has_net_update = true;
+    m_net_update_time = time;
+
+    if (exploded)
+    {
+        EnterExplodedState();
+        if (hidden && !m_bAlreadyHidden)
+            HideExplosive();
+        return;
+    }
+
+    if (flags & eNetFlame)
+        StartFlame();
+
+    if (dead && count && PPhysicsShell() && PPhysicsShell()->isActive() &&
+        physics_world() && count == PHGetSyncItemsNumber())
+    {
         m_net_states.swap(states);
         m_net_interp_duration = 0;
-        m_has_net_update = true;
-        m_net_update_time = time;
-        SetfHealth(health);
         Level().AddObject_To_Objects4CrPr(this);
         CrPr_SetActivated(false);
         CrPr_SetActivationStep(0);
         return;
     }
 
-    // An alive guest follows the host pose. Do not infer a death transition from health.
-    P.r_seek(end);
     m_net_states.clear();
+    CrPr_SetActivated(false);
     m_net_position_start = Position();
     XFORM().getHPB(m_net_angles_start.x, m_net_angles_start.y, m_net_angles_start.z);
     m_net_position_target = position;
     m_net_angles_target = angles;
     m_net_interp_start = Device.dwTimeGlobal;
-    m_net_interp_duration = m_has_net_update && state() != eDead &&
-        !Level().InterpolationDisabled() ? time - m_net_update_time : 0;
-    m_has_net_update = true;
-    m_net_update_time = time;
-    SetfHealth(health);
+    m_net_interp_duration = !dead && !Level().InterpolationDisabled() ? duration : 0;
 
     if (!m_net_interp_duration)
         UpdateNetworkTransform();
@@ -623,7 +680,7 @@ void CHelicopter::net_Export(NET_Packet& P)
     if (pktype == M_UPDATE)
         return;
 
-    const bool dynamic_shell = m_dead && state() == eDead && PPhysicsShell() && PPhysicsShell()->isActive();
+    const bool dynamic_shell = m_dead && !m_exploded && PPhysicsShell() && PPhysicsShell()->isActive();
     Fmatrix transform = XFORM();
     if (dynamic_shell)
         PPhysicsShell()->GetGlobalTransformDynamic(&transform);
@@ -633,6 +690,18 @@ void CHelicopter::net_Export(NET_Packet& P)
     P.w_vec3(transform.c);
     P.w_vec3(angles);
     P.w_float(GetfHealth());
+    u8 flags = 0;
+    if (m_dead)
+        flags |= eNetDead;
+    if (m_exploded)
+    {
+        flags |= eNetExploded;
+        if (m_bAlreadyHidden || !getVisible())
+            flags |= eNetHidden;
+    }
+    if (m_flame_started)
+        flags |= eNetFlame;
+    P.w_u8(flags);
 
     u16 count = dynamic_shell ? PHGetSyncItemsNumber() : 0;
     if (u32(count) * HeliPhysicsStateSize + HeliUpdateHeaderSize + sizeof(ALife::_OBJECT_ID) >
@@ -653,7 +722,7 @@ void CHelicopter::PH_B_CrPr()
 {
     if (CrPr_IsActivated() || m_net_states.empty())
         return;
-    if (!OnClient() || !m_dead || state() != eDead || !PPhysicsShell() ||
+    if (!OnClient() || !m_dead || m_exploded || !PPhysicsShell() ||
         !PPhysicsShell()->isActive() || PHGetSyncItemsNumber() != m_net_states.size())
     {
         m_net_states.clear();
@@ -678,7 +747,7 @@ void CHelicopter::PH_I_CrPr()
 {
     if (!CrPr_IsActivated() || m_net_states.empty())
         return;
-    if (!PPhysicsShell() || PHGetSyncItemsNumber() != m_net_states.size())
+    if (m_exploded || !PPhysicsShell() || PHGetSyncItemsNumber() != m_net_states.size())
     {
         m_net_states.clear();
         CrPr_SetActivated(false);
@@ -696,7 +765,7 @@ void CHelicopter::PH_A_CrPr()
     if (!CrPr_IsActivated() || m_net_states.empty())
         return;
 
-    if (PPhysicsShell() && PHGetSyncItemsNumber() == m_net_states.size())
+    if (!m_exploded && PPhysicsShell() && PHGetSyncItemsNumber() == m_net_states.size())
     {
         for (u16 i = 0; i < m_net_states.size(); ++i)
             PHGetSyncItem(i)->set_State(m_net_states[i]);

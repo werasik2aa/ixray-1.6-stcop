@@ -33,12 +33,17 @@ bool CHelicopter::isVisible(CScriptGameObject* O)
 
 void CHelicopter::TurnLighting(bool bOn)
 {
-    m_light_render->set_active(bOn);
+    if (m_exploded)
+        bOn = false;
+    if (m_light_render)
+        m_light_render->set_active(bOn);
     m_light_started = bOn;
 
 }
 void CHelicopter::TurnEngineSound(bool bOn)
 {
+    if (m_dead)
+        return;
     if (bOn)
         m_engineSound.set_volume(1.0f);
     else
@@ -48,18 +53,25 @@ void CHelicopter::TurnEngineSound(bool bOn)
 
 void CHelicopter::StartFlame()
 {
-    if (m_pParticle)return;
+    if (m_flame_started || m_exploded)
+        return;
+    m_flame_started = true;
+    if (g_dedicated_server)
+        return;
+
+    UpdateHeliParticles();
     m_pParticle = Particles::Details::Create(*m_smoke_particle,false).get();
 
     Fvector zero_vector;
     zero_vector.set(0.f,0.f,0.f);
     m_pParticle->UpdateParent(m_particleXFORM, zero_vector);
     m_pParticle->Play(false);
-    m_flame_started = true;
 }
 
 void CHelicopter::UpdateHeliParticles()
 {
+    if (g_dedicated_server || !Visual())
+        return;
     IKinematics* K = PKinematics(Visual());
     m_particleXFORM = K->LL_GetTransform(m_smoke_bone);
     m_particleXFORM.mulA_43(XFORM());
@@ -68,14 +80,14 @@ void CHelicopter::UpdateHeliParticles()
 
         Fvector vel;
 
-        Fvector last_pos = PositionStack.back().vPosition;
+        Fvector last_pos = PositionStack.empty() ? Position() : PositionStack.back().vPosition;
         vel.sub(Position(), last_pos);
         vel.mul(5.0f);
 
         m_pParticle->UpdateParent(m_particleXFORM, vel);
     }
 //lighting
-    if (m_light_render->get_active()){
+    if (m_light_render && m_light_render->get_active()){
         Fmatrix xf;
         Fmatrix& M = K->LL_GetTransform(u16(m_light_bone));
         xf.mul(XFORM(),M);
@@ -96,21 +108,40 @@ void CHelicopter::UpdateHeliParticles()
 
     }
 }
-void CHelicopter::ExplodeHelicopter()
+
+void CHelicopter::EnterExplodedState()
 {
-    m_ready_explode=false;
+    if (m_exploded)
+        return;
+
     m_exploded = true;
-    if (m_pParticle){
+    m_ready_explode = false;
+    m_net_interp_duration = 0;
+    m_net_states.clear();
+    CrPr_SetActivated(false);
+
+    if (m_pParticle)
+    {
         m_pParticle->Stop();
         Particles::Details::Destroy(m_pParticle);
     }
+    TurnLighting(false);
+    m_engineSound.stop();
+    m_brokenSound.stop();
+}
+
+void CHelicopter::ExplodeHelicopter()
+{
+    if (!OnServer() || m_exploded)
+        return;
+
+    EnterCrashState();
+    EnterExplodedState();
     if (CPHDestroyable::CanDestroy())
-        CPHDestroyable::Destroy(ID(),"physic_destroyable_object");
+        CPHDestroyable::Destroy(ID(), "physic_destroyable_object");
 
     CExplosive::SetInitiator(ID());
-    CExplosive::GenExplodeEvent(Position(),Fvector().set(0.f,1.f,0.f));
-    m_brokenSound.stop();
-
+    CExplosive::GenExplodeEvent(Position(), Fvector().set(0.f, 1.f, 0.f));
 }
 
 void CHelicopter::SetDestPosition(Fvector* pos)
@@ -209,13 +240,8 @@ float CHelicopter::GetRealAltitude()
 
 void CHelicopter::Hit(SHit* pHDS)
 {
-    //	inherited::Hit(pHDS);
-
-
-    if (GetfHealth() < 0.005f)
+    if (!OnServer() || m_dead || m_exploded || GetfHealth() < 0.005f)
         return;
-
-    if (state() == CHelicopter::eDead) return;
 
     if (pHDS->who == this)
         return;
@@ -250,7 +276,8 @@ void CHelicopter::Hit(SHit* pHDS)
 
 void CHelicopter::PHHit(SHit &H)
 {
-    if (!g_Alive())inherited::PHHit(H);
+    if (OnServer() && m_dead && !m_exploded)
+        inherited::PHHit(H);
 }
 
 
@@ -266,56 +293,102 @@ void CollisionCallbackDead(bool& do_colide,bool bo1,CPHContact& c,SGameMtl* mate
 
     CHelicopter *l_this = smart_cast<CHelicopter*>(c.GetObject(bo1));
 
-    if (l_this&& !l_this->m_exploded)
-        l_this->m_ready_explode=true;
+    if (OnServer() && l_this && l_this->m_dead && !l_this->m_exploded)
+        l_this->m_ready_explode = true;
 
+}
+
+
+float CHelicopter::SetHeliHealth(float value)
+{
+    if (OnServer() && (!m_dead || value <= 0.f))
+        return inherited::SetfHealth(value);
+    return GetfHealth();
+}
+
+void CHelicopter::Die(CObject* who)
+{
+    DieHelicopter();
 }
 
 void CHelicopter::DieHelicopter()
 {
-    if (state() == CHelicopter::eDead)
-        return;
-    CEntity::Die(nullptr);
+    if (OnServer())
+        EnterCrashState();
+}
 
+void CHelicopter::EnterCrashState(bool restored)
+{
+    if (m_dead || m_exploded)
+        return;
+
+    m_dead = true;
+    setState(eDead);
+    m_net_interp_duration = 0;
+    m_net_states.clear();
+    CrPr_SetActivated(false);
+
+    if (registered_member())
+        CEntity::Die(nullptr);
+    else
+        SetfHealth(-1.f);
+
+    MGunFireEnd();
     m_engineSound.stop();
 
-    m_brokenSound.create(pSettings->r_string(*cNameSect(), "broken_snd"),st_Effect,sg_SourceType);
-    m_brokenSound.play_at_pos(0,XFORM().c,sm_Looped);
-
-
-    IKinematics* K = PKinematics(Visual());
-    string256 I;
-    const char* bone;
-
-    u16 bone_id;
-    for (u32 i=0, n=_GetItemCount(*m_death_bones_to_hide); i<n; ++i){
-        bone = _GetItem(*m_death_bones_to_hide,i,I);
-        bone_id = K->LL_BoneID(bone);
-        K->LL_SetBoneVisible(bone_id,false,true);
+    if (!g_dedicated_server)
+    {
+        m_brokenSound.create(pSettings->r_string(*cNameSect(), "broken_snd"), st_Effect, sg_SourceType);
+        m_brokenSound.play_at_pos(nullptr, XFORM().c, sm_Looped);
     }
 
-    ///PPhysicsShell()=P_build_Shell	(this,false);
-    PPhysicsShell()->EnabledCallbacks(true);
-    PPhysicsShell()->set_ObjectContactCallback(CollisionCallbackDead);
-    PPhysicsShell()->set_ContactCallback(ContactShotMark);
-    Fvector lin_vel;
+    IKinematics* K = Visual() ? PKinematics(Visual()) : nullptr;
+    if (K)
+    {
+        string256 item;
+        for (u32 i = 0, n = _GetItemCount(*m_death_bones_to_hide); i < n; ++i)
+        {
+            const u16 bone_id = K->LL_BoneID(_GetItem(*m_death_bones_to_hide, i, item));
+            if (bone_id != BI_NONE)
+                K->LL_SetBoneVisible(bone_id, false, true);
+        }
+    }
 
-    Fvector prev_pos = PositionStack.front().vPosition;
-    lin_vel.sub(XFORM().c,prev_pos);
+    if (PPhysicsShell())
+    {
+        PPhysicsShell()->EnabledCallbacks(true);
+        PPhysicsShell()->set_ObjectContactCallback(CollisionCallbackDead);
+        PPhysicsShell()->set_ContactCallback(ContactShotMark);
 
-    if (Device.dwTimeGlobal != PositionStack.front().dwTime)
-        lin_vel.div((Device.dwTimeGlobal-PositionStack.front().dwTime)/1000.0f);
+        // Only the host derives initial velocity from its movement history.
+        // A guest is corrected from the physics snapshot; a load preserves saved bones.
+        if (!restored)
+        {
+            Fvector lin_vel, ang_vel;
+            lin_vel.set(0.f, 0.f, 0.f);
+            ang_vel.set(0.f, 0.f, 0.f);
+            if (OnServer())
+            {
+                if (!PositionStack.empty() && Device.dwTimeGlobal != PositionStack.front().dwTime)
+                {
+                    lin_vel.sub(XFORM().c, PositionStack.front().vPosition);
+                    lin_vel.div((Device.dwTimeGlobal - PositionStack.front().dwTime) / 1000.0f);
+                    lin_vel.mul(m_death_lin_vel_k);
+                }
+                ang_vel = m_death_ang_vel;
+            }
+            PPhysicsShell()->set_LinearVel(lin_vel);
+            PPhysicsShell()->set_AngularVel(ang_vel);
+        }
+        PPhysicsShell()->Enable();
+    }
 
-    lin_vel.mul(m_death_lin_vel_k);
-    PPhysicsShell()->set_LinearVel(lin_vel);
-    PPhysicsShell()->set_AngularVel(m_death_ang_vel);
-    PPhysicsShell()->Enable();
-    K->CalculateBones_Invalidate();
-    K->CalculateBones(true);
-    setState(CHelicopter::eDead);
-    m_engineSound.stop();
+    if (K)
+    {
+        K->CalculateBones_Invalidate();
+        K->CalculateBones(true);
+    }
     processing_deactivate();
-    m_dead = true;
 }
 
 void SHeliEnemy::Serialize(ISaveObject& Object)

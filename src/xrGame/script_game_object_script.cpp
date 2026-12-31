@@ -1229,6 +1229,8 @@ void CScriptGameObject::script_register(lua_State *L)
                 value("key_press", int(GameObject::eKeyPress)),
                 value("key_release", int(GameObject::eKeyRelease)),
                 value("key_hold", int(GameObject::eKeyHold)),
+                value("action_press", int(GameObject::eActionPress)),
+                value("action_release", int(GameObject::eActionRelease)),
                 value("mouse_move", int(GameObject::eMouseMove)),
                 value("mouse_wheel", int(GameObject::eMouseWheel)),
                 value("on_enemy_selected", int(GameObject::eOnBestEnemySelected)),

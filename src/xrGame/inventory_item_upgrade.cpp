@@ -53,7 +53,7 @@ void CInventoryItem::add_upgrade(const shared_str& upgrade_id, bool loading)
     {
         m_upgrades.push_back(upgrade_id);
 
-        if (!loading)
+        if (!loading && OnServer())
         {
             NET_Packet P;
             CGameObject::u_EventGen(P, GE_INSTALL_UPGRADE, object_id());

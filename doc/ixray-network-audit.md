@@ -516,3 +516,31 @@ Compared current declarations/packet operations against the Clean Sync MT source
 ### Guest quick slots (2026-12-31)
 
 - GE_PLAYER_ITEM2QSLOT=88 follows Clean Sync: u8 slot and NUL-terminated section; the server authenticates the actual CSE player and validates the bounded payload, then applies it directly to its runtime actor. No host packet loopback, no echo to the initiating guest. Native UI assignment, clearing, swapping and slot_0..slot_3 console writes use CActor::SyncQuickSlot. The host updates only its own global UI slots; remote actor arrays remain independent. Existing legacy and advanced save fields are unchanged and cold local guest spawn restores only its own array. The 31-character legacy limit is retained. Extracted C++ checks passed for all invalid slot bytes, exact string framing, foreign/unready senders, root/guest isolation, empty and 31-byte assignments. Verify live reconnect, save/load, and pending advanced-only cold-spawn path separately.
+
+
+### Connection compatibility and update cadence (2026-12-31)
+
+- Both Steam and LAN check NET_ENGINE_VERSION before attaching; reused the unused remote process ID slot, preserving the existing hello length. The accepted result includes the version and bounded authoritative server update rate. Old/incompatible clients fail before world loading; guest uses the negotiated rate in UpdateSVCL and bandwidth gating. Local host has no handshake loopback. This is a network-format version, not compile-day or git hash; bump on incompatible wire changes. Current Clean Sync interval (10000/rate) is preserved, runtime console changes take effect for guests on reconnect. 29 extracted MSVC checks passed; no full build.
+
+
+### Remaining 32-bit object IDs and vehicle scope (2026-12-31)
+
+- Replaced real truncating u16 TargetIds[8] in CNightVisionEffector with ALife::_OBJECT_ID; eight distinct IDs including 65535, 65536, 65537 and 0xfffffffe verified. Paired packet w_object_id/r_object_id already use u32; old versioned spawn words, bone/chunk/slot/count fields and weapon catalog indices are not object IDs.
+- P0 remaining: Legacy/object_handler_planner.h/impl/cpp and object_handler_planner_weapon/missile.cpp pack 16-bit object ID and state into a 32-bit planner key; IDs above 65535 collide and 0xffff aliases no-item. Widen keys end to end (CActionPlanner/GraphEngine/world property/Lua boundaries) or use explicit planner handles, not a local cast replacement. Audit only until design and regression checks are ready.
+- User decision: do not add individual CAR wheel/door/seat persistence packets; a single vehicle's authoritative core motion/physics is the priority. Keep existing server-assigned driver and passenger state; no new individual wheel/door or saved-seat protocol.
+
+
+### Helicopter crash replication (2026-12-31)
+
+- Host-controlled explicit death/explosion/flame/hidden state follows ordinary helicopter net_Export/net_Import and the existing explosion event. Prevent stale alive movement from resurrecting the craft; guest restores physics at authoritative crash pose without driving flight AI. Save uses spare bits in existing PHSkeleton flag byte; original CSE payload size and M_UPDATE unchanged. Client helicopter explosion requests are rejected. 526 isolated MSVC packet scenarios passed, runtime and cold advanced save remain untested. No individual CAR parts were added.
+
+
+### Mechanic upgrades and weapon unloading (2026-12-31)
+
+- Guest upgrade request GE_INSTALL_UPGRADE_REQUEST=89 carries mechanic, owned item and upgrade ID. Host validates actual dialog/mechanic, item parent, range, upgrade tree and native script/manager conditions; only host applies effects and payment, then sends result to the owner and GE_INSTALL_UPGRADE to other replicas. Original GE_INSTALL_UPGRADE accepts host only and applies installed upgrade without replaying effects. Unloading magazine/chamber uses existing GE_WPN_UNLOAD_AMMO mode byte and actual owner; only authoritative host returns ammunition and sends counters. Existing classic mode and native grenade mode calculations retained. 2634 extracted MSVC routing cases passed. Runtime across TC/CS/CoP, repair API, special scripted InstallUpgrade and flamethrower remain separate; no real weapons or SDK modifications.
+
+
+### Semantic Lua player actions (2026-12-31)
+
+- GE_INPUT_ACTION=90 carries semantic u16 action and u8 pressed flag, not host keyboard scancodes or Lua code. Host executes action_press/action_release callbacks on actual locally controlled actor or validated guest CActor; guest raw key_press/release/hold stay local and legacy callback indices remain unchanged. Physical keyboard/gamepad press tracking retains original action across remapping/UI modal state and clears on level removal; no client script execution permission granted. 2048 modeled routing combinations and source checks passed. Verify native input, script listeners and release behavior in host/guest runtime.
+- Earlier planner warning is superseded for the current build: USE_OLD_OBJECT_PLANNER is unconditionally 0 in StdAfx.h; active RbmkObjectHandlerPlanner uses CObject* keys and ALife::_OBJECT_ID, full decimal ID names with full shared_str comparisons. Disabled Legacy planner must not be re-enabled without its own ID migration. No active narrow planner key found by the scoped audit.

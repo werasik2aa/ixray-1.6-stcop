@@ -512,6 +512,7 @@ public:
     virtual void IR_GamepadKeyPress(int id);
     virtual void IR_GamepadKeyHold(int id);
     virtual void IR_GamepadKeyRelease(int id);
+    void OnActorInput(int key, bool gamepad, bool pressed, EGameActions action = kNOTBINDED);
 
 
 
@@ -652,6 +653,7 @@ public:
 
 private:
     int blocked_bings[ActionSlotsCount]{ 0 };
+    xr_map<std::pair<bool, int>, std::pair<ALife::_OBJECT_ID, EGameActions>> m_pressed_actions;
 public:
     void block_action(int cmd);
     void unblock_action(int cmd);

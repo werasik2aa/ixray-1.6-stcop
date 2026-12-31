@@ -30,6 +30,7 @@
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
+#include "inventory_upgrade_manager.h"
 
 #ifdef DEBUG_DRAW
 #	include "debug_renderer.h"
@@ -487,6 +488,18 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
         Detach(i_name, true);
     }break;
 
+    case GE_INSTALL_UPGRADE:
+    {
+        if (OnServer() || !Level().m_upgrade_manager || P.r_eof())
+            break;
+        const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        if (P.r_elapsed() > 256 || memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
+            break;
+        shared_str upgrade_id;
+        P.r_stringZ(upgrade_id);
+        if (!has_upgrade(upgrade_id))
+            Level().m_upgrade_manager->upgrade_install(*this, upgrade_id, true);
+    }break;
     case GE_REPAIR_ITEM:
     {
         SetCondition(1.0f);

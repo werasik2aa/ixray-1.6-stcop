@@ -81,6 +81,9 @@ namespace GameObject {
 
         eDangerousMaterialTouch,
 
+        eActionPress,
+        eActionRelease,
+
         eDummy = u32(-1),
     };
 }

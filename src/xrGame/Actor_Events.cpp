@@ -38,6 +38,19 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     ALife::_OBJECT_ID id;
     switch (type)
     {
+    case GE_INSTALL_UPGRADE_REQUEST:
+        if (OnServer())
+            NetDialogEvent(P, type);
+        else if (this == Actor() && P.r_elapsed() == 2 * sizeof(ALife::_OBJECT_ID) + sizeof(u8))
+        {
+            const ALife::_OBJECT_ID partner = P.r_object_id();
+            const ALife::_OBJECT_ID item = P.r_object_id();
+            const bool accepted = P.r_bool();
+            if (CurrentGameUI())
+                if (CUIActorMenuBase* menu = CurrentGameUI()->GetActiveInventoryWindow())
+                    menu->OnUpgradeResult(partner, item, accepted);
+        }
+        break;
     case GE_TRADE_ITEM_SELLBUY:
         if (OnServer())
             NetDialogEvent(P, type);
@@ -185,6 +198,17 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             if (!just_before_destroy)
                 SelectBestWeapon(Obj);
 
+        }
+        break;
+    case GE_INPUT_ACTION:
+        {
+            if (OnClient() || getDestroy() || P.r_elapsed() != sizeof(u16) + sizeof(u8))
+                break;
+
+            const u16 action = P.r_u16();
+            const u8 pressed = P.r_u8();
+            if (action < kLASTACTION && pressed <= 1 && (!pressed || g_Alive()))
+                callback(pressed ? GameObject::eActionPress : GameObject::eActionRelease)(int(action));
         }
         break;
     case GE_INV_ACTION:

@@ -166,6 +166,8 @@ enum {
     GE_POLTERGEIST_FLAME = 86,
     GE_MONSTER_HIT_EFFECT = 87,
     GE_PLAYER_ITEM2QSLOT = 88, // client -> server: u8 slot, section string
+    GE_INSTALL_UPGRADE_REQUEST = 89,
+    GE_INPUT_ACTION = 90, // client -> server: u16 action, u8 pressed
 
     GE_FORCEDWORD = u32(-1)
 };

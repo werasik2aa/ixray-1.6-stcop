@@ -436,6 +436,7 @@ public:
     void OnMesBoxYes(CUIWindow*, void*);
     void OnMesBoxNo(CUIWindow*, void*);
 
+    void OnUpgradeResult(ALife::_OBJECT_ID partner, ALife::_OBJECT_ID item, bool accepted);
     void SeparateUpgradeItem();
     bool SetInfoCurUpgrade(Upgrade_type* upgrade_type, CInventoryItem* inv_item);
 

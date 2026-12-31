@@ -1,5 +1,6 @@
 #pragma once
 
+#include "alife_space.h"
 #include "HudSound.h"
 #include "PostprocessAnimator.h"
 
@@ -15,7 +16,7 @@ class CNightVisionEffector
     RStringVec m_disabled_maps = {};
     bool m_bNightVisionOn = false;
     bool ShaderNightVision = false;
-    u16 TargetIds[8]{};
+    ALife::_OBJECT_ID TargetIds[8]{};
     u32 TargetsFrame = 0;
     void UpdateTargets(bool Enabled);
     // Sections with procedural_nvg_postprocessing can switch between it and the stock effect.

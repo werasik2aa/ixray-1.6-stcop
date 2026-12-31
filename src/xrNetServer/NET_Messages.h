@@ -18,6 +18,9 @@ static_assert(NET_SEND_NO_DELAY == k_nSteamNetworkingSend_NoDelay);
 
 #pragma pack(push,1)
 
+// Increment whenever an incompatible engine network format is introduced.
+constexpr u32 NET_ENGINE_VERSION = 0x41540001;
+
 #ifdef XR_MP_BUILD
 // net_sv_pending_lim and net_cl_pending_lim count packets, while the library reports queued bytes.
 inline u32 GetPendingPacketsCount(const SteamNetConnectionRealTimeStatus_t& Status)
@@ -51,7 +54,8 @@ struct MSYS_CLIENT_DATA
     string64 name;
     string64 pass;
     string64 server_pass;
-    ProcessID process_id;
+    // The obsolete remote process ID occupied this slot in older engines.
+    u32 engine_version;
 };
 
 struct MSYS_GAME_DESCRIPTION

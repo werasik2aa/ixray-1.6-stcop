@@ -20,6 +20,9 @@
 #include "trade.h"
 #include "Inventory.h"
 #include "inventory_item.h"
+#include "inventory_upgrade_manager.h"
+#include "inventory_upgrade_root.h"
+#include "character_info.h"
 
 CPhraseDialogManager::CPhraseDialogManager(void)
 {
@@ -410,6 +413,58 @@ void CPhraseDialogManager::NetDialogEvent(NET_Packet& P, u16 type)
     CInventoryOwner* npc = object ? object->cast_inventory_owner() : nullptr;
     if (!actor || actor == Actor() || actor->getDestroy())
         return;
+
+    if (type == GE_INSTALL_UPGRADE_REQUEST)
+    {
+        if (P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
+            return;
+        const ALife::_OBJECT_ID item_id = P.r_object_id();
+        const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+        if (P.r_elapsed() > 256 || memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
+            return;
+        shared_str upgrade_id;
+        P.r_stringZ(upgrade_id);
+        CObject* item_object = Level().Objects.net_Find(item_id);
+        CInventoryItem* item = item_object ? item_object->cast_inventory_item() : nullptr;
+        bool accepted = false;
+        if (item && !item_object->getDestroy() && npc && !object->getDestroy() &&
+            npc_id == m_net_partner && actor->GetTalkPartner() == npc && actor->g_Alive() &&
+            npc->is_alive() && npc->IsInvUpgradeEnabled() && item_object->H_Parent() == actor &&
+            actor->Position().distance_to_sqr(object->Position()) <= 4.5f * 4.5f &&
+            Level().Server && Level().m_upgrade_manager)
+        {
+            CSE_Abstract* entity = Level().Server->ID_to_entity(item_id);
+            auto& manager = *Level().m_upgrade_manager;
+            auto* root = manager.get_root(item->m_section_id);
+            if (entity && entity->ID_Parent == actor->ID() && root && root->contain_upgrade(upgrade_id) &&
+                manager.get_upgrade(upgrade_id) && !item->has_upgrade(upgrade_id))
+            {
+                m_net_processing = true;
+                {
+                    DialogActorScope scope(actor, npc, false);
+                    luabind::functor<bool> can_upgrade;
+                    if (ai().script_engine().functor("inventory_upgrades.can_upgrade_item", can_upgrade, true) &&
+                        can_upgrade(item->m_section_id.c_str(), npc->CharacterInfo().Profile().c_str(),
+                            npc->cast_game_object()->cNameSect_str()))
+                    {
+                        accepted = manager.upgrade_install(*item, upgrade_id, false);
+                        luabind::functor<void> effect;
+                        if (accepted && ai().script_engine().functor("inventory_upgrades.effect_upgrade_item", effect, true))
+                            effect(item->object().lua_game_object(), upgrade_id);
+                    }
+                }
+                m_net_processing = false;
+            }
+        }
+        NET_Packet reply;
+        CGameObject::u_EventGen(reply, GE_INSTALL_UPGRADE_REQUEST, actor->ID());
+        reply.w_object_id(npc_id);
+        reply.w_object_id(item_id);
+        reply.w_bool(accepted);
+        if (Level().Server && actor->GetNetID() != u32(-1))
+            Level().Server->SendTo(ClientID(actor->GetNetID()), reply, net_flags(true, true));
+        return;
+    }
 
     if (type == GE_TRADE_ITEM_SELLBUY)
     {

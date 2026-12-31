@@ -260,6 +260,24 @@ protected:
     void UpdateHeliParticles();
     XPROPERTY(LuaCallable, Name="Die")
     void DieHelicopter();
+    void EnterCrashState(bool restored = false);
+    void EnterExplodedState();
+
+    enum : u8
+    {
+        eNetDead = 1 << 0,
+        eNetExploded = 1 << 1,
+        eNetHidden = 1 << 2,
+        eNetFlame = 1 << 3,
+        eNetMask = eNetDead | eNetExploded | eNetHidden | eNetFlame,
+
+        // The existing CSE_PHSkeleton save flags use bits 0..3.
+        // Helicopter-local bits preserve the existing save/spawn layout.
+        eSaveDead = 1 << 4,
+        eSaveExploded = 1 << 5,
+        eSaveFlame = 1 << 6,
+        eSaveMask = eSaveDead | eSaveExploded | eSaveFlame
+    };
     XPROPERTY(LuaCallable)
     void TurnLighting(bool bOn);
     XPROPERTY(LuaCallable)
@@ -334,6 +352,7 @@ public:
             void MoveStep();
 
     virtual void Hit(SHit* pHDS) override;
+    virtual void Die(CObject* who) override;
     virtual void PHHit(SHit &H) override;
     //CEntity
     virtual void HitSignal(float P, Fvector &local_dir, CObject* who, s16 element) override {;}
@@ -419,7 +438,7 @@ public:
     XPROPERTY(LuaCallable, Name="GetfHealth")
     float GetHeliHealth() const {return inherited::GetfHealth();}
     XPROPERTY(LuaCallable, Name="SetfHealth")
-    float SetHeliHealth(float value) {return inherited::SetfHealth(value);}
+    float SetHeliHealth(float value);
 
 #ifdef DEBUG_DRAW
 public:

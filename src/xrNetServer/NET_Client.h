@@ -49,6 +49,7 @@ private:
 protected:
 
     u32 net_Time_LastUpdate;
+    int m_server_update_rate = 0;
     std::atomic<s32> net_TimeDelta{0};
     std::atomic<u32> m_sync_request_time{0};
     s32 net_TimeDelta_User;

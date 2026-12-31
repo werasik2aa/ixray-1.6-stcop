@@ -712,12 +712,19 @@ void IPureServer::ReceivePackets(ISteamNetworkingSockets* sockets, HSteamNetPoll
         if (connection)
         {
             const ClientID id = connection->id;
-            if (size == sizeof(MSYS_CLIENT_DATA))
+            if (size >= 2 * sizeof(u32))
             {
                 auto* clientData = static_cast<MSYS_CLIENT_DATA*>(data);
                 if (clientData->sign1 == 0x02281488 && clientData->sign2 == 0x01488228)
                 {
-                    OnClientDataReceived(sockets, message->m_conn, message->m_identityPeer, clientData);
+                    if (size != sizeof(MSYS_CLIENT_DATA) || clientData->engine_version != NET_ENGINE_VERSION)
+                    {
+                        Msg("! [NET_Server] Incompatible engine network version from connection #%u (server: %08x)",
+                            message->m_conn, NET_ENGINE_VERSION);
+                        CloseConnection(sockets, message->m_conn, EDetailedReason, "Incompatible engine network version");
+                    }
+                    else
+                        OnClientDataReceived(sockets, message->m_conn, message->m_identityPeer, clientData);
                     message->Release();
                     continue;
                 }

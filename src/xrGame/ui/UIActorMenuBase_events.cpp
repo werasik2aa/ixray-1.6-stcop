@@ -327,17 +327,10 @@ void CUIActorMenuBase::UnloadWeapon(CWeaponMagazined* pWpn)
 {
     if (!pWpn) return;
 
-    if (IsGameTypeSingle())
-    {
-        pWpn->UnloadMagazine();
-    }
-    else
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, pWpn->ID());
-        P.w_u8(0);
-        CGameObject::u_EventSend(P);
-    }
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, pWpn->ID());
+    P.w_u8(0);
+    CGameObject::u_EventSend(P);
 }
 
 void CUIActorMenuBase::UnloadWeaponItem(CWeaponMagazined* pWpn)
@@ -345,14 +338,10 @@ void CUIActorMenuBase::UnloadWeaponItem(CWeaponMagazined* pWpn)
     if (!pWpn)
         return;
 
-    UnloadWeapon(pWpn);
-    if (!pWpn->IsGrenadeMode())
-    {
-        pWpn->UnloadChamber();
-    }
-
-    pWpn->m_bHaveShell = false;
-    pWpn->m_bNeedPumpState = false;
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_WPN_UNLOAD_AMMO, pWpn->ID());
+    P.w_u8(2); // Magazine and chamber.
+    CGameObject::u_EventSend(P);
 }
 
 void CUIActorMenuBase::AppendMissingActorBagItems()
