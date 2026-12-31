@@ -27,9 +27,6 @@ public:
     bool net_Accepted;
     xr_hash_set<ALife::_OBJECT_ID> conn_spawned_ids;
 
-    bool net_PassUpdates;
-    u32 net_LastMoveUpdateTime;
-
     game_PlayerState* ps;
     struct{
         bool m_has_admin_rights;
@@ -169,8 +166,8 @@ public:
 
     // utilities
     void entity_Destroy(CSE_Abstract *&P, bool release_id = true);
-    u32 GetEntitiesNum() { return (u32)entities.size(); }
-    CSE_Abstract* GetEntity(u32 Num);
+    u32 GetEntitiesNum() const { return u32(entities.size()); }
+    const xrS_entities& GetEntities() const { return entities; }
 
     xrClientData* ID_to_client(ClientID ID, bool ScanAll = false) { return (xrClientData*)(IPureServer::ID_to_client(ID, ScanAll)); }
     CSE_Abstract* ID_to_entity(ALife::_OBJECT_ID ID);

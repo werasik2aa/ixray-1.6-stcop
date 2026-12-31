@@ -71,7 +71,7 @@ static Fmatrix set_pos_dir_rel(Fmatrix world_mat, Fmatrix loc_mat, Fvector pos, 
     return Fmatrix().mul(world_mat, loc_mat);
 }
 
-float GetCarParticleParentMotion();
+extern float g_CarParticlesParentMotion;
 
 class CCarParticlesPlayCall :
     public CPHAction
@@ -98,7 +98,7 @@ public:
                 // Car effects inherit the emitter velocity according to the
                 // current setting even when the particle file left PASource
                 // parent_motion at zero.
-                ps->SetParentMotionOverride(GetCarParticleParentMotion());
+                ps->SetParentMotionOverride(g_CarParticlesParentMotion);
             }
             ps->UpdateParent(pos, vel);
             GamePersistent().ps_needtoplay.push_back(ps);
@@ -357,10 +357,6 @@ private:
     float m_saved_explosion_time = 0.f;
     bool m_saved_explosion_pending = false;
     bool m_has_saved_explosion_state = false;
-    // A console user-data reload can change the bind overrides of the shared
-    // model. The respawned instance must then seat the wheels at the freshly
-    // built spawn pose instead of the saved wheel states of the old instance.
-    bool ForceSpawnWheelPose = false;
 ///////////////////////////////////////////////////////////////////////
 public:
     bool calc_bones_at_once = false;
@@ -371,30 +367,8 @@ public:
     static constexpr s16 InvalidSeat = -2;
     // Driver plus the passenger seats that the network protocol can address.
     static constexpr u16 MaxPassengerSeats = CSE_ALifeCar::MaxSeatIndex;
-    // The console reload respawns the vehicle before the new instance goes
-    // online. The id lets net_Spawn re-read the model user data for that
-    // instance only, so a later online switch of another car is not affected.
-    static void RequestUserDataReload(ALife::_OBJECT_ID objectId);
-    static ALife::_OBJECT_ID s_PendingUserDataReload;
-    // FreeMP: state the occupying client reports to the server. The server
-    // stores it on CSE_ALifeCar and the entity broadcast delivers it to the
-    // other clients. Door and wheel order matches the local m_doors /
-    // m_wheels_map iteration order, which is identical for the same model.
-    struct SCarMpState
-    {
-        bool Engine = false;
-        bool Light = false;
-        u32 Transmission = 0;
-        u8 Seat = 0;
-        // 0 is no turret, 1..N is the active turret index plus one. The
-        // remote client activates the same turret so AnyTurretActive() and
-        // the gunner/seat pose match the owner.
-        u8 Turret = 0;
-        float Health = 1.f;
-        float Fuel = 0.f;
-        xr_vector<CSE_ALifeCar::SDoorState> Doors;
-        xr_vector<CSE_ALifeCar::SWheelState> Wheels;
-    };
+    static constexpr u8 AutoSeat = 0xfe;
+    static constexpr u8 ExitSeat = 0xff;
     // A seat can be selected by looking at its bone from the current seat.
     static constexpr float SeatSwitchMaxAngle = PI * 25.f / 180.f;
     static constexpr float SeatSwitchMaxDistance = 4.f;
@@ -455,7 +429,6 @@ public:
 
     eStateSteer e_state_steer = idle;
 
-    bool b_wheels_limited = false;
     bool b_engine_on = false;
     bool b_clutch;
     bool b_starting = false;
@@ -465,26 +438,20 @@ public:
     // Engine and headlight state are loaded from the client object chunk before
     // the car finishes net_Spawn; keep them pending until the physics shell,
     // sounds and lights are initialized.
+    static constexpr const char* DefaultExhaustParticles = "vehiclefx\\exhaust_1";
+    static constexpr u32 CarRuntimeStateMagic = 0x43415253; // "CARS"
+    static constexpr u32 CarCameraStateMagic = 0x43414D53; // "CAMS"
+    static constexpr u32 CarSeatStateMagic = 0x43415354; // "CAST"
+
     bool m_saved_engine_on = false;
     bool m_saved_lights_on = false;
     bool m_has_saved_runtime_state = false;
     u32 m_last_server_state_sync = 0;
-    // FreeMP: owner actor entity reported by the client, used on the server
-    // runtime car when no local actor is attached and by CCar::SyncWrite()
-    // instead of dropping the owner on every server tick.
-    ALife::_OBJECT_ID m_net_owner = ALife::INVALID_OBJECT_ID;
-    // FreeMP: active turret reported by the owner, 0 = none, 1..N = index+1.
-    // The server runtime publishes it when no local actor is attached.
-    u8 m_net_turret = 0;
-    // FreeMP: last health/fuel/door/wheel state reported by the owner. The
-    // server runtime car has no actor and does not simulate damage, so its own
-    // values stay at the spawn state; publishing the report instead keeps the
-    // broadcast current for every observer.
-    SCarMpState m_net_state;
-    bool m_net_state_valid = false;
-    // FreeMP: next allowed state report time; keeps the event channel at a
-    // few reports per second instead of one per frame.
-    u32 m_next_mp_state_time = 0;
+    u32 m_last_net_update = 0;
+    bool m_has_net_update = false;
+    xr_vector<SPHNetState> m_net_states;
+    u32 m_last_seat_update = 0;
+    bool m_has_seat_update = false;
 
     u32 m_dwStartTime = 0;
     u32 m_dwAttachTime;
@@ -1070,7 +1037,6 @@ public:
         float hi_limit;
 // 		float steering_velocity;
         float steering_torque;
-        bool limited; //zero limited for idle steering drive
         eState_Steer HeldSteer = wheel_idle;
         enum class CenterState : u8
         {
@@ -1091,7 +1057,6 @@ public:
         void Steer(bool bLeft) ;
         float CalculateSteerSpeed(float steer_angle, float direction);
         void SteerIdle() ;
-        void Limit() ;
         void Load(LPCSTR /*section*/){} ;
 
     };
@@ -1692,14 +1657,14 @@ private:
         Fmatrix SeatTransform;
         Fvector RestPosition;
         Fvector CameraPosition;
+        CActor* Occupant = nullptr;
+        u16 WeaponMask = 0;
+        bool WeaponPose = false;
     };
 
     // Passenger seats are parsed from passenger_place_N / passenger_position_N
     // / passenger_direction_N / camera_pos_firsteye_passenger_N in car_definition.
     xr_vector<SPassengerSeat> m_passenger_seats;
-    s16 m_current_seat = DriverSeat;
-    // Seat selected on entry or restored from a save, applied by attach_Actor.
-    s16 m_pending_seat = DriverSeat;
 
     Fmatrix m_sits_transforms; // driver_place
     Fvector DriverSeatRestPosition = {};
@@ -2011,7 +1976,6 @@ private:
     /////////////////////////////////////////////////
     void InitParabola();
     float _stdcall Parabola(float rpm);
-    void LimitWheels() ;
     // True when at least one wheel is fully broken (punctured). Steering
     // yaw assists are disabled in that state.
     bool HasBrokenWheel() const;
@@ -2269,7 +2233,7 @@ IC size_t CurrentTransmission(){return m_current_transmission_num;}
             bool DoorHit(float P,s16 element,ALife::EHitType hit_type);
 public:
     void ApplyDriverModelVisibility(bool FirstPerson, bool FreshPose = false);
-    void RestoreDriverOnExit();
+    void RestoreDriverOnExit(CActor* actor);
     void UpdateDriverBoneHidePositions();
     bool IsLocalDriver(CActor* Driver) const;
     bool FirstPersonLegsActive(bool FirstPerson) const;
@@ -2349,8 +2313,8 @@ public:
     // depend on it. Inventory actions get their own, narrower gate.
     virtual bool allowWeapon() const {return true;}
     virtual bool allowsInventoryActions() const override { return PersonalWeaponAllowed(); }
-    bool PersonalWeaponAllowed() const;
-    bool PersonalWeaponActive() const;
+    bool PersonalWeaponAllowed(CActor* actor = nullptr) const;
+    bool PersonalWeaponActive(CActor* actor = nullptr) const;
     bool DriverControlsRestricted() const;
     bool PersonalWeaponBlocksDriverAction(int Action) const;
     void UpdatePersonalWeaponDriverControls();
@@ -2360,7 +2324,7 @@ public:
     static ref_sound* PickGlassBreakSound();
     bool PlayGlassBreakParticles(u32 Pane);
     bool IgnoresPersonalWeaponCarCollision() const { return PersonalWeaponIgnoreCarCollision; }
-    bool PersonalWeaponPoseWanted() const;
+    bool PersonalWeaponPoseWanted(CActor* actor = nullptr) const;
     bool HasSurgeProtection() const { return SurgeProtection; }
     bool HasPersonalWeaponHud() const;
     bool AnyTurretActive() const;
@@ -2369,10 +2333,9 @@ public:
     // Apply a turret index received from the owner. Only remote cars are
     // changed; the occupying client keeps its local selection.
     void ApplyRemoteTurret(u8 WireTurret);
-    u16 AllowedWeaponSlots() const;
-    u16 WeaponBlockMask() const { return u16(INV_STATE_BLOCK_ALL & ~AllowedWeaponSlots()); }
-    void ApplyWeaponPolicy(bool ForceBlockAll = false);
-    void ReleaseWeaponPolicy();
+    u16 AllowedWeaponSlots(CActor* actor) const;
+    void ApplyWeaponPolicy(CActor* actor, bool ForceBlockAll = false);
+    void ReleaseWeaponPolicy(CActor* actor);
     bool IsPersonalWeaponItem(CInventoryItem* Item) const;
     // Turn a weapon-slot hotkey into a personal-weapon action. Returns false
     // when the key belongs to the turret selection instead.
@@ -2397,11 +2360,13 @@ public:
     void UpdateFifthCameraPose();
     void PanFifthCamera(float Horizontal, float Vertical);
     void ZoomCamera(int cmd, float step, ECarZoomMode mode);
-    void detach_Actor();
-    void RecalculateExitPosition();
-    SDoor* GetFallbackExitDoor();
+    void detach_Actor() override;
+    void detach_Actor(CActor* actor);
+    void SetDriverID(ALife::_OBJECT_ID id);
+    void RecalculateExitPosition(CActor* actor);
     bool IsSprintHeld() const;
-    bool attach_Actor(CGameObject* actor);
+    bool attach_Actor(CGameObject* actor) override;
+    bool attach_Actor(CGameObject* actor, s16 seat);
     void TeleportCarAndDriver(const Fvector& position);
     bool is_Door(u16 id,xr_map<u16,SDoor>::iterator& i);
     bool is_Door(u16 id);
@@ -2415,22 +2380,17 @@ public:
     bool IsHeadLightsAvailable(){return m_lights.IsAvailable();}
     SDoor* Get_Door(u16 id, bool all = false);
     u16 GetDoorBone(u16 id);
-    bool IsDoorInSight(const Fvector& look_pos, const Fvector& look_dir);
-    // What the actor can do with the aimed door. None means that the aim is not
-    // on a door actionable from the current side. Read-only, unlike
-    // GetNearestDoor(), which triggers the trunk or a recursive door chain.
+    // Read-only interaction hint. Unlike GetNearestDoor(), this does not
+    // start the trunk or recursive door chains.
     enum class EDoorAction : u8
     {
         None,
         Open,
         Close,
         Enter,
+        Exit,
     };
     EDoorAction GetInsideDoorAction(const Fvector& look_pos, const Fvector& look_dir);
-    // Read-only check for the in-cabin exit hint: true when Use() would leave
-    // the car through Exit() from the first-person seat. Neither
-    // GetNearestDoor() nor Exit() may be called here because they mutate state.
-    bool CanExitFromInside(const Fvector& look_pos, const Fvector& look_dir);
     // Outside path: returns true when the aim is on a normal door, and sets
     // action to what Use() would do with it (None when nothing happens now).
     // A rigid door without a physics joint returns Enter instead of Open.
@@ -2455,35 +2415,27 @@ public:
     bool HasFirstCam() const { return active_camera != nullptr && active_camera->tag == EctFirstCam; }
     bool IsCabinView() const;
     bool HasPassengerSeats() const { return !m_passenger_seats.empty(); }
-    bool IsDriverSeat() const { return m_current_seat == DriverSeat; }
+    ALife::_OBJECT_ID GetDriverID() const;
+    CActor* SeatOccupant(s16 seat) const;
+    s16 SeatOf(const CActor* actor) const;
+    s16 FreeSeat() const;
+    bool HasFreeSeat() const { return FreeSeat() != InvalidSeat; }
+    bool HasOccupants() const;
+    CActor* ViewActor() const;
+    s16 CurrentSeat() const;
+    bool IsDriverSeat() const { return CurrentSeat() == DriverSeat; }
+    bool IsDriverSeat(const CActor* actor) const { return SeatOf(actor) == DriverSeat; }
+    const Fmatrix& SeatTransform(s16 seat) const;
     const Fmatrix& CurrentSeatTransform() const;
     Fvector CurrentFirstPersonCameraPosition() const;
-    s16 SelectEntrySeat(const Fvector& enter_pos);
     s16 FindSeatSwitchTarget(const Fvector& look_pos, const Fvector& look_dir);
     bool SwitchSeat(s16 seat);
-    // Place an already attached actor on a validated seat. The network path
-    // must not run the local input reset, so it calls this directly instead of
-    // SwitchSeat().
-    void ApplySeat(s16 seat);
-    // FreeMP: tell the server which seat the local driver uses. Called on a
-    // local entry and on a seat switch, never on a received seat, so remote
-    // clients do not echo the value back.
-    void NotifyServerSeat();
-    // FreeMP: report that the local actor left the car. The wire value 0xFF
-    // distinguishes an exit from a real seat, so the server can clear the
-    // owner instead of keeping the last occupied seat.
-    void NotifyServerExit();
-    // FreeMP: send health, fuel, engine, lights, transmission, seat and the
-    // door/wheel state to the server. Throttled in shedule_Update().
-    void ReportServerState();
-    // FreeMP server: store the seat reported by the owner client. The wire
-    // value is 0 for the driver and 1..N for passenger seats; the server has
-    // no passenger bone list and only checks that range. 0xFF clears the
-    // ownership. Owner is the server actor entity of the reporting client.
-    void ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner);
-    // FreeMP server: store the full state reported by the owner client on the
-    // server entity so the object broadcast can deliver it to other clients.
-    void ApplyReportedState(ALife::_OBJECT_ID owner, const SCarMpState& state);
+    bool ApplySeat(CActor* actor, s16 seat);
+    void RequestSeat(CActor* actor, u8 seat);
+    bool ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner);
+    void WriteSeats(NET_Packet& P) const;
+    bool ReadSeats(NET_Packet& P, xr_vector<ALife::_OBJECT_ID>& seats) const;
+    void ApplySeatSnapshot(const xr_vector<ALife::_OBJECT_ID>& seats, u32 stamp);
     shared_str SeatSwitchHint() const { return "car_seat_switch"; }
     LPCSTR DriverCarAnimation() const { return m_driver_car_animation.c_str(); }
     bool AllowInventoryControl() const { return m_allow_inventory_control; }
@@ -2558,7 +2510,10 @@ public:
     // Network
     virtual void net_Export(NET_Packet& P); // export to server
     virtual void net_Import(NET_Packet& P); // import from server
-    virtual bool net_Relevant() override { return IsMyCar() || OnServer(); } // relevant for export to server
+    virtual void PH_B_CrPr() override;
+    virtual void PH_I_CrPr() override;
+    virtual void PH_A_CrPr() override;
+    virtual bool net_Relevant() override { return (IsMyCar() && IsDriverSeat()) || OnServer(); } // relevant for export to server
     virtual bool UsedAI_Locations() override;
     virtual void net_Relcase(CObject* O);
     // Input
@@ -2699,7 +2654,7 @@ public:
     virtual IDamageSource *cast_IDamageSource() override {return this;}
     virtual CHolderCustom *cast_holder_custom() override {return this;}
     virtual CCar* cast_car() override {return this;}
-    virtual bool IsDrivenByActor() const override {return IsMyCar();}
+    virtual bool IsDrivenByActor() const override {return OwnerActor() != nullptr;}
     virtual CInventoryOwner *cast_inventory_owner() override {return this;}
     virtual bool is_ai_obstacle() const override {return true;}
 
@@ -2726,19 +2681,8 @@ public:
 
     // Multiplayer, IXRAY contract
     bool IsMyCar() const;
-    virtual void SyncRead(NET_Packet& Packet) override;
-    virtual void SyncWrite(NET_Packet& Packet) override;
 
 private:
-    struct SCarNetUpdate
-    {
-        u32 TimeStamp;
-        xr_vector<SPHNetState> StateVec;
-    };
-    xr_deque<SCarNetUpdate> m_CarNetUpdates;
-
-    void Interpolate();
-    float InterpolateStates(u32 element, SCarNetUpdate const& first, SCarNetUpdate const& last, SPHNetState& current);
     xr_hash_map<u16, shared_str> UsableBones;
     u16 UsableBonesActive = BI_NONE;
     bool m_roll_lock_second = false;

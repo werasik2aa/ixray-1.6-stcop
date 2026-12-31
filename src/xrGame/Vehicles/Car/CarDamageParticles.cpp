@@ -19,7 +19,7 @@ namespace
         // Car damage and wheel effects inherit the car velocity according to
         // the current setting even when the particle file left PASource
         // parent_motion at zero.
-        PPlayer->SetParentMotionOverride(GetCarParticleParentMotion());
+        PPlayer->SetParentMotionOverride(g_CarParticlesParentMotion);
         PPlayer->SetParentVel(car->GetVelocity(), true);
     }
 }

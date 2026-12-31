@@ -120,7 +120,7 @@ void CCar::OnMouseMove(int dx, int dy)
     if (!IsMyCar() && !g_dedicated_server) return;
     if (active_camera->tag == EctSecondCam || active_camera->tag == EctThridCam)
         m_camera_last_mmove_time = Device.dwTimeGlobal;
-    auto CWPB = OwnerActor() && OwnerActor()->HasPdaHud() ? m_car_weapons.end() : m_car_weapons.begin();
+    auto CWPB = !IsDriverSeat() || (ViewActor() && ViewActor()->HasPdaHud()) ? m_car_weapons.end() : m_car_weapons.begin();
     for (;CWPB!=m_car_weapons.end();++CWPB)
     {
         if ((*CWPB)->IsActive())
@@ -191,7 +191,7 @@ void CCar::ZoomCamera(int cmd, float step, ECarZoomMode mode)
 
 void CCar::OnMouseWheel(int direction)
 {
-    if ((!IsMyCar() && !g_dedicated_server) || (OwnerActor() && OwnerActor()->HasPdaHud()))
+    if ((!IsMyCar() && !g_dedicated_server) || (ViewActor() && ViewActor()->HasPdaHud()))
     {
         return;
     }
@@ -218,7 +218,7 @@ void CCar::OnKeyboardPress(int cmd)
     {
         return;
     }
-    if (OwnerActor() && OwnerActor()->HasPdaHud() && CarInputAction(cmd) != kDETECTOR)
+    if (ViewActor() && ViewActor()->HasPdaHud() && CarInputAction(cmd) != kDETECTOR)
     {
         return;
     }
@@ -229,6 +229,10 @@ void CCar::OnKeyboardPress(int cmd)
     {
         switch (CarInputAction(cmd))
         {
+            case kWPN_FIRE:
+            case kWPN_NEXT:
+            case kWPN_FIREMODE_PREV:
+            case kWPN_FIREMODE_NEXT:
             case kENGINE:
             case kBRAKE:
             case kTRANSMISSION_UP:
@@ -344,29 +348,24 @@ void CCar::OnKeyboardPress(int cmd)
         {
             ToggleLights();
 
-            if (OwnerActor() && m_torch_usage)
-                OwnerActor()->UseTorch();
+            if (ViewActor() && m_torch_usage)
+                ViewActor()->UseTorch();
         }break;
         case kNIGHT_VISION: Actor()->SwitchNightVision();break;
         case kDETECTOR: ToggleDetectorInCar(); break;
         case kUSE: break;
-    }
-
-    if (OnClient() && Owner())
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-        P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-        P.w_object_id(ID());
-        P.w_u8(cmd);
-        P.w_u8(true);
-        CGameObject::u_EventSend(P);
     }
 }
 
 void CCar::OnKeyboardRelease(int cmd)
 {
     if (!IsMyCar() && !g_dedicated_server) return;
+    if (!IsDriverSeat())
+    {
+        if (CarInputAction(cmd) == kWPN_ZOOM)
+            m_camera_aim_held = false;
+        return;
+    }
     switch (CarInputAction(cmd))
     {
         case kTRANSMISSION_UP:
@@ -388,17 +387,6 @@ void CCar::OnKeyboardRelease(int cmd)
                     (*CWPB)->Action(CCarTurret::eWpnFire, 0);
         }break;
     }
-
-    if (OnClient() && Owner())
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-        P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-        P.w_object_id(ID());
-        P.w_u8(cmd);
-        P.w_u8(false);
-        CGameObject::u_EventSend(P);
-    }
 }
 void CCar::OnKeyboardHold(int cmd)
 {
@@ -411,7 +399,7 @@ void CCar::OnKeyboardHold(int cmd)
     {
         return;
     }
-    if (OwnerActor() && OwnerActor()->HasPdaHud())
+    if (ViewActor() && ViewActor()->HasPdaHud())
     {
         const auto Action = CarInputAction(cmd);
         if (active_camera->tag != EctFiveCam && (Action == kUP || Action == kDOWN || Action == kLEFT || Action == kRIGHT))
@@ -423,18 +411,23 @@ void CCar::OnKeyboardHold(int cmd)
 
     if (!IsDriverSeat())
     {
-        switch (CarInputAction(cmd))
+        const int action = CarInputAction(cmd);
+        switch (action)
         {
-            case kBOOST:
-            case kSIGNAL:
-            case kBACK:
-            case kR_STRAFE:
-            case kL_STRAFE:
-            case kDROP:
-                return;
-            default:
-                break;
+        case kUP:
+        case kDOWN:
+        case kLEFT:
+        case kRIGHT:
+            active_camera->Move(action);
+            break;
+        case kCAM_ZOOM_IN:
+        case kCAM_ZOOM_OUT:
+            ZoomCamera(action, active_camera->rot_speed.z * Device.fTimeDelta, ECarZoomMode::Continuous);
+            break;
+        default:
+            break;
         }
+        return;
     }
 
     auto CWPB = m_car_weapons.begin();
@@ -541,9 +534,9 @@ void CCar::OnKeyboardHold(int cmd)
     {
         case kBOOST: b_nitro_engage = true; break;
         case kSIGNAL: m_car_sound->Horn(true); break;
-        case kBACK: if (OwnerActor() && b_engine_on) brake = boost_brake * (m_brake_boost * Device.fTimeDelta); break;
-        case kR_STRAFE: if (!SteerInputConflict && OwnerActor() && b_engine_on && SteerBoostAllowed && (m_steer_speed_boost || m_steer_spin_boost)) { steer_boost = boost_speed * boost_right * Device.fTimeDelta; m_steer_boost = steer_boost; } break;
-        case kL_STRAFE: if (!SteerInputConflict && OwnerActor() && b_engine_on && SteerBoostAllowed && (m_steer_speed_boost || m_steer_spin_boost)) { steer_boost = boost_speed * boost_left * -(Device.fTimeDelta); m_steer_boost = steer_boost; } break;
+        case kBACK: if (ViewActor() && b_engine_on) brake = boost_brake * (m_brake_boost * Device.fTimeDelta); break;
+        case kR_STRAFE: if (!SteerInputConflict && ViewActor() && b_engine_on && SteerBoostAllowed && (m_steer_speed_boost || m_steer_spin_boost)) { steer_boost = boost_speed * boost_right * Device.fTimeDelta; m_steer_boost = steer_boost; } break;
+        case kL_STRAFE: if (!SteerInputConflict && ViewActor() && b_engine_on && SteerBoostAllowed && (m_steer_speed_boost || m_steer_spin_boost)) { steer_boost = boost_speed * boost_left * -(Device.fTimeDelta); m_steer_boost = steer_boost; } break;
         case kDROP: m_car_sound->Horn(true); break;
         case kCAM_ZOOM_IN:
             ZoomCamera(kCAM_ZOOM_IN, active_camera->rot_speed.z * Device.fTimeDelta, ECarZoomMode::Continuous);
@@ -611,7 +604,7 @@ void CCar::OnKeyboardHold(int cmd)
 
 void CCar::ReleaseInput(bool ReleaseHandbrake)
 {
-    if (!IsMyCar() && !g_dedicated_server) return;
+    if ((!IsMyCar() && !g_dedicated_server) || !IsDriverSeat()) return;
     // Cancel both pedals together. Releasing forward with the brake pedal
     // still held would select reverse during a seat change.
     if (b_breaks)
@@ -634,7 +627,7 @@ void CCar::ReleaseInput(bool ReleaseHandbrake)
 
 void CCar::SelectTurret(int Index)
 {
-    if (Index < 0 || Index >= int(m_car_weapons.size()))
+    if (!IsDriverSeat() || Index < 0 || Index >= int(m_car_weapons.size()))
         return;
 
     bool WasOnTurret = false;
@@ -673,7 +666,7 @@ void CCar::SelectTurret(int Index)
     // Entering or leaving a turret changes whether personal weapons are
     // allowed, so re-apply the slot block right away instead of waiting for
     // the next update.
-    ApplyWeaponPolicy();
+    ApplyWeaponPolicy(ViewActor());
 
     // Mirror leaving the car: going from the driver seat to a turret puts the
     // car on the handbrake unless sprint is held. Returning to the driver seat
@@ -743,8 +736,7 @@ bool CCar::bfAssignObject(CScriptEntityAction *tpEntityAction)
         }
         return (false);
     }
-    SCarLight* light=NULL;
-    if (m_lights.findLight(l_sBoneID,light)) {
+    if (SCarLight* light = m_lights.findLight(l_sBoneID)) {
         switch (l_tObjectAction.m_tGoalType) {
             case MonsterSpace::eObjectActionActivate : {
                 light->TurnOn();
@@ -880,19 +872,16 @@ float CCar::HasWeaponActiveDisp()
 
 Fvector CCar::CurrentVel()
 {
-    Fvector lin_vel;
-    m_pPhysicsShell->get_LinearVel(lin_vel);
-
-    return lin_vel;
+    return GetVelocity();
 }
 void CCar::OnGamepadAxisMove(int id, Fvector2 value)
 {
-    if (!IsMyCar() || (id != 1 && OwnerActor() && OwnerActor()->HasPdaHud()))
+    if (!IsMyCar() || (id != 1 && ViewActor() && ViewActor()->HasPdaHud()))
     {
         return;
     }
 
-    if (id == 0)
+    if (id == 0 && IsDriverSeat())
     {
         UpdatePersonalWeaponDriverControls();
         if (DriverControlsRestricted())
@@ -981,12 +970,15 @@ void CCar::OnGamepadKeyPress(int id)
     {
         return;
     }
-    if (OwnerActor() && OwnerActor()->HasPdaHud())
+    if (ViewActor() && ViewActor()->HasPdaHud())
     {
         return;
     }
 
-    switch (CarInputAction(id))
+    const int action = CarInputAction(id);
+    if (!IsDriverSeat() && action != kCAM_2 && action != kWPN_ZOOM)
+        return;
+    switch (action)
     {
     case kENGINE: SwitchEngine(); break;
     case kBRAKE: PressBreaks(); break;
@@ -1015,17 +1007,6 @@ void CCar::OnGamepadKeyPress(int id)
     case kTORCH: ToggleLights(); break;
     case kUSE: break;
     }
-
-    if (OnClient() && Owner())
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-        P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-        P.w_object_id(ID());
-        P.w_u8(get_binded_action(id));
-        P.w_u8(true);
-        CGameObject::u_EventSend(P);
-    }
 }
 
 void CCar::OnGamepadKeyRelease(int id)
@@ -1033,7 +1014,10 @@ void CCar::OnGamepadKeyRelease(int id)
     if (!IsMyCar() && !g_dedicated_server)
         return;
 
-    switch (CarInputAction(id))
+    const int action = CarInputAction(id);
+    if (!IsDriverSeat() && action != kWPN_ZOOM)
+        return;
+    switch (action)
     {
     case kTRANSMISSION_UP:
     case kTRANSMISSION_DOWN: b_auto_transmission_stop = false; break;
@@ -1041,16 +1025,5 @@ void CCar::OnGamepadKeyRelease(int id)
     case kBOOST: b_nitro_engage = false; break;
     case kSIGNAL: m_car_sound->Horn(false); break;
     case kBRAKE: ReleaseBreaks(); break;
-    }
-
-    if (OnClient() && Owner())
-    {
-        NET_Packet P;
-        CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-        P.w_u16(GAME_EVENT_MP_CAR_INPUT);
-        P.w_object_id(ID());
-        P.w_u8(id);
-        P.w_u8(false);
-        CGameObject::u_EventSend(P);
     }
 }

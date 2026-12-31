@@ -57,7 +57,6 @@ void xrClientData::Clear()
     owner = nullptr;
     net_Ready = false;
     net_Accepted = false;
-    net_PassUpdates = true;
     m_admin_rights.m_has_admin_rights = false;
 }
 
@@ -132,43 +131,18 @@ void xrServer::entity_Destroy(CSE_Abstract*& P, bool release_id)
 }
 
 //--------------------------------------------------------------------
-CSE_Abstract* xrServer::GetEntity(u32 Num)
-{
-    if (Num >= entities.size())
-    {
-        return nullptr;
-    }
-
-    auto Iter = entities.begin();
-    std::advance(Iter, Num);
-    return Iter->second;
-}
-
 #ifdef DEBUG
-
-static bool _ve_initialized = false;
-static bool _ve_use = true;
 
 bool xrServer::verify_entities() const
 {
-    if (!_ve_initialized)
+    for (const auto& [id, entity] : entities)
     {
-        _ve_initialized = true;
+        VERIFY2(id != ALife::INVALID_OBJECT_ID, "SERVER : Invalid entity id as a map key - ALife::INVALID_OBJECT_ID");
+        VERIFY2(entity, "SERVER : Null entity object in the map");
+        VERIFY3(id == entity->ID, "SERVER : ID mismatch - map key doesn't correspond to the real entity ID", entity ? entity->name_replace() : "");
+        verify_entity(entity);
     }
-    if (!_ve_use)
-    {
-        return true;
-    }
-
-    xrS_entities::const_iterator I = entities.begin();
-    xrS_entities::const_iterator E = entities.end();
-    for (; I != E; ++I) {
-        VERIFY2(I->first != ALife::INVALID_OBJECT_ID,"SERVER : Invalid entity id as a map key - ALife::INVALID_OBJECT_ID");
-        VERIFY2(I->second,"SERVER : Null entity object in the map");
-        VERIFY3(I->first == I->second->ID,"SERVER : ID mismatch - map key doesn't correspond to the real entity ID", I->second ? I->second->name_replace() : "");
-        verify_entity(I->second);
-    }
-    return (true);
+    return true;
 }
 
 void xrServer::verify_entity(const CSE_Abstract* entity) const

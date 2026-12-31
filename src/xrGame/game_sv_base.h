@@ -41,9 +41,6 @@ protected:
     GameEventQueue* m_event_queue;
     item_respawn_manager m_item_respawner;
 
-    //Events
-    virtual void OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender);
-
     virtual void ReadOptions(shared_str &options);
     virtual void ConsoleCommands_Create();
     virtual void ConsoleCommands_Clear();
@@ -81,6 +78,7 @@ public:
                 bool FindPlayerName(char const * name, IClient const * to_exclude);
                 void CheckPlayerName(xrClientData* CL);
 public:
+    virtual void OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender);
     virtual void OnPlayerConnect(ClientID id_who);
     virtual void OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID);
     virtual void OnPlayerReady(ClientID id_who) {}

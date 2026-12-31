@@ -585,32 +585,6 @@ void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u1
             PROF_EVENT("M_EVENT");
             cl_Process_Event(dest, type, P);
         }break;
-    case M_MOVE_PLAYERS:
-        {
-            PROF_EVENT("M_MOVE_PLAYERS");
-            u8 Count = P.r_u8();
-            for (u8 i = 0; i < Count; i++)
-            {
-                ALife::_OBJECT_ID ID_;
-                ID_ = P.r_object_id();
-                Fvector NewPos, NewDir;
-                P.r_vec3(NewPos);
-                P.r_vec3(NewDir);
-
-                CObject* finded_player = Objects.net_Find(ID_);
-                CActor* OActor = finded_player != nullptr ? finded_player->cast_actor() : nullptr;
-                if (OActor == nullptr)
-                {
-                    break;
-                }
-
-                OActor->MoveActor(NewPos, NewDir);
-            };
-
-            NET_Packet PRespond;
-            PRespond.w_begin(M_MOVE_PLAYERS_RESPOND);
-            Send(PRespond, net_flags(true, true));
-        }break;
     case M_STATISTIC_UPDATE:
         {
             PROF_EVENT("M_STATISTIC_UPDATE");

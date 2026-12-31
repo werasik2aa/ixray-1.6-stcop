@@ -2868,16 +2868,6 @@ bool CCar::is_Door(u16 id)
     return GetDoorBone(id) != BI_NONE;
 }
 
-bool CCar::IsDoorInSight(const Fvector& look_pos, const Fvector& look_dir)
-{
-    float distance = 0.f;
-    const u16 bone = GetNearestBone(look_pos, look_dir, distance);
-    (void)distance;
-
-    SDoor* door = Get_Door(bone);
-    return door != nullptr && door->bone_id != m_bone_trunk && door->IsDistOfSight(look_pos);
-}
-
 CCar::SDoor* CCar::FindInsideDoor(const Fvector& LookPos, const Fvector& LookDir)
 {
     IKinematics* Kinematics = PKinematics(Visual());
@@ -2972,60 +2962,38 @@ bool CCar::CanOperateDoor(const SDoor& Door, bool Inside) const
 
 CCar::EDoorAction CCar::GetInsideDoorAction(const Fvector& look_pos, const Fvector& look_dir)
 {
-    // The in-cabin door path exists only for the seat occupant in the first
-    // person. The gun camera and the third-person view use the exit path.
     if (!Owner() || !HasFirstCam() || IsGunnerActive())
         return EDoorAction::None;
-
-    SDoor* door = FindInsideDoor(look_pos, look_dir);
-    if (door == nullptr)
-        return EDoorAction::None;
-
-    // Recursive groups are handled by GetNearestDoor() on use only.
-    if (door->recursive_door)
-        return EDoorAction::None;
-
-    if (!CanOperateDoor(*door, true))
-        return EDoorAction::None;
-
-    switch (door->state)
-    {
-    case SDoor::closed:
-    case SDoor::closing:
-        // A broken handle does not block the owner: Use() calls Open() from
-        // inside regardless of broken_door_handle. A closed or closing leaf can
-        // start opening only while its exclusive group is free.
-        return door->CanStartOpening() ? EDoorAction::Open : EDoorAction::None;
-
-    case SDoor::opened:
-    case SDoor::opening:
-        // Use() closes an open leaf and reverses an opening one.
-        return EDoorAction::Close;
-
-    case SDoor::broken:
-    default:
-        return EDoorAction::None;
-    }
-}
-
-bool CCar::CanExitFromInside(const Fvector& look_pos, const Fvector& look_dir)
-{
-    // Mirror the first-person occupant branch of Use() up to Exit(). The hint
-    // must stay read-only: GetNearestDoor() fires the trunk script and starts
-    // recursive chains, while Exit() rewrites the pending exit pose.
-    if (!Owner() || !HasFirstCam() || IsGunnerActive())
-        return false;
 
     if (m_doors.empty())
-        return true;
+        return EDoorAction::Exit;
 
-    // A locked leaf still consumes use. Recursive chains and broken
-    // doors let the occupant fall through to Exit().
     SDoor* door = FindInsideDoor(look_pos, look_dir);
-    if (door != nullptr && door->state != SDoor::broken && (!door->recursive_door || !CanOperateDoor(*door, true)))
-        return false;
+    if (door && door->state != SDoor::broken)
+    {
+        // A locked leaf consumes use; a recursive unlocked chain falls
+        // through to the normal exit path.
+        if (!CanOperateDoor(*door, true))
+            return EDoorAction::None;
 
-    return FindExitDoor(look_pos, look_dir) != nullptr;
+        if (!door->recursive_door)
+        {
+            switch (door->state)
+            {
+            case SDoor::closed:
+            case SDoor::closing:
+                return door->CanStartOpening() ? EDoorAction::Open : EDoorAction::None;
+            case SDoor::opened:
+            case SDoor::opening:
+                return EDoorAction::Close;
+            default:
+                return EDoorAction::None;
+            }
+        }
+    }
+
+    // The hint is read-only: Exit() rewrites the pending exit pose.
+    return FindExitDoor(look_pos, look_dir) ? EDoorAction::Exit : EDoorAction::None;
 }
 
 bool CCar::GetOutsideDoorAction(const Fvector& look_pos, const Fvector& look_dir, EDoorAction& action)
@@ -3989,62 +3957,45 @@ bool ValidateEngineDoorsForTest()
 }
 #endif
 
-CCar::SDoor* CCar::GetFallbackExitDoor()
+void CCar::RecalculateExitPosition(CActor* actor)
 {
-    if (m_doors.empty())
-        return nullptr;
+    const Fmatrix& seat = SeatTransform(SeatOf(actor));
+    Fvector point;
+    XFORM().transform_tiny(point, seat.c);
 
-    SDoor* Jointed = nullptr;
-    SDoor* Rigid = nullptr;
-
-    for (auto& DoorEntry : m_doors)
+    // In co-op choose an exit from the actual occupied seat, not the host's camera.
+    if (!IsGameTypeSingle() && actor->IsMyCamera())
     {
-        SDoor& Door = DoorEntry.second;
-        if (DoorEntry.first == m_bone_trunk)
-            continue;
-        if (Door.NoEntryExit)
-            continue;
-
-        if (Door.joint != nullptr)
+        const auto door = m_doors.find(m_exit_door_bone);
+        if (door != m_doors.end())
         {
-            if (!Door.recursive_door)
-                return &Door;
-            if (Jointed == nullptr)
-                Jointed = &Door;
-        }
-        else if (Rigid == nullptr)
-        {
-            Rigid = &Door;
+            door->second.GetExitPosition(m_exit_position);
+            return;
         }
     }
 
-    if (Jointed != nullptr)
-        return Jointed;
-    if (Rigid != nullptr)
-        return Rigid;
-
-    return nullptr;
-}
-
-void CCar::RecalculateExitPosition()
-{
-    if (m_doors.empty() || bones_bind_forms.empty())
+    SDoor* nearest = nullptr;
+    float distance = flt_max;
+    if (!bones_bind_forms.empty())
     {
-        m_exit_position.set(Position());
-        return;
+        for (auto& entry : m_doors)
+        {
+            SDoor& door = entry.second;
+            if (entry.first == m_bone_trunk || door.NoEntryExit)
+                continue;
+            const float candidate = door.GetClosedWorldPosition().distance_to_sqr(point);
+            if (candidate < distance)
+            {
+                distance = candidate;
+                nearest = &door;
+            }
+        }
     }
 
-    auto door = m_doors.find(m_exit_door_bone);
-    if (door != m_doors.end())
-    {
-        door->second.GetExitPosition(m_exit_position);
-        return;
-    }
-
-    if (SDoor* Fallback = GetFallbackExitDoor())
-        Fallback->GetExitPosition(m_exit_position);
+    if (nearest)
+        nearest->GetExitPosition(m_exit_position);
     else
-        m_exit_position.set(Position());
+        m_exit_position.mad(Position(), XFORM().i, (seat.c.x < 0.f ? -1.f : 1.f) * (Radius() + 0.5f));
 }
 
 CCar::SDoor* GNearestDoor(CCar* pcar, xr_map<u16,CCar::SDoor> &doors, bool SkipBusyGroups)

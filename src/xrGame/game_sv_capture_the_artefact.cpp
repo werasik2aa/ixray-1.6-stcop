@@ -1989,49 +1989,33 @@ void game_sv_CaptureTheArtefact::MoveArtefactToPoint(CSE_ALifeItemArtefact *arte
 
 void game_sv_CaptureTheArtefact::MoveLifeActors()
 {
-    u32 playersCount = get_players_count();
-    if (!playersCount)
+    auto teleport = [this](IClient* client)
     {
-        return;
-    }
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        game_PlayerState* ps = CL->ps;
+        if (!ps || !CL->net_Ready || ps->IsSkip() || ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
+            return;
 
-    struct players_teleporter
-    {
-        NET_Packet tempPacket;
-        u8 lifeActors;
-        players_teleporter()
+        CSE_Abstract* entity = CL->owner;
+        if (!entity)
+            return;
+
+        CActor* actor = smart_cast<CActor*>(Level().Objects.net_Find(entity->ID));
+        if (!actor)
+            return;
+
+        actor->MoveActor(entity->o_Position, entity->o_Angle);
+
+        if (CL != m_server->GetServerClient())
         {
-            tempPacket.write_start();
-            lifeActors = 0;
-        }
-        void operator()(IClient* client)
-        {
-            xrClientData *l_pC = static_cast<xrClientData*>(client);
-            if (!l_pC->ps)
-                return;
-
-            if (!l_pC->net_Ready || l_pC->ps->IsSkip())
-                return;
-
-            VERIFY(l_pC && l_pC->ps && l_pC->owner);
-
-            if (l_pC->ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD))
-                return;
-            VERIFY2(tempPacket.w_tell() < (NET_PacketSizeLimit - 256), "max packet size exceeds !");
-            tempPacket.w_object_id(l_pC->owner->ID);
-            tempPacket.w_vec3(l_pC->owner->o_Position);
-            tempPacket.w_vec3(l_pC->owner->o_Angle);
-            ++lifeActors;
+            NET_Packet P;
+            u_EventGen(P, GE_MOVE_ACTOR, entity->ID);
+            P.w_vec3(entity->o_Position);
+            P.w_vec3(entity->o_Angle);
+            m_server->SendTo(CL->ID, P, net_flags(true, true));
         }
     };
-    players_teleporter tmp_functor;
-    m_server->ForEachClientDo(tmp_functor);
-
-    NET_Packet MovePacket;
-    MovePacket.w_begin(M_MOVE_PLAYERS);
-    MovePacket.w_u8(tmp_functor.lifeActors);
-    MovePacket.w(tmp_functor.tempPacket.B.data.data(), tmp_functor.tempPacket.B.data.size());
-    m_server->SendBroadcast(BroadcastCID, MovePacket, net_flags(true, true));
+    m_server->ForEachClientDoSender(teleport);
 }
 
 void game_sv_CaptureTheArtefact::RespawnClient(xrClientData const * pclient)
@@ -2227,8 +2211,6 @@ void game_sv_CaptureTheArtefact::PrepareClientForNewRound(IClient* client)
     NET_Packet P;
     u_EventGen(P, GE_ACTOR_MAX_POWER, clientData->owner->ID);
     m_server->SendTo(clientData->ID,P,net_flags(true,true));
-    //u_EventGen(P, GE_ACTOR_MAX_HEALTH, clientData->owner->ID);
-    //m_server->SendTo(clientData->ID,P,net_flags(true,true));
     assign_RP(static_cast<CSE_ALifeCreatureActor*>(clientData->owner), ps);
 }
 

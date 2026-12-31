@@ -20,6 +20,10 @@
 #include "PhysicsShellHolder.h"
 //.#include "ui/uiinventoryWnd.h"
 #include "game_base_space.h"
+#include "xrServer.h"
+#include "xrServer_Objects.h"
+#include "game_sv_single.h"
+#include "../xrEngine/Engine.h"
 #ifdef DEBUG
 #include "PHDebug.h"
 #endif
@@ -54,6 +58,22 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     ALife::_OBJECT_ID id;
     switch (type)
     {
+    case GE_GAME_EVENT:
+    {
+        if (!OnServer() || !IsGameTypeSingle() || P.r_elapsed() < sizeof(u16))
+            break;
+        if (P.r_u16() != GAME_EVENT_CAR_SEAT)
+            break;
+
+        xrCriticalSectionGuard guard(&Engine.Sheduler.UpdateMutex());
+        xrServer* server = Level().Server;
+        if (!server)
+            break;
+        CSE_Abstract* entity = server->ID_to_entity(ID());
+        if (entity && entity->owner)
+            server->game->OnEvent(P, GAME_EVENT_CAR_SEAT, Level().timeServer(), entity->owner->ID);
+        break;
+    }
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {
@@ -251,7 +271,8 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
         {
             HudAnimator()->ItemAnimator()->StartAnimator(animator_section);
         }
-    }break;
+    }
+    break;
     case GEG_PLAYER_ITEM2SLOT:
     case GEG_PLAYER_ITEM2BELT:
     case GEG_PLAYER_ITEM2RUCK:
@@ -293,7 +314,8 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             inventory().Eat(item);
             break;
         }
-    }break;
+    }
+    break;
     case GEG_PLAYER_ACTIVATE_SLOT:
         {
             u16 slot_id;
@@ -301,7 +323,8 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
 
             inventory().Activate(slot_id);
 
-        }break;
+        }
+        break;
 
     case GEG_PLAYER_DISABLE_SPRINT:
         {
@@ -312,14 +335,16 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             {
                 mstate_wishful &=~mcSprint;
             }
-        }break;
+        }
+        break;
 
     case GEG_PLAYER_WEAPON_HIDE_STATE:
         {
             u16 State = P.r_u16();
             bool Set = !!P.r_u8();
             inventory().SetSlotsBlocked(State, !!Set);
-        }break;
+        }
+        break;
     case GE_MOVE_ACTOR:
         {
             Fvector NewPos, NewRot;
@@ -327,17 +352,15 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
             P.r_vec3(NewRot);
 
             MoveActor(NewPos, NewRot);
-        }break;
+        }
+        break;
     case GE_ACTOR_MAX_POWER:
         {
             conditions().MaxPower();
             conditions().ClearWounds();
             ClearBloodWounds();
-        }break;
-    case GE_ACTOR_MAX_HEALTH:
-        {
-            SetfHealth(GetMaxHealth());
-        }break;
+        }
+        break;
     case GEG_PLAYER_ATTACH_HOLDER:
         {
             ALife::_OBJECT_ID id_;
@@ -347,14 +370,17 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 Msg("! Error: No object to attach holder [%d]", id_);
                 break;
             }
-            VERIFY(m_holder==nullptr);
             CHolderCustom* holder = O->cast_holder_custom();
+            if (!holder || (IsGameTypeSingle() && holder->cast_car()))
+                break;
+            VERIFY(m_holder==nullptr);
             if (!holder->Engaged())
             {
                 use_Holder(holder);
             }
 
-        }break;
+        }
+        break;
     case GEG_PLAYER_DETACH_HOLDER:
         {
             if (m_holder == nullptr)
@@ -362,29 +388,20 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                 break;
             }
 
+            if (IsGameTypeSingle() && m_holder->cast_car())
+                break;
             ALife::_OBJECT_ID id_;
             id_ = P.r_object_id();
             CGameObject* GO = m_holder->cast_game_object();
             VERIFY(id_ == GO->ID());
             use_Holder(nullptr);
-        }break;
+        }
+        break;
     case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         {
             OnPlayHeadShotParticle(P);
-        }break;
-    case GE_ACTOR_JUMPING:
-        {
-            /*
-            Fvector dir;
-            P.r_dir(dir);
-            float jump = P.r_float();
-            NET_SavedAccel = dir;
-            extern float NET_Jump;
-            NET_Jump = jump;
-            m_bInInterpolation = false;
-            mstate_real |= mcJump;
-            */
-        }break;
+        }
+        break;
     }
 }
 

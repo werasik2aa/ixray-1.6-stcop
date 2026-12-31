@@ -226,7 +226,6 @@ protected:
 
     // Globals
     xr_shared_ptr<CInifile> pUserData;
-    xr_shared_ptr<CInifile> BaseUserData;
     CBoneInstance* bone_instances; // bone instances
     vecBones* bones; // all bones	(shared)
     u16 iRoot; // Root bone index
@@ -448,7 +447,6 @@ public:
     // General "Visual" stuff
     virtual void Copy(dxRender_Visual *pFrom) override;
     virtual void Load(const char* N, IReader *data, u32 dwFlags) override;
-    virtual void ReloadUserData() override;
     virtual void Spawn() override;
     virtual void Depart() override;
     virtual void Release() override;

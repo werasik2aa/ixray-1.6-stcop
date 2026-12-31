@@ -17,6 +17,8 @@
 #include "Level.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
+#include "Actor.h"
+#include "Vehicles/Car/Car.h"
 
 game_sv_Single::game_sv_Single()
 {
@@ -65,6 +67,43 @@ void game_sv_Single::OnCreate(ALife::_OBJECT_ID id_who)
 
 void game_sv_Single::OnEvent(NET_Packet& P, u16 type, u32 time, ClientID sender)
 {
+    if (type == GAME_EVENT_CAR_SEAT)
+    {
+        xrClientData* client = server().ID_to_client(sender);
+        if (!client || client == server().GetServerClient() || !client->net_Ready ||
+            !client->net_Accepted || !client->owner || P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + sizeof(u8))
+            return;
+
+        const ALife::_OBJECT_ID carID = P.r_object_id();
+        const u8 seat = P.r_u8();
+        CCar* car = smart_cast<CCar*>(Level().Objects.net_Find(carID));
+        CActor* actor = smart_cast<CActor*>(Level().Objects.net_Find(client->owner->ID));
+        if (car && actor && !car->getDestroy() && !actor->getDestroy() && actor->g_Alive())
+        {
+            if (seat == CCar::ExitSeat)
+            {
+                if (actor->Holder() == car && !car->ExitLocked())
+                    car->ApplyReportedSeat(seat, actor->ID());
+            }
+            else if (actor->Holder() == car ||
+                (!actor->Holder() && car->HasFreeSeat() && !car->EnterLocked() &&
+                    actor->Position().distance_to(car->Position()) <= car->Radius() + 5.f))
+            {
+                car->ApplyReportedSeat(actor->Holder() == car ? seat : CCar::AutoSeat, actor->ID());
+            }
+        }
+
+        if (!car)
+            return;
+        NET_Packet result;
+        result.w_begin(M_SV_CAR_SEAT_RESULT);
+        result.w_object_id(carID);
+        result.w_u32(Level().timeServer());
+        car->WriteSeats(result);
+        server().SendTo(sender, result, net_flags(true, true));
+        return;
+    }
+
     if (type != GAME_EVENT_PLAYER_READY)
         inherited::OnEvent(P, type, time, sender);
 }
@@ -225,7 +264,6 @@ CSE_ALifeDynamicObject* game_sv_Single::SpawnPlayer(ClientID id, const char* sec
     Eold->owner = client;
     client->owner = Eold;
     client->ps->SetGameID(Eold->ID);
-    client->net_PassUpdates = true;
     signal_Syncronize();
     return Eold;
 }
@@ -241,11 +279,10 @@ CSE_ALifeDynamicObject* game_sv_Single::GetPlayer(ClientID id)
         if (m_alife_simulator)
             return alife().graph().actor();
 
-        for (u32 i = 0; i < server().GetEntitiesNum(); ++i)
+        for (const auto& [id, entity] : server().GetEntities())
         {
-            CSE_Abstract* E = server().GetEntity(i);
-            if (E && E->s_name == "actor")
-                return smart_cast<CSE_ALifeCreatureActor*>(E);
+            if (entity && entity->s_name == "actor")
+                return smart_cast<CSE_ALifeCreatureActor*>(entity);
         }
         return nullptr;
     }

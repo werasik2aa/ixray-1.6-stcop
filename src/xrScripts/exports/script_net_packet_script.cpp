@@ -10,6 +10,7 @@
 #include "pch_script.h"
 #include "script_net_packet.h"
 #include "alife_space.h"
+#include "../../xrCore/xr_ini.h"
 
 using namespace luabind;
 
@@ -61,22 +62,6 @@ u32 r_begin(NET_Packet* self)
 {
     u16 dummy_u16;
     return (self->r_begin(dummy_u16));
-}
-
-const char* script_section = "script";
-const char* current_version = "current_server_entity_version";
-
-u16 SCRIPTS_API script_server_object_version()
-{
-    static bool initialized = false;
-    static u16 script_version = 0;
-    if (!initialized) {
-        initialized = true;
-        if (!pSettings->section_exist(script_section) || !pSettings->line_exist(script_section, current_version))
-            script_version = 0;
-        script_version = pSettings->r_u16(script_section, current_version);
-    }
-    return (script_version);
 }
 
 #pragma optimize("s",on)

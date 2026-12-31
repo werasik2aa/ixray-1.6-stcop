@@ -55,7 +55,7 @@ void CCar::SExhaust::Init()
 {
     VERIFY(!physics_world()->Processing());
 
-    const float ParentMotionOverride = GetCarParticleParentMotion();
+    const float ParentMotionOverride = g_CarParticlesParentMotion;
 
     const char* ExhaustParticles = pcar->m_exhaust_particles.c_str();
     if (ExhaustParticles != nullptr && ExhaustParticles[0] != '\0')

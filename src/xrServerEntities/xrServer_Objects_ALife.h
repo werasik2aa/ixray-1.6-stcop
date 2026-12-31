@@ -536,11 +536,6 @@ virtual CSE_Motion* motion() override;
 virtual CSE_Abstract *cast_abstract() override {return this;}
 virtual bool Net_Relevant() override;
 
-    // For new sync system
-    Fvector PointPos;
-
-virtual void SyncRead(NET_Packet& Packet) override;
-virtual void SyncWrite(NET_Packet& Packet) override;
 
 SERVER_ENTITY_DECLARE_END
 
@@ -569,23 +564,21 @@ SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeCar,CSE_ALifeDynamicObjectVisual,CSE_PHSke
     float health;
     float fuel;
 
-    // The wire value is 0 for the driver and 1..MaxSeatIndex for passenger
-    // seats. The server validates only this range: passenger bones are parsed
-    // by the game client and an unavailable seat falls back to the driver.
-    static constexpr u8 MaxSeatIndex = 6;
+    // 0 is the driver, 1..253 are configured passenger seats.
+    // Live seat requests reserve 254 for auto-entry and 255 for exit.
+    static constexpr u8 MaxSeatIndex = 253;
 
     u8 Engine;
     u8 Light;
     u8 Exploded;
     u8 ExplosionPending;
     float ExplosionTime;
-    ALife::_OBJECT_ID Owner;
+    ALife::_OBJECT_ID DriverID;
     u32 Transmission;
     u8 Seat;
     // 0 = no active turret, 1..N = turret index + 1. The game client maps it
     // to its own parsed turret list and never trusts the index blindly.
     u8 Turret;
-    xr_vector<SPHNetState> StateVec;
 
                                     CSE_ALifeCar(const char* caSection);
 virtual ~CSE_ALifeCar() override;
@@ -600,8 +593,6 @@ virtual void add_online(const bool& update_registries) override;
 #endif
 
     bool Net_Relevant() override;
-virtual void SyncRead(NET_Packet& Packet) override;
-virtual void SyncWrite(NET_Packet& Packet) override;
 
 protected:
 virtual void data_load(NET_Packet &tNetPacket) override;

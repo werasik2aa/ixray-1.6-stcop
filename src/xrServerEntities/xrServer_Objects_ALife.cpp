@@ -2105,16 +2105,6 @@ void CSE_ALifeHelicopter::UPDATE_Serialize(ISaveObject& Object)
     }
 }
 
-void CSE_ALifeHelicopter::SyncRead(NET_Packet& Packet)
-{
-    PointPos = Packet.r_vec3();
-}
-
-void CSE_ALifeHelicopter::SyncWrite(NET_Packet& Packet)
-{
-    Packet.w_vec3(PointPos);
-}
-
 void CSE_ALifeHelicopter::load(NET_Packet &tNetPacket)
 {
     inherited1::load(tNetPacket);
@@ -2159,7 +2149,7 @@ CSE_ALifeCar::CSE_ALifeCar(const char* caSection) : CSE_ALifeDynamicObjectVisual
     Exploded =0;
     ExplosionPending =0;
     ExplosionTime =0.f;
-    Owner =ALife::INVALID_OBJECT_ID;
+    DriverID = ALife::INVALID_OBJECT_ID;
     Transmission =0;
     Seat =0;
     Turret =0;
@@ -2188,119 +2178,6 @@ void CSE_ALifeCar::STATE_Write(NET_Packet &tNetPacket)
     inherited2::STATE_Write(tNetPacket);
     tNetPacket.w_float(health);
 }
-
-void CSE_ALifeCar::SyncRead(NET_Packet& P)
-{
-    u8 flags = P.r_u8();
-    std::bitset<8> BitsIn(flags);
-
-    Engine = BitsIn.test(0);
-    Light = BitsIn.test(1);
-
-    P >> Owner;
-    P >> Transmission;
-
-    // The client reports the seat it currently occupies. The server has no
-    // passenger bone list, so it only rejects values outside the supported
-    // range; the game client validates the index against its parsed seats.
-    Seat = P.r_u8();
-    if (Seat > MaxSeatIndex)
-        Seat = 0;
-
-    // The client maps this wire value to its parsed turret list and treats an
-    // out-of-range index as "no turret". The server stores it as reported.
-    Turret = P.r_u8();
-
-    // Keep this reader aligned with CCar::SyncWrite(): health, fuel, doors,
-    // wheels and the physics snapshot follow the seat and turret bytes.
-    health = P.r_float();
-    fuel = P.r_float();
-
-    door_states.clear();
-    u16 door_count = P.r_u16();
-    door_states.reserve(door_count);
-    for (u16 i = 0; i < door_count; ++i)
-    {
-        SDoorState State;
-        State.open_state = P.r_u8();
-        State.health = P.r_float();
-        door_states.push_back(State);
-    }
-
-    wheel_states.clear();
-    u16 wheel_count = P.r_u16();
-    wheel_states.reserve(wheel_count);
-    for (u16 i = 0; i < wheel_count; ++i)
-    {
-        SWheelState State;
-        State.health = P.r_float();
-        wheel_states.push_back(State);
-    }
-
-    StateVec.clear();
-
-    u16 cnt;
-    P >> cnt;
-
-    for (u16 i = 0; i < cnt; i++)
-    {
-        SPHNetState State;
-        P.r_vec3(State.position);
-
-        P.r_float_q8(State.quaternion.x, -1.0, 1.0);
-        P.r_float_q8(State.quaternion.y, -1.0, 1.0);
-        P.r_float_q8(State.quaternion.z, -1.0, 1.0);
-        P.r_float_q8(State.quaternion.w, -1.0, 1.0);
-
-        StateVec.push_back(State);
-    }
-}
-
-void CSE_ALifeCar::SyncWrite(NET_Packet& P)
-{
-    std::bitset<8> BitsOut;
-    BitsOut.set(0, Engine ? 1 : 0);
-    BitsOut.set(1, Light ? 1 : 0);
-
-    P.w_u8(static_cast<u8>(BitsOut.to_ulong()));
-    P << Owner;
-    P << Transmission;
-    P.w_u8(Seat > MaxSeatIndex ? 0 : Seat);
-    P.w_u8(Turret);
-
-    // State reported by the owning client and stored by the game server. The
-    // receiving CCar::SyncRead() applies it only to a remote car.
-    P.w_float(health);
-    P.w_float(fuel);
-
-    P.w_u16(static_cast<u16>(door_states.size()));
-    for (const SDoorState& State : door_states)
-    {
-        P.w_u8(State.open_state);
-        P.w_float(State.health);
-    }
-
-    P.w_u16(static_cast<u16>(wheel_states.size()));
-    for (const SWheelState& State : wheel_states)
-    {
-        P.w_float(State.health);
-    }
-
-    u16 cnt = static_cast<u16>(StateVec.size());
-    P.w_u16(cnt);
-
-    for (u16 i = 0; i < cnt; i++)
-    {
-        const SPHNetState& State = StateVec[i];
-        P.w_vec3(State.position);
-
-        P.w_float_q8(State.quaternion.x, -1.0, 1.0);
-        P.w_float_q8(State.quaternion.y, -1.0, 1.0);
-        P.w_float_q8(State.quaternion.z, -1.0, 1.0);
-        P.w_float_q8(State.quaternion.w, -1.0, 1.0);
-    }
-}
-
 
 bool CSE_ALifeCar::Net_Relevant()
 {

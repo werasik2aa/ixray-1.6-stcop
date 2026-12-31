@@ -1805,6 +1805,11 @@ void CActor::ActorUse()
 
     if (m_holder != nullptr)
     {
+        if (IsGameTypeSingle() && m_holder->cast_car())
+        {
+            use_Holder(nullptr);
+            return;
+        }
         CGameObject* GO = m_holder->cast_game_object();
         NET_Packet P;
         CGameObject::u_EventGen(P, GEG_PLAYER_DETACH_HOLDER, ID());
@@ -1921,6 +1926,11 @@ void CActor::ActorUse()
         {
             if (object != nullptr && object->cast_holder_custom() != nullptr)
             {
+                if (IsGameTypeSingle() && object->cast_holder_custom()->cast_car())
+                {
+                    use_Holder(object->cast_holder_custom());
+                    return;
+                }
                 NET_Packet P;
                 CGameObject::u_EventGen(P, GEG_PLAYER_ATTACH_HOLDER, ID());
                 P.w_object_id(object->ID());

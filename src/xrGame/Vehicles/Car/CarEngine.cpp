@@ -5,17 +5,14 @@
 extern bool rs_car_god;
 extern bool rs_car_auto_transmission;
 
-namespace
-{
-    constexpr u32 StarterWatchdogMargin = 250;
-    constexpr u32 EngineStartStallGraceMs = 2000;
-    // Keep a negative acceleration spike visible to the frame-rate camera
-    // update instead of letting the next physics step overwrite it.
-    constexpr float ForwardDecelerationHoldTime = 0.05f;
-    // Ordinary driving/suspension noise must not enter the collision hold and
-    // suppress the positive acceleration FOV effect.
-    constexpr float ForwardDecelerationHoldThreshold = -100.f;
-}
+static constexpr u32 StarterWatchdogMargin = 250;
+static constexpr u32 EngineStartStallGraceMs = 2000;
+// Keep a negative acceleration spike visible to the frame-rate camera
+// update instead of letting the next physics step overwrite it.
+static constexpr float ForwardDecelerationHoldTime = 0.05f;
+// Ordinary driving/suspension noise must not enter the collision hold and
+// suppress the positive acceleration FOV effect.
+static constexpr float ForwardDecelerationHoldThreshold = -100.f;
 
 void CCar::LoadEngineDefinitions(CInifile* ini)
 {
@@ -316,7 +313,7 @@ void CCar::UpdatePower()
     {
         const auto UpdateAutomaticTransmission = [this](bool AllowUpshift, bool AllowDownshift)
         {
-            if (OwnerActor() == nullptr || !IsDriverSeat() || !rs_car_auto_transmission || b_auto_transmission_stop ||
+            if (OwnerActor() == nullptr || !rs_car_auto_transmission || b_auto_transmission_stop ||
                 !mb_traction || m_gear_ratious.empty() || IsTransmissionSwitching())
             {
                 return;

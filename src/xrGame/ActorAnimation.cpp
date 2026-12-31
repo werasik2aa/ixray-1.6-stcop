@@ -494,12 +494,12 @@ bool CActor::PlayVehicleSeatIdle(CCar& Car)
     // configured layered set would expose the standing legs from the actor
     // animation set. The passenger keeps the layered seat legs and head; only
     // its torso is overlaid with the weapon animation.
-    const bool Armed = Car.PersonalWeaponPoseWanted();
-    const bool DriverArmed = Car.IsDriverSeat() && Armed;
+    const bool Armed = Car.PersonalWeaponPoseWanted(this);
+    const bool DriverArmed = Car.IsDriverSeat(this) && Armed;
     const u16 Type = DriverArmed ? Car.DriverGunAnimationType() : Car.DriverAnimationType();
     const bool Old = DriverArmed || Car.UseOldDriverAnimations();
-    const SVehicleAnimCollection& Anims = m_vehicle_anims->GetCollection(Type, Old, !Car.IsDriverSeat());
-    if (Anims.idle_layers == 1 || Car.IsDriverSeat())
+    const SVehicleAnimCollection& Anims = m_vehicle_anims->GetCollection(Type, Old, !Car.IsDriverSeat(this));
+    if (Anims.idle_layers == 1 || Car.IsDriverSeat(this))
     {
         if (Anims.PlayIdles(V, false))
         {
@@ -566,7 +566,7 @@ void CActor::UpdateVehicleWeaponTorso(CCar& Car)
     // steer_Vehicle() play a full-body steering set that already holds the
     // weapon. Layering a standing weapon torso over it would hide the seated
     // legs and make the driver switch away from steering.
-    if (Car.IsDriverSeat())
+    if (Car.IsDriverSeat(this))
     {
         m_current_vehicle_torso.invalidate();
         m_current_vehicle_torso_blend = nullptr;
@@ -575,7 +575,7 @@ void CActor::UpdateVehicleWeaponTorso(CCar& Car)
 
     CInventoryItem* Item = inventory().ActiveItem();
     CWeapon* Weapon = Item != nullptr ? Item->cast_weapon() : nullptr;
-    if (!Car.PersonalWeaponPoseWanted() || Weapon == nullptr)
+    if (!Car.PersonalWeaponPoseWanted(this) || Weapon == nullptr)
     {
         m_current_vehicle_torso.invalidate();
         m_current_vehicle_torso_blend = nullptr;
@@ -696,7 +696,7 @@ void CActor::steer_Vehicle(float angle, bool MixIn)
     }
 
     CCar* car = holder->cast_car();
-    if (car == nullptr || !car->IsDriverSeat())
+    if (car == nullptr || !car->IsDriverSeat(this))
     {
         return;
     }
@@ -704,7 +704,7 @@ void CActor::steer_Vehicle(float angle, bool MixIn)
     // With a personal weapon drawn the hands hold the weapon, not the wheel.
     // The armed full-body set still has its own steering cycles, so the driver
     // keeps turning with the weapon instead of freezing in the idle pose.
-    const bool WeaponPose = car->PersonalWeaponPoseWanted();
+    const bool WeaponPose = car->PersonalWeaponPoseWanted(this);
     const u16 anim_type = WeaponPose ? car->DriverGunAnimationType() : car->DriverAnimationType();
     IKinematicsAnimated* ka = Visual()->dcast_PKinematicsAnimated();
     const SVehicleAnimCollection& anims =

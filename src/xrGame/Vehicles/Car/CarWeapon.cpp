@@ -1796,7 +1796,7 @@ void CCar::UpdateGunnerState()
         }
         else
         {
-            Driver->XFORM().mul_43(XFORM(), CurrentSeatTransform());
+            Driver->XFORM().mul_43(XFORM(), SeatTransform(DriverSeat));
             Driver->LeaveGunnerPose();
             Driver->ReapplyVehicleVisual();
         }

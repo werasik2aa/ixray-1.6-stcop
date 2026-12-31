@@ -724,9 +724,6 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             OnPlayerDisconnect(ID, PlayerName, GameID);
         }break;
 
-    case GAME_EVENT_PLAYER_KILLED:
-        {
-        }break ;
     case GAME_EVENT_ON_HIT:
         {
             ALife::_OBJECT_ID id_dest, id_src;
@@ -749,10 +746,8 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
     case GAME_EVENT_CREATE_PLAYER_STATE:
         {
             xrClientData* CL = m_server->ID_to_client(sender);
-            if (!CL || !CL->flags.bVerified || CL->net_Accepted)
+            if (!CL || !CL->ps || !CL->flags.bVerified || CL->net_Accepted)
                 break;
-            xr_delete(CL->ps);
-            CL->ps = createPlayerState(&tNetPacket);
             CL->ps->m_online_time = Level().timeServer();
             CL->ps->DeathTime = Device.dwTimeGlobal;
 
@@ -765,10 +760,7 @@ void game_sv_GameState::OnEvent(NET_Packet &tNetPacket, u16 type, u32 time, Clie
             CheckPlayerName(CL);
         }break;
     default:
-        {
-            string16 tmp = {};
-            R_ASSERT3(Device.IsEditorMode(), "Game Event not implemented!!!", _itoa(type, tmp, 10));
-        };
+        break;
     }
 }
 

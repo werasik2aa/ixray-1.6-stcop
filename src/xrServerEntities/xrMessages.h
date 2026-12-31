@@ -38,10 +38,10 @@ enum {
 
     M_STATISTIC_UPDATE_RESPOND,
     M_PLAYER_FIRE,
-    M_MOVE_PLAYERS,
-    M_RESERVED_MOVE_ARTEFACTS, // reserved wire slot; replicated by the object update
-    M_MOVE_PLAYERS_RESPOND,
-    M_REMOTE_CONTROL_AUTH,
+    // 28 reserved (former mass teleport)
+    M_RESERVED_MOVE_ARTEFACTS = 29, // reserved wire slot; replicated by the object update
+    // 30 reserved (former teleport acknowledgement)
+    M_REMOTE_CONTROL_AUTH = 31,
     M_REMOTE_CONTROL_CMD,
 
     M_FILE_TRANSFER,
@@ -53,6 +53,7 @@ enum {
     M_SV_STORY_IDS,
     M_SV_MAP_LOCATIONS,
     M_SV_GAME_TASKS,
+    M_SV_CAR_SEAT_RESULT,
 
     MSG_FORCEDWORD = u32(-1)
 };
@@ -74,16 +75,14 @@ enum {
     GE_REMOVE_RESTRICTION,
     GE_REMOVE_ALL_RESTRICTIONS,
 
-    GE_BUY,
 
 
-    GE_INFO_TRANSFER, //transfer _new_ info on PDA
+    GE_INFO_TRANSFER = 15, //transfer _new_ info on PDA
 
     GE_TRADE_SELL,
     GE_TRADE_BUY,
 
-    GE_WPN_AMMO_ADD,
-    GE_WPN_STATE_CHANGE,
+    GE_WPN_STATE_CHANGE = 19,
     GE_WPN_UNLOAD_AMMO,
     GE_WPN_UPDATE_AMMO,
 
@@ -101,11 +100,9 @@ enum {
     GE_ZONE_STATE_CHANGE,
 
     GE_MOVE_ACTOR, //move actor to desired position instantly
-    GE_ACTOR_JUMPING, //actor press jump key
-    GE_ACTOR_MAX_POWER,
-    GE_ACTOR_MAX_HEALTH,
+    GE_ACTOR_MAX_POWER = 34,
 
-    GE_CHANGE_POS,
+    GE_CHANGE_POS = 36,
 
     GE_GAME_EVENT,
 
@@ -156,8 +153,7 @@ enum {
 
     GE_STALKER_DIALOG,
     GE_STALKER_ANIMATION,
-    GE_TRADER_FLAGS,
-    GE_OBJECT_DESTROY, // server to client: bool permanent (true = remove CSE, false = offline)
+    GE_OBJECT_DESTROY = 72, // server to client: bool permanent (true = remove CSE, false = offline)
 
     GE_FORCEDWORD = u32(-1)
 };
@@ -198,20 +194,16 @@ enum EGameMessages { //game_cl <----> game_sv messages
     GAME_EVENT_TEAM_MENU_CLOSED ,
     GAME_EVENT_SKIN_MENU_CLOSED ,
 
-    GAME_EVENT_CREATE_CLIENT,
-    GAME_EVENT_ON_HIT,
-    GAME_EVENT_ON_TOUCH,
+    GAME_EVENT_ON_HIT = 27,
 
-    GAME_EVENT_VOTE_START,
+    GAME_EVENT_VOTE_START = 29,
     GAME_EVENT_VOTE_YES,
     GAME_EVENT_VOTE_NO,
     GAME_EVENT_VOTE_STOP,
     GAME_EVENT_VOTE_END,
     GAME_EVENT_GET_ACTIVE_VOTE,
-//	GAME_EVENT_VOTE_PLAYER_VOTED,
 
-    GAME_EVENT_PLAYER_AUTH,
-    GAME_EVENT_PLAYER_NAME,
+    GAME_EVENT_PLAYER_NAME = 36,
 
     GAME_EVENT_SPEECH_MESSAGE,
 
@@ -221,18 +213,15 @@ enum EGameMessages { //game_cl <----> game_sv messages
     GAME_EVENT_SERVER_DIALOG_MESSAGE,
 
     GAME_EVENT_PLAYER_STARTED,
-    GAME_EVENT_MAKE_DATA,
-    GAME_EVENT_RECEIVE_SERVER_LOGO,
+    GAME_EVENT_RECEIVE_SERVER_LOGO = 43,
     GAME_EVENT_CREATE_PLAYER_STATE,
     GAME_EVENT_PLAYERS_INFO_REPLY,
 
     //-----------------------------------------
-    GAME_EVENT_MP_CAR_INPUT = GAME_EVENT_PLAYERS_INFO_REPLY + 6, // retired FreeMP event IDs stay reserved
-    GAME_EVENT_MP_CAR_SEAT,
-    GAME_EVENT_MP_CAR_STATE,
+    GAME_EVENT_CAR_SEAT = GAME_EVENT_PLAYERS_INFO_REPLY + 7, // preserve the old seat event ID
 
     //-----------------------------------------
-    GAME_EVENT_SCRIPT_BEGINS_FROM, // don't add messages after this
+    GAME_EVENT_SCRIPT_BEGINS_FROM = GAME_EVENT_CAR_SEAT + 2, // don't add messages after this
     GAME_EVENT_FORCEDWORD = u32(-1)
 };
 

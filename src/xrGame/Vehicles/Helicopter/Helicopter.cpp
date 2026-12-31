@@ -3,7 +3,11 @@
 #include "Vehicles/Helicopter/helicopter.h"
 #include "xrServer_Objects_ALife.h"
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrPhysics/IPHWorld.h"
+#include "PHSynchronize.h"
+#include <limits>
 #include "Level.h"
+#include "xrMessages.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "game_object_space.h"
@@ -134,6 +138,10 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
 {
 
     SetfHealth(100.0f);
+    m_has_net_update = false;
+    m_net_update_time = 0;
+    m_net_interp_duration = 0;
+    m_net_states.clear();
     setState(CHelicopter::eAlive);
     m_flame_started =false;
     m_light_started =false;
@@ -144,13 +152,13 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
     if (!inherited::net_Spawn(DC))
         return (false);
 
-    CPHSkeleton::Spawn((CSE_Abstract*)(DC));
-    for (u32 i=0; i<4; ++i)
-        CRocketLauncher::SpawnRocket(*m_sRocketSection, cast_game_object());
+    CPHSkeleton::Spawn(DC);
+    if (OnServer())
+        for (u32 i = 0; i < 4; ++i)
+            CRocketLauncher::SpawnRocket(*m_sRocketSection, cast_game_object());
 
     // assigning m_animator here
-    CSE_Abstract *abstract =(CSE_Abstract*)(DC);
-    CSE_ALifeHelicopter *heli = smart_cast<CSE_ALifeHelicopter*>(abstract);
+    CSE_ALifeHelicopter* heli = smart_cast<CSE_ALifeHelicopter*>(DC);
     VERIFY(heli);
 
     R_ASSERT(Visual()&&PKinematics(Visual()));
@@ -219,7 +227,6 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
 
 
 
-    m_stepRemains = 0.0f;
 
 //lighting
     m_light_render = ::Render->light_create();
@@ -241,6 +248,9 @@ bool CHelicopter::net_Spawn(CSE_Abstract* DC)
 
 void CHelicopter::net_Destroy()
 {
+    m_net_states.clear();
+    m_net_interp_duration = 0;
+    CrPr_SetActivated(false);
     inherited::net_Destroy();
     CExplosive::net_Destroy();
     CPHSkeleton::RespawnInit();
@@ -279,7 +289,9 @@ float GetCurrAcc(float V0, float V1, float dist, float a0, float a1);
 
 void CHelicopter::MoveStep()
 {
-    Fvector dir, pathDir;
+    Fvector dir;
+    dir.setHP(m_movement.currPathH, m_movement.currPathP);
+    Fvector pathDir = dir;
     float desired_H = m_movement.currPathH;
     float desired_P;
     if (m_movement.type != eMovNone){
@@ -311,12 +323,7 @@ void CHelicopter::MoveStep()
         float vp = m_movement.curLinearSpeed*Device.fTimeDelta+(m_movement.curLinearAcc*Device.fTimeDelta*Device.fTimeDelta)/2.0f;
         m_movement.currP.mad(dir, vp);
         m_movement.curLinearSpeed += m_movement.curLinearAcc*Device.fTimeDelta;
-        static bool aaa = false;
-        if (aaa)
-            Msg("1-m_movement.curLinearSpeed=%f",m_movement.curLinearSpeed);
         clamp(m_movement.curLinearSpeed,0.0f,1000.0f);
-        if (aaa)
-            Msg("2-m_movement.curLinearSpeed=%f",m_movement.curLinearSpeed);
     }else{ //go stopping
         if (!fis_zero(m_movement.curLinearSpeed)){
             m_movement.curLinearAcc = -m_movement.LinearAcc_bk;
@@ -385,14 +392,16 @@ void CHelicopter::UpdateCL()
 
         return;
     }
-    else
+    else if (OnClient() && m_net_interp_duration)
+        UpdateNetworkTransform();
+    else if (PPhysicsShell())
         PPhysicsShell()->SetTransform(XFORM(), mh_unspecified);
 
-    m_movement.Update();
-
-    m_stepRemains+=Device.fTimeDelta;
-
-    MoveStep();
+    if (OnServer())
+    {
+        m_movement.Update();
+        MoveStep();
+    }
 
 #ifdef DEBUG
     if (bDebug){
@@ -410,9 +419,11 @@ void CHelicopter::UpdateCL()
 
 
 
-    m_enemy.Update();
-    //weapon
-    UpdateWeapons();
+    if (OnServer())
+    {
+        m_enemy.Update();
+        UpdateWeapons();
+    }
     UpdateHeliParticles();
 
     IKinematics* K = PKinematics(Visual());
@@ -514,32 +525,189 @@ void CHelicopter::net_Relcase(CObject* O)
     inherited::net_Relcase(O);
 }
 
+// SPHNetState::net_Export(P,mask) with both velocities present.
+static constexpr u32 HeliPhysicsStateSize = sizeof(u8) + (5 * 3 + 4) * sizeof(float);
+static constexpr u32 HeliUpdateHeaderSize = sizeof(u32) + 7 * sizeof(float) + sizeof(u16);
+
+void CHelicopter::UpdateNetworkTransform()
+{
+    const float weight = m_net_interp_duration ?
+        std::min(1.f, float(Device.dwTimeGlobal - m_net_interp_start) / float(m_net_interp_duration)) : 1.f;
+    m_movement.currP.lerp(m_net_position_start, m_net_position_target, weight);
+    m_body.currBodyHPB.set(
+        angle_lerp(m_net_angles_start.x, m_net_angles_target.x, weight),
+        angle_lerp(m_net_angles_start.y, m_net_angles_target.y, weight),
+        angle_lerp(m_net_angles_start.z, m_net_angles_target.z, weight));
+    XFORM().setHPB(m_body.currBodyHPB.x, m_body.currBodyHPB.y, m_body.currBodyHPB.z);
+    XFORM().translate_over(m_movement.currP);
+    if (PPhysicsShell())
+        PPhysicsShell()->SetTransform(XFORM(), mh_unspecified);
+    spatial_move();
+
+    if (weight >= 1.f)
+        m_net_interp_duration = 0;
+}
+
 void CHelicopter::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
+
+    if (P.r_elapsed() < HeliUpdateHeaderSize)
+        return;
+
+    const u32 time = P.r_u32();
+    const Fvector position = P.r_vec3();
+    const Fvector angles = P.r_vec3();
+    const float health = P.r_float();
+    const u16 count = P.r_u16();
+    const u32 data_size = u32(count) * HeliPhysicsStateSize;
+
+    if (data_size > P.r_elapsed() || !OnClient() ||
+        (m_has_net_update && s32(time - m_net_update_time) <= 0) ||
+        !_valid(position) || !_valid(angles) || !_valid(health))
+        return;
+
+    const u32 end = P.r_tell() + data_size;
+    if (count && m_dead && state() == eDead && PPhysicsShell() &&
+        PPhysicsShell()->isActive() && physics_world() && count == PHGetSyncItemsNumber())
+    {
+        xr_vector<SPHNetState> states(count);
+        for (SPHNetState& item : states)
+        {
+            const u8 mask = P.r_u8();
+            if (mask & ~SPHNetState::inventory_item_state_enabled)
+                return;
+            item.net_Import(P, mask, SPAWN_VERSION);
+            if (!_valid(item.position) || !_valid(item.quaternion) ||
+                !_valid(item.linear_vel) || !_valid(item.angular_vel) ||
+                !_valid(item.force) || !_valid(item.torque) || fis_zero(item.quaternion.magnitude()))
+                return;
+            item.quaternion.normalize();
+        }
+        m_net_states.swap(states);
+        m_net_interp_duration = 0;
+        m_has_net_update = true;
+        m_net_update_time = time;
+        SetfHealth(health);
+        Level().AddObject_To_Objects4CrPr(this);
+        CrPr_SetActivated(false);
+        CrPr_SetActivationStep(0);
+        return;
+    }
+
+    // An alive guest follows the host pose. Do not infer a death transition from health.
+    P.r_seek(end);
+    m_net_states.clear();
+    m_net_position_start = Position();
+    XFORM().getHPB(m_net_angles_start.x, m_net_angles_start.y, m_net_angles_start.z);
+    m_net_position_target = position;
+    m_net_angles_target = angles;
+    m_net_interp_start = Device.dwTimeGlobal;
+    m_net_interp_duration = m_has_net_update && state() != eDead &&
+        !Level().InterpolationDisabled() ? time - m_net_update_time : 0;
+    m_has_net_update = true;
+    m_net_update_time = time;
+    SetfHealth(health);
+
+    if (!m_net_interp_duration)
+        UpdateNetworkTransform();
 }
 
 void CHelicopter::net_Export(NET_Packet& P)
 {
     inherited::net_Export(P);
+
+    u16 pktype = M_UPDATE;
+    if (P.B.data.size() >= sizeof(pktype))
+        memcpy(&pktype, P.B.data.data(), sizeof(pktype));
+    if (pktype == M_UPDATE)
+        return;
+
+    const bool dynamic_shell = m_dead && state() == eDead && PPhysicsShell() && PPhysicsShell()->isActive();
+    Fmatrix transform = XFORM();
+    if (dynamic_shell)
+        PPhysicsShell()->GetGlobalTransformDynamic(&transform);
+    Fvector angles;
+    transform.getHPB(angles.x, angles.y, angles.z);
+    P.w_u32(Level().timeServer());
+    P.w_vec3(transform.c);
+    P.w_vec3(angles);
+    P.w_float(GetfHealth());
+
+    u16 count = dynamic_shell ? PHGetSyncItemsNumber() : 0;
+    if (u32(count) * HeliPhysicsStateSize + HeliUpdateHeaderSize + sizeof(ALife::_OBJECT_ID) >
+        std::numeric_limits<u16>::max())
+        count = 0;
+    P.w_u16(count);
+    for (u16 i = 0; i < count; ++i)
+    {
+        SPHNetState item;
+        PHGetSyncItem(i)->get_State(item);
+        const u8 mask = item.enabled ? SPHNetState::inventory_item_state_enabled : 0;
+        P.w_u8(mask);
+        item.net_Export(P, mask);
+    }
+}
+
+void CHelicopter::PH_B_CrPr()
+{
+    if (CrPr_IsActivated() || m_net_states.empty())
+        return;
+    if (!OnClient() || !m_dead || state() != eDead || !PPhysicsShell() ||
+        !PPhysicsShell()->isActive() || PHGetSyncItemsNumber() != m_net_states.size())
+    {
+        m_net_states.clear();
+        return;
+    }
+
+    CrPr_SetActivated(true);
+    PHUnFreeze();
+    for (u16 i = 0; i < m_net_states.size(); ++i)
+    {
+        CPHSynchronize* sync = PHGetSyncItem(i);
+        SPHNetState old;
+        sync->get_State(old);
+        m_net_states[i].previous_position = old.position;
+        m_net_states[i].previous_quaternion = old.quaternion;
+        sync->set_State(m_net_states[i]);
+    }
+    PPhysicsShell()->GetGlobalTransformDynamic(&XFORM());
+}
+
+void CHelicopter::PH_I_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_states.empty())
+        return;
+    if (!PPhysicsShell() || PHGetSyncItemsNumber() != m_net_states.size())
+    {
+        m_net_states.clear();
+        CrPr_SetActivated(false);
+        return;
+    }
+
+    for (u16 i = 0; i < m_net_states.size(); ++i)
+        PHGetSyncItem(i)->get_State(m_net_states[i]);
+    if (Level().InterpolationDisabled())
+        PH_A_CrPr();
+}
+
+void CHelicopter::PH_A_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_states.empty())
+        return;
+
+    if (PPhysicsShell() && PHGetSyncItemsNumber() == m_net_states.size())
+    {
+        for (u16 i = 0; i < m_net_states.size(); ++i)
+            PHGetSyncItem(i)->set_State(m_net_states[i]);
+        PPhysicsShell()->GetGlobalTransformDynamic(&XFORM());
+        spatial_move();
+    }
+    m_net_states.clear();
+    CrPr_SetActivated(false);
 }
 
 bool CHelicopter::net_Relevant()
 {
-    return !IsGameTypeSingle();
-}
-
-void CHelicopter::SyncRead(NET_Packet& Packet)
-{
-    Fvector Pos = Packet.r_vec3();
-
-    m_movement.SetDestPosition(&Pos);
-    SetMaxVelocity(150);
-
-    m_movement.AlreadyOnPoint();
-}
-
-void CHelicopter::SyncWrite(NET_Packet& Packet)
-{
-    Packet.w_vec3(m_movement.currP);
+    return OnServer();
 }

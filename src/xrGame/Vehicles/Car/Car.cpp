@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "pch_script.h"
 #include "ParticlesObject.h"
 #include "../xrEngine/Rain.h"
@@ -66,6 +67,7 @@
 #include "../xrEngine/xr_level_controller.h"
 #include "../xrEngine/EnnumerateVertices.h"
 #include "../xrCore/CharConv.h"
+#include "../xrCore/xr_ini.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -76,107 +78,7 @@ bool rs_car_auto_transmission = true;
 #ifdef DEBUG_DRAW
 bool rs_car_anti_gravity = true;
 #endif
-#ifndef MASTER_GOLD
 float g_CarParticlesParentMotion = 0.8f;
-#endif
-
-float GetCarParticleParentMotion()
-{
-#ifndef MASTER_GOLD
-    return g_CarParticlesParentMotion;
-#else
-    return 0.8f;
-#endif
-}
-
-namespace
-{
-    // SoC and CoP/CS have different actor skeletons; their car animation OMFs
-    // are not interchangeable. SoC reads a dedicated config key.
-    bool IsSocGame()
-    {
-        return pSettings != nullptr && pSettings->section_exist("script")
-            && pSettings->line_exist("script", "current_server_entity_version") && pSettings->r_u16("script", "current_server_entity_version") == 7;
-    }
-
-    constexpr const char* DefaultExhaustParticles = "vehiclefx\\exhaust_1";
-    constexpr float WetRoadMinFrictionLoss = 0.02f;
-    constexpr float ReturnBoneAngleEpsilon = 0.001f;
-    // Minimum wheel-over-car speed difference for the low-speed slip state. Solver noise alone must not set buxe while the wheel rolls with the car.
-    constexpr float MinWheelSpinSpeed = 0.5f;
-    // The physics interface does not expose an element's inertia, so the
-    // default damping is derived from a nominal vehicle cabin inertia. This
-    // keeps the return critically damped instead of oscillating, which an
-    // explicit torque proportional to the spring stiffness would do at large
-    // return_force values.
-    constexpr float ReturnBoneNominalInertia = 56.f;
-    // Saved wheel bodies can sit below their spawn pose by the suspension
-    // travel. A larger offset means a damaged save, so the wheel falls back to
-    // the spawn pose before the shell is enabled.
-    constexpr float WheelLoadMaxSpawnDrift = 0.75f;
-    // Prefix for the client-side car runtime state; an old save starts with the fuel float instead, which cannot collide with this value.
-    constexpr u32 CarRuntimeStateMagic = 0x43415253; // "CARS"
-    // Prefix for the optional camera/turret tail of the client-side state. It
-    // keeps saves made before this tail, and the script binder data that
-    // follows the car state, from being mistaken for camera fields.
-    constexpr u32 CarCameraStateMagic = 0x43414D53; // "CAMS"
-    // Prefix for the optional occupied-seat tail that follows the camera tail.
-    constexpr u32 CarSeatStateMagic = 0x43415354; // "CAST"
-
-    constexpr float StartBrakeOppositeSpeed = 0.5f / 3.6f;
-
-    xr_token DriverAnimationSetToken[] =
-    {
-        { "new", 0 },
-        { "old", 1 },
-        { nullptr, 0 }
-    };
-
-    xr_token PersonalWeaponPolicyToken[] =
-    {
-        { "none", int(CCar::EPersonalWeaponPolicy::None) },
-        { "passenger", int(CCar::EPersonalWeaponPolicy::Passenger) },
-        { "passenger_and_driver", int(CCar::EPersonalWeaponPolicy::PassengerAndDriver) },
-        { nullptr, 0 }
-    };
-
-    xr_token PersonalWeaponClassToken[] =
-    {
-        { "pistol", int(CCar::EPersonalWeaponClass::Pistol) },
-        { "firearm", int(CCar::EPersonalWeaponClass::Firearm) },
-        { "all", int(CCar::EPersonalWeaponClass::All) },
-        { nullptr, 0 }
-    };
-
-    bool ParticleEffectExists(const char* Name)
-    {
-        if (Name == nullptr || Name[0] == '\0')
-        {
-            return false;
-        }
-
-        if (g_dedicated_server)
-        {
-            return true;
-        }
-
-        if (g_pGamePersistent == nullptr || g_pGamePersistent->pEnvironment == nullptr
-            || !g_pGamePersistent->pEnvironment->m_pRender)
-        {
-            return false;
-        }
-
-        PROF_EVENT("Car.ParticleEffectExists");
-        return g_pGamePersistent->pEnvironment->m_pRender->particles_systems_library().HasParticle(Name);
-    }
-}
-
-ALife::_OBJECT_ID CCar::s_PendingUserDataReload = ALife::INVALID_OBJECT_ID;
-
-void CCar::RequestUserDataReload(ALife::_OBJECT_ID objectId)
-{
-    s_PendingUserDataReload = objectId;
-}
 
 CCar::CCar()
 {
@@ -304,7 +206,7 @@ void CCar::save(NET_Packet& output_packet)
     // The occupied seat is another optional tail. 0 means the driver seat,
     // 1..N are passenger seats; a parked car always writes the driver seat.
     output_packet.w_u32(CarSeatStateMagic);
-    output_packet.w_u8(u8(m_current_seat + 1));
+    output_packet.w_u8(u8(0));
     SaveBodyDents(output_packet);
     BulletGlass.Save(output_packet);
 }
@@ -363,8 +265,7 @@ void CCar::load(IReader& input_packet)
     const intptr_t SeatStart = input_packet.tell();
     if (HasRuntimeState && input_packet.elapsed() >= intptr_t(sizeof(u32) + sizeof(u8)) && input_packet.r_u32() == CarSeatStateMagic)
     {
-        const u8 SavedSeat = input_packet.r_u8();
-        m_pending_seat = s16(SavedSeat) - 1;
+        input_packet.r_u8(); // Legacy seat value; actual seats are assigned by the host.
         LoadBodyDents(input_packet);
         BulletGlass.Load(input_packet);
     }
@@ -444,13 +345,8 @@ void CCar::Serialize(ISaveObject& Object)
 
         BEGIN_CHUNK(Object, "CCar::seat_state")
         {
-            u8 Seat = u8(m_current_seat + 1);
+            u8 Seat = u8(0);
             Object << Seat;
-
-            if (!Object.IsSave())
-            {
-                m_pending_seat = s16(Seat) - 1;
-            }
         }
     }
 }
@@ -601,55 +497,6 @@ void CCar::Load(const char* section)
     CInventoryOwner::Load(section);
 }
 
-namespace
-{
-    // The ini can shift a bone without editing the OGF. CBoneData is shared by
-    // the base model and every instance of it, so the offsets must always be
-    // applied to the values stored in the OGF: adding them to the live data
-    // would accumulate once per spawn and once per rs_car_reload respawn.
-    struct SBoneBindDefault
-    {
-        Fmatrix BindTransform;
-        SBoneShape Shape;
-        Fvector CenterOfMass;
-        float Mass = 0.f;
-
-        void Capture(const CBoneData& Data)
-        {
-            BindTransform = Data.bind_transform;
-            Shape = Data.shape;
-            CenterOfMass.set(Data.center_of_mass);
-            Mass = Data.mass;
-        }
-
-        void ApplyTo(CBoneData& Data) const
-        {
-            Data.bind_transform = BindTransform;
-            Data.shape = Shape;
-            Data.center_of_mass.set(CenterOfMass);
-            Data.mass = Mass;
-        }
-    };
-
-    // Keyed by the visual name: all clones of one OGF share the same bone data.
-    const xr_vector<SBoneBindDefault>& GetBoneBindDefaults(IKinematics* K)
-    {
-        // Filled on the first spawn, while the bone data is still pristine.
-        static xr_hash_map<shared_str, xr_vector<SBoneBindDefault>> Cache;
-        xr_vector<SBoneBindDefault>& Defaults = Cache[K->getDebugName()];
-        const u16 Count = K->LL_BoneCount();
-        if (Defaults.size() != Count)
-        {
-            Defaults.resize(Count);
-            for (u16 BoneID = 0; BoneID < Count; ++BoneID)
-            {
-                Defaults[BoneID].Capture(K->LL_GetData(BoneID));
-            }
-        }
-        return Defaults;
-    }
-}
-
 void CCar::ApplyBindPositionAdd(IKinematics* K, const xr_vector<Fmatrix>& BindGlobals, u16 BoneID, const Fvector& Offset)
 {
     if (!K || BoneID == BI_NONE)
@@ -699,10 +546,35 @@ void CCar::ApplyBoneBindOverrides(IKinematics* K, CInifile* Ini)
     // Restore the bind pose from the OGF before applying this car's overrides.
     // The live data was already shifted by the previous spawn of the shared
     // model, and the offsets are additive.
-    const xr_vector<SBoneBindDefault>& Defaults = GetBoneBindDefaults(K);
-    for (u16 BoneID = 0; BoneID < K->LL_BoneCount(); ++BoneID)
+    struct SBoneBindDefault
     {
-        Defaults[BoneID].ApplyTo(K->LL_GetData(BoneID));
+        Fmatrix BindTransform;
+        SBoneShape Shape;
+        Fvector CenterOfMass;
+        float Mass;
+    };
+
+    static xr_hash_map<shared_str, xr_vector<SBoneBindDefault>> Cache;
+    auto& Defaults = Cache[K->getDebugName()];
+    const u16 Count = K->LL_BoneCount();
+    if (Defaults.size() != Count)
+    {
+        Defaults.resize(Count);
+        for (u16 BoneID = 0; BoneID < Count; ++BoneID)
+        {
+            const CBoneData& Data = K->LL_GetData(BoneID);
+            Defaults[BoneID] = { Data.bind_transform, Data.shape, Data.center_of_mass, Data.mass };
+        }
+    }
+
+    for (u16 BoneID = 0; BoneID < Count; ++BoneID)
+    {
+        CBoneData& Data = K->LL_GetData(BoneID);
+        const SBoneBindDefault& Default = Defaults[BoneID];
+        Data.bind_transform = Default.BindTransform;
+        Data.shape = Default.Shape;
+        Data.center_of_mass.set(Default.CenterOfMass);
+        Data.mass = Default.Mass;
     }
 
     xr_vector<Fmatrix> BindGlobals;
@@ -890,6 +762,10 @@ void CarTraceStats::RecordCounters(CLevel& Owner)
 
 bool CCar::net_Spawn(CSE_Abstract* DC)
 {
+    m_has_net_update = false;
+    m_net_states.clear();
+    CrPr_SetActivated(false);
+    m_has_seat_update = false;
 #ifdef DEBUG
     InitDebug();
 #endif
@@ -903,25 +779,6 @@ bool CCar::net_Spawn(CSE_Abstract* DC)
     HasShiftedHinges = false;
     bool R = inherited::net_Spawn(DC);
 
-    // The console reload re-reads the model user data for this instance only.
-    // It may also change the bind overrides, so the wheels must be placed at
-    // the freshly built spawn pose instead of the copied saved wheel states.
-    bool ReloadedUserData = false;
-    if (co != nullptr && co->ID == s_PendingUserDataReload)
-    {
-        s_PendingUserDataReload = ALife::INVALID_OBJECT_ID;
-        ReloadedUserData = true;
-        if (IKinematics* pUserDataKinematics = smart_cast<IKinematics*>(Visual()))
-        {
-            pUserDataKinematics->ReloadUserData();
-            // CEntity::net_Spawn already read [particle_bones] from the shared
-            // model user data. Refresh the particle bones from the instance copy
-            // so particle positions follow the reloaded model ltx.
-            TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-            PPlayer->LoadParticles(pUserDataKinematics);
-        }
-    }
-
     IKinematics* pKinematics = smart_cast<IKinematics*>(Visual());
     CInifile* ini = pKinematics->LL_UserData();
 
@@ -934,12 +791,7 @@ bool CCar::net_Spawn(CSE_Abstract* DC)
     PKinematics(Visual())->CalculateBones_Invalidate();
     PKinematics(Visual())->CalculateBones(TRUE);
 
-    // Only the console reload can change the bind overrides of a live model.
-    // In that case the saved wheel element transforms describe the old mount,
-    // so they must not be trusted; every other spawn keeps the saved pose.
-    ForceSpawnWheelPose = ReloadedUserData;
     CPHSkeleton::Spawn(e);
-    ForceSpawnWheelPose = false;
 
     setEnabled(TRUE);
     setVisible(TRUE);
@@ -961,10 +813,8 @@ bool CCar::net_Spawn(CSE_Abstract* DC)
     {
         ApplyBodyDents(*pKinematics, false);
     }
-    // A server runtime created after the owner event already knows the owner
-    // from the entity; adopt it so the next shedule_Update() does not clear it.
-    m_net_owner = co->Owner;
-    m_net_turret = co->Turret;
+    if (OnServer())
+        co->DriverID = ALife::INVALID_OBJECT_ID;
     b_exploded = co->Exploded != 0;
     if (!m_has_saved_explosion_state)
     {
@@ -1456,7 +1306,7 @@ void CCar::CarRamCallback(bool& do_colide, bool bo1, CPHContact& cphc, SGameMtl*
     Contact.has_parent_collision = HasParentCollision;
     Contact.duration_ms = static_cast<u32>(Car->m_ram_contact_memory);
     Contact.car_name = Car->cName();
-    Contact.car_owned_by_actor = Car->OwnerActor() != nullptr;
+    Contact.car_owned_by_actor = Car->HasOccupants();
     Movement->SetCarContact(Contact);
 }
 
@@ -1529,6 +1379,7 @@ void CCar::SpawnInitPhysics(CSE_Abstract* D)
 
 void CCar::ApplyBonePhysicsParams(IKinematics* K, CInifile* ini)
 {
+    constexpr float ReturnBoneNominalInertia = 56.f;
     for (auto& Bone : bone_map)
     {
         if (CPhysicsElement* Element = Bone.second.element)
@@ -1784,7 +1635,7 @@ void CCar::UpdateDashboardTelemetry()
     // AWD car, where no non-driven wheel can lock. Require the actual brake
     // state cached by the physics step, as the stop lights do.
     Telemetry.Brakes = b_breaks && m_brake_effects_active;
-    Telemetry.HasDriver = Owner() != nullptr && IsDriverSeat();
+    Telemetry.HasDriver = Owner() != nullptr;
     LastTelemetry = Telemetry;
     Dashboard.SetTelemetry(Telemetry);
     Dashboard.Update(Device.dwFrame, Device.Paused() ? 0.f : Device.fTimeDelta);
@@ -1831,22 +1682,16 @@ void CCar::net_Destroy()
     }
     UI3D.Unload();
 
-    if (CActor* Driver = OwnerActor(); Driver != nullptr && !Driver->getDestroy())
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
     {
-        // Destroying the local player's car must restore the hidden or frozen
-        // driver state. Leave through the normal detach path while the car is
-        // still intact, but only when the game UI is available: detach_Actor()
-        // touches the car panel and is also called during level teardown.
-        if (Driver == g_actor && CurrentGameUI() != nullptr)
+        if (CActor* actor = SeatOccupant(seat))
         {
-            Driver->detach_Vehicle();
-        }
-        else
-        {
-            RestoreDriverOnExit();
+            if (!actor->getDestroy() && actor->Holder() == this && m_pPhysicsShell && m_pPhysicsShell->isActive())
+                actor->detach_Vehicle(true);
         }
     }
 
+    SetDriverID(ALife::INVALID_OBJECT_ID);
     SyncServerRuntimeState();
 #ifdef DEBUG
     DBgClearPlots();
@@ -1912,12 +1757,13 @@ void CCar::net_Destroy()
         xr_delete(m_pPhysicsShell);
     }
     const bool WasOwned = Owner() != nullptr;
-    if (WasOwned)
+    if (OwnerActor() && OwnerActor()->IsMyCamera())
     {
         Device.ViewportNearOverride = 0.f;
         SetHudRainSheltered(false);
     }
     CHolderCustom::detach_Actor();
+    m_passenger_seats.clear();
     if (WasOwned)
     {
         ResetCabinSound();
@@ -1961,9 +1807,6 @@ void CCar::net_Destroy()
 
 void CCar::shedule_Update(u32 dt)
 {
-    if (OnClient())
-        ReportServerState();
-
     if (Level().Server && !getDestroy() && !b_exploded)
     {
         if (CSE_Abstract* DC = Level().Server->ID_to_entity(ID()))
@@ -1975,47 +1818,35 @@ void CCar::shedule_Update(u32 dt)
                 secar->o_Angle.set(xyz);
                 secar->o_Position.set(Position());
 
-                // The object broadcast reads the entity, not this runtime car.
-                // Copy the seat (0 is the driver, 1..N passengers) so a local
-                // seat change of the server-side owner reaches the clients.
-                const s16 WireSeat = m_current_seat >= DriverSeat ? m_current_seat : DriverSeat;
-                secar->Seat = u8(WireSeat + 1);
+                // Keep the persistent entity current even while the car is empty.
+                secar->Seat = 0;
 
-                const bool LocalActor = OwnerActor() != nullptr;
-                secar->Owner = LocalActor ? OwnerActor()->ID() : m_net_owner;
+                secar->Engine = b_engine_on ? 1 : 0;
+                secar->Light = m_lights.IsOn() ? 1 : 0;
+                secar->Transmission = u32(m_current_transmission_num);
+                secar->Turret = ActiveTurretWire();
+                secar->health = GetfHealth();
+                secar->fuel = m_fuel;
 
-                if (LocalActor)
+                secar->door_states.clear();
+                secar->door_states.reserve(m_doors.size());
+                for (auto& Door : m_doors)
                 {
-                    secar->Engine = b_engine_on ? 1 : 0;
-                    secar->Light = m_lights.IsOn() ? 1 : 0;
-                    secar->Transmission = u32(m_current_transmission_num);
-                    // The listen host has no client-side state event, so its own
-                    // turret has to be mirrored here; a remote owner's turret is
-                    // written by ApplyReportedState().
-                    secar->Turret = ActiveTurretWire();
-                    secar->health = GetfHealth();
-                    secar->fuel = m_fuel;
+                    CSE_ALifeCar::SDoorState State;
+                    State.open_state = u8(Door.second.state);
+                    State.health = Door.second.GetHealth();
+                    State.MaxHealth = Door.second.GetMaxHealth();
+                    secar->door_states.push_back(State);
+                }
 
-                    secar->door_states.clear();
-                    secar->door_states.reserve(m_doors.size());
-                    for (auto& Door : m_doors)
-                    {
-                        CSE_ALifeCar::SDoorState State;
-                        State.open_state = u8(Door.second.state);
-                        State.health = Door.second.GetHealth();
-                        State.MaxHealth = Door.second.GetMaxHealth();
-                        secar->door_states.push_back(State);
-                    }
-
-                    secar->wheel_states.clear();
-                    secar->wheel_states.reserve(m_wheels_map.size());
-                    for (auto& Wheel : m_wheels_map)
-                    {
-                        CSE_ALifeCar::SWheelState State;
-                        State.health = Wheel.second.GetHealth();
-                        State.MaxHealth = Wheel.second.GetMaxHealth();
-                        secar->wheel_states.push_back(State);
-                    }
+                secar->wheel_states.clear();
+                secar->wheel_states.reserve(m_wheels_map.size());
+                for (auto& Wheel : m_wheels_map)
+                {
+                    CSE_ALifeCar::SWheelState State;
+                    State.health = Wheel.second.GetHealth();
+                    State.MaxHealth = Wheel.second.GetMaxHealth();
+                    secar->wheel_states.push_back(State);
                 }
             }
         }
@@ -2122,7 +1953,7 @@ void CCar::RenderDriverHands()
 
 void CCar::LoadDriverLegs()
 {
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (!IsLocalDriver(Driver))
     {
         DriverLegs.Destroy();
@@ -2142,7 +1973,7 @@ void CCar::DestroyDriverLegs()
 void CCar::UpdateDriverLegs()
 {
     PROF_EVENT("Car.UpdateDriverLegs");
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (!IsLocalDriver(Driver))
     {
         const bool HadState = DriverLegs.IsReady() || DriverLegs.SourceSection().size() != 0 ||
@@ -2179,7 +2010,7 @@ void CCar::UpdateDriverLegs()
 
 void CCar::RenderDriverLegs()
 {
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (Driver == nullptr || !FirstPersonLegsActive())
         return;
 
@@ -2189,7 +2020,7 @@ void CCar::RenderDriverLegs()
 void CCar::UpdateDriverFirstPersonEscape()
 {
     float EscapeRotation = 0.f;
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (Driver != nullptr &&
         Driver->IsMyCamera() &&
         m_driver_first_person_escape_angle > 0.f &&
@@ -2223,7 +2054,7 @@ void CCar::UpdateDriverFirstPersonEscape()
 
 void CCar::UpdatePassengerLook()
 {
-    CActor* Actor = OwnerActor();
+    CActor* Actor = ViewActor();
     if (Actor == nullptr)
     {
         return;
@@ -2371,7 +2202,7 @@ void CCar::UpdateEx(float fov)
     DbgUbdateCl();
     #endif
 
-    if (m_pending_camera_view && Owner() != nullptr)
+    if (m_pending_camera_view && IsMyCar())
     {
         m_pending_camera_view = false;
         OnCameraChange(saved_camera);
@@ -2383,22 +2214,10 @@ void CCar::UpdateEx(float fov)
         Turret->UpdateCL();
     }
     UpdateGunnerState();
-    ApplyWeaponPolicy();
-    UpdatePersonalWeaponDriverControls();
+    if (IsMyCar() && IsDriverSeat())
+        UpdatePersonalWeaponDriverControls();
 
-    // The seated full-body pose changes when a personal weapon is drawn or
-    // holstered. Rebuild the seat animation only on that transition.
-    const bool WeaponPose = PersonalWeaponPoseWanted();
-    if (WeaponPose != LastWeaponPose)
-    {
-        LastWeaponPose = WeaponPose;
-        if (OwnerActor() != nullptr && !IsGunnerActive())
-        {
-            OwnerActor()->ReapplyVehicleVisual();
-        }
-    }
-
-    const bool PdaHud = OwnerActor() && OwnerActor()->HasPdaHud();
+    const bool PdaHud = ViewActor() && ViewActor()->HasPdaHud();
     if (PdaHud != LastPdaHud)
     {
         LastPdaHud = PdaHud;
@@ -2412,14 +2231,10 @@ void CCar::UpdateEx(float fov)
     UpdateDriverFirstPersonEscape();
     if (!IsGunnerActive())
         UpdateSteerAnimation();
-    if (OwnerActor() != nullptr && !IsGunnerActive())
-    {
-        OwnerActor()->UpdateVehicleWeaponTorso(*this);
-    }
     UpdateDriverHands();
     UpdateDriverLegs();
     UpdateDetectorTransform();
-    if (active_camera->tag == EctFiveCam && OwnerActor() && OwnerActor()->IsMyCamera())
+    if (active_camera->tag == EctFiveCam && ViewActor() && ViewActor()->IsMyCamera())
     {
         // Turret picking must use this frame's tracking direction.
         UpdateFifthCameraPose();
@@ -2429,9 +2244,9 @@ void CCar::UpdateEx(float fov)
         // Only the occupying client aims its turret. A remote turret is
         // activated to reproduce the owner's pose, but its barrel direction
         // is not synced and must not follow the local viewer's camera.
-        if (CWPB->IsActive() && OwnerActor() && IsMyCar())
+        if (CWPB->IsActive() && IsMyCar() && IsDriverSeat())
         {
-            if (active_camera->tag == EctFirstCam && CWPB->CameraEnabled() && OwnerActor()->IsMyCamera())
+            if (active_camera->tag == EctFirstCam && CWPB->CameraEnabled() && ViewActor()->IsMyCamera())
             {
                 CWPB->cam_Update(UpdateCameraAimFov(Device.fTimeDelta, fov));
                 return;
@@ -2442,7 +2257,7 @@ void CCar::UpdateEx(float fov)
             CWPB->SetParam(CCarTurret::eWpnDesiredPos, target_position);
         }
     }
-    if (OwnerActor() && OwnerActor()->IsMyCamera())
+    if (ViewActor() && ViewActor()->IsMyCamera())
     {
         if (active_camera->tag == EctFiveCam)
         {
@@ -2460,8 +2275,8 @@ void CCar::UpdateEx(float fov)
             }
             else
             {
-                OwnerActor()->Cameras().UpdateFromCamera(active_camera);
-                OwnerActor()->Cameras().ApplyDevice(Device.fViewportNear);
+                ViewActor()->Cameras().UpdateFromCamera(active_camera);
+                ViewActor()->Cameras().ApplyDevice(Device.fViewportNear);
             }
         }
         else
@@ -2481,7 +2296,7 @@ CCameraBase* CCar::Camera()
     {
         if (CWPB->IsActive())
         {
-            if (active_camera->tag == EctFirstCam && CWPB->CameraEnabled() && OwnerActor() && OwnerActor()->IsMyCamera())
+            if (active_camera->tag == EctFirstCam && CWPB->CameraEnabled() && IsDriverSeat() && ViewActor() && ViewActor()->IsMyCamera())
                 return CWPB->Camera();
         }
     }
@@ -2490,7 +2305,7 @@ CCameraBase* CCar::Camera()
 
 bool CCar::AlwaysTheCrow()
 {
-    bool crow = !!OwnerActor();
+    bool crow = HasOccupants();
     for (CCarTurret* CWPB : m_car_weapons)
     {
         if (CWPB->IsActive())
@@ -2576,7 +2391,7 @@ void CCar::UpdateCL()
     }
 
     // Reapply the tuning value after a console change without a level reload.
-    const float ParticleParentMotionOverride = GetCarParticleParentMotion();
+    const float ParticleParentMotionOverride = g_CarParticlesParentMotion;
     if (m_applied_particle_parent_motion_override != ParticleParentMotionOverride)
     {
         m_applied_particle_parent_motion_override = ParticleParentMotionOverride;
@@ -2601,7 +2416,7 @@ void CCar::UpdateCL()
 
     // An occupied vehicle normally gets its visual pass from the actor.
     // Keep the restart check even if that pass is skipped.
-    if (Owner() || !m_pPhysicsShell)
+    if (ViewActor() || !m_pPhysicsShell)
     {
         UpdateExhausts(false);
     }
@@ -2610,7 +2425,7 @@ void CCar::UpdateCL()
     // actor character, and destroying it during CPHWorld::Step asserts.
     if (b_event_exit_car)
     {
-        if (!OwnerActor())
+        if (!IsMyCar())
         {
             b_event_exit_car = false;
             m_exit_door_bone = BI_NONE;
@@ -2623,11 +2438,12 @@ void CCar::UpdateCL()
             auto ExitDoor = m_doors.find(m_exit_door_bone);
             if (ExitDoor != m_doors.end())
                 ExitDoor->second.GetExitPosition(m_exit_position);
-            OwnerActor()->detach_Vehicle();
+            b_event_exit_car = false;
+            ViewActor()->detach_Vehicle();
         }
     }
 
-    if (!Owner())
+    if (!ViewActor())
     {
         for (CCarTurret* CWPB : m_car_weapons)
         {
@@ -2652,26 +2468,8 @@ void CCar::UpdateCL()
             calc_bones_at_once = false;
         }
     }
-    // A car used to holster any active item every frame. A personal weapon is
-    // the one exception: it is meant to stay drawn while the seat allows it.
-    if (OwnerActor() && OwnerActor()->inventory().GetActiveSlot() != NO_ACTIVE_SLOT && !PersonalWeaponActive())
-        OwnerActor()->inventory().Activate(NO_ACTIVE_SLOT);
-
-    // Aiming is off by default. Leaving a zoomed weapon active would make the
-    // seat feel stuck, because the car camera is not the weapon camera; drop
-    // the aim state as soon as the actor sits in a car that forbids it.
-    if (!AllowsPersonalWeaponAim())
-    {
-        if (CActor* Actor = OwnerActor())
-        {
-            CInventoryItem* Item = Actor->inventory().ActiveItem();
-            CWeapon* Weapon = Item != nullptr ? Item->cast_weapon() : nullptr;
-            if (Weapon != nullptr && Weapon->IsZoomed())
-                Weapon->OnZoomOut();
-        }
-    }
     if (b_exploded)DoExit();
-    if (Owner()) return;
+    if (ViewActor()) return;
     VisualUpdate(90);
 
     if (GetScriptControl())
@@ -2695,15 +2493,26 @@ void CCar::VisualUpdate(float fov)
 
     UpdateEngineSoundState();
 
-    if (Owner())
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
     {
-        if (!IsGunnerActive())
+        CActor* actor = SeatOccupant(seat);
+        if (!actor || actor->getDestroy())
+            continue;
+        ApplyWeaponPolicy(actor);
+        if (seat == DriverSeat && IsGunnerActive())
+            continue;
+        actor->XFORM().mul_43(XFORM(), SeatTransform(seat));
+        bool& previous = seat == DriverSeat ? LastWeaponPose : m_passenger_seats[seat].WeaponPose;
+        const bool pose = PersonalWeaponPoseWanted(actor);
+        if (previous != pose)
         {
-            Owner()->XFORM().mul_43(XFORM(), CurrentSeatTransform());
+            previous = pose;
+            actor->ReapplyVehicleVisual();
         }
-
-        UpdateCarPanel();
+        actor->UpdateVehicleWeaponTorso(*this);
     }
+    if (IsMyCar())
+        UpdateCarPanel();
 
     UpdateExhausts(true);
     {
@@ -2842,7 +2651,7 @@ void CCar::ApplyPush(const Fvector& dir, float speed, const Fvector& world_point
     if (getDestroy() || m_pPhysicsShell == nullptr || !m_pPhysicsShell->isActive())
         return;
 
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
         return;
 
     if (speed <= 0.f)
@@ -2931,7 +2740,7 @@ bool CCar::CollisionHitStartsCooldown(u16 bone_id, float power)
         return false;
     }
 
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
     {
         return false;
     }
@@ -2941,7 +2750,7 @@ bool CCar::CollisionHitStartsCooldown(u16 bone_id, float power)
 
 void CCar::Hit(SHit* pHDS)
 {
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
         return;
 
     if (pHDS->who != nullptr && pHDS->who->cast_actor() != nullptr &&
@@ -3002,13 +2811,13 @@ void CCar::Hit(SHit* pHDS)
         CDelayedActionFuse::CheckCondition(GetfHealth());
     }
     CDamagableItem::HitEffect();
-    if (Owner()&&Owner()->ID()==Level().CurrentEntity()->ID())
+    if (IsMyCar() && CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd)
         CurrentGameUI()->UIMainIngameWnd->CarPanel().SetCarHealth(GetfHealth());
 }
 
 void CCar::ChangeCondition(float fDeltaCondition)
 {
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
         return;
 
     CEntity::CalcCondition(-fDeltaCondition);
@@ -3016,7 +2825,7 @@ void CCar::ChangeCondition(float fDeltaCondition)
     UpdateDamageEffects();
     if (Local() && !g_Alive() && !AlreadyDie())
         KillEntity(Initiator());
-    if (Owner()&&Owner()->ID()==Level().CurrentEntity()->ID())
+    if (IsMyCar() && CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd)
         CurrentGameUI()->UIMainIngameWnd->CarPanel().SetCarHealth(GetfHealth());
 }
 
@@ -3079,12 +2888,34 @@ void CCar::UpdateDamageEffects()
 bool CCar::DamageBulletGlass(u32 Pane, float Power)
 {
     // Glass is resolved before the deferred CCar::Hit event.
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
     {
         return false;
     }
     IKinematics* Model = PKinematics(Visual());
     return Model && BulletGlass.Hit(*Model, Pane, Power);
+}
+
+static bool ParticleEffectExists(const char* Name)
+{
+    if (Name == nullptr || Name[0] == '\0')
+    {
+        return false;
+    }
+
+    if (g_dedicated_server)
+    {
+        return true;
+    }
+
+    if (g_pGamePersistent == nullptr || g_pGamePersistent->pEnvironment == nullptr
+        || !g_pGamePersistent->pEnvironment->m_pRender)
+    {
+        return false;
+    }
+
+    PROF_EVENT("Car.ParticleEffectExists");
+    return g_pGamePersistent->pEnvironment->m_pRender->particles_systems_library().HasParticle(Name);
 }
 
 bool CCar::PlayGlassBreakParticles(u32 Pane)
@@ -3139,7 +2970,7 @@ bool CCar::PlayGlassBreakParticles(u32 Pane)
     {
         return false;
     }
-    Shards->SetParentMotionOverride(GetCarParticleParentMotion());
+    Shards->SetParentMotionOverride(g_CarParticlesParentMotion);
     Shards->UpdateParent(Transform, GetVelocity());
     GamePersistent().ps_needtoplay.push_back(Shards);
     return true;
@@ -3327,114 +3158,143 @@ bool CCar::IsSprintHeld() const
 
 void CCar::detach_Actor()
 {
-    if (!Owner()) return;
-    Device.ViewportNearOverride = 0.f;
-    SetHudRainSheltered(false);
+    detach_Actor(OwnerActor());
+}
 
-    // The occupying client reports the exit before the holder is cleared. A
-    // server-side detach (the listen host) drops its owner locally; exits of
-    // remote clients are cleared by the GAME_EVENT_MP_CAR_SEAT handler.
-    NotifyServerExit();
-    if (OnServer())
-        m_net_owner = ALife::INVALID_OBJECT_ID;
+void CCar::detach_Actor(CActor* actor)
+{
+    const s16 seat = SeatOf(actor);
+    if (seat == InvalidSeat)
+        return;
 
-    // Either direction acts as the service brake until the car stops and reverses.
-    // Capture the pedal state before resetting the seat and driver input.
-    const bool ThrottleHeld = m_current_seat == DriverSeat && (fwp != bkp) && !b_breaks && !brp && !fwpbkp;
-    const bool CoastOnExit = IsSprintHeld() || ThrottleHeld;
+    const bool driver = seat == DriverSeat;
+    const bool localView = actor == Actor() || actor->IsMyCamera();
 
-    // The actor can be detached without a prior CCar::Exit() call (death,
-    // forced exit, vehicle destruction). Recompute the point from the current
-    // car transform, otherwise the body is moved to a stale exit position or
-    // to the world origin.
-    RestoreDriverOnExit();
-    m_gunner_turret = nullptr;
-    m_pending_turret_index = u16(-1);
-
-    m_current_seat = DriverSeat;
-    m_pending_seat = DriverSeat;
-
-    UnmountDetector(true);
-    DestroyDriverHands();
-    DestroyDriverLegs();
-    ResetCabinSound();
-    ReleaseWeaponPolicy();
-    LastWeaponPose = false;
-    LastTurretIndex = u16(-1);
-    CHolderCustom::detach_Actor();
-    PPhysicsShell()->remove_ObjectContactCallback(ActorObstacleCallback);
-    NeutralDrive();
-    Unclutch();
-    ResetKeys();
-    CurrentGameUI()->UIMainIngameWnd->CarPanel().Show(false);
-    if (CoastOnExit)
+    if (OnServer() && Level().Server)
     {
-        ReleaseBreaks();
+        if (CSE_ALifeCreatureActor* entity = smart_cast<CSE_ALifeCreatureActor*>(Level().Server->ID_to_entity(actor->ID())))
+            entity->m_holderID = ALife::INVALID_OBJECT_ID;
+    }
+
+    if (!actor->getDestroy())
+        RestoreDriverOnExit(actor);
+    ReleaseWeaponPolicy(actor);
+    if (localView)
+    {
+        Device.ViewportNearOverride = 0.f;
+        SetHudRainSheltered(false);
+        UnmountDetector(true);
+        DestroyDriverHands();
+        DestroyDriverLegs();
+        ResetCabinSound();
+        LastTurretIndex = u16(-1);
+        if (CurrentGameUI() && CurrentGameUI()->UIMainIngameWnd)
+            CurrentGameUI()->UIMainIngameWnd->CarPanel().Show(false);
+        saved_camera = ECarCamType(active_camera->tag);
+        b_event_exit_car = false;
+        m_exit_car_time = 0;
+        m_exit_door_bone = BI_NONE;
+    }
+
+    if (driver)
+    {
+        SetDriverID(ALife::INVALID_OBJECT_ID);
+        if (OnServer())
+            m_has_net_update = false;
+        m_net_states.clear();
+        CrPr_SetActivated(false);
+        const bool throttleHeld = (fwp != bkp) && !b_breaks && !brp && !fwpbkp;
+        const bool coastOnExit = (localView && IsSprintHeld()) || throttleHeld;
+        m_gunner_turret = nullptr;
+        m_pending_turret_index = u16(-1);
+        CHolderCustom::detach_Actor();
+        NeutralDrive();
+        Unclutch();
+        ResetKeys();
+        if (coastOnExit)
+            ReleaseBreaks();
+        else
+            PressBreaks();
+        for (CCarTurret* turret : m_car_weapons)
+            turret->Action(CCarTurret::eWpnActivate, 0);
     }
     else
     {
-        PressBreaks();
+        m_passenger_seats[seat].Occupant = nullptr;
     }
-    for (CCarTurret* CWPB : m_car_weapons)
-    {
-        CWPB->Action(CCarTurret::eWpnActivate, 0);
-    }
-    m_net_turret = 0;
 
-    processing_deactivate();
-    saved_camera = ECarCamType(active_camera->tag);
-#ifdef DEBUG
-    DBgClearPlots();
-#endif
-    b_event_exit_car = false;
-    m_exit_car_time = 0;
-    m_exit_door_bone = BI_NONE;
+    if (!HasOccupants() && m_pPhysicsShell)
+    {
+        PPhysicsShell()->remove_ObjectContactCallback(ActorObstacleCallback);
+        processing_deactivate();
+    }
 }
 
 bool CCar::attach_Actor(CGameObject* actor)
 {
-    b_event_exit_car = false;
-    m_exit_car_time = 0;
-    m_exit_door_bone = BI_NONE;
-    m_dwAttachTime = Device.dwTimeGlobal;
-    m_steer_anim_state = 0;
-    m_gunner_turret = nullptr;
-    AppliedWeaponMask = 0;
-    LastWeaponPose = false;
-    LastTurretIndex = u16(-1);
-    if (CPHDestroyable::Destroyed()) return false;
-    CHolderCustom::attach_Actor(actor);
-    // A shift button released on foot never reaches the car. A new driver
-    // must not inherit that hold, even if the old owner was forcibly detached.
-    ResetKeys();
-    OwnerActor()->InvalidateVehiclePose();
+    return attach_Actor(actor, FreeSeat());
+}
 
-    s16 Seat = m_pending_seat;
-    if (Seat != DriverSeat && (Seat < 0 || Seat >= s16(m_passenger_seats.size())))
-        Seat = DriverSeat;
-    m_current_seat = Seat;
-    m_pending_seat = DriverSeat;
+bool CCar::attach_Actor(CGameObject* object, s16 seat)
+{
+    CActor* actor = object ? object->cast_actor() : nullptr;
+    if (!actor || CPHDestroyable::Destroyed() || !m_pPhysicsShell ||
+        seat < DriverSeat || seat >= s16(m_passenger_seats.size()) ||
+        SeatOf(actor) != InvalidSeat || SeatOccupant(seat))
+        return false;
 
-    actor->XFORM().mul_43(XFORM(), CurrentSeatTransform());
-    OnCameraChange(saved_camera);
-    m_pending_camera_view = false;
-    PPhysicsShell()->Enable();
-    PPhysicsShell()->add_ObjectContactCallback(ActorObstacleCallback);
-    processing_activate();
-    ReleaseBreaks();
-    StopBreaking();
-    ApplyWeaponPolicy(true);
-
-    if (IsDriverSeat())
-        LoadDriverHands();
+    const bool first = !HasOccupants();
+    const bool driver = seat == DriverSeat;
+    if (driver)
+    {
+        CHolderCustom::attach_Actor(actor);
+        SetDriverID(actor->ID());
+        if (OnServer())
+            m_has_net_update = false;
+        m_net_states.clear();
+        CrPr_SetActivated(false);
+        m_steer_anim_state = 0;
+        m_gunner_turret = nullptr;
+        ResetKeys();
+        ReleaseBreaks();
+        StopBreaking();
+    }
     else
-        DestroyDriverHands();
-    LoadDriverLegs();
+    {
+        m_passenger_seats[seat].Occupant = actor;
+    }
 
-    // Report the entry seat chosen on this client. A remote attach that comes
-    // from SyncRead() is not "my car" and must not echo the value back.
-    NotifyServerSeat();
+    if (OnServer() && Level().Server)
+    {
+        if (CSE_ALifeCreatureActor* entity = smart_cast<CSE_ALifeCreatureActor*>(Level().Server->ID_to_entity(actor->ID())))
+            entity->m_holderID = ID();
+    }
 
+    actor->InvalidateVehiclePose();
+    actor->XFORM().mul_43(XFORM(), SeatTransform(seat));
+    ApplyWeaponPolicy(actor, true);
+    PPhysicsShell()->Enable();
+    if (first)
+    {
+        PPhysicsShell()->add_ObjectContactCallback(ActorObstacleCallback);
+        processing_activate();
+    }
+
+    if (actor->IsMyCamera())
+    {
+        b_event_exit_car = false;
+        m_exit_car_time = 0;
+        m_exit_door_bone = BI_NONE;
+        m_dwAttachTime = Device.dwTimeGlobal;
+        LastTurretIndex = u16(-1);
+        OnCameraChange(saved_camera);
+        m_pending_camera_view = false;
+        if (driver)
+            LoadDriverHands();
+        else
+            DestroyDriverHands();
+        LoadDriverLegs();
+    }
     return true;
 }
 
@@ -3452,7 +3312,7 @@ void CCar::TeleportCarAndDriver(const Fvector& position)
     // the actor alone does not work: the car copies Owner()->XFORM() from its
     // seat transform every frame.
     Fvector SeatPosition;
-    XFORM().transform_tiny(SeatPosition, CurrentSeatTransform().c);
+    XFORM().transform_tiny(SeatPosition, SeatTransform(DriverSeat).c);
 
     Fvector Delta;
     Delta.sub(position, SeatPosition);
@@ -3476,7 +3336,12 @@ void CCar::TeleportCarAndDriver(const Fvector& position)
     XFORM().set(CarWorld);
     spatial_move();
 
-    OwnerActor()->XFORM().mul_43(XFORM(), CurrentSeatTransform());
+    OwnerActor()->XFORM().mul_43(XFORM(), SeatTransform(DriverSeat));
+    for (const SPassengerSeat& seat : m_passenger_seats)
+    {
+        if (seat.Occupant)
+            seat.Occupant->XFORM().mul_43(XFORM(), seat.SeatTransform);
+    }
 }
 
 bool CCar::Enter(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
@@ -3622,19 +3487,13 @@ bool CCar::Exit(const Fvector& pos,const Fvector& dir)
 
 void CCar::DoExit()
 {
-    CActor* A=OwnerActor();
-    if (A)
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
     {
-        if (SDoor* ExitDoor = GetFallbackExitDoor())
-            ExitDoor->GetExitPosition(m_exit_position);
-        else
-            m_exit_position.set(Position());
-        A->detach_Vehicle();
-
-        if (CurrentGameUI()->UIMainIngameWnd->CarPanel().IsShown())
-            CurrentGameUI()->UIMainIngameWnd->CarPanel().Show(false);
+        if (CActor* actor = SeatOccupant(seat))
+            actor->detach_Vehicle(true);
     }
 }
+
 static void loadcamera(const char* section, CInifile *ini, CCameraBase* cam)
 {
     if (!ini->section_exist(section)) return;
@@ -3899,12 +3758,90 @@ void CCar::LoadPassengerDefinitions(CInifile* ini, IKinematics* pKinematics)
         m_passenger_seats.push_back(Entry.second);
 }
 
+ALife::_OBJECT_ID CCar::GetDriverID() const
+{
+    const CActor* driver = OwnerActor();
+    return driver && !driver->getDestroy() ? driver->ID() : ALife::INVALID_OBJECT_ID;
+}
+
+void CCar::SetDriverID(ALife::_OBJECT_ID id)
+{
+    if (OnServer() && Level().Server)
+    {
+        if (CSE_ALifeCar* car = smart_cast<CSE_ALifeCar*>(Level().Server->ID_to_entity(ID())))
+            car->DriverID = id;
+    }
+}
+
+CActor* CCar::SeatOccupant(s16 seat) const
+{
+    if (seat == DriverSeat)
+        return OwnerActor();
+    if (seat >= 0 && seat < s16(m_passenger_seats.size()))
+        return m_passenger_seats[seat].Occupant;
+    return nullptr;
+}
+
+s16 CCar::SeatOf(const CActor* actor) const
+{
+    if (!actor)
+        return InvalidSeat;
+    if (OwnerActor() == actor)
+        return DriverSeat;
+    for (s16 seat = 0; seat < s16(m_passenger_seats.size()); ++seat)
+    {
+        if (m_passenger_seats[seat].Occupant == actor)
+            return seat;
+    }
+    return InvalidSeat;
+}
+
+s16 CCar::FreeSeat() const
+{
+    if (!OwnerActor())
+        return DriverSeat;
+    for (s16 seat = 0; seat < s16(m_passenger_seats.size()); ++seat)
+    {
+        if (!m_passenger_seats[seat].Occupant)
+            return seat;
+    }
+    return InvalidSeat;
+}
+
+bool CCar::HasOccupants() const
+{
+    if (OwnerActor())
+        return true;
+    for (const SPassengerSeat& seat : m_passenger_seats)
+    {
+        if (seat.Occupant)
+            return true;
+    }
+    return false;
+}
+
+CActor* CCar::ViewActor() const
+{
+    CActor* actor = Actor();
+    return SeatOf(actor) != InvalidSeat ? actor : OwnerActor();
+}
+
+s16 CCar::CurrentSeat() const
+{
+    const s16 seat = SeatOf(ViewActor());
+    return seat == InvalidSeat ? DriverSeat : seat;
+}
+
+const Fmatrix& CCar::SeatTransform(s16 seat) const
+{
+    if (seat >= 0 && seat < s16(m_passenger_seats.size()))
+        return m_passenger_seats[seat].SeatTransform;
+    return m_sits_transforms;
+}
+
 const Fmatrix& CCar::CurrentSeatTransform() const
 {
-    if (m_current_seat >= 0 && m_current_seat < s16(m_passenger_seats.size()))
-        return m_passenger_seats[size_t(m_current_seat)].SeatTransform;
-
-    return m_sits_transforms;
+    return SeatTransform(CurrentSeat());
 }
 
 Fvector CCar::CurrentFirstPersonCameraPosition() const
@@ -3918,9 +3855,10 @@ Fvector CCar::CurrentFirstPersonCameraPosition() const
 
     Fvector LegacyPosition;
     const Fvector* RestPosition = &DriverSeatRestPosition;
-    if (m_current_seat >= 0 && m_current_seat < s16(m_passenger_seats.size()))
+    const s16 seat = CurrentSeat();
+    if (seat >= 0)
     {
-        const SPassengerSeat& Seat = m_passenger_seats[size_t(m_current_seat)];
+        const SPassengerSeat& Seat = m_passenger_seats[seat];
         LegacyPosition = Seat.CameraPosition;
         RestPosition = &Seat.RestPosition;
     }
@@ -3941,36 +3879,12 @@ Fvector CCar::CurrentFirstPersonCameraPosition() const
     return Offset;
 }
 
-s16 CCar::SelectEntrySeat(const Fvector& enter_pos)
-{
-    if (saved_camera != EctFirstCam || m_passenger_seats.empty())
-        return DriverSeat;
-
-    Fvector SeatPosition;
-    XFORM().transform_tiny(SeatPosition, m_sits_transforms.c);
-    float BestDistance = SeatPosition.distance_to(enter_pos);
-    s16 BestSeat = DriverSeat;
-
-    for (size_t Index = 0; Index < m_passenger_seats.size(); ++Index)
-    {
-        XFORM().transform_tiny(SeatPosition, m_passenger_seats[Index].SeatTransform.c);
-        const float Distance = SeatPosition.distance_to(enter_pos);
-        if (Distance < BestDistance)
-        {
-            BestDistance = Distance;
-            BestSeat = s16(Index);
-        }
-    }
-
-    return BestSeat;
-}
-
 s16 CCar::FindSeatSwitchTarget(const Fvector& look_pos, const Fvector& look_dir)
 {
     if (active_camera == nullptr || active_camera->tag != EctFirstCam)
         return InvalidSeat;
 
-    if (!HasPassengerSeats() || IsGunnerActive())
+    if (!HasPassengerSeats() || (IsDriverSeat() && IsGunnerActive()))
         return InvalidSeat;
 
     Fvector LookDir = look_dir;
@@ -3984,7 +3898,7 @@ s16 CCar::FindSeatSwitchTarget(const Fvector& look_pos, const Fvector& look_dir)
 
     auto Consider = [&](s16 Seat, const Fvector& LocalPosition)
     {
-        if (Seat == m_current_seat)
+        if (Seat == CurrentSeat() || SeatOccupant(Seat))
             return;
 
         Fvector SeatPosition;
@@ -4018,60 +3932,34 @@ s16 CCar::FindSeatSwitchTarget(const Fvector& look_pos, const Fvector& look_dir)
 
 bool CCar::SwitchSeat(s16 seat)
 {
-    CActor* Driver = OwnerActor();
-    if (Driver == nullptr || IsGunnerActive())
+    CActor* actor = ViewActor();
+    if (!actor || !IsMyCar() || (IsDriverSeat(actor) && IsGunnerActive()) || SeatOccupant(seat))
         return false;
 
-    if (seat == m_current_seat)
-        return false;
-
-    if (seat != DriverSeat && (seat < 0 || seat >= s16(m_passenger_seats.size())))
-        return false;
-
-    ReleaseInput();
-    ApplySeat(seat);
-    NotifyServerSeat();
-    return true;
+    if (OnClient() && IsGameTypeSingle())
+    {
+        RequestSeat(actor, u8(seat + 1));
+        return true;
+    }
+    return ApplySeat(actor, seat);
 }
 
-void CCar::ApplySeat(s16 seat)
+bool CCar::ApplySeat(CActor* actor, s16 seat)
 {
-    // The index also arrives from the network. The server has no passenger bone
-    // list (no visuals on a dedicated server), so it only clamps the wire range
-    // and stores the owner's index for the next SyncWrite. A client with an
-    // attached actor validates the index against its own parsed list instead.
-    if (seat < DriverSeat || seat >= s16(MaxPassengerSeats))
-        seat = DriverSeat;
-    else if (OwnerActor() != nullptr && seat != DriverSeat && seat >= s16(m_passenger_seats.size()))
-        seat = DriverSeat;
+    const s16 previous = SeatOf(actor);
+    if (previous == InvalidSeat || CPHDestroyable::Destroyed() || !m_pPhysicsShell ||
+        seat < DriverSeat || seat >= s16(m_passenger_seats.size()))
+        return false;
+    if (previous == seat)
+        return true;
+    if (SeatOccupant(seat))
+        return false;
 
-    if (seat == m_current_seat)
-        return;
-
-    m_current_seat = seat;
-
-    CActor* Driver = OwnerActor();
-    if (Driver == nullptr)
-        return;
-
-    m_steer_anim_state = 0;
-    m_driver_first_person_escape_rotation = 0.f;
-    Driver->SetVehicleVisualRotation(0.f);
-    Driver->SetVehicleLookAngles(0.f, 0.f);
-
-    if (IsGunnerActive())
-        return;
-
-    Driver->XFORM().mul_43(XFORM(), CurrentSeatTransform());
-    Driver->ReapplyVehicleVisual();
-    if (seat == DriverSeat && Driver->IsMyCamera())
-    {
-        LoadDriverHands();
-    }
-    else
-    {
-        DestroyDriverHands();
-    }
+    detach_Actor(actor);
+    const bool attached = attach_Actor(actor, seat);
+    R_ASSERT(attached);
+    actor->ReapplyVehicleVisual();
+    return true;
 }
 
 void CCar::LoadHandlingAndCameraDefinitions(CInifile* ini)
@@ -4140,13 +4028,20 @@ void CCar::LoadHandlingAndCameraDefinitions(CInifile* ini)
     }
     m_driver_car_animation = pSettings->read_if_exists<str_c>(
         cNameSect_str(),
-        IsSocGame() ? "driver_car_animation_soc" : "driver_car_animation",
+        script_server_object_version() == 7 ? "driver_car_animation_soc" : "driver_car_animation",
         "");
     m_allow_inventory_control = pSettings->read_if_exists<bool>(cNameSect_str(), "allow_inventory_control", m_allow_inventory_control);
     m_allow_mutant_bite_in_car = pSettings->read_if_exists<bool>(cNameSect_str(), "allow_mutant_bite_in_car", m_allow_mutant_bite_in_car);
     if (pSettings->line_exist(cNameSect_str(), "personal_weapon_policy"))
     {
         const char* Value = pSettings->r_string(cNameSect_str(), "personal_weapon_policy");
+        static const xr_token PersonalWeaponPolicyToken[] =
+        {
+            { "none", int(CCar::EPersonalWeaponPolicy::None) },
+            { "passenger", int(CCar::EPersonalWeaponPolicy::Passenger) },
+            { "passenger_and_driver", int(CCar::EPersonalWeaponPolicy::PassengerAndDriver) },
+            { nullptr, 0 }
+        };
         PersonalWeaponPolicy = CCar::EPersonalWeaponPolicy(
             pSettings->r_token(cNameSect_str(), "personal_weapon_policy", PersonalWeaponPolicyToken));
         if (xr_strcmp(Value, "none") != 0 && xr_strcmp(Value, "passenger") != 0 &&
@@ -4159,6 +4054,13 @@ void CCar::LoadHandlingAndCameraDefinitions(CInifile* ini)
     if (pSettings->line_exist(cNameSect_str(), "personal_weapon_class"))
     {
         const char* Value = pSettings->r_string(cNameSect_str(), "personal_weapon_class");
+        static const xr_token PersonalWeaponClassToken[] =
+        {
+            { "pistol", int(CCar::EPersonalWeaponClass::Pistol) },
+            { "firearm", int(CCar::EPersonalWeaponClass::Firearm) },
+            { "all", int(CCar::EPersonalWeaponClass::All) },
+            { nullptr, 0 }
+        };
         PersonalWeaponClass = CCar::EPersonalWeaponClass(
             pSettings->r_token(cNameSect_str(), "personal_weapon_class", PersonalWeaponClassToken));
         if (xr_strcmp(Value, "pistol") != 0 && xr_strcmp(Value, "firearm") != 0 &&
@@ -4615,6 +4517,12 @@ void CCar::LoadVisualDefinitions(CInifile* ini)
 
     if (ini->section_exist("animations") && ini->line_exist("animations", "driver_animation_set"))
     {
+        static const xr_token DriverAnimationSetToken[] =
+        {
+            { "new", 0 },
+            { "old", 1 },
+            { nullptr, 0 }
+        };
         m_driver_anim_old = ini->r_token("animations", "driver_animation_set", DriverAnimationSetToken) != 0;
     }
 
@@ -4930,7 +4838,6 @@ void CCar::Drive()
 void CCar::SteerRight()
 {
     m_steer_start_time = Device.fTimeGlobal;
-    b_wheels_limited=true;
     for (auto& i : m_steering_wheels)
     {
         i.SteerRight();
@@ -4941,7 +4848,6 @@ void CCar::SteerRight()
 void CCar::SteerLeft()
 {
     m_steer_start_time = Device.fTimeGlobal;
-    b_wheels_limited=true;
     for (auto& i : m_steering_wheels)
     {
         i.SteerLeft();
@@ -4952,22 +4858,11 @@ void CCar::SteerLeft()
 void CCar::SteerIdle()
 {
     m_steer_start_time = Device.fTimeGlobal;
-    b_wheels_limited=false;
     for (auto& i : m_steering_wheels)
     {
         i.SteerIdle();
     }
     e_state_steer=idle;
-}
-
-void CCar::LimitWheels()
-{
-    if (b_wheels_limited) return;
-    b_wheels_limited=true;
-    for (auto& i : m_steering_wheels)
-    {
-        i.Limit();
-    }
 }
 
 bool CCar::HasBrokenWheel() const
@@ -5124,6 +5019,8 @@ void CCar::PressBothPedals()
     Unclutch();
     NeutralDrive();
 }
+
+static constexpr float StartBrakeOppositeSpeed = 0.5f / 3.6f;
 
 void CCar::PressForward()
 {
@@ -5573,7 +5470,7 @@ void CCar::ClearExhausts()
 
 bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
 {
-    if (!Owner())
+    if (!IsMyCar())
     {
         if (TryUsableBones())
         {
@@ -5615,8 +5512,10 @@ bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
         }
     }
 
-    if (!Owner())
+    if (!IsMyCar())
     {
+        if (!HasFreeSeat() || EnterLocked())
+            return false;
         if (m_doors.empty())
         {
             RQR.r_clear();
@@ -5627,7 +5526,6 @@ bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
                 {
                     if (I->range <= 1.5f)
                     {
-                        m_pending_seat = SelectEntrySeat(Fvector().add(pos, foot_pos).mul(0.5f));
                         return true;
                     }
                 }
@@ -5643,10 +5541,8 @@ bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
                     return false;
             }
         }
-        if (SDoor* EnterDoor = GetEnterDoor(pos, dir, foot_pos, AimedDoor))
+        if (GetEnterDoor(pos, dir, foot_pos, AimedDoor))
         {
-            m_pending_seat = SelectEntrySeat(EnterDoor->GetCollisionCenter());
-
             // Check the view attach_Actor() is about to apply, not active_camera:
             // after a save load the car is back on the constructor's first-person
             // object while saved_camera still holds the third-person view, so
@@ -5696,7 +5592,7 @@ bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
                     m_exit_car_time = Device.dwTimeGlobal + 400;
                 }
                 else
-                    OwnerActor()->detach_Vehicle();
+                    ViewActor()->detach_Vehicle();
 
                 return false;
             }
@@ -5711,7 +5607,7 @@ bool CCar::Use(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)
             return false;
     }
 
-    if (Owner())
+    if (IsMyCar())
         return Exit(pos,dir);
 
     return false;
@@ -6012,7 +5908,7 @@ void CCar::UpdatePhDataObjects(float Step)
     PROF_EVENT("Car.UpdatePhDataObjects");
     if (!getDestroy() && !b_exploded && b_event_drag_activated)
     {
-        if (!OwnerActor())
+        if (!HasOccupants())
         {
             Fvector position_in_bone_space;
             Fmatrix m_inv;
@@ -6190,6 +6086,7 @@ void CCar::UpdateDriftBoost()
 
 void CCar::UpdateReturnBones(float step)
 {
+    constexpr float ReturnBoneAngleEpsilon = 0.001f;
     if (!m_pPhysicsShell || !m_pPhysicsShell->isActive() || step <= 0.f)
         return;
 
@@ -6309,7 +6206,7 @@ void CCar::UpdateSteeringWheels()
         VERIFY(_valid(m_steer_angle));
         VERIFY(_valid(m_wheel_angle));
 #ifdef IXRAY_TRACE
-        if (g_TraceRecorder.HasChannel(Trace::ChannelCpu) && OwnerActor() && IsDriverSeat())
+        if (g_TraceRecorder.HasChannel(Trace::ChannelCpu) && OwnerActor())
         {
             CTraceScope Scope("Car.Steering");
             const SWheelSteer& Steering = m_steering_wheels.front();
@@ -6422,7 +6319,7 @@ void CCar::StabilizeWheelAxes()
 void CCar::UpdateSteerAnimation()
 {
     CActor* Driver = OwnerActor();
-    if (Driver == nullptr || !IsDriverSeat())
+    if (Driver == nullptr)
         return;
 
     s8 NewState = 0;
@@ -6449,7 +6346,7 @@ bool CCar::CanUseSleepingWheels()
         return false;
     }
 
-    return !Owner() && m_net_owner == ALife::INVALID_OBJECT_ID && !b_engine_on && !b_starting &&
+    return !HasOccupants() && !b_engine_on && !b_starting &&
         !m_repairing && !m_has_saved_runtime_state &&
         e_state_drive == neutral && e_state_steer == idle && !fwp && !bkp && !b_breaks &&
         !m_nitro_engage && !IsTransmissionSwitching() && !mb_traction && m_doors_update.empty() &&
@@ -6459,6 +6356,7 @@ bool CCar::CanUseSleepingWheels()
 
 float CCar::UpdateRainFriction()
 {
+    constexpr float WetRoadMinFrictionLoss = 0.02f;
     const float Loss = m_wheels_map.empty() ? 0.f : CalculateRainFrictionLoss();
     RoadIsWet = Loss > WetRoadMinFrictionLoss;
     return 1.f - clampr(Loss * RainFrictionLossScale, 0.f, 1.f);
@@ -6629,6 +6527,7 @@ void CCar::StoreAllElementSpawnLocalTransforms()
 
 bool CCar::RestoreAllElementSpawnLocalTransforms(const Fmatrix& RestoredForm, bool TrustSavedWheels)
 {
+    constexpr float WheelLoadMaxSpawnDrift = 0.75f;
     if (m_pPhysicsShell == nullptr)
         return false;
 
@@ -6998,6 +6897,7 @@ void CCar::UpdateWheelDownforce(SWheel& Wheel, const WheelStepData& Data)
 
 bool CCar::UpdateWheelTraction(SWheel& Wheel, const WheelStepData& Data)
 {
+    constexpr float MinWheelSpinSpeed = 0.5f;
     bool WheelSlip = false;
     // Zero in an existing handling key is a sentinel that turns the matching
     // wheel state off. The wheel then keeps its normal grip instead of getting
@@ -7555,9 +7455,11 @@ void CCar::ApplyRemoteTurret(u8 WireTurret)
     }
 }
 
-bool CCar::PersonalWeaponAllowed() const
+bool CCar::PersonalWeaponAllowed(CActor* actor) const
 {
-    if (OwnerActor() == nullptr || AnyTurretActive())
+    if (!actor)
+        actor = ViewActor();
+    if (!actor || SeatOf(actor) == InvalidSeat || (IsDriverSeat(actor) && AnyTurretActive()))
     {
         return false;
     }
@@ -7565,7 +7467,7 @@ bool CCar::PersonalWeaponAllowed() const
     switch (PersonalWeaponPolicy)
     {
     case EPersonalWeaponPolicy::Passenger:
-        return !IsDriverSeat();
+        return !IsDriverSeat(actor);
     case EPersonalWeaponPolicy::PassengerAndDriver:
         return true;
     default:
@@ -7609,21 +7511,15 @@ bool CCar::IsPersonalWeaponItem(CInventoryItem* Item) const
     return IsSidearmPhysicalSlot(Slot) || IsPrimaryPhysicalSlot(Slot);
 }
 
-u16 CCar::AllowedWeaponSlots() const
+u16 CCar::AllowedWeaponSlots(CActor* Actor) const
 {
-    if (!PersonalWeaponAllowed())
+    if (!PersonalWeaponAllowed(Actor))
     {
         return 0;
     }
 
     // CCar inherits CInventoryOwner for its trunk, so inventory() here is the
     // car's own storage. The slots that matter belong to the seated actor.
-    CActor* Actor = OwnerActor();
-    if (Actor == nullptr)
-    {
-        return 0;
-    }
-
     CInventory& ActorInventory = Actor->inventory();
     u16 Mask = 0;
     for (u16 SlotId = ActorInventory.FirstSlot(); SlotId <= ActorInventory.LastSlot(); ++SlotId)
@@ -7647,10 +7543,11 @@ u16 CCar::AllowedWeaponSlots() const
     return Mask;
 }
 
-bool CCar::PersonalWeaponActive() const
+bool CCar::PersonalWeaponActive(CActor* Actor) const
 {
-    CActor* Actor = OwnerActor();
-    if (Actor == nullptr || !PersonalWeaponAllowed())
+    if (!Actor)
+        Actor = ViewActor();
+    if (Actor == nullptr || !PersonalWeaponAllowed(Actor))
     {
         return false;
     }
@@ -7658,67 +7555,59 @@ bool CCar::PersonalWeaponActive() const
     return IsPersonalWeaponItem(Actor->inventory().ActiveItem());
 }
 
-bool CCar::PersonalWeaponPoseWanted() const
+bool CCar::PersonalWeaponPoseWanted(CActor* actor) const
 {
-    return PersonalWeaponActive() && !AnyTurretActive();
+    return PersonalWeaponActive(actor);
 }
 
 bool CCar::HasPersonalWeaponHud() const
 {
-    CActor* Actor = OwnerActor();
+    CActor* Actor = ViewActor();
     return Actor != nullptr && PersonalWeaponActive() && !AnyTurretActive() && HUDView() &&
         Actor->IsMyCamera();
 }
 
-void CCar::ApplyWeaponPolicy(bool ForceBlockAll)
+void CCar::ApplyWeaponPolicy(CActor* actor, bool ForceBlockAll)
 {
-    CActor* Actor = OwnerActor();
-    if (Actor == nullptr)
-    {
-        AppliedWeaponMask = 0;
+    const s16 seat = SeatOf(actor);
+    if (seat == InvalidSeat || (!OnServer() && actor != Actor()))
         return;
-    }
 
+    u16& mask = seat == DriverSeat ? AppliedWeaponMask : m_passenger_seats[seat].WeaponMask;
     if (ForceBlockAll)
     {
-        Actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
-        AppliedWeaponMask = INV_STATE_BLOCK_ALL;
+        actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
+        mask = INV_STATE_BLOCK_ALL;
     }
 
-    const u16 DesiredMask = WeaponBlockMask();
-    const u16 Added = u16(DesiredMask & ~AppliedWeaponMask);
-    const u16 Removed = u16(AppliedWeaponMask & ~DesiredMask);
-    if (Added != 0)
-    {
-        Actor->SetWeaponHideState(Added, true);
-    }
-    if (ForceBlockAll || Added != 0 || Removed != 0)
-    {
-        // Blocking stores the active slot as the previous one. Clearing it
-        // stops SetSlotsBlocked() from drawing that weapon again when a slot
-        // becomes allowed.
-        Actor->inventory().SetPrevActiveSlot(NO_ACTIVE_SLOT);
-    }
-    if (Removed != 0)
-    {
-        Actor->SetWeaponHideState(Removed, false);
-    }
-
-    AppliedWeaponMask = DesiredMask;
+    const u16 desired = u16(INV_STATE_BLOCK_ALL & ~AllowedWeaponSlots(actor));
+    const u16 added = u16(desired & ~mask);
+    const u16 removed = u16(mask & ~desired);
+    if (added)
+        actor->SetWeaponHideState(added, true);
+    if (ForceBlockAll || added || removed)
+        actor->inventory().SetPrevActiveSlot(NO_ACTIVE_SLOT);
+    if (removed)
+        actor->SetWeaponHideState(removed, false);
+    mask = desired;
 }
 
-void CCar::ReleaseWeaponPolicy()
+void CCar::ReleaseWeaponPolicy(CActor* actor)
 {
-    if (CActor* Actor = OwnerActor())
+    const s16 seat = SeatOf(actor);
+    if (seat == InvalidSeat)
+        return;
+    u16& mask = seat == DriverSeat ? AppliedWeaponMask : m_passenger_seats[seat].WeaponMask;
+    if (mask && (OnServer() || actor == Actor()))
     {
-        if (AppliedWeaponMask != 0)
-        {
-            Actor->inventory().SetPrevActiveSlot(NO_ACTIVE_SLOT);
-            Actor->SetWeaponHideState(AppliedWeaponMask, false);
-        }
+        actor->inventory().SetPrevActiveSlot(NO_ACTIVE_SLOT);
+        actor->SetWeaponHideState(mask, false);
     }
-
-    AppliedWeaponMask = 0;
+    mask = 0;
+    if (seat == DriverSeat)
+        LastWeaponPose = false;
+    else
+        m_passenger_seats[seat].WeaponPose = false;
 }
 
 bool CCar::SelectPersonalWeaponTurret()
@@ -7770,7 +7659,7 @@ bool CCar::HandlePersonalWeaponHotkey(int Action)
         return false;
     }
 
-    CActor* Actor = OwnerActor();
+    CActor* Actor = ViewActor();
     if (Actor == nullptr || !PersonalWeaponAllowed())
     {
         return false;
@@ -7829,7 +7718,7 @@ void CCar::OnBeforeExplosion()
 
 void CCar::CarExplode()
 {
-    if (OwnerActor() && rs_car_god)
+    if (HasOccupants() && rs_car_god)
         return;
 
     if (b_exploded) return;
@@ -7946,13 +7835,8 @@ void CCar::net_Relcase(CObject* O)
     // The owning actor can be released before the car (for example on save
     // reload). Drop the stale owner while its object is still alive.
     CGameObject* Object = O != nullptr ? O->cast_game_object() : nullptr;
-    if (Object != nullptr && Object == Owner())
-    {
-        Device.ViewportNearOverride = 0.f;
-        SetHudRainSheltered(false);
-        CHolderCustom::detach_Actor();
-        DestroyDriverLegs();
-    }
+    if (CActor* actor = Object ? Object->cast_actor() : nullptr)
+        detach_Actor(actor);
 
     CExplosive::net_Relcase(O);
     inherited::net_Relcase(O);

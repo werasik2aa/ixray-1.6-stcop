@@ -235,11 +235,9 @@ void CLevel::SendPlayerState()
         return;
     }
 
-	// Send player state to server, that is, to the host. The host will then broadcast it to all clients.
+	// The transport already supplied the player profile; request initial game state.
     NET_Packet NP;
     NP.w_begin(M_CREATE_PLAYER_STATE);
-    game_PlayerState tmp_player_state(nullptr);
-    tmp_player_state.net_Export(NP, true);
     Msg("* [connect] Client [%u] sends M_CREATE_PLAYER_STATE (%u bytes)", GetClientID().value(), NP.w_tell());
     Send(NP, net_flags(true, true, true, true));
 }

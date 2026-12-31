@@ -372,6 +372,9 @@ IClient* xrServer::AttachClient(SClientConnectData* cl_data)
 
     if (!CL->flags.bLocal)
     {
+        if (g_dedicated_server)
+            CL->ps->resetFlag(GAME_PLAYER_FLAG_SKIP);
+
         MSYS_CONFIG config;
         config.sign1 = 0x12071980;
         config.sign2 = 0x26111975;

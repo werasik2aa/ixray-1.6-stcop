@@ -52,8 +52,6 @@ protected:
     bool Artefact_MissCheck();
 
     void CheckForAnyAlivePlayer();
-    void UpdatePlayersNotSendedMoveRespond();
-    void ReplicatePlayersStateToPlayer(ClientID CID);
 
     void check_Player_for_Invincibility(game_PlayerState* ps) override;
     void Check_ForClearRun(game_PlayerState* ps) override;

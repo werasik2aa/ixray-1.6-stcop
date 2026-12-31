@@ -521,7 +521,7 @@ bool CActor::IsThirdPersonAimView() const
     // crosshair while zoomed exactly as it does with the look-at camera. The
     // driver is excluded: the full-body steering pose has no aim variant.
     if (const CCar* Car = GetCar())
-        return !Car->HUDView() && !Car->IsDriverSeat();
+        return !Car->HUDView() && !Car->IsDriverSeat(this);
 
     return active_cam() == eacLookAt;
 }
@@ -550,12 +550,10 @@ void CActor::UpdateCarActionHint()
     case CCar::EDoorAction::Close:
         m_sDefaultObjAction = m_sCarDoorCloseAction;
         break;
-    case CCar::EDoorAction::None:
+    case CCar::EDoorAction::Exit:
+        m_sDefaultObjAction = m_sCarExitAction;
+        break;
     default:
-        // With no seat switch or door action consuming the use key, Use()
-        // leaves through Exit() when a suitable exit exists.
-        if (Car->CanExitFromInside(Device.vCameraPosition, Device.vCameraDirection))
-            m_sDefaultObjAction = m_sCarExitAction;
         break;
     }
 }
@@ -1439,6 +1437,8 @@ void CActor::TryRegisterHelpWounded(CAI_Stalker* targetStalker, const CInventory
 
 void CActor::Die(CObject* who)
 {
+    if (GetCar())
+        detach_Vehicle(true);
     ResetCameraFocus();
     SpatialComponent->type &= ~ESPATIAL_TYPE::ACTOR_ALIVE;
     SpatialComponent->type |= ESPATIAL_TYPE::ACTOR_DEAD;
@@ -1968,7 +1968,8 @@ void CActor::UpdateCL()
     {
         if (CCar* car = m_holder->cast_car())
         {
-            car->UpdateEx(CurrentFOV);
+            if (car->ViewActor() == this)
+                car->UpdateEx(CurrentFOV);
         }
     }
     else if (g_Alive())
@@ -2133,7 +2134,7 @@ void CActor::UpdateCL()
                                     // Enter() accepts the aim.
                                     Fvector center;
                                     Center(center);
-                                    if (!pCar->Owner() && pCar->Enter(Device.vCameraPosition, Device.vCameraDirection, center))
+                                    if (pCar->HasFreeSeat() && pCar->Enter(Device.vCameraPosition, Device.vCameraDirection, center))
                                         m_sDefaultObjAction = m_sCarEnterAction;
                                     else
                                         m_sDefaultObjAction = nullptr;
@@ -2143,7 +2144,7 @@ void CActor::UpdateCL()
                             {
                                 Fvector center;
                                 Center(center);
-                                if (!pCar->Owner() && pCar->Enter(Device.vCameraPosition, Device.vCameraDirection, center))
+                                if (pCar->HasFreeSeat() && pCar->Enter(Device.vCameraPosition, Device.vCameraDirection, center))
                                 {
                                     // The aim is not on an actionable door, but Use()
                                     // would board through an open doorway (or a car
@@ -3065,7 +3066,7 @@ void CActor::renderable_Render()
         // The only world weapon allowed in a car is the drawn personal weapon
         // in the third-person views. The strapped slots stay hidden so the seat
         // pose is not covered.
-        if (Car->PersonalWeaponPoseWanted() && !Car->HUDView())
+        if (Car->PersonalWeaponPoseWanted(this) && (!IsMyCamera() || !Car->HUDView()))
         {
             if (CInventoryItem* ActiveItem = inventory().ActiveItem())
             {

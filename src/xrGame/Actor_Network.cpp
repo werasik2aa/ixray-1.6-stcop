@@ -45,6 +45,7 @@
 #include "GametaskManager.h"
 #include "game_base_kill_type.h"
 #include "holder_custom.h"
+#include "Vehicles/Car/Car.h"
 #include "actor_memory.h"
 #include "actor_statistic_mgr.h"
 #include "ParticlesObject.h"
@@ -582,7 +583,7 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
 
     //set_state_box( mstate_real );
     //character_physics_support()->movement()->ActivateBox	(0);
-    if (E->m_holderID!=ALife::INVALID_OBJECT_ID)
+    if (E->m_holderID != ALife::INVALID_OBJECT_ID && !(OnClient() && IsGameTypeSingle()))
     {
         character_physics_support()->movement()->DestroyCharacter();
     }
@@ -702,10 +703,12 @@ bool CActor::net_Spawn(CSE_Abstract* DC)
     typedef CClientSpawnManager::CALLBACK_TYPE CALLBACK_TYPE;
     CALLBACK_TYPE callback;
     callback.bind(this,&CActor::on_requested_spawn);
-    m_holder_id = E->m_holderID;
-    if (E->m_holderID != ALife::INVALID_OBJECT_ID)
-        if (!g_dedicated_server)
-            Level().client_spawn_manager().add(E->m_holderID,ID(),callback);
+    if (!(OnClient() && IsGameTypeSingle()))
+    {
+        m_holder_id = E->m_holderID;
+        if (m_holder_id != ALife::INVALID_OBJECT_ID)
+            Level().client_spawn_manager().add(m_holder_id, ID(), callback);
+    }
     //F
     //-------------------------------------------------------------
     m_iLastHitterID = ALife::INVALID_OBJECT_ID;
@@ -764,8 +767,7 @@ void CActor::net_Destroy()
     inherited::net_Destroy();
 
     if (m_holder_id != ALife::INVALID_OBJECT_ID)
-        if (!g_dedicated_server)
-            Level().client_spawn_manager().remove(m_holder_id,ID());
+        Level().client_spawn_manager().remove(m_holder_id, ID());
 
     delete_data(m_statistic_manager);
 
@@ -800,7 +802,10 @@ void CActor::net_Destroy()
         // The holder keeps a raw OwnerActor()/Owner() pointer. Clear it before
         // the actor memory is released, otherwise a car updated during level
         // teardown can dereference a destroyed actor.
-        m_holder->detach_Actor();
+        if (CCar* car = m_holder->cast_car())
+            car->detach_Actor(this);
+        else
+            m_holder->detach_Actor();
         m_holder = nullptr;
     }
     m_holderID = ALife::INVALID_OBJECT_ID;
@@ -846,8 +851,12 @@ void CActor::net_Relcase(CObject* O)
     }
     if (HC&&HC==m_holder)
     {
-        m_holder->detach_Actor();
+        if (CCar* car = m_holder->cast_car())
+            car->detach_Actor(this);
+        else
+            m_holder->detach_Actor();
         m_holder=nullptr;
+        m_holderID = ALife::INVALID_OBJECT_ID;
     }
     inherited::net_Relcase(O);
 

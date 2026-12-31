@@ -1982,7 +1982,6 @@ void CCar::SWheelSteer::Init()
     pwheel->ApplySteerAxisTorque(steering_torque);
     pwheel->joint->SetNativeParam(CPhysicsJoint::EParam::FudgeFactor, 0, (1.f/steering_torque) * 70.f);
     pwheel->ApplySteerAxisVel(0.f);
-    limited=false;
     HeldSteer = wheel_idle;
     Center = CenterState::Free;
     pwheel->steer_wheel = true;
@@ -2037,7 +2036,6 @@ void CCar::SWheelSteer::Steer(bool bLeft)
     }
 
     HeldSteer = wheel_idle;
-    limited = true; // no need to limit wheels when steering
     pwheel->SetSteerLimits(hi_limit, lo_limit);
     pwheel->ApplySteerAxisVel(direction * CalculateSteerSpeed(steer_angle, direction));
 }
@@ -2090,7 +2088,6 @@ void CCar::SWheelSteer::SteerIdle()
     }
 
     Center = Side;
-    limited = false;
     float wheel_steer_speed = pwheel->car->m_steering_speed;
     if (pwheel->car->m_steer_nonlinear)
     {
@@ -2129,23 +2126,6 @@ void CCar::SWheelSteer::SteerIdle()
 
 }
 
-void CCar::SWheelSteer::Limit()
-{
-    CPhysicsJoint* J=pwheel->joint;
-    if (!J) return;
-    pwheel->wheel_state = wheel_limit;
-    if (!limited)
-    {
-        float angle = J->GetAxisAngle(0);
-        if (std::abs(angle)<M_PI/180.f)
-        {
-            pwheel->SetSteerLimits(0.f,0.f);
-            pwheel->ApplySteerAxisVel(0.f);
-            limited=true;
-        }
-    }
-    pwheel->car->b_wheels_limited=pwheel->car->b_wheels_limited&&limited;
-}
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CCar::SWheelBreak::Init(float BrakeRadius)
 {

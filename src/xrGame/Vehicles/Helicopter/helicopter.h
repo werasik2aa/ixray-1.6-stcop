@@ -13,6 +13,7 @@
 #include "patrol_path.h"
 #include "PHDestroyable.h"
 #include "Explosive.h"
+#include "../xrServerEntities/PHNetState.h"
 
 class CScriptGameObject;
 class CLAItem;
@@ -269,10 +270,18 @@ protected:
     virtual void ActivateExplosionBox(const Fvector &size,Fvector &in_out_pos) override {}
 //general
     EHeliState m_curState;
+    bool m_has_net_update = false;
+    u32 m_net_update_time = 0;
+    u32 m_net_interp_start = 0;
+    u32 m_net_interp_duration = 0;
+    Fvector m_net_position_start = {}, m_net_position_target = {};
+    Fvector m_net_angles_start = {}, m_net_angles_target = {};
+    xr_vector<SPHNetState> m_net_states;
+
+    void UpdateNetworkTransform();
 
     xr_map<s16,float> m_hitBones;
     typedef xr_map<s16,float>::iterator bonesIt;
-    float m_stepRemains;
 
     void UpdateState();
 public:
@@ -301,11 +310,10 @@ public:
     virtual void net_Destroy() override;
     virtual void net_Export(NET_Packet &P) override;
     virtual void net_Import(NET_Packet &P) override;
-
-    virtual void SyncRead(NET_Packet& Packet) override;
-    virtual void SyncWrite(NET_Packet& Packet)override;
-
     virtual bool net_Relevant() override;
+    virtual void PH_B_CrPr() override;
+    virtual void PH_I_CrPr() override;
+    virtual void PH_A_CrPr() override;
     virtual void net_Relcase(CObject* O) override;
     virtual void save(NET_Packet &output_packet) override;
     virtual void load(IReader &input_packet) override;

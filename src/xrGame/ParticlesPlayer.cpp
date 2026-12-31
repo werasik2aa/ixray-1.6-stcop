@@ -118,7 +118,7 @@ void TParticlesPlayer::LoadParticles(IKinematics* K)
 {
     VERIFY(K);
     m_Bones.clear();
-    // A repeated load (for example after ReloadUserData) must not keep bone
+    // A repeated load must not keep bone
     // bits from the previous [particle_bones] section.
     bone_mask.zero();
 

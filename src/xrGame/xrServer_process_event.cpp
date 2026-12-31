@@ -84,8 +84,21 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         }
         case GE_GAME_EVENT:
         {
-            u16 game_event_type;
-            P.r_u16(game_event_type);
+            if (P.r_elapsed() < sizeof(u16))
+                break;
+
+            const u16 game_event_type = P.r_u16();
+            if (game_event_type == GAME_EVENT_CAR_SEAT)
+            {
+                xrClientData* client = ID_to_client(sender);
+                if (client && client->net_Ready && client->net_Accepted && !fromHost &&
+                    receiver && client->owner == receiver && SV_Client && game->Type() == eGameIDSingle)
+                {
+                    // Attach/detach manipulates live actors, physics and UI on the game thread.
+                    SendTo(SV_Client->ID, P, MODE);
+                }
+                break;
+            }
             game->AddDelayedEvent(P, game_event_type, timestamp, sender);
         }
         break;
@@ -134,7 +147,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             break;
         }
         case GE_ZONE_STATE_CHANGE:
-        case GE_ACTOR_JUMPING:
         case GEG_PLAYER_PLAY_HEADSHOT_PARTICLE:
         case GEG_PLAYER_ATTACH_HOLDER:
         case GEG_PLAYER_DETACH_HOLDER:

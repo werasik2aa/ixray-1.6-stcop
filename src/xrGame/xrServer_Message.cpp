@@ -172,32 +172,27 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CL_UPDATE_1OBJECT:
         {
-            if (!CL || !CL->net_Accepted || !CL->flags.bConnected || !CL->net_PassUpdates ||
-                P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
+            if (!CL || !CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
+                !g_pGameLevel || Level().Server != this || P.r_elapsed() <= sizeof(ALife::_OBJECT_ID))
                 break;
 
             const ALife::_OBJECT_ID id = P.r_object_id();
             CSE_Abstract* entity = ID_to_entity(id);
-            if (!entity || entity->owner != CL)
+            if (!entity)
                 break;
 
-            CL->net_Ready = true;
-            if (SV_Client)
-                SendTo(SV_Client->ID, P, net_flags(false, false, false, true));
-        }
-        break;
-        case M_MOVE_PLAYERS_RESPOND:
-        {
-            xrClientData* CL_ = ID_to_client(sender);
-            if (!CL_)
+            if (CSE_ALifeCar* car = smart_cast<CSE_ALifeCar*>(entity))
             {
-                break;
+                if (!CL->owner || car->DriverID != CL->owner->ID ||
+                    P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) || P.r_object_id() != car->DriverID)
+                    break;
             }
-            CL_->net_Ready = true;
-            CL_->net_PassUpdates = true;
+            else if (entity->owner != CL)
+                break;
+
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
-        //-------------------------------------------------------------------
         case M_GAMEMESSAGE:
         {
             SendBroadcast(BroadcastCID, P, net_flags(true, true));
@@ -205,12 +200,12 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CLIENTREADY:
         {
-            if (!CL || !CL->net_Accepted)
+            if (!CL || !CL->net_Accepted || CL->net_Ready)
                 break;
 
-            if (!CL->net_Ready)
-                Msg("* [connect] Server received M_CLIENTREADY from [%u]", sender.value());
+            Msg("* [connect] Server received M_CLIENTREADY from [%u]", sender.value());
             game->OnPlayerConnectFinished(sender);
+            CL->net_Ready = true;
         }
         break;
         case M_SWITCH_DISTANCE:
@@ -264,16 +259,7 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CREATE_PLAYER_STATE:
         {
-            if (!CL || !CL->flags.bConnected || !CL->flags.bVerified || CL->net_Accepted)
-                break;
-
-            // PlayerState full-update fields followed by a zero-terminated player name.
-            constexpr u32 playerStateSize = 6 * sizeof(u8) + 4 * sizeof(s16) +
-                2 * sizeof(u32) + 2 * sizeof(u16) + sizeof(ALife::_OBJECT_ID);
-            if (P.r_elapsed() <= playerStateSize)
-                break;
-            const u8* data = P.B.data.data() + P.r_tell();
-            if (*data != 1 || !memchr(data + playerStateSize, 0, P.r_elapsed() - playerStateSize))
+            if (!CL || !CL->ps || !CL->flags.bConnected || !CL->flags.bVerified || CL->net_Accepted)
                 break;
 
             Msg("* [connect] Server received M_CREATE_PLAYER_STATE from [%u] (%u bytes)", sender.value(), P.r_elapsed() + sizeof(u16));

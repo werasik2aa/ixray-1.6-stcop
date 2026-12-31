@@ -1659,6 +1659,15 @@ return defaultValue; \
 read_if_exists_definition(bool)
 read_if_exists_definition(u8)
 read_if_exists_definition(u16)
+
+u16 script_server_object_version()
+{
+    if (!pSettings)
+        return 0;
+    static const u16 version = pSettings->read_if_exists<u16>("script", "current_server_entity_version", 0);
+    return version;
+}
+
 read_if_exists_definition(u32)
 read_if_exists_definition(u64)
 read_if_exists_definition(s8)

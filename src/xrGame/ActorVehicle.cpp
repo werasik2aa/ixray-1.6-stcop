@@ -106,7 +106,7 @@ void CActor::LoadVehicleAnimationSet(LPCSTR Path)
     Msg("* [CarAnim] loaded '%s'", FullPath);
 }
 
-void CActor::attach_Vehicle(CHolderCustom* vehicle)
+void CActor::attach_Vehicle(CHolderCustom* vehicle, s16 seat)
 {
     if (vehicle == nullptr)
     {
@@ -124,6 +124,12 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
         return;
     }
 
+    if (OnClient() && IsGameTypeSingle() && this == Actor() && seat == CCar::InvalidSeat)
+    {
+        car->RequestSeat(this, CCar::AutoSeat);
+        return;
+    }
+
     m_holder = vehicle;
     // A fresh attachment starts on the seat, never in a leftover gunner pose or
     // with a visual rotation from the previous car.
@@ -132,7 +138,7 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
     SetVehicleLookArmYaw(0.f);
     LeaveGunnerPose();
 
-    if (!m_holder->attach_Actor(this))
+    if (!(seat == CCar::InvalidSeat ? car->attach_Actor(this) : car->attach_Actor(this, seat)))
     {
         m_holder = nullptr;
         return;
@@ -157,7 +163,8 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
     {
         if (!device->IsHidden() && !device->IsHiding())
         {
-            need_restore_detector = true;
+            if (IsMyCamera())
+                need_restore_detector = true;
             device->HideDetector(true, true);
         }
     }
@@ -174,7 +181,8 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
 
     // A save can attach straight to a turret. Prepare only the pose at the
     // actual destination, before the attach callback can observe the model.
-    car->UpdateGunnerState();
+    if (car->IsDriverSeat(this))
+        car->UpdateGunnerState();
     if (!InGunnerPose())
     {
         ReapplyVehicleVisual();
@@ -279,7 +287,10 @@ void CActor::ReapplyVehicleVisual()
         return;
     }
     VehiclePoseReady = true;
-    car->ApplyDriverModelVisibility(car->HasFirstCam(), true);
+    if (car->ViewActor() == this)
+        car->ApplyDriverModelVisibility(car->HasFirstCam(), true);
+    else
+        setVisible(true);
 }
 
 void CActor::SetVehicleAnimationsEnabled(bool Enabled, bool FreshPose)
@@ -295,7 +306,7 @@ void CActor::SetVehicleAnimationsEnabled(bool Enabled, bool FreshPose)
         // static, and replaying it would overwrite the active weapon torso with
         // the default passenger one.
         const bool SkipPassengerRebuild =
-            VehiclePoseReady && Car != nullptr && !Car->IsDriverSeat() && Car->PersonalWeaponPoseWanted();
+            VehiclePoseReady && Car != nullptr && !Car->IsDriverSeat(this) && Car->PersonalWeaponPoseWanted(this);
         if (!FreshPose && !WasPaused && Car != nullptr && !SkipPassengerRebuild)
         {
             VehiclePoseReady = PlayVehicleSeatIdle(*Car);
@@ -316,7 +327,7 @@ void CActor::SetVehicleAnimationsEnabled(bool Enabled, bool FreshPose)
         }
         m_vehicle_anim_pause.Previous = nullptr;
         m_vehicle_anim_pause.Paused = false;
-        if ((WasPaused || FreshPose) && VehiclePoseReady && !InGunnerPose() && Car && Car->IsDriverSeat())
+        if ((WasPaused || FreshPose) && VehiclePoseReady && !InGunnerPose() && Car && Car->IsDriverSeat(this))
         {
             if (Car->e_state_steer == CCar::right || Car->e_state_steer == CCar::left)
             {
@@ -358,7 +369,7 @@ void CActor::RestoreFootPose()
     }
 }
 
-void CActor::detach_Vehicle()
+void CActor::detach_Vehicle(bool fromServer)
 {
     if (m_holder == nullptr)
     {
@@ -371,9 +382,18 @@ void CActor::detach_Vehicle()
         return;
     }
 
+    if (!fromServer && car->ExitLocked())
+        return;
+    if (OnClient() && IsGameTypeSingle() && this == Actor() && !fromServer)
+    {
+        car->RequestSeat(this, CCar::ExitSeat);
+        return;
+    }
+
+    const float exit_yaw = IsMyCamera() ? -m_holder->Camera()->yaw : r_model_yaw;
     car->PPhysicsShell()->SplitterHolderDeactivate();
 
-    m_holder->detach_Actor();
+    car->detach_Actor(this);
 
     const Fvector exit_pos = m_holder->ExitPosition();
     const Fvector exit_vel = m_holder->ExitVelocity();
@@ -390,7 +410,7 @@ void CActor::detach_Vehicle()
 
     car->PPhysicsShell()->SplitterHolderActivate();
 
-    r_model_yaw = -m_holder->Camera()->yaw;
+    r_model_yaw = exit_yaw;
     r_torso.yaw = r_model_yaw;
     r_model_yaw_dest = r_model_yaw;
     m_holder = nullptr;
@@ -460,6 +480,8 @@ void CActor::on_requested_spawn(CObject* object)
         return;
     }
 
+    if (OnClient() && IsGameTypeSingle())
+        return;
     attach_Vehicle(car);
     if (m_holder != car)
     {

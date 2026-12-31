@@ -225,11 +225,12 @@ public:
 
         u32 SVObjNum = (OnServer()) ? Level().Server->GetEntitiesNum() : 0;
         xr_vector<ALife::_OBJECT_ID> SObjID;
-        for (u32 i=0; i<SVObjNum; i++)
+        if (OnServer())
         {
-            CSE_Abstract* pEntity = Level().Server->GetEntity(i);
-            SObjID.push_back(pEntity->ID);
-        };
+            SObjID.reserve(SVObjNum);
+            for (const auto& entry : Level().Server->GetEntities())
+                SObjID.push_back(entry.first);
+        }
         std::sort(SObjID.begin(), SObjID.end());
 
         u32 CLObjNum = Level().Objects.o_count();

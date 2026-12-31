@@ -44,7 +44,6 @@ struct SCarLight
     void TurnOff();
     bool isOn();
     void Init(CCarLights* holder);
-    void Destroy();
     void Update();
     void ParseDefinitions(LPCSTR section);
     // UNUSED: Set_bone_visible
@@ -79,24 +78,10 @@ public:
     bool IsAvailable(){return !m_lights.empty(); }
     bool IsOn() { for (SCarLight* light : m_lights) if (light && light->isOn()) return true; return false; }
     void SwitchHeadLights() { SwitchLights(); }
-// 	bool	IsLight				(u16 bone_id)					;
-    bool findLight(u16 bone_id,SCarLight* &light);
+    SCarLight* findLight(u16 bone_id) const;
             CCarLights() ;
             ~CCarLights() ;
 protected:
-    struct SFindLightPredicate {
-        const SCarLight *m_light;
-
-        SFindLightPredicate(const SCarLight *light) :
-        m_light(light)
-        {
-        }
-
-        bool operator() (const SCarLight *light) const
-        {
-            return light->bone_id==m_light->bone_id;
-        }
-    };
     LIGHTS_STORAGE m_lights ;
     CCar* m_pcar ;
 /*

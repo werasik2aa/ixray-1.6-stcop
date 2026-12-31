@@ -26,6 +26,7 @@
 #include "ui/UIPdaWnd.h"
 #include "Actor.h"
 #include "holder_custom.h"
+#include "Vehicles/Car/Car.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
 #include "ai/monsters/ai_monster_squad_manager.h"
@@ -62,12 +63,16 @@ void CLevel::UpdateSVCL()
             pActor->net_Export(P);
             Send(P, net_flags(false, false, false, true));
 
-            CGameObject* holder = pActor->Holder() ? pActor->Holder()->cast_game_object() : nullptr;
-            if (holder)
+            CHolderCustom* vehicle = pActor->Holder();
+            CGameObject* holder = vehicle ? vehicle->cast_game_object() : nullptr;
+            CCar* car = vehicle ? vehicle->cast_car() : nullptr;
+            if (holder && (!car || car->GetDriverID() == pActor->ID()))
             {
                 NET_Packet P;
                 P.w_begin(M_CL_UPDATE_1OBJECT);
                 P.w_object_id(holder->ID());
+                if (car)
+                    P.w_object_id(pActor->ID());
                 holder->net_Export(P);
                 Send(P, net_flags(false, false, false, true));
             }

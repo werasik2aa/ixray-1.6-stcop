@@ -4,6 +4,7 @@
 #include "CharacterPhysicsSupport.h"
 #include "PHMovementControl.h"
 #include "holder_custom.h"
+#include "Vehicles/Car/Car.h"
 #include "Inventory.h"
 #include "eatable_item.h"
 #include "Level.h"
@@ -54,7 +55,11 @@ void CActorMP::UpdateCL()
         character_physics_support()->in_UpdateCL();
 
     if (m_holder)
-        m_holder->UpdateEx(currentFOV());
+    {
+        CCar* car = m_holder->cast_car();
+        if (!car || car->ViewActor() == this)
+            m_holder->UpdateEx(currentFOV());
+    }
 
     if (g_Alive() && !m_holder && getEnabled() && Ready() && !NET.empty())
     {

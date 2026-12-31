@@ -825,7 +825,6 @@ void game_sv_ArtefactHunt::Update()
         } break;
     case GAME_PHASE_INPROGRESS:
         {
-            UpdatePlayersNotSendedMoveRespond();
             //---------------------------------------------------
             CheckRPUnblock();
             //---------------------------------------------------
@@ -1141,140 +1140,38 @@ bool game_sv_ArtefactHunt::CheckAlivePlayersInTeam(s16 Team)
 
 void game_sv_ArtefactHunt::MoveAllAlivePlayers()
 {
-    struct alife_players_teleporter
+    auto teleport = [this](IClient* client)
     {
-        u8 AliveCount;
-        NET_Packet tmpP;
-        xrServer* m_server;
-        game_sv_ArtefactHunt* m_owner;
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        game_PlayerState* ps = CL->ps;
+        if (!ps || !CL->net_Ready || ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD) || ps->IsSkip())
+            return;
 
-        alife_players_teleporter()
+        CSE_ALifeCreatureActor* entity = smart_cast<CSE_ALifeCreatureActor*>(CL->owner);
+        CActor* actor = smart_cast<CActor*>(Level().Objects.net_Find(ps->GameID));
+        if (!entity || !actor)
+            return;
+
+        if (!ps->testFlag(GAME_PLAYER_FLAG_ONBASE))
+            assign_RP(entity, ps);
+
+        actor->SetfHealth(actor->GetMaxHealth());
+        actor->MoveActor(entity->o_Position, entity->o_Angle);
+        actor->StopAnyMove();
+
+        NET_Packet P;
+        u_EventGen(P, GE_ACTOR_MAX_POWER, ps->GameID);
+        m_server->SendTo(CL->ID, P, net_flags(true, true));
+
+        if (CL != m_server->GetServerClient())
         {
-            AliveCount = 0;
-            tmpP.B.data.clear();
-        }
-
-        void operator()(IClient* client)
-        {
-            xrClientData *l_pC = static_cast<xrClientData*>(client);
-            game_PlayerState* ps = l_pC->ps;
-            if (!ps)
-                return;
-
-            if (!l_pC->net_Ready || ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD) || ps->IsSkip()) return;
-            CSE_ALifeCreatureActor *pA = smart_cast<CSE_ALifeCreatureActor*>(l_pC->owner);
-            CObject* finded_object = Level().Objects.net_Find(ps->GameID);
-            CActor* pActor = finded_object != nullptr ? finded_object->cast_actor() : nullptr;
-            if (!pA || !pActor) return;
-
-            if (!ps->testFlag(GAME_PLAYER_FLAG_ONBASE))
-                m_owner->assign_RP(l_pC->owner, ps);
-            //-----------------------------------------------
-            Fvector Pos = pA->o_Position;
-            Fvector Angle = pA->o_Angle;
-    //		pA->o_Position	= Pos;
-    //		pA->o_Angle		= Angle;
-            //------------------------------------------------
-            pActor->SetfHealth(pActor->GetMaxHealth());
-            pActor->MoveActor(Pos, Angle);
-            pActor->StopAnyMove();
-            //------------------------------------------------
-            NET_Packet P;
-            m_owner->u_EventGen(P, GE_ACTOR_MAX_POWER, ps->GameID);
-            m_server->SendTo(l_pC->ID,P,net_flags(true,true));
-            //------------------------------------------------
-            P.B.data.clear();
-            tmpP << pA->ID;
-            tmpP.w_vec3(pA->o_Position);
-            tmpP.w_vec3(pA->o_Angle);
-            //------------------------------------------------
-            AliveCount++;
-            l_pC->net_PassUpdates = false;
-            l_pC->net_LastMoveUpdateTime = Level().timeServer();
+            u_EventGen(P, GE_MOVE_ACTOR, entity->ID);
+            P.w_vec3(entity->o_Position);
+            P.w_vec3(entity->o_Angle);
+            m_server->SendTo(CL->ID, P, net_flags(true, true));
         }
     };
-    alife_players_teleporter tmp_functor;
-    tmp_functor.m_server = m_server;
-    tmp_functor.m_owner = this;
-    m_server->ForEachClientDoSender(tmp_functor);
-
-    if (tmp_functor.AliveCount == 0) return;
-
-    NET_Packet MovePacket;
-    MovePacket.w_begin(M_MOVE_PLAYERS);
-    MovePacket.w_u8(tmp_functor.AliveCount);
-    MovePacket.w(tmp_functor.tmpP.B.data.data(), tmp_functor.tmpP.B.data.size());
-
-    m_server->SendBroadcast(BroadcastCID,MovePacket, net_flags(true, true));
-}
-
-void game_sv_ArtefactHunt::UpdatePlayersNotSendedMoveRespond()
-{
-    struct player_not_sended_move_resp
-    {
-        bool operator()(IClient* client)
-        {
-            xrClientData *l_pC = static_cast<xrClientData*>(client);
-            if (!l_pC) return false;
-            game_PlayerState* ps = l_pC->ps;
-            if (!l_pC->net_Ready || ps->IsSkip()) return false;
-            if (l_pC->net_PassUpdates) return false;
-            if (l_pC->net_LastMoveUpdateTime > Level().timeServer()-1000) return false;
-            return true;
-        }
-    };
-    player_not_sended_move_resp tmp_functor;
-    xrClientData *l_pC = static_cast<xrClientData*>(
-        m_server->FindClient(tmp_functor));
-    if (l_pC)
-    {
-        ReplicatePlayersStateToPlayer(l_pC->ID);
-        l_pC->net_PassUpdates = false;
-        l_pC->net_LastMoveUpdateTime = Level().timeServer();
-    }
-}
-
-void game_sv_ArtefactHunt::ReplicatePlayersStateToPlayer(ClientID CID)
-{
-    struct player_replicator
-    {
-        u8 AliveCount;
-        NET_Packet tmpP;
-        player_replicator()
-        {
-            AliveCount = 0;
-            tmpP.B.data.clear();
-        }
-
-        void operator()(IClient* client)
-        {
-            xrClientData *l_pC = static_cast<xrClientData*>(client);
-            game_PlayerState* ps = l_pC->ps;
-            if (!ps)
-                return;
-
-            if (!l_pC->net_Ready || ps->testFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD) || ps->IsSkip()) return;
-            CSE_ALifeCreatureActor *pA = smart_cast<CSE_ALifeCreatureActor*>(l_pC->owner);
-            if (!pA) return;
-            //-----------------------------------------------
-            NET_Packet P;
-            P.B.data.clear();
-            tmpP << pA->ID;
-            tmpP.w_vec3(pA->o_Position);
-            tmpP.w_vec3(pA->o_Angle);
-            //------------------------------------------------
-            AliveCount++;
-        }
-    };
-    player_replicator tmp_functor;
-    m_server->ForEachClientDo(tmp_functor);
-
-    NET_Packet MovePacket;
-    MovePacket.w_begin(M_MOVE_PLAYERS);
-    MovePacket.w_u8(tmp_functor.AliveCount);
-    MovePacket.w(tmp_functor.tmpP.B.data.data(), tmp_functor.tmpP.B.data.size());
-
-    m_server->SendTo(CID,MovePacket, net_flags(true, true));
+    m_server->ForEachClientDoSender(teleport);
 }
 
 void game_sv_ArtefactHunt::CheckForTeamElimination()

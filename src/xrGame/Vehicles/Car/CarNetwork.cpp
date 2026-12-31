@@ -6,13 +6,13 @@
 #include "xrMessages.h"
 #include "xrServer_Objects_ALife_Items.h"
 #include "PHSynchronize.h"
+#include "../xrPhysics/IPHWorld.h"
+#include <limits>
 
 bool CCar::IsMyCar() const
 {
-    if (!Actor())
-        return false;
-
-    return Actor()->Holder() == this;
+    CActor* actor = Actor();
+    return actor && actor->Holder() == this;
 }
 
 void CCar::net_Save(NET_Packet& P)
@@ -117,7 +117,7 @@ void CCar::RestoreNetState(CSE_PHSkeleton* po)
     PPhysicsShell()->GetGlobalTransformDynamic(&RestoredForm);
     XFORM().set(RestoredForm);
 
-    const bool SavedWheelsTrusted = RestoreAllElementSpawnLocalTransforms(RestoredForm, SavedRangeSane && !ForceSpawnWheelPose);
+    const bool SavedWheelsTrusted = RestoreAllElementSpawnLocalTransforms(RestoredForm, SavedRangeSane);
     PPhysicsShell()->GetGlobalTransformDynamic(&RestoredForm);
     XFORM().set(RestoredForm);
 
@@ -174,477 +174,357 @@ void CCar::SetDefaultNetState(CSE_PHSkeleton* po)
     }
 }
 
-float CCar::InterpolateStates(u32 element, SCarNetUpdate const& first, SCarNetUpdate const& last, SPHNetState& current)
-{
-    u32 CurTime = Device.dwTimeGlobal;
-
-    const u32 denom = last.TimeStamp - first.TimeStamp;
-    if (denom == 0)
-    {
-        const Fvector& pos2 = last.StateVec[element].position;
-        current.position = pos2;
-        current.quaternion = last.StateVec[element].quaternion;
-        return 1.f;
-    }
-
-    float factor = float(CurTime - first.TimeStamp) / float(denom);
-    float result = factor;
-    clamp(factor, 0.f, 1.f);
-
-    const Fvector& pos1 = first.StateVec[element].position;
-    const Fvector& pos2 = last.StateVec[element].position;
-
-    current.position.x = pos1.x + (factor * (pos2.x - pos1.x));
-    current.position.y = pos1.y + (factor * (pos2.y - pos1.y));
-    current.position.z = pos1.z + (factor * (pos2.z - pos1.z));
-
-    current.quaternion.slerp(first.StateVec[element].quaternion, last.StateVec[element].quaternion, factor);
-    return result;
-}
-
-void CCar::Interpolate()
-{
-    if (!getVisible() || !m_pPhysicsShell || m_CarNetUpdates.empty())
-        return;
-
-    if (m_CarNetUpdates.size() >= 2)
-    {
-        auto& first = m_CarNetUpdates.front();
-        auto& last = m_CarNetUpdates.back();
-        u32 elementsCnt = first.StateVec.size();
-
-        for (u32 i = 0; i < elementsCnt; i++)
-        {
-            SPHNetState newState = m_CarNetUpdates.back().StateVec[i];
-            float f = InterpolateStates(i, first, last, newState);
-
-            if (f == 0)
-                return;
-
-            CPHSynchronize* pSyncObj = PHGetSyncItem(i);
-            SPHNetState oldState;
-            pSyncObj->get_State(oldState);
-
-            newState.previous_position = oldState.position;
-            newState.previous_quaternion = oldState.quaternion;
-            pSyncObj->set_State(newState);
-        }
-    }
-
-    m_pPhysicsShell->InterpolateGlobalTransform(&XFORM());
-}
-
-void CCar::SyncRead(NET_Packet& P)
-{
-    u8 flags = P.r_u8();
-    std::bitset<8> BitsIn(flags);
-
-    u8 engine = BitsIn.test(0);
-    u8 light = BitsIn.test(1);
-
-    ALife::_OBJECT_ID owner;
-    owner = P.r_object_id();
-    m_current_transmission_num = P.r_u32();
-
-    const s16 RemoteSeat = s16(P.r_u8()) - 1;
-    const u8 RemoteTurret = P.r_u8();
-
-    // State published by CCar::SyncWrite(). The values are read on every
-    // client to keep the packet aligned, but only a remote car applies them:
-    // the occupying client keeps its own simulation.
-    const float RemoteHealth = P.r_float();
-    const float RemoteFuel = P.r_float();
-
-    u16 RemoteDoorCount = P.r_u16();
-    xr_vector<CSE_ALifeCar::SDoorState> RemoteDoors;
-    RemoteDoors.reserve(RemoteDoorCount);
-    for (u16 i = 0; i < RemoteDoorCount; i++)
-    {
-        CSE_ALifeCar::SDoorState State;
-        State.open_state = P.r_u8();
-        State.health = P.r_float();
-        RemoteDoors.push_back(State);
-    }
-
-    u16 RemoteWheelCount = P.r_u16();
-    xr_vector<CSE_ALifeCar::SWheelState> RemoteWheels;
-    RemoteWheels.reserve(RemoteWheelCount);
-    for (u16 i = 0; i < RemoteWheelCount; i++)
-    {
-        CSE_ALifeCar::SWheelState State;
-        State.health = P.r_float();
-        RemoteWheels.push_back(State);
-    }
-
-    if (owner != ALife::INVALID_OBJECT_ID)
-    {
-        if (!IsMyCar())
-        {
-            CObject* finded_object = Level().Objects.net_Find(owner);
-            if (CActor* act = finded_object != nullptr ? finded_object->cast_actor() : nullptr)
-            {
-                // A new owner must not inherit the previous remote actor's
-                // holder link. Detach through the actor so both sides are
-                // cleared; the car-side detach alone left the old actor
-                // pointing at a car that no longer owned it.
-                if (CActor* OldOwner = OwnerActor(); OldOwner != nullptr && OldOwner != act)
-                    OldOwner->detach_Vehicle();
-
-                // Recover a holder left behind by an older build or a lost
-                // owner packet: the actor thinks it is in this car while the
-                // car has already released it.
-                if (act->GetCar() == this && OwnerActor() != act)
-                    act->detach_Vehicle();
-
-                if (act->GetCar() != this)
-                {
-                    // attach_Actor() consumes m_pending_seat and validates it
-                    // against the parsed passenger list, so the seat has to be
-                    // set before the actor is attached.
-                    m_pending_seat = RemoteSeat;
-                    act->attach_Vehicle(this);
-                }
-                else if (RemoteSeat != m_current_seat)
-                {
-                    ApplySeat(RemoteSeat);
-                }
-            }
-        }
-    }
-    else if (!IsMyCar())
-    {
-        if (CActor* OldOwner = OwnerActor())
-        {
-            OldOwner->detach_Vehicle();
-        }
-        else
-        {
-            m_current_seat = DriverSeat;
-            m_pending_seat = DriverSeat;
-        }
-    }
-
-    if (!IsMyCar())
-    {
-        ApplyRemoteTurret(RemoteTurret);
-
-        bool e = !!engine;
-
-        if (e != b_engine_on)
-            SwitchEngine();
-
-        bool l = !!light;
-
-        if (l != m_lights.IsOn())
-            ToggleLights();
-
-        if (std::abs(GetfHealth() - RemoteHealth) > 0.001f)
-            SetfHealth(RemoteHealth);
-
-        m_fuel = RemoteFuel;
-
-        // RestoreNetState() rebuilds joints and damage effects, so apply it
-        // only when the broadcast value actually changed. A size mismatch
-        // means the model has a different door/wheel set; leave it alone.
-        if (RemoteDoors.size() == m_doors.size())
-        {
-            size_t Index = 0;
-            for (auto& Door : m_doors)
-            {
-                const CSE_ALifeCar::SDoorState& State = RemoteDoors[Index++];
-                if (u8(Door.second.state) != State.open_state || std::abs(Door.second.GetHealth() - State.health) > 0.001f)
-                    Door.second.RestoreNetState(State, false);
-            }
-        }
-
-        if (RemoteWheels.size() == m_wheels_map.size())
-        {
-            size_t Index = 0;
-            for (auto& Wheel : m_wheels_map)
-            {
-                const CSE_ALifeCar::SWheelState& State = RemoteWheels[Index++];
-                if (std::abs(Wheel.second.GetHealth() - State.health) > 0.001f)
-                    Wheel.second.RestoreNetState(State, false);
-            }
-        }
-    }
-
-    u16 cnt;
-    P.r_u16(cnt);
-
-    SCarNetUpdate update;
-    update.TimeStamp = Device.dwTimeGlobal;
-
-    for (int i = 0; i < cnt; i++)
-    {
-        SPHNetState state;
-
-        P.r_vec3(state.position);
-        P.r_float_q8(state.quaternion.x, -1.0, 1.0);
-        P.r_float_q8(state.quaternion.y, -1.0, 1.0);
-        P.r_float_q8(state.quaternion.z, -1.0, 1.0);
-        P.r_float_q8(state.quaternion.w, -1.0, 1.0);
-
-        update.StateVec.push_back(state);
-    }
-
-    if (!IsMyCar())
-        m_CarNetUpdates.push_back(update);
-
-    while (m_CarNetUpdates.size() > 2)
-        m_CarNetUpdates.pop_front();
-}
-
-void CCar::SyncWrite(NET_Packet& P)
-{
-    std::bitset<8> BitsOut;
-    BitsOut.set(0, b_engine_on);
-    BitsOut.set(1, m_lights.IsOn());
-
-    P.w_u8(static_cast<u8>(BitsOut.to_ulong()));
-
-    if (OwnerActor())
-        P.w_object_id(OwnerActor()->ID());
-    else
-        P.w_object_id(m_net_owner);
-
-    P.w_u32((u32)m_current_transmission_num);
-
-    const s16 WireSeat = m_current_seat >= DriverSeat ? m_current_seat : DriverSeat;
-    P.w_u8(u8(WireSeat + 1));
-
-    // Keep this block byte-for-byte aligned with CCar::SyncRead(). The
-    // runtime packet used to omit these fields even though the reader already
-    // expected them, which shifted the physics count and produced BEER.
-    P.w_u8(IsMyCar() ? ActiveTurretWire() : m_net_turret);
-
-    // A server runtime car owned by a remote client does not simulate damage,
-    // so its own health/fuel/doors stay at the spawn values. Publish the last
-    // report instead; a car that has never been reported falls back to the
-    // live values, which are exactly its spawn state.
-    const bool Reported = !IsMyCar() && m_net_state_valid;
-
-    P.w_float(Reported ? m_net_state.Health : GetfHealth());
-    P.w_float(Reported ? m_net_state.Fuel : m_fuel);
-
-    if (Reported)
-    {
-        P.w_u16(u16(m_net_state.Doors.size()));
-        for (const CSE_ALifeCar::SDoorState& Door : m_net_state.Doors)
-        {
-            P.w_u8(Door.open_state);
-            P.w_float(Door.health);
-        }
-
-        P.w_u16(u16(m_net_state.Wheels.size()));
-        for (const CSE_ALifeCar::SWheelState& Wheel : m_net_state.Wheels)
-        {
-            P.w_float(Wheel.health);
-        }
-    }
-    else
-    {
-        P.w_u16(u16(m_doors.size()));
-        for (auto& Door : m_doors)
-        {
-            P.w_u8(u8(Door.second.state));
-            P.w_float(Door.second.GetHealth());
-        }
-
-        P.w_u16(u16(m_wheels_map.size()));
-        for (auto& Wheel : m_wheels_map)
-        {
-            P.w_float(Wheel.second.GetHealth());
-        }
-    }
-
-    if (OnClient() || m_CarNetUpdates.empty())
-    {
-        P.w_u16(PHGetSyncItemsNumber());
-
-        for (int i = 0; i < PHGetSyncItemsNumber(); i++)
-        {
-            auto item = PHGetSyncItem(i);
-
-            SPHNetState State;
-            item->get_State(State);
-
-            P.w_vec3(State.position);
-            P.w_float_q8(State.quaternion.x, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.y, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.z, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.w, -1.0, 1.0);
-        }
-    }
-    else
-    {
-        auto& vec = m_CarNetUpdates.back().StateVec;
-        P.w_u16(vec.size());
-
-        for (int i = 0; i < vec.size(); i++)
-        {
-            SPHNetState State = vec[i];
-
-            P.w_vec3(State.position);
-            P.w_float_q8(State.quaternion.x, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.y, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.z, -1.0, 1.0);
-            P.w_float_q8(State.quaternion.w, -1.0, 1.0);
-        }
-    }
-}
-
 void CCar::net_Export(NET_Packet& P)
 {
     inherited::net_Export(P);
+
+    // M_UPDATE is the original CSE update used by ServerSave, not a runtime packet.
+    u16 pktype = M_UPDATE;
+    if (P.B.data.size() >= sizeof(pktype))
+        memcpy(&pktype, P.B.data.data(), sizeof(pktype));
+    if (pktype == M_UPDATE)
+        return;
+
+    u16 count = m_pPhysicsShell ? PHGetSyncItemsNumber() : 0;
+    // Object chunks have a u16 length, including the object ID and header.
+    if (u32(count) * 8 + 36 + 23 + (m_passenger_seats.size() + 1) * sizeof(ALife::_OBJECT_ID) + sizeof(ALife::_OBJECT_ID) > std::numeric_limits<u16>::max())
+        count = 0;
+
+    P.w_u32(Level().timeServer());
+    if (OnServer())
+        WriteSeats(P);
+    else
+        P.w_u8(0);
+    P.w_float(GetfHealth());
+    P.w_float(m_fuel);
+    P.w_float(m_current_rpm);
+    P.w_bool(b_engine_on);
+    P.w_bool(m_lights.IsOn());
+    P.w_u16(u16(m_current_transmission_num));
+    P.w_u16(count);
+
+    if (!count)
+        return;
+
+    xr_vector<SPHNetState> states(count);
+    Fvector min, max;
+    PHGetSyncItem(0)->get_State(states.front());
+    min = max = states.front().position;
+
+    for (u16 i = 1; i < count; ++i)
+    {
+        PHGetSyncItem(i)->get_State(states[i]);
+        min.min(states[i].position);
+        max.max(states[i].position);
+    }
+
+    // Ensure each q8 axis is nondegenerate, even at a large world coordinate.
+    const float padding = std::max(EPS_L,
+        std::max(min.magnitude(), max.magnitude()) * std::numeric_limits<float>::epsilon());
+    min.sub(padding);
+    max.add(padding);
+
+    P.w_vec3(min);
+    P.w_vec3(max);
+    P.w_vec3(states.front().linear_vel);
+    for (SPHNetState& state : states)
+        state.net_Save(P, min, max);
 }
 
 void CCar::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
-}
 
-void CCar::NotifyServerSeat()
-{
-    if (!OnClient() || !IsMyCar() || Owner() == nullptr)
+    if (P.r_elapsed() < 23)
+        return;
+    const u32 stamp = P.r_u32();
+    xr_vector<ALife::_OBJECT_ID> seats;
+    if (!ReadSeats(P, seats) || P.r_elapsed() < 18)
+        return;
+    const float health = P.r_float();
+    const float fuel = P.r_float();
+    const float rpm = P.r_float();
+    const bool engine = P.r_bool();
+    const bool lights = P.r_bool();
+    const u16 gear = P.r_u16();
+    const u16 count = P.r_u16();
+    const u32 dataSize = count ? 36 + u32(count) * 8 : 0;
+    if (dataSize > P.r_elapsed() || (OnServer() && dataSize != P.r_elapsed()))
         return;
 
-    const s16 WireSeat = m_current_seat >= DriverSeat ? m_current_seat : DriverSeat;
+    // A car knows its own length from the count; the packet may contain other objects.
+    const u32 end = P.r_tell() + dataSize;
+    if (OnClient())
+        ApplySeatSnapshot(seats, stamp);
 
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-    P.w_u16(GAME_EVENT_MP_CAR_SEAT);
-    P.w_object_id(ID());
-    P.w_u8(u8(WireSeat + 1));
-    CGameObject::u_EventSend(P);
-}
-
-void CCar::NotifyServerExit()
-{
-    if (!OnClient() || !IsMyCar() || Owner() == nullptr)
+    // The host accepts only motion and controls from its validated remote driver.
+    // Owner/seat, health and fuel in guest packets are never authoritative.
+    if ((m_has_net_update && s32(stamp - m_last_net_update) <= 0) ||
+        (OnServer() && (!OwnerActor() || OwnerActor() == Actor())) ||
+        !std::isfinite(rpm) || rpm < 0.f || rpm > std::max(m_max_rpm * 10.f, 1.f) ||
+        (!m_gear_ratious.empty() && gear >= m_gear_ratious.size()) ||
+        (OnClient() && (!std::isfinite(health) || !std::isfinite(fuel))))
+    {
+        P.r_seek(end);
         return;
+    }
 
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-    P.w_u16(GAME_EVENT_MP_CAR_SEAT);
-    P.w_object_id(ID());
-    P.w_u8(0xFF);
-    CGameObject::u_EventSend(P);
-}
-
-void CCar::ReportServerState()
-{
-    if (!OnClient() || !IsMyCar() || Owner() == nullptr)
+    if (count && (!m_pPhysicsShell || count != PHGetSyncItemsNumber()))
+    {
+        P.r_seek(end);
         return;
-
-    if (Device.dwTimeGlobal < m_next_mp_state_time)
-        return;
-
-    m_next_mp_state_time = Device.dwTimeGlobal + 200;
-
-    NET_Packet P;
-    CGameObject::u_EventGen(P, GE_GAME_EVENT, Owner()->ID());
-    P.w_u16(GAME_EVENT_MP_CAR_STATE);
-    P.w_object_id(ID());
-
-    const s16 WireSeat = m_current_seat >= DriverSeat ? m_current_seat : DriverSeat;
-    P.w_u8(u8(WireSeat + 1));
-    P.w_u8(ActiveTurretWire());
-    P.w_u8(b_engine_on ? 1 : 0);
-    P.w_u8(m_lights.IsOn() ? 1 : 0);
-    P.w_u32(u32(m_current_transmission_num));
-    P.w_float(GetfHealth());
-    P.w_float(m_fuel);
-
-    P.w_u16(u16(m_doors.size()));
-    for (auto& Door : m_doors)
-    {
-        P.w_u8(u8(Door.second.state));
-        P.w_float(Door.second.GetHealth());
     }
 
-    P.w_u16(u16(m_wheels_map.size()));
-    for (auto& Wheel : m_wheels_map)
+    xr_vector<SPHNetState> states(count);
+    if (count)
     {
-        P.w_float(Wheel.second.GetHealth());
-    }
+        Fvector min, max, rootVelocity;
+        P.r_vec3(min);
+        P.r_vec3(max);
+        P.r_vec3(rootVelocity);
 
-    CGameObject::u_EventSend(P);
-}
-
-void CCar::ApplyReportedSeat(u8 WireSeat, ALife::_OBJECT_ID Owner)
-{
-    m_net_owner = Owner;
-    // A seat report starts a new occupancy (or ends the old one). The turret
-    // belongs to the previous occupant and must not stay active for the next
-    // owner or for an empty car.
-    m_net_turret = 0;
-
-    // The server has no passenger bone list of its own, so the index is stored
-    // as reported and only the wire range is checked. Every client validates
-    // it against its own parsed seats in SyncRead()/ApplySeat().
-    if (WireSeat == 0xFF)
-    {
-        m_current_seat = DriverSeat;
-        m_pending_seat = DriverSeat;
-    }
-    else
-    {
-        if (WireSeat > CSE_ALifeCar::MaxSeatIndex)
-            WireSeat = 0;
-
-        m_current_seat = s16(WireSeat) - 1;
-        m_pending_seat = m_current_seat;
-    }
-
-    if (Level().Server != nullptr)
-    {
-        if (CSE_Abstract* Entity = Level().Server->ID_to_entity(ID()))
+        if (!_valid(min) || !_valid(max) || !_valid(rootVelocity) ||
+            min.x >= max.x || min.y >= max.y || min.z >= max.z ||
+            (fsimilar(min.x, max.x) && fsimilar(min.y, max.y) && fsimilar(min.z, max.z)) ||
+            min.square_magnitude() > 3.e12f || max.square_magnitude() > 3.e12f ||
+            rootVelocity.square_magnitude() > 1.e8f)
         {
-            if (CSE_ALifeCar* CarEntity = smart_cast<CSE_ALifeCar*>(Entity))
+            P.r_seek(end);
+            return;
+        }
+
+        for (SPHNetState& state : states)
+        {
+            state.net_Load(P, min, max);
+            const float lengthSquared = state.quaternion.magnitude();
+            if (lengthSquared < 0.81f || lengthSquared > 1.21f || state.position.square_magnitude() > 1.e12f)
             {
-                CarEntity->Owner = Owner;
-                CarEntity->Seat = WireSeat == 0xFF ? 0 : WireSeat;
-                CarEntity->Turret = 0;
+                P.r_seek(end);
+                return;
             }
+            state.quaternion.normalize();
+            state.previous_quaternion = state.quaternion;
+            state.linear_vel = rootVelocity;
         }
     }
+
+    m_has_net_update = true;
+    m_last_net_update = stamp;
+
+    if (OnClient())
+    {
+        if (!fis_similar(GetfHealth(), health))
+            SetfHealth(health);
+        m_fuel = std::clamp(fuel, 0.f, m_fuel_tank);
+
+        // The local driver predicts motion, but receives authoritative damage/fuel.
+        if (IsMyCar() && IsDriverSeat())
+        {
+            m_net_states.clear();
+            return;
+        }
+    }
+
+    const bool engine_on = engine && GetfHealth() > 0.f && m_fuel >= EPS;
+    if (engine_on != b_engine_on || lights != m_lights.IsOn())
+        RestoreEngineAndLights(engine_on, lights);
+
+    m_current_rpm = rpm;
+    if (!m_gear_ratious.empty())
+    {
+        m_current_transmission_num = gear;
+        m_current_gear_ratio = m_gear_ratious[gear][0];
+    }
+
+    if (!count || !m_pPhysicsShell || !m_pPhysicsShell->isActive() || !physics_world())
+    {
+        m_net_states.clear();
+        return;
+    }
+
+    m_net_states.swap(states);
+    Level().AddObject_To_Objects4CrPr(this);
+    CrPr_SetActivated(false);
+    CrPr_SetActivationStep(0);
+
+    // Aggregate updates schedule correction in Level's packet handler. On the
+    // host, direct holder updates do not enter the actor-only correction path.
+    if (OnServer())
+        Level().SetNumCrSteps(Level().CalculateCrPrSteps(P.timeReceive));
 }
 
-void CCar::ApplyReportedState(ALife::_OBJECT_ID Owner, const SCarMpState& State)
+void CCar::PH_B_CrPr()
 {
-    m_net_owner = Owner;
-
-    if (Level().Server == nullptr)
+    if (CrPr_IsActivated() || m_net_states.empty())
         return;
 
-    CSE_Abstract* Entity = Level().Server->ID_to_entity(ID());
-    CSE_ALifeCar* CarEntity = Entity != nullptr ? smart_cast<CSE_ALifeCar*>(Entity) : nullptr;
-    if (CarEntity == nullptr)
+    // A seat change may have occurred between import and the correction pass.
+    if (!m_pPhysicsShell || !m_pPhysicsShell->isActive() ||
+        m_net_states.size() != PHGetSyncItemsNumber() ||
+        (IsMyCar() && IsDriverSeat()) ||
+        (OnServer() && !OwnerActor()))
+    {
+        m_net_states.clear();
+        return;
+    }
+
+    if (CrPr_GetActivationStep() > physics_world()->StepsNum())
         return;
 
-    CarEntity->Owner = Owner;
-    CarEntity->Engine = State.Engine ? 1 : 0;
-    CarEntity->Light = State.Light ? 1 : 0;
-    CarEntity->Transmission = State.Transmission;
-    CarEntity->health = State.Health;
-    CarEntity->fuel = State.Fuel;
-    CarEntity->Seat = State.Seat > CSE_ALifeCar::MaxSeatIndex ? 0 : State.Seat;
-    CarEntity->Turret = State.Turret;
-    CarEntity->door_states = State.Doors;
-    CarEntity->wheel_states = State.Wheels;
+    CrPr_SetActivated(true);
+    PHUnFreeze();
+    for (u16 i = 0; i < m_net_states.size(); ++i)
+    {
+        CPHSynchronize* item = PHGetSyncItem(i);
+        SPHNetState old;
+        item->get_State(old);
 
-    m_net_turret = State.Turret;
-    // SyncWrite() publishes this report because the runtime car itself does not
-    // simulate damage while a remote client owns it.
-    m_net_state = State;
-    m_net_state_valid = true;
+        SPHNetState& state = m_net_states[i];
+        state.previous_position = old.position;
+        state.previous_quaternion = old.quaternion;
+        item->set_State(state);
+    }
 
-    // Keep the server runtime in step with the entity. The next shedule_Update()
-    // only writes the owner for a remote car, so the stored seat has to be
-    // copied here as well.
-    m_current_seat = s16(CarEntity->Seat) - 1;
-    m_pending_seat = m_current_seat;
+    m_pPhysicsShell->GetGlobalTransformDynamic(&XFORM());
+}
+
+void CCar::PH_I_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_states.empty())
+        return;
+
+    if (!m_pPhysicsShell || !m_pPhysicsShell->isActive() || m_net_states.size() != PHGetSyncItemsNumber())
+    {
+        m_net_states.clear();
+        CrPr_SetActivated(false);
+        return;
+    }
+
+    if (Level().InterpolationDisabled())
+    {
+        PH_A_CrPr();
+        return;
+    }
+
+    // Preserve the corrected present state before the speculative future steps.
+    for (u16 i = 0; i < m_net_states.size(); ++i)
+        PHGetSyncItem(i)->get_State(m_net_states[i]);
+}
+
+void CCar::PH_A_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_states.empty())
+        return;
+
+    if (m_pPhysicsShell && m_pPhysicsShell->isActive() && m_net_states.size() == PHGetSyncItemsNumber())
+    {
+        // Restore the corrected present, not the state advanced into the future.
+        if (!Level().InterpolationDisabled())
+        {
+            for (u16 i = 0; i < m_net_states.size(); ++i)
+                PHGetSyncItem(i)->set_State(m_net_states[i]);
+        }
+
+        m_pPhysicsShell->GetGlobalTransformDynamic(&XFORM());
+        spatial_move();
+    }
+
+    m_net_states.clear();
+    CrPr_SetActivated(false);
+}
+
+void CCar::RequestSeat(CActor* actor, u8 seat)
+{
+    if (!actor || actor != Actor() || !OnClient() || !IsGameTypeSingle())
+        return;
+
+    NET_Packet P;
+    CGameObject::u_EventGen(P, GE_GAME_EVENT, actor->ID());
+    P.w_u16(GAME_EVENT_CAR_SEAT);
+    P.w_object_id(ID());
+    P.w_u8(seat);
+    CGameObject::u_EventSend(P);
+}
+
+bool CCar::ApplyReportedSeat(u8 wire_seat, ALife::_OBJECT_ID owner)
+{
+    CObject* object = Level().Objects.net_Find(owner);
+    CActor* actor = object ? object->cast_actor() : nullptr;
+    if (!actor || !m_pPhysicsShell || !m_pPhysicsShell->isActive() || getDestroy())
+        return false;
+
+    if (wire_seat == ExitSeat)
+    {
+        if (actor->Holder() != this || SeatOf(actor) == InvalidSeat)
+            return false;
+        actor->detach_Vehicle(true);
+        return true;
+    }
+
+    if (actor->getDestroy() || !actor->g_Alive() || (actor->Holder() && actor->Holder() != this))
+        return false;
+    if (wire_seat == AutoSeat && actor->Holder() == this)
+        return true;
+    const s16 seat = wire_seat == AutoSeat ? FreeSeat() : s16(wire_seat) - 1;
+    if (seat < DriverSeat || seat >= s16(m_passenger_seats.size()))
+        return false;
+    if (SeatOf(actor) == seat)
+        return true;
+    if (SeatOccupant(seat))
+        return false;
+    if (actor->Holder() == this)
+        return ApplySeat(actor, seat);
+
+    actor->attach_Vehicle(this, seat);
+    return SeatOf(actor) == seat && actor->Holder() == this;
+}
+
+void CCar::WriteSeats(NET_Packet& P) const
+{
+    P.w_u8(u8(m_passenger_seats.size() + 1));
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
+    {
+        const CActor* actor = SeatOccupant(seat);
+        P.w_object_id(actor ? actor->ID() : ALife::INVALID_OBJECT_ID);
+    }
+}
+
+bool CCar::ReadSeats(NET_Packet& P, xr_vector<ALife::_OBJECT_ID>& seats) const
+{
+    if (P.r_eof())
+        return false;
+    const u8 count = P.r_u8();
+    if (OnServer())
+        return count == 0;
+    if (count != m_passenger_seats.size() + 1 || P.r_elapsed() < count * sizeof(ALife::_OBJECT_ID))
+        return false;
+    seats.resize(count);
+    for (auto& id : seats)
+        id = P.r_object_id();
+    return true;
+}
+
+void CCar::ApplySeatSnapshot(const xr_vector<ALife::_OBJECT_ID>& seats, u32 stamp)
+{
+    if (seats.size() != m_passenger_seats.size() + 1 ||
+        (m_has_seat_update && s32(stamp - m_last_seat_update) < 0))
+        return;
+    m_has_seat_update = true;
+    m_last_seat_update = stamp;
+
+    // Clear old occupants first, so seat swaps do not depend on iteration order.
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
+    {
+        CActor* actor = SeatOccupant(seat);
+        if (actor && actor->ID() != seats[seat + 1])
+            ApplyReportedSeat(ExitSeat, actor->ID());
+    }
+    for (s16 seat = DriverSeat; seat < s16(m_passenger_seats.size()); ++seat)
+    {
+        const ALife::_OBJECT_ID id = seats[seat + 1];
+        if (id != ALife::INVALID_OBJECT_ID)
+            ApplyReportedSeat(u8(seat + 1), id);
+    }
 }
 
 void CCar::SyncServerRuntimeState()

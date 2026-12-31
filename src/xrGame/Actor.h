@@ -459,7 +459,7 @@ private:
     void StartAnimator(const shared_str& section);
 
 public:
-    void detach_Vehicle();
+    void detach_Vehicle(bool fromServer = false);
     void steer_Vehicle(float angle, bool MixIn = true);
     bool PlayVehicleSeatIdle(CCar& Car);
     // Overlay the standing weapon torso on top of the seated vehicle pose.
@@ -469,7 +469,7 @@ public:
     void LeaveGunnerPose();
     void ApplyGunnerPose();
     IC bool InGunnerPose() const { return m_gunner_pose; }
-    void attach_Vehicle(CHolderCustom* vehicle);
+    void attach_Vehicle(CHolderCustom* vehicle, s16 seat = -2);
     void InvalidateVehiclePose();
     void ReapplyVehicleVisual();
     void SetVehicleAnimationsEnabled(bool Enabled, bool FreshPose = false);

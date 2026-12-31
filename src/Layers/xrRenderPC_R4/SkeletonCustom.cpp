@@ -149,7 +149,6 @@ void CKinematics::Load(const char* N, IReader *data, u32 dwFlags)
     //Msg				("skeleton: %s",N);
     inherited::Load(N, data, dwFlags);
 
-    BaseUserData.reset();
     pUserData.reset();
     m_lod = nullptr;
     m_reference = nullptr;
@@ -190,7 +189,6 @@ void CKinematics::Load(const char* N, IReader *data, u32 dwFlags)
     // User data
     IReader* UD = data->open_chunk(OGF_S_USERDATA);
     pUserData = UD ? xr_make_shared<CInifile>(UD, FS.get_path(_game_config_)->m_Path) : nullptr;
-    BaseUserData = pUserData;
     if (UD) UD->close();
 
     // Globals
@@ -307,34 +305,6 @@ void CKinematics::Load(const char* N, IReader *data, u32 dwFlags)
     LL_Validate();
 }
 
-void CKinematics::ReloadUserData()
-{
-    xr_string fn; fn.reserve(300);
-
-    fn = FS.get_path(_game_meshes_)->m_Path;
-    fn += *dbg_name;
-    if (nullptr == strext(*dbg_name))
-        fn += ".ogf";
-
-    if (!FS.exist(fn.c_str()))
-    {
-        fn = FS.get_path("$level$")->m_Path;
-        fn += *dbg_name;
-        if (nullptr == strext(*dbg_name))
-            fn += ".ogf";
-    }
-
-    IReader* data = FS.r_open(fn.c_str());
-    if (!data) return;
-
-    IReader* UD = data->open_chunk(OGF_S_USERDATA);
-    pUserData = UD ? xr_make_shared<CInifile>(UD, FS.get_path(_game_config_)->m_Path) : nullptr;
-    if (m_reference == nullptr)
-        BaseUserData = pUserData;
-    UD->close();
-    data->close();
-}
-
 void iBuildGroups(CBoneData* B, buffer_vector<u16>& tgt, u16 id, u16& last_id)
 {
     if (B->IK_data.ik_flags.is(SJointIKData::flBreakable))
@@ -413,7 +383,6 @@ void CKinematics::Copy(dxRender_Visual *P)
     m_reference = pFrom;
     GlassPanes = pFrom->GlassPanes;
     BulletGeometry = pFrom->BulletGeometry;
-    BaseUserData = pFrom->BaseUserData != nullptr ? pFrom->BaseUserData : pFrom->pUserData;
     pUserData = pFrom->pUserData;
     bones = pFrom->bones;
     iRoot = pFrom->iRoot;
@@ -489,7 +458,6 @@ void CKinematics::Depart()
     children.insert(children.end(),children_invisible.begin(),children_invisible.end());
     children_invisible.clear();
     SetParentObjectId(ALife::_OBJECT_ID(-1));
-    pUserData = BaseUserData;
 }
 
 void CKinematics::Release()
@@ -503,7 +471,6 @@ void CKinematics::Release()
 
     // destroy shared data
     pUserData.reset();
-    BaseUserData.reset();
     xr_delete(bones);
     xr_delete(bone_map_N);
     xr_delete(bone_map_P);

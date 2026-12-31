@@ -176,12 +176,12 @@ bool CCar::FirstPersonLegsActive(bool FirstPerson) const
     if (!FirstPerson)
         return false;
 
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (!IsLocalDriver(Driver) || !DriverLegs.IsReady())
         return false;
     if (g_player_hud == nullptr || g_player_hud->m_show_legs <= 0)
         return false;
-    if (IsGunnerActive() || !Driver->VehiclePoseReady || Driver->Visual() == nullptr)
+    if ((IsDriverSeat(Driver) && IsGunnerActive()) || !Driver->VehiclePoseReady || Driver->Visual() == nullptr)
         return false;
 
     return (Driver->GetMovementState(ACTOR_DEFS::EMovementStates::eReal) & ACTOR_DEFS::mcClimb) == 0;
@@ -194,7 +194,7 @@ bool CCar::FirstPersonLegsActive() const
 
 void CCar::ApplyDriverModelVisibility(bool FirstPerson, bool FreshPose)
 {
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (!Driver)
     {
         return;
@@ -214,7 +214,7 @@ void CCar::ApplyDriverModelVisibility(bool FirstPerson, bool FreshPose)
         Driver->setVisible(false);
         return;
     }
-    const bool Gunner = IsGunnerActive();
+    const bool Gunner = IsDriverSeat(Driver) && IsGunnerActive();
     const bool HideWholeModel = FirstPerson && (DriverHideFirstPerson || Gunner);
     const bool VisibleInCabin = FirstPerson && !HideWholeModel;
     // A drawn personal weapon or PDA is a first-person HUD item. Hide the
@@ -230,10 +230,10 @@ void CCar::ApplyDriverModelVisibility(bool FirstPerson, bool FreshPose)
     Driver->setVisible(!HideWholeModel && Driver->VehiclePoseReady);
 }
 
-void CCar::RestoreDriverOnExit()
+void CCar::RestoreDriverOnExit(CActor* Driver)
 {
-    RecalculateExitPosition();
-    if (CActor* Driver = OwnerActor())
+    RecalculateExitPosition(Driver);
+    if (Driver)
     {
         // Forced detaches also restart foot contacts at the exit, not at the
         // last seat or rotating turret transform.
@@ -251,11 +251,11 @@ void CCar::UpdateDriverBoneHidePositions()
     if (FirstPersonLegsActive())
         return;
 
-    const bool HandsHud = HasPersonalWeaponHud() || (OwnerActor() && OwnerActor()->HasPdaHud());
+    const bool HandsHud = HasPersonalWeaponHud() || (ViewActor() && ViewActor()->HasPdaHud());
     if (!HasFirstCam() || DriverHideFirstPerson || (!DriverHideHeadArmsFirstPerson && !HandsHud))
         return;
 
-    CActor* Driver = OwnerActor();
+    CActor* Driver = ViewActor();
     if (!IsLocalDriver(Driver) || !Driver->VehiclePoseReady || Driver->Visual() == nullptr)
         return;
 
@@ -537,7 +537,7 @@ void CCar::UpdateFifthCameraPose()
 // the unzoomed FOV, including when switching cameras with aim held.
 float CCar::UpdateCameraAimFov(float Delta, float BaseFov)
 {
-    CActor* Actor = OwnerActor();
+    CActor* Actor = ViewActor();
     const bool Pda = Actor && Actor->HasPdaHud();
     if (Pda || PersonalWeaponPoseWanted())
     {
@@ -580,22 +580,22 @@ void CCar::cam_Update(float dt, float fov)
 
     if (active_camera->tag == EctFirstCam)
     {
-        if (OwnerActor())
+        if (ViewActor())
         {
-            OwnerActor()->Orientation().yaw = -active_camera->yaw;
-            OwnerActor()->Orientation().pitch = -active_camera->pitch;
+            ViewActor()->Orientation().yaw = -active_camera->yaw;
+            ViewActor()->Orientation().pitch = -active_camera->pitch;
         }
     }
     else
     {
-        if (OwnerActor())
+        if (ViewActor())
         {
-            OwnerActor()->Orientation().yaw = 0;
-            OwnerActor()->Orientation().pitch = 0;
+            ViewActor()->Orientation().yaw = 0;
+            ViewActor()->Orientation().pitch = 0;
         }
     }
 
-    const bool UseSeatCamera = active_camera->tag == EctFirstCam && !IsGunnerActive();
+    const bool UseSeatCamera = active_camera->tag == EctFirstCam && (!IsDriverSeat() || !IsGunnerActive());
     if (active_camera->tag == EctFirstCam)
     {
         CCameraFirstEye* FirstEye = static_cast<CCameraFirstEye*>(active_camera);
@@ -792,7 +792,7 @@ void CCar::cam_Update(float dt, float fov)
     }
     //if (active_camera->tag == ectFirst)
     //{
-        if (OwnerActor())
+        if (ViewActor())
         {
             const bool CabinView = IsCabinView();
             Device.ViewportNearOverride = CabinView ? m_camera_near_firsteye : 0.f;
@@ -803,8 +803,8 @@ void CCar::cam_Update(float dt, float fov)
             }
             else
             {
-                OwnerActor()->Cameras().UpdateFromCamera(active_camera);
-                OwnerActor()->Cameras().ApplyDevice(Device.fViewportNear);
+                ViewActor()->Cameras().UpdateFromCamera(active_camera);
+                ViewActor()->Cameras().ApplyDevice(Device.fViewportNear);
             }
         }
     //}
@@ -828,7 +828,7 @@ void CCar::OnCameraChange(int type)
         }
     }
 
-    if (Owner())
+    if (ViewActor())
     {
         if constexpr(FifthCameraEnabled)
         {

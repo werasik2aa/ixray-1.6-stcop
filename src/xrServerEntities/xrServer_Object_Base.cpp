@@ -9,6 +9,7 @@
 #include "StdAfx.h"
 #include "xrServer_Objects.h"
 #include "xrMessages.h"
+#include "../xrCore/xr_ini.h"
 #include "game_base_space.h"
 #include "script_value_container_impl.h"
 #include "clsid_game.h"
@@ -25,22 +26,6 @@
 #	include "../xrCore/Save/SaveManager.h"
 #	include "Level.h"
 #endif
-
-const char* script_section = "script";
-const char* current_version = "current_server_entity_version";
-
-u16 script_server_object_version()
-{
-    static bool initialized = false;
-    static u16 script_version = 0;
-    if (!initialized) {
-        initialized = true;
-        if (!pSettings->section_exist(script_section) || !pSettings->line_exist(script_section,current_version))
-            script_version = 0;
-        script_version = pSettings->r_u16(script_section,current_version);
-    }
-    return (script_version);
-}
 
 ////////////////////////////////////////////////////////////////////////////
 // CPureServerObject

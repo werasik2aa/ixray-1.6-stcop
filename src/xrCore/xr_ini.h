@@ -304,4 +304,5 @@ public:
 
 // Main configuration file
 extern XRCORE_API CInifile* pSettings;
+XRCORE_API u16 script_server_object_version();
 extern XRCORE_API bool g_IniMemoryCache;

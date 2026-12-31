@@ -643,7 +643,6 @@ void game_sv_mp::SpawnPlayer(ClientID id, const char* N)
 {
     xrClientData* CL = m_server->ID_to_client(id);
     //-------------------------------------------------
-    CL->net_PassUpdates = true;
     //-------------------------------------------------
     game_PlayerState* ps_who = CL->ps;
     ps_who->setFlag(GAME_PLAYER_FLAG_VERY_VERY_DEAD);

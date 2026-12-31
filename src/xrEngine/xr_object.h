@@ -320,9 +320,6 @@ virtual const IObjectPhysicsCollision *physics_collision() { return 0; }
     virtual void net_Export(NET_Packet& P) {} // export to server
     virtual void net_Import(NET_Packet& P) {} // import from server
 
-    virtual void SyncRead(NET_Packet& Packet) {}
-    virtual void SyncWrite(NET_Packet& Packet) {}
-
     virtual bool net_Relevant() { return false; }; // relevant for export to server
     virtual void net_MigrateInactive(NET_Packet& P) { Props.net_Local = false; };
     virtual void net_MigrateActive(NET_Packet& P) { Props.net_Local = true; };

@@ -8,6 +8,7 @@
 //#include "Physics.h"
 #include "xrServer.h"
 #include "Actor.h"
+#include "Vehicles/Car/Car.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
@@ -243,6 +244,20 @@ void CLevel::ClientReceive()
             if (OnClient() && game_configured && ai().get_alife())
                 GameTaskManager()->net_Import(P);
             break;
+        case M_SV_CAR_SEAT_RESULT:
+        {
+            if (!OnClient() || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(u32) + sizeof(u8))
+                break;
+            const ALife::_OBJECT_ID id = P.r_object_id();
+            const u32 stamp = P.r_u32();
+            if (CCar* car = smart_cast<CCar*>(Objects.net_Find(id)))
+            {
+                xr_vector<ALife::_OBJECT_ID> seats;
+                if (car->ReadSeats(P, seats) && P.r_eof())
+                    car->ApplySeatSnapshot(seats, stamp);
+            }
+            break;
+        }
         case M_SERVER_INFO_PORTIONS:
         {
             if (!OnClient() || !ai().get_alife() || P.r_eof())
@@ -299,11 +314,18 @@ void CLevel::ClientReceive()
 
             const ALife::_OBJECT_ID id = P.r_object_id();
             CGameObject* O = smart_cast<CGameObject*>(Objects.net_Find(id));
-            if (!O)
+            if (!O || O->getDestroy())
                 break;
 
+            if (CCar* car = O->cast_car())
+            {
+                // The seat may have changed while the packet was queued.
+                if (P.r_elapsed() <= sizeof(ALife::_OBJECT_ID) || P.r_object_id() != car->GetDriverID())
+                    break;
+            }
+
             O->net_Import(P);
-            if (!physics_world())
+            if (!O->cast_actor() || !physics_world())
                 break;
 
             const u32 numSteps = CalculateCrPrSteps(P.timeReceive);
@@ -314,12 +336,6 @@ void CLevel::ClientReceive()
             AddActor_To_Actors4CrPr(O);
             break;
         }
-        case M_MOVE_PLAYERS:
-            {
-                game_events->insert(P);
-                if (DebugEvents) ProcessGameEvents();
-            }break;
-        //------------------------------------------------
         case M_SV_CONFIG_NEW_CLIENT:
             InitializeClientGame(P);
             break;

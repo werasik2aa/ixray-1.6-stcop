@@ -171,14 +171,6 @@ SCarLight::~SCarLight()
     // xr_delete(m_Fl_desc);
 }
 
-void SCarLight::Destroy()
-{
-    light_render.destroy();
-    glow_render.destroy();
-    bone_id = BI_NONE;
-    // if (eff_LensFlare) {}
-}
-
 void SCarLight::Init(CCarLights* holder)
 {
     m_holder=holder;
@@ -454,21 +446,16 @@ void CCar::ToggleLights()
         m_car_sound->LightsSwitch();
 }
 
-// UNUSED: IsLight
-// bool CCarLights::IsLight(u16 bone_id)
-// {
-// 	SCarLight* light=NULL;
-// 	return findLight(bone_id,light);
-// }
-bool CCarLights::findLight(u16 bone_id,SCarLight* &light)
+SCarLight* CCarLights::findLight(u16 bone_id) const
 {
-    LIGHTS_I i,e=m_lights.end();
-    SCarLight find_light;
-    find_light.bone_id=bone_id;
-    i=std::find_if(m_lights.begin(),e,SFindLightPredicate(&find_light));
-    light = i != e ? *i : nullptr;
-    return light != nullptr;
+    for (SCarLight* light : m_lights)
+    {
+        if (light && light->bone_id == bone_id)
+            return light;
+    }
+    return nullptr;
 }
+
 CCarLights::~CCarLights()
 {
     LIGHTS_I i =m_lights.begin(),e=m_lights.end();
