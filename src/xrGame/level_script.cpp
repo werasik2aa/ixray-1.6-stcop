@@ -908,18 +908,18 @@ int g_community_goodwill(const char* _community, ALife::_OBJECT_ID _entity_id)
     return RELATION_REGISTRY().GetCommunityGoodwill(c.index(), _entity_id);
  }
 
-void g_set_community_goodwill(const char* _community, int _entity_id, int val)
+void g_set_community_goodwill(const char* _community, ALife::_OBJECT_ID _entity_id, int val)
 {
     CHARACTER_COMMUNITY c;
     c.set(_community);
-    RELATION_REGISTRY().SetCommunityGoodwill(c.index(), u16(_entity_id), val);
+    RELATION_REGISTRY().SetCommunityGoodwill(c.index(), _entity_id, val);
 }
 
-void g_change_community_goodwill(const char* _community, int _entity_id, int val)
+void g_change_community_goodwill(const char* _community, ALife::_OBJECT_ID _entity_id, int val)
 {
     CHARACTER_COMMUNITY c;
     c.set(_community);
-    RELATION_REGISTRY().ChangeCommunityGoodwill(c.index(), u16(_entity_id), val);
+    RELATION_REGISTRY().ChangeCommunityGoodwill(c.index(), _entity_id, val);
 }
 
 int g_get_community_relation(const char* comm_from, const char* comm_to)

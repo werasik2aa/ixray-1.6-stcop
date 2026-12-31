@@ -150,7 +150,9 @@ void xrServer::Process_update(NET_Packet& P, ClientID sender)
         if (CSE_Abstract* E = ID_to_entity(P.r_object_id()))
         {
             E->net_Ready = true;
+            P.r_set_limit(end);
             E->UPDATE_Read(P);
+            P.r_set_limit(0);
 
             R_ASSERT2(P.r_tell() == end, "Server object update payload mismatch");
         }

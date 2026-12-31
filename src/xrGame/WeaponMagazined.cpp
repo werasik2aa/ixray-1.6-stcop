@@ -13,6 +13,7 @@
 #include "Inventory.h"
 #include "InventoryOwner.h"
 #include "xrServer_Objects_ALife_Items.h"
+#include "clsid_game.h"
 #include "ActorEffector.h"
 #include "EffectorZoomInertion.h"
 #include "../xrEngine/xr_level_controller.h"
@@ -3794,6 +3795,9 @@ void CWeaponMagazined::Serialize(ISaveObject& Object)
 
 void CWeaponMagazined::net_Export(NET_Packet& P)
 {
+    if (CLS_ID == CLSID_OBJECT_W_FN2000)
+        P.w_u8(0);
+
     inherited::net_Export(P);
 
     P.w_u8(u8(m_iCurFireMode&0x00ff));
@@ -3801,6 +3805,9 @@ void CWeaponMagazined::net_Export(NET_Packet& P)
 
 void CWeaponMagazined::net_Import(NET_Packet& P)
 {
+    if (CLS_ID == CLSID_OBJECT_W_FN2000)
+        P.r_u8();
+
     inherited::net_Import(P);
 
     m_iCurFireMode = P.r_u8();

@@ -178,7 +178,7 @@
 // (better SPAWN_VERSION alternative in development)
 #define SPAWN_VERSION u16(140)
 #define SPAWN_VERSION_FULL_HEADER_IDS u16(140) // Full IDs and u32 client-data length
-#define SPAWN_VERSION_ITEM_USES u16(140)
+#define SPAWN_VERSION_ITEM_UPDATE u16(140)
 // CSE_ALifeCar::data_save/data_load store door/wheel MaxHealth from this version.
 // Older saves only carry health, so it is restored as an absolute value.
 #define SPAWN_VERSION_CAR_PART_MAX_HEALTH u16(138)

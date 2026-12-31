@@ -176,7 +176,9 @@ void CALifeSimulatorBase::net_Import(NET_Packet& P)
                     }
                 }
 
+                P.r_set_limit(start + size);
                 object->UPDATE_Read(P);
+                P.r_set_limit(0);
                 if (moved)
                     graph().update(object);
             }

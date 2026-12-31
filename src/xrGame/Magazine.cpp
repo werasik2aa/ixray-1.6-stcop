@@ -12,27 +12,17 @@ void CMagazine::Load(const char* section)
 
 bool CMagazine::net_Spawn(CSE_Abstract* DC)
 {
-    bool Result = inherited::net_Spawn(DC);
+    if (!inherited::net_Spawn(DC))
+        return false;
 
     CSE_ALifeItemMagazine* E = smart_cast<CSE_ALifeItemMagazine*>(DC);
-
-    U8Vec ammo_ids = E->m_AmmoIDs;
-
-    for (u32 i = 0; i < (u32)ammo_ids.size(); i++)
+    Cartridges.clear();
+    for (u8 LocalAmmoType : E->m_AmmoIDs)
     {
-        u8 LocalAmmoType = ammo_ids[i];
-        if (i >= Cartridges.size())
-        {
+        if (LocalAmmoType >= MagazineDesc().AmmoTypes.size() || Cartridges.size() >= MagazineDesc().MagSize)
             continue;
-        }
 
-        CCartridge& l_cartridge = *(Cartridges.begin() + i);
-        if (LocalAmmoType == l_cartridge.m_LocalAmmoType)
-        {
-            continue;
-        }
-
-        l_cartridge.Load(MagazineDesc().AmmoTypes[LocalAmmoType].c_str(), LocalAmmoType);
+        Cartridges.emplace_back().Load(MagazineDesc().AmmoTypes[LocalAmmoType].c_str(), LocalAmmoType);
     }
 
     if (THudCartridges* HudCartridges = GetComponent<THudCartridges>())
@@ -40,7 +30,7 @@ bool CMagazine::net_Spawn(CSE_Abstract* DC)
         HudCartridges->Update(Cartridges.size(), Cartridges.empty() ? 0 : Cartridges.back().m_LocalAmmoType);
     }
 
-    return Result;
+    return true;
 }
 
 void CMagazine::net_Export(NET_Packet& P)
@@ -60,21 +50,14 @@ void CMagazine::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
     u8 AmmoCount = P.r_u8();
+    Cartridges.clear();
     for (u32 i = 0; i < AmmoCount; i++)
     {
         u8 LocalAmmoType = P.r_u8();
-        if (i >= Cartridges.size())
-        {
+        if (LocalAmmoType >= MagazineDesc().AmmoTypes.size() || Cartridges.size() >= MagazineDesc().MagSize)
             continue;
-        }
 
-        CCartridge& l_cartridge = *(Cartridges.begin() + i);
-        if (LocalAmmoType == l_cartridge.m_LocalAmmoType)
-        {
-            continue;
-        }
-
-        l_cartridge.Load(MagazineDesc().AmmoTypes[LocalAmmoType].c_str(), LocalAmmoType);
+        Cartridges.emplace_back().Load(MagazineDesc().AmmoTypes[LocalAmmoType].c_str(), LocalAmmoType);
     }
 
     if (THudCartridges* HudCartridges = GetComponent<THudCartridges>())

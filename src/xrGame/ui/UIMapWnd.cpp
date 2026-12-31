@@ -1241,7 +1241,7 @@ void CUIMapWnd::CreateSpotWindow(Fvector RealPosition, shared_str map_name)
         return;
     }
 
-    m_UserSpotWnd->Init(u16(-1), map_name.c_str(), RealPosition, true);
+    m_UserSpotWnd->Init(ALife::INVALID_OBJECT_ID, map_name.c_str(), RealPosition, true);
     m_UserSpotWnd->ShowDialog(true);
 }
 

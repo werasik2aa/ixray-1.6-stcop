@@ -3375,7 +3375,7 @@ SELFTEST(item_uses_update_tail, false)
         SELFTEST_CHECK(loaded.m_iRemainingUses == u8(-1), "SPAWN leaves remaining uses unchanged");
         SELFTEST_CHECK(second.r_tell() == updateStart, "SPAWN must stop before UPDATE");
         loaded.UPDATE_Read(second);
-        SELFTEST_CHECK(loaded.m_iRemainingUses == (version >= SPAWN_VERSION_ITEM_USES ? 3 : u8(-1)), "only the new UPDATE contains uses");
+        SELFTEST_CHECK(loaded.m_iRemainingUses == (version >= SPAWN_VERSION_ITEM_UPDATE ? 3 : u8(-1)), "only the new UPDATE contains uses");
         SELFTEST_CHECK(second.r_eof(), "UPDATE consumes the complete item payload");
     }
     return true;

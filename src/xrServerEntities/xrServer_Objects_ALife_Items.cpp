@@ -367,8 +367,13 @@ void CSE_ALifeItem::UPDATE_Write(NET_Packet &tNetPacket)
     m_last_update_time = Device.dwTimeGlobal;
 #endif // XRGAME_EXPORTS
 
-    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_USES && has_remaining_uses())
-        tNetPacket.w_u8(m_iRemainingUses);
+    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_UPDATE)
+    {
+        if (has_remaining_uses())
+            tNetPacket.w_u8(m_iRemainingUses);
+        else if (m_tClassID == CLSID_EQUIPMENT_HELMET)
+            tNetPacket.w_float_q8(m_fCondition, 0.0f, 1.0f);
+    }
 }
 
 void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
@@ -378,8 +383,13 @@ void CSE_ALifeItem::UPDATE_Read(NET_Packet &tNetPacket)
 
     m_physics_disabled = false;
 
-    if (m_wVersion >= SPAWN_VERSION_ITEM_USES && has_remaining_uses())
-        m_iRemainingUses = tNetPacket.r_u8();
+    if (m_wVersion >= SPAWN_VERSION_ITEM_UPDATE)
+    {
+        if (has_remaining_uses())
+            m_iRemainingUses = tNetPacket.r_u8();
+        else if (m_tClassID == CLSID_EQUIPMENT_HELMET)
+            tNetPacket.r_float_q8(m_fCondition, 0.0f, 1.0f);
+    }
 }
 
 void CSE_ALifeItem::STATE_Serialize(ISaveObject& Object)
@@ -590,7 +600,7 @@ void CSE_ALifeItemWeapon::UPDATE_Read(NET_Packet &tNetPacket)
     tNetPacket.r_float_q8(m_fCondition,0.0f,1.0f);
     tNetPacket.r_u8(wpn_flags);
 
-    if (m_wVersion > 134 && s_flags.test(M_SPAWN_FLAG_A))
+    if (m_wVersion > 134 && m_wVersion < SPAWN_VERSION_ITEM_UPDATE && s_flags.test(M_SPAWN_FLAG_A))
     {
         a_elapsed.MagazineElapsed = tNetPacket.r_u16();
         a_elapsed.GrenadesElapsed = tNetPacket.r_u16();
@@ -644,7 +654,7 @@ void CSE_ALifeItemWeapon::UPDATE_Write(NET_Packet& tNetPacket)
     inherited::UPDATE_Write(tNetPacket);
     tNetPacket.w_float_q8(m_fCondition, 0.0f, 1.0f);
     tNetPacket.w_u8(wpn_flags);
-    if (g_SpawnWriteVersion > 134 && s_flags.test(M_SPAWN_FLAG_A))
+    if (g_SpawnWriteVersion > 134 && g_SpawnWriteVersion < SPAWN_VERSION_ITEM_UPDATE && s_flags.test(M_SPAWN_FLAG_A))
     {
         tNetPacket.w_u16(a_elapsed.MagazineElapsed);
         tNetPacket.w_u16(a_elapsed.GrenadesElapsed);
@@ -1951,13 +1961,15 @@ void CSE_ALifeItemHelmet::STATE_Write(NET_Packet &tNetPacket)
 void CSE_ALifeItemHelmet::UPDATE_Read(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Read(tNetPacket);
-    tNetPacket.r_float_q8(m_fCondition,0.0f,1.0f);
+    if (m_wVersion < SPAWN_VERSION_ITEM_UPDATE || m_tClassID != CLSID_EQUIPMENT_HELMET)
+        tNetPacket.r_float_q8(m_fCondition,0.0f,1.0f);
 }
 
 void CSE_ALifeItemHelmet::UPDATE_Write(NET_Packet &tNetPacket)
 {
     inherited::UPDATE_Write(tNetPacket);
-    tNetPacket.w_float_q8(m_fCondition,0.0f,1.0f);
+    if (g_SpawnWriteVersion < SPAWN_VERSION_ITEM_UPDATE || m_tClassID != CLSID_EQUIPMENT_HELMET)
+        tNetPacket.w_float_q8(m_fCondition,0.0f,1.0f);
 }
 
 void CSE_ALifeItemHelmet::STATE_Serialize(ISaveObject& Object)
@@ -2049,6 +2061,10 @@ void CSE_ALifeItemMagazine::UPDATE_Serialize(ISaveObject& Object)
     BEGIN_CHUNK(Object, "CSE_ALifeItemMagazine::UPDATE")
     {
         inherited::UPDATE_Serialize(Object);
+        BEGIN_CHUNK(Object, "CSE_ALifeItemMagazine::ammo_ids")
+        {
+            Object << m_AmmoIDs;
+        }
     }
 }
 

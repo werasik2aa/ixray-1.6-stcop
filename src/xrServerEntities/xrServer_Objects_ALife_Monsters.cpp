@@ -2212,7 +2212,7 @@ void CSE_ALifeMonsterRat::UPDATE_Read(NET_Packet &tNetPacket)
     inherited1::UPDATE_Read(tNetPacket);
     inherited2::UPDATE_Read(tNetPacket);
 
-    if (m_wVersion >= SPAWN_VERSION_ITEM_USES)
+    if (m_wVersion >= SPAWN_VERSION_ITEM_UPDATE)
         m_iRemainingUses = tNetPacket.r_u8();
 }
 
@@ -2221,7 +2221,7 @@ void CSE_ALifeMonsterRat::UPDATE_Write(NET_Packet &tNetPacket)
     inherited1::UPDATE_Write(tNetPacket);
     inherited2::UPDATE_Write(tNetPacket);
 
-    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_USES)
+    if (g_SpawnWriteVersion >= SPAWN_VERSION_ITEM_UPDATE)
         tNetPacket.w_u8(m_iRemainingUses);
 }
 
