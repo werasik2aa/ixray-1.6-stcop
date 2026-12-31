@@ -37,15 +37,22 @@ class CPoltergeist final : public CBaseMonster, public CTelekinesis, public CEne
     xr_vector<CObject*> tele_objects;
     bool m_actor_ignore;
 
-    TTime m_last_detection_time;
-    Fvector m_last_actor_pos;
+    struct SDetectionState
+    {
+        ALife::_OBJECT_ID target = ALife::INVALID_OBJECT_ID;
+        TTime last_time = 0;
+        Fvector last_pos;
+        float level = 0.f;
+    };
+
+    SDetectionState m_detection;
+    SDetectionState m_local_detection;
     const char* m_detection_pp_effector_name;
     float m_detection_near_range_factor;
     float m_detection_far_range_factor;
     float m_detection_far_range;
     float m_detection_speed_factor;
     float m_detection_loose_speed;
-    float m_current_detection_level;
     float m_detection_success_level;
     float m_detection_max_level;
 
@@ -65,6 +72,10 @@ public:
     bool net_Spawn(CSE_Abstract* DC) override;
     void net_Destroy() override;
     void net_Relcase(CObject* O) override;
+    void OnEvent(NET_Packet& P, u16 type) override;
+    bool HasCustomSyncFlag() const override { return true; }
+    u8 GetCustomSyncFlag() const override { return state_invisible ? 1 : 0; }
+    void ProcessCustomSyncFlag_CL(u8 flags) override;
 
     void UpdateCL() override;
     void shedule_Update(u32 dt) override;
@@ -137,10 +148,11 @@ private:
     float m_fly_around_distance;
     float m_fly_around_change_direction_time;
 
-    float get_current_detection_level() const { return m_current_detection_level; }
-    bool check_work_condition() const;
+    float get_current_detection_level() const { return m_detection.level; }
+    CEntityAlive* detection_target();
     void remove_pp_effector();
-    void update_detection();
+    void update_detection(SDetectionState& state, const CEntityAlive* target);
+    void update_local_detection();
 
     float get_detection_near_range_factor();
     float get_detection_far_range_factor();
@@ -148,7 +160,7 @@ private:
     float get_detection_far_range();
     float get_detection_speed_factor();
     float get_detection_success_level();
-    float get_post_process_factor() const;
+    float get_post_process_factor(float level) const;
 
 public:
 #ifdef DEBUG
@@ -189,6 +201,8 @@ public:
 
     virtual void on_die();
     virtual void on_hit(SHit* pHDS);
+    virtual void on_event(NET_Packet& P, u16 type) {}
+    virtual void remove_links(CObject* object) {}
 
     virtual void UpdateCL()
     {
@@ -274,8 +288,11 @@ public:
     void on_destroy() override;
     void on_die() override;
     void UpdateCL() override;
+    void on_event(NET_Packet& P, u16 type) override;
+    void remove_links(CObject* object) override;
 
 private:
+    void start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir);
     void select_state(SFlameElement* elem, EFlameState state);
     bool get_valid_flame_position(const CObject* target_object, Fvector& res_pos);
     void create_flame(const CObject* target_object);

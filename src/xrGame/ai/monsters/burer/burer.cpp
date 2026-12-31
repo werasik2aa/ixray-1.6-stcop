@@ -57,6 +57,15 @@ void CBurer::reinit()
 
 void CBurer::net_Destroy()
 {
+    StopGraviPrepare();
+    if (OnClient() && m_gravi_prepare_target != ALife::INVALID_OBJECT_ID)
+    {
+        CObject* object = Level().Objects.net_Find(m_gravi_prepare_target);
+        CActor* actor = object ? object->cast_actor() : nullptr;
+        if (actor)
+            actor->GetOrCreateComponent<TParticlesPlayer>()->StopParticles(particle_gravi_prepare, BI_NONE, true);
+    }
+    m_gravi_prepare_target = ALife::INVALID_OBJECT_ID;
     inherited::net_Destroy();
 }
 
@@ -76,14 +85,21 @@ void CBurer::reload(const char* section)
 
 void CBurer::ActivateShield()
 {
+    if (OnClient())
+        return;
+
     m_shield_active = true;
     m_shield_expire_time = Device.dwTimeGlobal + shield_time;
+    SyncShield();
 }
 
 void CBurer::DeactivateShield()
 {
+    const bool was_active = m_shield_active;
     m_shield_active = false;
     m_shield_expire_time = 0;
+    if (was_active && OnServer())
+        SyncShield();
 }
 
 CEntityAlive* CBurer::get_enemy()
@@ -377,18 +393,13 @@ void CBurer::CheckSpecParams(u32 spec_params)
 
 void CBurer::StaminaHit()
 {
-    if (GodMode())
-    {
+    if (OnClient())
         return;
-    }
 
-    CObject* current_entity = Level().CurrentControlEntity();
-    CActor* pActor = current_entity != nullptr ? current_entity->cast_actor() : nullptr;
-
-    if (pActor == nullptr)
-    {
+    CEntityAlive* enemy = get_enemy();
+    CActor* pActor = enemy ? enemy->cast_actor() : nullptr;
+    if (!pActor || (pActor == Actor() && GodMode()))
         return;
-    }
 
     CInventoryItem* active_item = pActor->inventory().ActiveItem();
     CWeapon* const active_weapon = active_item != nullptr ? active_item->cast_weapon() : nullptr;
@@ -789,8 +800,7 @@ void CBurer::UpdateCL()
         DeactivateShield();
     }
 
-    const bool process_server_logic = IsGameTypeSingle() || OnServer();
-    if (process_server_logic)
+    if (OnServer())
     {
         UpdateGraviObject();
     }
@@ -804,97 +814,55 @@ void CBurer::UpdateCL()
 
 void CBurer::StartGraviPrepare()
 {
-    const CEntityAlive* enemy = EnemyMan.get_enemy();
-    if (!enemy)
-    {
+    if (OnClient() || !Level().Server)
         return;
-    }
 
-    CEntityAlive* cast_enemy = const_cast<CEntityAlive*>(enemy);
-
-    CActor* pA = cast_enemy->cast_actor();
-    if (!pA)
-    {
+    CEntityAlive* enemy = get_enemy();
+    CActor* actor = enemy ? enemy->cast_actor() : nullptr;
+    if (!actor)
         return;
-    }
 
-    if (IsGameTypeSingle())
-    {
-        TParticlesPlayer* PPlayer = pA->GetOrCreateComponent<TParticlesPlayer>();
-        PPlayer->StartParticles(particle_gravi_prepare, Fvector().set(0.0f, 0.1f, 0.0f), pA->ID());
-    }
-    else
-    {
-        NET_Packet tmp_packet;
-        CGameObject::u_EventGen(tmp_packet, GE_BURER_GRAVI_PARTICLES, ID());
-        tmp_packet.w_u8(1);
-        tmp_packet.w_object_id(pA->ID());
-        Level().Server->SendBroadcast(BroadcastCID, tmp_packet, net_flags(true, true));
-    }
+    if (m_gravi_prepare_target == actor->ID())
+        return;
+
+    StopGraviPrepare();
+    m_gravi_prepare_target = actor->ID();
+
+    NET_Packet P;
+    u_EventGen(P, GE_BURER_GRAVI_PARTICLES, ID());
+    P.w_bool(true);
+    P.w_object_id(m_gravi_prepare_target);
+    Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
 }
 
 void CBurer::StopGraviPrepare()
 {
-    if (IsGameTypeSingle())
-    {
-        CActor* pA = Actor();
-        if (!pA)
-        {
-            return;
-        }
+    if (OnClient() || m_gravi_prepare_target == ALife::INVALID_OBJECT_ID)
+        return;
 
-        TParticlesPlayer* PPlayer = pA->GetOrCreateComponent<TParticlesPlayer>();
-        PPlayer->StopParticles(particle_gravi_prepare, BI_NONE, true);
-    }
-    else
-    {
-        const CEntityAlive* enemy = gravi_object.enemy;
-        if (!enemy)
-        {
-            return;
-        }
+    const ALife::_OBJECT_ID target = m_gravi_prepare_target;
+    m_gravi_prepare_target = ALife::INVALID_OBJECT_ID;
+    if (!Level().Server)
+        return;
 
-        CEntityAlive* cast_enemy = const_cast<CEntityAlive*>(enemy);
-
-        CActor* pA = cast_enemy->cast_actor();
-        if (!pA)
-        {
-            return;
-        }
-
-        NET_Packet tmp_packet;
-        CGameObject::u_EventGen(tmp_packet, GE_BURER_GRAVI_PARTICLES, ID());
-        tmp_packet.w_u8(0);
-        tmp_packet.w_object_id(pA->ID());
-        Level().Server->SendBroadcast(BroadcastCID, tmp_packet, net_flags(true, true));
-    }
+    NET_Packet P;
+    u_EventGen(P, GE_BURER_GRAVI_PARTICLES, ID());
+    P.w_bool(false);
+    P.w_object_id(target);
+    Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
 }
 
 void CBurer::Hit(SHit* pHDS)
 {
-    if (m_shield_active && pHDS->hit_type == ALife::eHitTypeFireWound && Device.dwFrame != last_hit_frame)
+    if (OnServer() && Level().Server && m_shield_active &&
+        pHDS->hit_type == ALife::eHitTypeFireWound && Device.dwFrame != last_hit_frame)
     {
-        if (IsGameTypeSingle())
-        {
-            // вычислить позицию и направленность партикла
-            Fmatrix pos;
-            TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-            PPlayer->MakeXFORM(this, pHDS->bone(), pHDS->dir, pHDS->p_in_bone_space, pos);
-            // установить particles
-            xr_shared_ptr<CParticlesObject> ps = Particles::Details::Create(particle_fire_shield, true);
-            ps->UpdateParent(pos, Fvector().set(0.f, 0.f, 0.f));
-            GamePersistent().ps_needtoplay.push_back(ps);
-        }
-        else if (IsGameTypeSingle())
-        {
-            NET_Packet tmp_packet;
-            CGameObject::u_EventGen(tmp_packet, GE_BURER_SHIELD_HIT, ID());
-            // tmp_packet.w_u8(0);
-            tmp_packet.w_u16(pHDS->bone());
-            tmp_packet.w_vec3(pHDS->dir);
-            tmp_packet.w_vec3(pHDS->p_in_bone_space);
-            Level().Server->SendBroadcast(BroadcastCID, tmp_packet, net_flags(true, true));
-        }
+        NET_Packet P;
+        u_EventGen(P, GE_BURER_SHIELD_HIT, ID());
+        P.w_u16(pHDS->bone());
+        P.w_vec3(pHDS->dir);
+        P.w_vec3(pHDS->p_in_bone_space);
+        Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
     }
     bool IsGaussHit = EngineExternal()[EEngineExternalGame::EnableBurerShieldPenetrationWithGauss] && pHDS->hit_type == ALife::eHitTypeFireWound && pHDS->armor_piercing > shield_penetration_border;
     if (!m_shield_active || IsGaussHit)
@@ -911,6 +879,7 @@ void CBurer::Hit(SHit* pHDS)
 
 void CBurer::Die(CObject* who)
 {
+    StopGraviPrepare();
     inherited::Die(who);
 
     if (com_man().ta_is_active())
@@ -925,6 +894,14 @@ void CBurer::net_Relcase(CObject* O)
 {
     inherited::net_Relcase(O);
 
+    if (gravi_object.enemy == O)
+    {
+        gravi_object.deactivate();
+        gravi_object.enemy = nullptr;
+    }
+    if (O && m_gravi_prepare_target == O->ID())
+        m_gravi_prepare_target = ALife::INVALID_OBJECT_ID;
+
     TTelekinesis::remove_links(O);
 }
 
@@ -932,102 +909,90 @@ void CBurer::OnEvent(NET_Packet& P, u16 type)
 {
     inherited::OnEvent(P, type);
 
+    if (g_dedicated_server)
+        return;
+
     switch (type)
     {
-        case GE_BURER_GRAVI_PARTICLES:
-        {
-            ALife::_OBJECT_ID target;
-            u8 start_particles;
-            P.r_u8(start_particles);
-            target = P.r_object_id();
-
-            CObject* obj = Level().Objects.net_Find(target);
-            if (!obj)
-            {
-                break;
-            }
-
-            CActor* pA = obj->cast_actor();
-            if (!pA)
-            {
-                break;
-            }
-
-            if (start_particles == 1)
-            {
-                TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-                PPlayer->StartParticles(particle_gravi_prepare, Fvector().set(0.0f, 0.1f, 0.0f), pA->ID());
-            }
-            else
-            {
-                if (Actor())
-                {
-                    TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-                    PPlayer->StopParticles(particle_gravi_prepare, BI_NONE, true);
-                }
-            }
-
+    case GE_BURER_GRAVI_PARTICLES:
+    {
+        if (P.r_elapsed() != sizeof(u8) + sizeof(ALife::_OBJECT_ID))
             break;
-        }
-        case GE_BURER_GRAVI_WAVE:
-        {
-            ALife::_OBJECT_ID target;
-            target = P.r_object_id();
 
-            if (OnServer())
-            {
-                break;
-            }
-
-            CObject* obj = Level().Objects.net_Find(target);
-            if (!obj)
-            {
-                break;
-            }
-
-            CEntityAlive* entity = obj->cast_entity_alive();
-            if (!entity)
-            {
-                break;
-            }
-
-            Fvector from_pos;
-            Fvector target_pos;
-            from_pos = Position();
-            from_pos.y += 0.5f;
-            target_pos = entity->Position();
-            target_pos.y += 0.5f;
-            gravi_object.activate(entity, from_pos, target_pos);
+        const bool start = P.r_bool();
+        const ALife::_OBJECT_ID target = P.r_object_id();
+        CObject* object = Level().Objects.net_Find(target);
+        CActor* actor = object ? object->cast_actor() : nullptr;
+        if (!actor)
             break;
-        }
-        case GE_BURER_SHIELD:
-        {
-            TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-            PPlayer->StartParticles(shield_keep_particle, Fvector().set(0, 1, 0), ID(), -1, true);
-            break;
-        }
-        case GE_BURER_SHIELD_HIT:
-        {
-            u16 bone;
-            Fvector dir;
-            Fvector p_in_bone_space;
-            P.r_u16(bone);
-            P.r_vec3(dir);
-            P.r_vec3(p_in_bone_space);
 
-            // вычислить позицию и направленность партикла
-            if (bone)
-            {
-                Fmatrix pos;
-                TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-                PPlayer->MakeXFORM(this, bone, dir, p_in_bone_space, pos);
-                // установить particles
-                xr_shared_ptr<CParticlesObject> ps = Particles::Details::Create(particle_fire_shield, true);
-                ps->UpdateParent(pos, Fvector().set(0.f, 0.f, 0.f));
-                GamePersistent().ps_needtoplay.push_back(ps);
-            }
-        }
+        TParticlesPlayer* particles = actor->GetOrCreateComponent<TParticlesPlayer>();
+        if (start)
+            particles->StartParticles(particle_gravi_prepare, Fvector().set(0.f, 0.1f, 0.f), actor->ID());
+        else
+            particles->StopParticles(particle_gravi_prepare, BI_NONE, true);
+
+        if (OnClient())
+            m_gravi_prepare_target = start ? target : ALife::INVALID_OBJECT_ID;
+        break;
     }
+    case GE_BURER_GRAVI_WAVE:
+    {
+        if (OnServer() || P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + 2 * sizeof(Fvector))
+            break;
+
+        const ALife::_OBJECT_ID target = P.r_object_id();
+        Fvector from_pos, target_pos;
+        P.r_vec3(from_pos);
+        P.r_vec3(target_pos);
+        CObject* object = Level().Objects.net_Find(target);
+        CEntityAlive* enemy = object ? object->cast_entity_alive() : nullptr;
+        if (enemy && _valid(from_pos) && _valid(target_pos))
+            gravi_object.activate(enemy, from_pos, target_pos);
+        break;
+    }
+    case GE_BURER_SHIELD:
+    {
+        if (P.r_elapsed() != sizeof(u8))
+            break;
+
+        const bool active = P.r_bool();
+        if (OnClient())
+            m_shield_active = active;
+        if (!shield_keep_particle)
+            break;
+
+        TParticlesPlayer* particles = GetOrCreateComponent<TParticlesPlayer>();
+        if (active)
+            particles->StartParticles(shield_keep_particle, Fvector().set(0, 1, 0), ID(), -1, true);
+        else
+            particles->StopParticles(shield_keep_particle, BI_NONE, true);
+        break;
+    }
+    case GE_BURER_SHIELD_HIT:
+    {
+        if (P.r_elapsed() != sizeof(u16) + 2 * sizeof(Fvector))
+            break;
+
+        const u16 bone = P.r_u16();
+        Fvector dir, p_in_bone_space;
+        P.r_vec3(dir);
+        P.r_vec3(p_in_bone_space);
+
+        IKinematics* skeleton = Visual() ? Visual()->dcast_PKinematics() : nullptr;
+        if (!skeleton || bone >= skeleton->LL_BoneCount() || !_valid(dir) || !_valid(p_in_bone_space))
+            break;
+
+        Fmatrix pos;
+        TParticlesPlayer* particles = GetOrCreateComponent<TParticlesPlayer>();
+        particles->MakeXFORM(this, bone, dir, p_in_bone_space, pos);
+        xr_shared_ptr<CParticlesObject> ps = Particles::Details::Create(particle_fire_shield, true);
+        ps->UpdateParent(pos, Fvector().set(0.f, 0.f, 0.f));
+        GamePersistent().ps_needtoplay.push_back(ps);
+        break;
+    }
+    }
+
 }
 
 #ifdef DEBUG
@@ -1047,27 +1012,34 @@ CBaseMonster::SDebugInfo CBurer::show_debug_info()
 }
 #endif
 
-void CBurer::StartGraviMP()
+void CBurer::StartGravi()
 {
-    Fvector from_pos;
-    Fvector target_pos;
-    from_pos = Position();
+    if (OnClient() || !Level().Server || !EnemyMan.get_enemy())
+        return;
+
+    Fvector from_pos = Position();
+    Fvector target_pos = EnemyMan.GetTrackingPosition();
     from_pos.y += 0.5f;
-    target_pos = EnemyMan.GetTrackingPosition();
     target_pos.y += 0.5f;
     gravi_object.activate(EnemyMan.get_enemy(), from_pos, target_pos);
 
-    NET_Packet tmp_packet;
-    CGameObject::u_EventGen(tmp_packet, GE_BURER_GRAVI_WAVE, ID());
-    tmp_packet.w_object_id(EnemyMan.get_enemy()->ID());
-    Level().Server->SendBroadcast(BroadcastCID, tmp_packet, net_flags(true, true));
+    NET_Packet P;
+    u_EventGen(P, GE_BURER_GRAVI_WAVE, ID());
+    P.w_object_id(EnemyMan.get_enemy()->ID());
+    P.w_vec3(from_pos);
+    P.w_vec3(target_pos);
+    Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
 }
 
-void CBurer::shieldParticlesMP()
+void CBurer::SyncShield()
 {
-    NET_Packet tmp_packet;
-    CGameObject::u_EventGen(tmp_packet, GE_BURER_SHIELD, ID());
-    Level().Server->SendBroadcast(BroadcastCID, tmp_packet, net_flags(true, true));
+    if (OnClient() || !Level().Server)
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_BURER_SHIELD, ID());
+    P.w_bool(m_shield_active);
+    Level().Server->SendBroadcast(BroadcastCID, P, net_flags(true, true));
 }
 
 void CBurer::face_enemy()
@@ -1089,9 +1061,9 @@ void CBurer::face_enemy()
     set_action(ACT_STAND_IDLE);
 }
 
-bool actor_is_reloading_weapon()
+bool actor_is_reloading_weapon(const CEntityAlive* enemy)
 {
-    CActor* pActor = Actor();
+    CActor* pActor = enemy ? const_cast<CEntityAlive*>(enemy)->cast_actor() : nullptr;
 
     if (pActor == nullptr)
     {

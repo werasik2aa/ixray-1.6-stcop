@@ -345,6 +345,8 @@ void CAI_Rat::net_Export(NET_Packet& P)
 void CAI_Rat::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
+    if (P.r_elapsed() < 2 * sizeof(u16) + 2 * sizeof(float) + sizeof(u8))
+        return;
     const GameGraph::_GRAPH_ID vertex = P.r_u16();
     P.r_u16();
     P.r_float();
@@ -352,6 +354,20 @@ void CAI_Rat::net_Import(NET_Packet& P)
     if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
         ai_location().game_vertex(vertex);
 
+    // The inventory item payload already carries the rat's physics state.
+    SPHNetState::mask_num_items itemMask;
+    itemMask.common = P.r_u8();
+    if (itemMask.common)
+    {
+        u32 required = 13 * sizeof(float) + sizeof(u8);
+        if (!(itemMask.mask & SPHNetState::inventory_item_angular_null))
+            required += sizeof(Fvector);
+        if (!(itemMask.mask & SPHNetState::inventory_item_linear_null))
+            required += sizeof(Fvector);
+        if (P.r_elapsed() < required)
+            return;
+    }
+    P.r_seek(P.r_tell() - sizeof(u8));
     CEatableItem::net_Import(P);
 }
 
@@ -385,11 +401,14 @@ void CAI_Rat::CreateSkeleton(){
 
 void CAI_Rat::shedule_Update(u32 dt)
 {
-    if (CMonsterSquad* squad = monster_squad().get_squad(this))
+    if (OnServer())
     {
-        CEntity* leader = squad->GetLeader();
-        if (!leader || !leader->g_Alive())
-            squad->SetLeader(this);
+        if (CMonsterSquad* squad = monster_squad().get_squad(this))
+        {
+            CEntity* leader = squad->GetLeader();
+            if (!leader || !leader->g_Alive())
+                squad->SetLeader(this);
+        }
     }
     inherited::shedule_Update(dt);
 }
@@ -413,6 +432,9 @@ void CAI_Rat::UpdateCL()
     if (!Useful()) {
         inherited::UpdateCL();
         Exec_Look(Device.fTimeDelta);
+
+        if (OnClient())
+            return;
 
         CMonsterSquad *squad = monster_squad().get_squad(this);
 

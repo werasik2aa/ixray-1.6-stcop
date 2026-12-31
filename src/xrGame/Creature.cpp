@@ -3,6 +3,10 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
+#include <limits>
+#include "xrMessages.h"
+#include "../xrServerEntities/PHSynchronize.h"
+#include "../xrPhysics/PhysicsShell.h"
 #include "../xrEngine/MonsterLogicTelemetry.h"
 #include "pch_script.h"
 #include "ai_debug.h"
@@ -223,47 +227,275 @@ void CCreature::net_Export(NET_Packet& P) // export to server
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type != M_CL_UPDATE_OBJECTS)
+        return;
+
+    P.w_u32(movement().level_dest_vertex_id());
+    P.w_u16(movement().game_dest_vertex_id());
+    P.w_u32(ai_location().level_vertex_id());
+    P.w_u16(ai_location().game_vertex_id());
+
+    u16 count = 0;
+    if (OnServer() && !g_Alive() && !cast_inventory_item() && !H_Parent() && PPhysicsShell() && PPhysicsShell()->isActive())
+        count = PHGetSyncItemsNumber();
+    if (count > CSE_ALifeCreatureActor::MaxDeadBodyBones)
+        count = 0;
+
+    P.w_u16(count);
+    if (!count)
+        return;
+
+    xr_vector<SPHNetState> states(count);
+    Fvector min, max;
+    min.set(flt_max, flt_max, flt_max);
+    max.set(-flt_max, -flt_max, -flt_max);
+
+    for (u16 i = 0; i < count; ++i)
+    {
+        CPHSynchronize* sync = PHGetSyncItem(i);
+        R_ASSERT(sync);
+        sync->get_State(states[i]);
+
+        Fvector projected;
+        projected.mad(states[i].position, states[i].linear_vel, 0.1f);
+        min.min(states[i].position);
+        min.min(projected);
+        max.max(states[i].position);
+        max.max(projected);
+    }
+
+    const float padding = std::max(0.01f,
+        std::max(min.magnitude(), max.magnitude()) * std::numeric_limits<float>::epsilon());
+    min.sub(padding);
+    max.add(padding);
+    P.w_u8(CSE_ALifeCreatureActor::DeadBodyBoneSize);
+    P.w_vec3(min);
+    P.w_vec3(max);
+
+    for (const SPHNetState& state : states)
+    {
+        Fvector projected;
+        projected.mad(state.position, state.linear_vel, 0.1f);
+        P.w_float_q8(state.position.x, min.x, max.x);
+        P.w_float_q8(state.position.y, min.y, max.y);
+        P.w_float_q8(state.position.z, min.z, max.z);
+        P.w_float_q8(state.quaternion.x, -1.f, 1.f);
+        P.w_float_q8(state.quaternion.y, -1.f, 1.f);
+        P.w_float_q8(state.quaternion.z, -1.f, 1.f);
+        P.w_float_q8(state.quaternion.w, -1.f, 1.f);
+        P.w_float_q8(projected.x, min.x, max.x);
+        P.w_float_q8(projected.y, min.y, max.y);
+        P.w_float_q8(projected.z, min.z, max.z);
+    }
 }
 
 void CCreature::net_Import(NET_Packet& P)
 {
     R_ASSERT(Remote());
-    net_update N;
 
-    u8 flags;
-
-    float health;
-    P.r_float(health);
-    N.fHealth = health;
-
-    P.r_u32(N.dwTimeStamp);
-    P.r_u8(flags);
-    P.r_vec3(N.p_pos);
-    P.r_float /*r_angle8*/ (N.o_model);
-    P.r_float /*r_angle8*/ (N.o_torso.yaw);
-    P.r_float /*r_angle8*/ (N.o_torso.pitch);
-    P.r_float /*r_angle8*/ (N.o_torso.roll);
-
-    id_Team = P.r_u8();
-    id_Squad = P.r_u8();
-    id_Group = P.r_u8();
-
-    if (NET.empty() || s32(N.dwTimeStamp - NET.back().dwTimeStamp) > 0)
+    if (P.r_elapsed() < 2 * sizeof(u32) + sizeof(u8) + sizeof(Fvector) + 4 * sizeof(float) + 3 * sizeof(u8))
     {
-        SetfHealth(health);
+        P.r_seek(P.r_tell() + P.r_elapsed());
+        return;
+    }
+
+    net_update N;
+    N.fHealth = P.r_float();
+    P.r_u32(N.dwTimeStamp);
+    P.r_u8(); // CSE flags
+    P.r_vec3(N.p_pos);
+    P.r_float(N.o_model);
+    P.r_float(N.o_torso.yaw);
+    P.r_float(N.o_torso.pitch);
+    P.r_float(N.o_torso.roll);
+
+    const u8 team = P.r_u8();
+    const u8 squad = P.r_u8();
+    const u8 group = P.r_u8();
+    if (!_valid(N.fHealth) || !_valid(N.p_pos) || !_valid(N.o_model) ||
+        !_valid(N.o_torso.yaw) || !_valid(N.o_torso.pitch) || !_valid(N.o_torso.roll) ||
+        (!NET.empty() && s32(N.dwTimeStamp - NET.back().dwTimeStamp) < 0))
+    {
+        P.r_seek(P.r_tell() + P.r_elapsed());
+        return;
+    }
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+
+    m_net_bones.clear();
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+    {
+        if (OnServer() || P.r_elapsed() < 2 * sizeof(u32) + 3 * sizeof(u16))
+        {
+            P.r_seek(P.r_tell() + P.r_elapsed());
+            return;
+        }
+
+        const u32 level_dest = P.r_u32();
+        const GameGraph::_GRAPH_ID game_dest = P.r_u16();
+        const u32 level_vertex = P.r_u32();
+        const GameGraph::_GRAPH_ID game_vertex = P.r_u16();
+        const u16 count = P.r_u16();
+
+        if (count)
+        {
+            const u32 bodySize = CSE_ALifeCreatureActor::DeadBodyBoundsSize +
+                u32(count) * CSE_ALifeCreatureActor::DeadBodyBoneSize;
+            if (N.fHealth > 0.f || count > CSE_ALifeCreatureActor::MaxDeadBodyBones ||
+                P.r_elapsed() < sizeof(u8) + bodySize || P.r_u8() != CSE_ALifeCreatureActor::DeadBodyBoneSize)
+            {
+                P.r_seek(P.r_tell() + P.r_elapsed());
+                return;
+            }
+
+            Fvector min, max;
+            P.r_vec3(min);
+            P.r_vec3(max);
+            if (!_valid(min) || !_valid(max) || min.x >= max.x || min.y >= max.y || min.z >= max.z)
+            {
+                P.r_seek(P.r_tell() + P.r_elapsed());
+                return;
+            }
+
+            m_net_bones.resize(count);
+            for (SPHNetState& state : m_net_bones)
+            {
+                P.r_float_q8(state.position.x, min.x, max.x);
+                P.r_float_q8(state.position.y, min.y, max.y);
+                P.r_float_q8(state.position.z, min.z, max.z);
+                P.r_float_q8(state.quaternion.x, -1.f, 1.f);
+                P.r_float_q8(state.quaternion.y, -1.f, 1.f);
+                P.r_float_q8(state.quaternion.z, -1.f, 1.f);
+                P.r_float_q8(state.quaternion.w, -1.f, 1.f);
+                P.r_float_q8(state.linear_vel.x, min.x, max.x);
+                P.r_float_q8(state.linear_vel.y, min.y, max.y);
+                P.r_float_q8(state.linear_vel.z, min.z, max.z);
+                state.linear_vel.sub(state.position).mul(10.f);
+                state.quaternion.normalize();
+                state.previous_quaternion = state.quaternion;
+                state.previous_position = state.position;
+                state.enabled = true;
+            }
+        }
+
+        if (N.fHealth > 0.f && UsedAI_Locations())
+        {
+            if (ai().get_level_graph() && ai().level_graph().valid_vertex_id(level_vertex))
+                ai_location().level_vertex(level_vertex);
+            if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(game_vertex))
+                ai_location().game_vertex(game_vertex);
+            if (ai().get_level_graph() && ai().level_graph().valid_vertex_id(level_dest) &&
+                movement().restrictions().accessible(level_dest))
+                movement().set_level_dest_vertex(level_dest);
+            if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(game_dest))
+                movement().set_game_dest_vertex(game_dest);
+        }
+    }
+
+    if (registered_member())
+    {
+        if (g_Alive())
+            ChangeTeam(team, squad, group);
+    }
+    else
+    {
+        id_Team = team;
+        id_Squad = squad;
+        id_Group = group;
+    }
+    SetfHealth(N.fHealth);
+
+    if (!g_Alive())
+    {
+        if (!AlreadyDie())
+            set_death_time();
+        NET.clear();
+        NET.push_back(N); // Preserve the last timestamp without moving the corpse.
+        NET_WasInterpolating = false;
+
+        if (!m_net_bones.empty())
+        {
+            Level().AddObject_To_Objects4CrPr(this);
+            CrPr_SetActivated(false);
+            CrPr_SetActivationStep(0);
+        }
+    }
+    else if (NET.empty() || N.dwTimeStamp != NET.back().dwTimeStamp)
+    {
         NET.push_back(N);
         if (NET.size() > 5)
             NET.pop_front();
         NET_WasInterpolating = true;
     }
-    else if (N.dwTimeStamp == NET.back().dwTimeStamp)
-    {
-        SetfHealth(health);
+    else
         NET.back() = N;
-    }
 
     setVisible(true);
     setEnabled(true);
+}
+
+void CCreature::PH_B_CrPr()
+{
+    if (CrPr_IsActivated() || CrPr_GetActivationStep() > physics_world()->StepsNum() ||
+        OnServer() || Local() || g_Alive() || !PPhysicsShell() || !PPhysicsShell()->isActive() ||
+        m_net_bones.empty() || PHGetSyncItemsNumber() != m_net_bones.size())
+        return;
+
+    CrPr_SetActivated(true);
+    PHUnFreeze();
+
+    for (u16 i = 0; i < m_net_bones.size(); ++i)
+    {
+        CPHSynchronize* sync = PHGetSyncItem(i);
+        R_ASSERT(sync);
+        SPHNetState state;
+        sync->get_State(state);
+        const SPHNetState& received = m_net_bones[i];
+        state.position = received.position;
+        state.previous_position = received.previous_position;
+        state.quaternion = received.quaternion;
+        state.previous_quaternion = received.previous_quaternion;
+        state.linear_vel = received.linear_vel;
+        state.enabled = true;
+        sync->set_State(state);
+    }
+}
+
+void CCreature::PH_I_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_bones.empty())
+        return;
+
+    if (Level().InterpolationDisabled() || PHGetSyncItemsNumber() != m_net_bones.size())
+    {
+        m_net_bones.clear();
+        CrPr_SetActivated(false);
+        return;
+    }
+
+    for (u16 i = 0; i < m_net_bones.size(); ++i)
+        PHGetSyncItem(i)->get_State(m_net_bones[i]);
+}
+
+void CCreature::PH_A_CrPr()
+{
+    if (!CrPr_IsActivated() || m_net_bones.empty())
+        return;
+
+    if (PHGetSyncItemsNumber() == m_net_bones.size())
+    {
+        for (u16 i = 0; i < m_net_bones.size(); ++i)
+            PHGetSyncItem(i)->set_State(m_net_bones[i]);
+    }
+
+    m_net_bones.clear();
+    CrPr_SetActivated(false);
 }
 
 void CCreature::shedule_Update(u32 DT)
@@ -274,7 +506,7 @@ void CCreature::shedule_Update(u32 DT)
     VERIFY(_valid(Position()));
     u32 dwTimeCL = Level().timeServer()-NET_Latency;
 
-    while ((NET.size()>2) && (NET[1].dwTimeStamp<dwTimeCL))
+    while (NET.size() > 2 && s32(dwTimeCL - NET[1].dwTimeStamp) >= 0)
         NET.pop_front();
 
     float dt = float(DT)/1000.f;
@@ -298,10 +530,7 @@ void CCreature::shedule_Update(u32 DT)
     m_dwCurrentTime = Device.dwTimeGlobal;
 
     VERIFY(_valid(Position()));
-    if (Remote())
-    {
-    }
-    else
+    if (OnServer() && Local())
     {
         // here is monster AI call
         m_fTimeUpdateDelta = dt;
@@ -399,7 +628,7 @@ void CCreature::UpdateCL()
     else
         update_sound_player();
 
-    if (NET.empty())
+    if (NET.empty() || !g_Alive())
     {
         update_animation_movement_controller();
         return;
@@ -410,7 +639,7 @@ void CCreature::UpdateCL()
     // distinguish interpolation/extrapolation
     u32 dwTime = Level().timeServer()-NET_Latency;
     net_update& N = NET.back();
-    if ((dwTime > N.dwTimeStamp) || (NET.size() < 2))
+    if (s32(dwTime - N.dwTimeStamp) > 0 || NET.size() < 2)
     {
         // BAD.	extrapolation
         NET_Last = N;
@@ -424,7 +653,8 @@ void CCreature::UpdateCL()
         int select = -1;
         for (u32 id=0; id<NET.size()-1; ++id)
         {
-            if ((NET[id].dwTimeStamp<=dwTime)&&(dwTime<=NET[id+1].dwTimeStamp)) select=id;
+            if (s32(dwTime - NET[id].dwTimeStamp) >= 0 && s32(NET[id+1].dwTimeStamp - dwTime) >= 0)
+                select = id;
         }
         if (select>=0)
         {
@@ -456,7 +686,7 @@ void CCreature::UpdateCL()
                 animation_movement()->DBG_verify_position_not_chaged();
 #endif
 
-    if (Local() && g_Alive()) {
+    if (OnServer() && Local() && g_Alive()) {
 #pragma todo("Dima to All : this is FAKE, network is not supported here!")
 
         UpdatePositionAnimation();
@@ -645,6 +875,8 @@ void CCreature::Die(CObject* who)
 
 bool CCreature::net_Spawn(CSE_Abstract* DC)
 {
+    NET.clear();
+    m_net_bones.clear();
     memory().reload(*cNameSect());
     memory().reinit();
 
@@ -757,6 +989,8 @@ void CCreature::OnEvent(NET_Packet& P, u16 type)
 
 void CCreature::net_Destroy()
 {
+    NET.clear();
+    m_net_bones.clear();
     inherited::net_Destroy();
     CScriptEntity::net_Destroy();
     if (m_sound_player != nullptr)

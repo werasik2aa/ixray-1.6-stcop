@@ -16,6 +16,7 @@ class CStateBloodsuckerVampireExecute : public CState<_Object> {
     u32 time_vampire_started;
 
     bool m_effector_activated;
+    bool m_vampire_started = false;
 
 public:
                         CStateBloodsuckerVampireExecute(_Object *obj) : inherited(obj) {}
@@ -34,7 +35,6 @@ private:
             void execute_vampire_hit();
 
             void look_head();
-            void show_hud();
             void cleanup();
 };
 
@@ -61,18 +61,20 @@ TEMPLATE_SPECIALIZATION
 void CStateBloodsuckerVampireExecuteAbstract::initialize()
 {
     inherited::initialize();
-    CActor* actor = nullptr;
-    if (IsGameTypeSingle())
-        this->object->CControlledActor::install();
-    else
-    {
-        CEntityAlive* enemy = const_cast<CEntityAlive*>(this->object->EnemyMan.get_enemy());
-        actor = enemy != nullptr ? enemy->cast_actor() : nullptr;
-        if (actor)
-            this->object->CControlledActor::install(actor);
-        else
-            return;
-    }
+    m_action = eActionCompleted;
+    m_effector_activated = false;
+    m_vampire_started = false;
+    if (OnClient())
+        return;
+
+    CEntityAlive* enemy = const_cast<CEntityAlive*>(this->object->EnemyMan.get_enemy());
+    CActor* actor = enemy ? enemy->cast_actor() : nullptr;
+    if (!actor || !actor->g_Alive() || actor->IsInCar() || actor->input_external_handler_installed() ||
+        (g_dedicated_server && actor == Actor()))
+        return;
+
+    this->object->CControlledActor::install(actor);
+    m_vampire_started = true;
     look_head();
 
     m_action = eActionPrepare;
@@ -83,33 +85,16 @@ void CStateBloodsuckerVampireExecuteAbstract::initialize()
     this->object->m_hits_before_vampire = 0;
     this->object->m_sufficient_hits_before_vampire_random = -1 + (rand()%3);
 
-    if (IsGameTypeSingle())
-    {
-        HUD().SetRenderable(false);
-        NET_Packet P;
-        Actor()->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, Actor()->ID());
-        P.w_u16(INV_STATE_BLOCK_ALL);
-        P.w_u8(u8(true));
-        Actor()->u_EventSend(P);
-
-        Actor()->set_inventory_disabled(true);
-        Actor()->set_pda_disabled(true);
-
-        if (Actor()->HudAnimator()->IsAnyAnimatorActive())
-        {
-            Actor()->HudAnimator()->StopGetAnimator();
-        }
-    }
-    else
-    {
-        this->object->sendToStartVampire(actor);
-    }
+    this->object->sendToStartVampire(actor);
     m_effector_activated = false;
 }
 
 TEMPLATE_SPECIALIZATION
 void CStateBloodsuckerVampireExecuteAbstract::execute()
 {
+    if (OnClient() || m_action == eActionCompleted)
+        return;
+
     if (!this->object->CControlledActor::is_turning() && !m_effector_activated) {
         this->object->ActivateVampireEffector();
         m_effector_activated = true;
@@ -169,35 +154,15 @@ void CStateBloodsuckerVampireExecuteAbstract::execute()
 }
 
 TEMPLATE_SPECIALIZATION
-void CStateBloodsuckerVampireExecuteAbstract::show_hud()
-{
-    HUD().SetRenderable(true);
-    NET_Packet P;
-
-    Actor()->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, Actor()->ID());
-    P.w_u16(INV_STATE_BLOCK_ALL);
-    P.w_u8(u8(false));
-    Actor()->u_EventSend(P);
-}
-
-TEMPLATE_SPECIALIZATION
 void CStateBloodsuckerVampireExecuteAbstract::cleanup()
 {
-    if (IsGameTypeSingle())
-    {
-        Actor()->set_inventory_disabled(false);
-        Actor()->set_pda_disabled(false);
-    }
-    else
-        this->object->sendToStopVampire();
+    if (OnClient() || !m_vampire_started)
+        return;
+
+    m_vampire_started = false;
+    this->object->sendToStopVampire();
     if (this->object->com_man().ta_is_active())
         this->object->com_man().ta_deactivate();
-
-    if (this->object->CControlledActor::is_controlling())
-        this->object->CControlledActor::release();
-
-    if (IsGameTypeSingle())
-        show_hud();
 }
 
 TEMPLATE_SPECIALIZATION
@@ -218,6 +183,9 @@ TEMPLATE_SPECIALIZATION
 bool CStateBloodsuckerVampireExecuteAbstract::check_start_conditions()
 {
     const CEntityAlive *enemy = this->object->EnemyMan.get_enemy();
+    if (OnClient() || !enemy || !enemy->g_Alive())
+        return false;
+
 
     // проверить дистанцию
 // 	float dist		= this->object->MeleeChecker.distance_to_enemy	(enemy);
@@ -257,7 +225,7 @@ bool CStateBloodsuckerVampireExecuteAbstract::check_start_conditions()
 
     // The vampire attack takes control of the actor and must never pull him
     // out of a car. Regular melee attacks can still damage the car.
-    if (actor->IsInCar())
+    if (actor->IsInCar() || (g_dedicated_server && actor == Actor()))
         return false;
 
     if (actor->input_external_handler_installed())

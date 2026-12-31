@@ -10,6 +10,7 @@
 #include "../../../restricted_object.h"
 #include "../../../Actor.h"
 #include "../../../ActorEffector.h"
+#include "../../../xrServer.h"
 #include "../ai_monster_effector.h"
 
 CFlamePoltergeist::CFlamePoltergeist(CPoltergeist *polter) : inherited(polter)
@@ -82,35 +83,81 @@ void CFlamePoltergeist::load(const char* section)
     m_time_flame_started = 0;
 }
 
-void CFlamePoltergeist::create_flame(const CObject *target_object)
+void CFlamePoltergeist::create_flame(const CObject* target_object)
 {
+    if (OnClient() || !target_object)
+        return;
+
     Fvector position;
-    if (!get_valid_flame_position(target_object, position)) return;
+    if (!get_valid_flame_position(target_object, position))
+        return;
 
-    SFlameElement *element = new SFlameElement();
+    Fvector direction;
+    direction.sub(get_head_position(const_cast<CObject*>(target_object)), position);
+    if (direction.square_magnitude() <= EPS_S)
+        return;
+    direction.normalize();
 
+    start_flame(target_object, position, direction);
+    m_time_flame_started = time();
+
+    if (Level().Server)
+    {
+        NET_Packet P;
+        poltergeist->u_EventGen(P, GE_POLTERGEIST_FLAME, poltergeist->ID());
+        P.w_vec3(position);
+        P.w_vec3(direction);
+        IClient* host = Level().Server->GetServerClient();
+        Level().Server->SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+    }
+}
+
+void CFlamePoltergeist::start_flame(const CObject* target_object, const Fvector& position, const Fvector& target_dir)
+{
+    SFlameElement* element = new SFlameElement();
     element->position = position;
     element->target_object = target_object;
-    element->time_started = time();
-    element->sound.clone(m_sound, st_Effect,SOUND_TYPE_WORLD);
-    element->sound.play_at_pos(poltergeist,element->position);
-    element->particles_object = 0;
+    element->target_dir = target_dir;
+    if (!g_dedicated_server)
+    {
+        element->sound.clone(m_sound, st_Effect, SOUND_TYPE_WORLD);
+        element->sound.play_at_pos(poltergeist, position);
+    }
+    element->particles_object = nullptr;
     element->time_last_hit = 0;
-
-    Fvector target_point = get_head_position(const_cast<CObject*>(target_object));
-    element->target_dir.sub(target_point, element->position);
-    element->target_dir.normalize();
-
     m_flames.push_back(element);
     select_state(element, ePrepare);
+}
 
-    m_time_flame_started = time();
+void CFlamePoltergeist::on_event(NET_Packet& P, u16 type)
+{
+    if (!OnClient() || type != GE_POLTERGEIST_FLAME || P.r_elapsed() != 2 * sizeof(Fvector) ||
+        !poltergeist->g_Alive() || m_flames.size() >= m_count)
+        return;
+
+    Fvector position, direction;
+    P.r_vec3(position);
+    P.r_vec3(direction);
+    if (!_valid(position) || !_valid(direction) || !fsimilar(direction.square_magnitude(), 1.f, 0.01f))
+        return;
+
+    start_flame(nullptr, position, direction);
+}
+
+void CFlamePoltergeist::remove_links(CObject* object)
+{
+    for (SFlameElement* elem : m_flames)
+        if (elem && elem->target_object == object)
+            elem->target_object = nullptr;
 }
 
 void CFlamePoltergeist::select_state(SFlameElement *elem, EFlameState state)
 {
     elem->state = state;
     elem->time_started = time();
+
+    if (g_dedicated_server)
+        return;
 
     switch (elem->state) {
     case ePrepare:
@@ -132,13 +179,6 @@ void CFlamePoltergeist::select_state(SFlameElement *elem, EFlameState state)
     }
 }
 
-struct remove_predicate {
-    bool operator() (CFlamePoltergeist::SFlameElement *element) {
-        return (!element);
-    }
-};
-
-
 void CFlamePoltergeist::update_schedule()
 {
     inherited::update_schedule();
@@ -158,7 +198,8 @@ void CFlamePoltergeist::update_schedule()
             else {
 
                 // check if we need test hit to enemy
-                if (elem->time_last_hit + m_hit_delay < time()) {
+                if (OnServer() && elem->target_object && !elem->target_object->getDestroy() &&
+                    elem->time_last_hit + m_hit_delay < time()) {
                     // test hit
                     collide::rq_result rq;
                     if (Level().ObjectSpace.RayPick(elem->position, elem->target_dir, m_length, collide::rqtBoth, rq, nullptr)) {
@@ -196,18 +237,15 @@ void CFlamePoltergeist::update_schedule()
     // remove all flames in state stop
 
     // удалить все элементы, выполнение которых закончено
-    m_flames.erase(
-        std::remove_if(
-            m_flames.begin(),
-            m_flames.end(),
-            remove_predicate()
-        ),
-        m_flames.end()
-    );
+    m_flames.erase(std::remove(m_flames.begin(), m_flames.end(), nullptr), m_flames.end());
+
+    if (OnClient())
+        return;
 
     bool const detected = poltergeist->get_current_detection_level() >= poltergeist->get_detection_success_level();
 
-    CEntityAlive const* enemy = Actor();
+    CObject* target = Level().Objects.net_Find(poltergeist->m_detection.target);
+    const CActor* enemy = target ? target->cast_actor() : nullptr;
     // check if we can create another flame
     if (poltergeist->g_Alive() &&
          enemy &&

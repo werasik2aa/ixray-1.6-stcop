@@ -155,6 +155,10 @@ enum {
     GE_STALKER_ANIMATION,
     GE_OBJECT_DESTROY = 72, // server to client: bool permanent (true = remove CSE, false = offline)
 
+    GE_PSYDOG_PHANTOM_APPEAR = 85,
+    GE_POLTERGEIST_FLAME = 86,
+    GE_MONSTER_HIT_EFFECT = 87,
+
     GE_FORCEDWORD = u32(-1)
 };
 

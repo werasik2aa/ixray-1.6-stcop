@@ -54,21 +54,14 @@ void CStateBurerShield<Object>::execute()
     {
         m_started = true;
         this->object->ActivateShield();
+        m_next_particle_allowed = current_time() + this->object->shield_keep_particle_period;
     }
 
     if (m_started &&
         this->object->shield_keep_particle != 0 &&
         current_time() > m_next_particle_allowed)
     {
-        if (IsGameTypeSingle())
-        {
-            TParticlesPlayer* PPlayer = this->object->template GetOrCreateComponent<TParticlesPlayer>();
-            PPlayer->StartParticles(this->object->shield_keep_particle, Fvector().set(0, 1, 0), this->object->ID(), -1, true);
-        }
-        else
-        {
-            this->object->shieldParticlesMP();
-        }
+        this->object->SyncShield();
 
         m_next_particle_allowed = current_time() + this->object->shield_keep_particle_period;
     }
@@ -125,13 +118,8 @@ bool CStateBurerShield<Object>::check_completion()
         return true;
     }
 
-    if (enemy == Actor())
-    {
-        if (actor_is_reloading_weapon())
-        {
-            return true;
-        }
-    }
+    if (actor_is_reloading_weapon(enemy))
+        return true;
 
     if (!this->object->EnemyMan.get_enemy())
     {

@@ -426,211 +426,180 @@ void CBaseMonster::feel_sound_new(CObject* who, int eType, CSound_UserDataPtr us
 }
 #define MAX_LOCK_TIME 2.f
 
-void CBaseMonster::HitEntity(const CEntity *pEntity, float fDamage, float impulse, Fvector &dir, ALife::EHitType hit_type, bool draw_hit_marks)
+void CBaseMonster::HitEntity(const CEntity* pEntity, float fDamage, float impulse, Fvector& dir, ALife::EHitType hit_type, bool draw_hit_marks)
 {
-    if (!g_Alive()) return;
-    if (!pEntity || pEntity->getDestroy()) return;
+    if (OnClient() || !g_Alive() || !pEntity || pEntity->getDestroy() || EnemyMan.get_enemy() != pEntity)
+        return;
 
-    if (!EnemyMan.get_enemy()) return;
+    Fvector hit_dir;
+    XFORM().transform_dir(hit_dir, dir);
+    hit_dir.normalize_safe();
 
-    if (EnemyMan.get_enemy() == pEntity) {
-        Fvector position_in_bone_space;
-        position_in_bone_space.set(0.f,0.f,0.f);
-
-        // перевод из локальных координат в мировые вектора направления импульса
-        Fvector hit_dir;
-        XFORM().transform_dir(hit_dir,dir);
-        hit_dir.normalize();
-
-        CEntity *pEntityNC = const_cast<CEntity*>(pEntity);
-        VERIFY(pEntityNC);
-
-        // While the actor is driving, the monster attacks the car instead of
-        // reaching through its body. The car takes the damage and a capped body
-        // push at the contact point, and the actor takes no damage.
-        if (CActor* Actor = pEntityNC->cast_actor())
-        {
-            const bool bPhysicalHit =
-                hit_type == ALife::eHitTypeWound ||
-                hit_type == ALife::eHitTypeStrike ||
-                hit_type == ALife::eHitTypePhysicStrike;
-
-            if (bPhysicalHit && Actor->IsInCar() && Actor->IsMutantBiteBlocked())
-            {
-                Actor->HitCar(this, fDamage, impulse, hit_dir, hit_type);
-                return;
-            }
-        }
-
-        if (pEntityNC == Actor() && hit_type == ALife::eHitTypeWound && Actor()->IsMutantBiteBlocked())
+    CEntity* entity = const_cast<CEntity*>(pEntity);
+    CActor* actor = entity->cast_actor();
+    if (actor)
+    {
+        if (g_dedicated_server && actor == Actor())
             return;
 
-        NET_Packet l_P;
-        SHit HS;
-        HS.GenHeader(GE_HIT, pEntityNC->ID()); //		u_EventGen	(l_P,GE_HIT, pEntityNC->ID());
-        HS.whoID = (ID()); //		l_P.w_u16	(ID());
-        HS.weaponID = (ID()); //		l_P.w_u16	(ID());
-        HS.dir = (hit_dir); //		l_P.w_dir	(hit_dir);
-        HS.power = (fDamage); //		l_P.w_float	(fDamage);
-        HS.boneID = (PKinematics(pEntityNC->Visual())->LL_GetBoneRoot()); //		l_P.w_s16	(smart_cast<IKinematics*>(pEntityNC->Visual())->LL_GetBoneRoot());
-        HS.p_in_bone_space = (position_in_bone_space); //		l_P.w_vec3	(position_in_bone_space);
-        HS.impulse = (impulse); //		l_P.w_float	(impulse);
-        HS.hit_type = hit_type; //		l_P.w_u16	( u16(ALife::eHitTypeWound) );
-        HS.Write_Packet(l_P);
-        u_EventSend(l_P);
-
-        if (pEntityNC == Actor() && !GodMode() && m_bCanDropActorWeapon && smart_cast<CSnork*>(this) == nullptr && smart_cast<CPseudoGigant*>(this) == nullptr)
+        const bool physical_hit = hit_type == ALife::eHitTypeWound ||
+            hit_type == ALife::eHitTypeStrike || hit_type == ALife::eHitTypePhysicStrike;
+        if (physical_hit && actor->IsInCar() && actor->IsMutantBiteBlocked())
         {
-            const float stamina = Actor()->conditions().GetPower();
-
-            bool need_kick_animator = false;
-
-            CInventoryItem* active_item = Actor()->inventory().ActiveItem();
-            CCustomDevice* device = Actor()->GetDevice();
-
-            if (stamina > HS.power)
-            {
-                Actor()->conditions().SetPower(stamina - HS.power);
-            }
-            else if (active_item != nullptr || device != nullptr)
-            {
-                if (::Random.randF(0.0f, 1.0f) < HS.power - stamina)
-                {
-                    if (active_item != nullptr)
-                    {
-                        u16 slot = active_item->BaseSlot();
-                        if (!Actor()->inventory().SlotIsPersistent(slot) && !Actor()->inventory().Action(kDROP, CMD_STOP))
-                        {
-                            Actor()->g_PerformDrop();
-                            need_kick_animator = true;
-                        }
-                    }
-
-                    if (device != nullptr)
-                    {
-                        device->SetDropManual(true);
-                        need_kick_animator = true;
-                    }
-                }
-            }
-            else
-            {
-                need_kick_animator = true;
-            }
-
-            if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
-            {
-                bool is_actor_see_monster = HS.dir.dotproduct(Device.vCameraDirection) < 0.0f;
-
-                Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
-
-                const shared_str& front_kick_animator = Actor()->m_sFrontKickAnimator;
-                const shared_str& back_kick_animator = Actor()->m_sBackKickAnimator;
-
-                if (is_actor_see_monster)
-                {
-                    if (front_kick_animator.size() > 0)
-                    {
-                        Actor()->HudAnimator()->ItemAnimator()->StartAnimator(front_kick_animator);
-                    }
-                }
-                else
-                {
-                    if (back_kick_animator.size() > 0)
-                    {
-                        Actor()->HudAnimator()->ItemAnimator()->StartAnimator(back_kick_animator);
-                    }
-                }
-            }
+            actor->HitCar(this, fDamage, impulse, hit_dir, hit_type);
+            return;
         }
-
-        if ((OnClient() || IsGameTypeSingle()) && pEntityNC == Actor() && draw_hit_marks)
-        {
-            PROF_EVENT("BaseMonster/Animation/HitEntity");
-
-            SDrawStaticStruct* s = CurrentGameUI() ? CurrentGameUI()->AddCustomStatic("monster_claws", false, 3.0f) : nullptr;
-            if (s != nullptr)
-            {
-                float h1,p1;
-                Device.vCameraDirection.getHP(h1,p1);
-                Fvector hd = hit_dir;
-                hd.mul(-1);
-                float d = -h1 + hd.getH();
-                s->wnd()->SetHeading(d);
-                Fvector2 wnd_pos = s->wnd()->GetWndPos();
-                wnd_pos.y += 400.0f*std::cos(d);
-                wnd_pos.x += 500.0f*std::sin(d);
-                s->wnd()->SetWndPos(wnd_pos);
-            }
-
-            float time_to_lock = fDamage * MAX_LOCK_TIME;
-            clamp(time_to_lock, 0.f, MAX_LOCK_TIME);
-            Actor()->lock_accel_for(int(time_to_lock * 1000));
-
-            //////////////////////////////////////////////////////////////////////////
-            //
-            //////////////////////////////////////////////////////////////////////////
-
-            CEffectorCam* ce = Actor()->Cameras().GetCamEffector((ECamEffectorType)effBigMonsterHit);
-            if (!ce)
-            {
-                const shared_str& eff_sect = pSettings->r_string(cNameSect(), "actor_hit_effect");
-                if (eff_sect.c_str())
-                {
-                    int id = -1;
-                    Fvector cam_pos,cam_dir,cam_norm;
-                    Actor()->cam_Active()->Get(cam_pos,cam_dir,cam_norm);
-                    cam_dir.normalize_safe();
-                    dir.normalize_safe();
-
-                    float ang_diff = angle_difference(cam_dir.getH(), dir.getH());
-                    Fvector cp;
-                    cp.crossproduct(cam_dir,dir);
-                    bool bUp =(cp.y>0.0f);
-
-                    Fvector cross;
-                    cross.crossproduct(cam_dir, dir);
-                    VERIFY(ang_diff>=0.0f && ang_diff<=PI);
-
-                    float _s1 = PI_DIV_8;
-                    float _s2 = _s1+PI_DIV_4;
-                    float _s3 = _s2+PI_DIV_4;
-                    float _s4 = _s3+PI_DIV_4;
-
-                    if (ang_diff<=_s1){
-                        id = 2;
-                    }else {
-                        if (ang_diff>_s1 && ang_diff<=_s2){
-                            id = (bUp)?5:7;
-                        }else
-                            if (ang_diff>_s2 && ang_diff<=_s3){
-                                id = (bUp)?3:1;
-                            }else
-                                if (ang_diff>_s3 && ang_diff<=_s4){
-                                    id = (bUp)?4:6;
-                                }else
-                                    if (ang_diff>_s4){
-                                        id = 0;
-                                    }else{
-                                        VERIFY(0);
-                                    }
-                    }
-
-                    string64 sect_name;
-
-                    xr_sprintf(sect_name,"%s_%d",eff_sect.c_str(), id);
-                    AddEffector(Actor(), effBigMonsterHit, sect_name, fDamage);
-                }
-            }
-            //////////////////////////////////////////////////////////////////////////
-
-
-        }
-
-        Morale.on_attack_success();
-
-        m_time_last_attack_success = Device.dwTimeGlobal;
+        if (hit_type == ALife::eHitTypeWound && actor->IsMutantBiteBlocked())
+            return;
     }
+
+    NET_Packet P;
+    SHit hit;
+    hit.GenHeader(GE_HIT, entity->ID());
+    hit.whoID = ID();
+    hit.weaponID = ID();
+    hit.dir = hit_dir;
+    hit.power = fDamage;
+    hit.boneID = PKinematics(entity->Visual())->LL_GetBoneRoot();
+    hit.p_in_bone_space.set(0.f, 0.f, 0.f);
+    hit.impulse = impulse;
+    hit.hit_type = hit_type;
+    hit.Write_Packet(P);
+    u_EventSend(P);
+
+    bool kick_animator = false;
+    if (actor && (actor != Actor() || !GodMode()) && m_bCanDropActorWeapon &&
+        !smart_cast<CSnork*>(this) && !smart_cast<CPseudoGigant*>(this))
+    {
+        const float stamina = actor->conditions().GetPower();
+        CInventoryItem* item = actor->inventory().ActiveItem();
+        CCustomDevice* device = actor->GetDevice(true);
+        if (device && device->IsHidden())
+            device = nullptr;
+
+        if (stamina > hit.power)
+            actor->conditions().SetPower(stamina - hit.power);
+        else if (item || device)
+        {
+            if (Random.randF(0.f, 1.f) < hit.power - stamina)
+            {
+                if (item && !actor->inventory().SlotIsPersistent(item->BaseSlot()) &&
+                    !actor->inventory().Action(kDROP, CMD_STOP))
+                {
+                    actor->g_PerformDrop();
+                    kick_animator = true;
+                }
+                if (device)
+                {
+                    device->SetDropManual(true);
+                    kick_animator = true;
+                }
+            }
+        }
+        else
+            kick_animator = true;
+
+        if (kick_animator)
+            actor->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
+    }
+
+    if (actor && (draw_hit_marks || kick_animator) && Level().Server)
+    {
+        const u32 net_id = actor->GetNetID();
+        if (net_id != u32(-1))
+        {
+            NET_Packet effect;
+            u_EventGen(effect, GE_MONSTER_HIT_EFFECT, ID());
+            effect.w_object_id(actor->ID());
+            effect.w_float(fDamage);
+            effect.w_vec3(hit_dir);
+            effect.w_vec3(dir);
+            effect.w_bool(draw_hit_marks);
+            effect.w_bool(kick_animator);
+            Level().Server->SendTo(ClientID(net_id), effect, net_flags(true, true));
+        }
+    }
+
+    Morale.on_attack_success();
+    m_time_last_attack_success = Device.dwTimeGlobal;
+}
+
+void CBaseMonster::OnHitEffect(NET_Packet& P)
+{
+    if (g_dedicated_server ||
+        P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + sizeof(float) + 2 * sizeof(Fvector) + 2 * sizeof(u8))
+        return;
+
+    const ALife::_OBJECT_ID actor_id = P.r_object_id();
+    const float damage = P.r_float();
+    Fvector hit_dir, dir;
+    P.r_vec3(hit_dir);
+    P.r_vec3(dir);
+    const bool draw_hit_marks = P.r_bool();
+    const bool kick_animator = P.r_bool();
+
+    CActor* actor = Actor();
+    if (!actor || actor->ID() != actor_id || actor != Level().CurrentControlEntity() || !actor->g_Alive() ||
+        !_valid(damage) || !_valid(hit_dir) || !_valid(dir))
+        return;
+
+    if (kick_animator && actor->HudAnimator() && !actor->HudAnimator()->IsAnyAnimatorActive())
+    {
+        const bool front = hit_dir.dotproduct(Device.vCameraDirection) < 0.f;
+        const shared_str& section = front ? actor->m_sFrontKickAnimator : actor->m_sBackKickAnimator;
+        if (section.size())
+            actor->HudAnimator()->ItemAnimator()->StartAnimator(section);
+    }
+
+    if (!draw_hit_marks)
+        return;
+
+    PROF_EVENT("BaseMonster/Animation/HitEntity");
+    SDrawStaticStruct* marker = CurrentGameUI() ? CurrentGameUI()->AddCustomStatic("monster_claws", false, 3.f) : nullptr;
+    if (marker)
+    {
+        float h, p;
+        Device.vCameraDirection.getHP(h, p);
+        Fvector hd = hit_dir;
+        hd.mul(-1.f);
+        const float angle = -h + hd.getH();
+        marker->wnd()->SetHeading(angle);
+        Fvector2 pos = marker->wnd()->GetWndPos();
+        pos.y += 400.f * std::cos(angle);
+        pos.x += 500.f * std::sin(angle);
+        marker->wnd()->SetWndPos(pos);
+    }
+
+    actor->lock_accel_for(int(clampr(damage * MAX_LOCK_TIME, 0.f, MAX_LOCK_TIME) * 1000.f));
+    if (!actor->cam_Active() || actor->Cameras().GetCamEffector((ECamEffectorType)effBigMonsterHit))
+        return;
+
+    const shared_str& effect = pSettings->r_string(cNameSect(), "actor_hit_effect");
+    if (!effect.c_str())
+        return;
+
+    Fvector cam_pos, cam_dir, cam_norm;
+    actor->cam_Active()->Get(cam_pos, cam_dir, cam_norm);
+    cam_dir.normalize_safe();
+    dir.normalize_safe();
+    const float angle = angle_difference(cam_dir.getH(), dir.getH());
+    Fvector cross;
+    cross.crossproduct(cam_dir, dir);
+    const bool up = cross.y > 0.f;
+
+    int id = 0;
+    if (angle <= PI_DIV_8)
+        id = 2;
+    else if (angle <= PI_DIV_8 + PI_DIV_4)
+        id = up ? 5 : 7;
+    else if (angle <= PI_DIV_8 + 2 * PI_DIV_4)
+        id = up ? 3 : 1;
+    else if (angle <= PI_DIV_8 + 3 * PI_DIV_4)
+        id = up ? 4 : 6;
+
+    string64 section;
+    xr_sprintf(section, "%s_%d", effect.c_str(), id);
+    AddEffector(actor, effBigMonsterHit, section, damage);
 }
 
 

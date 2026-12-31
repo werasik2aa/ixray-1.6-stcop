@@ -12,6 +12,8 @@
 #include "../../../xrPhysics/phvalide.h"
 #include "ai_crow.h"
 #include "../../Level.h"
+#include "../../xrServer.h"
+#include "xrMessages.h"
 #include "../../../Include/xrRender/RenderVisual.h"
 #include "../../../Include/xrRender/Kinematics.h"
 #include "../../../Include/xrRender/KinematicsAnimated.h"
@@ -150,6 +152,11 @@ void CAI_Crow::Load(const char* section)
 bool CAI_Crow::net_Spawn(CSE_Abstract* DC)
 {
     bool R = inherited::net_Spawn(DC);
+    if (!R)
+        return false;
+
+    NET.clear();
+    vOldPosition = Position();
     setVisible(true);
     setEnabled(true);
 
@@ -171,15 +178,18 @@ bool CAI_Crow::net_Spawn(CSE_Abstract* DC)
     {
         st_current = ECrowStates::eFlyIdle;
         st_target = ECrowStates::eFlyIdle;
-        // disable UpdateCL, enable only on HIT
-        processing_deactivate();
+        M->PlayCycle(m_Anims.m_idle.GetRandom());
+        // Flight on the host and interpolation on guests run even without rendering.
+        if (!processing_enabled())
+            processing_activate();
         SpatialComponent->type |= ESPATIAL_TYPE::CROW_ALIVE;
     }
     else {
         st_current = ECrowStates::eDeathFall;
         st_target = ECrowStates::eDeathDead;
-        // Crow is already dead, need to enable physics
-        processing_activate();
+        // Crow is already dead, the guest still needs UpdateCL for interpolation.
+        if (!processing_enabled())
+            processing_activate();
         CreateSkeleton();
         SpatialComponent->type |= ESPATIAL_TYPE::CROW_DEAD;
     }
@@ -192,6 +202,7 @@ bool CAI_Crow::net_Spawn(CSE_Abstract* DC)
 void CAI_Crow::net_Destroy()
 {
     inherited::net_Destroy();
+    NET.clear();
 
     m_Anims.m_death.m_Animations.clear();
     m_Anims.m_death_dead.m_Animations.clear();
@@ -279,14 +290,18 @@ void CAI_Crow::state_DeathFall()
 {
     Fvector tAcceleration ;
     tAcceleration.set(0,-10.f,0);
-    if (m_pPhysicsShell)
+    if (OnServer() && Local())
     {
-        Fvector velocity;
-        m_pPhysicsShell->get_LinearVel(velocity);
-        if (velocity.y>-0.001f) st_target = eDeathDead;
+        if (m_pPhysicsShell)
+        {
+            Fvector velocity;
+            m_pPhysicsShell->get_LinearVel(velocity);
+            if (velocity.y > -0.001f)
+                st_target = eDeathDead;
+        }
+        else
+            st_target = eDeathDead;
     }
-    else
-        st_target = eDeathDead;
 
     if (bPlayDeathIdle){
         Visual()->dcast_PKinematicsAnimated()->PlayCycle(m_Anims.m_death_idle.GetRandom());
@@ -298,9 +313,9 @@ void CAI_Crow::state_DeathFall()
 void CAI_Crow::Die(CObject* who)
 {
     inherited::Die(who) ;
-    processing_activate() ; // enable UpdateCL for dead crows - especially for physics support
-                                // and do it especially before Creating physics shell or it definitely throws processing enable/disable calls: underflow
-    CreateSkeleton() ;
+    if (!processing_enabled())
+        processing_activate();
+    CreateSkeleton();
 
     const CGameObject *who_object = who != nullptr ? who->cast_game_object() : nullptr;
     callback(GameObject::eDeath)(lua_game_object(), who_object ? who_object->lua_game_object() : 0);
@@ -308,6 +323,9 @@ void CAI_Crow::Die(CObject* who)
 }
 void CAI_Crow::UpdateWorkload(float fdt)
 {
+    if (OnClient() || Remote())
+        return;
+
     if (o_workload_frame == Device.dwFrame) return;
     o_workload_frame = Device.dwFrame ;
     switch (st_current) {
@@ -323,11 +341,20 @@ void CAI_Crow::UpdateWorkload(float fdt)
 void CAI_Crow::UpdateCL()
 {
     inherited::UpdateCL();
+    if (Remote() || OnClient())
+    {
+        make_Interpolation();
+        if (st_current == eDeathFall)
+            state_DeathFall();
+        return;
+    }
+
     VERIFY2(valid_pos(Position()), dbg_valide_pos_string(Position(), this, " CAI_Crow::UpdateCL		()").c_str());
     if (m_pPhysicsShell) {
         m_pPhysicsShell->Update();
         XFORM().set(m_pPhysicsShell->mXFORM);
     }
+    UpdateWorkload(Device.fTimeDelta);
 }
 void CAI_Crow::renderable_Render()
 {
@@ -354,15 +381,18 @@ void CAI_Crow::shedule_Update(u32 DT)
         st_current = st_target;
     }
 
-    switch (st_current) {
-    case eFlyIdle: if (Position().y>vOldPosition.y) st_target = eFlyUp; break;
-    case eFlyUp: if (Position().y<=vOldPosition.y) st_target = eFlyIdle; break;
-    case eDeathFall: state_DeathFall(); break;
+    if (OnServer() && Local())
+    {
+        switch (st_current) {
+        case eFlyIdle: if (Position().y>vOldPosition.y) st_target = eFlyUp; break;
+        case eFlyUp: if (Position().y<=vOldPosition.y) st_target = eFlyIdle; break;
+        case eDeathFall: state_DeathFall(); break;
+        }
     }
     if ((eDeathFall!=st_current)&&(eDeathDead!=st_current))
     {
         // At random times, change the direction (goal) of the plane
-        if (fGoalChangeTime<=0) {
+        if (OnServer() && Local() && fGoalChangeTime <= 0 && Actor()) {
             fGoalChangeTime += fGoalChangeDelta+fGoalChangeDelta*Random.randF(-0.5f,0.5f);
 
             g_SpatialSpace->q_sphere(nearbyObjects, 0, ESPATIAL_TYPE::ACTOR_DEAD | ESPATIAL_TYPE::AI_DEAD, Position(), 300.0f);
@@ -401,7 +431,8 @@ void CAI_Crow::shedule_Update(u32 DT)
             vGoalDir.y = vP.y+vVarGoal.y*Random.randF(-0.5f,0.5f);
             vGoalDir.z = vP.z+vVarGoal.z*Random.randF(-0.5f,0.5f);
         }
-        fGoalChangeTime -= fDT;
+        if (OnServer() && Local())
+            fGoalChangeTime -= fDT;
         // sounds
         if (fIdleSoundTime<=0){
             fIdleSoundTime = fIdleSoundDelta+fIdleSoundDelta*Random.randF(-0.5f,0.5f);
@@ -437,35 +468,116 @@ void CAI_Crow::net_Export(NET_Packet& P)
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+        P.w_s8(s8(st_current));
 }
 
 void CAI_Crow::net_Import(NET_Packet& P)
 {
     R_ASSERT(Remote());
 
-    SetfHealth(P.r_float());
-    P.r_u32();
-    P.r_u8();
-    Fvector position;
-    P.r_vec3(position);
-    P.r_float(); // model yaw
-    const float yaw = P.r_float();
-    const float pitch = P.r_float();
-    const float bank = P.r_float();
-    id_Team = P.r_u8();
-    id_Squad = P.r_u8();
-    id_Group = P.r_u8();
+    if (P.r_elapsed() < 2 * sizeof(u32) + sizeof(u8) + sizeof(Fvector) + 4 * sizeof(float) + 3 * sizeof(u8))
+        return;
 
-    XFORM().setHPB(yaw, pitch, bank);
-    Position().set(position);
-    spatial_move();
-    VERIFY2(valid_pos(Position()), dbg_valide_pos_string(Position(), this, "CAI_Crow::net_Import").c_str());
+    const float health = P.r_float();
+    net_update N;
+    N.timestamp = P.r_u32();
+    P.r_u8();
+    P.r_vec3(N.position);
+    P.r_float(); // model yaw
+    P.r_float(N.angles.x);
+    P.r_float(N.angles.y);
+    P.r_float(N.angles.z);
+    const u8 team = P.r_u8();
+    const u8 squad = P.r_u8();
+    const u8 group = P.r_u8();
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+    {
+        if (OnServer() || P.r_elapsed() < sizeof(s8))
+            return;
+
+        N.state = ECrowStates(P.r_s8());
+        if (N.state < eDeathFall || N.state > eFlyUp || !_valid(N.position) || !_valid(N.angles) ||
+            (!NET.empty() && s32(N.timestamp - NET.back().timestamp) < 0))
+            return;
+    }
+
+    if (registered_member())
+    {
+        if (g_Alive())
+            ChangeTeam(team, squad, group);
+    }
+    else
+    {
+        id_Team = team;
+        id_Squad = squad;
+        id_Group = group;
+    }
+    SetfHealth(health);
+
+    if (packet_type != M_CL_UPDATE_OBJECTS)
+    {
+        XFORM().setHPB(N.angles.x, N.angles.y, N.angles.z);
+        Position() = N.position;
+        spatial_move();
+        return;
+    }
+
+    if (!NET.empty() && N.timestamp == NET.back().timestamp)
+        NET.back() = N;
+    else
+        NET.push_back(N);
+    if (NET.size() > 32)
+        NET.pop_front();
 }
+
+void CAI_Crow::make_Interpolation()
+{
+    if (NET.empty())
+        return;
+
+    const u32 time = Level().timeServer() - NET_Latency;
+    while (NET.size() > 2 && s32(time - NET[1].timestamp) >= 0)
+        NET.pop_front();
+
+    net_update N = NET.front();
+    if (NET.size() > 1)
+    {
+        const net_update& from = NET[0];
+        const net_update& to = NET[1];
+        const u32 duration = to.timestamp - from.timestamp;
+        const float factor = duration ? clampr(float(s32(time - from.timestamp)) / float(duration), 0.f, 1.f) : 1.f;
+        N.position.lerp(from.position, to.position, factor);
+        N.angles.x = angle_lerp(from.angles.x, to.angles.x, factor);
+        N.angles.y = angle_lerp(from.angles.y, to.angles.y, factor);
+        N.angles.z = angle_lerp(from.angles.z, to.angles.z, factor);
+        if (s32(time - to.timestamp) >= 0)
+            N.state = to.state;
+    }
+
+    vHPB = N.angles;
+    XFORM().setHPB(vHPB.x, vHPB.y, vHPB.z);
+    Position() = N.position;
+    if (g_Alive() || N.state == eDeathFall || N.state == eDeathDead)
+        st_target = N.state;
+    spatial_move();
+}
+
 //---------------------------------------------------------------------
 void CAI_Crow::HitSignal(float /**HitAmount/**/, Fvector& /**local_dir/**/, CObject* who, s16 /**element/**/)
 {
     //bool				first_time = !!g_Alive();
 //	bool				first_time = !PPhysicsShell();
+    if (OnClient() || Remote())
+        return;
     SetfHealth(0);
     //set_death_time		()	;
     if (eDeathDead!=st_current)
@@ -482,6 +594,9 @@ void CAI_Crow::HitImpulse(float /**amount/**/, Fvector& /**vWorldDir/**/, Fvecto
 //---------------------------------------------------------------------
 void CAI_Crow::CreateSkeleton()
 {
+    if (OnClient() || Remote() || m_pPhysicsShell)
+        return;
+
     m_pPhysicsShell=P_build_Shell(this,false,(BONE_P_MAP*)0);//P_build_SimpleShell(this,0.3f,false);
     m_pPhysicsShell->SetMaterial(PKinematics(Visual())->LL_GetData(PKinematics(Visual())->LL_GetBoneRoot()).game_mtl_idx);
 }

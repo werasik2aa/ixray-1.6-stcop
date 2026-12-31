@@ -42,6 +42,7 @@ public:
     virtual void Die(CObject* who) override;
 
     virtual void Think() override;
+    void shedule_Update(u32 dt) override;
 //				void	on_phantom_appear	();
     virtual IStateManagerBase *create_state_manager() override;
 
@@ -72,12 +73,16 @@ XREFLECT(LuaExport, Constructible)
 class CPsyDogPhantom final : public CAI_PseudoDog {
     typedef CAI_PseudoDog inherited;
 
-    CPsyDog *m_parent;
+    friend class CPsyDogAura;
+    CPsyDog* m_parent = nullptr;
 
     enum {
         eWaitToAppear,
         eAttack
-    }m_state;
+    } m_state = eWaitToAppear;
+
+    ALife::_OBJECT_ID m_target_id = ALife::INVALID_OBJECT_ID;
+    bool m_appearance_played = false;
 
     SAttackEffector m_appear_effector;
 
@@ -93,6 +98,13 @@ public:
     virtual ~CPsyDogPhantom() override;
     virtual bool net_Spawn(CSE_Abstract *dc) override;
     virtual void Think() override;
+    void shedule_Update(u32 dt) override;
+    void OnEvent(NET_Packet& P, u16 type) override;
+    void net_Export(NET_Packet& P) override;
+    void net_Import(NET_Packet& P) override;
+    bool HasCustomSyncFlag() const override { return true; }
+    u8 GetCustomSyncFlag() const override { return m_state == eAttack ? 1 : 0; }
+    void ProcessCustomSyncFlag_CL(u8 flags) override;
     virtual void Hit(SHit* pHDS) override;
 
     virtual void net_Destroy() override;
@@ -102,6 +114,7 @@ public:
 private:
             void destroy_me();
             void try_to_register_to_parent();
+            void play_appearance(ALife::_OBJECT_ID target_id);
             bool is_wait_to_destroy_object() {return (m_parent_id == ALife::INVALID_OBJECT_ID);}
 
 

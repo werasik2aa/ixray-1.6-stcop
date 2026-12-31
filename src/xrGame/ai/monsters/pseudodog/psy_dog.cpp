@@ -17,6 +17,7 @@
 #include "psy_dog_state_manager.h"
 #include "../../../alife_object_registry.h"
 #include "../../../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../../../../xrServerEntities/xrMessages.h"
 
 CPsyDog::CPsyDog()
 {
@@ -83,16 +84,20 @@ void CPsyDog::unregister_phantom(CPsyDogPhantom *phantom)
 {
     xr_vector<CPsyDogPhantom*>::iterator it = std::find(m_storage.begin(),m_storage.end(), phantom);
 
-    for (int i=0; i<m_max_phantoms_count; ++i)
+    if (it == m_storage.end())
+        return;
+
+    if (OnServer())
     {
-        if (m_phantoms_die_time[i] == s_phantom_alive_flag)
+        for (int i = 0; i < m_max_phantoms_count; ++i)
         {
-            m_phantoms_die_time[i] = time();
-            break;
+            if (m_phantoms_die_time[i] == s_phantom_alive_flag)
+            {
+                m_phantoms_die_time[i] = time();
+                break;
+            }
         }
     }
-
-    VERIFY(it != m_storage.end());
     m_storage.erase(it);
 }
 
@@ -102,14 +107,20 @@ void CPsyDog::unregister_phantom(CPsyDogPhantom *phantom)
 
 bool CPsyDog::spawn_phantom()
 {
+    if (OnClient())
+        return false;
+
     u32 node;
     if (!control().path_builder().get_node_in_radius(ai_location().level_vertex_id(), 4,8,5,node)) return false;
 
     // set id to created server object
     const char* phantomSection = pSettings->read_if_exists<str_c>(get_section(), "phantom_section", "psy_dog_phantom");
     CSE_Abstract* phantom = Level().spawn_item(phantomSection, ai().level_graph().vertex_position(node), node, ALife::INVALID_OBJECT_ID, true);
+    if (!phantom)
+        return false;
+
     CSE_ALifeMonsterBase *pSE_Monster = smart_cast<CSE_ALifeMonsterBase*>(phantom);
-    VERIFY(pSE_Monster);
+    R_ASSERT(pSE_Monster);
 
     pSE_Monster->m_spec_object_id = ID();
 
@@ -135,10 +146,11 @@ void CPsyDog::delete_all_phantoms()
 
 void CPsyDog::Think()
 {
+    if (OnClient())
+        return;
+
     inherited::Think();
     if (!g_Alive()) return;
-
-    m_aura->update_schedule();
 
     // check spawn / destroy phantoms
     if (EnemyMan.get_enemy() && get_phantoms_count() < m_max_phantoms_count)
@@ -161,6 +173,12 @@ void CPsyDog::Think()
     }
 }
 
+
+void CPsyDog::shedule_Update(u32 dt)
+{
+    inherited::shedule_Update(dt);
+    m_aura->update_schedule();
+}
 
 void CPsyDog::net_Destroy()
 {
@@ -203,6 +221,9 @@ bool CPsyDogPhantom::net_Spawn(CSE_Abstract *dc)
     CSE_ALifeMonsterBase *se_monster = smart_cast<CSE_ALifeMonsterBase*>(dc);
     m_parent_id = se_monster->m_spec_object_id;
     m_parent = nullptr;
+    m_state = eWaitToAppear;
+    m_target_id = ALife::INVALID_OBJECT_ID;
+    m_appearance_played = false;
     VERIFY(m_parent_id != ALife::INVALID_OBJECT_ID);
 
     try_to_register_to_parent();
@@ -228,7 +249,7 @@ const u32 pmt_time_wait_parent = 10000;
 
 void CPsyDogPhantom::Think()
 {
-    if (is_wait_to_destroy_object()) return;
+    if (OnClient() || is_wait_to_destroy_object()) return;
     inherited::Think();
 
     try_to_register_to_parent();
@@ -242,7 +263,7 @@ void CPsyDogPhantom::Think()
     // still have no parent ?
     if (!m_parent) {
         // if there is no parent long period of time - destroy me
-        if (m_time_spawned + pmt_time_wait_parent > time())
+        if (m_time_spawned + pmt_time_wait_parent < time())
             destroy_me();
         return;
     }
@@ -277,30 +298,105 @@ void CPsyDogPhantom::Think()
     setVisible(true);
     setEnabled(true);
 
-    TParticlesPlayer* PPlayer = GetOrCreateComponent<TParticlesPlayer>();
-    PPlayer->StartParticles(m_particles_appear,Fvector().set(0.0f,0.1f,0.0f),ID());
+    const CEntityAlive* enemy = EnemyMan.get_enemy();
+    const ALife::_OBJECT_ID target_id = enemy ? enemy->ID() : ALife::INVALID_OBJECT_ID;
+    play_appearance(target_id);
 
-    if (EnemyMan.get_enemy() != Actor())
-        return;
-
-    Actor()->Cameras().AddCamEffector(new CMonsterEffectorHit(m_appear_effector.ce_time,m_appear_effector.ce_amplitude,m_appear_effector.ce_period_number,m_appear_effector.ce_power));
-    Actor()->Cameras().AddPPEffector(new CMonsterEffector(m_appear_effector.ppi, m_appear_effector.time, m_appear_effector.time_attack, m_appear_effector.time_release));
+    if (Level().Server)
+    {
+        NET_Packet P;
+        u_EventGen(P, GE_PSYDOG_PHANTOM_APPEAR, ID());
+        P.w_object_id(target_id);
+        IClient* host = Level().Server->GetServerClient();
+        Level().Server->SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+    }
 }
 
-//void CPsyDogPhantom::Hit(float P,Fvector &dir,CObject*who,s16 element,Fvector p_in_object_space,float impulse, ALife::EHitType hit_type)
+void CPsyDogPhantom::shedule_Update(u32 dt)
+{
+    inherited::shedule_Update(dt);
+    if (OnClient() && !is_wait_to_destroy_object())
+        try_to_register_to_parent();
+}
+
+void CPsyDogPhantom::net_Export(NET_Packet& P)
+{
+    inherited::net_Export(P);
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+    {
+        const CEntityAlive* enemy = EnemyMan.get_enemy();
+        P.w_object_id(enemy ? enemy->ID() : ALife::INVALID_OBJECT_ID);
+    }
+}
+
+void CPsyDogPhantom::net_Import(NET_Packet& P)
+{
+    inherited::net_Import(P);
+    if (OnClient() && P.r_elapsed() == sizeof(ALife::_OBJECT_ID))
+        m_target_id = P.r_object_id();
+}
+
+void CPsyDogPhantom::ProcessCustomSyncFlag_CL(u8 flags)
+{
+    if (!OnClient() || flags > 1 || is_wait_to_destroy_object())
+        return;
+
+    m_state = flags ? eAttack : eWaitToAppear;
+    setVisible(m_state == eAttack);
+    setEnabled(m_state == eAttack);
+}
+
+void CPsyDogPhantom::OnEvent(NET_Packet& P, u16 type)
+{
+    inherited::OnEvent(P, type);
+    if (!OnClient() || type != GE_PSYDOG_PHANTOM_APPEAR || P.r_elapsed() != sizeof(ALife::_OBJECT_ID) ||
+        is_wait_to_destroy_object() || !g_Alive())
+        return;
+
+    m_state = eAttack;
+    setVisible(true);
+    setEnabled(true);
+    play_appearance(P.r_object_id());
+}
+
+void CPsyDogPhantom::play_appearance(ALife::_OBJECT_ID target_id)
+{
+    m_target_id = target_id;
+    if (m_appearance_played || g_dedicated_server)
+        return;
+
+    m_appearance_played = true;
+    TParticlesPlayer* player = GetOrCreateComponent<TParticlesPlayer>();
+    player->StartParticles(m_particles_appear, Fvector().set(0.f, 0.1f, 0.f), ID());
+
+    CActor* actor = Actor();
+    if (!actor || actor != Level().CurrentControlEntity() || actor->ID() != target_id)
+        return;
+
+    actor->Cameras().AddCamEffector(new CMonsterEffectorHit(m_appear_effector.ce_time,
+        m_appear_effector.ce_amplitude, m_appear_effector.ce_period_number, m_appear_effector.ce_power));
+    actor->Cameras().AddPPEffector(new CMonsterEffector(m_appear_effector.ppi,
+        m_appear_effector.time, m_appear_effector.time_attack, m_appear_effector.time_release));
+}
 void CPsyDogPhantom::Hit(SHit* pHDS)
 {
-    if (is_wait_to_destroy_object()) return;
+    if (OnClient() || is_wait_to_destroy_object()) return;
     if ((pHDS->who == EnemyMan.get_enemy()) && (pHDS->who != 0)) destroy_me();
 }
 
 void CPsyDogPhantom::net_Destroy()
 {
-    Fvector center;
-    Center(center);
-    PlayParticles(m_particles_disappear,center,Fvector().set(0.f,1.f,0.f));
+    if (!g_dedicated_server && m_state == eAttack)
+    {
+        Fvector center;
+        Center(center);
+        PlayParticles(m_particles_disappear, center, Fvector().set(0.f, 1.f, 0.f));
+    }
 
-    if (m_parent && !is_wait_to_destroy_object()) {
+    if (m_parent) {
         m_parent->unregister_phantom(this);
         m_parent = nullptr;
         m_parent_id = ALife::INVALID_OBJECT_ID;
@@ -312,32 +408,34 @@ void CPsyDogPhantom::net_Destroy()
 void CPsyDogPhantom::Die(CObject* who)
 {
     inherited::Die(who);
-    destroy_me();
+    if (OnServer() && !is_wait_to_destroy_object())
+        destroy_me();
 }
 
 void CPsyDogPhantom::try_to_register_to_parent()
 {
     // parent not ready yet
-    if (m_parent) return;
+    if (m_parent || is_wait_to_destroy_object()) return;
 
     CObject *obj = Level().Objects.net_Find(m_parent_id);
     if (obj) {
         CPsyDog *dog = smart_cast<CPsyDog *>(obj);
-        VERIFY(dog);
+        if (!dog)
+            return;
 
         m_parent = dog;
         m_parent->register_phantom(this);
 
-        movement().restrictions().add_restrictions(m_parent->movement().restrictions().out_restrictions(),
-                                                    m_parent->movement().restrictions().in_restrictions());
-
-        m_state = eWaitToAppear;
+        if (OnServer())
+            movement().restrictions().add_restrictions(m_parent->movement().restrictions().out_restrictions(),
+                m_parent->movement().restrictions().in_restrictions());
     }
 }
 
 void CPsyDogPhantom::destroy_me()
 {
-    VERIFY(!is_wait_to_destroy_object());
+    if (OnClient() || is_wait_to_destroy_object())
+        return;
 
     if (m_parent) {
         m_parent->unregister_phantom(this);
@@ -350,7 +448,8 @@ void CPsyDogPhantom::destroy_me()
 
 void CPsyDogPhantom::destroy_from_parent()
 {
+    m_parent = nullptr;
     m_parent_id = ALife::INVALID_OBJECT_ID;
-
-    DestroyObject();
+    if (OnServer())
+        DestroyObject();
 }

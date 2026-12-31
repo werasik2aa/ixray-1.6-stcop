@@ -1,5 +1,7 @@
 #include "StdAfx.h"
 #include "phantom.h"
+#include "../../xrServer.h"
+#include "xrMessages.h"
 #include "../../Level.h"
 #include "../../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../../../xrEngine/motion.h"
@@ -59,14 +61,19 @@ bool CPhantom::net_Spawn(CSE_Abstract* DC)
         const char* visuals = pSettings->r_string(cNameSect(),"visuals");
         u32 cnt = _GetItemCount(visuals);
         string256 tmp;
-        OBJ->set_visual(_GetItem(visuals,Random.randI(cnt),tmp));
-        // inform server
-        NET_Packet P;
-        u_EventGen(P, GE_CHANGE_VISUAL, OBJ->ID);
-        P.w_stringZ(tmp);
-        u_EventSend(P);
+        R_ASSERT2(cnt, "phantom visual list is empty");
+        OBJ->set_visual(_GetItem(visuals, OBJ->ID % cnt, tmp));
+        if (OBJ->s_flags.is(M_SPAWN_OBJECT_LOCAL))
+        {
+            NET_Packet P;
+            u_EventGen(P, GE_CHANGE_VISUAL, OBJ->ID);
+            P.w_stringZ(tmp);
+            u_EventSend(P);
+        }
     }
 
+    NET.clear();
+    m_CurState = stInvalid;
     SwitchToState(stBirth); // initial state (changed on load method in inherited::)
 
     OBJ->set_killer_id(ALife::INVALID_OBJECT_ID); // Alundaio: Hack to prevent strange crash with dynamic phantoms
@@ -74,17 +81,24 @@ bool CPhantom::net_Spawn(CSE_Abstract* DC)
     // inherited
     if (!inherited::net_Spawn(DC)) return false;
 
-    m_enemy = Level().CurrentEntity();
-    VERIFY(m_enemy);
+    m_enemy = Local() && OnServer() ? Level().CurrentEntity() : nullptr;
 
     // default init
     m_fly_particles = 0;
     SetfHealth(0.001f);
 
     // orientate to enemy
-    XFORM().k.sub(m_enemy->Position(),Position()).normalize();
-    XFORM().j.set(0,1,0);
-    XFORM().i.crossproduct(XFORM().j,XFORM().k);
+    if (m_enemy)
+    {
+        Fvector direction;
+        direction.sub(m_enemy->Position(), Position());
+        if (direction.square_magnitude() > EPS_S)
+        {
+            XFORM().k = direction.normalize_safe();
+            XFORM().j.set(0, 1, 0);
+            XFORM().i.crossproduct(XFORM().j, XFORM().k);
+        }
+    }
     XFORM().k.getHP(vHP.x,vHP.y);
 
     // set animation
@@ -110,6 +124,8 @@ void CPhantom::net_Destroy()
 {
     inherited::net_Destroy();
 
+    NET.clear();
+
     // stop looped
     SStateData& sdata = m_state_data[stFly];
     sdata.sound.stop();
@@ -128,6 +144,8 @@ void CPhantom::net_Relcase(CObject* O)
 void CPhantom::animation_end_callback(CBlend* B)
 {
     CPhantom *phantom = (CPhantom*)B->CallbackParam;
+    if (phantom->Remote() || OnClient())
+        return;
     switch (phantom->m_CurState){
     case stBirth: phantom->SwitchToState(stFly); break;
     case stContact: phantom->SwitchToState(stIdle); break;
@@ -137,7 +155,7 @@ void CPhantom::animation_end_callback(CBlend* B)
 //---------------------------------------------------------------------
 void CPhantom::SwitchToState_internal(EState new_state)
 {
-    if (!m_enemy)
+    if (!m_enemy && Local() && OnServer())
         m_enemy = Level().CurrentEntity();
 
     if (new_state!=m_CurState){
@@ -150,8 +168,8 @@ void CPhantom::SwitchToState_internal(EState new_state)
         case stFly: break;
         case stContact:{
             SStateData& sdata = m_state_data[m_CurState];
-            PlayParticles(sdata.particles.c_str(),false,xform);
-            if (m_enemy)
+            PlayParticles(sdata.particles.c_str(),true,xform);
+            if (m_enemy && Local() && OnServer())
             {
                 Fvector vE,vP;
                 m_enemy->Center(vE);
@@ -164,7 +182,7 @@ void CPhantom::SwitchToState_internal(EState new_state)
             }break;
         case stShoot:{
             SStateData& sdata = m_state_data[m_CurState];
-            PlayParticles(sdata.particles.c_str(),false,xform);
+            PlayParticles(sdata.particles.c_str(),true,xform);
         }break;
         case stIdle: break;
         }
@@ -197,13 +215,16 @@ void CPhantom::SwitchToState_internal(EState new_state)
             K->PlayCycle(sdata.motion, true, animation_end_callback, this);
         }break;
         case stIdle:{
-            UpdateEvent.bind(this,&CPhantom::OnIdleState);
-            SStateData& sdata = m_state_data[m_CurState];
-            sdata.sound.stop();
+            if (Local() && OnServer())
+                UpdateEvent.bind(this,&CPhantom::OnIdleState);
+            if (m_CurState >= stBirth && m_CurState < stCount)
+                m_state_data[m_CurState].sound.stop();
+            m_state_data[stFly].sound.stop();
             Particles::Details::Destroy(m_fly_particles);
         }break;
         }
         m_CurState = new_state;
+        setVisible(m_CurState > stIdle);
     }
 }
 
@@ -268,13 +289,33 @@ void CPhantom::UpdateCL()
 {
     inherited::UpdateCL();
 
-    if (!UpdateEvent.empty()) UpdateEvent();
-    if (m_TgtState!=m_CurState) SwitchToState_internal(m_TgtState);
+    if (Remote() || OnClient())
+    {
+        make_Interpolation();
+        if (m_TgtState != m_CurState)
+            SwitchToState_internal(m_TgtState);
+        const Fmatrix xform = XFORM_center();
+        if (m_fly_particles)
+            m_fly_particles->UpdateParent(xform, zero_vel);
+        if (m_state_data[stFly].sound.is_playing())
+            m_state_data[stFly].sound.set_position(xform.c);
+        return;
+    }
+
+    if (!UpdateEvent.empty())
+        UpdateEvent();
+    if (m_TgtState != m_CurState)
+        SwitchToState_internal(m_TgtState);
 }
 //---------------------------------------------------------------------
 //void CPhantom::Hit	(float P, Fvector &dir, CObject* who, s16 element,Fvector p_in_object_space, float impulse, ALife::EHitType hit_type)
 void CPhantom::Hit(SHit* pHDS)
 {
+    if (Remote() || OnClient())
+    {
+        inherited::Hit(pHDS);
+        return;
+    }
     if (m_TgtState==stFly) SwitchToState(stShoot);
     if (g_Alive()){
         SetfHealth(-1.f);
@@ -319,6 +360,9 @@ void CPhantom::UpdatePosition(const Fvector& tgt_pos)
 
 void CPhantom::PsyHit(const CObject *object, float value)
 {
+    if (OnClient() || !Local())
+        return;
+
     NET_Packet P;
     SHit HS;
     HS.GenHeader(GE_HIT, object->ID()); //				//	u_EventGen		(P,GE_HIT, object->ID());
@@ -374,28 +418,114 @@ void CPhantom::net_Export(NET_Packet& P)
     P.w_u8(u8(g_Team()));
     P.w_u8(u8(g_Squad()));
     P.w_u8(u8(g_Group()));
+
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+    {
+        P.w_s8(s8(m_TgtState));
+        P.w_float(vHP.x);
+        P.w_float(vHP.y);
+        P.w_object_id(m_enemy ? m_enemy->ID() : ALife::INVALID_OBJECT_ID);
+    }
 }
 
 void CPhantom::net_Import(NET_Packet& P)
 {
     R_ASSERT(Remote());
 
-    SetfHealth(P.r_float());
-    P.r_u32();
-    P.r_u8();
+    if (P.r_elapsed() < 2 * sizeof(u32) + sizeof(u8) + sizeof(Fvector) + 4 * sizeof(float) + 3 * sizeof(u8))
+        return;
 
-    Fvector position;
-    P.r_vec3(position);
+    const float health = P.r_float();
+    net_update N;
+    N.timestamp = P.r_u32();
+    P.r_u8();
+    P.r_vec3(N.position);
     P.r_float(); // model yaw
     const float yaw = P.r_float();
     const float pitch = P.r_float();
     const float bank = P.r_float();
-    id_Team = P.r_u8();
-    id_Squad = P.r_u8();
-    id_Group = P.r_u8();
+    const u8 team = P.r_u8();
+    const u8 squad = P.r_u8();
+    const u8 group = P.r_u8();
 
-    XFORM().setHPB(yaw, pitch, bank);
-    Position().set(position);
-    spatial_move();
+    u16 packet_type = M_UPDATE;
+    if (P.B.data.size() >= sizeof(packet_type))
+        memcpy(&packet_type, P.B.data.data(), sizeof(packet_type));
+    ALife::_OBJECT_ID enemy = ALife::INVALID_OBJECT_ID;
+    if (packet_type == M_CL_UPDATE_OBJECTS)
+    {
+        if (OnServer() || P.r_elapsed() < sizeof(s8) + 2 * sizeof(float) + sizeof(ALife::_OBJECT_ID))
+            return;
+
+        N.state = EState(P.r_s8());
+        P.r_float(N.angles.x);
+        P.r_float(N.angles.y);
+        enemy = P.r_object_id();
+        if (N.state < stIdle || N.state >= stCount || !_valid(N.position) ||
+            !_valid(N.angles.x) || !_valid(N.angles.y) ||
+            (!NET.empty() && s32(N.timestamp - NET.back().timestamp) < 0))
+            return;
+    }
+
+    if (registered_member())
+    {
+        if (g_Alive())
+            ChangeTeam(team, squad, group);
+    }
+    else
+    {
+        id_Team = team;
+        id_Squad = squad;
+        id_Group = group;
+    }
+    SetfHealth(health);
+
+    if (packet_type != M_CL_UPDATE_OBJECTS)
+    {
+        XFORM().setHPB(yaw, pitch, bank);
+        Position() = N.position;
+        spatial_move();
+        return;
+    }
+
+    m_enemy = Level().Objects.net_Find(enemy);
+    if (!NET.empty() && N.timestamp == NET.back().timestamp)
+        NET.back() = N;
+    else
+        NET.push_back(N);
+    if (NET.size() > 32)
+        NET.pop_front();
 }
 
+void CPhantom::make_Interpolation()
+{
+    if (NET.empty())
+        return;
+
+    const u32 time = Level().timeServer() - NET_Latency;
+    while (NET.size() > 2 && s32(time - NET[1].timestamp) >= 0)
+        NET.pop_front();
+
+    net_update N = NET.front();
+    if (NET.size() > 1)
+    {
+        const net_update& from = NET[0];
+        const net_update& to = NET[1];
+        const u32 duration = to.timestamp - from.timestamp;
+        const float factor = duration ? clampr(float(s32(time - from.timestamp)) / float(duration), 0.f, 1.f) : 1.f;
+        N.position.lerp(from.position, to.position, factor);
+        N.angles.x = angle_lerp(from.angles.x, to.angles.x, factor);
+        N.angles.y = angle_lerp(from.angles.y, to.angles.y, factor);
+        if (s32(time - to.timestamp) >= 0)
+            N.state = to.state;
+    }
+
+    vHP = N.angles;
+    XFORM().rotateY(-vHP.x);
+    Position() = N.position;
+    m_TgtState = N.state;
+    spatial_move();
+}

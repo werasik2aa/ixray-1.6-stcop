@@ -20,6 +20,15 @@ private:
     };
     EState m_CurState;
     EState m_TgtState;
+    struct net_update
+    {
+        u32 timestamp;
+        Fvector position;
+        Fvector2 angles;
+        EState state;
+    };
+    xr_deque<net_update> NET;
+    void make_Interpolation();
 
     void SwitchToState_internal(EState new_state);
     void SwitchToState(EState new_state){m_TgtState=new_state;}

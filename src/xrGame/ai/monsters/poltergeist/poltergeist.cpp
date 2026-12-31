@@ -22,6 +22,8 @@
 #include "ActorEffector.h"
 #include "Weapon.h"
 #include "../../../ActorCondition.h"
+#include "../../../xrServer.h"
+#include "../../../../xrServerEntities/xrMessages.h"
 
 void SetActorVisibility(ALife::_OBJECT_ID who, float value);
 
@@ -133,88 +135,113 @@ void CPoltergeist::Load(const char* section)
     m_detection_success_level = pSettings->read_if_exists<float>(section, "detection_success_level", 4.f);
     m_detection_max_level = pSettings->read_if_exists<float>(section, "detection_max_level", 100.f);
 
-    m_current_detection_level = 0;
-    m_last_detection_time = 0;
+    m_detection = {};
+    m_local_detection = {};
 
     m_enable_corpse_on_death = pSettings->read_if_exists<bool>(section, "enable_corpse_on_death", false);
 
     PostLoad(section);
 }
 
-float CPoltergeist::get_post_process_factor() const
+float CPoltergeist::get_post_process_factor(float level) const
 {
-    float factor = m_current_detection_level / m_detection_success_level;
-    clamp(factor, 0.f, 1.f);
-    return factor;
+    return m_detection_success_level > 0.f ? clampr(level / m_detection_success_level, 0.f, 1.f) : 0.f;
 }
 
-bool CPoltergeist::check_work_condition() const
+CEntityAlive* CPoltergeist::detection_target()
 {
-    return g_Alive() && Actor() && Actor()->g_Alive();
+    CEntityAlive* enemy = get_enemy();
+    if (enemy && enemy->g_Alive())
+        return enemy;
+
+    if (!Level().Server)
+        return nullptr;
+
+    CActor* nearest = nullptr;
+    float distance = get_detection_far_range();
+    auto select = [&](IClient* client)
+    {
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        if (!CL->flags.bConnected || !CL->net_Ready || !CL->net_Accepted || !CL->owner)
+            return;
+
+        CObject* object = Level().Objects.net_Find(CL->owner->ID);
+        CActor* actor = object ? object->cast_actor() : nullptr;
+        if (!actor || !actor->g_Alive() || actor->getDestroy())
+            return;
+
+        const float actor_distance = Position().distance_to(actor->Position());
+        if (actor_distance < distance)
+        {
+            distance = actor_distance;
+            nearest = actor;
+        }
+    };
+    Level().Server->ForEachClientDo(select);
+    return nearest;
 }
 
 void CPoltergeist::remove_pp_effector()
 {
-    if (m_detection_pp_effector_name && m_detection_pp_effector_name[0])
+    if (g_pGameLevel && !g_dedicated_server && m_detection_pp_effector_name && m_detection_pp_effector_name[0])
         Level().AuraEffects().UnregisterEffect(EAuraPostEffectType::Psi, ID(), m_detection_pp_effector_name);
 }
 
-void CPoltergeist::update_detection()
+void CPoltergeist::update_detection(SDetectionState& state, const CEntityAlive* target)
 {
-    if (!check_work_condition())
+    if (!g_Alive() || !target || !target->g_Alive())
     {
-        remove_pp_effector();
+        state = {};
         return;
     }
 
-    //-------------------------------------------------------------------
-    // calculate detection level and turn on/off post processing effect
-    //-------------------------------------------------------------------
-    const Fvector actor_pos = Actor()->Position();
-    const float dist2actor = actor_pos.distance_to(Position());
-
-    const float time_passed_sec = float(Device.dwTimeGlobal - m_last_detection_time) / 1000.f;
-    m_last_detection_time = Device.dwTimeGlobal;
-
-    if (!get_actor_ignore() &&
-        time_passed_sec > 0.f &&
-        time_passed_sec < 2.f &&
-        dist2actor < get_detection_far_range())
+    const Fvector target_pos = target->Position();
+    const u32 now = Device.dwTimeGlobal;
+    if (state.target != target->ID() || !state.last_time)
     {
-        const float relative_range = dist2actor / get_detection_far_range();
-        const float range_factor = relative_range * get_detection_far_range_factor() +
-                                   (1.f - relative_range) * get_detection_near_range_factor();
-
-        const float speed_factor = get_detection_speed_factor();
-        const float raw_speed = m_last_actor_pos.distance_to(actor_pos) / time_passed_sec;
-
-        const float speed = powf(1.f + raw_speed, speed_factor) - 1.f;
-
-        const float actor_psy_immunity = Actor()->conditions().GetHitImmunity(ALife::eHitTypeTelepatic);
-        m_current_detection_level += time_passed_sec * 0.03f * actor_psy_immunity * range_factor * speed;
+        state.target = target->ID();
+        state.last_pos = target_pos;
+        state.last_time = now;
+        state.level = 0.f;
+        return;
     }
 
-    m_current_detection_level -= time_passed_sec * get_detection_loose_speed();
-    m_current_detection_level = (m_current_detection_level < 0) ? 0.f : m_current_detection_level;
+    const float elapsed = float(now - state.last_time) / 1000.f;
+    state.last_time = now;
+    const float range = get_detection_far_range();
+    const float distance = target_pos.distance_to(Position());
 
-    m_current_detection_level = std::min(m_current_detection_level, m_detection_max_level);
-
-    if (time_passed_sec != 0.f)
+    if (!get_actor_ignore() && elapsed > 0.f && elapsed < 2.f && range > 0.f && distance < range)
     {
-        m_last_actor_pos = actor_pos;
+        const float relative = distance / range;
+        const float range_factor = relative * get_detection_far_range_factor() +
+            (1.f - relative) * get_detection_near_range_factor();
+        const float speed = powf(1.f + state.last_pos.distance_to(target_pos) / elapsed, get_detection_speed_factor()) - 1.f;
+        state.level += elapsed * 0.03f * target->conditions().GetHitImmunity(ALife::eHitTypeTelepatic) * range_factor * speed;
     }
 
-    SetActorVisibility(ID(), get_post_process_factor());
+    state.level = clampr(state.level - elapsed * get_detection_loose_speed(), 0.f, m_detection_max_level);
+    if (elapsed > 0.f)
+        state.last_pos = target_pos;
+}
 
-    if (m_current_detection_level > 0.01f && m_detection_pp_effector_name && m_detection_pp_effector_name[0])
-    {
-        Level().AuraEffects().RegisterEffect(EAuraPostEffectType::Psi, get_post_process_factor(),
-                                                      ID(), get_detection_far_range(), m_detection_pp_effector_name);
-    }
+void CPoltergeist::update_local_detection()
+{
+    CActor* actor = g_dedicated_server ? nullptr : Actor();
+    if (!actor || actor != Level().CurrentControlEntity())
+        actor = nullptr;
+
+    update_detection(m_local_detection, actor);
+    if (g_dedicated_server)
+        return;
+
+    const float factor = get_post_process_factor(m_local_detection.level);
+    SetActorVisibility(ID(), factor);
+    if (factor > 0.f && m_local_detection.level > 0.01f && m_detection_pp_effector_name && m_detection_pp_effector_name[0])
+        Level().AuraEffects().RegisterEffect(EAuraPostEffectType::Psi, factor,
+            ID(), get_detection_far_range(), m_detection_pp_effector_name);
     else
-    {
         remove_pp_effector();
-    }
 }
 
 bool CPoltergeist::detected_enemy()
@@ -234,6 +261,8 @@ void CPoltergeist::reinit()
     Energy::reinit();
 
     m_current_position = Position();
+    m_detection = {};
+    m_local_detection = {};
 
     target_height = 0.3f;
     time_height_updated = 0;
@@ -317,14 +346,14 @@ void CPoltergeist::UpdateCL()
 {
     inherited::UpdateCL();
 
-    if (!check_work_condition())
+    if (OnServer())
     {
-        remove_pp_effector();
+        CTelekinesis::schedule_update();
+        update_detection(m_detection, detection_target());
+        def_lerp(m_height, target_height, m_height_change_velocity, client_update_fdelta());
     }
 
-    CTelekinesis::schedule_update();
-    update_detection();
-    def_lerp(m_height, target_height, m_height_change_velocity, client_update_fdelta());
+    update_local_detection();
     ability()->update_frame();
 }
 
@@ -350,10 +379,12 @@ void CPoltergeist::shedule_Update(u32 dt)
 {
     inherited::shedule_Update(dt);
 
-    Energy::schedule_update();
-    m_poltergeist->update_schedule();
+    if (OnServer())
+    {
+        Energy::schedule_update();
+        UpdateHeight();
+    }
 
-    UpdateHeight();
     ability()->update_schedule();
 }
 
@@ -378,6 +409,7 @@ bool CPoltergeist::net_Spawn(CSE_Abstract* DC)
 
 void CPoltergeist::net_Destroy()
 {
+    remove_pp_effector();
     inherited::net_Destroy();
     Energy::disable();
 
@@ -416,9 +448,19 @@ void CPoltergeist::Hit(SHit* pHDS)
 {
     ability()->on_hit(pHDS);
 
-    if (pHDS->who == Actor())
+    if (pHDS->who)
     {
-        m_current_detection_level = m_detection_max_level;
+        CActor* hitter = pHDS->who->cast_actor();
+        if (hitter && OnServer())
+        {
+            update_detection(m_detection, hitter);
+            m_detection.level = m_detection_max_level;
+        }
+        if (hitter && !g_dedicated_server && hitter == Level().CurrentControlEntity())
+        {
+            update_detection(m_local_detection, hitter);
+            m_local_detection.level = m_detection_max_level;
+        }
     }
 
     inherited::Hit(pHDS);
@@ -478,6 +520,35 @@ void CPoltergeist::net_Relcase(CObject* O)
 {
     inherited::net_Relcase(O);
     remove_links(O);
+    ability()->remove_links(O);
+    if (O && m_detection.target == O->ID())
+        m_detection = {};
+    if (O && m_local_detection.target == O->ID())
+        m_local_detection = {};
+}
+
+void CPoltergeist::OnEvent(NET_Packet& P, u16 type)
+{
+    inherited::OnEvent(P, type);
+    if (OnClient() && type == GE_POLTERGEIST_FLAME)
+        ability()->on_event(P, type);
+}
+
+void CPoltergeist::ProcessCustomSyncFlag_CL(u8 flags)
+{
+    if (!OnClient() || flags > 1 || !g_Alive())
+        return;
+
+    const bool hidden = flags != 0;
+    if (state_invisible != hidden)
+    {
+        state_invisible = hidden;
+        if (hidden)
+            ability()->on_hide();
+        else
+            ability()->on_show();
+    }
+    setVisible(!hidden);
 }
 
 float CPoltergeist::get_detection_near_range_factor()

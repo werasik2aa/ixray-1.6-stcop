@@ -12,6 +12,7 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrCore/Containers/associative_vector.h"
 #include "trajectories.h"
+#include "../xrServerEntities/PHNetState.h"
 
 
 namespace MonsterSpace {
@@ -44,6 +45,7 @@ private:
     CMemoryManager *m_memory_manager;
     CMovementManager *m_movement_manager;
     CSoundPlayer *m_sound_player;
+    xr_vector<SPHNetState> m_net_bones;
 
 private:
     u32 m_client_update_delta;
@@ -151,6 +153,9 @@ public:
     virtual void net_Export(NET_Packet& P) override; // export to server
     virtual void net_Import(NET_Packet& P) override; // import from server
     virtual void net_Relcase(CObject* O) override;
+    virtual void PH_B_CrPr() override;
+    virtual void PH_I_CrPr() override;
+    virtual void PH_A_CrPr() override;
 
     virtual void SelectAnimation(const Fvector& _view, const Fvector& _move, float speed) = 0;
 

@@ -285,7 +285,7 @@ void CAI_Stalker::postprocess_packet(stalker_interpolation::net_update_A& N_A)
 
 void CAI_Stalker::PH_B_CrPr()
 {
-    if (IsGameTypeSingle())
+    if (IsGameTypeSingle() || !g_Alive())
     {
         inherited::PH_B_CrPr();
         return;
@@ -347,7 +347,7 @@ void CAI_Stalker::PH_B_CrPr()
 
 void CAI_Stalker::PH_I_CrPr()
 {
-    if (IsGameTypeSingle())
+    if (IsGameTypeSingle() || !g_Alive())
     {
         inherited::PH_I_CrPr();
         return;
@@ -366,7 +366,7 @@ void CAI_Stalker::PH_I_CrPr()
 
 void CAI_Stalker::PH_A_CrPr()
 {
-    if (IsGameTypeSingle())
+    if (IsGameTypeSingle() || !g_Alive())
     {
         inherited::PH_A_CrPr();
         return;

@@ -16,17 +16,7 @@ class CControllerPsyHit : public CControl_ComCustom<>
 
     CPsyHitEffectorCam* m_effector_cam;
     CPsyHitEffectorPP* m_effector_pp;
-    ALife::_OBJECT_ID m_curent_actor_id = ALife::INVALID_OBJECT_ID;
-
-
-    enum ESoundState
-    {
-        ePrepare,
-        eStart,
-        ePull,
-        eHit,
-        eNone
-    } m_sound_state;
+    ALife::_OBJECT_ID m_current_actor_id = ALife::INVALID_OBJECT_ID;
 
 
     float m_min_tube_dist;
@@ -68,24 +58,23 @@ public:
     float ControllerTime = 0.0f;
     float ControllerQueueStopProb = 0.0f;
 
-    bool PsiStart(CController* monster_controller);
+    bool PsiStart(CController* monster_controller, CActor* actor);
     bool PsiEffects(CController* monster_controller, CActor* Actor);
-    void OnPsyHitActivate(CController* monster_controller);
+    void OnPsyHitActivate(CController* monster_controller, CActor* actor);
     void UpdatePsiBlockFailedState(CController* monster_controller, CActor* Actor);
-    bool IsNeedPsiHitOverride();
     bool TryFeelActor(CActor* Actor);
     bool see_enemy(CActor* pA);
 
     static bool EnableSuicide;
 
 private:
-    void stop();
+    CActor* target_actor() const;
+    void stop(bool finished = false);
 
     void play_anim();
     void death_glide_start();
     void death_glide_end();
 
-    void set_sound_state(ESoundState state);
     void hit();
     bool check_conditions_final();
 };

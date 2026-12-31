@@ -3,6 +3,7 @@
 #include "controller.h"
 #include "../../../Actor.h"
 #include "../../../Level.h"
+#include "../../../xrServer.h"
 #include "../../../CameraEffector.h"
 #include "../../../ActorEffector.h"
 
@@ -73,7 +74,7 @@ bool CPPEffectorControllerAura::update()
 #define FAKE_MAX_ADD_DIST	90.f
 #define FAKE_MIN_ADD_DIST	20.f
 
-void CControllerAura::activate()
+void CControllerAura::activate(CActor* actor)
 {
     if (m_active)
         return;
@@ -82,9 +83,9 @@ void CControllerAura::activate()
     Level().AuraEffects().RegisterEffect(
         EAuraPostEffectType::Psi, 1.f, m_object->ID(), aura_radius, m_pp_section);
 
-    aura_sound.left.play(Actor(), sm_2D);
+    aura_sound.left.play(actor, sm_2D);
     aura_sound.left.set_panning(1.0, 0.0);
-    aura_sound.right.play(Actor(), sm_2D);
+    aura_sound.right.play(actor, sm_2D);
     aura_sound.right.set_panning(0.0, 1.0);
 }
 
@@ -103,9 +104,74 @@ void CControllerAura::deactivate()
 
 void CControllerAura::update_schedule()
 {
-    if (!m_object->g_Alive()) return;
+    if (!m_object->g_Alive())
+    {
+        on_death();
+        return;
+    }
 
-    float dist_to_actor = Actor()->Position().distance_to(m_object->Position());
+    // Each player has his own damage timer. The local visual aura below
+    // never generates gameplay hits, including on a listen server.
+    if (OnServer())
+    {
+        xr_vector<CActor*> actors;
+        auto add_actor = [&](CActor* actor)
+        {
+            if (actor && !actor->getDestroy() && actor->g_Alive() &&
+                actor->Position().distance_to_sqr(m_object->Position()) < aura_radius * aura_radius)
+                actors.push_back(actor);
+        };
+
+        if (xrServer* server = Level().Server)
+        {
+            auto gather = [&](IClient* client)
+            {
+                xrClientData* CL = static_cast<xrClientData*>(client);
+                if (!CL->flags.bConnected || !CL->net_Accepted || !CL->net_Ready || !CL->owner ||
+                    (g_dedicated_server && CL == server->GetServerClient()))
+                    return;
+                CObject* object = Level().Objects.net_Find(CL->owner->ID);
+                add_actor(object ? object->cast_actor() : nullptr);
+            };
+            server->ForEachClientDo(gather);
+        }
+        else if (!g_dedicated_server)
+        {
+            CObject* object = Level().CurrentControlEntity();
+            add_actor(object ? object->cast_actor() : nullptr);
+        }
+
+        const u32 now = time();
+        const u32 interval = std::max<u32>(1, m_pmt_hit_delay + m_pmt_pp_hit_delay);
+        for (CActor* actor : actors)
+        {
+            auto result = m_server_hit_times.try_emplace(actor->ID(), now + interval);
+            if (!result.second && s32(now - result.first->second) >= 0)
+            {
+                result.first->second = now + interval;
+                m_object->Hit_Psy(actor, aura_damage);
+            }
+        }
+        std::erase_if(m_server_hit_times, [&](const auto& entry)
+        {
+            return std::none_of(actors.begin(), actors.end(), [&](const CActor* actor)
+            {
+                return actor->ID() == entry.first;
+            });
+        });
+    }
+
+    CObject* entity = Level().CurrentControlEntity();
+    CActor* actor = entity ? entity->cast_actor() : nullptr;
+    if (g_dedicated_server || !actor || !actor->g_Alive())
+    {
+        deactivate();
+        m_hit_state = eNone;
+        m_time_fake_aura = 0;
+        return;
+    }
+
+    float dist_to_actor = actor->Position().distance_to(m_object->Position());
 
     if ((dist_to_actor > aura_radius + FAKE_MIN_ADD_DIST) && (dist_to_actor < aura_radius + FAKE_MAX_ADD_DIST))
     {
@@ -124,7 +190,7 @@ void CControllerAura::update_schedule()
             } else {
                 // check to start
                 if (m_time_fake_aura < time()) {
-                    activate();
+                    activate(actor);
                     m_time_fake_aura = time() + 5000 + Random.randI(FAKE_AURA_DURATION);
                 }
             }
@@ -141,7 +207,7 @@ void CControllerAura::update_schedule()
             }
         } else {
             if (need_be_active) {
-                activate();
+                activate(actor);
                 m_hit_state = eEffectoring;
                 m_time_started = time();
             }
@@ -149,32 +215,45 @@ void CControllerAura::update_schedule()
 
     }
 
+    if (dist_to_actor >= aura_radius)
+        m_hit_state = eNone;
+    else if (m_hit_state == eNone)
+    {
+        m_hit_state = eEffectoring;
+        m_time_started = time();
+    }
+
     if (m_active) {
-        CEffectorCam* ce = Actor()->Cameras().GetCamEffector((ECamEffectorType)effControllerAura2);
-        if (!ce) AddEffector(Actor(), effControllerAura2, "effector_controller_aura2", 0.15f);
+        CEffectorCam* ce = actor->Cameras().GetCamEffector((ECamEffectorType)effControllerAura2);
+        if (!ce) AddEffector(actor, effControllerAura2, "effector_controller_aura2", 0.15f);
     }else{
-        CEffectorCam* ce = Actor()->Cameras().GetCamEffector((ECamEffectorType)effControllerAura2);
+        CEffectorCam* ce = actor->Cameras().GetCamEffector((ECamEffectorType)effControllerAura2);
         if (ce)
-            RemoveEffector(Actor(), effControllerAura2);
+            RemoveEffector(actor, effControllerAura2);
     }
 }
 
 void CControllerAura::update_frame()
 {
+    CObject* entity = Level().CurrentControlEntity();
+    CActor* actor = entity ? entity->cast_actor() : nullptr;
+    if (g_dedicated_server || !actor || !actor->g_Alive() || !m_object->g_Alive())
+        return;
+
     switch (m_hit_state){
         case eNone:
             break;
         case eEffectoring:
             if (m_time_started + m_pmt_hit_delay < time()) {
                 // launch effector
-                AddEffector(Actor(), effControllerAura, "effector_controller_aura");
+                AddEffector(actor, effControllerAura, "effector_controller_aura");
                 m_hit_state = eHit;
                 m_time_started = time();
             }
             break;
         case eHit:
             if (m_time_started + m_pmt_pp_hit_delay < time()) {
-                m_object->Hit_Psy(Actor(), aura_damage);
+                m_time_started = time();
                 m_hit_state = eEffectoring;
             }
             break;
@@ -183,6 +262,7 @@ void CControllerAura::update_frame()
 
 void CControllerAura::on_death()
 {
+    m_server_hit_times.clear();
     deactivate();
     m_hit_state = eNone;
 }

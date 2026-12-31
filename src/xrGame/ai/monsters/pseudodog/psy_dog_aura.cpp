@@ -48,6 +48,7 @@ bool CPPEffectorPsyDogAura::update()
 
 void CPsyDogAura::reinit()
 {
+    m_local_actor_id = ALife::INVALID_OBJECT_ID;
     m_time_actor_saw_phantom = 0;
     m_time_phantom_saw_actor = 0;
 
@@ -62,12 +63,21 @@ void CPsyDogAura::load(const char* section)
 void CPsyDogAura::update_schedule()
 {
     CActor* actor = Actor();
-    if (g_dedicated_server || !actor || !actor->g_Alive() || !m_object->g_Alive())
+    if (g_dedicated_server)
+        return;
+
+    if (!actor || actor != Level().CurrentControlEntity() || !actor->g_Alive() || !m_object->g_Alive())
     {
+        reinit();
         Level().AuraEffects().UnregisterEffect(EAuraPostEffectType::Psi, m_object->ID(), m_section);
         return;
     }
 
+    if (m_local_actor_id != actor->ID())
+    {
+        reinit();
+        m_local_actor_id = actor->ID();
+    }
     m_time_phantom_saw_actor = 0;
 
     // check memory of actor and check memory of phantoms
@@ -75,7 +85,8 @@ void CPsyDogAura::update_schedule()
     CVisualMemoryManager::VISIBLES::const_iterator E = actor->memory().visual().objects().end();
     for (; I != E; ++I) {
         const CGameObject *obj = (*I).m_object;
-        if (smart_cast<const CPsyDogPhantom *>(obj)) {
+        const CPsyDogPhantom* phantom = smart_cast<const CPsyDogPhantom*>(obj);
+        if (phantom && phantom->m_parent == m_object) {
             if (actor->memory().visual().visible_now(obj))
                 m_time_actor_saw_phantom = time();
         }
@@ -84,9 +95,10 @@ void CPsyDogAura::update_schedule()
     // check memory and enemy manager of phantoms whether they see actor
     xr_vector<CPsyDogPhantom*>::iterator it = m_object->m_storage.begin();
     for (; it != m_object->m_storage.end();++it) {
-        if ((*it)->EnemyMan.get_enemy() == actor)
+        if ((*it)->EnemyMan.get_enemy() == actor ||
+            (OnClient() && (*it)->m_target_id == actor->ID()))
             m_time_phantom_saw_actor = time();
-        else {
+        else if (OnServer()) {
             ENEMIES_MAP::const_iterator I_ = (*it)->EnemyMemory.get_memory().begin();
             ENEMIES_MAP::const_iterator E_ = (*it)->EnemyMemory.get_memory().end();
             for (; I_ != E_; ++I_) {
@@ -101,8 +113,8 @@ void CPsyDogAura::update_schedule()
     }
 
     bool const close_to_actor = m_object->Position().distance_to_sqr(actor->Position()) < 900.f;
-    bool const need_be_active = ((m_time_actor_saw_phantom + 2000 > time()) ||
-                                    (m_time_phantom_saw_actor + 10000 > time())) && close_to_actor;
+    bool const need_be_active = ((m_time_actor_saw_phantom && m_time_actor_saw_phantom + 2000 > time()) ||
+                                    (m_time_phantom_saw_actor && m_time_phantom_saw_actor + 10000 > time())) && close_to_actor;
 
     if (need_be_active)
         Level().AuraEffects().RegisterEffect(
@@ -114,7 +126,8 @@ void CPsyDogAura::update_schedule()
 
 void CPsyDogAura::on_death()
 {
-    Level().AuraEffects().UnregisterEffect(
-        EAuraPostEffectType::Psi, m_object->ID(), m_section);
+    if (!g_dedicated_server && g_pGameLevel)
+        Level().AuraEffects().UnregisterEffect(
+            EAuraPostEffectType::Psi, m_object->ID(), m_section);
 }
 

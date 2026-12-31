@@ -162,6 +162,7 @@ struct STelekineticWeaponObject : STelekineticObject
     u32 weapon_next_phase_time;
 
     s8 backup_weapon_fire_mode = s8(-1);
+    bool weapon_configured = false;
 
     STelekineticWeaponObject(const STelekineticWeaponParams& weapon_params, const STelekineticObjectParams& tele_params);
 

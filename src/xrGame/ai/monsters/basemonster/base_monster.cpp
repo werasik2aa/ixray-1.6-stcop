@@ -625,6 +625,9 @@ void CBaseMonster::SetTurnAnimation(bool turn_left)
 
 void CBaseMonster::set_state_sound(u32 type, bool once)
 {
+    if (OnClient())
+        return;
+
     if (once) {
 
         sound().play(type);
@@ -652,27 +655,38 @@ void CBaseMonster::set_state_sound(u32 type, bool once)
 
             u32 delay = 0;
             switch (type) {
-            case MonsterSound::eMonsterSoundIdle :
-                // check distance to actor
-                if (IsGameTypeSingle())
+            case MonsterSound::eMonsterSoundIdle:
+            {
+                const float range = db().m_fDistantIdleSndRange;
+                const float range_sqr = range * range;
+                bool near = false;
+                if (!g_dedicated_server && Actor() && Actor()->g_Alive())
+                    near = Actor()->Position().distance_to_sqr(Position()) <= range_sqr;
+
+                if (!near && Level().Server)
                 {
-                    if (Actor()->Position().distance_to(Position()) > db().m_fDistantIdleSndRange)
+                    auto check_client = [&](IClient* client)
                     {
-                        delay = u32(float(db().m_dwDistantIdleSndDelay) * _sqrt(float(objects_count)));
-                        type = MonsterSound::eMonsterSoundIdleDistant;
-                    }
-                    else
-                    {
-                        delay = u32(float(db().m_dwIdleSndDelay) * _sqrt(float(objects_count)));
-                    }
-                }
-                else
-                {
-                    delay = u32(float(db().m_dwDistantIdleSndDelay) * _sqrt(float(objects_count)));
-                    type = MonsterSound::eMonsterSoundIdleDistant;
+                        if (near || (g_dedicated_server && client == Level().Server->GetServerClient()))
+                            return;
+
+                        xrClientData* CL = static_cast<xrClientData*>(client);
+                        if (!CL->owner || !CL->flags.bConnected || !CL->net_Accepted || !CL->net_Ready)
+                            return;
+
+                        CObject* object = Level().Objects.net_Find(CL->owner->ID);
+                        CActor* actor = object ? object->cast_actor() : nullptr;
+                        near = actor && actor->g_Alive() && actor->Position().distance_to_sqr(Position()) <= range_sqr;
+                    };
+                    Level().Server->ForEachClientDo(check_client);
                 }
 
+                delay = u32(float(near ? db().m_dwIdleSndDelay : db().m_dwDistantIdleSndDelay) * _sqrt(float(objects_count)));
+                if (!near)
+                    type = MonsterSound::eMonsterSoundIdleDistant;
+
                 break;
+            }
             case MonsterSound::eMonsterSoundEat:
                 delay = u32(float(db().m_dwEatSndDelay) * _sqrt(float(objects_count)));
                 break;
@@ -993,6 +1007,9 @@ void CBaseMonster::OnEvent(NET_Packet& P, u16 type)
 
     ALife::_OBJECT_ID id;
     switch (type) {
+    case GE_MONSTER_HIT_EFFECT:
+        OnHitEffect(P);
+        break;
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {

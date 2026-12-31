@@ -6,6 +6,7 @@
 #include "../../../CActorAuraPostEffectsBalancer.h"
 
 class CController;
+class CActor;
 
 struct SAuraSound {
     ref_sound left;
@@ -62,6 +63,7 @@ class CControllerAura : public CPPEffectorCustomController<CPPEffectorController
     u32 m_time_started;
     u32 m_pmt_hit_delay;
     u32 m_pmt_pp_hit_delay;
+    xr_hash_map<ALife::_OBJECT_ID, u32> m_server_hit_times;
 
 
 public:
@@ -73,7 +75,7 @@ public:
             void update_frame();
 
 private:
-            void activate();
+            void activate(CActor* actor);
             void deactivate();
 };
 

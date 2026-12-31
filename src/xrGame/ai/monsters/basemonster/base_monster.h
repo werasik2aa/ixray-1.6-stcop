@@ -197,6 +197,8 @@ public:
                                                              ALife::EHitType hit_type = ALife::eHitTypeWound,
                                                              bool draw_hit_marks = true);
 
+    void OnHitEffect(NET_Packet& P);
+
     virtual void HitEntityInJump(const CEntity *pEntity) {}
 
     bool IsEnemyInCar();

@@ -69,6 +69,15 @@ protected:
 
     Fvector vOldPosition;
     ECrowStates st_current, st_target;
+    struct net_update
+    {
+        u32 timestamp;
+        Fvector position;
+        Fvector angles;
+        ECrowStates state;
+    };
+    xr_deque<net_update> NET;
+    void make_Interpolation();
     // parameters block
     Fvector vGoalDir;
     Fvector vCurrentDir;

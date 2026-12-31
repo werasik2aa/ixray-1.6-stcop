@@ -99,12 +99,17 @@ void CAI_Stalker::net_Export(NET_Packet& P)
 void CAI_Stalker::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
+    if (P.r_elapsed() < 2 * sizeof(u16) + 2 * sizeof(float) + sizeof(u8))
+        return;
 
     const GameGraph::_GRAPH_ID vertex = P.r_u16();
     P.r_u16(); // previous graph vertex
     P.r_float();
     P.r_float();
     P.r_stringZ(m_sStartDialog);
+    if (P.r_elapsed() < 3 * sizeof(u8) + 2 * sizeof(float) + 2 * sizeof(u16) + sizeof(ALife::_OBJECT_ID))
+        return;
+
     if (ai().get_game_graph() && ai().game_graph().valid_vertex_id(vertex))
         ai_location().game_vertex(vertex);
 
@@ -121,7 +126,8 @@ void CAI_Stalker::net_Import(NET_Packet& P)
     const ALife::_OBJECT_ID item_id = P.r_object_id();
     const bool strapped = P.r_bool();
     const u16 attached_count = P.r_u16();
-    if (attached_count > P.r_elapsed() / sizeof(ALife::_OBJECT_ID))
+    const u32 tailSize = 10 * sizeof(u16) + sizeof(u16);
+    if (P.r_elapsed() < tailSize || attached_count > (P.r_elapsed() - tailSize) / sizeof(ALife::_OBJECT_ID))
         return;
 
     xr_vector<ALife::_OBJECT_ID> attachment_ids(attached_count);

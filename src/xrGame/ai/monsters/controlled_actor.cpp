@@ -25,7 +25,7 @@ void CControlledActor::release()
 
 void CControlledActor::frame_update()
 {
-    if (is_controlling() && m_need_turn) {
+    if (m_actor && m_actor == Level().CurrentControlEntity() && !g_dedicated_server && m_need_turn) {
         update_turn();
     }
 }

@@ -413,8 +413,12 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_BLOODSUCKER_VAMPIRE_START:
         case GE_BLOODSUCKER_VAMPIRE_STOP:
         case GE_CONTROLLER_PSY_FIRE:
+        case GE_PSYDOG_PHANTOM_APPEAR:
+        case GE_POLTERGEIST_FLAME:
+        case GE_MONSTER_HIT_EFFECT:
         {
-            SendTo(SV_Client->ID, P, net_flags(true, true));
+            if (fromHost && SV_Client)
+                SendTo(SV_Client->ID, P, MODE);
         }
         break;
         case GE_CHANGE_POS:
@@ -553,6 +557,9 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             break;
         }
         case GE_STALKER_ANIMATION:
+            if (fromHost && SV_Client)
+                SendBroadcast(SV_Client->ID, P, MODE);
+            break;
         case GE_STALKER_DIALOG:
             SendBroadcast(BroadcastCID, P, MODE);
             break;

@@ -26,6 +26,8 @@ class CController final : public CBaseMonster,
 
     u32 time_control_hit_started;
     bool active_control_fx;
+    ALife::_OBJECT_ID m_local_psy_target = ALife::INVALID_OBJECT_ID;
+    bool m_local_psy_pulling = false;
 
     const char* particles_fire;
 
@@ -97,6 +99,19 @@ public:
     virtual void net_Relcase(CObject *O) override;
 
     virtual void OnEvent(NET_Packet& P, u16 type) override;
+
+    enum EPsyState : u8
+    {
+        ePsyPrepare = 0,
+        ePsyPull = 1,
+        ePsyFinish = 2,
+        ePsyHit = 3,
+        ePsyControlHit = 4,
+        ePsyCancel = 5,
+        ePsyWorldFire = 6,
+        ePsyControlPrepare = 7
+    };
+    void SendPsyState(CActor* actor, EPsyState state);
 
     virtual void CheckSpecParams(u32 spec_params) override;
     virtual void InitThink() override;
@@ -178,6 +193,8 @@ public:
     virtual char* get_monster_class_name() override { return (char*) "controller"; }
 
 private:
+    void ApplyPsyState(CActor* actor, EPsyState state);
+    void ClearLocalPsyState();
     float m_stamina_hit;
 
 

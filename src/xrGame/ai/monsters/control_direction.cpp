@@ -29,7 +29,7 @@ void CControlDirection::reinit() {
 //////////////////////////////////////////////////////////////////////////
 
 void CControlDirection::update_frame() {
-    if (!IsGameTypeSingle() && !OnServer()) {
+    if (OnClient()) {
         return;
     }
 

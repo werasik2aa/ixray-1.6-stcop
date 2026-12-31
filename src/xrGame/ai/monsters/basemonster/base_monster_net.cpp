@@ -89,6 +89,8 @@ void CBaseMonster::net_Export(NET_Packet& P)
 void CBaseMonster::net_Import(NET_Packet& P)
 {
     inherited::net_Import(P);
+    if (P.r_elapsed() < 10 * sizeof(u16) + 6 * sizeof(float) + sizeof(u32) + 2 * sizeof(u8))
+        return;
 
     const GameGraph::_GRAPH_ID vertex = P.r_u16();
     P.r_u16(); // previous graph vertex
@@ -111,8 +113,14 @@ void CBaseMonster::net_Import(NET_Packet& P)
 
     const EMotionAnim current_animation = static_cast<EMotionAnim>(P.r_u32());
     net_Import_Sounds(P);
+    if (P.r_eof())
+        return;
     if (P.r_bool())
+    {
+        if (P.r_eof())
+            return;
         ProcessCustomSyncFlag_CL(P.r_u8());
+    }
 
     SControlAnimationData* data = static_cast<SControlAnimationData*>(control().animation().data());
     IKinematicsAnimated* visual = Visual() ? Visual()->dcast_PKinematicsAnimated() : nullptr;
@@ -194,11 +202,17 @@ void CBaseMonster::net_Import_Sounds(NET_Packet& P) {
         return;
     }
 
-    P.r_u8(sound_type);
-
-    if (sound_flag == CSE_ALifeMonsterBase::eMonsterSound::monster_sound_play_with_delay) {
-        P.r_u32(sound_delay);
+    const bool delayed = sound_flag == CSE_ALifeMonsterBase::eMonsterSound::monster_sound_play_with_delay;
+    if ((sound_flag != CSE_ALifeMonsterBase::eMonsterSound::monster_sound_play && !delayed) ||
+        P.r_elapsed() < sizeof(u8) + (delayed ? sizeof(u32) : 0))
+    {
+        P.r_seek(P.r_tell() + P.r_elapsed());
+        return;
     }
+
+    P.r_u8(sound_type);
+    if (delayed)
+        P.r_u32(sound_delay);
 
     sound().play(sound_type, 0, 0, sound_delay);
 }
@@ -244,7 +258,7 @@ void CBaseMonster::postprocess_packet(monster_interpolation::net_update_A& N_A) 
 
 
 void CBaseMonster::PH_B_CrPr() {
-    if (IsGameTypeSingle()) {
+    if (IsGameTypeSingle() || !g_Alive()) {
         inherited::PH_B_CrPr();
         return;
     }
@@ -302,7 +316,7 @@ void CBaseMonster::PH_B_CrPr() {
 }
 
 void CBaseMonster::PH_I_CrPr() {
-    if (IsGameTypeSingle()) {
+    if (IsGameTypeSingle() || !g_Alive()) {
         inherited::PH_I_CrPr();
         return;
     }
@@ -324,7 +338,7 @@ void CBaseMonster::PH_I_CrPr() {
 }
 
 void CBaseMonster::PH_A_CrPr() {
-    if (IsGameTypeSingle()) {
+    if (IsGameTypeSingle() || !g_Alive()) {
         inherited::PH_A_CrPr();
         return;
     }

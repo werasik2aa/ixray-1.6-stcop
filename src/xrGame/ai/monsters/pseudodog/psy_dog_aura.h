@@ -26,6 +26,7 @@ class CPsyDogAura : public CPPEffectorCustomController<CPPEffectorPsyDogAura>{
 
     CPsyDog *m_object;
 
+    ALife::_OBJECT_ID m_local_actor_id = ALife::INVALID_OBJECT_ID;
     u32 m_time_actor_saw_phantom;
     u32 m_time_phantom_saw_actor;
 

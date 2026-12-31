@@ -55,6 +55,7 @@ public:
             active = false;
         }
     } gravi_object;
+    ALife::_OBJECT_ID m_gravi_prepare_target = ALife::INVALID_OBJECT_ID;
 
     const char* particle_gravi_wave;
     const char* particle_gravi_prepare;
@@ -110,7 +111,7 @@ public:
     TTime shield_cooldown;
     TTime shield_time;
     TTime m_shield_expire_time;
-    bool m_shield_active;
+    bool m_shield_active = false;
     const char* shield_keep_particle;
     TTime shield_keep_particle_period;
     float shield_penetration_border = 4.0f;
@@ -158,8 +159,8 @@ public:
     void CheckSpecParams(u32 spec_params) override;
 
     void OnEvent(NET_Packet& P, u16 type) override;
-    void StartGraviMP();
-    void shieldParticlesMP();
+    void StartGravi();
+    void SyncShield();
 
     void UpdateGraviObject();
     void UpdateGraviObjectCL();
@@ -198,4 +199,4 @@ public:
     void face_enemy();
 };
 
-bool actor_is_reloading_weapon();
+bool actor_is_reloading_weapon(const CEntityAlive* enemy);

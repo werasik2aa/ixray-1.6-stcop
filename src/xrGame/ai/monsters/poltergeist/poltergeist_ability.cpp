@@ -39,7 +39,7 @@ void IPolter::load(const char* section)
 
 void IPolter::update_schedule()
 {
-    if (poltergeist->g_Alive()) {
+    if (!g_dedicated_server && poltergeist->g_Alive()) {
         if (!m_sound_base.is_playing()) m_sound_base.play_at_pos(poltergeist, poltergeist->Position());
         else m_sound_base.set_position(poltergeist->Position());
     }
@@ -105,6 +105,8 @@ void IPolter::on_hit(SHit* pHDS)
 
 void CPoltergeist::PhysicalImpulse(const Fvector &position)
 {
+    if (OnClient())
+        return;
     g_SpatialSpace->q_sphere(m_nearest,0,ESPATIAL_TYPE::COLLIDEABLE,position,IMPULSE_RADIUS);
     if (m_nearest.empty()) return;
 

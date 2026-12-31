@@ -243,6 +243,9 @@ void CPseudoGigant::on_activate_control(ControlCom::EControlType type)
 
 void CPseudoGigant::on_threaten_execute()
 {
+    if (OnClient() || !Level().Server)
+        return;
+
     // разбросить объекты
     g_SpatialSpace->q_sphere(m_nearest,0,ESPATIAL_TYPE::COLLIDEABLE,Position(),15.f);
     for (ISpatialShared& SS : m_nearest)
@@ -274,193 +277,100 @@ void CPseudoGigant::on_threaten_execute()
             obj->m_pPhysicsShell->applyImpulse(dir, 20.f * obj->m_pPhysicsShell->getMass());
     }
 
-    if (IsGameTypeSingle())
+    // Resolve the actual players on the host; do not use the host's camera or Actor().
+    xr_vector<std::pair<ClientID, ALife::_OBJECT_ID>> players;
+    auto collect = [&](IClient* client)
     {
-        // играть звук
-        Fvector pos;
-        pos.set(Position());
-        pos.y += 0.1f;
-        m_sound_threaten_hit.play_at_pos(this,pos);
-
-        // играть партиклы
-        PlayParticles(m_kick_particles, pos, Direction());
-
-        CEntityAlive* cast_get_enemy = const_cast<CEntityAlive*>(EnemyMan.get_enemy());
-        CActor *pA = cast_get_enemy != nullptr ? cast_get_enemy->cast_actor() : nullptr;
-    if (!pA)
-        return;
-
-        if (pA->IsInCar() && pA->IsMutantBiteBlocked())
-        {
-            const float dist_to_car = pA->GetCarNearestPoint(Position()).distance_to(Position());
-            float hit_value = m_kick_damage - m_kick_damage * dist_to_car / m_threaten_dist_max;
-            clamp(hit_value, 0.f, 1.f);
-            pA->HitCar(this, hit_value, 0.f, Direction(), ALife::eHitTypeStrike);
-            return;
-        }
-
-        if (pA->GetMovementState(eReal) & ACTOR_DEFS::EMoveCommand::mcJump || pA->GetMovementState(eReal) & ACTOR_DEFS::EMoveCommand::mcFall)
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        if (g_dedicated_server && client == Level().Server->GetServerClient())
             return;
 
-        float dist_to_enemy = pA->Position().distance_to(Position());
-        float hit_value;
-    hit_value = m_kick_damage - m_kick_damage * dist_to_enemy / m_threaten_dist_max;
-    clamp(hit_value,0.f,1.f);
+        if (CL->flags.bConnected && CL->net_Accepted && CL->net_Ready)
+            players.emplace_back(CL->ID, CL->owner ? CL->owner->ID : ALife::INVALID_OBJECT_ID);
+    };
+    Level().Server->ForEachClientDo(collect);
 
-        // запустить эффектор
-    Actor()->Cameras().AddCamEffector(new CMonsterEffectorHit(m_threaten_effector.ce_time,m_threaten_effector.ce_amplitude * hit_value,m_threaten_effector.ce_period_number,m_threaten_effector.ce_power * hit_value));
-    Actor()->Cameras().AddPPEffector(new CMonsterEffector(m_threaten_effector.ppi, m_threaten_effector.time, m_threaten_effector.time_attack, m_threaten_effector.time_release, hit_value));
+    for (const auto& [client_id, actor_id] : players)
+    {
+        float hit_value = 0.f;
+        bool kick_animator = false;
+        CObject* object = Level().Objects.net_Find(actor_id);
+        CActor* actor = object ? object->cast_actor() : nullptr;
 
-        // развернуть камеру
-        if (pA->cam_Active()) {
-            pA->cam_Active()->Move(Random.randI(2) ? kRIGHT : kLEFT, Random.randF(0.3f * hit_value));
-            pA->cam_Active()->Move(Random.randI(2) ? kUP : kDOWN, Random.randF(0.3f * hit_value));
-        }
-
-        Actor()->lock_accel_for(m_time_kick_actor_slow_down);
-
-        // Нанести хит
-        NET_Packet l_P;
-        SHit HS;
-
-        HS.GenHeader(GE_HIT, pA->ID()); //	u_EventGen	(l_P,GE_HIT, pA->ID());
-        HS.whoID = (ID()); //	l_P.w_u16	(ID());
-        HS.weaponID = (ID()); //	l_P.w_u16	(ID());
-        HS.dir = (Fvector().set(0.f, 1.f, 0.f)); //	l_P.w_dir	(Fvector().set(0.f,1.f,0.f));
-        HS.power = (hit_value); //	l_P.w_float	(m_kick_damage);
-        HS.boneID = (PKinematics(pA->Visual())->LL_GetBoneRoot());
-        HS.p_in_bone_space = (Fvector().set(0.f, 0.f, 0.f)); //	l_P.w_vec3	(Fvector().set(0.f,0.f,0.f));
-        HS.impulse = (80 * pA->character_physics_support()->movement()->GetMass()); //	l_P.w_float	(20 * pA->movement_control()->GetMass());
-        HS.hit_type = (ALife::eHitTypeStrike); //	l_P.w_u16	( u16(ALife::eHitTypeWound) );
-        HS.Write_Packet(l_P);
-        u_EventSend(l_P);
-
-        if (!GodMode() && m_bCanDropActorWeapon)
+        if (actor && actor->g_Alive() && !actor->getDestroy())
         {
-            const float stamina = pA->conditions().GetPower();
-
-            bool need_kick_animator = false;
-
-            CInventoryItem* active_item = pA->inventory().ActiveItem();
-            CCustomDevice* device = pA->GetDevice();
-
-            if (stamina > HS.power)
+            const float distance = actor->Position().distance_to(Position());
+            if (m_threaten_dist_max > 0.f && distance >= m_threaten_dist_min && distance <= m_threaten_dist_max)
             {
-                pA->conditions().SetPower(stamina - HS.power);
-            }
-            else if (active_item != nullptr || device != nullptr)
-            {
-                if (::Random.randF(0.0f, 1.0f) < HS.power - stamina)
+                if (actor->IsInCar() && actor->IsMutantBiteBlocked())
                 {
-                    if (active_item != nullptr)
+                    const float car_distance = actor->GetCarNearestPoint(Position()).distance_to(Position());
+                    const float damage = clampr(m_kick_damage * (1.f - car_distance / m_threaten_dist_max), 0.f, 1.f);
+                    actor->HitCar(this, damage, 0.f, Direction(), ALife::eHitTypeStrike);
+                }
+                else if (!(actor->GetMovementState(eReal) & (ACTOR_DEFS::mcJump | ACTOR_DEFS::mcFall)))
+                {
+                    hit_value = clampr(m_kick_damage * (1.f - distance / m_threaten_dist_max), 0.f, 1.f);
+
+                    NET_Packet P;
+                    SHit hit;
+                    hit.GenHeader(GE_HIT, actor->ID());
+                    hit.whoID = ID();
+                    hit.weaponID = ID();
+                    hit.dir.set(0.f, 1.f, 0.f);
+                    hit.power = hit_value;
+                    hit.boneID = PKinematics(actor->Visual())->LL_GetBoneRoot();
+                    hit.p_in_bone_space.set(0.f, 0.f, 0.f);
+                    hit.impulse = 80.f * actor->GetMass();
+                    hit.hit_type = ALife::eHitTypeStrike;
+                    hit.Write_Packet(P);
+                    u_EventSend(P);
+
+                    if (m_bCanDropActorWeapon && (actor != Actor() || !GodMode()))
                     {
-                        u16 slot = active_item->BaseSlot();
-                        if (!pA->inventory().SlotIsPersistent(slot) && !pA->inventory().Action(kDROP, CMD_STOP))
+                        const float stamina = actor->conditions().GetPower();
+                        CInventoryItem* active_item = actor->inventory().ActiveItem();
+                        CCustomDevice* device = actor->GetDevice(true);
+                        if (device && device->IsHidden())
+                            device = nullptr;
+
+                        if (stamina > hit_value)
+                            actor->conditions().SetPower(stamina - hit_value);
+                        else if (active_item || device)
                         {
-                            pA->g_PerformDrop();
-                            need_kick_animator = true;
+                            if (Random.randF(0.f, 1.f) < hit_value - stamina)
+                            {
+                                if (active_item && !actor->inventory().SlotIsPersistent(active_item->BaseSlot()) &&
+                                    !actor->inventory().Action(kDROP, CMD_STOP))
+                                {
+                                    actor->g_PerformDrop();
+                                    kick_animator = true;
+                                }
+                                if (device)
+                                {
+                                    device->SetDropManual(true);
+                                    kick_animator = true;
+                                }
+                            }
                         }
-                    }
+                        else
+                            kick_animator = true;
 
-                    if (device != nullptr)
-                    {
-                        device->SetDropManual(true);
-                        need_kick_animator = true;
-                    }
-                }
-            }
-            else
-            {
-                need_kick_animator = true;
-            }
-
-            if (need_kick_animator && !pA->HudAnimator()->IsAnyAnimatorActive())
-            {
-                bool is_actor_see_monster = HS.dir.dotproduct(Device.vCameraDirection) < 0.0f;
-
-                pA->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
-
-                const shared_str& front_kick_animator = pA->m_sFrontKickAnimator;
-                const shared_str& back_kick_animator = pA->m_sBackKickAnimator;
-
-                if (is_actor_see_monster)
-                {
-                    if (front_kick_animator.size() > 0)
-                    {
-                        pA->HudAnimator()->ItemAnimator()->StartAnimator(front_kick_animator);
-                    }
-                }
-                else
-                {
-                    if (back_kick_animator.size() > 0)
-                    {
-                        pA->HudAnimator()->ItemAnimator()->StartAnimator(back_kick_animator);
+                        if (kick_animator)
+                            actor->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
                     }
                 }
             }
         }
 
+        NET_Packet P;
+        u_EventGen(P, GE_PSEUDO_GIGANT_KICK, ID());
+        P.w_object_id(actor_id);
+        P.w_float(hit_value);
+        P.w_bool(kick_animator);
+        Level().Server->SendTo(client_id, P, net_flags(true, true));
     }
-    else
-    {
 
-        struct SendFunctor
-        {
-            CPseudoGigant* pObj;
-
-            SendFunctor(CPseudoGigant* obj) :
-                pObj(obj)
-            {}
-            void operator()(IClient* client)
-            {
-                xrClientData* CL = static_cast<xrClientData*>(client);
-                if (!CL->owner)
-                    return;
-
-                CObject* finded_object = Level().Objects.net_Find(CL->owner->ID);
-
-                CActor* pA = finded_object != nullptr ? finded_object->cast_actor() : nullptr;
-                if (!pA)
-                    return;
-
-                NET_Packet tmp_packet;
-                CGameObject::u_EventGen(tmp_packet, GE_PSEUDO_GIGANT_KICK, pObj->ID());
-                Level().Server->SendTo(client->ID, tmp_packet, net_flags(true, true));
-
-                if ((pA->GetMovementState(eReal) & ACTOR_DEFS::mcJump) != 0)
-                    return;
-
-                // check distance to enemy
-                float dist = pA->Position().distance_to(pObj->Position());
-
-                if ((dist > pObj->m_threaten_dist_max) || (dist < pObj->m_threaten_dist_min))
-                    return;
-
-                float hit_value;
-                hit_value = pObj->m_kick_damage - pObj->m_kick_damage * dist / pObj->m_threaten_dist_max;
-                clamp(hit_value, 0.f, 1.f);
-
-                // Нанести хит
-                NET_Packet l_P;
-                SHit HS;
-
-                HS.GenHeader(GE_HIT, pA->ID()); //	u_EventGen	(l_P,GE_HIT, pA->ID());
-                HS.whoID = (pObj->ID()); //	l_P.w_u16	(ID());
-                HS.weaponID = (pObj->ID()); //	l_P.w_u16	(ID());
-                HS.dir = (Fvector().set(0.f, 1.f, 0.f)); //	l_P.w_dir	(Fvector().set(0.f,1.f,0.f));
-                HS.power = (hit_value); //	l_P.w_float	(m_kick_damage);
-                HS.boneID = (PKinematics(pA->Visual())->LL_GetBoneRoot());
-                HS.p_in_bone_space = (Fvector().set(0.f, 0.f, 0.f)); //	l_P.w_vec3	(Fvector().set(0.f,0.f,0.f));
-                HS.impulse = (80 * pA->character_physics_support()->movement()->GetMass()); //	l_P.w_float	(20 * pA->movement_control()->GetMass());
-                HS.hit_type = (ALife::eHitTypeStrike); //	l_P.w_u16	( u16(ALife::eHitTypeWound) );
-                HS.Write_Packet(l_P);
-                u_EventSend(l_P);
-            }
-        };
-
-        SendFunctor temp_functor(this);
-        Level().Server->ForEachClientDo(temp_functor);
-    }
 }
 
 void CPseudoGigant::HitEntityInJump(const CEntity *pEntity)
@@ -490,45 +400,45 @@ void CPseudoGigant::OnEvent(NET_Packet& P, u16 type)
 {
     inherited::OnEvent(P, type);
 
-    switch (type)
+    if (type != GE_PSEUDO_GIGANT_KICK || g_dedicated_server ||
+        P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + sizeof(float) + sizeof(u8))
+        return;
+
+    const ALife::_OBJECT_ID actor_id = P.r_object_id();
+    const float hit_value = P.r_float();
+    const bool kick_animator = P.r_bool();
+    if (!_valid(hit_value) || hit_value < 0.f || hit_value > 1.f)
+        return;
+
+    Fvector pos = Position();
+    pos.y += 0.1f;
+    m_sound_threaten_hit.play_at_pos(this, pos);
+    PlayParticles(m_kick_particles, pos, Direction());
+
+    CActor* actor = Actor();
+    if (!actor || actor->ID() != actor_id || actor != Level().CurrentControlEntity() ||
+        !actor->g_Alive() || hit_value <= 0.f)
+        return;
+
+    actor->Cameras().AddCamEffector(new CMonsterEffectorHit(m_threaten_effector.ce_time,
+        m_threaten_effector.ce_amplitude * hit_value, m_threaten_effector.ce_period_number,
+        m_threaten_effector.ce_power * hit_value));
+    actor->Cameras().AddPPEffector(new CMonsterEffector(m_threaten_effector.ppi,
+        m_threaten_effector.time, m_threaten_effector.time_attack, m_threaten_effector.time_release, hit_value));
+
+    if (actor->cam_Active())
     {
-    case GE_PSEUDO_GIGANT_KICK:
-        CActor* pA = Actor();
-        if (!pA) break;
+        actor->cam_Active()->Move(Random.randI(2) ? kRIGHT : kLEFT, Random.randF(0.3f * hit_value));
+        actor->cam_Active()->Move(Random.randI(2) ? kUP : kDOWN, Random.randF(0.3f * hit_value));
+    }
+    actor->lock_accel_for(m_time_kick_actor_slow_down);
 
-        // играть звук
-        Fvector pos;
-        pos.set(Position());
-        pos.y += 0.1f;
-        m_sound_threaten_hit.play_at_pos(this, pos);
-
-        // играть партиклы
-        PlayParticles(m_kick_particles, pos, Direction());
-
-        float dist_to_enemy = pA->Position().distance_to(Position());
-
-        if ((dist_to_enemy > m_threaten_dist_max) || (dist_to_enemy < m_threaten_dist_min))
-            break;
-
-        if ((pA->GetMovementState(eReal) & ACTOR_DEFS::mcJump) != 0) break;
-
-        float hit_value;
-        hit_value = m_kick_damage - m_kick_damage * dist_to_enemy / m_threaten_dist_max;
-        clamp(hit_value, 0.f, 1.f);
-
-        // запустить эффектор
-        Actor()->Cameras().AddCamEffector(new CMonsterEffectorHit(m_threaten_effector.ce_time, m_threaten_effector.ce_amplitude * hit_value, m_threaten_effector.ce_period_number, m_threaten_effector.ce_power * hit_value));
-        Actor()->Cameras().AddPPEffector(new CMonsterEffector(m_threaten_effector.ppi, m_threaten_effector.time, m_threaten_effector.time_attack, m_threaten_effector.time_release, hit_value));
-
-        // развернуть камеру
-        if (pA->cam_Active()) {
-            pA->cam_Active()->Move(Random.randI(2) ? kRIGHT : kLEFT, Random.randF(0.3f * hit_value));
-            pA->cam_Active()->Move(Random.randI(2) ? kUP : kDOWN, Random.randF(0.3f * hit_value));
-        }
-
-        Actor()->lock_accel_for(m_time_kick_actor_slow_down);
-
-        break;
+    if (kick_animator && actor->HudAnimator() && !actor->HudAnimator()->IsAnyAnimatorActive())
+    {
+        const shared_str& section = Device.vCameraDirection.y > 0.f ?
+            actor->m_sBackKickAnimator : actor->m_sFrontKickAnimator;
+        if (section.size())
+            actor->HudAnimator()->ItemAnimator()->StartAnimator(section);
     }
 }
 

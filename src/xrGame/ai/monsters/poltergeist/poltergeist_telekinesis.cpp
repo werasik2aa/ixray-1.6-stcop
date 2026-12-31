@@ -128,6 +128,8 @@ void CTelekineticPoltergeist::load(LPCSTR section)
 void CTelekineticPoltergeist::update_schedule()
 {
     inherited::update_schedule();
+    if (OnClient())
+        return;
 
     const CEntityAlive* enemy = poltergeist->EnemyMan.get_enemy();
 

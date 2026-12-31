@@ -8,6 +8,7 @@
 #include "../ai_monster_effector.h"
 #include "../../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../Level.h"
+#include "../../../xrServer.h"
 #include "../../../sound_player.h"
 #include "../../../ai_monster_space.h"
 #include "ui/UIGameCustom.h"
@@ -354,13 +355,23 @@ void CController::InitThink()
     }
 }
 
+
 void CController::play_control_sound_start()
 {
+    if (!OnServer())
+        return;
+    CEntityAlive* enemy = const_cast<CEntityAlive*>(EnemyMan.get_enemy());
+    if (!enemy)
+        return;
+    if (CActor* actor = enemy->cast_actor())
+    {
+        SendPsyState(actor, ePsyControlPrepare);
+        return;
+    }
     Fvector pos = EnemyMan.GetTrackingPosition();
     pos.y += 1.5f;
-
-    if (control_start_sound.is_playing()) control_start_sound.stop();
-    control_start_sound.play_at_pos(const_cast<CEntityAlive*>(EnemyMan.get_enemy()),pos);
+    control_start_sound.stop();
+    control_start_sound.play_at_pos(enemy, pos);
 }
 
 void CController::play_control_sound_hit()
@@ -383,6 +394,7 @@ void CController::reinit()
     // must be before inherited call because of its use in ControlAnimation com
     m_mental_state = eStateIdle;
 
+    ClearLocalPsyState();
     CControlledActor::reinit();
     inherited::reinit();
 
@@ -396,24 +408,17 @@ void CController::reinit()
     active_control_fx = false;
 }
 
+
 void CController::control_hit()
 {
-    Hit_Psy(const_cast<CEntityAlive*>(EnemyMan.get_enemy()), 30.f);
-
+    if (!OnServer())
+        return;
     CEntityAlive* enemy = const_cast<CEntityAlive*>(EnemyMan.get_enemy());
-
-    // start postprocess
-    CActor *pA = enemy != nullptr ? enemy->cast_actor() : nullptr;
-    if (!pA) return;
-
-    Actor()->Cameras().AddCamEffector(new CMonsterEffectorHit(m_control_effector.ce_time,m_control_effector.ce_amplitude,m_control_effector.ce_period_number,m_control_effector.ce_power));
-    Actor()->Cameras().AddPPEffector(new CMonsterEffector(m_control_effector.ppi, m_control_effector.time, m_control_effector.time_attack, m_control_effector.time_release));
-
-    play_control_sound_hit();
-/*
-    active_control_fx			= true;
-    time_control_hit_started	= Device.dwTimeGlobal;
-*/
+    if (!enemy || enemy->getDestroy() || !enemy->g_Alive())
+        return;
+    Hit_Psy(enemy, 30.f);
+    if (CActor* actor = enemy->cast_actor())
+        SendPsyState(actor, ePsyControlHit);
 }
 
 #define TEXTURE_SIZE_PERCENT 2.f
@@ -431,7 +436,7 @@ void CController::UpdateCL()
         }
     }
 
-    if (active_control_fx) {
+    if (!g_dedicated_server && CurrentGameUI() && active_control_fx) {
         u32 time_to_show = 150;
         float percent = float((Device.dwTimeGlobal - time_control_hit_started)) / float(time_to_show);
         float percent2 = 1 - (percent - TEXTURE_SIZE_PERCENT) / 2 ;
@@ -473,7 +478,7 @@ void CController::shedule_Update(u32 dt)
 {
     inherited::shedule_Update(dt);
 
-    if (g_Alive()) {
+    if (OnServer() && g_Alive()) {
         UpdateControlled();
         if (can_tube_fire()) tube_fire();
     }
@@ -497,10 +502,13 @@ void CController::Die(CObject* who)
         m_aura->on_death();
     }
     m_psy_hit->on_death();
+    ClearLocalPsyState();
 }
 
 void CController::net_Destroy()
 {
+    m_psy_hit->on_death();
+    ClearLocalPsyState();
     inherited::net_Destroy();
 
     if (m_aura)
@@ -512,6 +520,8 @@ void CController::net_Destroy()
 
 void CController::net_Relcase(CObject *O)
 {
+    if (O && O->ID() == m_local_psy_target)
+        ClearLocalPsyState();
     inherited::net_Relcase(O);
 }
 
@@ -568,15 +578,18 @@ void CController::draw_fire_particles()
     //m_sound_hit_fx.play_at_pos(this, Level().CurrentEntity()->Position());
 }
 
+
 void CController::psy_fire()
 {
-    if (!EnemyMan.get_enemy()) return;
-
-    draw_fire_particles();
-/*
-    active_control_fx			= true;
-    time_control_hit_started	= Device.dwTimeGlobal;
-*/
+    if (!OnServer() || !EnemyMan.see_enemy_now())
+        return;
+    CEntityAlive* enemy = const_cast<CEntityAlive*>(EnemyMan.get_enemy());
+    if (!enemy)
+        return;
+    if (CActor* actor = enemy->cast_actor())
+        SendPsyState(actor, ePsyWorldFire);
+    else
+        draw_fire_particles();
 }
 
 bool CController::can_psy_fire()
@@ -632,7 +645,7 @@ bool CController::can_tube_fire()
 {
     static const bool IsSuicideLogic = EngineExternal()[EEngineExternalGame::EnableSuicideByController];
 
-    if (IsSuicideLogic)
+    if (IsSuicideLogic && !g_dedicated_server && EnemyMan.get_enemy() == Level().CurrentControlEntity())
     {
         if (EnemyMan.get_enemy() && m_psy_hit->check_start_conditions())
         {
@@ -735,29 +748,28 @@ void CController::set_mental_state(EMentalState state)
     m_custom_anim_base->on_switch_controller();
 }
 
+
 void CController::HitEntity(const CEntity *pEntity, float fDamage, float impulse, Fvector &dir, ALife::EHitType hit_type, bool draw_hit_marks)
 {
+    if (!OnServer() || !pEntity)
+        return;
+
     const bool bPhysicalHit =
         hit_type == ALife::eHitTypeWound ||
         hit_type == ALife::eHitTypeStrike ||
         hit_type == ALife::eHitTypePhysicStrike;
-
-    if (pEntity == Actor() && bPhysicalHit && Actor()->IsMutantBiteBlocked())
+    CActor* actor = const_cast<CEntity*>(pEntity)->cast_actor();
+    if (actor && bPhysicalHit && actor->IsMutantBiteBlocked())
     {
-        Actor()->HitCar(this, fDamage, impulse, dir, hit_type);
+        actor->HitCar(this, fDamage, impulse, dir, hit_type);
         return;
     }
 
-    if (pEntity == Actor() && !GodMode())
+    if (actor && (actor != Actor() || !GodMode()))
     {
-        Actor()->conditions().PowerHit(m_stamina_hit, false);
-        if (Actor()->conditions().GetPower() < m_stamina_hit)
-        {
-            if (!Actor()->inventory().Action((u16)kDROP, CMD_STOP))
-            {
-                Actor()->g_PerformDrop();
-            }
-        }
+        actor->conditions().PowerHit(m_stamina_hit, false);
+        if (actor->conditions().GetPower() < m_stamina_hit && !actor->inventory().Action((u16)kDROP, CMD_STOP))
+            actor->g_PerformDrop();
     }
 
     inherited::HitEntity(pEntity, fDamage, impulse, dir, hit_type, draw_hit_marks);
@@ -773,145 +785,245 @@ bool CController::tube_ready() const
 #include "../../../../xrEngine/CameraBase.h"
 #include "../../../CharacterPhysicsSupport.h"
 
+
+void CController::SendPsyState(CActor* actor, EPsyState state)
+{
+    if (!OnServer() || !actor || actor->getDestroy())
+        return;
+
+    const bool world = state == ePsyPull || state == ePsyFinish ||
+        state == ePsyWorldFire || state == ePsyControlPrepare;
+    const bool local = !g_dedicated_server && actor == Level().CurrentControlEntity();
+
+    if (world || local)
+        ApplyPsyState(actor, state);
+
+    xrServer* server = Level().Server;
+    if (!server)
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_CONTROLLER_PSY_FIRE, ID());
+    P.w_object_id(actor->ID());
+    P.w_u8(state);
+
+    if (world)
+    {
+        const IClient* host = server->GetServerClient();
+        server->SendBroadcast(host ? host->ID : BroadcastCID, P, net_flags(true, true));
+    }
+    else if (!local)
+    {
+        const u32 netId = actor->GetNetID();
+        if (netId != u32(-1) && (!server->GetServerClient() || server->GetServerClient()->ID.value() != netId))
+            server->SendTo(ClientID(netId), P, net_flags(true, true));
+    }
+}
+
+void CController::ClearLocalPsyState()
+{
+    if (m_local_psy_target == ALife::INVALID_OBJECT_ID)
+        return;
+
+    CObject* object = Level().Objects.net_Find(m_local_psy_target);
+    CActor* actor = object ? object->cast_actor() : nullptr;
+    if (m_local_psy_pulling)
+    {
+        if (actor && m_actor == actor)
+            CControlledActor::release();
+        if (!g_dedicated_server && actor && actor == Level().CurrentControlEntity())
+        {
+            HUD().SetRenderable(true);
+            if (actor->Cameras().GetCamEffector(eCEControllerPsyHit))
+                actor->Cameras().RemoveCamEffector(eCEControllerPsyHit);
+        }
+    }
+
+    if (m_sound_tube_start.is_playing())
+        m_sound_tube_start.stop();
+    if (m_sound_tube_pull.is_playing())
+        m_sound_tube_pull.stop();
+    if (m_sound_tube_prepare.is_playing())
+        m_sound_tube_prepare.stop();
+
+    m_local_psy_target = ALife::INVALID_OBJECT_ID;
+    m_local_psy_pulling = false;
+}
+
+void CController::ApplyPsyState(CActor* actor, EPsyState state)
+{
+    if (g_dedicated_server || !actor || actor->getDestroy())
+        return;
+
+    const bool local = actor == Level().CurrentControlEntity();
+    if ((state == ePsyPull || state == ePsyFinish || state == ePsyWorldFire) && Visual() && actor->Visual())
+    {
+        const Fvector head = get_head_position(this);
+        Fvector target = get_head_position(actor);
+        target.y -= 0.5f;
+        Fvector dir;
+        dir.sub(target, head);
+        if (dir.magnitude() > EPS_S)
+        {
+            dir.normalize();
+            PlayParticles(particles_fire, head, dir);
+        }
+
+        if (state == ePsyWorldFire)
+        {
+            Fvector pos = actor->Position();
+            pos.y += 1.5f;
+            control_hit_sound.stop();
+            control_hit_sound.play_at_pos(actor, pos);
+        }
+    }
+
+    if (state == ePsyControlPrepare)
+    {
+        Fvector pos = actor->Position();
+        pos.y += 1.5f;
+        control_start_sound.stop();
+        control_start_sound.play_at_pos(actor, pos);
+    }
+
+    if (!local)
+        return;
+
+    switch (state)
+    {
+    case ePsyPrepare:
+        if (!actor->g_Alive())
+            break;
+        if (m_local_psy_target != actor->ID())
+            ClearLocalPsyState();
+        m_local_psy_target = actor->ID();
+        m_sound_tube_prepare.play_at_pos(actor, Fvector().set(0.f, 0.f, 0.f), sm_2D);
+        break;
+
+    case ePsyPull:
+    {
+        if (!actor->g_Alive() || m_local_psy_target != actor->ID() || m_local_psy_pulling ||
+            (actor->input_external_handler_installed() && m_actor != actor) ||
+            actor->Cameras().GetCamEffector(eCEControllerPsyHit))
+            break;
+
+        IKinematicsAnimated* skel = Visual() ? Visual()->dcast_PKinematicsAnimated() : nullptr;
+        if (!skel)
+            break;
+
+        Fvector src_pos = actor->Cameras().Position();
+        Fvector target_pos = Position();
+        target_pos.y += 1.2f;
+        Fvector dir;
+        dir.sub(target_pos, src_pos);
+        float dist = dir.magnitude();
+        if (dist <= EPS_S)
+            break;
+        dir.normalize();
+
+        const float actor_psy_immunity = actor->conditions().GetHitImmunity(ALife::eHitTypeTelepatic);
+        target_pos.mad(src_pos, dir, 0.01f + actor_psy_immunity * (dist - 4.8f));
+        const float base_fov = g_fov;
+        const float dest_fov = g_fov - (g_fov - 10.f) * actor_psy_immunity;
+
+        if (m_actor != actor)
+            CControlledActor::install(actor);
+        CControlledActor::dont_need_turn();
+        m_local_psy_target = actor->ID();
+        m_local_psy_pulling = true;
+        HUD().SetRenderable(false);
+        actor->Cameras().AddCamEffector(new CControllerPsyHitCamEffector(eCEControllerPsyHit, src_pos, target_pos,
+            control().animation().motion_time(skel->ID_Cycle_Safe("psy_attack_1"), Visual()), base_fov, dest_fov));
+
+        Fvector pos = actor->Position();
+        pos.y += 1.5f;
+        control_hit_sound.stop();
+        control_hit_sound.play_at_pos(actor, pos);
+
+        // Do not queue a character impulse while the actor is driving.
+        if (!actor->IsInCar())
+        {
+            dir.sub(src_pos, target_pos);
+            if (dir.magnitude() > EPS_S)
+            {
+                dir.normalize();
+                float h, p;
+                dir.getHP(h, p);
+                dir.setHP(h, p + PI_DIV_3);
+                actor->character_physics_support()->movement()->ApplyImpulse(dir, actor->GetMass() * 530.f);
+            }
+        }
+
+        if (m_sound_tube_prepare.is_playing())
+            m_sound_tube_prepare.stop();
+        m_sound_tube_start.play_at_pos(actor, Fvector().set(0.f, 0.f, 0.f), sm_2D);
+        m_sound_tube_pull.play_at_pos(actor, Fvector().set(0.f, 0.f, 0.f), sm_2D);
+        break;
+    }
+
+    case ePsyHit:
+        if (m_local_psy_target == actor->ID())
+        {
+            if (m_sound_tube_start.is_playing())
+                m_sound_tube_start.stop();
+            if (m_sound_tube_pull.is_playing())
+                m_sound_tube_pull.stop();
+            if (m_sound_tube_prepare.is_playing())
+                m_sound_tube_prepare.stop();
+        }
+        break;
+
+    case ePsyFinish:
+        if (m_local_psy_target == actor->ID())
+        {
+            m_sound_tube_hit_left.play_at_pos(actor, Fvector().set(-1.f, 0.f, 1.f), sm_2D);
+            m_sound_tube_hit_right.play_at_pos(actor, Fvector().set(1.f, 0.f, 1.f), sm_2D);
+        }
+        // Fall through to the same cleanup as cancellation.
+        [[fallthrough]];
+    case ePsyCancel:
+        if (m_local_psy_target == actor->ID())
+            ClearLocalPsyState();
+        break;
+
+    case ePsyControlHit:
+    {
+        if (!actor->g_Alive())
+            break;
+        actor->Cameras().AddCamEffector(new CMonsterEffectorHit(m_control_effector.ce_time, m_control_effector.ce_amplitude,
+            m_control_effector.ce_period_number, m_control_effector.ce_power));
+        actor->Cameras().AddPPEffector(new CMonsterEffector(m_control_effector.ppi, m_control_effector.time,
+            m_control_effector.time_attack, m_control_effector.time_release));
+        Fvector pos = actor->Position();
+        pos.y += 1.5f;
+        control_hit_sound.stop();
+        control_hit_sound.play_at_pos(actor, pos);
+        break;
+    }
+
+    default:
+        break;
+    }
+}
+
 void CController::OnEvent(NET_Packet& P, u16 type)
 {
     inherited::OnEvent(P, type);
 
-    switch (type)
-    {
-    case GE_CONTROLLER_PSY_FIRE: {
-        ALife::_OBJECT_ID actor_id;
-        u8 state;
-        actor_id = P.r_object_id();
-        P.r_u8(state);
+    if (type != GE_CONTROLLER_PSY_FIRE || OnServer() ||
+        P.r_elapsed() != sizeof(ALife::_OBJECT_ID) + sizeof(u8))
+        return;
 
-        if (state == 0 && actor_id == Actor()->ID())
-        {
-            m_sound_tube_prepare.play_at_pos(Actor(), Fvector().set(0.f, 0.f, 0.f), sm_2D);
-        }
-        if (state == 1)
-        {
-            if (actor_id == Actor()->ID())
-            {
-                HUD().SetRenderable(false);
+    const ALife::_OBJECT_ID actor_id = P.r_object_id();
+    const u8 state = P.r_u8();
+    if (state > ePsyControlPrepare || actor_id == ALife::INVALID_OBJECT_ID)
+        return;
 
-                if (CController* controller = smart_cast<CController*>(this))
-                {
-                    controller->CControlledActor::install();
-                    controller->CControlledActor::dont_need_turn();
-                }
-
-                // Start effector
-                CEffectorCam* ce = Actor()->Cameras().GetCamEffector(eCEControllerPsyHit);
-                VERIFY(!ce);
-
-                // The car drives the actor camera manager, not the actor's
-                // cameras, so use the manager position for the psi pull.
-                Fvector src_pos = Actor()->Cameras().Position();
-                Fvector target_pos = Position();
-                target_pos.y += 1.2f;
-
-                Fvector dir;
-                dir.sub(target_pos, src_pos);
-
-                float dist = dir.magnitude();
-                dir.normalize();
-
-
-                float const actor_psy_immunity = Actor()->conditions().GetHitImmunity(ALife::eHitTypeTelepatic);
-
-                target_pos.mad(src_pos, dir, 0.01f + actor_psy_immunity * (dist - 4.8f));
-
-
-                float const base_fov = g_fov;
-                float const dest_fov = g_fov - (g_fov - 10.f) * actor_psy_immunity;
-
-                IKinematicsAnimated* skel = Visual()->dcast_PKinematicsAnimated();
-
-                Actor()->Cameras().AddCamEffector(new CControllerPsyHitCamEffector(eCEControllerPsyHit, src_pos, target_pos,
-                    control().animation().motion_time(skel->ID_Cycle_Safe("psy_attack_1"), Visual()),
-                    base_fov, dest_fov));
-
-                Fvector pos = Actor()->Position();
-                pos.y += 1.5f;
-
-                if (control_hit_sound.is_playing()) control_hit_sound.stop();
-                control_hit_sound.play_at_pos(Actor(), pos);
-
-                if (!Actor()->IsInCar())
-                {
-                    dir.sub(src_pos, target_pos);
-                    dir.normalize();
-                    float h, p;
-                    dir.getHP(h, p);
-                    dir.setHP(h, p + PI_DIV_3);
-                    Actor()->character_physics_support()->movement()->ApplyImpulse(dir, Actor()->GetMass() * 530.f);
-                }
-
-                if (m_sound_tube_prepare.is_playing()) m_sound_tube_prepare.stop();
-
-                m_sound_tube_start.play_at_pos(Actor(), Fvector().set(0.f, 0.f, 0.f), sm_2D);
-                m_sound_tube_pull.play_at_pos(Actor(), Fvector().set(0.f, 0.f, 0.f), sm_2D);
-            }
-
-            CObject* obj = Level().Objects.net_Find(actor_id);
-            Fvector my_head_pos;
-            my_head_pos.set(get_head_position(this));
-
-            Fvector position;
-            position.set(get_head_position(obj));
-            position.y -= 0.5f;
-
-            Fvector dir;
-            dir.sub(position, my_head_pos);
-            dir.normalize();
-
-            PlayParticles(particles_fire, my_head_pos, dir);
-        }
-
-        if (state == 2)
-        {
-            CObject* obj = Level().Objects.net_Find(actor_id);
-            Fvector my_head_pos;
-            my_head_pos.set(get_head_position(this));
-
-            Fvector position;
-            position.set(get_head_position(obj));
-            position.y -= 0.5f;
-
-            Fvector dir;
-            dir.sub(position, my_head_pos);
-            dir.normalize();
-
-            PlayParticles(particles_fire, my_head_pos, dir);
-
-            if (Actor()->ID() == actor_id) {
-                m_sound_tube_hit_left.play_at_pos(Actor(), Fvector().set(-1.f, 0.f, 1.f), sm_2D);
-                m_sound_tube_hit_right.play_at_pos(Actor(), Fvector().set(1.f, 0.f, 1.f), sm_2D);
-
-                HUD().SetRenderable(true);
-
-                if (CController* controller = smart_cast<CController*>(this))
-                    if (controller->CControlledActor::is_controlling())
-                        controller->CControlledActor::release();
-
-                // Stop camera effector
-                CEffectorCam* ce = Actor()->Cameras().GetCamEffector(eCEControllerPsyHit);
-                if (ce)
-                    Actor()->Cameras().RemoveCamEffector(eCEControllerPsyHit);
-            }
-        }
-
-        if (state == 3 && Actor()->ID() == actor_id)
-        {
-            if (m_sound_tube_start.is_playing()) m_sound_tube_start.stop();
-            if (m_sound_tube_pull.is_playing()) m_sound_tube_pull.stop();
-            if (m_sound_tube_prepare.is_playing()) m_sound_tube_prepare.stop();
-        }
-        break;
-    }
-    }
+    CObject* object = Level().Objects.net_Find(actor_id);
+    if (object && !object->getDestroy())
+        ApplyPsyState(object->cast_actor(), EPsyState(state));
 }
+
 #ifdef DEBUG
 CBaseMonster::SDebugInfo CController::show_debug_info()
 {

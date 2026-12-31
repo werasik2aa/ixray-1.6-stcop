@@ -134,7 +134,7 @@ private:
     bool m_animated;
     static void animation_end_jump(CBlend* B);
 
-    bool m_client_effector;
+    bool m_client_effector = true;
 
 
             void LoadVampirePPEffector(const char* section);

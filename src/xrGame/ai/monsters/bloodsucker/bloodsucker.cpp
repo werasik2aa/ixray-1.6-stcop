@@ -372,8 +372,12 @@ void CAI_Bloodsucker::LookDirection(Fvector to_dir, float bone_turn_speed)
 
 void CAI_Bloodsucker::ActivateVampireEffector()
 {
-    Actor()->Cameras().AddCamEffector(new CVampireCameraEffector(6.0f, get_head_position(this), get_head_position(Actor())));
-    Actor()->Cameras().AddPPEffector(new CVampirePPEffector(pp_vampire_effector, 6.0f));
+    CActor* actor = CControlledActor::m_actor;
+    if (!actor || actor != Level().CurrentControlEntity() || g_dedicated_server)
+        return;
+
+    actor->Cameras().AddCamEffector(new CVampireCameraEffector(6.0f, get_head_position(this), get_head_position(actor)));
+    actor->Cameras().AddPPEffector(new CVampirePPEffector(pp_vampire_effector, 6.0f));
 }
 
 bool CAI_Bloodsucker::WantVampire()
@@ -604,12 +608,18 @@ void CAI_Bloodsucker::ProcessCustomSyncFlag_CL(u8 flags)
 
 void CAI_Bloodsucker::UpdateCL()
 {
-    update_invisibility();
+    if (OnServer())
+        update_invisibility();
+
     inherited::UpdateCL();
+
+    if (OnClient() && CControlledActor::m_actor && CControlledActor::m_actor == Level().CurrentControlEntity())
+        CControlledActor::look_point(get_head_position(this));
+
     CControlledActor::frame_update();
     character_physics_support()->movement()->CollisionDynamicEnable(!is_collision_off());
 
-    if (g_Alive())
+    if (OnServer() && g_Alive())
     {
         // update vampire need
         m_vampire_want_value += m_vampire_want_speed * client_update_fdelta();
@@ -632,18 +642,9 @@ void CAI_Bloodsucker::shedule_Update(u32 dt)
 
     if (m_alien_control.active()) sound().play(eAlien);
 
-    if (IsGameTypeSingle() || OnServer())
-        return;
-
-    if (!CControlledActor::is_turning() && !m_client_effector) {
-        IKinematics* pK = PKinematics(Visual());
-        Fmatrix bone_transform;
-        bone_transform = pK->LL_GetTransform(pK->LL_BoneID("bip01_head"));
-
-        Fmatrix global_transform;
-        global_transform.mul_43(XFORM(), bone_transform);
-
-        CControlledActor::look_point(global_transform.c);
+    if (OnClient() && CControlledActor::m_actor && CControlledActor::m_actor == Level().CurrentControlEntity() &&
+        !CControlledActor::is_turning() && !m_client_effector)
+    {
         sound().play(CAI_Bloodsucker::eVampireSucking);
         ActivateVampireEffector();
         m_client_effector = true;
@@ -653,6 +654,9 @@ void CAI_Bloodsucker::shedule_Update(u32 dt)
 
 void CAI_Bloodsucker::Die(CObject* who)
 {
+    if (OnServer() && !m_alien_control.active())
+        sendToStopVampire();
+
     inherited::Die(who);
     stop_invisible_predator();
 }
@@ -922,24 +926,44 @@ void CAI_Bloodsucker::release_stand_sleep_animation()
 
 
 
-void CAI_Bloodsucker::sendToStartVampire(CActor* pA)
+void CAI_Bloodsucker::sendToStartVampire(CActor* actor)
 {
-    NET_Packet tmp_packet;
-    CGameObject::u_EventGen(tmp_packet, GE_BLOODSUCKER_VAMPIRE_START, ID());
-    //tmp_packet.w_u16(pA->ID());
-    CSE_Abstract* e_who = Level().Server->ID_to_entity(pA->ID());
-    xrClientData* xrCData = e_who->owner;
-    Level().Server->SendTo(xrCData->ID, tmp_packet, net_flags(true, true));
+    if (OnClient() || !actor || !Level().Server)
+        return;
+
+    actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
+    actor->set_inventory_disabled(true);
+    actor->set_pda_disabled(true);
+
+    const u32 net_id = actor->GetNetID();
+    if (net_id == u32(-1))
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_BLOODSUCKER_VAMPIRE_START, ID());
+    P.w_object_id(actor->ID());
+    Level().Server->SendTo(ClientID(net_id), P, net_flags(true, true));
 }
 
 void CAI_Bloodsucker::sendToStopVampire()
 {
-    NET_Packet tmp_packet;
-    CGameObject::u_EventGen(tmp_packet, GE_BLOODSUCKER_VAMPIRE_STOP, ID());
-    //tmp_packet.w_u16(CControlledActor::m_actor->ID());
-    CSE_Abstract* e_who = Level().Server->ID_to_entity(CControlledActor::m_actor->ID());
-    xrClientData* xrCData = e_who->owner;
-    Level().Server->SendTo(xrCData->ID, tmp_packet, net_flags(true, true));
+    CActor* actor = CControlledActor::m_actor;
+    if (OnClient() || !actor)
+        return;
+
+    actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
+    actor->set_inventory_disabled(false);
+    actor->set_pda_disabled(false);
+    CControlledActor::release();
+
+    const u32 net_id = actor->GetNetID();
+    if (net_id == u32(-1) || !Level().Server)
+        return;
+
+    NET_Packet P;
+    u_EventGen(P, GE_BLOODSUCKER_VAMPIRE_STOP, ID());
+    P.w_object_id(actor->ID());
+    Level().Server->SendTo(ClientID(net_id), P, net_flags(true, true));
 }
 
 #include "../../../HUDManager.h"
@@ -947,60 +971,53 @@ void CAI_Bloodsucker::OnEvent(NET_Packet& P, u16 type)
 {
     inherited::OnEvent(P, type);
 
-    switch (type)
+    if (type != GE_BLOODSUCKER_VAMPIRE_START && type != GE_BLOODSUCKER_VAMPIRE_STOP)
+        return;
+
+    if (P.r_elapsed() != sizeof(ALife::_OBJECT_ID) || g_dedicated_server)
+        return;
+
+    const ALife::_OBJECT_ID actor_id = P.r_object_id();
+    CActor* actor = Actor();
+    if (!actor || actor->ID() != actor_id || actor != Level().CurrentControlEntity())
+        return;
+
+    if (type == GE_BLOODSUCKER_VAMPIRE_START)
     {
-    case GE_BLOODSUCKER_VAMPIRE_START: {
-        if (Actor())
-        {
-            CControlledActor::install(Actor());
-            IKinematics* pK = PKinematics(Visual());
-            Fmatrix bone_transform;
-            bone_transform = pK->LL_GetTransform(pK->LL_BoneID("bip01_head"));
+        if (!actor->g_Alive() || actor->IsInCar())
+            return;
 
-            Fmatrix global_transform;
-            global_transform.mul_43(XFORM(), bone_transform);
+        if (CControlledActor::m_actor != actor)
+            CControlledActor::install(actor);
 
-            CControlledActor::look_point(global_transform.c);
+        CControlledActor::look_point(get_head_position(this));
+        HUD().SetRenderable(false);
+        actor->set_inventory_disabled(true);
+        actor->set_pda_disabled(true);
+        if (actor->HudAnimator() && actor->HudAnimator()->IsAnyAnimatorActive())
+            actor->HudAnimator()->StopGetAnimator();
 
-            HUD().SetRenderable(false);
-            NET_Packet P;
-            Actor()->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, Actor()->ID());
-            P.w_u16(INV_STATE_BLOCK_ALL);
-            P.w_u8(u8(true));
-            Actor()->u_EventSend(P);
-
+        if (OnClient())
             sound().play(CAI_Bloodsucker::eVampireGrasp);
-            m_client_effector = false;
-            Actor()->set_inventory_disabled(true);
-            Actor()->set_pda_disabled(true);
 
-            if (Actor()->HudAnimator()->IsAnyAnimatorActive())
-            {
-                Actor()->HudAnimator()->StopGetAnimator();
-            }
-        }
-        break;
+        m_client_effector = false;
     }
-    case GE_BLOODSUCKER_VAMPIRE_STOP: {
-        if (Actor())
+    else
+    {
+        if (CControlledActor::m_actor == actor)
+            CControlledActor::release();
+
+        if (!actor->input_external_handler_installed())
         {
-            if (CControlledActor::is_controlling())
-                CControlledActor::release();
-
             HUD().SetRenderable(true);
-            NET_Packet P;
-            Actor()->u_EventGen(P, GEG_PLAYER_WEAPON_HIDE_STATE, Actor()->ID());
-            P.w_u16(INV_STATE_BLOCK_ALL);
-            P.w_u8(u8(false));
-            Actor()->u_EventSend(P);
-
-            sound().play(CAI_Bloodsucker::eVampireHit);
-            Actor()->set_inventory_disabled(false);
-            Actor()->set_pda_disabled(false);
+            actor->set_inventory_disabled(false);
+            actor->set_pda_disabled(false);
         }
-        break;
-    }
-                                    break;
+
+        if (OnClient())
+            sound().play(CAI_Bloodsucker::eVampireHit);
+
+        m_client_effector = true;
     }
 }
 

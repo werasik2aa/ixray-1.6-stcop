@@ -14,6 +14,7 @@
 #include "../../xrEngine/xr_ioc_cmd.h"
 #include "../../Inventory.h"
 #include "../../ActorCondition.h"
+#include "../../xrServer.h"
 
 void SCollisionHitCallback::call(IPhysicsShellHolder* ph_shell, float min_collision_speed, float max_collision_speed, float& collision_speed, float& health_loss, ICollisionDamageInfo* di)
 {
@@ -135,6 +136,9 @@ void STelekineticObject::update_state()
 
 void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContact& c, SGameMtl* material_1, SGameMtl* material_2)
 {
+    if (OnClient())
+        return;
+
     IPhysicsShellHolder* self = c.GetObject(bo1);
     IPhysicsShellHolder* damage_receiver = c.GetObject(!bo1);
 
@@ -172,7 +176,7 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
     CActor* actor = ph_damage_receiver->cast_actor();
     CAI_Stalker* ai_stalker = ph_damage_receiver->cast_stalker();
 
-    if (do_colide && (actor && !GodMode() || ai_stalker) && (entity_alive->g_Alive() && (!entity_alive->cast_creature() || !entity_alive->cast_creature()->invulnerable())))
+    if (do_colide && (actor && (actor != Actor() || !GodMode()) || ai_stalker) && (entity_alive->g_Alive() && (!entity_alive->cast_creature() || !entity_alive->cast_creature()->invulnerable())))
     {
         Fvector linear_vel;
         ph_self_object->PHGetLinearVell(linear_vel);
@@ -208,18 +212,20 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
         health_loss *= entity_alive->conditions().GetMaxHealth();
 
         // Для тестов оно пока что не под экстерналом
-        if (!GodMode())
+        if (actor)
         {
-            const float stamina = Actor()->conditions().GetPower();
+            const float stamina = actor->conditions().GetPower();
 
             bool need_kick_animator = false;
 
-            CInventoryItem* active_item = Actor()->inventory().ActiveItem();
-            CCustomDevice* device = Actor()->GetDevice();
+            CInventoryItem* active_item = actor->inventory().ActiveItem();
+            CCustomDevice* device = actor->GetDevice(true);
+            if (device && device->IsHidden())
+                device = nullptr;
 
             if (stamina > health_loss)
             {
-                Actor()->conditions().SetPower(stamina - health_loss);
+                actor->conditions().SetPower(stamina - health_loss);
             }
             else if (active_item != nullptr || device != nullptr)
             {
@@ -228,9 +234,9 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
                     if (active_item != nullptr)
                     {
                         u16 slot = active_item->BaseSlot();
-                        if (!Actor()->inventory().SlotIsPersistent(slot) && !Actor()->inventory().Action(kDROP, CMD_STOP))
+                        if (!actor->inventory().SlotIsPersistent(slot) && !actor->inventory().Action(kDROP, CMD_STOP))
                         {
-                            Actor()->g_PerformDrop();
+                            actor->g_PerformDrop();
                             need_kick_animator = true;
                         }
                     }
@@ -247,7 +253,7 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
                 need_kick_animator = true;
             }
 
-            if (need_kick_animator && !Actor()->HudAnimator()->IsAnyAnimatorActive())
+            if (need_kick_animator)
             {
                 Fvector object_pos = ph_self_object->Position();
                 Fvector damage_receiver_pos = ph_damage_receiver->Position();
@@ -255,26 +261,29 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
                 c.GetLastPosition(!bo1, damage_receiver_pos);
 
                 Fvector hit_dir;
-                hit_dir.sub(damage_receiver_pos, object_pos);
-                hit_dir.normalize();
+                hit_dir.sub(damage_receiver_pos, object_pos).normalize_safe();
 
-                Actor()->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
+                const bool local = !g_dedicated_server && actor == Level().CurrentControlEntity();
+                const Fvector& facing = local ? Device.vCameraDirection : actor->Direction();
+                const shared_str& animator = hit_dir.dotproduct(facing) < 0.f ?
+                    actor->m_sFrontKickAnimator : actor->m_sBackKickAnimator;
 
-                const shared_str& front_kick_animator = Actor()->m_sFrontKickAnimator;
-                const shared_str& back_kick_animator = Actor()->m_sBackKickAnimator;
-
-                if (hit_dir.dotproduct(Device.vCameraDirection) < 0.0f)
+                if (!local || (actor->HudAnimator() && !actor->HudAnimator()->IsAnyAnimatorActive()))
+                    actor->inventory().SetActiveSlot(NO_ACTIVE_SLOT);
+                if (animator.size())
                 {
-                    if (front_kick_animator.size() > 0)
+                    if (local && actor->HudAnimator() && !actor->HudAnimator()->IsAnyAnimatorActive())
+                        actor->HudAnimator()->ItemAnimator()->StartAnimator(animator);
+                    else if (!local && Level().Server)
                     {
-                        Actor()->HudAnimator()->ItemAnimator()->StartAnimator(front_kick_animator);
-                    }
-                }
-                else
-                {
-                    if (back_kick_animator.size() > 0)
-                    {
-                        Actor()->HudAnimator()->ItemAnimator()->StartAnimator(back_kick_animator);
+                        const u32 net_id = actor->GetNetID();
+                        if (net_id != u32(-1))
+                        {
+                            NET_Packet P;
+                            actor->u_EventGen(P, GEG_PLAYER_START_HUD_ANIMATOR, actor->ID());
+                            P.w_stringZ(animator);
+                            Level().Server->SendTo(ClientID(net_id), P, net_flags(true, true));
+                        }
                     }
                 }
             }
@@ -418,6 +427,9 @@ void STelekineticObject::release()
 
 void STelekineticObject::throw_object_time(const Fvector& target, float time)
 {
+    if (OnClient())
+        return;
+
     switch_state(ETelekineticState::TS_THROW);
 
     if (!params.object || !params.object->m_pPhysicsShell || !params.object->m_pPhysicsShell->isActive())
@@ -552,12 +564,13 @@ void STelekineticWeaponObject::setup_local_weapon_things()
         return;
     }
 
-    if (IsGameTypeSingle() == false)
+    if (OnClient() || weapon_configured)
     {
         return;
     }
 
     backup_weapon_fire_mode = weapon->GetQueueSize();
+    weapon_configured = true;
     weapon->SetInitiator(weapon_params.telekinetic_enemy->get_self()->ID());
     // WEAPON_ININITE_QUEUE (-1) = auto, 1 = single, 2 = burst
     weapon->SetQueueSize(WEAPON_ININITE_QUEUE); // чтобы пистолетам задать режим стрельбы auto
@@ -565,12 +578,13 @@ void STelekineticWeaponObject::setup_local_weapon_things()
 
 void STelekineticWeaponObject::restore_global_weapon_things()
 {
-    if (weapon == nullptr)
+    if (weapon == nullptr || OnClient() || !weapon_configured)
     {
         return;
     }
     weapon->SetInitiator(-1);
     weapon->SetQueueSize(backup_weapon_fire_mode);
+    weapon_configured = false;
 }
 
 #ifdef DEBUG_DRAW
@@ -884,6 +898,8 @@ bool STelekineticWeaponObject::is_enemy_tracing(float threshold)
 void STelekineticWeaponObject::perform_keep_object(float ph_step)
 {
     inherited::perform_keep_object(ph_step);
+    if (OnClient() || !weapon)
+        return;
 
     if (weapon->GetCondition() < initial_weapon_condition)
     {
@@ -912,12 +928,15 @@ bool STelekineticWeaponObject::can_be_thrown()
 void STelekineticWeaponObject::release()
 {
     inherited::release();
-    weapon_end_shooting();
+    if (OnServer() && weapon)
+        weapon_end_shooting();
 }
 
 void STelekineticWeaponObject::switch_state(ETelekineticState new_state)
 {
     inherited::switch_state(new_state);
+    if (OnClient() || !weapon)
+        return;
 
     if (state == ETelekineticState::TS_RAISE)
     {
@@ -976,6 +995,8 @@ void STelekineticGrenadeObject::switch_state(ETelekineticState new_state)
 void STelekineticGrenadeObject::perform_keep_object(float ph_step)
 {
     inherited::perform_keep_object(ph_step);
+    if (OnClient() || !grenade)
+        return;
 
     const CEntityAlive* enemy = telekinetic_enemy->get_enemy();
 
