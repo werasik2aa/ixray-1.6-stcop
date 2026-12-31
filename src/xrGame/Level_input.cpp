@@ -444,7 +444,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 
     }
 
-    if (_curr == kQUICK_SAVE && IsGameTypeSingle() && OnServer())
+    if (_curr == kQUICK_SAVE && IsGameTypeSingle())
     {
         Console->Execute("save");
         return;

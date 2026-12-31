@@ -230,6 +230,8 @@ public:
     // Main interface
     CObject* CurrentEntity(void) const { return pCurrentEntity; }
     CObject* CurrentViewEntity(void) const { return pCurrentViewEntity; }
+    virtual float ObjectUpdateDistanceSqr(const CObject& object);
+    virtual bool ShouldUpdateObject(const CObject& object);
     void SetEntity(CObject* O);//							{ pCurrentEntity=pCurrentViewEntity=O;	}
     void SetViewEntity(CObject* O);//							{ pCurrentViewEntity=O;					}
 

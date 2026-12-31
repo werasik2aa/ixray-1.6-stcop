@@ -27,7 +27,7 @@ enum {
     M_SAVE_PACKET_OBJECTS,
     // 18 reserved (former switch distance request)
 
-    M_GAMEMESSAGE = 19,
+    M_GAME_EVENT = 19,
     M_EVENT_PACK,
     M_CLIENT_CONNECT_RESULT,
 
@@ -251,6 +251,7 @@ enum
     M_SPAWN_FLAG_A = 1<<9, // default flag
     M_SPAWN_FLAG_B = 1<<10, // develop flag
     M_SPAWN_FLAG_AB = M_SPAWN_FLAG_A|M_SPAWN_FLAG_B,
+    M_SPAWN_CLIENT_DATA_ADVANCED = 1<<11, // self-contained client save chunk
 
     M_SPAWN_OBJECT_FORCEDWORD = u32(-1)
 };

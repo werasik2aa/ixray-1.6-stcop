@@ -326,7 +326,7 @@ void game_sv_TeamDeathmatch::OnPlayerChangeTeam(ClientID id_who, s16 team)
 /////////////////////////////////////////////////////////
     //Send Switch team message
     NET_Packet P;
-//	P.w_begin			(M_GAMEMESSAGE);
+//	P.w_begin			(M_GAME_EVENT);
     GenerateGameMessage(P);
     P.w_u32(PLAYER_CHANGE_TEAM);
     P.w_object_id(ps_who->GameID);

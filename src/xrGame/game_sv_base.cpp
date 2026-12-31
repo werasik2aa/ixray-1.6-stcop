@@ -585,7 +585,7 @@ CSE_Abstract* game_sv_GameState::spawn_end(CSE_Abstract* E, ClientID id)
 
 void game_sv_GameState::GenerateGameMessage(NET_Packet &P)
 {
-    P.w_begin(M_GAMEMESSAGE);
+    P.w_begin(M_GAME_EVENT);
 }
 
 void game_sv_GameState::u_EventGen(NET_Packet& P, u16 type, ALife::_OBJECT_ID dest)

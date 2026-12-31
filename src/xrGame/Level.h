@@ -362,6 +362,9 @@ protected:
 
     bool Connect2Server(const char* options);
     size_t m_connect_deadline = 0;
+    size_t m_reconnect_deadline = 0;
+    size_t m_reconnect_retry_at = 0;
+    bool m_reconnect_retryable = false;
     bool m_connect_sync_started = false;
     bool m_bConnectResultReceived;
     bool m_bConnectResult;
@@ -631,6 +634,9 @@ public:
 
             bool IsServer();
             bool IsClient();
+    float NearestPlayerDistanceSqr(const Fvector& position, int level_id);
+    float ObjectUpdateDistanceSqr(const CObject& object) override;
+    bool ShouldUpdateObject(const CObject& object) override;
             CSE_Abstract *spawn_item(const char* section, const Fvector &position, u32 level_vertex_id, ALife::_OBJECT_ID parent_id, bool return_item = false);
     virtual void SpawnItem(const char* section, const Fvector &position, u32 level_vertex_id, ALife::_OBJECT_ID parent_id) override;
     virtual IGame_Patrol* CreatePatrol(const char* patrol) override;

@@ -11,6 +11,7 @@
 #include "alife_simulator_base.h"
 
 class NET_Packet;
+bool valid_saved_game_name(const char* file_name);
 
 class CALifeStorageManager : public virtual CALifeSimulatorBase {
     friend class CALifeUpdatePredicate;
@@ -29,8 +30,8 @@ public:
     IC CALifeStorageManager(xrServer *server, const char* section);
     virtual ~CALifeStorageManager() override;
             bool load(const char* save_name = 0);
-            void save(const char* save_name = 0, bool update_name = true, bool non_async = false);
-            void save(NET_Packet &net_packet);
+            bool save(const char* save_name = 0, bool update_name = true, bool non_async = false);
+            bool save(NET_Packet& net_packet, shared_str& game_name);
 };
 
 ////////////////////////////////////////////////////////////////////////////

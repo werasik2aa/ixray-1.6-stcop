@@ -17,6 +17,10 @@
 #include "Level.h"
 #include "map_manager.h"
 #include "GametaskManager.h"
+#include "Actor.h"
+#include "ui/UIGameCustom.h"
+#include "MainMenu.h"
+#include "pch_script.h"
 
 game_sv_Single::game_sv_Single()
 {
@@ -433,10 +437,34 @@ bool game_sv_Single::change_level(NET_Packet &net_packet, ClientID sender)
 
 void game_sv_Single::save_game(NET_Packet &net_packet, ClientID sender)
 {
-    if (!ai().get_alife())
+    if (!ai().get_alife() || !alife().initialized())
         return;
 
-    alife().save(net_packet);
+    shared_str game_name;
+    if (!alife().save(net_packet, game_name))
+        return;
+
+    if (MainMenu() && !g_dedicated_server)
+    {
+        string_path filename;
+        xr_strconcat(filename, game_name.c_str(), ".dds");
+        string_path path;
+        FS.update_path(path, "$game_saves$", filename);
+        MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, path);
+    }
+
+    const IClient* host = server().GetServerClient();
+    if (host && sender == host->ID)
+    {
+        if (CurrentGameUI() && EngineExternal()[EEngineExternalUI::UseSavedGameStatic])
+            CurrentGameUI()->AddHudMessage("st_game_saved", game_name.c_str(), "game_saved");
+        return;
+    }
+
+    NET_Packet reply;
+    reply.w_begin(M_SAVE_GAME);
+    reply.w_stringZ(game_name);
+    server().SendTo(sender, reply, net_flags(true, true));
 }
 
 bool game_sv_Single::load_game(NET_Packet &net_packet, ClientID sender)

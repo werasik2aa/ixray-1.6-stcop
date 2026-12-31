@@ -12,7 +12,7 @@ class XRCORE_API CSaveChunk final: public ISaveable {
     u64 _currentReadIndex = 0;
     xr_stack<CSaveVariableArray*> _currentArrayStack;
 
-    void ParseRec(IReader* stream, ESaveVariableType type_key);
+    void ParseRec(IReader* stream, ESaveVariableType type_key, bool raw);
 
 protected:
     virtual void* GetValue() override { return nullptr; };
@@ -83,7 +83,8 @@ public:
     void r_string(shared_str& S);
     xr_string* r_string_long(); // the pointer is valid for short time and will be free after load end;
 
-    void Parse(IReader* stream);
+    void Parse(IReader* stream, bool raw = false);
+    static CSaveChunk* ReadRaw(IReader& stream, const char* expectedName);
     virtual void ResetRead() override;
 
 #ifdef DEBUG

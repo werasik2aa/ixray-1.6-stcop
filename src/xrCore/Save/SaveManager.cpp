@@ -102,7 +102,7 @@ CSaveObjectLoad* CSaveManager::BeginLoad(IReader* stream)
     return LoadData;
 }
 
-void CSaveManager::WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async)
+bool CSaveManager::WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async)
 {
     SSaveTask* task = new SSaveTask();
     task->GameInfo = GameInfo;
@@ -110,19 +110,26 @@ void CSaveManager::WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave
     task->Obj.reset(SaveObj);
     if (!async)
     {
-        task->WriteSavedDataImpl();
+        const bool saved = task->WriteSavedDataImpl();
         xr_delete(task);
+        return saved;
     } else
     {
         xrCriticalSectionGuard guard(_saveTasksMutex);
         SaveTasks.push(task);
     }
+    return true;
 }
 
-void SSaveTask::WriteSavedDataImpl()
+bool SSaveTask::WriteSavedDataImpl()
 {
     PROF_EVENT("CSaveManager::WriteSavedData")
     SaveWriter = FS.w_open(name.c_str());
+    if (!SaveWriter || !SaveWriter->valid())
+    {
+        FS.w_close(SaveWriter, false);
+        return false;
+    }
     Buffers.Init();
     StringsHashesMap = xr_make_unique<xr_map<u32, xr_vector<shared_str>>>();
     BoolQueue = xr_make_unique<xr_queue<bool>>();
@@ -149,7 +156,12 @@ void SSaveTask::WriteSavedDataImpl()
     StringsHashesMap.reset();
     BoolQueue.reset();
     Buffers.Clear();
+    SaveWriter->flush();
+    const size_t written = SaveWriter->tell();
+    const shared_str path = SaveWriter->fName;
     FS.w_close(SaveWriter, true);
+    const auto* file = FS.exist(path.c_str());
+    return written && file && file->size_real == written;
 }
 
 CSaveObjectSave* CSaveManager::EditorBeginSave()
@@ -176,7 +188,7 @@ CSaveObjectLoad* CSaveManager::EditorBeginLoad(IReader* stream)
 
 void SSaveTask::ConditionalWriteString(shared_str Value, CMemoryBuffer& buffer)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::CSaveManager::ESaveManagerFlagsGeneral::EUseStringOptimization)) {
+    if (!RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::CSaveManager::ESaveManagerFlagsGeneral::EUseStringOptimization)) {
         auto StringKey = crc32(Value.c_str(), Value.size());
         u32 StringVecID = 0;
         auto it = StringsHashesMap->find(StringKey);
@@ -207,7 +219,7 @@ void SSaveTask::ConditionalWriteString(shared_str Value, CMemoryBuffer& buffer)
 
 void SSaveTask::ConditionalWriteBool(bool Value, CMemoryBuffer& buffer)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::CSaveManager::ESaveManagerFlagsGeneral::EUseBoolOptimization))
+    if (!RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::CSaveManager::ESaveManagerFlagsGeneral::EUseBoolOptimization))
     {
         BoolQueue->push(Value);
         ++BoolsNum;

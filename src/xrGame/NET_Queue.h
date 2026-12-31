@@ -34,7 +34,7 @@ public:
             }break;
         case M_STATISTIC_UPDATE:
         case M_FILE_TRANSFER:
-        case M_GAMEMESSAGE:
+        case M_GAME_EVENT:
             {
             }break;
         default:

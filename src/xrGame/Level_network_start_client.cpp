@@ -35,17 +35,49 @@ bool CLevel::net_start_client_connect()
     g_pGamePersistent->SetLoadStageTitle("st_client_connecting_to");
     g_pGamePersistent->LoadTitle();
 
-    if (!Connect2Server(*m_caClientOptions))
+    if (!Server && !IsDemoPlay() && m_caClientOptions.c_str())
     {
-        m_bConnectResult = false;
-        net_start_result_total = false;
+        xr_string options = m_caClientOptions.c_str();
+        constexpr size_t option_size = sizeof("/reconnect") - 1;
+        for (size_t pos = options.find("/reconnect"); pos != xr_string::npos;)
+        {
+            if (pos + option_size == options.size() || options[pos + option_size] == '/')
+            {
+                options.erase(pos, option_size);
+                m_reconnect_deadline = CPU::GetTickCount() + 120000;
+                pos = options.find("/reconnect", pos);
+            }
+            else
+                pos = options.find("/reconnect", pos + option_size);
+        }
+        if (m_reconnect_deadline)
+            m_caClientOptions = options.c_str();
     }
+
+    if (!Connect2Server(*m_caClientOptions))
+        m_bConnectResult = false;
+
     return true;
 }
 
 bool CLevel::net_start_client_wait_connection()
 {
     PROF_EVENT("CLevel::net_start_client_wait_connection");
+    if (m_reconnect_retry_at)
+    {
+        if (CPU::GetTickCount() < m_reconnect_retry_at)
+            return false;
+
+        m_reconnect_retry_at = 0;
+        if (CPU::GetTickCount() < m_reconnect_deadline)
+        {
+            if (!Connect2Server(*m_caClientOptions))
+                m_bConnectResult = false;
+        }
+        else
+            m_bConnectResult = false;
+    }
+
     if (m_bConnectResult)
     {
         ClientReceive();
@@ -71,8 +103,31 @@ bool CLevel::net_start_client_wait_connection()
             return false;
     }
 
-    if (CPU::GetTickCount() >= m_connect_deadline && !m_bConnectResultReceived)
+    const size_t now = CPU::GetTickCount();
+    if (now >= m_connect_deadline && !m_bConnectResultReceived && m_sConnectResult.empty())
         m_sConnectResult = "Connection timed out";
+
+    if (m_reconnect_deadline && m_reconnect_retryable && now < m_reconnect_deadline)
+    {
+        Disconnect();
+        StartProcessQueue();
+        while (net_msg_Retreive())
+            net_msg_Release();
+        EndProcessQueue();
+        m_reconnect_retry_at = std::min(m_reconnect_deadline, now + 2000);
+        Msg("* [connect] Reconnecting to host in %zu ms", m_reconnect_retry_at - now);
+        return false;
+    }
+
+    const bool reconnect_timeout = m_reconnect_deadline && m_reconnect_retryable && now >= m_reconnect_deadline;
+    m_reconnect_deadline = 0;
+    m_reconnect_retry_at = 0;
+    m_reconnect_retryable = false;
+    if (reconnect_timeout)
+    {
+        m_sConnectResult = "Reconnect timed out";
+        OnInvalidHost();
+    }
     Msg("! Connection failed: %s", m_sConnectResult.c_str());
     OnConnectRejected();
     Disconnect();

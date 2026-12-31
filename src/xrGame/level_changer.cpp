@@ -123,28 +123,25 @@ void CLevelChanger::feel_touch_new(CObject *tpObject)
         return;
     }
 
+    CActor* l_tpActor = tpObject ? tpObject->cast_actor() : nullptr;
+    if (!l_tpActor || l_tpActor != Level().CurrentControlEntity() || !l_tpActor->g_Alive())
+        return;
+
     if (m_ini_file && m_ini_file->section_exist("cond"))
     {
         const char* p_name = m_ini_file->r_string("cond", "infop");
 
-        if (!Actor()->cast_inventory_owner()->HasInfo(p_name))
+        if (!l_tpActor->HasInfo(p_name))
         {
             if (m_ini_file->read_if_exists<bool>("cond", "move", false))
             {
                 Fvector p, r;
                 if (get_reject_pos(p, r))
-                    Actor()->MoveActor(p, r);
+                    l_tpActor->MoveActor(p, r);
             }
             condWork = false;
             return;
         }
-    }
-
-    CActor* l_tpActor = tpObject != nullptr ? tpObject->cast_actor() : nullptr;
-    VERIFY(l_tpActor);
-    if (!l_tpActor->g_Alive())
-    {
-        return;
     }
 
     if (m_bSilentMode)
@@ -199,10 +196,9 @@ bool CLevelChanger::get_reject_pos(Fvector& p, Fvector& r)
 
 bool CLevelChanger::feel_touch_contact(CObject* object)
 {
-    bool bRes = (((CCF_Shape*)CFORM())->Contact(object));
-    CActor* pActor = object != nullptr ? object->cast_actor() : nullptr;
-    bRes = bRes && pActor != nullptr && pActor->g_Alive();
-    return bRes;
+    CActor* actor = object ? object->cast_actor() : nullptr;
+    return actor && actor == Level().CurrentControlEntity() && actor->g_Alive() &&
+        !g_dedicated_server && static_cast<CCF_Shape*>(CFORM())->Contact(object);
 }
 
 void CLevelChanger::update_actor_invitation()

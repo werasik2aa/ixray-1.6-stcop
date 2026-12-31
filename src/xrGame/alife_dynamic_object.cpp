@@ -18,6 +18,7 @@
 #include "xrServer.h"
 #include "Level.h"
 #include "map_manager.h"
+#include "../xrCore/Save/SaveManager.h"
 
 #include "ScriptsSubsystems/StoryID/StoryIDManager.h"
 
@@ -188,7 +189,7 @@ void CSE_ALifeDynamicObject::try_switch_online()
         return;
     }
 
-    if (alife().nearest_client_distance_sqr(o_Position) > _sqr(alife().online_distance())) {
+    if (alife().nearest_client_distance_sqr(*this) > _sqr(alife().online_distance())) {
         on_failed_switch_online();
         return;
     }
@@ -206,7 +207,7 @@ void CSE_ALifeDynamicObject::try_switch_offline()
         return;
     }
 
-    if (alife().nearest_client_distance_sqr(o_Position) <= _sqr(alife().offline_distance()))
+    if (alife().nearest_client_distance_sqr(*this) <= _sqr(alife().offline_distance()))
         return;
 
     alife().switch_offline(this);
@@ -248,6 +249,12 @@ void CSE_ALifeDynamicObject::clear_client_data()
         Msg("CSE_ALifeDynamicObject::switch_offline: client_data is cleared for [%d][%s]",ID,name_replace());
 #endif // DEBUG
     client_data.clear();
+    if (client_data_new)
+    {
+        client_data_new->Clear();
+        CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
+        client_data_new = nullptr;
+    }
 }
 
 void CSE_ALifeDynamicObject::on_failed_switch_online()

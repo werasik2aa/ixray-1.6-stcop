@@ -173,7 +173,7 @@ void game_sv_mp::OnRoundStart()
 
     //send "RoundStarted" Message To Allclients
     NET_Packet P;
-//	P.w_begin			(M_GAMEMESSAGE);
+//	P.w_begin			(M_GAME_EVENT);
     GenerateGameMessage(P);
     P.w_u32(GAME_EVENT_ROUND_STARTED);
     u_EventSend(P);
@@ -262,7 +262,7 @@ void game_sv_mp::OnRoundEnd()
     switch_Phase(GAME_PHASE_PENDING);
     //send "RoundOver" Message To All clients
     NET_Packet P;
-//	P.w_begin			(M_GAMEMESSAGE);
+//	P.w_begin			(M_GAME_EVENT);
     GenerateGameMessage(P);
     P.w_u32(GAME_EVENT_ROUND_END);
     P.w_stringZ(res_str);
@@ -520,8 +520,6 @@ void game_sv_mp::ReconnectPlayer(ClientID const & clientID)
 #endif // #ifdef DEBUG
     NET_Packet P;
     P.w_begin(M_CHANGE_LEVEL_GAME);
-    P.w_stringZ(Level().name().c_str());
-    P.w_stringZ(GameTypeToString(Type(),true));
     m_server->SendTo(clientID, P, net_flags(true, true));
 }
 
@@ -2341,7 +2339,7 @@ void game_sv_mp::PrintBanList(char const * filter = nullptr)
 void game_sv_mp::SetCanOpenBuyMenu(ClientID id)
 {
     NET_Packet bm_ready;
-    bm_ready.w_begin(M_GAMEMESSAGE);
+    bm_ready.w_begin(M_GAME_EVENT);
     bm_ready.w_u32(GAME_EVENT_PLAYER_BUYMENU_CLOSE);
     m_server->SendTo(id, bm_ready, net_flags(true, true));
 }

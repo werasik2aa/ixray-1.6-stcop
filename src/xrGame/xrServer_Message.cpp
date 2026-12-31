@@ -4,6 +4,7 @@
 #include "xrMessages.h"
 #include "xrServer_Objects_ALife_All.h"
 #include "Level.h"
+#include "Actor.h"
 #include "game_cl_base.h"
 #include "game_sv_mp.h"
 #include "game_cl_base_weapon_usage_statistic.h"
@@ -22,6 +23,8 @@
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
 #include "game_sv_single.h"
+#include "saved_game_wrapper.h"
+#include "alife_storage_manager.h"
 
 #include "ui/UIInventoryUtilities.h"
 
@@ -193,7 +196,7 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
             Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
-        case M_GAMEMESSAGE:
+        case M_GAME_EVENT:
         {
             SendBroadcast(BroadcastCID, P, net_flags(true, true));
         }
@@ -210,30 +213,92 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CHANGE_LEVEL:
         {
-            if (game->change_level(P, sender))
+            if (!g_pGameLevel || !game || !SV_Client || game->Type() != eGameIDSingle || !ai().get_alife())
+                break;
+
+            if (sender != SV_Client->ID)
             {
-                SendBroadcast(BroadcastCID, P, net_flags(true, true));
+                if (!CL || !CL->flags.bConnected || !CL->net_Ready || !CL->net_Accepted)
+                    break;
+
+                CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(CL->owner);
+                if (!actor || !actor->g_Alive() || actor->owner != CL)
+                    break;
             }
+
+            if (!game->change_level(P, sender))
+                break;
+
+            SV_Client->net_Ready = false;
+            SendBroadcast(SV_Client->ID, P, net_flags(true, true));
+            Flush_Clients_Buffers();
+            Level().MakeReconnect();
+            break;
         }
-        break;
         case M_SAVE_GAME:
         {
-            if (SV_Client && sender == SV_Client->ID)
-                game->save_game(P, sender);
+            if (!SV_Client || !g_pGameLevel || game->Type() != eGameIDSingle)
+                break;
+            if (sender != SV_Client->ID)
+            {
+                if (!CL || !CL->flags.bConnected || !CL->net_Ready || !CL->net_Accepted ||
+                    !CL->owner || !smart_cast<CSE_ALifeCreatureActor*>(CL->owner))
+                    break;
+                CObject* object = Level().Objects.net_Find(CL->owner->ID);
+                CActor* actor = object ? object->cast_actor() : nullptr;
+                if (!actor || actor->getDestroy() || !actor->g_Alive() || actor->GetNetID() != sender.value())
+                    break;
+            }
+            game->save_game(P, sender);
         }
         break;
         case M_LOAD_GAME:
         {
-            if (SV_Client && sender == SV_Client->ID && game->load_game(P, sender))
-                SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            if (!g_pGameLevel || !game || !SV_Client || sender != SV_Client->ID || !ai().get_alife())
+                break;
+
+            if (P.r_elapsed() < 2 || P.r_elapsed() > sizeof(string_path))
+                break;
+            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1 || !valid_saved_game_name(name))
+                break;
+
+            const u32 position = P.r_tell();
+            shared_str save_name;
+            P.r_stringZ(save_name);
+            if (!save_name.size() || !P.r_eof() || !CSavedGameWrapper::valid_saved_game(*save_name))
+                break;
+
+            P.r_seek(position);
+            if (!game->load_game(P, sender))
+                break;
+
+            // The host can quick-load on its own. With guests, restart the whole
+            // world so every client joins the same authoritative ALife.
+            const CSavedGameWrapper saved(*save_name);
+            if (GetClientsCount() == 1 && saved.level_id() == ai().level_graph().level_id())
+            {
+                g_pEventManager->Event.Defer("Game:QuickLoad", size_t(xr_strdup(*save_name)), 0);
+                break;
+            }
+
+            SV_Client->net_Ready = false;
+            SendBroadcast(SV_Client->ID, P, net_flags(true, true));
+            Flush_Clients_Buffers();
+            Level().MakeReconnect();
+            break;
         }
-        break;
         case M_RELOAD_GAME:
         {
-            if (SV_Client && sender == SV_Client->ID)
-                SendBroadcast(BroadcastCID, P, net_flags(true, true));
+            if (!g_pGameLevel || !SV_Client || sender != SV_Client->ID)
+                break;
+
+            SV_Client->net_Ready = false;
+            SendBroadcast(SV_Client->ID, P, net_flags(true, true));
+            Flush_Clients_Buffers();
+            Level().MakeReconnect();
+            break;
         }
-        break;
         case M_CHAT_MESSAGE:
         {
             if (CL)
@@ -243,12 +308,6 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         case M_VOICE_MESSAGE:
         {
             OnVoiceMessage(P, sender);
-        }
-        break;
-        case M_CHANGE_LEVEL_GAME:
-        {
-            if (SV_Client && sender == SV_Client->ID)
-                SendBroadcast(BroadcastCID, P, net_flags(true, true));
         }
         break;
         case M_CREATE_PLAYER_STATE:

@@ -122,7 +122,7 @@ public:
     bool IsIDUsed(ALife::_OBJECT_ID ID);
 #endif
 
-    void net_Export(xrClientData* CL, NET_Packet& P);
+    bool net_Export(xrClientData* CL, NET_Packet& P);
     void ServerSave(bool broadcast = true, bool forceLegacy = false);
     void Perform_transfer(NET_Packet &PR, NET_Packet &PT, CSE_Abstract* what, CSE_Abstract* from, CSE_Abstract* to);
     void Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta);

@@ -653,9 +653,9 @@ void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u1
             if (m_file_transfer) //in case of net_Stop
                 m_file_transfer->on_message(&P);
         }break;
-    case M_GAMEMESSAGE:
+    case M_GAME_EVENT:
         {
-            PROF_EVENT("M_GAMEMESSAGE");
+            PROF_EVENT("M_GAME_EVENT");
             Game().OnGameMessage(P);
         }break;
     default:
@@ -709,7 +709,7 @@ void CLevel::MakeReconnect()
         net_Disconnected = true;
         return;
     }
-    if (!g_pEventManager->Event.Peek("KERNEL:disconnect"))
+    if (!g_pEventManager->Event.Peek("KERNEL:disconnect") && !g_pEventManager->Event.Peek("KERNEL:start"))
     {
         g_pEventManager->Event.Defer("KERNEL:disconnect");
         char const * server_options = nullptr;
@@ -721,13 +721,10 @@ void CLevel::MakeReconnect()
         {
             server_options = xr_strdup("");
         }
-        if (m_caClientOptions.c_str())
-        {
-            client_options = xr_strdup(*m_caClientOptions);
-        } else
-        {
-            client_options = xr_strdup("");
-        }
+        xr_string options = m_caClientOptions.size() ? *m_caClientOptions : "";
+        if (OnClient() && !IsDemoPlay() && !options.ends_with("/reconnect") && options.find("/reconnect/") == xr_string::npos)
+            options += "/reconnect";
+        client_options = xr_strdup(options.c_str());
         g_pEventManager->Event.Defer("KERNEL:start", size_t(server_options), size_t(client_options));
     }
 }
@@ -1668,6 +1665,72 @@ void CLevel::OnFrameworkFrame()
     FrameworkOnFrame();
 }
 
+float CLevel::NearestPlayerDistanceSqr(const Fvector& position, int level_id)
+{
+    if (!Server)
+        return flt_max;
+
+    const IGameGraph* gameGraph = ai().get_game_graph();
+    const ILevelGraph* levelGraph = ai().get_level_graph();
+    if (level_id >= 0 && levelGraph && levelGraph->level_id() != level_id)
+        return flt_max;
+
+    float distance = flt_max;
+    IClient* host = Server->GetServerClient();
+    auto checkPlayer = [&](IClient* client)
+    {
+        xrClientData* data = static_cast<xrClientData*>(client);
+        if (!data || !data->flags.bConnected || !data->net_Accepted)
+            return;
+        if (client == host ? g_dedicated_server : !data->net_Ready)
+            return;
+
+        CSE_ALifeCreatureActor* entity = smart_cast<CSE_ALifeCreatureActor*>(data->owner);
+        if (!entity)
+            return;
+
+        if (level_id >= 0 && gameGraph && gameGraph->valid_vertex_id(entity->m_tGraphID) &&
+            gameGraph->vertex(entity->m_tGraphID)->level_id() != level_id)
+            return;
+
+        // The live actor must belong to this level, even when the game graph is unavailable.
+        CActor* actor = smart_cast<CActor*>(Objects.net_Find(entity->ID));
+        if (actor && !actor->getDestroy() && actor->g_Alive() && _valid(actor->Position()))
+            distance = std::min(distance, actor->Position().distance_to_sqr(position));
+    };
+    Server->ForEachClientDo(checkPlayer);
+
+    // The local player can be materialized before M_CLIENTREADY during the initial load.
+    if (distance == flt_max && !game_configured && !g_dedicated_server)
+    {
+        CActor* actor = Actor();
+        if (actor && Objects.net_Find(actor->ID()) == actor && !actor->getDestroy() &&
+            actor->g_Alive() && _valid(actor->Position()))
+            distance = actor->Position().distance_to_sqr(position);
+    }
+
+    return distance;
+}
+
+float CLevel::ObjectUpdateDistanceSqr(const CObject& object)
+{
+    if (!IsServer() || IsParallel())
+        return IGame_Level::ObjectUpdateDistanceSqr(object);
+
+    const ILevelGraph* graph = ai().get_level_graph();
+    const int levelId = graph ? graph->level_id() : -1;
+    return NearestPlayerDistanceSqr(object.H_Root()->Position(), levelId);
+}
+
+bool CLevel::ShouldUpdateObject(const CObject& object)
+{
+    if (!IsServer() || IsParallel())
+        return IGame_Level::ShouldUpdateObject(object);
+
+    // The server does not have the guests' renderer visibility information.
+    return ObjectUpdateDistanceSqr(object) < CROW_RADIUS2 * CROW_RADIUS2;
+}
+
 bool CLevel::IsServer()
 {
     return Server != nullptr && !IsDemoPlayStarted();
@@ -1711,6 +1774,18 @@ void CLevel::OnAlifeSimulatorLoaded()
 
 void CLevel::OnSessionTerminate(const char* reason)
 {
+    if (m_reconnect_deadline)
+    {
+        const bool temporary = reason && (!xr_strcmp(reason, "st_lost_connection") ||
+            !xr_strcmp(reason, "st_server_shutdown") || !xr_strcmp(reason, "The host is still loading"));
+        m_bConnectResult = false;
+        m_sConnectResult = reason ? reason : "Connection terminated";
+        if (m_reconnect_retryable && temporary)
+            return;
+
+        m_reconnect_retryable = false;
+    }
+
     if (!IsParallel())
     {
         MainMenu()->OnSessionTerminate(reason);

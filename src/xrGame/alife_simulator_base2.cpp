@@ -80,6 +80,11 @@ void CALifeSimulatorBase::replicate_offline(CSE_ALifeDynamicObject* object)
     object->Spawn_Write(P, false);
     object->UPDATE_Write(P);
     object->s_flags = flags;
+    if (P.w_tell() > NET_PacketSizeLimit)
+    {
+        Msg("! Offline ALife spawn packet for '%s' exceeds network limit (%u bytes)", object->name_replace(), P.w_tell());
+        return;
+    }
     server().SendBroadcast(host->ID, P, net_flags(true, true));
 }
 

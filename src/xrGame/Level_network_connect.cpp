@@ -36,10 +36,20 @@ bool CLevel::Connect2Server(const char* options)
     m_bConnectResult = true;
     m_sConnectResult.clear();
     m_connect_sync_started = false;
-    m_connect_deadline = CPU::GetTickCount() + ConnectionTimeOut;
+    const size_t now = CPU::GetTickCount();
+    m_connect_deadline = now + ConnectionTimeOut;
+    m_reconnect_retryable = m_reconnect_deadline != 0;
 
     if (!Server)
-        return Connect(options);
+    {
+        if (m_reconnect_deadline)
+            m_connect_deadline = std::min(m_reconnect_deadline, now + 15000);
+
+        const bool started = Connect(options);
+        if (!started && m_sConnectResult.empty())
+            m_reconnect_retryable = false;
+        return started;
+    }
 
     net_Connected = EnmConnectionCompleted;
     net_Syncronised = true;
@@ -64,8 +74,13 @@ bool CLevel::Connect2Server(const char* options)
 
 void CLevel::OnConnectResult(NET_Packet& P)
 {
+    if (m_reconnect_deadline && net_Disconnected && !m_reconnect_retryable)
+        return;
+
+    const bool retry = m_reconnect_retryable;
     m_bConnectResultReceived = true;
     m_bConnectResult = false;
+    m_reconnect_retryable = false;
     m_sConnectResult = "Invalid connection result";
 
     if (P.r_elapsed() < sizeof(u8))
@@ -80,6 +95,7 @@ void CLevel::OnConnectResult(NET_Packet& P)
     P.r_stringZ(m_sConnectResult);
     if (!accepted)
     {
+        m_reconnect_retryable = m_reconnect_deadline && m_sConnectResult == "The host is still loading";
         Msg("! [connect] Server rejected connection: %s", m_sConnectResult.c_str());
         return;
     }
@@ -112,11 +128,18 @@ void CLevel::OnConnectResult(NET_Packet& P)
         }
     }
 
+    if (retry && net_Disconnected)
+    {
+        m_reconnect_retryable = true;
+        return;
+    }
+
     if (OnClient() && !IsDemoPlay())
     {
         const char* options = server_options.c_str();
         const char* suffix = options ? strchr(options, '/') : nullptr;
-        if (suffix && !xr_strcmp(suffix, "/single/alife/new"))
+        if (suffix && !strncmp(suffix, "/single/alife/new", sizeof("/single/alife/new") - 1) &&
+            (suffix[sizeof("/single/alife/new") - 1] == 0 || suffix[sizeof("/single/alife/new") - 1] == '/'))
         {
             const size_t length = size_t(suffix - options);
             string256 spawn_name;
@@ -146,6 +169,9 @@ void CLevel::OnConnectResult(NET_Packet& P)
 
     SetClientID(clientId);
     m_bConnectResult = true;
+    m_reconnect_deadline = 0;
+    m_reconnect_retry_at = 0;
+    m_reconnect_retryable = false;
     Msg("* [connect] Received M_CLIENT_CONNECT_RESULT: accepted as client [%u]", clientId.value());
 
     if (IsDemoSave())
@@ -155,6 +181,11 @@ void CLevel::OnConnectResult(NET_Packet& P)
 void CLevel::OnInvalidHost()
 {
     IPureClient::OnInvalidHost();
+    if (m_reconnect_deadline && m_reconnect_retryable && CPU::GetTickCount() < m_reconnect_deadline)
+    {
+        m_sConnectResult = "Unable to reach host";
+        return;
+    }
     if (MainMenu()->GetErrorDialogType() == CMainMenu::ErrNoError)
         MainMenu()->SetErrorDialog(CMainMenu::ErrInvalidHost);
 }
@@ -162,12 +193,18 @@ void CLevel::OnInvalidHost()
 void CLevel::OnInvalidPassword()
 {
     IPureClient::OnInvalidPassword();
+    m_reconnect_retryable = false;
+    m_bConnectResult = false;
+    m_sConnectResult = "Invalid password";
     MainMenu()->SetErrorDialog(CMainMenu::ErrInvalidPassword);
 }
 
 void CLevel::OnSessionFull()
 {
     IPureClient::OnSessionFull();
+    m_reconnect_retryable = false;
+    m_bConnectResult = false;
+    m_sConnectResult = "Session full";
     if (MainMenu()->GetErrorDialogType() == CMainMenu::ErrNoError)
         MainMenu()->SetErrorDialog(CMainMenu::ErrSessionFull);
 }

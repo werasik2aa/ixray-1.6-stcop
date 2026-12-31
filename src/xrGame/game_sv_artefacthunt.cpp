@@ -512,7 +512,7 @@ bool game_sv_ArtefactHunt::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID 
             if (ps_who)
             {
                 NET_Packet P;
-                //P.w_begin			(M_GAMEMESSAGE);
+                //P.w_begin			(M_GAME_EVENT);
                 GenerateGameMessage(P);
                 P.w_u32(GAME_EVENT_ARTEFACT_TAKEN);
                 P.w_object_id(ps_who->GameID);
@@ -724,7 +724,7 @@ void game_sv_ArtefactHunt::OnArtefactOnBase(ClientID id_who)
     //-----------------------------------------------
     bNoLostMessage = false;
     //-----------------------------------------------
-//	P.w_begin			(M_GAMEMESSAGE);
+//	P.w_begin			(M_GAME_EVENT);
     GenerateGameMessage(P);
     P.w_u32(GAME_EVENT_ARTEFACT_ONBASE);
     P.w_object_id(ps->GameID);

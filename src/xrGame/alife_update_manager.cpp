@@ -11,6 +11,8 @@
 #include "alife_simulator_header.h"
 #include "alife_time_manager.h"
 #include "alife_graph_registry.h"
+#include "xrServer_Objects_ALife_Monsters.h"
+#include "game_graph.h"
 #include "alife_schedule_registry.h"
 #include "alife_spawn_registry.h"
 #include "alife_object_registry.h"
@@ -190,84 +192,108 @@ void CALifeUpdateManager::init_ef_storage() const
     ai().ef_storage().alife_evaluation(true);
 }
 
-bool CALifeUpdateManager::change_level(NET_Packet &net_packet)
+bool CALifeUpdateManager::change_level(NET_Packet& net_packet)
 {
-    if (!m_server)
+    if (!m_server || m_changing_level || !graph().actor() ||
+        net_packet.r_elapsed() != sizeof(GameGraph::_GRAPH_ID) + sizeof(u32) + 2 * sizeof(Fvector))
         return false;
-
-    if (m_changing_level)
-        return (false);
 
     if (m_isOnBeforeChangeLevel)
     {
-    luabind::functor<void> funct;
+        luabind::functor<void> funct;
         R_ASSERT2(ai().script_engine().functor(m_onBeforeChangeLevelName, funct), "failed to get OnBeforeChangeLevel callback");
         funct(&net_packet);
     }
 
-    m_server->ServerSave(false);
+    if (net_packet.r_elapsed() != sizeof(GameGraph::_GRAPH_ID) + sizeof(u32) + 2 * sizeof(Fvector))
+        return false;
+
+    const GameGraph::_GRAPH_ID vertex = net_packet.r_u16();
+    const u32 node = net_packet.r_u32();
+    const Fvector position = net_packet.r_vec3();
+    const Fvector angles = net_packet.r_vec3();
+    if (!ai().game_graph().valid_vertex_id(vertex) || node == u32(-1) || !_valid(position) || !_valid(angles))
+        return false;
 
     m_changing_level = true;
+    m_server->ServerSave(false);
 
-    GameGraph::_GRAPH_ID safe_graph_vertex_id = graph().actor()->m_tGraphID;
-    u32 safe_level_vertex_id = graph().actor()->m_tNodeID;
-    Fvector safe_position = graph().actor()->o_Position;
-    Fvector safe_angles = graph().actor()->o_Angle;
-    SRotation safe_torso = graph().actor()->o_torso;
+    struct SavedLocation
+    {
+        CSE_ALifeObject* object;
+        GameGraph::_GRAPH_ID graph;
+        u32 node;
+        Fvector position;
+        Fvector angles;
+        CSE_ALifeCreatureActor* actor;
+        SRotation torso;
+    };
+    xr_vector<SavedLocation> locations;
 
-    GameGraph::_GRAPH_ID holder_safe_graph_vertex_id = GameGraph::_GRAPH_ID(-1);
-    u32 holder_safe_level_vertex_id = u32(-1);
-    Fvector holder_safe_position = Fvector().set(flt_max,flt_max,flt_max);
-    Fvector holder_safe_angles = Fvector().set(flt_max,flt_max,flt_max);
-    CSE_ALifeObject *holder = 0;
+    auto move_object = [&](CSE_ALifeObject* object, CSE_ALifeCreatureActor* actor = nullptr)
+    {
+        if (!object || std::ranges::any_of(locations, [object](const SavedLocation& location)
+            { return location.object == object; }))
+            return;
 
-    net_packet.r(&graph().actor()->m_tGraphID,sizeof(graph().actor()->m_tGraphID));
-    net_packet.r(&graph().actor()->m_tNodeID,sizeof(graph().actor()->m_tNodeID));
-    net_packet.r_vec3(graph().actor()->o_Position);
-    net_packet.r_vec3(graph().actor()->o_Angle);
+        locations.push_back({object, object->m_tGraphID, object->m_tNodeID, object->o_Position,
+            object->o_Angle, actor, actor ? actor->o_torso : SRotation{}});
+        object->m_tGraphID = vertex;
+        object->m_tNodeID = node;
+        object->o_Position = position;
+        object->o_Angle = angles;
+        if (actor)
+        {
+            actor->o_torso.yaw = angles.y;
+            actor->o_torso.pitch = angles.x;
+            actor->o_torso.roll = 0.f;
+        }
+    };
 
-    graph().actor()->o_torso.yaw = graph().actor()->o_Angle.y;
-    graph().actor()->o_torso.pitch = graph().actor()->o_Angle.x;
-    graph().actor()->o_torso.roll = 0.f;
+    auto move_player = [&](CSE_ALifeCreatureActor* actor)
+    {
+        move_object(actor, actor);
+        if (actor->m_holderID != ALife::INVALID_OBJECT_ID)
+            move_object(objects().object(actor->m_holderID, true));
+    };
 
-    if (graph().actor()->m_holderID != ALife::INVALID_OBJECT_ID) {
-        holder = objects().object(graph().actor()->m_holderID);
+    CSE_ALifeCreatureActor* host = graph().actor();
+    move_player(host);
+    auto move_guest = [&](IClient* client)
+    {
+        xrClientData* CL = static_cast<xrClientData*>(client);
+        if (!CL->flags.bConnected || !CL->net_Accepted || !CL->net_Ready)
+            return;
 
-        holder_safe_graph_vertex_id = holder->m_tGraphID;
-        holder_safe_level_vertex_id = holder->m_tNodeID;
-        holder_safe_position = holder->o_Position;
-        holder_safe_angles = holder->o_Angle;
-
-        holder->m_tGraphID = graph().actor()->m_tGraphID;
-        holder->m_tNodeID = graph().actor()->m_tNodeID;
-        holder->o_Position = graph().actor()->o_Position;
-        holder->o_Angle = graph().actor()->o_Angle;
-    }
+        if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(CL->owner); actor && actor != host)
+            move_player(actor);
+    };
+    m_server->ForEachClientDo(move_guest);
 
     string256 autosave_name;
-    xr_strconcat(autosave_name,Core.UserName," - ", g_pStringTable->translate("autosave").c_str());
-    const char* temp0 = strstr(**m_server_command_line,"/");
-    VERIFY(temp0);
-    string256 temp;
-    *m_server_command_line = xr_strconcat(temp,autosave_name,temp0);
+    xr_strconcat(autosave_name, Core.UserName, " - ", g_pStringTable->translate("autosave").c_str());
 
-    save(autosave_name, true, true);
-
-    graph().actor()->m_tGraphID = safe_graph_vertex_id;
-    graph().actor()->m_tNodeID = safe_level_vertex_id;
-    graph().actor()->o_Position = safe_position;
-    graph().actor()->o_Angle = safe_angles;
-    graph().actor()->o_torso = safe_torso;
-
-    if (graph().actor()->m_holderID != ALife::INVALID_OBJECT_ID) {
-        VERIFY(holder);
-        holder->m_tGraphID = holder_safe_graph_vertex_id;
-        holder->m_tNodeID = holder_safe_level_vertex_id;
-        holder->o_Position = holder_safe_position;
-        holder->o_Angle = holder_safe_angles;
+    // Save the destination of all connected players and their holders, then restore
+    // the running world's state until the server reconnect actually takes place.
+    const bool saved = save(autosave_name, true, true);
+    for (const SavedLocation& location : locations)
+    {
+        location.object->m_tGraphID = location.graph;
+        location.object->m_tNodeID = location.node;
+        location.object->o_Position = location.position;
+        location.object->o_Angle = location.angles;
+        if (location.actor)
+            location.actor->o_torso = location.torso;
     }
 
-    return (true);
+    if (!saved || !load_game(autosave_name, true))
+    {
+        m_changing_level = false;
+        return false;
+    }
+
+    Level().m_caServerOptions = *m_server_command_line;
+    return true;
 }
 
 #include "../xrEngine/IGame_Persistent.h"
@@ -404,12 +430,23 @@ bool CALifeUpdateManager::load_game(const char* game_name, bool no_assert)
             return (false);
         }
     }
-    string512 S,S1;
-    xr_strcpy(S,**m_server_command_line);
-    LPSTR temp = strchr(S,'/');
-    R_ASSERT2(temp,"Invalid server options!");
-    xr_strconcat(S1,game_name,temp);
-    *m_server_command_line = S1;
+    const xr_string previous = **m_server_command_line;
+    xr_string options = game_name;
+    options += "/single/alife/load";
+
+    size_t pos = previous.find('/');
+    for (u32 i = 0; i < 2 && pos != xr_string::npos; ++i)
+        pos = previous.find('/', pos + 1);
+    if (pos != xr_string::npos)
+    {
+        const size_t next = previous.find('/', pos + 1);
+        const xr_string action = previous.substr(pos + 1, next == xr_string::npos ? next : next - pos - 1);
+        if (action == "new" || action == "load")
+            pos = next;
+        if (pos != xr_string::npos)
+            options += previous.substr(pos);
+    }
+    *m_server_command_line = options.c_str();
     return (true);
 }
 

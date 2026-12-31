@@ -566,16 +566,36 @@ public:
 
 bool valid_saved_game_name(const char* file_name)
 {
-    const char* I = file_name;
-    const char* E = file_name + xr_strlen(file_name);
-    for (; I != E; ++I) {
-        if (!strchr("/\\:*?\"<>|^%", *I))
-            continue;
+    if (!file_name || !*file_name)
+        return false;
+    const size_t length = xr_strlen(file_name);
+    if (file_name[length - 1] == '.' || file_name[length - 1] == ' ')
+        return false;
 
-        return (false);
-    };
+    for (const char* p = file_name; *p; ++p)
+        if (static_cast<unsigned char>(*p) < 32 || strchr("/\\:*?\"<>|^%", *p))
+            return false;
 
-    return (true);
+    // Windows reserves these names even when a file extension follows them.
+    char device[8] = {};
+    size_t stem = strcspn(file_name, ".");
+    while (stem && file_name[stem - 1] == ' ')
+        --stem;
+    if (stem < sizeof(device))
+    {
+        for (size_t i = 0; i < stem; ++i)
+        {
+            const char c = file_name[i];
+            device[i] = c >= 'a' && c <= 'z' ? char(c - 'a' + 'A') : c;
+        }
+        if (!strcmp(device, "CON") || !strcmp(device, "PRN") || !strcmp(device, "AUX") ||
+            !strcmp(device, "NUL") || !strcmp(device, "CONIN$") || !strcmp(device, "CONOUT$"))
+            return false;
+        if (stem == 4 && (!strncmp(device, "COM", 3) || !strncmp(device, "LPT", 3)) &&
+            device[3] >= '1' && device[3] <= '9')
+            return false;
+    }
+    return true;
 }
 
 void get_files_list(xr_vector<shared_str>& files, const char* dir, const char* file_ext)
@@ -607,14 +627,10 @@ void get_files_list(xr_vector<shared_str>& files, const char* dir, const char* f
 
 class CCC_ALifeSave : public IConsole_Command
 {
-private:
-    bool m_isSaveStatus = false;
-    const char* m_onSaveStatus = {};
 public:
     CCC_ALifeSave(const char* N) : IConsole_Command(N)
     {
         bEmptyArgsHandled = true;
-        LoadCallbackGlobals(m_isSaveStatus, m_onSaveStatus, "OnSaveStatus");
     }
 
     virtual void Execute(const char* args) override
@@ -630,83 +646,47 @@ public:
             Msg("for single-mode only");
             return;
         }
-        if (!g_pGameLevel || OnClient())
-        {
-            Msg("! Only the host can save the game");
+        if (!g_pGameLevel)
             return;
-        }
         if (!Actor() || !Actor()->g_Alive())
         {
             Msg("cannot make saved game because actor is dead :(");
             return;
         }
 
-        luabind::functor<bool> savesFunctor;
-        if (m_isSaveStatus)
+        string_path S = {};
+        if (xr_strlen(args) >= sizeof(S))
         {
-            R_ASSERT2(ai().script_engine().functor(m_onSaveStatus, savesFunctor), "Failed to get functor <OnSaveStatus>");
-            if (!savesFunctor())
-                return;
+            Msg("! Save failed: file name is too long");
+            return;
         }
-
-//		Console->Execute("stat_memory");
-
-        string_path S = {}, S1 = {};
-        strncpy_s(S, sizeof(S), args, _MAX_PATH - 1);
+        xr_strcpy(S, args);
 
 #ifdef DEBUG
         CTimer timer;
         timer.Start();
 #endif
-        if (!xr_strlen(S)) {
-
+        const bool update_name = !!S[0];
+        if (!update_name)
+        {
             ++m_iQuickSave;
             xr_sprintf(S, "%s - %s [%i]", Core.UserName, g_pStringTable->translate("quicksave").c_str(), m_iQuickSave);
             if (m_iQuickSave >= m_iQuickSavesCount)
-            {
                 m_iQuickSave = 0;
-            }
-
-            NET_Packet net_packet;
-            net_packet.w_begin(M_SAVE_GAME);
-            net_packet.w_stringZ(S);
-            net_packet.w_u8(0);
-            Level().Send(net_packet, net_flags(true));
         }
-        else {
-            if (!valid_saved_game_name(S)) {
-                Msg("! Save failed: invalid file name - %s", S);
-                return;
-            }
-
-            NET_Packet net_packet;
-            net_packet.w_begin(M_SAVE_GAME);
-            net_packet.w_stringZ(S);
-            net_packet.w_u8(1);
-            Level().Send(net_packet, net_flags(true));
+        if (!valid_saved_game_name(S))
+        {
+            Msg("! Save failed: invalid file name - %s", S);
+            return;
         }
+
+        NET_Packet net_packet;
+        net_packet.w_begin(M_SAVE_GAME);
+        net_packet.w_stringZ(S);
+        net_packet.w_u8(update_name);
+        Level().Send(net_packet, net_flags(true, true));
 #ifdef DEBUG
         Msg("Game save overhead  : %f milliseconds", timer.GetElapsed_sec() * 1000.f);
-#endif
-
-        if (EngineExternal()[EEngineExternalUI::UseSavedGameStatic])
-        {
-            SDrawStaticStruct* _s = CurrentGameUI()->AddCustomStatic("game_saved", true, 3.0f);
-            string256 save_name;
-            xr_strconcat(save_name, g_pStringTable->translate("st_game_saved").c_str(), ": ", S);
-            _s->wnd()->TextItemControl()->SetText(save_name);
-        }
-
-        xr_strcat(S, ".dds");
-        FS.update_path(S1, "$game_saves$", S);
-
-#ifdef DEBUG
-        timer.Start();
-#endif
-        MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, S1);
-
-#ifdef DEBUG
-        Msg("Screenshot overhead : %f milliseconds", timer.GetElapsed_sec() * 1000.f);
 #endif
 
         Console->Execute("cfg_save");

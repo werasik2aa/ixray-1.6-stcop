@@ -70,18 +70,6 @@ CALifeSimulator::CALifeSimulator(xrServer* server, shared_str* command_line) :
 
     bool is_single = !xr_strcmp(p.m_game_type, "single");
 
-    if (is_single && server)
-    {
-        string256 temp;
-    xr_strcpy(temp,p.m_game_or_spawn);
-    xr_strcat(temp,"/");
-    xr_strcat(temp,p.m_game_type);
-    xr_strcat(temp,"/");
-    xr_strcat(temp,p.m_alife);
-    *command_line = temp;
-
-    }
-
     const char* start_game_callback = pSettings->r_string(alife_section,"start_game_callback");
     luabind::functor<void> functor;
     R_ASSERT2(ai().script_engine().functor(start_game_callback,functor),"failed to get start game callback");

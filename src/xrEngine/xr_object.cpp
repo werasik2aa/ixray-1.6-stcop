@@ -376,19 +376,12 @@ void CObject::UpdateCL()
     spatial_update(base_spu_epsP*5,base_spu_epsR*5);
 
     // crow
-    if (Parent == g_pGameLevel->CurrentViewEntity())
+    if (Parent && Parent == g_pGameLevel->CurrentViewEntity())
         RequestFrameUpdate();
     else if (AlwaysTheCrow())
         RequestFrameUpdate();
-    else
-    {
-        float dist = Device.vCameraPosition.distance_to_sqr(Position());
-        if (dist < CROW_RADIUS*CROW_RADIUS)
-            RequestFrameUpdate();
-        else
-        if ((Visual() && Visual()->getVisData().hom_frame+2 > Device.dwFrame) && (dist < CROW_RADIUS2*CROW_RADIUS2))
-            RequestFrameUpdate();
-    }
+    else if (g_pGameLevel->ShouldUpdateObject(*this))
+        RequestFrameUpdate();
 
     if (register_schedule())
         f_optimize_dist = H_Parent() ? 200.0f : shedule_Scale_Base();
@@ -541,7 +534,9 @@ float CObject::shedule_Scale_Base()
     if (Device.dwTimeGlobal > u_optimize_time)
     {
         u_optimize_time = Device.dwTimeGlobal + Random.randI(66, 120);
-        f_optimize_dist = std::max(0.0f, Position().distance_to(Device.vCameraPosition) - Radius());
+        const float distance = g_pGameLevel ? g_pGameLevel->ObjectUpdateDistanceSqr(*this) :
+            Position().distance_to_sqr(Device.vCameraPosition);
+        f_optimize_dist = distance == flt_max ? 200.f : std::max(0.f, _sqrt(distance) - Radius());
     }
 
     return f_optimize_dist;

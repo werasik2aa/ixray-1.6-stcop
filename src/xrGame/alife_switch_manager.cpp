@@ -20,9 +20,7 @@
 #include "level_graph.h"
 #include "../xrScripts/script_engine.h"
 
-#ifdef DEBUG
-#	include "Level.h"
-#endif // DEBUG
+#include "Level.h"
 
 using namespace ALife;
 
@@ -215,11 +213,20 @@ void CALifeSwitchManager::try_switch_offline(CSE_ALifeDynamicObject* I)
 
 void CALifeSwitchManager::switch_object(CSE_ALifeDynamicObject *I)
 {
+    if (!m_server)
+        return;
+
     if (I->redundant())
     {
         release(I);
         return;
     }
+
+    const IGameGraph* gameGraph = ai().get_game_graph();
+    const ILevelGraph* levelGraph = ai().get_level_graph();
+    if (!gameGraph || !levelGraph || !gameGraph->valid_vertex_id(I->m_tGraphID) ||
+        gameGraph->vertex(I->m_tGraphID)->level_id() != levelGraph->level_id())
+        return;
 
     if (!synchronize_location(I))
         return;
@@ -246,31 +253,36 @@ void CALifeSwitchManager::clear_switch_centre()
     HasSwitchCentre = false;
 }
 
-float CALifeSwitchManager::nearest_client_distance_sqr(const Fvector& position) const
+float CALifeSwitchManager::nearest_client_distance_sqr(const CSE_ALifeDynamicObject& object) const
 {
-    if (!m_server)
+    if (!m_server || !g_pGameLevel || Level().Server != m_server)
         return flt_max;
 
-    float distance_sqr = flt_max;
-    if (CSE_ALifeCreatureActor* host = graph().actor())
-        distance_sqr = host->o_Position.distance_to_sqr(position);
+    const IGameGraph* gameGraph = ai().get_game_graph();
+    const ILevelGraph* levelGraph = ai().get_level_graph();
+    if (!gameGraph || !levelGraph || !gameGraph->valid_vertex_id(object.m_tGraphID))
+        return flt_max;
 
-    auto check_client = [&](IClient* client)
+    const auto levelId = gameGraph->vertex(object.m_tGraphID)->level_id();
+    if (levelId != levelGraph->level_id())
+        return flt_max;
+
+    float distance = Level().NearestPlayerDistanceSqr(object.o_Position, levelId);
+
+    // Before the host's CActor exists, the saved ALife actor defines the initial area.
+    if (distance == flt_max && !Level().game_configured && !g_dedicated_server)
     {
-        xrClientData* data = static_cast<xrClientData*>(client);
-        if (!data || !data->flags.bConnected || !data->ps || !data->net_Accepted || !data->net_Ready || !data->owner)
-            return;
+        const CSE_ALifeCreatureActor* actor = graph().actor();
+        if (actor && actor->g_Alive() && _valid(actor->o_Position) &&
+            gameGraph->valid_vertex_id(actor->m_tGraphID) &&
+            gameGraph->vertex(actor->m_tGraphID)->level_id() == levelId)
+            distance = actor->o_Position.distance_to_sqr(object.o_Position);
+    }
 
-        CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(data->owner);
-        if (actor)
-            distance_sqr = std::min(distance_sqr, actor->o_Position.distance_to_sqr(position));
-    };
-    server().ForEachClientDo(check_client);
-
-    // The cinematic camera can activate an additional area, not replace player positions.
+    // An explicit cinematic centre can activate an additional area on this level.
     xrSRWLockGuard Guard(SwitchCentreLock, true);
     if (HasSwitchCentre)
-        distance_sqr = std::min(distance_sqr, SwitchCentre.distance_to_sqr(position));
+        distance = std::min(distance, SwitchCentre.distance_to_sqr(object.o_Position));
 
-    return distance_sqr;
+    return distance;
 }

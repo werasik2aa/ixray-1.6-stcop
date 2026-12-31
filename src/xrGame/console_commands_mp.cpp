@@ -1176,7 +1176,7 @@ public:
 
     virtual void Execute(const char* args) override
                     {
-        if (!OnServer()) return;
+        if (!g_pGameLevel || !OnServer() || !Level().Server) return;
         if (!xr_strlen(args))
         {
             Msg("Changing level, version and game type. Arguments: <level name> <level version> <game type>");
@@ -1224,12 +1224,34 @@ public:
             return;
         }
 
+        xr_string options = LevelName;
+        options += "/";
+        options += GameType;
+        options += "/ver=";
+        options += LevelVersion;
+
+        const xr_string previous = Level().m_caServerOptions.c_str();
+        size_t pos = previous.find('/');
+        if (pos != xr_string::npos)
+            pos = previous.find('/', pos + 1);
+        while (pos != xr_string::npos)
+        {
+            const size_t next = previous.find('/', pos + 1);
+            const xr_string option = previous.substr(pos + 1, next == xr_string::npos ? next : next - pos - 1);
+            if (!option.empty() && !option.starts_with("ver="))
+            {
+                options += "/";
+                options += option;
+            }
+            pos = next;
+        }
+
+        Level().m_caServerOptions = options.c_str();
         NET_Packet P;
         P.w_begin(M_CHANGE_LEVEL_GAME);
-        P.w_stringZ(LevelName);
-        P.w_stringZ(LevelVersion);
-        P.w_stringZ(GameType);
-        Level().Send(P);
+        Level().Server->SendBroadcast(Level().GetClientID(), P, net_flags(true, true));
+        Level().Server->Flush_Clients_Buffers();
+        Level().MakeReconnect();
     }
 
     virtual void Info(TInfo& I) override {xr_strcpy(I,"Changing level, version and game type. Arguments: <level name> <level version> <game type>"); }

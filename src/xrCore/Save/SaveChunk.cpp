@@ -5,6 +5,8 @@
 
 #include "MemoryBuffer.h"
 #include "SaveManager.h"
+#include <string_view>
+#include <unordered_set>
 
 CSaveChunk::~CSaveChunk()
 {
@@ -718,22 +720,130 @@ xr_string* CSaveChunk::r_string_long()
     return S;
 }
 
-void CSaveChunk::Parse(IReader* stream)
+void CSaveChunk::Parse(IReader* stream, bool raw)
 {
     {
         ESaveVariableType type;
         stream->r(&type, sizeof(ESaveVariableType));
         while (type == ESaveVariableType::t_chunkStart) {
             shared_str subchunk_name;
-            CSaveManager::GetInstance().ConditionalReadString(stream, subchunk_name);
+            if (raw)
+                stream->r_stringZ(subchunk_name);
+            else
+                CSaveManager::GetInstance().ConditionalReadString(stream, subchunk_name);
             auto NewChunk = CSaveManager::GetInstance().GetSaveable<CSaveChunk>(ESaveVariableType::t_chunk);
             NewChunk->SetChunkName(subchunk_name);
-            NewChunk->Parse(stream);
+            NewChunk->Parse(stream, raw);
             _subchunks[subchunk_name] = NewChunk;
             stream->r(&type, sizeof(ESaveVariableType));
         }
-        ParseRec(stream, type);
+        ParseRec(stream, type, raw);
     }
+}
+
+CSaveChunk* CSaveChunk::ReadRaw(IReader& stream, const char* expectedName)
+{
+    using Type = ESaveVariableType;
+    // Validate the self-contained tree before the disk-save parser allocates or reads it.
+    // Named chunks precede values. Arrays may contain repeated chunk names.
+    if (stream.elapsed() <= 0)
+        return nullptr;
+    const auto* cur = static_cast<const u8*>(stream.pointer());
+    const auto* end = cur + stream.elapsed();
+    auto readString = [&](std::string_view& value, bool longString = false)
+    {
+        const auto* zero = static_cast<const u8*>(memchr(cur, 0, end - cur));
+        if (!zero || (!longString && size_t(zero - cur) >= shared_str_limit))
+            return false;
+        value = {reinterpret_cast<const char*>(cur), size_t(zero - cur)};
+        cur = zero + 1;
+        return true;
+    };
+
+    auto validate = [&](auto&& self, bool array, u32 depth) -> bool
+    {
+        if (depth >= 128)
+            return false;
+        std::unordered_set<std::string_view> names;
+        bool values = false;
+        while (cur < end)
+        {
+            const Type type = Type(*cur++);
+            if (type == (array ? Type::t_arrayUnspecEnd : Type::t_chunkEnd))
+                return true;
+            if (type == Type::t_chunkStart)
+            {
+                std::string_view name;
+                if ((!array && values) || !readString(name) || name.empty() ||
+                    (!array && !names.insert(name).second) || !self(self, false, depth + 1))
+                    return false;
+                continue;
+            }
+
+            values = true;
+            if (type == Type::t_arrayUnspec)
+            {
+                if (!self(self, true, depth + 1))
+                    return false;
+                continue;
+            }
+            if (type == Type::t_string || type == Type::t_longstring)
+            {
+                std::string_view value;
+                if (!readString(value, type == Type::t_longstring))
+                    return false;
+                continue;
+            }
+
+            u32 size = 0;
+            switch (type)
+            {
+            case Type::t_bool:
+                if (cur == end || *cur > 1)
+                    return false;
+                size = 1;
+                break;
+            case Type::t_u8: case Type::t_s8:
+            case Type::t_u16_op8: case Type::t_s16_op8:
+            case Type::t_u32_op8: case Type::t_s32_op8:
+            case Type::t_u64_op8: case Type::t_s64_op8:
+                size = 1;
+                break;
+            case Type::t_u16: case Type::t_s16:
+            case Type::t_u32_op16: case Type::t_s32_op16:
+            case Type::t_u64_op16: case Type::t_s64_op16:
+                size = 2;
+                break;
+            case Type::t_u32: case Type::t_s32: case Type::t_float:
+            case Type::t_u64_op32: case Type::t_s64_op32:
+                size = 4;
+                break;
+            case Type::t_u64: case Type::t_s64: case Type::t_double:
+                size = 8;
+                break;
+            default:
+                return false;
+            }
+            if (size > size_t(end - cur))
+                return false;
+            cur += size;
+        }
+        return false;
+    };
+
+    std::string_view name;
+    if (Type(*cur++) != Type::t_chunkStart || !readString(name) ||
+        name != expectedName || !validate(validate, false, 0) || cur != end)
+        return nullptr;
+
+    stream.r_u8();
+    shared_str chunkName;
+    stream.r_stringZ(chunkName);
+    auto chunk = CSaveManager::GetInstance().GetSaveable<CSaveChunk>(Type::t_chunk);
+    chunk->SetChunkName(chunkName);
+    chunk->Parse(&stream, true);
+    VERIFY(stream.eof());
+    return chunk;
 }
 
 void CSaveChunk::ResetRead()
@@ -749,7 +859,7 @@ void CSaveChunk::ResetRead()
     }
 }
 
-void CSaveChunk::ParseRec(IReader* stream, ESaveVariableType type_key)
+void CSaveChunk::ParseRec(IReader* stream, ESaveVariableType type_key, bool raw)
 {
     auto& inst = CSaveManager::GetInstance();
     ESaveVariableType type = type_key;
@@ -762,17 +872,23 @@ void CSaveChunk::ParseRec(IReader* stream, ESaveVariableType type_key)
             }
             //VERIFY(!_currentArrayStack.empty());
             shared_str subchunk_name;
-            CSaveManager::GetInstance().ConditionalReadString(stream, subchunk_name);
+            if (raw)
+                stream->r_stringZ(subchunk_name);
+            else
+                CSaveManager::GetInstance().ConditionalReadString(stream, subchunk_name);
             CSaveChunk* NewChunk = inst.GetSaveable<CSaveChunk>(ESaveVariableType::t_chunk);
             NewChunk->SetChunkName(subchunk_name);
-            NewChunk->Parse(stream);
+            NewChunk->Parse(stream, raw);
             VERIFY(!_currentArrayStack.empty());
             _currentArrayStack.top()->AddVariable(NewChunk);
             break;
         }
         case ESaveVariableType::t_bool: {
             bool Value;
-            CSaveManager::GetInstance().ConditionalReadBool(stream, Value);
+            if (raw)
+                stream->r(&Value, sizeof(Value));
+            else
+                CSaveManager::GetInstance().ConditionalReadBool(stream, Value);
             auto Var = inst.GetSaveable<CSaveVariableBool>(ESaveVariableType::t_bool);
             Var->SetValue(Value);
             if (_currentArrayStack.empty()) {
@@ -1029,7 +1145,10 @@ void CSaveChunk::ParseRec(IReader* stream, ESaveVariableType type_key)
         }
         case ESaveVariableType::t_string: {
             shared_str Value;
-            CSaveManager::GetInstance().ConditionalReadString(stream, Value);
+            if (raw)
+                stream->r_stringZ(Value);
+            else
+                CSaveManager::GetInstance().ConditionalReadString(stream, Value);
             auto Var = inst.GetSaveable<CSaveVariableString>(ESaveVariableType::t_string);
             Var->SetValue(Value);
             if (_currentArrayStack.empty()) {
@@ -1064,7 +1183,7 @@ void CSaveChunk::ParseRec(IReader* stream, ESaveVariableType type_key)
             _currentArrayStack.push(Var);
             stream->r(&type, sizeof(ESaveVariableType));
             while (type != ESaveVariableType::t_arrayUnspecEnd) {
-                ParseRec(stream, type);
+                ParseRec(stream, type, raw);
                 stream->r(&type, sizeof(ESaveVariableType));
             }
             _currentArrayStack.pop();

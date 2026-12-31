@@ -69,8 +69,9 @@ struct XRCORE_API SSaveTask
     xr_unique_ptr<xr_map<u32, xr_vector<shared_str>>> StringsHashesMap;
     xr_unique_ptr<xr_queue<bool>> BoolQueue;
     u64 BoolsNum = 0;
+    bool RawChunk = false;
 
-    void WriteSavedDataImpl();
+    bool WriteSavedDataImpl();
 
     void CompileData(CSaveObjectSave* Data);
     void WriteStrings();
@@ -140,7 +141,7 @@ public:
     bool IsSaving();
     CSaveObjectSave* BeginSave();
     CSaveObjectLoad* BeginLoad(IReader* stream);
-    void WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async = true);
+    bool WriteSavedData(const SGameInfoFast& GameInfo, CSaveObjectSave* SaveObj, const string_path& to_file, bool async = true);
 
     CSaveObjectSave* EditorBeginSave();
     CSaveObjectLoad* EditorBeginLoad(IReader* stream);

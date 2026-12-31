@@ -33,6 +33,7 @@
 #include "magic_box3.h"
 #include "animation_movement_controller.h"
 #include "../xrCore/Save/SaveObject.h"
+#include "../xrCore/Save/SaveManager.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrScripts/script_callback_ex.h"
 
@@ -405,13 +406,16 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
     }
     else if (E->client_data_new)
     {
-        auto PartialObj = new CSaveObjectLoad(E->client_data_new);
-        net_Serialize(*PartialObj);
-        xr_delete(PartialObj); // client_data_new там возвращается в пул
-        E->client_data_new = nullptr;
+        E->client_data_new->ResetRead();
+        CSaveObjectLoad saved(E->client_data_new);
+        net_Serialize(saved);
     }
-    else {
-//		Msg				("no client data for object [%d][%s], load is skipped",ID(),*cName());
+
+    if (E->client_data_new)
+    {
+        E->client_data_new->Clear();
+        CSaveManager::GetInstance().ReleaseSaveable(E->client_data_new);
+        E->client_data_new = nullptr;
     }
 
     // if we have a parent
@@ -1062,34 +1066,6 @@ void CGameObject::OnChangeVisual()
 bool CGameObject::shedule_Needed()
 {
     return (!getDestroy());
-}
-
-float CGameObject::shedule_Scale_Base()
-{
-    if (g_dedicated_server)
-    {
-        if (Device.dwTimeGlobal > u_optimize_time)
-        {
-            u_optimize_time = Device.dwTimeGlobal + Random.randI(5000, 10000);
-            auto game = &Game();
-            if (game)
-            {
-                float min_distance = 40100;
-                for (auto& I : game->players)
-                {
-                    CObject* pA = Level().Objects.net_Find(I.second->GameID);
-                    if (!pA) continue;
-                    float distance = Position().distance_to_sqr(pA->Position());
-                    if (distance < min_distance)
-                    {
-                        min_distance = distance;
-                    }
-                }
-                return std::max(_sqrt(min_distance) - Radius(), 0.0f);
-            }
-        }
-    }
-    return inherited::shedule_Scale_Base();
 }
 
 void CGameObject::create_anim_mov_ctrl(CBlend *b, Fmatrix *start_pose, bool local_animation)

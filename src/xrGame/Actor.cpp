@@ -2522,7 +2522,7 @@ void CActor::CheckFlyhack()
                         Level().Server->SendTo(l_pC->ID, P, net_flags(true, true));
 
                         NET_Packet Pa;
-                        Pa.w_begin(M_GAMEMESSAGE);
+                        Pa.w_begin(M_GAME_EVENT);
                         Pa.w_u32(GAME_EVENT_SERVER_STRING_MESSAGE);
                         Pa.w_stringZ("Warning: Ошибка передвижения, возможно плохое соединение с сервером.");
                         Level().Server->SendTo(l_pC->ID, Pa, net_flags(true, true));

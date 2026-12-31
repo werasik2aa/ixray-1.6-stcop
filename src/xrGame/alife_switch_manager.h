@@ -68,7 +68,7 @@ public:
     IC void set_switch_factor(float switch_factor);
             void set_switch_centre(const Fvector& centre);
             void clear_switch_centre();
-            float nearest_client_distance_sqr(const Fvector& position) const;
+            float nearest_client_distance_sqr(const CSE_ALifeDynamicObject& object) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////

@@ -85,32 +85,32 @@ void demoplay_control::activate_filer(EAction const action, shared_str const & p
     {
     case on_round_start:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_ROUND_STARTED,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_ROUND_STARTED,
                 m_onround_start);
         }break;
     case on_kill:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_PLAYER_KILLED,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_PLAYER_KILLED,
                 m_on_kill);
         }break;
     case on_die:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_PLAYER_KILLED,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_PLAYER_KILLED,
                 m_on_die);
         }break;
     case on_artefactdelivering:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_ONBASE,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_ONBASE,
                 m_on_artefactdelivering);
         }break;
     case on_artefactcapturing:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_TAKEN,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_TAKEN,
                 m_on_artefactcapturing);
         }break;
     case on_artefactloosing:
         {
-            tmp_msg_filter->filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_DROPPED,
+            tmp_msg_filter->filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_DROPPED,
                 m_on_artefactloosing);
         }break;
     default:
@@ -128,27 +128,27 @@ void demoplay_control::deactivate_filter()
     {
     case on_round_start:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_ROUND_STARTED);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_ROUND_STARTED);
         }break;
     case on_kill:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_PLAYER_KILLED);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_PLAYER_KILLED);
         }break;
     case on_die:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_PLAYER_KILLED);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_PLAYER_KILLED);
         }break;
     case on_artefactdelivering:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_ONBASE);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_ONBASE);
         }break;
     case on_artefactcapturing:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_TAKEN);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_TAKEN);
         }break;
     case on_artefactloosing:
         {
-            tmp_msg_filter->remove_filter(M_GAMEMESSAGE, GAME_EVENT_ARTEFACT_DROPPED);
+            tmp_msg_filter->remove_filter(M_GAME_EVENT, GAME_EVENT_ARTEFACT_DROPPED);
         }break;
     default:
         {
@@ -178,7 +178,7 @@ void demoplay_control::on_kill_impl(u32 message, u32 subtype, NET_Packet & packe
 {
     u16 msg_type;
     packet.r_begin(msg_type);
-    R_ASSERT(msg_type == M_GAMEMESSAGE);
+    R_ASSERT(msg_type == M_GAME_EVENT);
     u32 game_msg_type;
     packet.r_u32(game_msg_type);
     R_ASSERT(game_msg_type == GAME_EVENT_PLAYER_KILLED);
@@ -206,7 +206,7 @@ void demoplay_control::on_die_impl(u32 message, u32 subtype, NET_Packet & packet
 {
     u16 msg_type;
     packet.r_begin(msg_type);
-    R_ASSERT(msg_type == M_GAMEMESSAGE);
+    R_ASSERT(msg_type == M_GAME_EVENT);
     u32 game_msg_type;
     packet.r_u32(game_msg_type);
     R_ASSERT(game_msg_type == GAME_EVENT_PLAYER_KILLED);
@@ -233,7 +233,7 @@ void demoplay_control::on_artefactdelivering_impl(u32 message, u32 subtype, NET_
 {
     u16 msg_type;
     packet.r_begin(msg_type);
-    R_ASSERT(msg_type == M_GAMEMESSAGE);
+    R_ASSERT(msg_type == M_GAME_EVENT);
     u32 game_msg_type;
     packet.r_u32(game_msg_type);
     R_ASSERT(game_msg_type == GAME_EVENT_ARTEFACT_ONBASE);
@@ -273,7 +273,7 @@ void demoplay_control::on_artefactcapturing_impl(u32 message, u32 subtype, NET_P
 {
     u16 msg_type;
     packet.r_begin(msg_type);
-    R_ASSERT(msg_type == M_GAMEMESSAGE);
+    R_ASSERT(msg_type == M_GAME_EVENT);
     u32 game_msg_type;
     packet.r_u32(game_msg_type);
     R_ASSERT(game_msg_type == GAME_EVENT_ARTEFACT_TAKEN);
@@ -319,7 +319,7 @@ void demoplay_control::on_artefactloosing_impl(u32 message, u32 subtype, NET_Pac
 {
     u16 msg_type;
     packet.r_begin(msg_type);
-    R_ASSERT(msg_type == M_GAMEMESSAGE);
+    R_ASSERT(msg_type == M_GAME_EVENT);
     u32 game_msg_type;
     packet.r_u32(game_msg_type);
     R_ASSERT(game_msg_type == GAME_EVENT_ARTEFACT_DROPPED);

@@ -21,7 +21,7 @@ string64 PacketName[] = {
     "M_SAVE_GAME",
     "M_SAVE_PACKET_OBJECTS",
     "RESERVED",
-    "M_GAMEMESSAGE",
+    "M_GAME_EVENT",
     "M_EVENT_PACK",
     "M_CLIENT_CONNECT_RESULT",
     "M_CHAT_MESSAGE",
@@ -45,6 +45,13 @@ string64 PacketName[] = {
     "M_SV_MAP_LOCATIONS",
     "M_SV_GAME_TASKS",
     "M_SV_CAR_SEAT_RESULT",
+    "RESERVED",
+    "RESERVED",
+    "RESERVED",
+    "RESERVED",
+    "RESERVED",
+    "M_COOP_DIALOG",
+    "M_GAME_MESSAGE",
 };
 //---------------------------------------------------------
 INetLog::INetLog(const char* sFileName, u32 dwStartTime)

@@ -272,7 +272,7 @@ void xrServer::SendPlayersInfo(ClientID const& to_client)
 {
     PlayerInfoWriter tmp_functor;
     NET_Packet tmp_packet;
-    tmp_packet.w_begin(M_GAMEMESSAGE);
+    tmp_packet.w_begin(M_GAME_EVENT);
     tmp_packet.w_u32(GAME_EVENT_PLAYERS_INFO_REPLY);
     tmp_functor.dest = &tmp_packet;
     ForEachClientDo(tmp_functor);

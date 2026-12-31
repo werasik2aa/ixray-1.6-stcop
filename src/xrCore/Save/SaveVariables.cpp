@@ -65,7 +65,7 @@ ISaveable* CSaveVariableDouble::MakeCopy()
 
 void CSaveVariableU64::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<u8>::max()) {
             Buffer.Write(ESaveVariableType::t_u64_op8);
             Buffer.Write<u8>(_value);
@@ -95,7 +95,7 @@ ISaveable* CSaveVariableU64::MakeCopy()
 
 void CSaveVariableS64::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<s8>::max() && _value >= std::numeric_limits<s8>::min()) {
             Buffer.Write(ESaveVariableType::t_s64_op8);
             Buffer.Write<s8>(_value);
@@ -125,7 +125,7 @@ ISaveable* CSaveVariableS64::MakeCopy()
 
 void CSaveVariableU32::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<u8>::max()) {
             Buffer.Write(ESaveVariableType::t_u32_op8);
             Buffer.Write<u8>(_value);
@@ -150,7 +150,7 @@ ISaveable* CSaveVariableU32::MakeCopy()
 
 void CSaveVariableS32::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<s8>::max() && _value >= std::numeric_limits<s8>::min()) {
             Buffer.Write(ESaveVariableType::t_s32_op8);
             Buffer.Write<s8>(_value);
@@ -175,7 +175,7 @@ ISaveable* CSaveVariableS32::MakeCopy()
 
 void CSaveVariableU16::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<u8>::max()) {
             Buffer.Write(ESaveVariableType::t_u16_op8);
             Buffer.Write<u8>(_value);
@@ -195,7 +195,7 @@ ISaveable* CSaveVariableU16::MakeCopy()
 
 void CSaveVariableS16::Write(CMemoryBuffer& Buffer, SSaveTask* Task)
 {
-    if (CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
+    if (!Task->RawChunk && CSaveManager::GetInstance().TestFlag(CSaveManager::ESaveManagerFlagsGeneral::EUseIntOptimization)) {
         if (_value <= std::numeric_limits<s8>::max() && _value >= std::numeric_limits<s8>::min()) {
             Buffer.Write(ESaveVariableType::t_s16_op8);
             Buffer.Write<s8>(_value);

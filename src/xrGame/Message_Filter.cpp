@@ -45,7 +45,7 @@ void message_filter::msg_type_subtype_t::import(NET_Packet& packet)
             dest_obj_id = packet.r_object_id();
             msg_subtype = static_cast<u32>(tmp_subtype);
         }break;
-    case M_GAMEMESSAGE:
+    case M_GAME_EVENT:
         {
             packet.r_u32(msg_subtype);
         }break;
@@ -138,7 +138,7 @@ void message_filter::dbg_print_msg(NET_Packet & packet, msg_type_subtype_t const
         {
             FATAL("can't print M_EVENT_PACK message");
         }break;
-    case M_GAMEMESSAGE:
+    case M_GAME_EVENT:
         {
             switch (msg_type.msg_subtype)
             {

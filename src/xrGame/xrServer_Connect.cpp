@@ -117,7 +117,7 @@ void xrServer::Export_game_type(IClient* CL)
     SendTo(CL->ID, P, mode);
 }
 
-void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
+bool xrServer::net_Export(xrClientData* CL, NET_Packet& P)
 {
     const auto flush_spawns = [&]()
     {
@@ -130,17 +130,18 @@ void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
         P.w_begin(M_SV_SPAWNS);
     };
 
-    auto GeneratePacket = [&](auto&& self, CSE_Abstract* obj) -> void
+    auto GeneratePacket = [&](auto&& self, CSE_Abstract* obj) -> bool
     {
         if (!obj || obj->s_flags.is(M_SPAWN_OBJECT_PHANTOM) || !CL->conn_spawned_ids.insert(obj->ID).second)
-            return;
+            return true;
 
         if (obj->ID_Parent != ALife::INVALID_OBJECT_ID)
         {
             CSE_Abstract* parent = ID_to_entity(obj->ID_Parent);
             if (!parent && ai().get_alife())
                 parent = ai().alife().objects().object(obj->ID_Parent, true);
-            self(self, parent);
+            if (!self(self, parent))
+                return false;
         }
 
         CSE_ALifeCreatureActor* spActor = smart_cast<CSE_ALifeCreatureActor*>(obj);
@@ -165,7 +166,11 @@ void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
                 if (group && ai().get_alife())
                 {
                     for (const auto& member : group->squad_members())
-                        self(self, ai().alife().objects().object(member.first, true));
+                        if (!self(self, ai().alife().objects().object(member.first, true)))
+                        {
+                            obj->s_flags = save;
+                            return false;
+                        }
                 }
 
                 const bool offline = !dynamic_object->m_bOnline || group || dynamic_object->cast_group_abstract();
@@ -180,6 +185,12 @@ void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
 
         if (object_packet.w_tell())
         {
+            if (object_packet.w_tell() > NET_PacketSizeLimit - sizeof(u16) - sizeof(u32))
+            {
+                Msg("! [connect] Spawn for [%s] (%u) exceeds packet limit", obj->name(), obj->ID);
+                return false;
+            }
+
             if (P.w_tell() + sizeof(u32) + object_packet.w_tell() > NET_PacketBatchSize)
                 flush_spawns();
 
@@ -192,18 +203,23 @@ void xrServer::net_Export(xrClientData* CL, NET_Packet& P)
             CSE_Abstract* item = ID_to_entity(child);
             if (!item && ai().get_alife())
                 item = ai().alife().objects().object(child, true);
-            self(self, item);
+            if (!self(self, item))
+                return false;
         }
+        return true;
     };
 
     for (const auto& kv : entities)
-        GeneratePacket(GeneratePacket, kv.second);
+        if (!GeneratePacket(GeneratePacket, kv.second))
+            return false;
 
     if (CL != SV_Client && ai().get_alife())
         for (const auto& kv : ai().alife().objects().objects())
-            GeneratePacket(GeneratePacket, kv.second);
+            if (!GeneratePacket(GeneratePacket, kv.second))
+                return false;
 
     flush_spawns();
+    return true;
 }
 
 void xrServer::OnCL_Connected(IClient* client)
@@ -233,7 +249,12 @@ void xrServer::OnCL_Connected(IClient* client)
 
     NET_Packet P;
     P.w_begin(M_SV_SPAWNS);
-    net_Export(CL, P);
+    if (!net_Export(CL, P))
+    {
+        CL->conn_spawned_ids.clear();
+        DisconnectClient(CL, "Object spawn exceeds the network packet limit");
+        return;
+    }
     Msg("* [connect] Server exported %zu spawn records for client [%u]", CL->conn_spawned_ids.size(), CL->ID.value());
     CL->conn_spawned_ids.clear();
 

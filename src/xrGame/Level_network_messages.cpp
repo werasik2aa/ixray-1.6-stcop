@@ -25,24 +25,6 @@
 #include "Message_Filter.h"
 #include "../xrPhysics/IPHWorld.h"
 
-extern const char* map_ver_string;
-LPSTR remove_version_option(const char* opt_str, LPSTR new_opt_str, u32 new_opt_str_size)
-{
-    const char* temp_substr = strstr(opt_str, map_ver_string);
-    if (!temp_substr)
-    {
-        xr_strcpy(new_opt_str, new_opt_str_size, opt_str);
-        return new_opt_str;
-    }
-    strncpy_s(new_opt_str, new_opt_str_size, opt_str, static_cast<size_t>(temp_substr - opt_str - 1));
-    temp_substr = strchr(temp_substr, '/');
-    if (!temp_substr)
-        return new_opt_str;
-
-    xr_strcat(new_opt_str, new_opt_str_size, temp_substr);
-    return new_opt_str;
-}
-
 #ifdef DEBUG
 s32 lag_simmulator_min_ping = 0;
 s32 lag_simmulator_max_ping = 0;
@@ -408,7 +390,7 @@ void CLevel::ClientReceive()
                     SpawnDemoSpectator();
                 }
             }break;
-        case M_GAMEMESSAGE:
+        case M_GAME_EVENT:
             {
                 if (!game) break;
                 game_events->insert(P);
@@ -417,25 +399,23 @@ void CLevel::ClientReceive()
         case M_RELOAD_GAME:
         case M_LOAD_GAME:
         case M_CHANGE_LEVEL:
-            {
-                ProcessGameEvents(false);
-                if (m_type==M_LOAD_GAME)
-                {
-                    string256 saved_name;
-                    P.r_stringZ_s(saved_name);
-                    if (OnServer() && xr_strlen(saved_name) && ai().get_alife())
-                    {
-                        CSavedGameWrapper wrapper(saved_name);
-                        if (wrapper.level_id() == ai().level_graph().level_id())
-                        {
-                            g_pEventManager->Event.Defer("Game:QuickLoad", size_t(xr_strdup(saved_name)), 0);
-
-                            break;
-                        }
-                    }
-                }
-                MakeReconnect();
-            }break;
+            ProcessGameEvents(false);
+            MakeReconnect();
+            return;
+        case M_SAVE_GAME:
+        {
+            if (OnServer() || P.r_elapsed() < 2 || P.r_elapsed() > sizeof(string_path))
+                break;
+            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
+            if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1 || !valid_saved_game_name(name))
+                break;
+            shared_str game_name;
+            P.r_stringZ(game_name);
+            Msg("* Game saved by host: %s", game_name.c_str());
+            if (CurrentGameUI() && EngineExternal()[EEngineExternalUI::UseSavedGameStatic])
+                CurrentGameUI()->AddHudMessage("st_game_saved", game_name.c_str(), "game_saved");
+            break;
+        }
         case M_SAVE_PACKET_OBJECTS:
             Objects_net_Load(P);
             break;
@@ -460,48 +440,8 @@ void CLevel::ClientReceive()
                 Game().OnRadminMessage(m_type, &P);
             }break;
         case M_CHANGE_LEVEL_GAME:
-            {
-                Msg("- M_CHANGE_LEVEL_GAME Received");
-
-                if (OnClient())
-                {
-                    MakeReconnect();
-                }
-                else
-                {
-                    const char* m_SO = m_caServerOptions.c_str();
-//					const char* m_CO = m_caClientOptions.c_str();
-
-                    m_SO = strchr(m_SO, '/'); if (m_SO) m_SO++;
-                    m_SO = strchr(m_SO, '/');
-
-                    shared_str LevelName;
-                    shared_str LevelVersion;
-                    shared_str GameType;
-
-                    P.r_stringZ(LevelName);
-                    P.r_stringZ(LevelVersion);
-                    P.r_stringZ(GameType);
-
-                    string4096 NewServerOptions = "";
-                    xr_sprintf(NewServerOptions, "%s/%s/%s%s",
-                        LevelName.c_str(),
-                        GameType.c_str(),
-                        map_ver_string,
-                        LevelVersion.c_str()
-                    );
-
-                    if (m_SO)
-                    {
-                        string4096 additional_options;
-                        xr_strcat(NewServerOptions, sizeof(NewServerOptions),
-                            remove_version_option(m_SO, additional_options, sizeof(additional_options))
-                        );
-                    }
-                    m_caServerOptions = NewServerOptions;
-                    MakeReconnect();
-                }
-            }break;
+            MakeReconnect();
+            return;
         case M_BULLET_CHECK_RESPOND:
             {
                 if (!game) break;

@@ -239,7 +239,6 @@ public:
 
     virtual void shedule_Update(u32 dt) override;
     virtual bool shedule_Needed() override;
-    virtual float shedule_Scale_Base() override;
     virtual void renderable_Render() override;
     virtual void OnEvent(NET_Packet& P, u16 type);
     virtual void Hit(SHit* pHDS) {}

@@ -22,7 +22,10 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstra
         if (!E)
             return nullptr;
 
-        if (!E->Spawn_Read(P) || !E->m_gameType.MatchType(u16(game->Type())) ||
+        if (!E->Spawn_Read(P) ||
+            (E->s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED) && sender.value() != 0 &&
+                (!SV_Client || sender != SV_Client->ID)) ||
+            !E->m_gameType.MatchType(u16(game->Type())) ||
             !E->match_configuration() || !game->OnPreCreate(E))
         {
             F_entity_Destroy(E);
@@ -31,6 +34,21 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstra
     }
     else
         VERIFY(E->m_bALifeControl);
+
+    if (E->client_data_new && E->client_data.empty())
+    {
+        NET_Packet packet;
+        E->Spawn_Write(packet, false);
+        if (E->s_flags.is(M_SPAWN_UPDATE))
+            E->UPDATE_Write(packet);
+        if (packet.w_tell() > NET_PacketSizeLimit)
+        {
+            Msg("! Spawn packet for '%s' exceeds network limit (%u bytes)", E->name_replace(), packet.w_tell());
+            if (!existingEntity)
+                F_entity_Destroy(E);
+            return nullptr;
+        }
+    }
 
     CSE_Abstract* e_parent = ID_to_entity(E->ID_Parent);
     if (E->ID_Parent != ALife::INVALID_OBJECT_ID && (!e_parent || e_parent == E))

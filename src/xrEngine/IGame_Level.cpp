@@ -12,10 +12,24 @@
 #include "std_classes.h"
 #include "xrLevel.h"
 #include "xr_object.h"
+#include "../Include/xrRender/RenderVisual.h"
 #include "x_ray.h"
 #include "GameMtlLib.h"
 #include "Engine.h"
 #include "../xrGame/AnimNotify/AnimNotifyGame.h"
+
+float IGame_Level::ObjectUpdateDistanceSqr(const CObject& object)
+{
+    return Device.vCameraPosition.distance_to_sqr(object.Position());
+}
+
+bool IGame_Level::ShouldUpdateObject(const CObject& object)
+{
+    const float distance = ObjectUpdateDistanceSqr(object);
+    return distance < CROW_RADIUS * CROW_RADIUS ||
+        (distance < CROW_RADIUS2 * CROW_RADIUS2 && object.Visual() &&
+            object.Visual()->getVisData().hom_frame + 2 > Device.dwFrame);
+}
 
 ENGINE_API IGame_Level* g_pGameLevel = nullptr;
 extern bool g_bLoaded;
