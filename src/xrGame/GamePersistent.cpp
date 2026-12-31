@@ -302,7 +302,7 @@ void CGamePersistent::UpdateGameType()
     m_game_params.m_e_game_type = ParseStringToGameType(m_game_params.m_game_type);
 
 
-    if (m_game_params.m_e_game_type == eGameIDSingle)
+    if (IsGameTypeSingle())
         g_current_keygroup = _sp;
     else
         g_current_keygroup = _mp;
@@ -648,7 +648,7 @@ void CGamePersistent::game_loaded()
     {
         IGame_Level::SLevelFlow& flow = g_pGameLevel->Flow;
         SetDiscordStatus();
-        if (g_pGameLevel->bReady && g_keypress_on_start && load_screen_renderer.b_need_user_input && m_game_params.m_e_game_type == eGameIDSingle)
+        if (g_pGameLevel->bReady && g_keypress_on_start && load_screen_renderer.b_need_user_input && IsGameTypeSingle())
         {
             if (!g_pGameLevel->IsParallel())
                 pApp->SetLoadStageTitle("");

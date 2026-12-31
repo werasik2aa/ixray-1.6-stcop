@@ -213,7 +213,7 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         break;
         case M_CHANGE_LEVEL:
         {
-            if (!g_pGameLevel || !game || !SV_Client || game->Type() != eGameIDSingle || !ai().get_alife())
+            if (!g_pGameLevel || !game || !SV_Client || !IsGameTypeSingle() || !ai().get_alife())
                 break;
 
             if (sender != SV_Client->ID)
@@ -237,7 +237,7 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         }
         case M_SAVE_GAME:
         {
-            if (!SV_Client || !g_pGameLevel || game->Type() != eGameIDSingle)
+            if (!SV_Client || !g_pGameLevel || !IsGameTypeSingle())
                 break;
             if (sender != SV_Client->ID)
             {

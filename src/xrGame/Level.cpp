@@ -659,7 +659,10 @@ void CLevel::ProcessGameEvents(bool timeLimit)
         ProcessPacket(pktype, P, dest, type);
     }
 
-    if (OnServer() && game != nullptr && GameID() != eGameIDSingle)
+    if (IsDemoPlay() && game_configured && !m_current_spectator && game_events->queue.empty())
+        SpawnDemoSpectator();
+
+    if (OnServer() && game != nullptr && !IsGameTypeSingle())
         Game().m_WeaponUsageStatistic->Send_Check_Respond();
 }
 
@@ -776,7 +779,7 @@ void CLevel::OnFrame()
     Fvector temp_vector;
     m_feel_deny.feel_touch_update(temp_vector, 0.f);
 
-    if (GameID() != eGameIDSingle) psDeviceFlags.set(rsDisableObjectsAsCrows, true);
+    if (!IsGameTypeSingle()) psDeviceFlags.set(rsDisableObjectsAsCrows, true);
     else psDeviceFlags.set(rsDisableObjectsAsCrows, false);
 
     BulletManager().Update(Device.fTimeDelta);
@@ -1696,19 +1699,12 @@ bool CLevel::ShouldUpdateObject(const CObject& object)
 
 bool CLevel::IsServer()
 {
-    return Server != nullptr && !IsDemoPlayStarted();
+    return Server != nullptr;
 }
 
 bool CLevel::IsClient()
 {
-    if (IsDemoPlayStarted())
-        return true;
-
-    if (Server)
-        return false;
-
-    //return (Server->GetClientsCount() == 0);
-    return true;
+    return !IsServer();
 }
 
 void CLevel::ReleaseAlifeScriptBindings()

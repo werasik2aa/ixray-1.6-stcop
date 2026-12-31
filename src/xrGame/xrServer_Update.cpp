@@ -43,10 +43,8 @@
 
 void xrServer::Update()
 {
-    if (!g_pGameLevel || Level().IsDemoPlayStarted() || Level().IsDemoPlayFinished())
-    {
-        return; // diabling server when demo is playing
-    }
+    if (!g_pGameLevel)
+        return;
 
     ProcessMessagesQueue();
 

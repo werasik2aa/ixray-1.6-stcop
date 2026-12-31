@@ -50,13 +50,14 @@ static bool SimmulateNetworkLag()
 void CLevel::ClientReceive()
 {
     PROF_EVENT("CLevel::ClientReceive");
-    ReceivePackets();
+    if (!IsDemoPlay())
+        ReceivePackets();
     m_dwRPC = 0;
     m_dwRPS = 0;
 
     if (IsDemoPlayStarted())
     {
-        SimulateServerUpdate();
+        ReadDemoPackets();
     }
 #ifdef DEBUG
     if (SimmulateNetworkLag())
@@ -382,16 +383,14 @@ void CLevel::ClientReceive()
             break;
         case M_SV_CONFIG_GAME:
             game->net_import_state(P);
+            if (IsDemoPlay())
+                SetClientID(game->local_svdpnid);
             break;
         case M_SV_CONFIG_FINISHED:
             {
                 if (!game_configured)
                     Msg("* [connect] Client [%u] received M_SV_CONFIG_FINISHED", GetClientID().value());
                 game_configured = true;
-                if (IsDemoPlayStarted() && !m_current_spectator)
-                {
-                    SpawnDemoSpectator();
-                }
             }break;
         case M_GAME_EVENT:
             {
@@ -402,8 +401,18 @@ void CLevel::ClientReceive()
         case M_RELOAD_GAME:
         case M_LOAD_GAME:
         case M_CHANGE_LEVEL:
+        case M_CHANGE_LEVEL_GAME:
             ProcessGameEvents(false);
-            MakeReconnect();
+            if (IsDemoPlay())
+            {
+                StopPlayDemo();
+                StartProcessQueue();
+                while (net_msg_Retreive())
+                    net_msg_Release();
+                EndProcessQueue();
+            }
+            else
+                MakeReconnect();
             return;
         case M_SAVE_GAME:
         {
@@ -450,9 +459,6 @@ void CLevel::ClientReceive()
             {
                 Game().OnRadminMessage(m_type, &P);
             }break;
-        case M_CHANGE_LEVEL_GAME:
-            MakeReconnect();
-            return;
         case M_BULLET_CHECK_RESPOND:
             {
                 if (!game) break;

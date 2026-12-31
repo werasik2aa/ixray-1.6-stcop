@@ -176,7 +176,7 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_O
         return;
 
     xrClientData* client = ID_to_client(sender);
-    if (game->Type() == eGameIDSingle && client != SV_Client && e_parent->owner != client)
+    if (IsGameTypeSingle() && client != SV_Client && e_parent->owner != client)
         return;
 
     CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(e_parent);

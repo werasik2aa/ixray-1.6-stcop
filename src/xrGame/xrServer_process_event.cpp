@@ -146,7 +146,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (!holder)
                 break;
 
-            if (game->Type() == eGameIDSingle && smart_cast<CSE_ALifeCar*>(holder))
+            if (IsGameTypeSingle() && smart_cast<CSE_ALifeCar*>(holder))
             {
                 const bool attach = type == GEG_PLAYER_ATTACH_HOLDER;
                 if (P.r_elapsed() != (attach ? sizeof(u8) : 0))
@@ -428,7 +428,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             xrClientData* l_pC = ID_to_client(sender);
             VERIFY(game && l_pC);
 #ifndef MASTER_GOLD
-            if ((game->Type() != eGameIDSingle) && l_pC && l_pC->owner)
+            if (!IsGameTypeSingle() && l_pC && l_pC->owner)
             {
                 Msg("* [%2d] killed by [%2d] - sended by [0x%08x]", id_dest, id_src, l_pC->ID.value());
             }
@@ -442,7 +442,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             }
 
 #ifndef MASTER_GOLD
-            if (game->Type() != eGameIDSingle)
+            if (!IsGameTypeSingle())
             {
                 Msg("* [%2d] is [%s:%s]", id_dest, *e_dest->s_name, e_dest->name_replace());
             }
@@ -465,7 +465,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             }
 
 #ifndef MASTER_GOLD
-            if (game->Type() != eGameIDSingle)
+            if (!IsGameTypeSingle())
             {
                 Msg("* [%2d] is [%s:%s]", id_src, *e_src->s_name, e_src->name_replace());
             }
@@ -490,7 +490,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
             //////////////////////////////////////////////////////////////////////////
             //
-            if (game->Type() == eGameIDSingle && c_src != nullptr)
+            if (IsGameTypeSingle() && c_src != nullptr)
             {
                 P.w_begin(M_EVENT);
                 P.w_u32(timestamp);

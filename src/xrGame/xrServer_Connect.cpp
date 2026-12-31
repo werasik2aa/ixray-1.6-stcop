@@ -67,7 +67,7 @@ bool xrServer::IsReadyToJoin()
 
 bool xrServer::OnCL_QueryHost()
 {
-    if (game->Type() == eGameIDSingle)
+    if (IsGameTypeSingle())
     {
         return false;
     }
@@ -234,7 +234,7 @@ void xrServer::OnCL_Connected(IClient* client)
     CL->conn_spawned_ids.clear();
     Export_game_type(CL);
     game->OnPlayerConnect(CL->ID);
-    if (game->Type() == eGameIDSingle && CL != SV_Client && !CL->owner)
+    if (IsGameTypeSingle() && CL != SV_Client && !CL->owner)
     {
         DisconnectClient(CL, "Failed to spawn player");
         return;
@@ -243,7 +243,7 @@ void xrServer::OnCL_Connected(IClient* client)
     CL->net_Accepted = true;
     Perform_game_export(CL);
 
-    if (CL != SV_Client && game->Type() == eGameIDSingle && ai().get_alife() &&
+    if (CL != SV_Client && IsGameTypeSingle() && ai().get_alife() &&
         EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
         CScriptStoryIDManager::GetInstance().net_Export(*this, CL->ID);
 
@@ -304,8 +304,6 @@ void xrServer::SendConnectResult(IClient* CL)
         return;
     }
 
-    if (Level().IsDemoPlay())
-        Level().StartPlayDemo();
 }
 
 const char* xrServer::get_map_download_url(const char* level_name, const char* level_version)
@@ -351,7 +349,13 @@ bool xrServer::InitServer(shared_str& session_name, GameDescriptionData& game_de
     if (!game)
         return false;
 
-    if (game->Type() != eGameIDSingle)
+    if (g_pGamePersistent->GameType() != game->Type())
+    {
+        xr_strcpy(g_pGamePersistent->m_game_params.m_game_type, game->type_name());
+        g_pGamePersistent->UpdateGameType();
+    }
+
+    if (!IsGameTypeSingle())
     {
         m_file_transfers = new file_transfer::server_site();
         LoadServerInfo();

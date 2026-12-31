@@ -583,3 +583,15 @@ Compared current declarations/packet operations against the Clean Sync MT source
 - Follow-up: restrictions belong to ALife, not specifically Single rules. Move dispatch to game_cl_GameState::OnEvent; no mode cast from Level. The client only acts if it has ALife. Packet order is now common [object ID][restrictor type], then [restriction ID] only for add/remove. Invalid lengths are rejected in each switch case. Message IDs unchanged; protocol version incremented.
 
 - Final placement decision: keep the common virtual game_cl_GameState::OnEvent entry with an empty default; game_cl_Single::OnEvent overrides it for the three ALife restriction messages, as Single currently owns the client ALife simulator. Packet layout and tested handler body are unchanged. Classic MP remains free to implement its own ALife support.
+
+
+### Server role and network demo playback (2026-12-31)
+
+- IsServer now tests the actual Server pointer, IsClient is its negation. Replay playback loads the map from the recorded options and applies the recorded client configuration, spawns and updates without creating xrServer, binding a transport, or sending player-ready/update packets. A local unregistered spectator is created after the initial objects; replay restart destroys it and rewinds to the first packet, including batched spawns and config. The replay clock uses the recorded server start and packet receive times. Invalid demo open aborts rather than starting a multiplayer server. Map-change packets stop the replay rather than reconnecting.
+- No demo format change. Older recordings containing incompatible network message IDs or object layouts are not guaranteed to play. Dedicated, host, guest and replay role checks, ordered packet scheduling, restart, clock, EOF and bounds tested on isolated extracted C++; startup/transport paths checked statically. Full engine build and in-game replay/MP/Viewer validation remain pending. Killcam ring-buffer playback is a separate future feature.
+
+
+### Game type predicates (2026-12-31)
+
+- Use IsGameTypeSingle for active-session gameplay mode tests instead of repeating comparisons against GameID or GamePersistent mode. Leave explicit instance Type() checks in server factory setup, editor and client player-state import because they inspect the actual object rather than process mode. The helper remains a rules-mode predicate, never a substitute for OnServer/OnClient. Guest mode is taken from the accepted connection options before map loading; set_type_name initializes the client GameState type immediately instead of leaving GameID at NoGame until the state packet. Full runtime validation pending.
+- Isolated extracted MSVC checks passed for mode aliases, early guest mode, invalid options, ALife spawn validation and host GameState initialization.

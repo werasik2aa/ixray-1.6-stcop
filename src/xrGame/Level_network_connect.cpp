@@ -40,6 +40,18 @@ bool CLevel::Connect2Server(const char* options)
     m_connect_deadline = now + ConnectionTimeOut;
     m_reconnect_retryable = m_reconnect_deadline != 0;
 
+    if (IsDemoPlay())
+    {
+        m_game_description = {};
+        xr_strcpy(m_game_description.map_name, game_sv_GameState::parse_level_name(m_demo_server_options).c_str());
+        xr_strcpy(m_game_description.map_version, game_sv_GameState::parse_level_version(m_demo_server_options).c_str());
+        net_Connected = EnmConnectionCompleted;
+        net_Syncronised = true;
+        net_Disconnected = false;
+        m_bConnectResultReceived = true;
+        return true;
+    }
+
     if (!Server)
     {
         if (m_reconnect_deadline)
@@ -138,7 +150,23 @@ void CLevel::OnConnectResult(NET_Packet& P)
     {
         const char* options = server_options.c_str();
         const char* suffix = options ? strchr(options, '/') : nullptr;
-        if (suffix && !strncmp(suffix, "/single/alife/new", sizeof("/single/alife/new") - 1) &&
+        if (!suffix)
+        {
+            m_sConnectResult = "Invalid server game mode";
+            return;
+        }
+
+        const char* mode = suffix + 1;
+        const char* end = strchr(mode, '/');
+        const size_t mode_length = end ? size_t(end - mode) : xr_strlen(mode);
+        IGame_Persistent::params& params = g_pGamePersistent->m_game_params;
+        if (!mode_length || mode_length >= sizeof(params.m_game_type))
+        {
+            m_sConnectResult = "Invalid server game mode";
+            return;
+        }
+
+        if (!strncmp(suffix, "/single/alife/new", sizeof("/single/alife/new") - 1) &&
             (suffix[sizeof("/single/alife/new") - 1] == 0 || suffix[sizeof("/single/alife/new") - 1] == '/'))
         {
             const size_t length = size_t(suffix - options);
@@ -158,10 +186,13 @@ void CLevel::OnConnectResult(NET_Packet& P)
                 return;
             }
 
-            g_pGamePersistent->m_game_params.parse_cmd_line(options);
-            xr_strcpy(g_pGamePersistent->m_game_params.m_game_or_spawn, spawn_name);
-            g_pGamePersistent->UpdateGameType();
+            params.parse_cmd_line(options);
+            xr_strcpy(params.m_game_or_spawn, spawn_name);
         }
+        else
+            strncpy_s(params.m_game_type, mode, mode_length);
+
+        g_pGamePersistent->UpdateGameType();
     }
 
     if (OnClient())

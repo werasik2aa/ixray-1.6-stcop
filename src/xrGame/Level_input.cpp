@@ -517,7 +517,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 #endif //DEBUG
     case SDL_SCANCODE_KP_5:
         {
-            if (GameID()!=eGameIDSingle)
+            if (!IsGameTypeSingle())
             {
                 Msg("For this game type Demo Record is disabled.");
 ///				return;

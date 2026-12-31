@@ -242,7 +242,7 @@ u32 CLevel::Objects_net_Save(NET_Packet& P, u32 start)
 
 void CLevel::Send(NET_Packet& P, u32 dwFlags, u32 dwTimeout)
 {
-    if (IsDemoPlayStarted() || IsDemoPlayFinished())
+    if (IsDemoPlay())
         return;
 
     if (Server)
@@ -256,6 +256,9 @@ void CLevel::Send(NET_Packet& P, u32 dwFlags, u32 dwTimeout)
 
 void CLevel::net_Update()
 {
+    if (IsDemoPlay())
+        return;
+
     if (game_configured)
     {
         Device.Statistic->netClient2.Begin();

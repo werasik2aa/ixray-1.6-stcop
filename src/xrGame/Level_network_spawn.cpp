@@ -325,7 +325,7 @@ void CLevel::clobject_Spawn(CSE_Abstract* E)
 
     if (E->s_flags.is(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER))
     {
-        if (IsDemoPlayStarted())
+        if (IsDemoPlay())
         {
             if (E->s_flags.is(M_SPAWN_OBJECT_PHANTOM))
             {

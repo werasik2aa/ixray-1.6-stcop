@@ -22,12 +22,13 @@
 
 shared_str CLevel::OpenDemoFile(const char* demo_file_name)
 {
-    PrepareToPlayDemo(demo_file_name);
+    if (!PrepareToPlayDemo(demo_file_name))
+        return {};
     return m_demo_server_options;
 }
 void CLevel::net_StartPlayDemo()
 {
-    net_Start(m_demo_server_options.c_str(), "localhost");
+    net_Start(m_demo_server_options.c_str(), "demo");
 }
 
 bool CLevel::net_Start(const char* op_server, const char* op_client)
@@ -141,8 +142,8 @@ bool CLevel::net_start_create_server()
         GamePersistent().ShowLoadTip(TipLevelName, true);
     }
 
-    // Start client and server if need it
-    if (m_caServerOptions.size())
+    // Replay only loads a client world; its server state comes from the demo.
+    if (!IsDemoPlay() && m_caServerOptions.size())
     {
         g_pGamePersistent->SetLoadStageTitle("st_server_starting");
 
@@ -216,7 +217,7 @@ void CLevel::FinishConnectServer()
 bool CLevel::net_start_initialize_server()
 {
     PROF_EVENT("CLevel::net_start_initialize_server");
-    if (!net_start_result_total || !m_caServerOptions.size())
+    if (!net_start_result_total || !Server)
     {
         return true;
     }
@@ -305,7 +306,7 @@ bool CLevel::net_start_queue_client()
 bool CLevel::net_start_send_player_ready()
 {
     PROF_EVENT("CLevel::net_start_send_player_ready");
-    if (net_start_result_total && !IsDemoPlayStarted() && !IsDemoPlayFinished())
+    if (net_start_result_total && !IsDemoPlay())
     {
         if (game && game->local_player)
         {

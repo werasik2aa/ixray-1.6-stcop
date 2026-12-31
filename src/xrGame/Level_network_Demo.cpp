@@ -1,8 +1,7 @@
 #include "StdAfx.h"
 #include "Level.h"
 #include "UIGameDM.h"
-#include "xrServer.h"
-#include "game_sv_mp.h"
+#include "xrServer_Objects.h"
 #include "Spectator.h"
 #include "Actor.h"
 #include "game_cl_base.h"
@@ -52,6 +51,8 @@ bool CLevel::PrepareToPlayDemo(shared_str const & file_name)
     if (!LoadDemoHeader())
     {
         Msg("ERROR: bad demo file...");
+        FS.r_close(m_reader);
+        m_reader = nullptr;
         return false;
     }
     m_DemoPlay = true;
@@ -73,12 +74,13 @@ void CLevel::StartPlayDemo()
 
     m_current_spectator = nullptr;
     m_DemoPlayStarted = true;
+    m_DemoPlayStoped = false;
     m_StartGlobalTime = Device.dwTimeGlobal;
+    net_TimeDelta = 0;
+    net_TimeDelta_User = 0;
+    net_TimeDelta = s32(m_demo_header.m_time_server - timeServer());
     SetDemoPlaySpeed(1.0f);
-    m_starting_spawns_pos = 0;
-    m_starting_spawns_dtime = 0;
     Msg("! ------------- Demo Started ------------");
-    CatchStartingSpawns();
 
     //if using some filter ...
 #ifdef MP_LOGGING
@@ -94,44 +96,31 @@ void CLevel::StartPlayDemo()
 
 void CLevel::RestartPlayDemo()
 {
-    if (!IsDemoPlay() || (m_starting_spawns_pos == 0))
+    if (!IsDemoPlay() || !m_reader)
     {
         Msg("! ERROR: no demo play started");
         return;
     }
-    if (IsDemoPlayStarted())
-    {
-        remove_objects(); //WARNING ! need to be in DemoPlayStarted mode .
-#ifdef DEBUG
-        VERIFY(g_pGameLevel);
-        VERIFY(m_current_spectator);
-        g_pGameLevel->Cameras().dbg_upd_frame = 0;
-        m_current_spectator->dbg_update_cl = 0;
-#endif
-        StopPlayDemo();
-    }
-    R_ASSERT(m_reader);
 
-    m_DemoPlayStarted = true;
-    m_DemoPlayStoped = false;
-
-    m_StartGlobalTime = Device.dwTimeGlobal - m_starting_spawns_dtime;
-    m_reader->seek(m_starting_spawns_pos);
-
-    SetDemoPlaySpeed(1.0f);
-    Msg("! ------------- Demo ReStarted ------------");
+    SetControlEntity(nullptr);
+    SetEntity(nullptr);
+    if (m_current_spectator)
+        m_current_spectator->setDestroy(true);
+    m_current_spectator = nullptr;
+    remove_objects();
+    game_configured = false;
+    m_bGameConfigStarted = false;
+    StopPlayDemo();
+    m_reader->seek(m_demo_data_pos);
+    StartPlayDemo();
 }
 
 void CLevel::StopPlayDemo()
 {
-    SetDemoPlaySpeed(1.0f);
-    if (m_reader)
-    {
-        //FS.r_close			(m_reader);
-        //m_reader			= nullptr;
-        m_DemoPlayStarted = false;
-        m_DemoPlayStoped = true;
-    }
+    if (IsDemoPlayStarted())
+        SetDemoPlaySpeed(1.0f);
+    m_DemoPlayStarted = false;
+    m_DemoPlayStoped = true;
     Msg("! ------------- Demo Stoped ------------");
 }
 
@@ -186,8 +175,12 @@ void CLevel::SavePacket(NET_Packet& packet)
 bool CLevel::LoadDemoHeader()
 {
     R_ASSERT(m_reader);
+    if (m_reader->elapsed() < sizeof(m_demo_header))
+        return false;
     m_reader->r(&m_demo_header, sizeof(m_demo_header));
     m_reader->r_stringZ(m_demo_server_options);
+    if (!m_demo_server_options.size() || m_reader->elapsed() < demo_info::max_demo_info_size)
+        return false;
     u32 demo_info_start_pos = m_reader->tell();
 
     R_ASSERT(m_demo_info == nullptr);
@@ -195,39 +188,38 @@ bool CLevel::LoadDemoHeader()
     m_demo_info->read_from_file(m_reader);
 
     m_reader->seek(demo_info_start_pos + demo_info::max_demo_info_size);
+    m_demo_data_pos = m_reader->tell();
     return (m_reader->elapsed() >= sizeof(DemoPacket));
 }
 
 bool CLevel::LoadPacket(NET_Packet & dest_packet, u32 global_time_delta)
 {
-    if (!m_reader || m_reader->eof())
+    if (!m_reader || m_reader->elapsed() < sizeof(DemoPacket))
         return false;
 
-    m_prev_packet_pos = m_reader->tell();
+    const u32 packet_pos = m_reader->tell();
     DemoPacket tmp_hdr;
-
     m_reader->r(&tmp_hdr, sizeof(DemoPacket));
-    m_prev_packet_dtime = tmp_hdr.m_time_global_delta;
 
-    if (player_state_sent ?
-        (tmp_hdr.m_time_global_delta <= global_time_delta) :
-        (tmp_hdr.m_time_global_delta < global_time_delta))
+    if (tmp_hdr.m_time_global_delta <= global_time_delta)
     {
-        R_ASSERT2(tmp_hdr.m_packet_size < NET_PacketSizeLimit, "bad demo packet");
+        if (tmp_hdr.m_packet_size < sizeof(u16) || tmp_hdr.m_packet_size > NET_PacketSizeLimit ||
+            tmp_hdr.m_packet_size > m_reader->elapsed())
+        {
+            Msg("! Invalid demo packet size: %u", tmp_hdr.m_packet_size);
+            StopPlayDemo();
+            return false;
+        }
         dest_packet.B.data.resize(tmp_hdr.m_packet_size);
         m_reader->r(dest_packet.B.data.data(), tmp_hdr.m_packet_size);
-        dest_packet.timeReceive = tmp_hdr.m_timeReceive; //not used ..
+        dest_packet.timeReceive = tmp_hdr.m_timeReceive;
         dest_packet.r_pos = 0;
-        if (m_reader->elapsed() <= sizeof(DemoPacket))
-        {
-            StopPlayDemo();
-        }
         return true;
     }
-    m_reader->seek(m_prev_packet_pos);
+    m_reader->seek(packet_pos);
     return false;
 }
-void CLevel::SimulateServerUpdate()
+void CLevel::ReadDemoPackets()
 {
     u32 tdelta = Device.dwTimeGlobal - m_StartGlobalTime;
     NET_Packet tmp_packet;
@@ -235,30 +227,35 @@ void CLevel::SimulateServerUpdate()
     {
         if (m_msg_filter)
             m_msg_filter->check_new_data(tmp_packet);
-        IPureClient::OnMessage(tmp_packet.B.data.data(), tmp_packet.B.data.size());
+        net_Queue.Lock();
+        *net_Queue.Create() = std::move(tmp_packet);
+        net_Queue.Unlock();
     }
+    if (IsDemoPlayStarted() && m_reader->elapsed() < sizeof(DemoPacket))
+        StopPlayDemo();
 }
 
 void CLevel::SpawnDemoSpectator()
 {
-    R_ASSERT(Server && Server->game);
-    m_current_spectator = nullptr;
-    game_sv_mp* tmp_sv_game = Game().cast_game_sv_mp();
-    game_cl_mp* mp_cl_game = Game().cast_game_cl_mp();
+    CSE_Abstract* spectator = F_entity_Create("spectator");
+    R_ASSERT(spectator);
+    spectator->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER | M_SPAWN_OBJECT_PHANTOM);
+    spectator->set_name_replace("demo_spectator");
+    ObjectSpace.GetBoundingVolume().getcenter(spectator->o_Position);
 
-    CSE_Spectator* specentity = smart_cast<CSE_Spectator*>(
-        tmp_sv_game->spawn_begin("spectator"));
-    R_ASSERT(specentity);
-    R_ASSERT2(mp_cl_game->local_player, "player not spawned");
-    //mp_cl_game->local_player		= mp_cl_game->createPlayerState();
-    //xr_strcpy						(mp_cl_game->local_player->name, "demo_spectator");
-    specentity->set_name_replace(mp_cl_game->local_player->getName());
-    specentity->s_flags.assign(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER | M_SPAWN_OBJECT_PHANTOM); //M_SPAWN_OBJECT_PHANTOM is ONLY to indicate thath this is a fake spectator
-    tmp_sv_game->assign_RP(specentity, Level().game->local_player);
+    for (u32 i = 0; i < Objects.o_count(); ++i)
+    {
+        CObject* object = Objects.o_get_by_iterator(i);
+        if (object->cast_actor())
+        {
+            spectator->o_Position = object->Position();
+            spectator->o_Position.y += 1.7f;
+            break;
+        }
+    }
 
-    clobject_Spawn(specentity);
-
-    F_entity_Destroy(specentity);
+    clobject_Spawn(spectator);
+    F_entity_Destroy(spectator);
 }
 
 void CLevel::SetDemoSpectator(CObject* spectator)
@@ -352,27 +349,6 @@ void CLevel::SetDemoPlaySpeed(float const time_factor)
         return;
     }
     Device.time_factor(time_factor);
-}
-
-void CLevel::CatchStartingSpawns()
-{
-    message_filter::msg_type_subtype_func_t spawns_catcher =
-        fastdelegate::MakeDelegate(this, &CLevel::MSpawnsCatchCallback);
-    message_filter* tmp_msg_filter = GetMessageFilter();
-    R_ASSERT(tmp_msg_filter);
-    u32 fake_sub_msg = 0;
-    tmp_msg_filter->filter(M_SPAWN, fake_sub_msg, spawns_catcher);
-}
-
-void CLevel::MSpawnsCatchCallback(u32 message, u32 subtype, NET_Packet & packet)
-{
-    //see SimulateServerUpdate and using of message_filter
-    m_starting_spawns_pos = m_prev_packet_pos;
-    m_starting_spawns_dtime = m_prev_packet_dtime;
-    u32 fake_sub_msg = 0;
-    message_filter* tmp_msg_filter = GetMessageFilter();
-    R_ASSERT(tmp_msg_filter);
-    tmp_msg_filter->remove_filter(M_SPAWN, fake_sub_msg);
 }
 
 CObject* CLevel::GetDemoSpectator()

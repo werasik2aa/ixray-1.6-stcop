@@ -261,7 +261,7 @@ void CTorch::UpdateCL()
             PKinematics(H_Parent()->Visual())->CalculateBones_Invalidate();
         }
 
-        if ((H_Parent()->XFORM().c.distance_to_sqr(Device.vCameraPosition) < _sqr(OPTIMIZATION_DISTANCE) || GameID() != eGameIDSingle))
+        if ((H_Parent()->XFORM().c.distance_to_sqr(Device.vCameraPosition) < _sqr(OPTIMIZATION_DISTANCE) || !IsGameTypeSingle()))
         {
             // near camera
             PKinematics(H_Parent()->Visual())->CalculateBones

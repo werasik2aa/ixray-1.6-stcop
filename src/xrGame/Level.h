@@ -214,10 +214,7 @@ private:
 
     bool LoadDemoHeader();
     bool LoadPacket(NET_Packet & dest_packet, u32 global_time_delta);
-    void SimulateServerUpdate();
-
-    void CatchStartingSpawns();
-    void MSpawnsCatchCallback(u32 message, u32 subtype, NET_Packet & packet);
+    void ReadDemoPackets();
 
     DemoHeader m_demo_header;
     shared_str m_demo_server_options;
@@ -226,11 +223,7 @@ private:
     IWriter* m_writer;
     CStreamReader* m_reader;
 
-    u32 m_prev_packet_pos;
-    u32 m_prev_packet_dtime;
-
-    u32 m_starting_spawns_pos;
-    u32 m_starting_spawns_dtime;
+    u32 m_demo_data_pos = 0;
     void ClearAllObjects();
 private:
 #ifdef DEBUG

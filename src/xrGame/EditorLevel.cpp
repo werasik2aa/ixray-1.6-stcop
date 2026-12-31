@@ -32,7 +32,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
     xr_strcpy(p.m_alife, "alife");
     xr_strcpy(p.m_new_or_load, "editor");
     xr_strcpy(p.m_game_or_spawn, "editor");
-    p.m_e_game_type = eGameIDSingle;
+    g_pGamePersistent->UpdateGameType();
 
     Server = new xrServer();
     map_data.m_name = "test";
@@ -125,7 +125,7 @@ bool CLevelEditor::net_Start(const char* op_server, const char* op_client)
         if (game)
         {
             game->OnConnected();
-            if (game->Type() != eGameIDSingle)
+            if (!IsGameTypeSingle())
             {
                 m_file_transfer = new file_transfer::client_site();
             }

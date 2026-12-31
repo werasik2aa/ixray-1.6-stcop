@@ -82,7 +82,7 @@ bool CLevel::net_start_client_wait_connection()
     {
         ClientReceive();
 
-        if (OnClient() && HasSessionName() && m_bConnectResultReceived && net_isCompleted_Connect() &&
+        if (OnClient() && !IsDemoPlay() && HasSessionName() && m_bConnectResultReceived && net_isCompleted_Connect() &&
             !m_connect_sync_started && m_bConnectResult)
         {
             m_connect_sync_started = true;
@@ -92,7 +92,7 @@ bool CLevel::net_start_client_wait_connection()
         }
 
         if (m_bConnectResult && m_bConnectResultReceived &&
-            (Server || HasSessionName()) && net_isCompleted_Connect() && net_IsSyncronised())
+            (Server || IsDemoPlay() || HasSessionName()) && net_isCompleted_Connect() && net_IsSyncronised())
         {
             connected_to_server = true;
             return true;
@@ -243,7 +243,7 @@ bool CLevel::synchronize_client()
     if (Server)
         Server->Update();
 
-    if (net_Disconnected || (!game_configured && CPU::GetTickCount() >= m_connect_deadline))
+    if (net_Disconnected || (!game_configured && (IsDemoPlayFinished() || CPU::GetTickCount() >= m_connect_deadline)))
     {
         Msg("! [connect] Initial synchronization %s", net_Disconnected ? "disconnected" : "timed out");
         connected_to_server = false;
@@ -276,7 +276,7 @@ bool CLevel::synchronize_client()
 
 void CLevel::SendPlayerState()
 {
-    if (IsDemoPlayStarted() || IsDemoPlayFinished())
+    if (IsDemoPlay())
         return;
 
     if (Server)
@@ -325,8 +325,13 @@ bool CLevel::net_start_client_send_player_data()
 
         deny_m_spawn = true;
         player_state_sent = true;
-        SendPlayerState();
-        Flush_Send_Buffer();
+        if (IsDemoPlay())
+            StartPlayDemo();
+        else
+        {
+            SendPlayerState();
+            Flush_Send_Buffer();
+        }
         m_connect_deadline = CPU::GetTickCount() + 60000;
     }
 
@@ -364,7 +369,7 @@ bool CLevel::net_start_client_finish()
                 game->OnConnected();
             }
 
-            if (game->Type() != eGameIDSingle)
+            if (!IsGameTypeSingle() && !IsDemoPlay())
             {
                 m_file_transfer = new file_transfer::client_site();
             }

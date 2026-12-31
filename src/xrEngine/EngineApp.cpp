@@ -146,6 +146,13 @@ void CEngineApp::OnEvent(EVENT E, u64 P1, u64 P2)
 
         g_pGameLevel = (IGame_Level*)NEW_INSTANCE(CLSID_GAME_LEVEL);
         shared_str server_options = g_pGameLevel->OpenDemoFile(demo_file);
+        if (!server_options.size())
+        {
+            DEL_INSTANCE(g_pGameLevel);
+            Console->Execute("main_menu on");
+            xr_free(demo_file);
+            return;
+        }
 
         //-----------------------------------------------------------
         g_pGamePersistent->PreStart(server_options.c_str());

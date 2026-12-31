@@ -108,7 +108,9 @@ void game_cl_GameState::net_import_state(NET_Packet& P)
 {
     // Generic
     P.r_clientID(local_svdpnid);
-    P.r_u32((u32&)m_type);
+    // The game class and mode were selected by InitializeClientGame.
+    const u32 type = P.r_u32();
+    R_ASSERT(type == u32(Type()));
 
     u16 ph;
     P.r_u16(ph);
@@ -149,7 +151,7 @@ void game_cl_GameState::net_import_state(NET_Packet& P)
             IP->net_Import(P);
             //-----------------------------------------------
             if (OldFlags != IP->flags__)
-                if (Type() != eGameIDSingle) OnPlayerFlagsChanged(IP);
+                OnPlayerFlagsChanged(IP);
             if (OldVote != IP->m_bCurrentVoteAgreed)
                 OnPlayerVoted(IP);
             //***********************************************
@@ -163,8 +165,7 @@ void game_cl_GameState::net_import_state(NET_Packet& P)
 
             IP = createPlayerState(&P);
 
-            if (Type() != eGameIDSingle)
-                OnPlayerFlagsChanged(IP);
+            OnPlayerFlagsChanged(IP);
 
             players.insert(std::make_pair(ID,IP));
             valid_players.push_back(ID);
@@ -205,7 +206,7 @@ void game_cl_GameState::net_import_update(NET_Packet& P)
         IP->net_Import(P);
         //-----------------------------------------------
         if (OldFlags != IP->flags__)
-            if (Type() != eGameIDSingle) OnPlayerFlagsChanged(IP);
+            OnPlayerFlagsChanged(IP);
         if (OldVote != IP->m_bCurrentVoteAgreed)
             OnPlayerVoted(IP);
         //***********************************************
@@ -244,7 +245,7 @@ void game_cl_GameState::TranslateGameMessage(u32 msg, NET_Packet& P)
             }
             VERIFY2(PS, "failed to create player state");
 
-            if (Type() != eGameIDSingle)
+            if (!IsGameTypeSingle())
             {
                 players.insert(std::make_pair(newClientId, PS));
                 OnNewPlayerConnected(newClientId);
@@ -428,8 +429,8 @@ void game_cl_GameState::SendPickUpEvent(ALife::_OBJECT_ID ID_who, ALife::_OBJECT
 
 void game_cl_GameState::set_type_name(const char* s)
 {
-    EGameIDs gid = ParseStringToGameType(s);
-    m_game_type_name = GameTypeToString(gid, false);
+    m_type = ParseStringToGameType(s);
+    m_game_type_name = GameTypeToString(m_type, false);
     if (OnClient())
     {
         xr_strcpy(g_pGamePersistent->m_game_params.m_game_type, m_game_type_name.c_str());

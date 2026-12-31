@@ -35,7 +35,7 @@ bool CLevel::Load_GameSpecific_Before()
     const bool wantAiMap = HasLevelResource(ELevelResource::AiMap);
     const bool wantSpawn = HasLevelResource(ELevelResource::Spawn);
 
-    if (wantSpawn && GamePersistent().GameType() != eGameIDSingle && OnClient() && FS.exist(fn_game, "$level$", "alife.spawn"))
+    if (wantSpawn && !IsGameTypeSingle() && OnClient() && FS.exist(fn_game, "$level$", "alife.spawn"))
     {
         spawn = FS.r_open(fn_game);
 
@@ -72,7 +72,7 @@ bool CLevel::Load_GameSpecific_Before()
             }
         }
     }
-    else if (GamePersistent().GameType() != eGameIDSingle && OnClient())
+    else if (!IsGameTypeSingle() && OnClient())
     {
         if (wantSpawn)
             SetResourceState(ELevelResource::Spawn, EResourceState::Missing);

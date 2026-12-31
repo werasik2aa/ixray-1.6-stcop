@@ -127,7 +127,7 @@ void CGameObject::net_Destroy()
     inherited::net_Destroy();
     setReady(false);
 
-    if (Level().IsDemoPlayStarted() && ID() == ALife::INVALID_OBJECT_ID)
+    if (Level().IsDemoPlay() && ID() == ALife::INVALID_OBJECT_ID)
     {
         Msg("Destroying demo_spectator object");
     } else
@@ -137,7 +137,7 @@ void CGameObject::net_Destroy()
 
     if (this == Level().CurrentEntity())
     {
-        if (!Level().IsDemoPlayStarted())
+        if (!Level().IsDemoPlay())
         {
             Level().SetControlEntity(nullptr);
         }
@@ -285,7 +285,7 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
         cName_set(E->name_replace());
     bool demo_spectator = false;
 
-    if (Level().IsDemoPlayStarted() && E->ID == ALife::INVALID_OBJECT_ID)
+    if (Level().IsDemoPlay() && E->ID == ALife::INVALID_OBJECT_ID)
     {
         Msg("* Spawning demo spectator ...");
         demo_spectator = true;

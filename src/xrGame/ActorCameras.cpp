@@ -562,7 +562,7 @@ void CActor::cam_Update(float dt, float fFOV)
     float y_shift =0;
 
     TIKLimbsController* IKController = GetComponent<TIKLimbsController>();
-    if (GamePersistent().GameType() != eGameIDSingle && ik_cam_shift && IKController)
+    if (!IsGameTypeSingle() && ik_cam_shift && IKController)
     {
         y_shift = IKController->Shift();
         float cam_smooth_k = 1.f;

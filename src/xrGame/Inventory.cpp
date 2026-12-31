@@ -2047,7 +2047,7 @@ void CInventory::Items_SetCurrentEntityHud(bool current_entity)
 
 void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
 {
-    if (OnClient() && !Level().IsDemoPlayStarted())
+    if (OnClient() && !Level().IsDemoPlay())
     {
         CActor* actor = m_pOwner ? m_pOwner->cast_actor() : nullptr;
         if (!actor || actor != Level().CurrentControlEntity())
