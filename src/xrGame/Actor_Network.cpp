@@ -764,6 +764,8 @@ void CActor::net_Destroy()
     set_input_external_handler(nullptr);
     if (g_actor == this)
     {
+        Msg("* [Actor] net_Destroy [%u]", ID());
+        xrLogger::FlushLog();
         if (CUIGameCustom* UI = CurrentGameUI())
         {
             UI->ClearDialogs();

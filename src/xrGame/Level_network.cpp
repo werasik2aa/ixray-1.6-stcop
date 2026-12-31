@@ -82,7 +82,7 @@ void CLevel::UpdateSVCL()
         return;
     }
 
-    if (!Server || Server->GetClientsCount() <= 1)
+    if (!Server)
         return;
 
     IClient* host = Server->GetServerClient();
@@ -93,7 +93,8 @@ void CLevel::UpdateSVCL()
     if (server_time - m_lastNetUpdate >= update_interval)
     {
         m_lastNetUpdate = server_time;
-        if (ai().get_alife() && EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
+        bool has_guests = Server->GetClientsCount() > 1;
+        if (has_guests && ai().get_alife() && EngineExternal()[EEngineExternalSystem::EngineScriptStoryID])
             CScriptStoryIDManager::GetInstance().net_Export(*Server, host->ID, true);
 
         const u32 count = Objects.o_count();
@@ -105,9 +106,20 @@ void CLevel::UpdateSVCL()
             if (P.w_tell() <= sizeof(u16))
                 continue;
 
-            CompressPacket(P);
-            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+            u16 type;
+            P.r_begin(type);
+            Server->Process_update(P, host->ID);
+
+            if (has_guests)
+            {
+                P.read_start();
+                CompressPacket(P);
+                Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+            }
         }
+
+        if (!has_guests)
+            return;
 
         if (server_time - m_dwLastWeatherUpdateTime >= 1000)
         {

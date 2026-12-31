@@ -199,6 +199,12 @@ void CSE_ALifeDynamicObject::try_switch_online()
 
 void CSE_ALifeDynamicObject::try_switch_offline()
 {
+    if (this == alife().graph().actor())
+        return;
+
+    if (smart_cast<CSE_ALifeCreatureActor*>(this) && owner && owner->owner == this && owner->flags.bConnected)
+        return;
+
     if (!can_switch_offline())
         return;
 
