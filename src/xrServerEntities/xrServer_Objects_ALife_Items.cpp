@@ -166,7 +166,7 @@ void CSE_ALifeInventoryItem::UPDATE_Read(NET_Packet& tNetPacket)
     base()->o_Position.set(State.position);
 
     prev_freezed = freezed;
-    if (version < 122 || tNetPacket.r_eof() || tNetPacket.r_u8())
+    if (version < 122 || tNetPacket.r_u8())
     {
         freezed = false;
         return;

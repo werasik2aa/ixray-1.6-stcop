@@ -1410,7 +1410,7 @@ void CSE_ALifeObjectPhysic::UPDATE_Read(NET_Packet &tNetPacket)
     inherited1::UPDATE_Read(tNetPacket);
     inherited2::UPDATE_Read(tNetPacket);
 
-    if (tNetPacket.r_eof()) //backward compatibility
+    if (m_wVersion < 122)
         return;
 
 //////////////////////////////////////////////////////////////////////////
@@ -1426,11 +1426,6 @@ void CSE_ALifeObjectPhysic::UPDATE_Read(NET_Packet &tNetPacket)
 
     State.net_Import(tNetPacket, num_items.mask, SPAWN_VERSION);
     prev_freezed = freezed;
-    if (tNetPacket.r_eof()) // in case spawn + update
-    {
-        freezed = false;
-        return;
-    }
     if (tNetPacket.r_u8())
     {
         freezed = false;
