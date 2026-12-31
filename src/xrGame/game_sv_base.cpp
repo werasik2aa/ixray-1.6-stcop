@@ -856,6 +856,15 @@ void game_sv_GameState::OnSwitchPhase(u32 old_phase, u32 new_phase)
 	signal_Syncronize();
 }
 
+void game_sv_GameState::AddDelayedEvent(NET_Packet& tNetPacket, u32 time, ClientID sender)
+{
+	if (tNetPacket.r_elapsed() < sizeof(u16))
+		return;
+
+	const u16 type = tNetPacket.r_u16();
+	AddDelayedEvent(tNetPacket, type, time, sender);
+}
+
 void game_sv_GameState::AddDelayedEvent(NET_Packet& tNetPacket, u16 type, u32 time, ClientID sender)
 {
 	//	OnEvent(tNetPacket,type,time,sender);

@@ -151,6 +151,12 @@ void IPureServer::Disconnect()
     const bool listening = m_pInterface != nullptr;
 #endif
     DestroyConnection();
+
+    {
+        xrCriticalSectionGuard guard(csMessagesQueue);
+        m_messagesQueue.clear();
+    }
+
 #ifdef XR_MP_BUILD
     if (listening)
     {

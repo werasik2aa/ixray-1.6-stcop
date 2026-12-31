@@ -17,9 +17,14 @@ void xrServer::Disconnect()
         xr_delete(m_file_transfers);
     }
 
-    script_server_events.clear();
     NetworkServer::Disconnect();
     SLS_Clear();
+
+    {
+        xrCriticalSectionGuard guard(DelayedPackestCS);
+        m_aDelayedPackets.clear();
+    }
+    script_server_events.clear();
     xr_delete(game);
 }
 
@@ -31,20 +36,21 @@ void xrServer::DetachClient(IClient* CL)
     if (iter == net_players.end())
         return;
 
-    IClient* client = *iter;
     net_players.erase(iter);
 
-    DelayedPackestCS.Enter();
-    std::erase_if(m_aDelayedPackets, [client](const DelayedPacket& packet) { return packet.SenderID == client->ID; });
-    DelayedPackestCS.Leave();
+    {
+        xrCriticalSectionGuard guard(DelayedPackestCS);
+        std::erase_if(m_aDelayedPackets, [CL](const DelayedPacket& packet) { return packet.SenderID == CL->ID; });
+    }
 
-    xrClientData* data = static_cast<xrClientData*>(client);
+    CL->flags.bConnected = false;
+    RefreshLocalHostClient(CL);
+
+    xrClientData* data = static_cast<xrClientData*>(CL);
     for (const auto& [id, entity] : entities)
         if (entity->owner == data)
-            entity->owner = SV_Client == data ? nullptr : SV_Client;
+            entity->owner = static_cast<xrClientData*>(SV_Client);
 
-    client->flags.bConnected = false;
-    RefreshLocalHostClient(client);
     xr_delete(data);
 }
 

@@ -543,9 +543,8 @@ void CLevel::ClientReceive()
         {
             if (OnClient())
             {
-                auto& NewPacket = script_client_events.emplace_back();
-                NewPacket.B.data.resize(P.B.data.size());
-                CopyMemory(NewPacket.B.data.data(), P.B.data.data(), P.B.data.size());
+                NET_Packet& NewPacket = script_client_events.emplace_back();
+                NewPacket.construct(P.B.data.data(), P.B.data.size());
             }
         }break;
         }
@@ -553,24 +552,6 @@ void CLevel::ClientReceive()
 
     if (DebugEvents) ProcessGameSpawns();
 }
-
-void CLevel::OnMessage(void* data, u32 size)
-{
-    if (IsParallel() && g_pGameLevel != this)
-    {
-        struct SMessageCall
-        {
-            CLevel* Level;
-            void* Data;
-            u32 Size;
-            void Invoke() { Level->OnMessage(Data, Size); }
-        } call{ this, data, size };
-        RunInContext(xr_make_delegate(&call, &SMessageCall::Invoke));
-        return;
-    }
-    IPureClient::OnMessage(data, size);
-}
-
 
 NET_Packet* CLevel::GetLastClientScriptEvent()
 {

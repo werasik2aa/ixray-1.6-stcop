@@ -170,6 +170,7 @@ public:
     virtual bool load_game(NET_Packet &net_packet, ClientID sender);
     virtual void reload_game(NET_Packet &net_packet, ClientID sender);
 
+                void AddDelayedEvent(NET_Packet &tNetPacket, u32 time, ClientID sender);
                 void AddDelayedEvent(NET_Packet &tNetPacket, u16 type, u32 time, ClientID sender);
                 void ProcessDelayedEvent();
                 //this method will delete all events for entity that already not exist (in case when player was kicked)

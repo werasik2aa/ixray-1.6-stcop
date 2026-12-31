@@ -311,7 +311,6 @@ public:
     u32 CalculateCrPrSteps(u32 packet_receive_time);
     bool In_NetCorrectionPrediction() {return m_bIn_CrPr;}
 
-    virtual void OnMessage(void* data, u32 size);
     virtual void OnInvalidHost();
     virtual void OnInvalidPassword();
     virtual void OnSessionFull();

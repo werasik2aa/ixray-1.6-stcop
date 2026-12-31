@@ -93,14 +93,8 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             break;
         }
         case GE_GAME_EVENT:
-        {
-            if (P.r_elapsed() < sizeof(u16))
-                break;
-
-            const u16 game_event_type = P.r_u16();
-            game->AddDelayedEvent(P, game_event_type, timestamp, sender);
-        }
-        break;
+            game->AddDelayedEvent(P, timestamp, sender);
+            break;
         case GE_WPN_STATE_CHANGE:
             if (receiver)
                 receiver->OnEvent(P, type, timestamp, sender);
@@ -130,7 +124,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 if (P.r_elapsed() != (attach ? sizeof(u8) : 0))
                     break;
 
-                if (!SV_Client || !g_pGameLevel || !receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
+                if (!g_pGameLevel || !receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
                     break;
 
                 xrClientData* client = ID_to_client(sender);
@@ -153,8 +147,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_PLAYER_ITEM2QSLOT:
         {
             xrClientData* client = ID_to_client(sender);
-            if (!client || !client->net_Ready || !client->net_Accepted ||
-                client->owner != receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver))
+            if (!client || client->owner != receiver)
+                break;
+
+            if (!client->net_Ready || !client->net_Accepted)
+                break;
+
+            if (!smart_cast<CSE_ALifeCreatureActor*>(receiver))
                 break;
 
             if (P.r_elapsed() < 2 || P.r_elapsed() > 1 + sizeof(string32))
@@ -172,15 +171,20 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GEG_PLAYER_ITEM2SLOT:
         case GEG_PLAYER_ITEM2BELT:
         case GEG_PLAYER_ITEM2RUCK:
+        case GEG_PLAYER_ITEM_EAT:
         {
-            const u32 size = sizeof(ALife::_OBJECT_ID) + (type == GEG_PLAYER_ITEM2SLOT ? sizeof(u16) : 0);
-            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != size)
+            if (!g_pGameLevel || !receiver)
                 break;
 
             xrClientData* CL = ID_to_client(sender);
-            if (!CL) break;
+            if (!CL || CL->owner != receiver)
+                break;
 
-            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+            if (!CL->net_Ready || !CL->net_Accepted)
+                break;
+
+            const u32 size = sizeof(ALife::_OBJECT_ID) + (type == GEG_PLAYER_ITEM2SLOT ? sizeof(u16) : 0);
+            if (P.r_elapsed() != size)
                 break;
 
             CSE_Abstract* item = ID_to_entity(P.r_object_id());
@@ -188,18 +192,29 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
                 break;
 
             Level().OnMessage(P.B.data.data(), P.B.data.size());
+#ifdef SLOW_VERIFY_ENTITIES
+            VERIFY(verify_entities());
+#endif
         }
         break;
         case GE_WPN_UNLOAD_AMMO:
         {
-            if (!SV_Client || !g_pGameLevel || !receiver || !receiver->cast_item_weapon() || P.r_elapsed() != sizeof(u8) || P.r_u8() > 3)
+            if (!g_pGameLevel || !receiver || !receiver->cast_item_weapon())
                 break;
+
+            if (P.r_elapsed() != sizeof(u8) || P.r_u8() > 3)
+                break;
+
             xrClientData* CL = ID_to_client(sender);
-            if (!CL)
+            if (!CL || !CL->owner)
                 break;
-            if (!CL->net_Ready || !CL->net_Accepted || !CL->owner ||
-                receiver->ID_Parent != CL->owner->ID)
+
+            if (!CL->net_Ready || !CL->net_Accepted)
                 break;
+
+            if (receiver->ID_Parent != CL->owner->ID)
+                break;
+
             Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
@@ -225,9 +240,16 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_INPUT_ACTION:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (!CL || !CL->net_Ready || !CL->net_Accepted ||
-                CL->owner != receiver || !smart_cast<CSE_ALifeCreatureActor*>(receiver) ||
-                P.r_elapsed() != sizeof(u16) + sizeof(u8))
+            if (!CL || CL->owner != receiver)
+                break;
+
+            if (!CL->net_Ready || !CL->net_Accepted)
+                break;
+
+            if (!smart_cast<CSE_ALifeCreatureActor*>(receiver))
+                break;
+
+            if (P.r_elapsed() != sizeof(u16) + sizeof(u8))
                 break;
 
             const u16 action = P.r_u16();
@@ -239,7 +261,13 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_INV_ACTION:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (CL && CL->owner && CL->net_Ready && CL->net_Accepted && CL->owner == receiver && g_pGameLevel)
+            if (!CL || !CL->owner || CL->owner != receiver)
+                break;
+
+            if (!CL->net_Ready || !CL->net_Accepted)
+                break;
+
+            if (g_pGameLevel)
                 Level().OnMessage(P.B.data.data(), P.B.data.size());
         }
         break;
@@ -466,8 +494,12 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GE_ATTACHMENT_TAKE:
         {
-            if (!SV_Client || !g_pGameLevel || !receiver || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(char))
+            if (!g_pGameLevel || !receiver)
                 break;
+
+            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(char))
+                break;
+
             xrClientData* CL = ID_to_client(sender);
             if (!CL || (CL != SV_Client && (!CL->flags.bConnected || !CL->net_Ready)))
                 break;
@@ -536,14 +568,17 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_ADDON_ATTACH:
         case GE_ADDON_DETACH:
         {
-            if (!SV_Client || !g_pGameLevel || !receiver || !receiver->cast_item_weapon())
+            if (!g_pGameLevel || !receiver || !receiver->cast_item_weapon())
                 break;
 
             xrClientData* CL = ID_to_client(sender);
-            if (!CL)
+            if (!CL || !CL->owner)
                 break;
-            if (!CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected ||
-                !CL->owner || receiver->ID_Parent != CL->owner->ID)
+
+            if (!CL->net_Ready || !CL->net_Accepted || !CL->flags.bConnected)
+                break;
+
+            if (receiver->ID_Parent != CL->owner->ID)
                 break;
 
             if (type == GE_ADDON_ATTACH)
@@ -604,8 +639,10 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         case GE_REPAIR_ITEM_REQUEST:
         {
             xrClientData* CL = ID_to_client(sender);
-            if (!receiver || !CL || !CL->net_Ready ||
-                !CL->net_Accepted || CL->owner != receiver)
+            if (!receiver || !CL || CL->owner != receiver)
+                break;
+
+            if (!CL->net_Ready || !CL->net_Accepted)
                 break;
 
             if (type == GE_INSTALL_UPGRADE_REQUEST)
@@ -636,37 +673,20 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         break;
         case GEG_PLAYER_ACTIVATE_SLOT:
         {
-            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(u16))
+            if (!receiver || !g_pGameLevel)
+                break;
+
+            if (P.r_elapsed() != sizeof(u16))
                 break;
 
             xrClientData* CL = ID_to_client(sender);
-            if (!CL)
+            if (!CL || CL->owner != receiver)
                 break;
-            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
+
+            if (!CL->net_Ready || !CL->net_Accepted)
                 break;
 
             Level().OnMessage(P.B.data.data(), P.B.data.size());
-        }
-        break;
-        case GEG_PLAYER_ITEM_EAT:
-        {
-            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(ALife::_OBJECT_ID))
-                break;
-
-            xrClientData* CL = ID_to_client(sender);
-            if (!CL)
-                break;
-            if (!CL->net_Ready || !CL->net_Accepted || CL->owner != receiver)
-                break;
-
-            CSE_Abstract* item = ID_to_entity(P.r_object_id());
-            if (!item || item->ID_Parent != destination)
-                break;
-
-            Level().OnMessage(P.B.data.data(), P.B.data.size());
-#ifdef SLOW_VERIFY_ENTITIES
-            VERIFY(verify_entities());
-#endif
         }
         break;
         case GEG_PLAYER_ITEM_SELL:

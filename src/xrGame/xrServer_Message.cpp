@@ -157,10 +157,9 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
         }
         break;
         case M_EVENT:
-        {
-            Process_event(P, sender);
-        }
-        break;
+            if (SV_Client)
+                Process_event(P, sender);
+            break;
         case M_EVENT_PACK:
         {
             NET_Packet tmpP;
