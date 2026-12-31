@@ -22,12 +22,22 @@
 
 extern ENGINE_API bool g_appLoaded;
 
-void SpawnVisuals::Collect(CSE_Abstract* Entity, xr_vector<shared_str>& Names)
+void SpawnVisuals::Request(CSE_Abstract* Entity, xr_vector<shared_str>* Names)
 {
+    if (g_dedicated_server)
+        return;
+
+    const auto request = [Names](const char* Name)
+    {
+        ::Render->model_Request(Name, EModelRequestPriority::High);
+        if (Names)
+            Names->emplace_back(Name);
+    };
+
     if (pSettings->section_exist(Entity->s_name))
     {
         if (pSettings->line_exist(Entity->s_name, "visual"))
-            Names.emplace_back(pSettings->r_string(Entity->s_name, "visual"));
+            request(pSettings->r_string(Entity->s_name, "visual"));
 
         if (pSettings->line_exist(Entity->s_name, "hud"))
         {
@@ -35,9 +45,9 @@ void SpawnVisuals::Collect(CSE_Abstract* Entity, xr_vector<shared_str>& Names)
             if (pSettings->section_exist(Hud))
             {
                 if (pSettings->line_exist(Hud, "item_visual"))
-                    Names.emplace_back(pSettings->r_string(Hud, "item_visual"));
+                    request(pSettings->r_string(Hud, "item_visual"));
                 else if (pSettings->line_exist(Hud, "visual"))
-                    Names.emplace_back(pSettings->r_string(Hud, "visual"));
+                    request(pSettings->r_string(Hud, "visual"));
             }
         }
     }
@@ -46,113 +56,101 @@ void SpawnVisuals::Collect(CSE_Abstract* Entity, xr_vector<shared_str>& Names)
     {
         const char* Name = Visual->get_visual();
         if (Name && Name[0])
-            Names.emplace_back(Name);
+            request(Name);
     }
 }
 
-void SpawnVisuals::Request(CSE_Abstract* Entity)
+bool NET_Event::import(NET_Packet& P)
 {
-    if (g_dedicated_server)
-        return;
+    data.clear();
+    P.r_begin(pktype); //VERIFY(M_EVENT==ID);
+    switch (pktype)
+    {
+    case M_SPAWN:
+        {
+            shared_str section;
+            P.r_stringZ(section);
+            spawn.reset(F_entity_Create(section.c_str()));
+            if (!spawn || !spawn->Spawn_Read(P))
+                return false;
 
-    xr_vector<shared_str> Names;
-    Collect(Entity, Names);
-    for (const shared_str& Name : Names)
-        ::Render->model_Request(Name.c_str(), EModelRequestPriority::High);
+            if (spawn->s_flags.is(M_SPAWN_UPDATE))
+                spawn->UPDATE_Read(P);
+
+            destination = spawn->ID;
+            if (destination == ALife::INVALID_OBJECT_ID)
+                return false;
+
+            if (!spawn->s_flags.is(M_SPAWN_OFFLINE))
+                SpawnVisuals::Request(spawn.get(), &spawn_visuals);
+
+            // Keep the original packet for updating a registered ALife replica in place.
+            P.read_start();
+        }break;
+    case M_EVENT:
+        {
+            P.r_u32(timestamp);
+            timestamp += u32(g_dwEventDelay);
+            P.r_u16(type);
+            destination = P.r_object_id();
+        }break;
+    case M_SAVE_PACKET_OBJECTS:
+    case M_ADD_RESTRICTION:
+    case M_REMOVE_RESTRICTION:
+    case M_REMOVE_ALL_RESTRICTIONS:
+    case M_STATISTIC_UPDATE:
+    case M_FILE_TRANSFER:
+    case M_GAME_EVENT:
+        {
+        }break;
+    default:
+        {
+            VERIFY(0);
+        }break;
+    }
+
+    u32 size = P.r_elapsed();
+    if (size)
+    {
+        data.resize(size);
+        P.r(&*data.begin(),size);
+    }
+    return true;
 }
 
 bool CLevel::IsSpawnReady(const NET_Event& Event)
 {
     if (Event.pktype != M_SPAWN)
-    {
-        PendingSpawnID = ALife::INVALID_OBJECT_ID;
         return true;
-    }
 
-    if (m_PendingSpawnEvent != &Event)
-    {
-        PROF_EVENT("CLevel::IsSpawnReady: parse");
-        m_PendingSpawnEvent = &Event;
-        PendingSpawnID = ALife::INVALID_OBJECT_ID;
-        m_PendingSpawnVisuals.clear();
-
-        NET_Packet P;
-        Event.implication(P);
-        u16 dummy16;
-        P.r_begin(dummy16);
-        shared_str s_name;
-        P.r_stringZ(s_name);
-
-        CSE_Abstract* E = F_entity_Create(*s_name);
-        if (E == nullptr)
-        {
-            return true;
-        }
-
-        if (!E->Spawn_Read(P))
-        {
-            F_entity_Destroy(E);
-            return true;
-        }
-
-        PendingSpawnID = E->ID;
-        if (!g_dedicated_server && !E->s_flags.is(M_SPAWN_OFFLINE))
-        {
-            SpawnVisuals::Collect(E, m_PendingSpawnVisuals);
-        }
-        F_entity_Destroy(E);
-    }
-
-    if (const CObject* ExistingObject = Objects.net_Find(PendingSpawnID); ExistingObject && ExistingObject->getDestroy())
-    {
-        return false;
-    }
+    if (const CObject* object = Objects.net_Find(Event.destination))
+        return !object->getDestroy();
 
     if (!g_appLoaded || Device.dwPrecacheFrame || g_dedicated_server)
-    {
         return true;
-    }
 
-    for (const shared_str& Name : m_PendingSpawnVisuals)
+    for (const shared_str& name : Event.spawn_visuals)
     {
-        EModelLoadState State = ::Render->model_GetState(Name.c_str());
-        if (State == EModelLoadState::NotRequested)
+        EModelLoadState state = ::Render->model_GetState(name.c_str());
+        if (state == EModelLoadState::NotRequested)
         {
-            ::Render->model_Request(Name.c_str(), EModelRequestPriority::High);
-            State = ::Render->model_GetState(Name.c_str());
+            ::Render->model_Request(name.c_str(), EModelRequestPriority::High);
+            state = ::Render->model_GetState(name.c_str());
         }
-
-        if (State == EModelLoadState::Loading)
-        {
+        if (state == EModelLoadState::Loading)
             return false;
-        }
     }
 
     return true;
 }
 
-void CLevel::seobject_spawn(NET_Packet& P)
+void CLevel::seobject_spawn(NET_Event& Event)
 {
     PROF_EVENT("seobject_spawn");
 
-    shared_str s_name;
-    P.r_stringZ(s_name);
-    CSE_Abstract* E = F_entity_Create(*s_name);
+    CSE_Abstract* E = Event.spawn.release();
     if (!E)
-    {
-        Msg("! Spawn: unknown entity section '%s'", *s_name);
         return;
-    }
-
-    if (!E->Spawn_Read(P))
-    {
-        F_entity_Destroy(E);
-        return;
-    }
-
-    if (E->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
-        E->UPDATE_Read(P);
-
 
     E->m_wVersion = SPAWN_VERSION;
 
@@ -162,12 +160,7 @@ void CLevel::seobject_spawn(NET_Packet& P)
         return;
     }
 
-    if (E->ID == ALife::INVALID_OBJECT_ID)
-    {
-        Msg("! Spawn: invalid object ID for '%s'", *s_name);
-        F_entity_Destroy(E);
-        return;
-    }
+    R_ASSERT(E->ID != ALife::INVALID_OBJECT_ID);
 
     // An ALife object may already have been materialized before its spawn event.
     if (Objects.net_Find(E->ID))
@@ -202,8 +195,10 @@ void CLevel::seobject_spawn(NET_Packet& P)
                 alife.story_objects().remove(replica->m_story_id, true);
                 alife.objects().remove(replica->ID, true);
 
+                NET_Packet P;
+                Event.implication(P);
                 R_ASSERT(replica->Spawn_Read(P));
-                if (replica->s_flags.is(M_SPAWN_UPDATE) && !P.r_eof())
+                if (replica->s_flags.is(M_SPAWN_UPDATE))
                     replica->UPDATE_Read(P);
                 replica->m_wVersion = SPAWN_VERSION;
                 replica->m_bOnline = !offline;

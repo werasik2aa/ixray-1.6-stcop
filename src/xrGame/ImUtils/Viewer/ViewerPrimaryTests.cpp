@@ -862,10 +862,13 @@ int ImUtils::Viewer::CViewerSession::RunHudIsolationProbeNow()
     {
         CPrimaryEditorContextGuard primary;
         const IClient* client = manager.PrimaryLevel->Server != nullptr ? manager.PrimaryLevel->Server->ID_to_client(ClientID(1)) : nullptr;
+        const auto& events = manager.PrimaryLevel->game_events->queue;
+        const NET_Event* pending = !events.empty() && events.front().pktype == M_SPAWN ? &events.front() : nullptr;
         Msg("! [hud-isolation] client spawn unresolved: id=%u objects=%u viewer-id=%d client=%u local-sv=%u client1=%p local=%d pending=%u queued=%u visuals=%u",
             u32(PrimaryNpcId), manager.PrimaryLevel->Objects.o_count(), ViewerState.LastSpawnedId, manager.PrimaryLevel->GetClientID().value(),
             manager.PrimaryLevel->game != nullptr ? manager.PrimaryLevel->game->local_svdpnid.value() : 0, client,
-            client != nullptr && client->flags.bLocal, manager.PrimaryLevel->PendingSpawnID, u32(manager.PrimaryLevel->game_events->queue.size()), u32(manager.PrimaryLevel->m_PendingSpawnVisuals.size()));
+            client != nullptr && client->flags.bLocal, pending ? pending->destination : ALife::INVALID_OBJECT_ID,
+            u32(events.size()), pending ? u32(pending->spawn_visuals.size()) : 0u);
         for (u32 index = 0; index < manager.PrimaryLevel->Objects.o_count(); ++index)
         {
             CObject* candidate = manager.PrimaryLevel->Objects.o_get_by_iterator(index);

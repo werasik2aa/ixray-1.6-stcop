@@ -265,13 +265,39 @@ void xrServer::OnCL_Connected(IClient* client)
 
 void xrServer::SendConnectResult(IClient* CL)
 {
-    const bool accepted = CL->flags.bLocal || IsReadyToJoin();
+    if (!CL || !CL->flags.bConnected)
+        return;
+
+    EClientConnectResult status = eClientConnectAccepted;
+    const char* result = "All Ok";
+    if (!CL->flags.bLocal)
+    {
+#ifdef XR_MP_BUILD
+        ip_address address{};
+        if (!CL->steam_id && GetClientAddress(CL->ID, address) && address.m_data.data && GetBannedClient(address))
+        {
+            status = eClientConnectBanned;
+            result = "You are banned from this server";
+        }
+        else if (m_max_players && GetClientsCount() > m_max_players)
+        {
+            status = eClientConnectMaxPlayers;
+            result = "Server is full";
+        }
+        else
+#endif
+        if (!IsReadyToJoin())
+        {
+            status = eClientConnectLevelLoading;
+            result = "The host is still loading";
+        }
+    }
+    const bool accepted = status == eClientConnectAccepted;
     CL->flags.bVerified = accepted;
 
     NET_Packet P;
     P.w_begin(M_CLIENT_CONNECT_RESULT);
-    P.w_u8(accepted);
-    const char* result = accepted ? "All Ok" : "The host is still loading";
+    P.w_u8(status);
     P.w_stringZ(result);
 
     if (accepted)
@@ -300,7 +326,13 @@ void xrServer::SendConnectResult(IClient* CL)
     if (!accepted)
     {
         Flush_Clients_Buffers();
+#ifdef XR_MP_BUILD
+        const enmDisconnectReason reason = status == eClientConnectBanned ? EPlayerBanned :
+            status == eClientConnectMaxPlayers ? ESessionFull : EDetailedReason;
+        DisconnectClient(CL, result, reason);
+#else
         DisconnectClient(CL, result);
+#endif
         return;
     }
 

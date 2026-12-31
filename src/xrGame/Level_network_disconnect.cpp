@@ -56,8 +56,6 @@ void CLevel::remove_objects()
 
     game_events->queue.clear();
     m_pressed_actions.clear();
-    m_PendingSpawnEvent = nullptr;
-    PendingSpawnID = ALife::INVALID_OBJECT_ID;
     snd_Events.clear();
 
     BulletManager().Clear();

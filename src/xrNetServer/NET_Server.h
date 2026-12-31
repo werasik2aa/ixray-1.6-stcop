@@ -209,7 +209,7 @@ public:
 
     // disconnect
 #ifdef XR_MP_BUILD
-    virtual bool DisconnectClient(IClient* C, const char* Reason);
+    virtual bool DisconnectClient(IClient* C, const char* Reason, enmDisconnectReason reason = EDetailedReason);
 #else
     virtual bool DisconnectClient(IClient* C, const char* Reason) { return false; }
 #endif

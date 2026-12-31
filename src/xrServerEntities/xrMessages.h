@@ -64,6 +64,15 @@ enum {
     MSG_FORCEDWORD = u32(-1)
 };
 
+enum EClientConnectResult : u8
+{
+    eClientConnectMaxPlayers,
+    eClientConnectBanned,
+    eClientConnectAccepted,
+    eClientConnectLevelLoading = 4,
+    eClientConnectRejected
+};
+
 enum {
     GE_RESPAWN,
     GE_OWNERSHIP_TAKE, // DUAL: Client request for ownership of an item

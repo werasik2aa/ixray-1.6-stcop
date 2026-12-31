@@ -179,9 +179,11 @@ IBannedClient* IPureServer::GetBannedClient(const ip_address& Address)
 
 void IPureServer::BanClient(IClient* C, u32 BanTime)
 {
-    ip_address ClAddress;
-    GetClientAddress(C->ID, ClAddress);
-    BanAddress(ClAddress, BanTime);
+    ip_address address{};
+    if (C && !C->steam_id && GetClientAddress(C->ID, address) && address.m_data.data)
+        BanAddress(address, BanTime);
+    else
+        Msg("! Cannot ban this client by IP");
 }
 
 void IPureServer::BanAddress(const ip_address& Address, u32 BanTimeSec)
@@ -763,7 +765,7 @@ void IPureServer::ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetCo
     // Check to max players
     if (m_players.size() + 1 >= m_max_players)
     {
-        sockets->CloseConnection(pInfo->m_hConn, ESessionFull, nullptr, false);
+        sockets->CloseConnection(pInfo->m_hConn, ESessionFull, "Server is full", false);
         return;
     }
     // Transport handles must not be used as game client IDs (Steam P2P can overlap).
@@ -785,14 +787,14 @@ void IPureServer::ProcessConnection(ISteamNetworkingSockets* sockets, SteamNetCo
     if (sockets == m_pInterface && GetBannedClient(ip))
     {
         Msg("[NET_Server] Close connection. Player is banned [%s]", ip_str);
-        CloseConnection(sockets, pInfo->m_hConn, EPlayerBanned);
+        CloseConnection(sockets, pInfo->m_hConn, EPlayerBanned, "You are banned from this server");
         return;
     }
 
     if (sockets == m_pInterface && !m_ip_filter.is_ip_present(ip.m_data.data))
     {
         Msg("[NET_Server] Close connection. Ip address is not present [%s]", ip_str);
-        CloseConnection(sockets, pInfo->m_hConn, EUnknownReason);
+        CloseConnection(sockets, pInfo->m_hConn, EUnknownReason, "IP not allowed");
         return;
     }
 
@@ -946,7 +948,7 @@ void IPureServer::DisconnectAll()
 
 }
 
-bool IPureServer::DisconnectClient(IClient* client, LPCSTR reason)
+bool IPureServer::DisconnectClient(IClient* client, LPCSTR detail, enmDisconnectReason reason)
 {
     if (!client)
         return false;
@@ -955,7 +957,14 @@ bool IPureServer::DisconnectClient(IClient* client, LPCSTR reason)
     if (!connection)
         return false;
 
-    CloseConnection(connection->sockets, connection->handle, EDetailedReason, reason);
+    ip_address address{};
+    if (reason == EDetailedReason && !client->steam_id && GetClientAddress(client->ID, address) &&
+        address.m_data.data && GetBannedClient(address))
+    {
+        reason = EPlayerBanned;
+        detail = "You are banned from this server";
+    }
+    CloseConnection(connection->sockets, connection->handle, reason, detail);
     return true;
 }
 

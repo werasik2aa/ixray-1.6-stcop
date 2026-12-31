@@ -1,8 +1,8 @@
 #pragma once
 
 #include "xrMessages.h"
+#include "xrServer_Objects.h"
 
-extern bool g_bCheckTime;
 extern int g_dwEventDelay;
 
 class NET_Event
@@ -13,47 +13,10 @@ public:
     u16 type = 0;
     ALife::_OBJECT_ID destination = ALife::INVALID_OBJECT_ID;
     xr_vector<u8> data;
+    xr_unique_ptr<CSE_Abstract> spawn;
+    xr_vector<shared_str> spawn_visuals;
 public:
-    void import(NET_Packet& P)
-    {
-        data.clear();
-        P.r_begin(pktype); //VERIFY(M_EVENT==ID);
-        switch (pktype)
-        {
-        case M_SPAWN:
-            {
-                P.read_start();
-//				timestamp = P->
-            }break;
-        case M_EVENT:
-            {
-                P.r_u32(timestamp);
-                timestamp += u32(g_dwEventDelay);
-                P.r_u16(type);
-                destination = P.r_object_id();
-            }break;
-        case M_SAVE_PACKET_OBJECTS:
-        case M_ADD_RESTRICTION:
-        case M_REMOVE_RESTRICTION:
-        case M_REMOVE_ALL_RESTRICTIONS:
-        case M_STATISTIC_UPDATE:
-        case M_FILE_TRANSFER:
-        case M_GAME_EVENT:
-            {
-            }break;
-        default:
-            {
-                VERIFY(0);
-            }break;
-        }
-
-        u32 size = P.r_elapsed();
-        if (size)
-        {
-            data.resize(size);
-            P.r(&*data.begin(),size);
-        }
-    }
+    bool import(NET_Packet& P);
     void _export(NET_Packet& P)
     {
         u16 ID_ = M_EVENT;
@@ -78,64 +41,28 @@ IC bool operator < (const NET_Event& A, const NET_Event& B) { return A.timestamp
 class NET_Queue_Event
 {
 public:
-//	xr_multiset<NET_Event>	queue;
     xr_deque<NET_Event> queue;
 public:
     IC void insert(NET_Packet& P)
     {
         NET_Event E;
-        E.import(P);
-//		queue.insert	(E);
-        queue.push_back(E);
-        /*
-        //-------------------------------------------
-#ifdef DEBUG
-        shared_str EventName;
-        string16 tmp;
-
-        switch (E.type)
-        {
-        case 1: EventName = "GE_OWNERSHIP_TAKE [1]"; break;
-        case 2: EventName = "GE_OWNERSHIP_REJECT [2]"; break;
-        case 5: EventName = "GE_DIE [5]"; break;
-        case 7: EventName = "GE_DESTROY [7]"; break;
-        default: EventName = _itoa(E.type, tmp, 10); break;
-        }
-
-        Msg("Event %s to %d - at %d", *EventName, E.destination, E.timestamp);
-#endif
-        //-------------------------------------------
-        //*/
-    }
-    IC bool available(u32 T)
-    {
-//		if (queue.empty()/* || (T<queue.begin()->timestamp)*/)	return false;
-//		else												return true;
-        if (queue.empty()) return false;
-        /**
+        if (E.import(P))
+            queue.push_back(std::move(E));
         else
-        {
-            if (!g_bCheckTime) return true;
-#ifdef _DEBUG
-            if (T<queue.begin()->timestamp) return false;
-#endif
-            return true;
-        }
-        /**/
-        return true;
+            Msg("! Invalid network event [%u]", E.pktype);
+    }
+    IC bool available() const
+    {
+        return !queue.empty();
     }
     IC const NET_Event& front() const
     {
         return queue.front();
     }
-    IC void get(u16& pktype, ALife::_OBJECT_ID& dest, u16& type, NET_Packet& P)
+    IC NET_Event get()
     {
-        const NET_Event& E = *queue.begin();
-        pktype = E.pktype;
-        dest = E.destination;
-        type = E.type;
-        E.implication(P);
-//		queue.erase			(queue.begin());
+        NET_Event event = std::move(queue.front());
         queue.pop_front();
+        return event;
     }
 };

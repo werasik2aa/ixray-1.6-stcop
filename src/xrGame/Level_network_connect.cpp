@@ -98,17 +98,32 @@ void CLevel::OnConnectResult(NET_Packet& P)
     if (P.r_elapsed() < sizeof(u8))
         return;
 
-    const bool accepted = P.r_u8() != 0;
+    const u8 result = P.r_u8();
+    if (result > eClientConnectRejected || !P.r_elapsed())
+        return;
     const char* reason = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
     const char* reasonEnd = static_cast<const char*>(memchr(reason, 0, P.r_elapsed()));
     if (!reasonEnd || reasonEnd - reason >= 512)
         return;
 
     P.r_stringZ(m_sConnectResult);
-    if (!accepted)
+    // Old demos used a boolean instead of a connect-result status.
+    const bool legacy_demo = IsDemoPlay() && result == 1 && P.r_elapsed() >= sizeof(u32);
+    if (result != eClientConnectAccepted && !legacy_demo)
     {
-        m_reconnect_retryable = m_reconnect_deadline && m_sConnectResult == "The host is still loading";
+        if (!P.r_eof())
+        {
+            m_sConnectResult = "Invalid connection result";
+            return;
+        }
+        m_reconnect_retryable = m_reconnect_deadline && result == eClientConnectLevelLoading;
         Msg("! [connect] Server rejected connection: %s", m_sConnectResult.c_str());
+        if (result == eClientConnectMaxPlayers)
+            OnSessionFull();
+        else if (result == eClientConnectBanned)
+            OnSessionTerminate("You are banned from this server");
+        else if (!m_reconnect_retryable)
+            OnConnectRejected();
         return;
     }
 
@@ -125,7 +140,13 @@ void CLevel::OnConnectResult(NET_Packet& P)
 
     if (!IsDemoPlay() || P.r_elapsed() != 0)
     {
-        if (P.r_elapsed() != sizeof(u32) + sizeof(u8) || P.r_u32() != NET_ENGINE_VERSION)
+        if (P.r_elapsed() != sizeof(u32) + sizeof(u8))
+        {
+            m_sConnectResult = "Invalid engine network version";
+            return;
+        }
+        const u32 version = P.r_u32();
+        if (version != NET_ENGINE_VERSION && !(legacy_demo && version == 0x41540004))
         {
             m_sConnectResult = "Incompatible engine network version";
             Msg("! [connect] %s (expected %08x)", m_sConnectResult.c_str(), NET_ENGINE_VERSION);
@@ -243,7 +264,7 @@ void CLevel::OnSessionFull()
 void CLevel::OnConnectRejected()
 {
     IPureClient::OnConnectRejected();
-
-//	if (MainMenu()->GetErrorDialogType() != CMainMenu::ErrNoError)
-//		MainMenu()->SetErrorDialog(CMainMenu::ErrServerReject);
+    m_bConnectResult = false;
+    if (!g_dedicated_server && MainMenu() && MainMenu()->GetErrorDialogType() == CMainMenu::ErrNoError)
+        MainMenu()->SetErrorDialog(CMainMenu::ErrServerReject);
 }

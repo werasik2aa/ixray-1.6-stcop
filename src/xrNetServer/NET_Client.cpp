@@ -438,10 +438,10 @@ void IPureClient::OnStateChange(SteamNetConnectionStatusChangedCallback_t* pInfo
                 OnInvalidHost();
             break;
         case EUnknownReason:
-            OnSessionTerminate("Unknown");
+            OnSessionTerminate(pInfo->m_info.m_szEndDebug[0] ? pInfo->m_info.m_szEndDebug : "Connection rejected");
             break;
         case EPlayerBanned:
-            OnSessionTerminate("Banned");
+            OnSessionTerminate(pInfo->m_info.m_szEndDebug[0] ? pInfo->m_info.m_szEndDebug : "You are banned from this server");
             break;
         case EServerShutdown:
             OnSessionTerminate("st_server_shutdown");

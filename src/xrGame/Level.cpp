@@ -284,6 +284,7 @@ CLevel::~CLevel()
     Flow.ActiveInput = nullptr;
 
     WaitLevelLoad();
+    game_events->queue.clear();
     if (Objects.o_count())
     {
         R_ASSERT(g_pGameLevel == this);
@@ -580,20 +581,21 @@ void CLevel::cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P)
 
 int ps_events_time_budget_ms = 12;
 
-void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type)
+void CLevel::ProcessPacket(NET_Event& Event, NET_Packet& P)
 {
-    switch (pktype)
+    if (Event.pktype == M_SPAWN)
     {
-    case M_SPAWN:
-        {
-            u16 spawnType;
-            P.r_begin(spawnType);
-            seobject_spawn(P);
-        }break;
+        seobject_spawn(Event);
+        return;
+    }
+
+    Event.implication(P);
+    switch (Event.pktype)
+    {
     case M_EVENT:
         {
             PROF_EVENT("M_EVENT");
-            cl_Process_Event(dest, type, P);
+            cl_Process_Event(Event.destination, Event.type, P);
         }break;
     case M_SAVE_PACKET_OBJECTS:
         Objects_net_Load(P);
@@ -602,7 +604,7 @@ void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u1
     case M_REMOVE_RESTRICTION:
     case M_REMOVE_ALL_RESTRICTIONS:
         if (game)
-            game->OnEvent(pktype, P);
+            game->OnEvent(Event.pktype, P);
         break;
     case M_STATISTIC_UPDATE:
         {
@@ -630,7 +632,7 @@ void CLevel::ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u1
 
 bool CLevel::HasPendingGameEvents()
 {
-    return game_events->available(timeServer() - NET_Latency);
+    return game_events->available();
 }
 
 void CLevel::ProcessGameEvents(bool timeLimit)
@@ -643,8 +645,7 @@ void CLevel::ProcessGameEvents(bool timeLimit)
     timer.Start();
 
     NET_Packet P;
-    const u32 serverTime = timeServer() - NET_Latency;
-    while (game_events->available(serverTime))
+    while (game_events->available())
     {
         if (budget > 0 && timer.GetElapsed_ms() >= u32(budget))
             break;
@@ -652,11 +653,8 @@ void CLevel::ProcessGameEvents(bool timeLimit)
         if (!IsSpawnReady(game_events->front()))
             break;
 
-        m_PendingSpawnEvent = nullptr;
-        u16 pktype, type;
-        ALife::_OBJECT_ID dest;
-        game_events->get(pktype, dest, type, P);
-        ProcessPacket(pktype, P, dest, type);
+        NET_Event event = game_events->get();
+        ProcessPacket(event, P);
     }
 
     if (IsDemoPlay() && game_configured && !m_current_spectator && game_events->queue.empty())

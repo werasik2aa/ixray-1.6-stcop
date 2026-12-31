@@ -177,8 +177,22 @@ CSE_Abstract* CALifeSimulatorBase::spawn_item_impl(const char* section, const Fv
     {
         dynamic_object->m_story_id = identity->StoryId;
         dynamic_object->m_script_story_ID = identity->ScriptStoryId;
+    }
+
+    if (identity != nullptr || onlineClient != nullptr)
+    {
         if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(dynamic_object))
-            actor->m_guid = identity->Guid;
+        {
+            if (identity != nullptr)
+                actor->m_guid = identity->Guid;
+
+            if (onlineClient != nullptr)
+            {
+                const char* profile = pSettings->read_if_exists<str_c>(section, "character_profile", "");
+                if (!profile || !*profile)
+                    actor->set_character_profile("actor");
+            }
+        }
     }
 
     const bool spawnOnlineWithParent = onlineClient == nullptr && registration && supplyParent && supplyParent->m_bOnline && supplyParent->owner &&

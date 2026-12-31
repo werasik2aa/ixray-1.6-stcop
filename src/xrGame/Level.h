@@ -475,18 +475,15 @@ public:
     virtual void net_StartPlayDemo();
 
     void cl_Process_Event(ALife::_OBJECT_ID dest, u16 type, NET_Packet& P);
-    void seobject_spawn(NET_Packet& P);
-    void ProcessPacket(u16 pktype, NET_Packet& P, ALife::_OBJECT_ID dest, u16 type);
+    void seobject_spawn(NET_Event& Event);
+    void ProcessPacket(NET_Event& Event, NET_Packet& P);
     bool HasPendingGameEvents();
     u32 m_PrecacheHoldStart = 0;
     void ProcessGameEvents(bool timeLimit = true);
     void ProcessGameSpawns();
 
     bool IsSpawnReady(const NET_Event& Event);
-    const NET_Event* m_PendingSpawnEvent = nullptr;
-    ALife::_OBJECT_ID PendingSpawnID = ALife::INVALID_OBJECT_ID;
     u32 m_IniReadAheadStopTime = 0;
-    xr_vector<shared_str> m_PendingSpawnVisuals;
 
     // Input
     bool IsPausedForInput() const { return LevelDesc.Parallel ? false : Device.Paused(); }
@@ -744,8 +741,7 @@ void SandboxLogStackTrace(EXCEPTION_POINTERS* ep);
 
 namespace SpawnVisuals
 {
-    void Collect(CSE_Abstract* Entity, xr_vector<shared_str>& Names);
-    void Request(CSE_Abstract* Entity);
+    void Request(CSE_Abstract* Entity, xr_vector<shared_str>* Names = nullptr);
 }
 
 // -------------------------------------------------------------------------------------------------
