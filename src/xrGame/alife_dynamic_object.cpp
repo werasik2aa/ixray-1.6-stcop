@@ -249,12 +249,7 @@ void CSE_ALifeDynamicObject::clear_client_data()
         Msg("CSE_ALifeDynamicObject::switch_offline: client_data is cleared for [%d][%s]",ID,name_replace());
 #endif // DEBUG
     client_data.clear();
-    if (client_data_new)
-    {
-        client_data_new->Clear();
-        CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
-        client_data_new = nullptr;
-    }
+    s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, false);
 }
 
 void CSE_ALifeDynamicObject::on_failed_switch_online()

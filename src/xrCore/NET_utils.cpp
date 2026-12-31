@@ -384,6 +384,16 @@ s8 NET_Packet::r_s8()
     return (A);
 }
 
+ALife::_OBJECT_ID NET_Packet::r_object_id()
+{
+    return r_u32();
+}
+
+void NET_Packet::r_object_id(ALife::_OBJECT_ID& id)
+{
+    r_u32(id);
+}
+
 void NET_Packet::r_float_q16(float& A, float min, float max)
 {
     u16 val;

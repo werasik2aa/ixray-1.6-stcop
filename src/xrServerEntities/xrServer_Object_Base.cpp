@@ -69,7 +69,6 @@ CSE_Abstract::CSE_Abstract(const char* caSection)
     o_Position.set(0.f,0.f,0.f);
     m_bALifeControl = false;
     m_wVersion = 0;
-    m_client_data_version = SPAWN_VERSION;
     m_script_version = 0;
     m_tClassID = TEXT2CLSID(pSettings->r_string(caSection,"class"));
 
@@ -133,13 +132,6 @@ CSE_Abstract::~CSE_Abstract()
 {
     xr_free(s_name_replace);
     xr_delete(m_ini_file);
-
-    if (client_data_new)
-    {
-        client_data_new->Clear();
-        CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
-        client_data_new = nullptr;
-    }
 }
 
 CSE_Visual* CSE_Abstract::visual()
@@ -190,6 +182,7 @@ void CSE_Abstract::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
     tNetPacket.w_vec3(o_Position);
     tNetPacket.w_vec3(o_Angle);
     tNetPacket.w_u16(RespawnTime);
+
     if (m_wVersion < SPAWN_VERSION_HEADER_U32_ID)
     {
         R_ASSERT2(ID == ALife::INVALID_OBJECT_ID || ID < u16(-1), "Object ID does not fit legacy spawn format");
@@ -206,24 +199,29 @@ void CSE_Abstract::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
         tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Phantom));
     }
 
-    s_flags.set(M_SPAWN_VERSION,true);
-    // This is develop, use develop flag
-    // s_flags.set(M_SPAWN_FLAG_A, true); // swap for default
+    s_flags.set(M_SPAWN_VERSION, true);
     s_flags.set(M_SPAWN_FLAG_B, true);
-    const bool advanced = m_wVersion == SPAWN_VERSION && !tNetPacket.inistream &&
-        client_data.empty() && client_data_new;
-    u16 spawn_flags = u16(s_flags.flags & ~M_SPAWN_CLIENT_DATA_ADVANCED);
+
+    u16 spawn_flags = s_flags.flags;
+    const bool advanced = s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED) && !client_data.empty();
     if (advanced)
-        spawn_flags |= M_SPAWN_CLIENT_DATA_ADVANCED;
+        R_ASSERT2(m_wVersion >= SPAWN_VERSION_ADVANCED_CLIENT_DATA && !tNetPacket.inistream, "Advanced client_data requires a binary current spawn");
+    else
+        spawn_flags &= ~M_SPAWN_CLIENT_DATA_ADVANCED;
     if (bLocal)
         spawn_flags |= M_SPAWN_OBJECT_LOCAL;
     else
         spawn_flags &= ~(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER);
+
     tNetPacket.w_u16(spawn_flags);
-
     tNetPacket.w_u16(m_wVersion);
-
-    if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID)
+    if (m_wVersion >= SPAWN_VERSION_FULL_HEADER_IDS)
+    {
+        tNetPacket.w_object_id(ID);
+        tNetPacket.w_object_id(ID_Parent);
+        tNetPacket.w_object_id(ID_Phantom);
+    }
+    else if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID)
     {
         tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID >> 16));
         tNetPacket.w_u16(ALife::_HALF_OBJECT_ID(ID_Parent >> 16));
@@ -231,40 +229,23 @@ void CSE_Abstract::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
     }
 
     tNetPacket.w_u16(m_gameType.m_GameType.get());
-
     tNetPacket.w_u16(script_server_object_version());
 
+    if (m_wVersion >= SPAWN_VERSION_CLIENT_DATA && m_wVersion < SPAWN_VERSION_FULL_HEADER_IDS)
+        tNetPacket.w_u16(SPAWN_VERSION);
 
-    //client object custom data serialization SAVE
-    if (m_wVersion >= SPAWN_VERSION_CLIENT_DATA)
-        tNetPacket.w_u16(m_client_data_version);
-    if (advanced)
-    {
-        CMemoryBuffer buffer;
-        SSaveTask task;
-        task.RawChunk = true;
-        client_data_new->Write(buffer, &task);
-        CMemoryWriter bytes;
-        buffer.Write(static_cast<IWriter*>(&bytes));
-        tNetPacket.w_u32(bytes.size());
-        tNetPacket.w(bytes.pointer(), bytes.size());
-    }
+    const u32 client_data_size = m_wVersion < SPAWN_VERSION_HEADER_U32_ID ? 0 : u32(client_data.size());
+    if (advanced || m_wVersion >= SPAWN_VERSION_FULL_HEADER_IDS)
+        tNetPacket.w_u32(client_data_size);
     else
     {
-        R_ASSERT3(client_data.size() <= u16(-1), "Object client_data exceeds 65535 bytes", name_replace());
-        const u16 client_data_size = u16(client_data.size());
-        tNetPacket.w_u16(client_data_size);
-        if (client_data_size)
-            tNetPacket.w(client_data.data(), client_data_size);
+        R_ASSERT3(client_data_size <= u16(-1), "Object client_data exceeds 65535 bytes", name_replace());
+        tNetPacket.w_u16(u16(client_data_size));
     }
+    if (client_data_size)
+        tNetPacket.w(client_data.data(), client_data_size);
 
     tNetPacket.w_u16(m_tSpawnID);
-//	tNetPacket.w_float			(m_spawn_probability);
-//	tNetPacket.w_u32			(m_spawn_flags.get());
-//	tNetPacket.w_stringZ		(m_spawn_control);
-//	tNetPacket.w_u32			(m_max_spawn_count);
-//	tNetPacket.w_u64			(m_min_spawn_interval);
-//	tNetPacket.w_u64			(m_max_spawn_interval);
 
 #ifdef XRSE_FACTORY_EXPORTS
     CScriptValueContainer::assign();
@@ -283,21 +264,6 @@ void CSE_Abstract::Spawn_Write(NET_Packet& tNetPacket, bool bLocal)
     tNetPacket.w_seek(position,&size,sizeof(u16));
 }
 
-enum EGameTypes {
-    GAME_ANY = 0,
-    GAME_SINGLE = 1,
-    GAME_DEATHMATCH = 2,
-//	GAME_CTF							= 3,
-//	GAME_ASSAULT						= 4,	// Team1 - assaulting, Team0 - Defending
-    GAME_CS = 5,
-    GAME_TEAMDEATHMATCH = 6,
-    GAME_ARTEFACTHUNT = 7,
-    GAME_CAPTURETHEARTEFACT = 8,
-
-    //identifiers in range [100...254] are registered for script game type
-    GAME_DUMMY = 255 // temporary game type
-};
-
 bool CSE_Abstract::Spawn_Read(NET_Packet& tNetPacket)
 {
     u16 dummy16;
@@ -309,102 +275,82 @@ bool CSE_Abstract::Spawn_Read(NET_Packet& tNetPacket)
     string256 temp;
     tNetPacket.r_stringZ_s(temp, sizeof(temp));
     set_name_replace(temp);
-    u8 temp_gt;
-    tNetPacket.r_u8(temp_gt/*s_gameid*/ );
+    tNetPacket.r_u8(); // legacy game type byte
     tNetPacket.r_u8(s_RP);
     tNetPacket.r_vec3(o_Position);
     tNetPacket.r_vec3(o_Angle);
     tNetPacket.r_u16(RespawnTime);
-    u16 OldType_ID, OldType_ID_Parent, OldType_ID_Phantom;
-    tNetPacket.r_u16(OldType_ID);
-    tNetPacket.r_u16(OldType_ID_Parent);
-    tNetPacket.r_u16(OldType_ID_Phantom);
+
+    // Legacy header retains the low words before the spawn version.
+    ID = tNetPacket.r_u16();
+    ID_Parent = tNetPacket.r_u16();
+    ID_Phantom = tNetPacket.r_u16();
 
     tNetPacket.r_u16(s_flags.flags);
 
     m_wVersion = s_flags.is(M_SPAWN_VERSION) ? tNetPacket.r_u16() : 0;
+
     if (!m_wVersion || m_wVersion > SPAWN_VERSION)
-    {
-        Msg("! Unsupported spawn version %u for '%s'", m_wVersion, s_name.c_str());
         return false;
-    }
 
-    if (!s_flags.test(M_SPAWN_FLAG_A)){
-        s_flags.set(M_SPAWN_FLAG_B, true); // for develop spawn of version 135 and 136 without flag
-    }
+    // for develop spawn of version 135 and 136 without flag
+    if (!s_flags.test(M_SPAWN_FLAG_A))
+        s_flags.set(M_SPAWN_FLAG_B, true);
 
-    if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID && s_flags.test(M_SPAWN_FLAG_B))
+    if (m_wVersion >= SPAWN_VERSION_FULL_HEADER_IDS)
     {
-        ID = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
-        ID |= OldType_ID;
-
-        ID_Parent = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
-        ID_Parent |= OldType_ID_Parent;
-
-        ID_Phantom = ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
-        ID_Phantom |= OldType_ID_Phantom;
-    } else
+        tNetPacket.r_object_id(ID);
+        tNetPacket.r_object_id(ID_Parent);
+        tNetPacket.r_object_id(ID_Phantom);
+    }
+    else if (m_wVersion >= SPAWN_VERSION_HEADER_U32_ID && s_flags.test(M_SPAWN_FLAG_B))
     {
-        ID = OldType_ID == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID;
-        ID_Parent = OldType_ID_Parent == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID_Parent;
-        ID_Phantom = OldType_ID_Phantom == u16(-1) ? ALife::INVALID_OBJECT_ID : OldType_ID_Phantom;
+        ID |= ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
+        ID_Parent |= ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
+        ID_Phantom |= ALife::_OBJECT_ID(tNetPacket.r_u16()) << 16;
+    }
+    else
+    {
+        if (ID == u16(-1))
+            ID = ALife::INVALID_OBJECT_ID;
+        if (ID_Parent == u16(-1))
+            ID_Parent = ALife::INVALID_OBJECT_ID;
+        if (ID_Phantom == u16(-1))
+            ID_Phantom = ALife::INVALID_OBJECT_ID;
     }
 
     if (m_wVersion > 120)
-    {
-        u16 gt;
-        tNetPacket.r_u16(gt);
-        m_gameType.m_GameType.assign(gt);
-    }else
+        m_gameType.m_GameType.assign(tNetPacket.r_u16());
+    else
         m_gameType.SetDefaults();
 
     if (m_wVersion > 69)
         m_script_version = tNetPacket.r_u16();
 
-    // read specific data
+    u16 client_data_version = m_wVersion;
+    if (m_wVersion >= SPAWN_VERSION_CLIENT_DATA && m_wVersion < SPAWN_VERSION_FULL_HEADER_IDS && s_flags.test(M_SPAWN_FLAG_B))
+        client_data_version = tNetPacket.r_u16();
 
-    //client object custom data serialization LOAD
-    m_client_data_version = m_wVersion;
-    if (m_wVersion >= SPAWN_VERSION_CLIENT_DATA && s_flags.test(M_SPAWN_FLAG_B))
-    {
-        tNetPacket.r_u16(m_client_data_version);
-    }
     const bool advanced = s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED);
+    if (advanced && (m_wVersion < SPAWN_VERSION_ADVANCED_CLIENT_DATA || tNetPacket.inistream))
+        return false;
+
     u32 client_data_size = 0;
-    if (advanced)
-    {
-        if (m_wVersion != SPAWN_VERSION || tNetPacket.inistream ||
-            tNetPacket.r_elapsed() < sizeof(u32))
-            return false;
+    if (advanced || m_wVersion >= SPAWN_VERSION_FULL_HEADER_IDS)
         client_data_size = tNetPacket.r_u32();
-    }
     else if (m_wVersion > 70)
         client_data_size = m_wVersion > 93 ? tNetPacket.r_u16() : tNetPacket.r_u8();
 
+    if (advanced && !client_data_size)
+        return false;
     if (!tNetPacket.inistream && client_data_size > tNetPacket.r_elapsed())
         return false;
-
-    CSaveChunk* loaded_chunk = nullptr;
-    if (advanced)
-    {
-        if (!client_data_size || tNetPacket.r_elapsed() - client_data_size < 2 * sizeof(u16))
-            return false;
-        IReader reader(tNetPacket.B.data.data() + tNetPacket.r_tell(), client_data_size);
-        loaded_chunk = CSaveChunk::ReadRaw(reader, "CSE_Abstract::ClientObject");
-        if (!loaded_chunk)
-            return false;
-        tNetPacket.r_advance(client_data_size);
-    }
-
-    if (client_data_new)
-    {
-        client_data_new->Clear();
-        CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
-    }
-    client_data_new = loaded_chunk;
-    client_data.resize(advanced ? 0 : client_data_size);
-    if (!advanced && client_data_size)
+    client_data.resize(client_data_size);
+    if (client_data_size)
         tNetPacket.r(client_data.data(), client_data_size);
+    // Old opaque Lua payloads use u16 IDs; named advanced chunks do not.
+    if (!advanced && client_data_version < SPAWN_VERSION_HEADER_U32_ID)
+        client_data.clear();
 
     if (m_wVersion > 79)
         tNetPacket.r_u16(m_tSpawnID);
@@ -460,13 +406,7 @@ bool CSE_Abstract::Spawn_Read(NET_Packet& tNetPacket)
 void CSE_Abstract::load(NET_Packet &tNetPacket)
 {
     CPureServerObject::load(tNetPacket);
-    m_client_data_version = SPAWN_VERSION;
-    if (client_data_new)
-    {
-        client_data_new->Clear();
-        CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
-        client_data_new = nullptr;
-    }
+    s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, false);
     const u16 client_data_size = m_wVersion > 93 ? tNetPacket.r_u16() : tNetPacket.r_u8();
     client_data.resize(client_data_size);
     if (client_data_size)
@@ -611,38 +551,59 @@ bool CSE_Abstract::Spawn_Serialize(ISaveObject& Object, bool bLocal, bool Copyin
         if (!Object.IsSave())
         {
             client_data.clear();
-            if (client_data_new)
-            {
-                client_data_new->Clear();
-                CSaveManager::GetInstance().ReleaseSaveable(client_data_new);
-                client_data_new = nullptr;
-            }
+            s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, false);
         }
 
+        CSaveChunk* extracted = nullptr;
         BEGIN_CHUNK(Object,"CSE_Abstract::ClientObject")
         {
-            bool has_data = live || (client_data.empty() && client_data_new);
+            bool has_data = live || (!client_data.empty() && s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED));
             Object << has_data;
             if (has_data)
             {
                 if (!Object.IsSave())
-                    client_data_new = Object.ExtractCurrentChunkRaw();
+                {
+                    extracted = Object.ExtractCurrentChunkRaw();
+                    CMemoryBuffer buffer;
+                    SSaveTask task;
+                    task.RawChunk = true;
+                    extracted->Write(buffer, &task);
+                    CMemoryWriter bytes;
+                    buffer.Write(static_cast<IWriter*>(&bytes));
+                    client_data.resize(bytes.size());
+                    if (bytes.size())
+                        CopyMemory(client_data.data(), bytes.pointer(), bytes.size());
+                    s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, true);
+                }
                 else if (live)
                     live->net_Serialize(Object);
                 else
-                    Object.MergeSubchunk(client_data_new);
+                {
+                    IReader reader(client_data.data(), client_data.size());
+                    CSaveChunk* chunk = CSaveChunk::ReadRaw(reader, "CSE_Abstract::ClientObject");
+                    R_ASSERT(chunk);
+                    Object.MergeSubchunk(chunk);
+                    chunk->Clear();
+                    CSaveManager::GetInstance().ReleaseSaveable(chunk);
+                }
+            }
+        }
+        if (extracted)
+        {
+            extracted->Clear();
+            CSaveManager::GetInstance().ReleaseSaveable(extracted);
+        }
+
+        if (!Object.IsSave() || (!live && !client_data.empty() && !s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED)))
+        {
+            BEGIN_CHUNK(Object,"CSE_Abstract::RawClientData")
+            {
+                Object << client_data;
+                if (!Object.IsSave())
+                    s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, false);
             }
         }
 
-        // A disconnected actor (and each child item) can have only the legacy save payload.
-        // Keep it in the advanced save without making the chunk mandatory for older saves.
-        if (!Object.IsSave() || (!live && !client_data.empty()))
-        {
-            BEGIN_CHUNK(Object,"CSE_Abstract::LegacyClientData")
-            {
-                Object << m_client_data_version << client_data;
-            }
-        }
 #endif
 
         Object << m_tSpawnID;

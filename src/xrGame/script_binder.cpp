@@ -136,11 +136,6 @@ void CScriptBinder::reload(const char* section)
     }
 }
 
-void CScriptBinder::set_client_data_version(u16 version)
-{
-    m_object_id_size = u8(version < SPAWN_VERSION_SCRIPT_U32_ID ? sizeof(u16) : sizeof(u32));
-}
-
 bool CScriptBinder::net_Spawn(CSE_Abstract* DC)
 {
     PROF_EVENT("CScriptBinder::net_Spawn");
@@ -228,7 +223,6 @@ void CScriptBinder::save(NET_Packet &output_packet)
 void CScriptBinder::load(IReader &input_packet)
 {
     PROF_EVENT("CScriptBinder::load")
-    input_packet.set_script_object_id_size(m_object_id_size);
     if (m_object) {
         try {
             m_object->load(&input_packet);

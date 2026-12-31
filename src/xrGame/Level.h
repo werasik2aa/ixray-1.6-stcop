@@ -728,7 +728,7 @@ IC CPHCommander & CLevel::ph_commander_physics_worldstep()
 //by Mad Max
 IC bool OnServer() { return Level().IsServer();}
 IC bool OnClient() { return Level().IsClient();}
-IC bool IsGameTypeSingle() { return (g_pGamePersistent->GameType() == eGameIDSingle); }
+IC bool IsGameTypeSingle() { return g_pGamePersistent->GameType() == eGameIDSingle; }
 
 #ifdef _WIN32
 // Symbolizes and logs the exception stack at catch time (the engine-side

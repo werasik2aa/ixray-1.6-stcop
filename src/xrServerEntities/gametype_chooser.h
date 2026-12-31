@@ -30,6 +30,6 @@ struct GameTypeChooser
     bool LoadLTX(CInifile& ini, const char* sect_name, bool bOldFormat);
     void SaveStream(IWriter&);
     void SaveLTX(CInifile& ini, const char* sect_name);
-    void SetDefaults() {m_GameType.one();}
+    void SetDefaults() { m_GameType.one(); }
     bool MatchType(const u16 t) const {return (t==eGameIDNoGame) || !!m_GameType.test(t);}
 };

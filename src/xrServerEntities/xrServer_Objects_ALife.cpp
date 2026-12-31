@@ -754,13 +754,10 @@ CSE_ALifeGroupAbstract::~CSE_ALifeGroupAbstract()
 
 void CSE_ALifeGroupAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
 {
-    u16 m_wVersion = base()->m_wVersion;
-    u32 dwDummy;
-    tNetPacket.r_u32(dwDummy);
-    m_bCreateSpawnPositions = !!dwDummy;
+    m_bCreateSpawnPositions = tNetPacket.r_u32() != 0;
     tNetPacket.r_u16(m_wCount);
-    if (m_wVersion > 19)
-        tNetPacket.r_object_ids(m_tpMembers, m_wVersion < SPAWN_VERSION_U32_ID);
+    if (base()->m_wVersion > 19)
+        tNetPacket.r_object_ids(m_tpMembers, base()->m_wVersion < SPAWN_VERSION_U32_ID);
 }
 
 void CSE_ALifeGroupAbstract::STATE_Write(NET_Packet &tNetPacket)
@@ -772,9 +769,7 @@ void CSE_ALifeGroupAbstract::STATE_Write(NET_Packet &tNetPacket)
 
 void CSE_ALifeGroupAbstract::UPDATE_Read(NET_Packet &tNetPacket)
 {
-    u32 dwDummy;
-    tNetPacket.r_u32(dwDummy);
-    m_bCreateSpawnPositions = !!dwDummy;
+    m_bCreateSpawnPositions = tNetPacket.r_u32() != 0;
 }
 
 void CSE_ALifeGroupAbstract::UPDATE_Write(NET_Packet &tNetPacket)
@@ -3003,9 +2998,7 @@ CSE_Shell::~CSE_Shell()
 bool CSE_Shell::Spawn_Read(NET_Packet& tNetPacket)
 {
     if (!inherited::Spawn_Read(tNetPacket))
-    {
         return false;
-    }
 
     weapon_id = tNetPacket.r_object_id();
     tNetPacket.r_vec3(eject_dir);

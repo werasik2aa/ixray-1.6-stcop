@@ -189,7 +189,6 @@ void CLevel::Objects_net_Load(NET_Packet& P)
         CGameObject* O = smart_cast<CGameObject*>(Objects.net_Find(ID));
         if (O && !O->getDestroy() && client_data_size)
         {
-            O->set_client_data_version(SPAWN_VERSION);
             IReader reader(P.B.data.data() + client_data_start, client_data_size);
             O->net_Load(reader);
         }

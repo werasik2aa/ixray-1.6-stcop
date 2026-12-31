@@ -267,7 +267,6 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
 
     CSE_Abstract *E = (CSE_Abstract*)DC;
     VERIFY(E);
-    set_client_data_version(E->m_client_data_version);
 
     const CSE_Visual *visual = smart_cast<const CSE_Visual*>(E);
     if (visual) {
@@ -397,25 +396,27 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
         Msg("CGameObject::net_Spawn obj %s After Script Binder reinit %f,%f,%f",PH_DBG_ObjectTrackName(),Position().x,Position().y,Position().z);
     }
 #endif
-    //load custom user data from server
+    // Load custom user data from server.
     if (!E->client_data.empty())
     {
-//		Msg				("client data is present for object [%d][%s], load is processed",ID(),*cName());
-        IReader ireader = IReader(E->client_data.data(), (int)E->client_data.size());
-        net_Load(ireader);
-    }
-    else if (E->client_data_new)
-    {
-        E->client_data_new->ResetRead();
-        CSaveObjectLoad saved(E->client_data_new);
-        net_Serialize(saved);
-    }
-
-    if (E->client_data_new)
-    {
-        E->client_data_new->Clear();
-        CSaveManager::GetInstance().ReleaseSaveable(E->client_data_new);
-        E->client_data_new = nullptr;
+        IReader reader(E->client_data.data(), E->client_data.size());
+        if (E->s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED))
+        {
+            CSaveChunk* chunk = CSaveChunk::ReadRaw(reader, "CSE_Abstract::ClientObject");
+            R_ASSERT(chunk);
+            {
+                CSaveObjectLoad saved(chunk);
+                net_Serialize(saved);
+            }
+            chunk->Clear();
+            CSaveManager::GetInstance().ReleaseSaveable(chunk);
+            E->client_data.clear();
+            E->s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, false);
+        }
+        else
+        {
+            net_Load(reader);
+        }
     }
 
     // if we have a parent

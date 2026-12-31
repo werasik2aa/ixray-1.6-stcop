@@ -35,7 +35,7 @@ CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstra
     else
         VERIFY(E->m_bALifeControl);
 
-    if (E->client_data_new && E->client_data.empty())
+    if (E->s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED) && !E->client_data.empty())
     {
         NET_Packet packet;
         E->Spawn_Write(packet, false);

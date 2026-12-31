@@ -260,7 +260,7 @@ enum
     M_SPAWN_FLAG_A = 1<<9, // default flag
     M_SPAWN_FLAG_B = 1<<10, // develop flag
     M_SPAWN_FLAG_AB = M_SPAWN_FLAG_A|M_SPAWN_FLAG_B,
-    M_SPAWN_CLIENT_DATA_ADVANCED = 1<<11, // self-contained client save chunk
+    M_SPAWN_CLIENT_DATA_ADVANCED = 1<<11, // client_data contains a serialized save chunk
 
     M_SPAWN_OBJECT_FORCEDWORD = u32(-1)
 };

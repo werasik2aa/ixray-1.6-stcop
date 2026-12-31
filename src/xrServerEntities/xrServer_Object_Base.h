@@ -78,7 +78,6 @@ public:
     bool net_Ready;
 
     u16 m_wVersion;
-    u16 m_client_data_version;
     u16 m_script_version;
     u16 RespawnTime;
 
@@ -113,7 +112,6 @@ public:
 
     //client object custom data serialization
     xr_vector<u8> client_data;
-    CSaveChunk* client_data_new = nullptr;
 virtual void load(NET_Packet &tNetPacket) override;
 
     //////////////////////////////////////////////////////////////////////////
@@ -139,10 +137,7 @@ virtual bool Spawn_Serialize(ISaveObject& Object, bool bLocal = true, bool Copyi
 virtual const char* name() const override;
 virtual const char* name_replace() const override;
 
-virtual void set_name(const char* s) override
-    {
-        s_name = s;
-    }
+virtual void set_name(const char* s) override { s_name = s; }
 virtual void set_name_replace(const char* s) override {xr_free(s_name_replace); s_name_replace = xr_strdup(s);}
 virtual Fvector& position() override;
 virtual Fvector& angle() override;

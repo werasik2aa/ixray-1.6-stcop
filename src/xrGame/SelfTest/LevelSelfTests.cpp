@@ -24,6 +24,8 @@
 #include "../alife_simulator.h"
 #include "../alife_registry_container.h"
 #include "../xrCore/Save/SaveObject.h"
+#include "../xrCore/Save/SaveManager.h"
+#include "../xrCore/Save/MemoryBuffer.h"
 #include "../alife_monster_patrol_path_manager.h"
 
 extern CALifeSimulator* alife();
@@ -2704,12 +2706,12 @@ static u32 SpawnStateSizeOffset(const NET_Packet& packet)
         header.r_u16(version);
     if (version != SPAWN_VERSION)
         return 0;
-    if (version >= SPAWN_VERSION_HEADER_U32_ID)
+    if (version >= SPAWN_VERSION_FULL_HEADER_IDS)
+        header.r_advance(3 * sizeof(ALife::_OBJECT_ID));
+    else if (version >= SPAWN_VERSION_HEADER_U32_ID)
         header.r_advance(6);
     header.r_advance(2 + 2);
-    if (version >= SPAWN_VERSION_CLIENT_DATA)
-        header.r_advance(sizeof(u16));
-    const u16 clientDataSize = header.r_u16();
+    const u32 clientDataSize = (version >= SPAWN_VERSION_FULL_HEADER_IDS || (flags & M_SPAWN_CLIENT_DATA_ADVANCED)) ? header.r_u32() : header.r_u16();
     header.r_advance(clientDataSize + 2);
     return header.r_tell();
 }
@@ -3276,7 +3278,7 @@ SELFTEST(packet_buffer_copy_move, false)
     return true;
 }
 
-SELFTEST(script_object_id_version_bridge, false)
+SELFTEST(script_object_id_roundtrip, false)
 {
     for (ALife::_OBJECT_ID id : { 65534u, 65535u, 65536u, 70000u, ALife::INVALID_OBJECT_ID })
     {
@@ -3288,31 +3290,10 @@ SELFTEST(script_object_id_version_bridge, false)
         SELFTEST_CHECK(decoded == id, "network object ID must round trip without truncation");
         SELFTEST_CHECK(packet.r_u8() == 1 && packet.r_eof(), "ownership event flag must follow the complete object ID");
     }
-    u8 data[sizeof(u32) + sizeof(u16)];
     constexpr u32 CurrentId = 0x12345678;
-    constexpr u16 LegacyId = 0xfedc;
-    memcpy(data, &CurrentId, sizeof(CurrentId));
-    memcpy(data + sizeof(CurrentId), &LegacyId, sizeof(LegacyId));
-    IReader reader(data, sizeof(data));
-    SELFTEST_CHECK(reader.r_object_id() == CurrentId, "current script saves must read 32-bit object IDs");
-    SELFTEST_CHECK(reader.tell() == sizeof(CurrentId), "current ID must consume exactly four bytes");
-    reader.set_script_object_id_size(sizeof(u16));
-    SELFTEST_CHECK(reader.r_object_id() == LegacyId, "legacy script saves must preserve 16-bit object IDs");
-    SELFTEST_CHECK(reader.eof(), "both script ID representations must be consumed exactly");
-    u16 LegacyInvalidId = u16(-1);
-    IReader invalidReader(&LegacyInvalidId, sizeof(LegacyInvalidId));
-    invalidReader.set_script_object_id_size(sizeof(u16));
-    SELFTEST_CHECK(invalidReader.r_object_id() == u32(-1), "the legacy invalid ID must map to the current 32-bit sentinel");
-    class CScriptBinderProbe final : public CScriptBinder
-    {
-    public:
-        u32 ObjectIdSize() const { return m_object_id_size; }
-    };
-    CScriptBinderProbe binder;
-    binder.set_client_data_version(SPAWN_VERSION_SCRIPT_U32_ID - 1);
-    SELFTEST_CHECK(binder.ObjectIdSize() == sizeof(u16), "legacy spawn data must select 16-bit script IDs");
-    binder.set_client_data_version(SPAWN_VERSION_SCRIPT_U32_ID);
-    SELFTEST_CHECK(binder.ObjectIdSize() == sizeof(u32), "current spawn data must select 32-bit script IDs");
+    u32 currentId = CurrentId;
+    IReader reader(&currentId, sizeof(currentId));
+    SELFTEST_CHECK(reader.r_object_id() == CurrentId && reader.eof(), "script IDs must read exactly four bytes");
 
     CSE_ALifeCreatureActor original("actor");
     original.ID = 0;
@@ -3323,6 +3304,17 @@ SELFTEST(script_object_id_version_bridge, false)
     original.client_data.resize(sizeof(CurrentId) + 1);
     memcpy(original.client_data.data(), &CurrentId, sizeof(CurrentId));
     original.client_data.back() = 0x5a;
+
+    NET_Packet oldSpawn;
+    {
+        const u16 previous = std::exchange(g_SpawnWriteVersion, SPAWN_VERSION_LAST_U16_ID);
+        const xr_scope_exit reset([previous] { g_SpawnWriteVersion = previous; });
+        original.Spawn_Write(oldSpawn, true);
+    }
+    CSE_ALifeCreatureActor oldObject("actor");
+    SELFTEST_CHECK(oldObject.Spawn_Read(oldSpawn) && oldSpawn.r_eof(), "old native spawn must remain aligned");
+    SELFTEST_CHECK(oldObject.client_data.empty(), "legacy u16 script data must not be written to old spawn format");
+
     NET_Packet legacySpawn;
     {
         const u16 PreviousVersion = std::exchange(g_SpawnWriteVersion, SPAWN_VERSION_HEADER_U32_ID);
@@ -3331,34 +3323,87 @@ SELFTEST(script_object_id_version_bridge, false)
     }
     CSE_ALifeCreatureActor stored("actor");
     SELFTEST_CHECK(stored.Spawn_Read(legacySpawn), "legacy spawn must load");
-    SELFTEST_CHECK(stored.m_client_data_version == SPAWN_VERSION_HEADER_U32_ID, "the embedded legacy payload version must survive loading");
 
     NET_Packet respawn;
     stored.Spawn_Write(respawn, true);
     CSE_ALifeCreatureActor restoredLegacy("actor");
-    SELFTEST_CHECK(restoredLegacy.Spawn_Read(respawn), "current spawn headers must carry their embedded legacy payload version");
+    SELFTEST_CHECK(restoredLegacy.Spawn_Read(respawn), "current spawn must retain existing u32 client data");
     SELFTEST_CHECK(restoredLegacy.m_wVersion == SPAWN_VERSION, "the runtime spawn header must be current");
-    SELFTEST_CHECK(restoredLegacy.m_client_data_version == SPAWN_VERSION_HEADER_U32_ID, "upgrading a spawn header must not upgrade its untouched payload");
     SELFTEST_CHECK(0 == xr_strcmp(restoredLegacy.m_sCharacterProfile.c_str(), original.m_sCharacterProfile.c_str()), "the 32-bit native fields must remain aligned before the trader profile");
-    binder.set_client_data_version(restoredLegacy.m_client_data_version);
-    SELFTEST_CHECK(binder.ObjectIdSize() == sizeof(u32), "the binder must use the payload version, not the upgraded header version");
     IReader embeddedLegacy(restoredLegacy.client_data.data(), restoredLegacy.client_data.size());
-    embeddedLegacy.set_script_object_id_size(binder.ObjectIdSize());
-    SELFTEST_CHECK(embeddedLegacy.r_object_id() == CurrentId && embeddedLegacy.r_u8() == 0x5a && embeddedLegacy.eof(), "the legacy payload must remain byte-aligned after a current respawn");
+    SELFTEST_CHECK(embeddedLegacy.r_object_id() == CurrentId && embeddedLegacy.r_u8() == 0x5a && embeddedLegacy.eof(), "the u32 payload must remain byte-aligned after a current respawn");
 
     NET_Packet clientSave;
     clientSave.w_u16(sizeof(CurrentId) + 1);
     clientSave.w_u32(CurrentId);
     clientSave.w_u8(0x5a);
     stored.CSE_Abstract::load(clientSave);
-    SELFTEST_CHECK(stored.m_client_data_version == SPAWN_VERSION, "a current client save must advance the embedded payload version");
     NET_Packet currentSpawn;
     stored.Spawn_Write(currentSpawn, true);
     CSE_ALifeCreatureActor restoredCurrent("actor");
     SELFTEST_CHECK(restoredCurrent.Spawn_Read(currentSpawn), "the current client payload must survive a respawn");
-    SELFTEST_CHECK(restoredCurrent.m_client_data_version == SPAWN_VERSION, "the current payload version must round trip");
     IReader embeddedCurrent(restoredCurrent.client_data.data(), restoredCurrent.client_data.size());
     SELFTEST_CHECK(embeddedCurrent.r_object_id() == CurrentId && embeddedCurrent.r_u8() == 0x5a && embeddedCurrent.eof(), "the current payload must remain byte-aligned after a respawn");
+    return true;
+}
+
+SELFTEST(spawn_unified_client_data, false)
+{
+    constexpr u32 Marker = 0x12345678;
+    CSE_ALifeDynamicObject source("actor");
+    source.ID = 0x12345;
+    source.s_flags.set(M_SPAWN_CLIENT_DATA_ADVANCED, true);
+
+    CSaveChunk root("CSE_Abstract::ClientObject");
+    root.w_bool(true);
+    root.BeginChunk("CGameObject::net_Serialize")->w_u32(Marker);
+    CMemoryBuffer buffer;
+    SSaveTask task;
+    task.RawChunk = true;
+    root.Write(buffer, &task);
+    root.Clear();
+    CMemoryWriter bytes;
+    buffer.Write(static_cast<IWriter*>(&bytes));
+    source.client_data.resize(bytes.size());
+    CopyMemory(source.client_data.data(), bytes.pointer(), bytes.size());
+
+    CSaveObjectSave saved;
+    source.Spawn_Serialize(saved, true, true);
+    CSaveObjectLoad loaded;
+    loaded.TransferSaveData(saved);
+    CSE_ALifeDynamicObject restored("actor");
+    restored.Spawn_Serialize(loaded, true, true);
+    SELFTEST_CHECK(restored.s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED), "advanced save must set the payload format");
+    SELFTEST_CHECK(!restored.client_data.empty(), "advanced save must restore the one client-data buffer");
+
+    for (u16 version : {SPAWN_VERSION_ADVANCED_CLIENT_DATA, SPAWN_VERSION})
+    {
+        const u16 previous = std::exchange(g_SpawnWriteVersion, version);
+        const xr_scope_exit reset([previous] { g_SpawnWriteVersion = previous; });
+        NET_Packet packet;
+        restored.Spawn_Write(packet, true);
+        CSE_ALifeDynamicObject spawned("actor");
+        SELFTEST_CHECK(spawned.Spawn_Read(packet) && packet.r_eof(), "advanced spawn must consume the whole packet");
+        SELFTEST_CHECK(spawned.s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED), "advanced spawn must retain the format flag");
+        SELFTEST_CHECK(spawned.client_data == restored.client_data, "packet must preserve the complete raw chunk");
+        IReader reader(spawned.client_data.data(), spawned.client_data.size());
+        CSaveChunk* chunk = CSaveChunk::ReadRaw(reader, "CSE_Abstract::ClientObject");
+        SELFTEST_CHECK(chunk != nullptr, "the same buffer must decode as a named save chunk");
+        const xr_scope_exit cleanup([chunk] { chunk->Clear(); CSaveManager::GetInstance().ReleaseSaveable(chunk); });
+        bool has_data = false;
+        u32 value = 0;
+        chunk->r_bool(has_data);
+        chunk->FindChunk("CGameObject::net_Serialize")->r_u32(value);
+        SELFTEST_CHECK(has_data && value == Marker, "the restored chunk must retain its client properties");
+
+        NET_Packet raw;
+        raw.w_u16(1);
+        raw.w_u8(0x5a);
+        spawned.CSE_Abstract::load(raw);
+        SELFTEST_CHECK(!spawned.s_flags.is(M_SPAWN_CLIENT_DATA_ADVANCED), "ordinary client save must reset the format flag");
+        SELFTEST_CHECK(spawned.client_data.size() == 1 && spawned.client_data[0] == 0x5a, "ordinary save must replace advanced bytes");
+    }
+
     return true;
 }
 

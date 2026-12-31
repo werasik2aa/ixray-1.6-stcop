@@ -152,15 +152,14 @@ void CLevel::net_Stop()
 
     IPureClient::Disconnect();
 
-    if (Server)
+    if (OnServer())
     {
         Server->Disconnect();
         xr_delete(Server);
     }
-    else if (game)
+	else if (game_cl_Single* single = smart_cast<game_cl_Single*>(game))
     {
-        if (game_cl_Single* single = game->cast_game_cl_single())
-            single->DestroyALife();
+        single->DestroyALife();
     }
 
     IGame_Level::net_Stop();

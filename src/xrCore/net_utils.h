@@ -218,7 +218,6 @@ public:
 
     IC void w_bool(bool value) { w_u8(value ? 1 : 0); }
     IC void w_object_id(ALife::_OBJECT_ID id) { w_u32(id); }
-
     IC void w_object_ids(const ALife::OBJECT_VECTOR& ids, bool legacy = false)
     {
         w_u32(u32(ids.size()));
@@ -385,7 +384,8 @@ public:
     s8 r_s8();
 
     IC bool r_bool() { return r_u8() != 0; }
-    IC ALife::_OBJECT_ID r_object_id() { return r_u32(); }
+    ALife::_OBJECT_ID r_object_id();
+    void r_object_id(ALife::_OBJECT_ID& id);
 
     IC void r_object_ids(ALife::OBJECT_VECTOR& ids, bool legacy = false)
     {
@@ -399,9 +399,14 @@ public:
         ids.resize(count);
         for (ALife::_OBJECT_ID& id : ids)
         {
-            id = legacy ? r_u16() : r_object_id();
-            if (legacy && id == u16(-1))
-                id = ALife::INVALID_OBJECT_ID;
+            if (legacy)
+            {
+                id = r_u16();
+                if (id == u16(-1))
+                    id = ALife::INVALID_OBJECT_ID;
+            }
+            else
+                r_object_id(id);
         }
     }
 

@@ -277,22 +277,29 @@ EGameIDs ParseStringToGameType(const char* str)
 {
     if (!xr_strcmp(str, "single"))
         return eGameIDSingle;
-    else if (!xr_strcmp(str, "deathmatch") || !xr_strcmp(str, "dm"))
+
+    if (!xr_strcmp(str, "deathmatch") || !xr_strcmp(str, "dm"))
         return eGameIDDeathmatch;
-    else if (!xr_strcmp(str, "teamdeathmatch") || !xr_strcmp(str, "tdm"))
+
+    if (!xr_strcmp(str, "teamdeathmatch") || !xr_strcmp(str, "tdm"))
         return eGameIDTeamDeathmatch;
-    else if (!xr_strcmp(str, "artefacthunt") || !xr_strcmp(str, "ah"))
+
+    if (!xr_strcmp(str, "artefacthunt") || !xr_strcmp(str, "ah"))
         return eGameIDArtefactHunt;
-    else if (!xr_strcmp(str, "capturetheartefact") || !xr_strcmp(str, "cta"))
+
+    if (!xr_strcmp(str, "capturetheartefact") || !xr_strcmp(str, "cta"))
         return eGameIDCaptureTheArtefact;
-    else if (!xr_strcmp(str, "dominationzone"))
+
+    if (!xr_strcmp(str, "dominationzone"))
         return eGameIDDominationZone;
-    else if (!xr_strcmp(str, "capturepoints"))
+
+    if (!xr_strcmp(str, "capturepoints"))
         return eGameIDCapturePoints;
-    else if (!xr_strcmp(str, "freemp") || !xr_strcmp(str, "fmp"))
+
+    if (!xr_strcmp(str, "freemp") || !xr_strcmp(str, "fmp"))
         return eGameIDSingle;
-    else
-        return eGameIDNoGame; //EGameIDs
+
+    return eGameIDNoGame;
 }
 
 void CGamePersistent::UpdateGameType()
@@ -300,7 +307,6 @@ void CGamePersistent::UpdateGameType()
     inherited::UpdateGameType();
 
     m_game_params.m_e_game_type = ParseStringToGameType(m_game_params.m_game_type);
-
 
     if (IsGameTypeSingle())
         g_current_keygroup = _sp;

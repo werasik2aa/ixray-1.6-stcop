@@ -101,14 +101,16 @@ void game_cl_Single::SetGameTimeFactor(const float fTimeFactor)
 {
     if (OnServer())
         Level().Server->game->SetGameTimeFactor(fTimeFactor);
+
+    inherited::SetGameTimeFactor(fTimeFactor);
 }
 
 void game_cl_Single::SetEnvironmentGameTimeFactor(const float fTimeFactor)
 {
-    if (OnServer() && ai().get_alife() && ai().alife().initialized())
-        Level().Server->game->SetGameTimeFactor(fTimeFactor);
-    else
-        inherited::SetEnvironmentGameTimeFactor(fTimeFactor);
+    if (ai().get_alife() && ai().alife().initialized())
+		SetGameTimeFactor(fTimeFactor);
+
+    inherited::SetEnvironmentGameTimeFactor(fTimeFactor);
 }
 
 #pragma optimize("s",on)

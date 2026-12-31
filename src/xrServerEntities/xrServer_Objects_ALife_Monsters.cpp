@@ -1265,10 +1265,12 @@ void CSE_ALifeCreatureAbstract::STATE_Read(NET_Packet &tNetPacket, u16 size)
         visual_read(tNetPacket,m_wVersion);
     o_model = o_torso.yaw;
 
-    if (m_wVersion > 87) {
+    if (m_wVersion > 87)
+    {
         tNetPacket.r_object_ids(m_dynamic_out_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
         tNetPacket.r_object_ids(m_dynamic_in_restrictions, m_wVersion < SPAWN_VERSION_U32_ID);
     }
+
     if (m_wVersion > 94)
     {
         ALife::_OBJECT_ID killer = m_wVersion < SPAWN_VERSION_U32_ID ? tNetPacket.r_u16() : tNetPacket.r_object_id();

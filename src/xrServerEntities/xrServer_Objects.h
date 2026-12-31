@@ -176,20 +176,20 @@
 //------------------------------------------------------------------------------
 // IN CASE YOU NEED TO INCREMENT SPAWN_VERSION on develop-based branch, USE s_flags.test(M_SPAWN_FLAG_B) test to avoid conflicts with default
 // (better SPAWN_VERSION alternative in development)
-#define SPAWN_VERSION u16(139)
-#define SPAWN_VERSION_CLIENT_DATA u16(136)
+#define SPAWN_VERSION u16(140)
+#define SPAWN_VERSION_FULL_HEADER_IDS u16(140) // Full IDs and u32 client-data length
 // CSE_ALifeCar::data_save/data_load store door/wheel MaxHealth from this version.
 // Older saves only carry health, so it is restored as an absolute value.
 #define SPAWN_VERSION_CAR_PART_MAX_HEALTH u16(138)
 #define SPAWN_VERSION_ALIFE_GROUP_UPDATE u16(138)
 #define SPAWN_VERSION_ACTOR_GUID u16(139)
-// Last spawn version with 16-bit object IDs in native state, script payloads and the header.
-#define SPAWN_VERSION_LAST_U16_ID u16(129)
+#define SPAWN_VERSION_ADVANCED_CLIENT_DATA u16(139)
 // Native state fields use 32-bit IDs from version 130; high header words appear in version 134.
+#define SPAWN_VERSION_LAST_U16_ID u16(129)
 #define SPAWN_VERSION_U32_ID u16(130)
-#define SPAWN_VERSION_HEADER_U32_ID u16(134)
-// Script packets use 32-bit IDs from version 134, alongside high header words.
-#define SPAWN_VERSION_SCRIPT_U32_ID u16(134)
+#define SPAWN_VERSION_HEADER_U32_ID u16(134) // Header and Lua client-data IDs
+// Versions 136-139 contain an obsolete client-data version field.
+#define SPAWN_VERSION_CLIENT_DATA u16(136)
 
 // Spawn version used by Spawn_Write and the STATE/UPDATE writers.
 // Tools lower it to build spawn files for older engines; keep it at SPAWN_VERSION otherwise.
@@ -203,7 +203,6 @@ namespace SpawnWrite
         const char* Name;
     };
 
-    // Spawn formats the tools can build, current first.
     inline constexpr Target Targets[] = {
         {SPAWN_VERSION, "IXRay (u32 object IDs)"},
         {SPAWN_VERSION_LAST_U16_ID, "u16 object IDs (older engines)"},
@@ -211,7 +210,7 @@ namespace SpawnWrite
 
     inline constexpr u32 TargetCount = sizeof(Targets) / sizeof(Targets[0]);
 
-    inline u16 TargetVersion(u32 Index)
+    inline constexpr u16 TargetVersion(u32 Index)
     {
         return Index < TargetCount ? Targets[Index].Version : SPAWN_VERSION;
     }

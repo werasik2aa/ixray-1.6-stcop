@@ -269,6 +269,7 @@ CSE_ALifeDynamicObject* game_sv_Single::GetPlayer(ClientID id)
             (!actor->m_guid && actor->m_script_story_ID == identity))
             return actor;
     }
+
     return nullptr;
 }
 
@@ -353,6 +354,7 @@ bool game_sv_Single::OnTouch(ALife::_OBJECT_ID eid_who, ALife::_OBJECT_ID eid_wh
             }
 #endif
     }
+
     return true;
 }
 
@@ -406,26 +408,26 @@ void game_sv_Single::SetGameTimeFactor(const float fTimeFactor)
 {
     if (ai().get_alife() && ai().alife().initialized())
         return(alife().time_manager().set_time_factor(fTimeFactor));
-    else
-        return(inherited::SetGameTimeFactor(fTimeFactor));
+
+    return(inherited::SetGameTimeFactor(fTimeFactor));
 }
 
 ALife::_TIME_ID game_sv_Single::GetEnvironmentGameTime()
 {
     if (ai().get_alife() && ai().alife().initialized())
         return(alife().time_manager().game_time());
-    else
-        return(inherited::GetGameTime());
+
+    return(inherited::GetGameTime());
 }
 
 float game_sv_Single::GetEnvironmentGameTimeFactor()
 {
-    return(inherited::GetGameTimeFactor());
+    return inherited::GetGameTimeFactor();
 }
 
 void game_sv_Single::SetEnvironmentGameTimeFactor(const float fTimeFactor)
 {
-    return(inherited::SetGameTimeFactor(fTimeFactor));
+    return inherited::SetGameTimeFactor(fTimeFactor);
 }
 
 bool game_sv_Single::change_level(NET_Packet &net_packet, ClientID sender)
@@ -489,8 +491,9 @@ void game_sv_Single::sls_default()
 shared_str game_sv_Single::level_name(const shared_str &server_options) const
 {
     if (!ai().get_alife())
-        return (inherited::level_name(server_options));
-    return (alife().level_name());
+        return inherited::level_name(server_options);
+
+    return alife().level_name();
 }
 
 void game_sv_Single::on_death(CSE_Abstract *e_dest, CSE_Abstract *e_src)
