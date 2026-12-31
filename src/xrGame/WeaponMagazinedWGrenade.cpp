@@ -915,7 +915,7 @@ bool CWeaponMagazinedWGrenade::CanDetach(const char* item_section_name)
 
 bool CWeaponMagazinedWGrenade::Attach(CInventoryItem* pIItem)
 {
-    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().object_removed() || !CanAttach(pIItem))
+    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().getDestroyPending() || !CanAttach(pIItem))
         return false;
 
     CGrenadeLauncher* pGrenadeLauncher = pIItem->cast_addon_grenade_launcher();

@@ -491,7 +491,7 @@ void CBaseMonster::HitEntity(const CEntity* pEntity, float fDamage, float impuls
                 }
                 if (device)
                 {
-                    device->SetDropManual(true);
+                    device->Drop();
                     kick_animator = true;
                 }
             }

@@ -117,6 +117,7 @@ public:
                 u32 crow : 1;
                 u32 bPreDestroy : 1;
                 u32 bRainCollide : 1;
+                u32 bDestroyPending : 1;
             };
             u32 storage;
         };
@@ -297,6 +298,8 @@ virtual const IObjectPhysicsCollision *physics_collision() { return 0; }
     ICF bool getEnabled() const { return Props.bEnabled; }
         void setDestroy(bool _destroy);
     ICF bool getDestroy() const { return Props.bDestroy; }
+    ICF bool getDestroyPending() const { return Props.bDestroyPending; }
+    ICF void setDestroyPending(bool pending) { Props.bDestroyPending = pending; }
     ICF void setLocal(bool _local) { Props.net_Local = _local?1:0; }
     ICF bool getLocal() const { return Props.net_Local; }
     ICF void setSVU(bool _svu) { Props.net_SV_Update = _svu?1:0; }

@@ -410,7 +410,7 @@ void CScriptGameObject::MarkItemDropped(CScriptGameObject *item)
         return;
     }
 
-    inventory_item->SetDropManual(true);
+    inventory_item->Drop();
 }
 
 bool CScriptGameObject::MarkedDropped(CScriptGameObject *item)
@@ -429,7 +429,7 @@ bool CScriptGameObject::MarkedDropped(CScriptGameObject *item)
         return false;
     }
 
-    return !!inventory_item->GetDropManual();
+    return true;
 }
 
 void CScriptGameObject::UnloadMagazine()

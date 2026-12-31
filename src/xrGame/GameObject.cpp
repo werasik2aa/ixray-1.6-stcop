@@ -487,8 +487,6 @@ bool CGameObject::net_Spawn(CSE_Abstract* DC)
     }
     inherited::net_Spawn(DC);
 
-    m_bObjectRemoved = false;
-
     spawn_supplies();
 #ifdef DEBUG
     if (ph_dbg_draw_mask1.test(ph_m1_DbgTrackObject)&&_stricmp(PH_DBG_ObjectTrackName(),*cName())==0)
@@ -932,20 +930,15 @@ bool CGameObject::NeedToDestroyObject() const
 
 void CGameObject::DestroyObject()
 {
-    if (OnClient() || m_bObjectRemoved)
+    if (OnClient() || getDestroyPending())
     {
         return;
     }
 
-    m_bObjectRemoved = true;
+    setDestroyPending(true);
     if (getDestroy())
     {
         return;
-    }
-
-    if (CInventoryItem* Item = cast_inventory_item())
-    {
-        Item->SetDropManual(false);
     }
 
     NET_Packet P;

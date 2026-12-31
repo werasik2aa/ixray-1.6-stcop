@@ -348,7 +348,7 @@ void CPseudoGigant::on_threaten_execute()
                                 }
                                 if (device)
                                 {
-                                    device->SetDropManual(true);
+                                    device->Drop();
                                     kick_animator = true;
                                 }
                             }

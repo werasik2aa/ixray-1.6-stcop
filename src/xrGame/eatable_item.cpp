@@ -191,7 +191,7 @@ void CEatableItem::OnH_B_Independent(bool just_before_destroy)
 
 bool CEatableItem::UseBy(CEntityAlive* entity_alive)
 {
-    if (object().object_removed())
+    if (object().getDestroyPending())
     {
         return false;
     }

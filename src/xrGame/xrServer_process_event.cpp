@@ -627,7 +627,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (!actor || !actor->g_Alive() || GetActorOwner(receiver, part) != actor ||
                 (CL != SV_Client && CL->owner != actor))
                 break;
-            if (!TestObjectValidOnSvClient(from->ID) || !TestObjectValidOnSvClient(destination) || !TestObjectValidOnSvClient(id))
+            if (!IsObjectValidOnHost(from->ID) || !IsObjectValidOnHost(destination) || !IsObjectValidOnHost(id))
                 break;
 
             if (receiver == actor)

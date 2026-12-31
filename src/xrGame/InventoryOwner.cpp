@@ -829,7 +829,6 @@ void CInventoryOwner::sell_useless_items()
                 {
                     continue;
                 }
-                item->SetDropManual(FALSE);
                 item->object().DestroyObject();
             }
         }
@@ -854,7 +853,6 @@ void CInventoryOwner::sell_useless_items()
                 }
             }
 
-            item->SetDropManual(false);
             item->object().DestroyObject();
         }
     }

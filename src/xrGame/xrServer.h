@@ -133,6 +133,7 @@ public:
     CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstract* existingEntity = nullptr);
     void Process_update(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
+    bool IsObjectValidOnHost(ALife::_OBJECT_ID id);
     CSE_ALifeCreatureActor* GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden = nullptr);
     void Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced = false);
     bool Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);

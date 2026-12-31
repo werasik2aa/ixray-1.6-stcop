@@ -203,10 +203,8 @@ bool CWeaponAmmo::Repack(CInventoryItem* Other)
         OtherCasted->m_boxCurr = OtherCasted->m_boxSize;
         return true;
     }
-    OtherCasted->m_boxCurr = Sum;
-    if (OnServer()) {
-        SetDropManual(true);
-    }
+    OtherCasted->SetBoxCurr(Sum);
+    SetBoxCurr(0);
     return false;
 }
 

@@ -289,7 +289,7 @@ void CSnork::HitEntityInJump(const CEntity *pEntity)
 
                 if (device != nullptr)
                 {
-                    device->SetDropManual(true);
+                    device->Drop();
                     need_kick_animator = true;
                 }
             }

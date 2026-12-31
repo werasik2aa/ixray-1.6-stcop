@@ -142,9 +142,7 @@ bool CFlameCanister::Repack(CInventoryItem* Other)
         return true;
     }
     OtherCasted->SetCondition(Sum);
-    if (OnServer()) {
-        SetDropManual(TRUE);
-    }
+    SetCondition(0.f);
     return false;
 }
 

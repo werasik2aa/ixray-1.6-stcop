@@ -1399,7 +1399,7 @@ void CActor::Die(CObject* who)
                         }
                         else
                         {
-                            item_in_slot->SetDropManual(true);
+                            item_in_slot->Drop();
                         }
                     }
                 }
@@ -1434,14 +1434,14 @@ void CActor::Die(CObject* who)
                 {
                     if (CArtefact* pArtefact = item->cast_artefact())
                     {
-                        item->SetDropManual(true);
+                        item->Drop();
                         continue;
                     }
                 }
 
                 if (item->object().CLS_ID == CLSID_OBJECT_PLAYERS_BAG)
                 {
-                    item->SetDropManual(true);
+                    item->Drop();
                     continue;
                 }
             }
@@ -3135,7 +3135,7 @@ void CActor::g_PerformDrop()
             return;
         }
 
-        pItem->SetDropManual(true);
+        pItem->Drop();
     }
 }
 

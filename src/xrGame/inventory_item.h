@@ -99,7 +99,6 @@ private:
 protected:
     XPROPERTY(LuaEnum, Name="EIIFlags")
     enum EIIFlags {
-        FdropManual = (1 << 0),
         FCanTake = (1 << 1),
         FCanTrade = (1 << 2),
         Fbelt = (1 << 3),
@@ -207,10 +206,12 @@ public:
 
     virtual void Hit(SHit* pHDS);
 
+    void Drop();
+
     XPROPERTY(LuaCallable)
-    bool GetDropManual() const { return m_flags.test(FdropManual); }
+    bool GetDropManual() const { return true; }
     XPROPERTY(LuaCallable)
-    void SetDropManual(bool val);
+    void SetDropManual(bool val) { if (val) Drop(); }
 
     bool IsInvalid() const;
 

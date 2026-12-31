@@ -502,7 +502,7 @@ void CAI_Stalker::remove_personal_only_ammo(const CInventoryItem *item)
             }
 
             // Same race as stalker Die(): ammo may already be gone on the server or queued for destroy.
-            if (Object.getDestroy() || Object.object_removed())
+            if (Object.getDestroy() || Object.getDestroyPending())
             {
                 continue;
             }
@@ -525,7 +525,7 @@ void CAI_Stalker::update_conflicted(CInventoryItem* item, const CWeapon* new_wea
     }
 
     remove_personal_only_ammo(item);
-    item->SetDropManual(true);
+    item->Drop();
 }
 
 void CAI_Stalker::on_after_take(const CGameObject* object)

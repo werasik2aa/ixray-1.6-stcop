@@ -2961,7 +2961,7 @@ void CActor::ActorQuickSlotUse(int cmd)
 
         for (auto& it : inventory().m_ruck)
         {
-            if (it->cast_game_object()->object_removed())
+            if (it->object().getDestroyPending())
             {
                 continue;
             }

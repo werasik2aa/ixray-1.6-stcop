@@ -437,7 +437,7 @@ void CBurer::StaminaHit()
     if (CCustomDevice* pDevice = pActor->GetDevice())
     {
         pDevice->SetActivationSpeedOverride(normalize(dir) * weapon_drop_velocity);
-        pDevice->SetDropManual(true);
+        pDevice->Drop();
     }
 
     const shared_str& kick_animator = pActor->m_sBurerKickAnimator;

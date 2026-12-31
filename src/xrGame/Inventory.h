@@ -171,8 +171,7 @@ public:
     const xr_hash_map<shared_str, CTradeStorageBox*>& GetExternalStorages() const {return m_ExternalContainers;}
 
 protected:
-    void UpdateDropTasks();
-    void UpdateDropItem(CInventoryItem* pIItem);
+    void UpdateDropCallback();
 
     // активный слот и слот который станет активным после смены
     // значения совпадают в обычном состоянии (нет смены слотов)

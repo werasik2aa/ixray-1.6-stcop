@@ -3237,7 +3237,7 @@ void CWeapon::ReturnAmmoToInventory(xr_map<shared_str, u16>& ammo, xr_map<ALife:
         {
             const auto tryFillBox = [&](CInventoryItem* item)
             {
-                if (!entry.second || !item)
+                if (!entry.second || !item || item->IsInvalid())
                 {
                     return;
                 }
@@ -3256,7 +3256,6 @@ void CWeapon::ReturnAmmoToInventory(xr_map<shared_str, u16>& ammo, xr_map<ALife:
                 const u16 freeSlots = weaponAmmo->m_boxSize - weaponAmmo->m_boxCurr;
                 const u16 addCount = (freeSlots < entry.second) ? freeSlots : entry.second;
                 weaponAmmo->m_boxCurr = weaponAmmo->m_boxCurr + addCount;
-                weaponAmmo->SetDropManual(false);
                 entry.second = entry.second - addCount;
                 ammoChanged = true;
 
@@ -5839,7 +5838,7 @@ void CWeapon::LoadChamber()
     //выкинуть коробку патронов, если она пустая
     if (m_pCurrentAmmo != nullptr && !m_pCurrentAmmo->m_boxCurr && OnServer())
     {
-        m_pCurrentAmmo->SetDropManual(true);
+        m_pCurrentAmmo->Drop();
     }
 
     if (TAmmoBones* AmmoBones = GetComponent<TAmmoBones>())

@@ -198,7 +198,7 @@ void CWeaponRG6::ReloadMagazine()
 
     //выкинуть коробку патронов, если она пустая
     if (m_pCurrentAmmo && !m_pCurrentAmmo->m_boxCurr && OnServer())
-        m_pCurrentAmmo->SetDropManual(true);
+        m_pCurrentAmmo->Drop();
 
     if (iMagazineSize > AmmoElapsed.MagazineElapsed)
     {

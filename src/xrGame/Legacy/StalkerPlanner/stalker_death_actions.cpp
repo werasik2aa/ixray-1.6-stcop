@@ -125,7 +125,7 @@ void CStalkerActionDead::execute()
 
         if (I == object().inventory().GetActiveSlot())
         {
-            item->SetDropManual(true);
+            item->Drop();
             continue;
         }
         object().inventory().Ruck(item);

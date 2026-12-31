@@ -88,9 +88,9 @@ void CFlare::OnAnimationEnd(u8 state)
         }break;
     case eFlareDropping:
         {
-            SetDropManual(true);
             SwitchState(eFlareHidden);
             processing_activate();
+            Drop();
         }break;
     }
 }

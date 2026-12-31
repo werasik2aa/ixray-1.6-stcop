@@ -178,7 +178,6 @@ void CUIActorMenuBase::SendEvent_Item_Drop(CInventoryItem* pItem, ALife::_OBJECT
     R_ASSERT(pItem->parent_id()==recipient);
     if (!IsGameTypeSingle())
         pItem->DenyTrade();
-    //pItem->SetDropManual			(true);
     NET_Packet P;
     pItem->object().u_EventGen(P,GE_OWNERSHIP_REJECT,pItem->parent_id());
     P.w_object_id(pItem->object().ID());

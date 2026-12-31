@@ -114,8 +114,6 @@ protected:
     CPHSoundPlayer *m_ph_sound_player;
     ALife::_STORY_ID m_story_id;
     bool m_spawned;
-    //время удаления объекта
-    bool m_bObjectRemoved;
     bool m_bCrPr_Activated;
     u32 m_dwCrPr_ActivationStep;
     Flags32 m_server_flags;
@@ -286,7 +284,6 @@ const animation_movement_controller* animation_movement() const { return m_anim_
     virtual void reinit() override;
     virtual void reload(const char* section) override;
     ///////////////////// network /////////////////////////////////////////
-    bool object_removed() const { return m_bObjectRemoved; }
 public:
     virtual void make_Interpolation() {} // interpolation from last visible to corrected position/rotation
     virtual void PH_B_CrPr() {} // actions & operations before physic correction-prediction steps

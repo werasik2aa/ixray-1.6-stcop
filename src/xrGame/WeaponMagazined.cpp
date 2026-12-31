@@ -1091,7 +1091,7 @@ void CWeaponMagazined::ReloadMagazine()
 
     //выкинуть коробку патронов, если она пустая
     if (m_pCurrentAmmo && !m_pCurrentAmmo->m_boxCurr && OnServer())
-        m_pCurrentAmmo->SetDropManual(true);
+        m_pCurrentAmmo->Drop();
 
     if (iMagazineSize > AmmoElapsed.MagazineElapsed)
     {
@@ -1211,7 +1211,7 @@ u8 CWeaponMagazined::AddCartridge(u8 cnt)
 
     if (m_pCurrentAmmo != nullptr && !m_pCurrentAmmo->m_boxCurr && OnServer())
     {
-        m_pCurrentAmmo->SetDropManual(true);
+        m_pCurrentAmmo->Drop();
     }
 
     if (!m_bIsPumpEnabled)
@@ -2919,7 +2919,7 @@ bool CWeaponMagazined::CanDetach(const char* item_section_name)
 
 bool CWeaponMagazined::Attach(CInventoryItem* pIItem)
 {
-    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().object_removed() || !CanAttach(pIItem))
+    if (OnClient() || !pIItem || pIItem->object().getDestroy() || pIItem->object().getDestroyPending() || !CanAttach(pIItem))
         return false;
 
     bool result = false;

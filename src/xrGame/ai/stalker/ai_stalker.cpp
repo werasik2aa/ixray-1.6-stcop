@@ -316,12 +316,12 @@ void CAI_Stalker::Die(CObject* who)
             }
 
             // The death callback can remove ammo before the client inventory processes its destroy events.
-            if (Object.getDestroy() || Object.object_removed() || !Level().Server->ID_to_entity(Object.ID()))
+            if (Object.getDestroy() || Object.getDestroyPending() || !Level().Server->ID_to_entity(Object.ID()))
             {
                 continue;
             }
 
-            // DestroyObject marks object_removed so a second death/loot path cannot queue another GE_DESTROY.
+            // DestroyObject marks getDestroyPending so a second death/loot path cannot queue another GE_DESTROY.
             Object.DestroyObject();
         }
     }

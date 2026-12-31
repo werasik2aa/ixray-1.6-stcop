@@ -148,11 +148,10 @@ void xrServer::Perform_reject(CSE_Abstract* what, CSE_Abstract* from, int delta)
     Process_event_reject(P, BroadcastCID, time, from->ID, what->ID);
 }
 
-static bool TestObjectValidOnSvClient(ALife::_OBJECT_ID id)
+bool xrServer::IsObjectValidOnHost(ALife::_OBJECT_ID id)
 {
     CObject* object = Level().Objects.net_Find(id);
-    CGameObject* game_object = object ? object->cast_game_object() : nullptr;
-    return game_object && !object->getDestroy() && !game_object->object_removed();
+    return object && object->cast_game_object() && !object->getDestroy() && !object->getDestroyPending();
 }
 
 CSE_ALifeCreatureActor* xrServer::GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden)
@@ -183,7 +182,7 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_O
         return;
     }
 
-    if (!TestObjectValidOnSvClient(id_parent) || !TestObjectValidOnSvClient(id_entity))
+    if (!IsObjectValidOnHost(id_parent) || !IsObjectValidOnHost(e_entity->ID))
         return;
 
     if (e_entity->ID_Parent != ALife::INVALID_OBJECT_ID)

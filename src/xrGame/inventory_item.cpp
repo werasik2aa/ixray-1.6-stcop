@@ -59,8 +59,6 @@ CInventoryItem::CInventoryItem()
     m_flags.set(Fruck, true);
     m_flags.set(FRuckDefault, true);
 
-    SetDropManual(false);
-
     m_flags.set(FCanTake, true);
     m_flags.set(FCanTrade, true);
     m_flags.set(FUsingCondition, false);
@@ -522,13 +520,13 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
     {
     case GE_ADDON_ATTACH:
     {
-        if (OnClient() || object().object_removed() || P.r_elapsed() != 2 * sizeof(ALife::_OBJECT_ID))
+        if (OnClient() || object().getDestroyPending() || P.r_elapsed() != 2 * sizeof(ALife::_OBJECT_ID))
             break;
 
         CObject* addon = Level().Objects.net_Find(P.r_object_id());
         const ALife::_OBJECT_ID owner = P.r_object_id();
         CInventoryItem* item = addon ? addon->cast_inventory_item() : nullptr;
-        if (!item || item->object().getDestroy() || item->object().object_removed() || parent_id() != owner || item->parent_id() != owner)
+        if (!item || item->object().getDestroy() || item->object().getDestroyPending() || parent_id() != owner || item->parent_id() != owner)
             break;
 
         if (CanAttach(item))
@@ -536,7 +534,7 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
     }break;
     case GE_ADDON_DETACH:
     {
-        if (OnClient() || object().object_removed() || P.r_elapsed() < 2 + sizeof(ALife::_OBJECT_ID) ||
+        if (OnClient() || object().getDestroyPending() || P.r_elapsed() < 2 + sizeof(ALife::_OBJECT_ID) ||
             P.r_elapsed() > sizeof(string64) + sizeof(ALife::_OBJECT_ID))
             break;
 
@@ -1863,7 +1861,16 @@ bool CInventoryItem::IsNecessaryItem(CInventoryItem* item)
 
 bool CInventoryItem::IsInvalid() const
 {
-    return object().getDestroy() || GetDropManual();
+    if (object().getDestroy() || object().getDestroyPending())
+        return true;
+
+    if (OnServer() && object().H_Parent() && Level().Server)
+    {
+        const CSE_Abstract* entity = Level().Server->ID_to_entity(object_id());
+        return !entity || entity->ID_Parent != parent_id();
+    }
+
+    return false;
 }
 
 void CInventoryItem::setCost(u32 nValue)
@@ -1886,30 +1893,16 @@ ALife::_OBJECT_ID CInventoryItem::parent_id() const
     return (object().H_Parent()) ? object().H_Parent()->ID() : ALife::INVALID_OBJECT_ID;
 }
 
-void CInventoryItem::SetDropManual(bool val)
+void CInventoryItem::Drop()
 {
-    m_flags.set(FdropManual, val);
+    if (OnClient() || !object().H_Parent() || !Level().Server || IsInvalid())
+        return;
 
-#ifdef DEBUG
-    if (!IsGameTypeSingle())
-    {
-        if (!!m_name)
-        {
-            Msg("! WARNING: trying to set drop manual flag to item [%d][%s] to %d", object_id(), m_name.c_str(), val);
-        }
-    }
-#endif // #ifdef DEBUG
-    if (!IsGameTypeSingle())
-    {
-        if (val == true)
-        {
-            DenyTrade();
-        }
-        else
-        {
-            AllowTrade();
-        }
-    }
+    DenyTrade();
+    NET_Packet P;
+    object().u_EventGen(P, GE_OWNERSHIP_REJECT, parent_id());
+    P.w_object_id(object_id());
+    object().u_EventSend(P);
 }
 
 bool CInventoryItem::has_network_synchronization() const

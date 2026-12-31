@@ -1660,7 +1660,7 @@ void CCarWeapon::DropEmptyAmmoBoxes()
                 if (ammo_box_empty_and_my || ammo_box_nonempty_and_nonmy)
                 {
                     if (ammo_box_empty_and_my && !A->getDestroy())
-                        A->SetDropManual(TRUE);
+                        A->Drop();
 
                     m_ammo_objects[i].erase(m_ammo_objects[i].begin()+k);
                     --k;

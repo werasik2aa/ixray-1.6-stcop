@@ -269,6 +269,7 @@ bool CObject::net_Spawn(CSE_Abstract* data)
     // reinitialize flags
     processing_activate();
     setDestroy(false);
+    setDestroyPending(false);
 
     RequestFrameUpdate();
 

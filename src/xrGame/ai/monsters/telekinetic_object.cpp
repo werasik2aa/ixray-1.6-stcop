@@ -265,7 +265,7 @@ void STelekineticObject::collision_callback(bool& do_colide, bool bo1, CPHContac
 
                     if (device != nullptr)
                     {
-                        device->SetDropManual(TRUE);
+                        device->Drop();
                         need_kick_animator = true;
                     }
                 }

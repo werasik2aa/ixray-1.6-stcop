@@ -418,7 +418,7 @@ void CFlamethrower::ReloadMagazine()
             {
                 m_current_fuel_level += AmmoCanister->GetCondition();
                 AmmoCanister->SetCondition(0.0f);
-                AmmoCanister->SetDropManual(TRUE);
+                AmmoCanister->Drop();
             }
             else
             {

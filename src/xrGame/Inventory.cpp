@@ -317,7 +317,6 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
     VERIFY(bForce || CanTakeItem(pIItem));
 
     pIItem->m_pInventory = this;
-    pIItem->SetDropManual(false);
     pIItem->AllowTrade();
 
     //if net_Import for pObj arrived then the pObj will pushed to CrPr list (correction prediction)
@@ -341,25 +340,33 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
         }
     }
 
+    bool repacked = false;
     if (EngineExternal()[EEngineExternalSystem::EngineAmmoRepacker])
     {
         if (auto Repacker = pIItem->cast_repacker_interface())
         {
             for (auto& elem : m_all)
             {
-                if (elem->m_section_id != pIItem->m_section_id)
+                if (elem->m_section_id != pIItem->m_section_id || elem->IsInvalid())
                 {
                     continue;
                 }
                 if (!Repacker->Repack(elem))
                 {
-                    return;
+                    repacked = true;
+                    break;
                 }
             }
         }
     }
 
     m_all.push_back(pIItem);
+
+    if (repacked)
+    {
+        pIItem->m_ItemCurrPlace.type = eItemPlaceRuck;
+        strict_placement = true;
+    }
 
     if (!strict_placement)
     {
@@ -475,6 +482,9 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
             }
         }
     }
+
+    if (repacked)
+        pIItem->Drop();
 }
 
 bool CInventory::DropItem(CGameObject* pObj, bool just_before_destroy, bool dont_create_shell)
@@ -1179,7 +1189,7 @@ void CInventory::Update()
                     if (hi->GetState() == CHUDState::eIdle && hi->GetNextState() == CHUDState::eIdle)
                         hi->SendDeactivateItem(false);
 
-                    UpdateDropTasks();
+                    UpdateDropCallback();
                     return;
                 }
             }
@@ -1220,7 +1230,7 @@ void CInventory::Update()
         }
     }
 
-    UpdateDropTasks();
+    UpdateDropCallback();
 }
 
 void CInventory::AddExternalStorage(shared_str story_id, CTradeStorageBox* obj)
@@ -1252,56 +1262,12 @@ CTradeStorageBox* CInventory::FindSuitableStorage(const shared_str& section) con
     return UniversalStorage;
 }
 
-void CInventory::UpdateDropTasks()
+void CInventory::UpdateDropCallback()
 {
-    //проверить слоты
-    for (u16 i = FirstSlot(); i <= LastSlot(); ++i)
-    {
-        if (CInventoryItem* itm = ItemFromSlot(i))
-        {
-            UpdateDropItem(itm);
-        }
-    }
-
-    for (int i = 0; i < 2; ++i)
-    {
-        TIItemContainer& list = i ? m_ruck : m_belt;
-
-        for (CInventoryItem* const item : list)
-        {
-            UpdateDropItem(item);
-        }
-    }
-
     if (m_drop_last_frame)
     {
         m_drop_last_frame = false;
         m_pOwner->OnItemDropUpdate();
-    }
-}
-
-void CInventory::UpdateDropItem(CInventoryItem* pIItem)
-{
-    if (!pIItem->GetDropManual())
-    {
-        return;
-    }
-
-    pIItem->SetDropManual(false);
-    pIItem->DenyTrade();
-
-    CGameObject& Object = pIItem->object();
-    if (Object.getDestroy() || Object.object_removed() || !Object.H_Parent())
-    {
-        return;
-    }
-
-    if (OnServer())
-    {
-        NET_Packet P;
-        Object.u_EventGen(P, GE_OWNERSHIP_REJECT, Object.H_Parent()->ID());
-        P.w_object_id(Object.ID());
-        Object.u_EventSend(P);
     }
 }
 
@@ -1639,7 +1605,7 @@ bool CInventory::Eat(CInventoryItem* pIItem)
             return false;
         }
 
-        pIItem->SetDropManual(true);
+        pIItem->Drop();
     }
 
     return true;
