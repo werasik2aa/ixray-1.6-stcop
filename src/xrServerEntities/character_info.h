@@ -55,6 +55,7 @@ private:
     friend id_to_index;
     friend CInventoryOwner;
     friend CSE_ALifeTraderAbstract;
+    friend struct RELATION_REGISTRY;
 public:
 
 

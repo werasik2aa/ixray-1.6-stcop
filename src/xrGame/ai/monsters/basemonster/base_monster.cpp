@@ -659,15 +659,15 @@ void CBaseMonster::set_state_sound(u32 type, bool once)
             {
                 const float range = db().m_fDistantIdleSndRange;
                 const float range_sqr = range * range;
-                bool near = false;
+                bool actor_near = false;
                 if (!g_dedicated_server && Actor() && Actor()->g_Alive())
-                    near = Actor()->Position().distance_to_sqr(Position()) <= range_sqr;
+                    actor_near = Actor()->Position().distance_to_sqr(Position()) <= range_sqr;
 
-                if (!near && Level().Server)
+                if (!actor_near && Level().Server)
                 {
                     auto check_client = [&](IClient* client)
                     {
-                        if (near || (g_dedicated_server && client == Level().Server->GetServerClient()))
+                        if (actor_near || (g_dedicated_server && client == Level().Server->GetServerClient()))
                             return;
 
                         xrClientData* CL = static_cast<xrClientData*>(client);
@@ -676,13 +676,13 @@ void CBaseMonster::set_state_sound(u32 type, bool once)
 
                         CObject* object = Level().Objects.net_Find(CL->owner->ID);
                         CActor* actor = object ? object->cast_actor() : nullptr;
-                        near = actor && actor->g_Alive() && actor->Position().distance_to_sqr(Position()) <= range_sqr;
+                        actor_near = actor && actor->g_Alive() && actor->Position().distance_to_sqr(Position()) <= range_sqr;
                     };
                     Level().Server->ForEachClientDo(check_client);
                 }
 
-                delay = u32(float(near ? db().m_dwIdleSndDelay : db().m_dwDistantIdleSndDelay) * _sqrt(float(objects_count)));
-                if (!near)
+                delay = u32(float(actor_near ? db().m_dwIdleSndDelay : db().m_dwDistantIdleSndDelay) * _sqrt(float(objects_count)));
+                if (!actor_near)
                     type = MonsterSound::eMonsterSoundIdleDistant;
 
                 break;

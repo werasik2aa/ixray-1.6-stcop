@@ -657,13 +657,6 @@ void CLevel::ProcessGameEvents(bool timeLimit)
 
 void CLevel::MakeReconnect()
 {
-    if (IsParallel())
-    {
-        connected_to_server = false;
-        net_start_result_total = false;
-        net_Disconnected = true;
-        return;
-    }
     if (!g_pEventManager->Event.Peek("KERNEL:disconnect") && !g_pEventManager->Event.Peek("KERNEL:start"))
     {
         g_pEventManager->Event.Defer("KERNEL:disconnect");
@@ -1523,7 +1516,7 @@ u32 CLevel::CalculateCrPrSteps(u32 packet_receive_time)
         : u32(server_time_with_ping - packet_receive_time);
     const u32 calculated_steps = physics_world()->CalcNumSteps(delta);
     const u64 available_steps = physics_world()->StepsNum();
-    return _min(calculated_steps, u32(_min(available_steps, u64(10))));
+    return std::min(calculated_steps, u32(std::min(available_steps, u64(10))));
 }
 
 ALife::_TIME_ID CLevel::GetStartGameTime()

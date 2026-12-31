@@ -105,10 +105,11 @@ ObjectFactory::SERVER_BASE_CLASS *CSObjectItemClientServer::server_object(const 
     TEMPLATE_SPECIALIZATION
     ObjectFactory::SERVER_BASE_CLASS *CSObjectItemClientServerSingleMp::server_object(const char* section) const
     {
-        ObjectFactory::SERVER_BASE_CLASS *result =
-            IsGameTypeSingle() ?
-            new _server_type_single(section) :
-            new _server_type_mp(section);
+        ObjectFactory::SERVER_BASE_CLASS *result;
+        if (IsGameTypeSingle())
+            result = new _server_type_single(section);
+        else
+            result = new _server_type_mp(section);
 
         result = result->init();
         R_ASSERT(result);

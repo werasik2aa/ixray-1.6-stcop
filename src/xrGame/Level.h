@@ -401,8 +401,6 @@ protected:
 
     bool player_state_sent = false;
 
-    void MakeReconnect();
-
     struct
     {
         shared_str m_name;
@@ -457,6 +455,7 @@ public:
     virtual void net_Save(const char* name);
     virtual void net_Stop();
     virtual void net_Update();
+    void MakeReconnect();
 
 
     virtual bool Load_GameSpecific_Before();

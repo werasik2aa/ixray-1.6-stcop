@@ -270,7 +270,7 @@ void game_sv_TeamDeathmatch::OnPlayerConnectFinished(ClientID id_who)
     SpawnPlayer(id_who, "spectator");
     Send_Anomaly_States(id_who);
 
-    xrCData->net_Ready = true;
+    game_sv_GameState::OnPlayerConnectFinished(id_who);
 }
 
 void game_sv_TeamDeathmatch::OnPlayerSelectTeam(NET_Packet& P, ClientID sender)

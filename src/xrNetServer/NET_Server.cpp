@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "NET_Server.h"
+#include <algorithm>
 #include "IBannedClient.h"
 #include "IClient.h"
 #include "NET_Log.h"
@@ -66,7 +67,7 @@ void IPureServer::ParseConnectionOptions(const char* options, ConnectionOptions&
 {
     const char* end = strchr(options, '/');
     const size_t length = end ? size_t(end - options) : xr_strlen(options);
-    strncpy_s(out.session_name, options, _min(length, sizeof(out.session_name) - 1));
+    strncpy_s(out.session_name, options, std::min(length, sizeof(out.session_name) - 1));
 
     // PASSWORD
     if (strstr(options, "psw="))

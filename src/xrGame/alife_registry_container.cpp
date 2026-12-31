@@ -76,7 +76,7 @@ void CALifeRegistryContainer::Serialize(ISaveObject& Object)
 
         BEGIN_CHUNK(Object,"CGameNewsRegistry")
         {
-            xrCriticalSectionGuard guard(g_gameNewsLock);
+            xrCriticalSectionGuard news_guard(g_gameNewsLock);
             m_game_news.serialize(Object);
         }
 

@@ -29,7 +29,7 @@ private:
     friend class CALifeSimulator;
     friend class CALifeGraphRegistry;
     friend class CALifeSpawnRegistry;
-    friend class CALifeSpawnRegistry;
+    friend class CALifeUpdateManager;
     friend class CLevel;
 
 private:

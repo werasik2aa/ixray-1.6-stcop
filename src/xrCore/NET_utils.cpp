@@ -562,9 +562,13 @@ u64 xr_get_machine_guid()
 {
     char machine_id[64] = {};
 #if defined(_WIN32)
+    HKEY key = nullptr;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Cryptography", 0, KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key) != ERROR_SUCCESS)
+        return 0;
     DWORD size = sizeof(machine_id);
-    if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Cryptography", "MachineGuid",
-            RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, machine_id, &size) != ERROR_SUCCESS)
+    const LSTATUS result = RegGetValueA(key, nullptr, "MachineGuid", RRF_RT_REG_SZ, nullptr, machine_id, &size);
+    RegCloseKey(key);
+    if (result != ERROR_SUCCESS)
         return 0;
 #elif defined(__linux__)
     FILE* file = fopen("/etc/machine-id", "r");

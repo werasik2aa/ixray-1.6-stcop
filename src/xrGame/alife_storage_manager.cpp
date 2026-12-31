@@ -297,7 +297,7 @@ bool CALifeStorageManager::load(IReader* stream, const char* file_name)
             CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(elem.second);
             if (!actor || actor == graph().actor())
                 continue;
-            actor->can_switch_online(false);
+            actor->CSE_ALifeObject::can_switch_online(false);
             actor->s_flags.set(M_SPAWN_OBJECT_LOCAL | M_SPAWN_OBJECT_ASPLAYER, false);
         }
 

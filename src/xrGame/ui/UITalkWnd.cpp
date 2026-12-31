@@ -9,7 +9,7 @@
 #include "../PDA.h"
 #include "../../xrServerEntities/character_info.h"
 #include "../Level.h"
-#include "../xrMessages.h"
+#include "xrMessages.h"
 
 #include "../PhraseDialog.h"
 #include "../PhraseDialogManager.h"

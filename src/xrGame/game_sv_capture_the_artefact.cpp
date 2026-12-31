@@ -413,8 +413,6 @@ void game_sv_CaptureTheArtefact::OnPlayerConnect(ClientID id_who)
 }
 void game_sv_CaptureTheArtefact::OnPlayerConnectFinished(ClientID id_who)
 {
-    inherited::OnPlayerConnectFinished(id_who);
-
     xrClientData* xrCData = m_server->ID_to_client(id_who);
     VERIFY(xrCData && xrCData->ps);
 
@@ -435,7 +433,7 @@ void game_sv_CaptureTheArtefact::OnPlayerConnectFinished(ClientID id_who)
     }
     SpawnPlayer(id_who, "spectator");
 
-    xrCData->net_Ready = true;
+    inherited::OnPlayerConnectFinished(id_who);
 }
 
 void game_sv_CaptureTheArtefact::OnPlayerDisconnect(ClientID id_who, LPSTR Name, ALife::_OBJECT_ID GameID)

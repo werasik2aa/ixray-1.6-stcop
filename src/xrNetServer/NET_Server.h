@@ -258,7 +258,7 @@ public:
 
 
     template<typename SearchPredicate>
-    IClient* FindClient(const SearchPredicate& predicate)
+    IClient* FindClient(SearchPredicate&& predicate)
     {
         xrCriticalSectionGuard guard(csPlayers);
         for (IClient* client : net_players)

@@ -313,7 +313,7 @@ void CCar::net_Import(NET_Packet& P)
 
     if (OnClient())
     {
-        if (!fis_similar(GetfHealth(), health))
+        if (!fsimilar(GetfHealth(), health))
             SetfHealth(health);
         m_fuel = std::clamp(fuel, 0.f, m_fuel_tank);
 

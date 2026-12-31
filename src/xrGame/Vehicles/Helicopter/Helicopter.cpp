@@ -297,7 +297,7 @@ void CHelicopter::net_Save(NET_Packet& P)
     const u32 flags_pos = P.w_tell();
     CPHSkeleton::SaveNetState(P);
 
-    u8 flags = P.B.data[flags_pos] & ~eSaveMask;
+    u8 flags = P.B.data.data()[flags_pos] & ~eSaveMask;
     if (m_dead)
         flags |= eSaveDead;
     if (m_exploded)

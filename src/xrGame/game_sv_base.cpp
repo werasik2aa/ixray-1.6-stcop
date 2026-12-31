@@ -14,6 +14,13 @@
 #include "object_broker.h"
 #include "alife_simulator.h"
 #include "debug_renderer.h"
+#include "inventory_item.h"
+#include "Torch.h"
+#include "nvg.h"
+#include "TacticalFlashLaser.h"
+#include "CustomDevice.h"
+#include "ai/monsters/poltergeist/poltergeist.h"
+#include "ai/monsters/burer/burer.h"
 
 #define MAPROT_LIST_NAME "maprot_list.ltx"
 string_path MAPROT_LIST = "";
@@ -371,6 +378,85 @@ void game_sv_GameState::net_Export_GameTime(NET_Packet& P)
 void game_sv_GameState::OnPlayerConnect(ClientID /**id_who/**/)
 {
 	signal_Syncronize();
+}
+
+void game_sv_GameState::OnPlayerConnectFinished(ClientID id_who)
+{
+    xrClientData* client = m_server->ID_to_client(id_who);
+    if (!client)
+        return;
+
+    client->net_Ready = true;
+    if (client == m_server->GetServerClient())
+        return;
+
+    NET_Packet P;
+    for (u32 i = 0; i < Level().Objects.o_count(); ++i)
+    {
+        CObject* object = Level().Objects.o_get_by_iterator(i);
+        if (!object || !object->getReady() || object->getDestroy())
+            continue;
+
+        if (CInventoryItem* item = object->cast_inventory_item())
+        {
+            if (item->cast_eatable_item())
+            {
+                u_EventGen(P, GE_ITEM_UPDATE_CONDITION, object->ID());
+                P.w_float(item->GetCondition());
+            }
+            else if (CTorch* torch = object->cast_torch())
+            {
+                u_EventGen(P, GE_DEVICE_SWITCH, object->ID());
+                P.w_u8(torch->IsSwitched());
+            }
+            else if (CNVG* nvg = smart_cast<CNVG*>(object))
+            {
+                u_EventGen(P, GE_DEVICE_SWITCH, object->ID());
+                P.w_u8(nvg->IsNvgEnabled());
+            }
+            else if (CTacticalFlashLaser* tactical = smart_cast<CTacticalFlashLaser*>(object))
+            {
+                u_EventGen(P, GE_DEVICE_SWITCH, object->ID());
+                P.w_u8(tactical->LightFlags());
+            }
+            else if (CCustomDevice* device = object->cast_custom_device())
+            {
+                if (!IsGameTypeSingle() || !device->H_Parent() || device->GetState() == CHUDState::eHidden)
+                    continue;
+
+                CSE_Abstract* entity = m_server->ID_to_entity(object->ID());
+                if (!entity || !entity->cast_item_detector())
+                    continue;
+
+                u_EventGen(P, GE_WPN_STATE_CHANGE, object->ID());
+                P.w_u8(device->GetState());
+            }
+            else
+                continue;
+
+            m_server->SendTo(id_who, P, net_flags(true, true));
+            continue;
+        }
+
+        CTelekinesis* telekinesis = nullptr;
+        if (CPoltergeist* poltergeist = smart_cast<CPoltergeist*>(object))
+        {
+            poltergeist->ability()->SyncEffects(id_who);
+            telekinesis = poltergeist;
+        }
+        else if (CBurer* burer = smart_cast<CBurer*>(object))
+        {
+            burer->SyncEffects(id_who);
+            telekinesis = burer;
+        }
+
+        if (!telekinesis)
+            continue;
+
+        for (STelekineticObject* tele : telekinesis->get_tele_objects())
+            if (tele->HasStartedParticles)
+                tele->SyncParticles(id_who, true);
+    }
 }
 
 void game_sv_GameState::OnPlayerDisconnect(ClientID id_who, LPSTR, ALife::_OBJECT_ID)

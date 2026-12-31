@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "NET_Steam.h"
+#include <steam/steam_api.h>
 #include "NET_Server.h"
 #include "NET_Client.h"
-#include <steam/steam_api.h>
 #include <cerrno>
 
 XRNETSERVER_API CSteamManager SteamManager;

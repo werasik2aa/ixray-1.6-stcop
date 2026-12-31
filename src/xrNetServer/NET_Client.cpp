@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "NET_Client.h"
+#include <algorithm>
 
 // -----------------------------------------------------------------------------
 // global
@@ -31,7 +32,7 @@ void IPureClient::ParseConnectionOptions(const char* options, ConnectionOptions&
 {
     const char* end = strchr(options, '/');
     const size_t length = end ? size_t(end - options) : xr_strlen(options);
-    strncpy_s(out.server_name, options, _min(length, sizeof(out.server_name) - 1));
+    strncpy_s(out.server_name, options, std::min(length, sizeof(out.server_name) - 1));
 
     // SERVER PASSWORD
     if (strstr(options, "psw="))
