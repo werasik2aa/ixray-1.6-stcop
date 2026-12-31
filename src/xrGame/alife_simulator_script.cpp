@@ -88,11 +88,11 @@ luabind::object alife_object(const CALifeSimulator *self_, ALife::_OBJECT_ID obj
     if (OnClient())
         return ScriptALifeDetail::NilForScript(state);
 
-    xrServer& server = self_->server();
-    CSE_Abstract* entity = server.ID_to_entity(object_id);
-    if (entity == nullptr && self_->MissingObjectDiagnosticCount++ < 64)
-        Msg("* ALife object lookup: id=%u, entity=%p, registry=%zu, online=%u", object_id, entity, self_->objects().objects().size(), server.GetEntitiesNum());
-    return ScriptALifeDetail::ObjectForScript(state, entity);
+    // Here was loggin, but now's we not log it, just because.
+	// Werasik2aa: No need to log every 64k packet, 
+    // because it will spam in the log useless info now.
+    CSE_Abstract* E = self_->server().ID_to_entity(object_id);
+	return ScriptALifeDetail::ObjectForScript(state, E);
 }
 
 const CALifeObjectRegistry::OBJECT_REGISTRY& alife_objects(const CALifeSimulator* self)
