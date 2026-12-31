@@ -96,7 +96,7 @@ void CLevel::UpdateSVCL()
         const u32 count = Objects.o_count();
         for (u32 start = 0; start < count; )
         {
-            P.w_begin(M_CL_UPDATE_OBJECTS);
+            P.w_begin(M_UPDATE);
             start = Objects.net_Export(P, start, count);
 
             if (P.w_tell() <= sizeof(u16))
@@ -105,17 +105,22 @@ void CLevel::UpdateSVCL()
             u16 type;
             P.r_begin(type);
             Server->Process_update(P, host->ID);
-
-            if (has_guests)
-            {
-                P.read_start();
-                CompressPacket(P);
-                Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
-            }
         }
 
         if (!has_guests)
             return;
+
+        for (u32 start = 0; start < count; )
+        {
+            P.w_begin(M_CL_UPDATE_OBJECTS);
+            start = Objects.net_Export(P, start, count);
+
+            if (P.w_tell() <= sizeof(u16))
+                continue;
+
+            CompressPacket(P);
+            Server->SendBroadcast(host->ID, P, net_flags(false, false, false, true));
+        }
 
         if (server_time - m_dwLastWeatherUpdateTime >= 1000)
         {
