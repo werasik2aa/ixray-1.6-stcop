@@ -28,9 +28,6 @@
 #include "player_hud.h"
 #include "CustomDevice.h"
 #include "WeaponRPG7.h"
-#if USE_OLD_OBJECT_PLANNER
-#include "Legacy/object_handler_planner.h"
-#endif
 #include "../xrScripts/script_callback_ex.h"
 #include "../xrEngine/xr_input.h"
 #include "HUDManager.h"
@@ -2192,24 +2189,8 @@ void CWeaponMagazined::switch2_Idle()
     PlayAnimIdle();
 }
 
-#ifdef DEBUG
-#include "ai/stalker/ai_stalker.h"
-#endif
-
 void CWeaponMagazined::switch2_Fire()
 {
-#if USE_OLD_OBJECT_PLANNER
-    if (!(io && (ii == io->inventory().ActiveItem())))
-    {
-        CAI_Stalker* stalker = H_Parent() != nullptr ? H_Parent()->cast_stalker() : nullptr;
-        if (stalker)
-        {
-            stalker->planner().show();
-            stalker->planner().show_current_world_state();
-            stalker->planner().show_target_world_state();
-        }
-    }
-#endif
 
     SetPending(false);
 

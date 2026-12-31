@@ -12,16 +12,12 @@
 #include "Inventory.h"
 #include "Weapon.h"
 #include "Missile.h"
-#include "ObjectHandlerSpace.h"
 #include "stalker_movement_manager_smart_cover.h"
 #include "EntityCondition.h"
 #include "RbmkObjectHandlerPlanner.h"
 #include "stalker_animation_data.h"
 #include "stalker_animation_manager_impl.h"
 
-#if USE_OLD_OBJECT_PLANNER
-#	include "Legacy/object_handler_planner.h"
-#endif
 
 static shared_str NAME_Fire1 = "Fire1";
 static shared_str NAME_Fire2 = "Fire2";
@@ -126,45 +122,6 @@ MotionID CStalkerAnimationManager::unknown_object_animation(u32 slot, const EBod
     // stalker shortcuts
     const CAI_Stalker& stalker = object();
     const stalker_movement_manager_smart_cover& movement = stalker.movement();
-#if USE_OLD_OBJECT_PLANNER
-    u32 id = stalker.CObjectHandler::planner().current_action_state_id();
-
-    switch (id) {
-    case ObjectHandlerSpace::eWorldOperatorFire1:
-    case ObjectHandlerSpace::eWorldOperatorFire2:
-    case ObjectHandlerSpace::eWorldOperatorAim1:
-    case ObjectHandlerSpace::eWorldOperatorAim2:
-    case ObjectHandlerSpace::eWorldOperatorAimingReady1:
-    case ObjectHandlerSpace::eWorldOperatorAimingReady2:
-    case ObjectHandlerSpace::eWorldOperatorQueueWait1:
-    case ObjectHandlerSpace::eWorldOperatorQueueWait2: {
-        if (standing())
-            return (aim_animation(slot, animation, 0));
-
-        if (eMovementTypeWalk == movement.movement_type()) {
-            if ((body_state == eBodyStateStand) && (slot == 2) && need_look_back())
-                return (animation[13 + m_looking_back - 1].A[1]);
-            else
-                return (aim_animation(slot, animation, 0));
-        }
-
-        if ((body_state == eBodyStateStand) && (slot == 2) && need_look_back())
-            return (animation[13 + m_looking_back - 1].A[0]);
-
-        VERIFY(eMovementTypeRun == movement.movement_type());
-        return (aim_animation(slot, animation, 3));
-    }
-
-    case ObjectHandlerSpace::eWorldOperatorStrapping:
-        return (animation_stand[11].A[0]);
-    case ObjectHandlerSpace::eWorldOperatorUnstrapping:
-        return (animation_stand[12].A[0]);
-    case ObjectHandlerSpace::eWorldOperatorStrapping2Idle:
-        return (animation_stand[11].A[1]);
-    case ObjectHandlerSpace::eWorldOperatorUnstrapping2Idle:
-        return (animation_stand[12].A[1]);
-    }
-#else
     shared_str CurrentStateName = stalker.m_planner->CurrentActionStateName();
 
     if (CurrentStateName == NAME_Fire1 || CurrentStateName == NAME_Fire2 ||
@@ -213,7 +170,6 @@ MotionID CStalkerAnimationManager::unknown_object_animation(u32 slot, const EBod
         return animation_stand[12].A[1];
     }
 
-#endif
 
     if (eMentalStateFree == movement.mental_state())
     {

@@ -1,8 +1,6 @@
 
 #include "StdAfx.h"
-#if !USE_OLD_OBJECT_PLANNER
 #include "ObjectHandler.h"
-#include "ObjectHandlerSpace.h"
 #include "ai_monster_space.h"
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "WeaponMagazined.h"
@@ -212,7 +210,6 @@ bool CObjectHandler::weapon_strapped(CWeapon *weapon) const
         (m_planner->CurrentActionStateName() == NAME_Unstrapping2Idle) ||
         (m_planner->CurrentActionStateName() == NAME_Unstrapping)
     ) {
-//		Msg						( "[%6d][%s] weapon_strapped = %s1", Device->dwTimeGlobal, m_planner->GetOwner()->cName().c_str(), almost_strapped && !m_planner->m_storage.property(ObjectHandlerSpace::eWorldPropertyStrapped2Idle) ? "true" : "false" );
 
         if (!almost_strapped || m_planner->bStrapped2Idle)
             return (false);
@@ -255,7 +252,6 @@ bool CObjectHandler::weapon_unstrapped(CWeapon *weapon) const
         (m_planner->CurrentActionStateName() == NAME_Unstrapping)
         ) {
 
-//		Msg						( "[%6d][%s] weapon_unstrapped = %s1", Device->dwTimeGlobal, m_planner->GetOwner()->cName().c_str(), almost_unstrapped && !m_planner->m_storage.property(ObjectHandlerSpace::eWorldPropertyStrapped2Idle) ? "true" : "false" );
 
         if (!almost_unstrapped || m_planner->bStrapped2Idle)
             return (false);
@@ -313,4 +309,3 @@ bool CObjectHandler::is_weapon_going_to_be_strapped(const CGameObject * object) 
 {
     return m_planner->IsWeaponGoingToBeStrapped(object);
 }
-#endif

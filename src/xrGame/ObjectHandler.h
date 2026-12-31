@@ -1,6 +1,5 @@
 #pragma once
 
-#if !USE_OLD_OBJECT_PLANNER
 #include "InventoryOwner.h"
 #include "graph_engine_space.h"
 #include "ai_monster_space.h"
@@ -83,6 +82,3 @@ IC bool const& CObjectHandler::infinite_ammo() const
 {
     return (m_infinite_ammo);
 }
-#else
-#include "Legacy/object_handler.h"
-#endif

@@ -48,5 +48,3 @@ void LoadCallbackGlobals(bool& flag, const char*& value, const char* section);
 
 #undef min
 #undef max
-
-#define USE_OLD_OBJECT_PLANNER 0

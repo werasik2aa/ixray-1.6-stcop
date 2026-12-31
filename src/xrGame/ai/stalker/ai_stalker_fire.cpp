@@ -32,7 +32,6 @@
 #include "../../agent_member_manager.h"
 #include "../../agent_location_manager.h"
 #include "../../danger_cover_location.h"
-#include "../../ObjectHandlerSpace.h"
 #include "../../visual_memory_manager.h"
 #include "../../Weapon.h"
 #include "ai_stalker_space.h"
@@ -52,12 +51,8 @@
 #include "Legacy/StalkerPlanner/stalker_planner.h"
 #include "../../trajectories.h"
 
-#if USE_OLD_OBJECT_PLANNER
-#include "Legacy/object_handler_planner.h"
-#else
 #include "GOAP/RbmkGoapPlanner.h"
 #include "../../RbmkObjectHandlerPlanner.h"
-#endif
 
 using namespace StalkerSpace;
 
@@ -902,23 +897,6 @@ bool CAI_Stalker::zoom_state() const
 
     if ((movement().movement_type() != eMovementTypeStand) && (movement().body_state() != eBodyStateCrouch) && !movement().path_completed())
         return (false);
-#if USE_OLD_OBJECT_PLANNER
-        switch (CObjectHandler::planner().current_action_state_id()) {
-        case ObjectHandlerSpace::eWorldOperatorAim1 :
-        case ObjectHandlerSpace::eWorldOperatorAim2 :
-        case ObjectHandlerSpace::eWorldOperatorAimingReady1 :
-        case ObjectHandlerSpace::eWorldOperatorAimingReady2 :
-        case ObjectHandlerSpace::eWorldOperatorQueueWait1 :
-        case ObjectHandlerSpace::eWorldOperatorQueueWait2 :
-        case ObjectHandlerSpace::eWorldOperatorFire1 :
-        // we need this 2 operators to prevent fov/range switching
-        case ObjectHandlerSpace::eWorldOperatorReload1 :
-        case ObjectHandlerSpace::eWorldOperatorReload2 :
-        case ObjectHandlerSpace::eWorldOperatorForceReload1 :
-        case ObjectHandlerSpace::eWorldOperatorForceReload2 :
-            return (true);
-    }
-#else
     static shared_str NAME_Fire1 = "Fire1";
     static shared_str NAME_Fire2 = "Fire2";
     static shared_str NAME_Aim1 = "Aim1";
@@ -948,7 +926,6 @@ bool CAI_Stalker::zoom_state() const
     {
         return (true);
     }
-#endif
     return (false);
 }
 

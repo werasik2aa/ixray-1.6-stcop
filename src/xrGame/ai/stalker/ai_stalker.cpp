@@ -35,7 +35,6 @@
 #include "../../detail_path_manager.h"
 #include "../../agent_manager.h"
 #include "../../agent_corpse_manager.h"
-#include "../../ObjectHandlerSpace.h"
 #include "../../memory_manager.h"
 #include "../../sight_manager.h"
 #include "../../ai_object_location.h"
@@ -61,9 +60,6 @@
 #include "smart_cover_animation_planner.h"
 #include "smart_cover_planner_target_selector.h"
 #include "Legacy/StalkerPlanner/stalker_planner.h"
-#if USE_OLD_OBJECT_PLANNER
-#include "Legacy/object_handler_planner.h"
-#endif
 #include "../../../xrEngine/string_table.h"
 
 #ifdef DEBUG
@@ -78,9 +74,7 @@ using namespace StalkerSpace;
 extern int g_AI_inactive_time;
 
 CAI_Stalker::CAI_Stalker():
-#if !USE_OLD_OBJECT_PLANNER
 CObjectHandler(this),
-#endif
     m_sniper_update_rate(false),
     m_sniper_fire_mode(false),
     m_take_items_enabled(true),
@@ -294,11 +288,7 @@ void CAI_Stalker::Die(CObject* who)
         else
             sound().play(eStalkerSoundDie);
     }
-#if USE_OLD_OBJECT_PLANNER
-    m_hammer_is_clutched = m_clutched_hammer_enabled && !CObjectHandler::planner().m_storage.property(ObjectHandlerSpace::eWorldPropertyStrapped) && !::Random.randI(0,2);
-#else
     m_hammer_is_clutched = m_clutched_hammer_enabled && m_planner->bStrapped && !::Random.randI(0,2);
-#endif
     inherited::Die(who);
 
     //запретить использование слотов в инвенторе
@@ -649,11 +639,7 @@ void CAI_Stalker::UpdateCL()
 
         if (OnServer())
         {
-#if USE_OLD_OBJECT_PLANNER
-            if (CObjectHandler::planner().initialized())
-#else
             if (m_planner->GoapPlanner.GetCurrentAction())
-#endif
                 update_object_handler();
         }
 
@@ -734,11 +720,7 @@ void CAI_Stalker::shedule_Update(u32 DT)
     PROF_EVENT("CAI_Stalker::shedule_Update")
         VERIFY2(getEnabled() || PPhysicsShell(), *cName());
 
-#if USE_OLD_OBJECT_PLANNER
-    if (!CObjectHandler::planner().initialized())
-#else
     if (!m_planner->GoapPlanner.GetCurrentAction() && OnServer())
-#endif
     {
         update_object_handler();
     }

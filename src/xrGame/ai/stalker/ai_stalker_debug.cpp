@@ -8,9 +8,6 @@
 
 #include "StdAfx.h"
 #include "pch_script.h"
-#if USE_OLD_OBJECT_PLANNER
-#include "Legacy/object_handler_planner.h"
-#endif
 
 #ifdef DEBUG_DRAW
 #include "ai_stalker.h"
@@ -484,23 +481,6 @@ void CAI_Stalker::debug_text()
     DBG_OutText("%s%sitem to spawn       : %s",indent,indent,item_to_spawn().size() ? *item_to_spawn() : "no item to spawn");
     DBG_OutText("%s%sammo in box to spawn: %d",indent,indent,item_to_spawn().size() ? ammo_in_box_to_spawn() : 0);
 
-#if USE_OLD_OBJECT_PLANNER
-    CWeaponMagazined *weapon = inventory().ActiveItem() != nullptr ? inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
-    if (weapon) {
-        CObjectHandlerPlanner &planner = CObjectHandler::planner();
-        DBG_OutText("%s%squeue size          : %d",indent,indent,weapon->GetQueueSize());
-        DBG_OutText("%s%squeue interval      : %d",
-            indent,
-            indent,
-            planner.action(
-                planner.uid(
-                    weapon->ID(),
-                    ObjectHandlerSpace::eWorldOperatorQueueWait1
-                )
-            ).inertia_time()
-        );
-    }
-#endif
     if (inventory().ActiveItem()) {
         DBG_OutText("%s%sactive item",indent,indent);
         DBG_OutText("%s%s%sobject         : %s",indent,indent,indent,inventory().ActiveItem() ? *inventory().ActiveItem()->object().cName() : "");
@@ -514,13 +494,6 @@ void CAI_Stalker::debug_text()
         }
     }
 
-    string256 temp;
-
-#if USE_OLD_OBJECT_PLANNER
-    const CObjectHandlerPlanner &objects = planner();
-    xr_strconcat(temp,indent,indent);
-    draw_planner(objects,temp,indent,"root");
-#endif
     DBG_TextOutSet(330,up_indent);
 
     // brain
