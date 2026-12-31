@@ -6,8 +6,6 @@
 #include "Actor.h"
 #include "ElectronicsProblemsManager.h"
 
-static bool NeedPermanentSwitch = false;
-
 CFlashlight::~CFlashlight()
 {
     m_bFlashlightStatus = false;
@@ -39,9 +37,9 @@ void CFlashlight::UpdateCL()
         return;
     }
 
-    if (NeedPermanentSwitch)
+    if (m_needPermanentSwitch)
     {
-        NeedPermanentSwitch = false;
+        m_needPermanentSwitch = false;
         m_bFlashlightStatus = !m_bFlashlightStatus;
     }
 
@@ -49,8 +47,7 @@ void CFlashlight::UpdateCL()
 
     if (GetState() != eHidden && status)
     {
-        CObject* control_entity = Level().CurrentControlEntity();
-        CActor* pActor = control_entity != nullptr ? control_entity->cast_actor() : nullptr;
+        CActor* pActor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
 
         float level_electronic_problems = 0.0f;
         if (pActor != nullptr)
@@ -148,8 +145,16 @@ void CFlashlight::OnStateSwitch(u8 state)
     const u8 OldState = GetState();
     inherited::OnStateSwitch(state);
 
+    if (state == eHidden)
+    {
+        m_bFlashlightStatus = false;
+        m_needPermanentSwitch = false;
+    }
+    else if (state == eIdle && OldState == eHidden)
+        m_bFlashlightStatus = true; // Late-join snapshot starts directly at idle.
+
     if ((state == eSprintStart || state == eSprintEnd) && (OldState == eShowing && !m_bFlashlightStatus || OldState == eHiding && m_bFlashlightStatus))
     {
-        NeedPermanentSwitch = true;
+        m_needPermanentSwitch = true;
     }
 }

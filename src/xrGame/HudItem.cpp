@@ -193,8 +193,11 @@ void CHudItem::OnEvent(NET_Packet& P, u16 type)
                 break;
 
             const u8 S = P.r_u8();
-            if (OnClient() && cast_custom_device() && object().H_Parent() == Level().CurrentControlEntity() && GetState() == S)
+            if (OnClient() && cast_custom_device() && GetState() == S)
+            {
+                SetNextState(S);
                 break;
+            }
 
             OnStateSwitch(S);
         }
@@ -288,7 +291,8 @@ void CHudItem::OnStateSwitch(u8 S)
     case ePrepareDetector:
     {
         SetPending(true);
-        PlayHUDMotion(SetCurrentStateAnimation("anm_prepare_detector"), EHudMixType::eMixAll, ePrepareDetector);
+        if (!PlayHUDMotion(SetCurrentStateAnimation("anm_prepare_detector"), EHudMixType::eMixAll, ePrepareDetector) && OnServer())
+            OnAnimationEnd(ePrepareDetector);
 
         if (m_eSoundsFlags.test(ESoundsFlags::sf_prepare_detector))
         {
@@ -347,6 +351,14 @@ void CHudItem::OnAnimationEnd(u8 state)
     }
     case ePrepareDetector:
     {
+        if (OnServer())
+        {
+            if (CActor* actor = object().H_Parent() ? object().H_Parent()->cast_actor() : nullptr)
+            {
+                if (CCustomDevice* device = actor->GetDevice(true); device && device->NeedActivation())
+                    device->SwitchState(eShowing);
+            }
+        }
         SwitchState(eIdle);
         break;
     }
@@ -1355,15 +1367,12 @@ void CHudItem::OnMotionMark(u8 state, const motion_marks& mark)
         }
     }
 
-    if (state == ePrepareDetector && mark.name == "Left")
+    if (OnServer() && state == ePrepareDetector && mark.name == "Left")
     {
         if (CActor* pActor = m_object && m_object->H_Parent() ? m_object->H_Parent()->cast_actor() : nullptr)
         {
-            if (CCustomDevice* dev = pActor->GetDevice(true))
-            {
+            if (CCustomDevice* dev = pActor->GetDevice(true); dev && dev->NeedActivation())
                 dev->SwitchState(eShowing);
-                dev->TurnDetectorInternal(true);
-            }
         }
     }
 

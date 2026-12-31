@@ -60,13 +60,6 @@ CInventoryItem* FindAttached(CInventoryItem* Owner, const shared_str& Bone)
     return nullptr;
 }
 
-bool IsAllowed(CInventoryItem* Owner, const shared_str& Bone, const shared_str& Section)
-{
-    const auto& Bones = Owner->ItemDesc().m_customize_bones;
-    const auto It = Bones.find(Bone);
-    return It != Bones.end() && std::find(It->second.begin(), It->second.end(), Section) != It->second.end();
-}
-
 void SortedBones(CInventoryItem* Item, xr_vector<shared_str>& Result)
 {
     Result.clear();
@@ -106,11 +99,10 @@ bool IsInSubtree(CInventoryItem* Item, CInventoryItem* Root)
     return false;
 }
 
-void SendMove(ALife::_OBJECT_ID From, ALife::_OBJECT_ID To, ALife::_OBJECT_ID What, const char* Bone = "")
+void SendMove(ALife::_OBJECT_ID To, ALife::_OBJECT_ID What, const char* Bone = "")
 {
     NET_Packet P;
-    CGameObject::u_EventGen(P, GE_ATTACHMENT_MOVE, To);
-    P.w_object_id(From);
+    CGameObject::u_EventGen(P, GE_ATTACHMENT_TAKE, To);
     P.w_object_id(What);
     P.w_stringZ(Bone);
     CGameObject::u_EventSend(P);
@@ -298,7 +290,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
         {
             continue;
         }
-        if (!IsAllowed(Placement.Owner, Placement.Bone, Placement.Item->object().cNameSect()))
+        if (!Placement.Owner->ItemDesc().CanAttach(Placement.Bone, Placement.Item->object().cNameSect()))
         {
             continue;
         }
@@ -341,7 +333,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
 
         if (!ParentLeaves || Want)
         {
-            SendMove(Placement.Owner->object_id(), Owner->ID(), Placement.Item->object_id());
+            SendMove(Owner->ID(), Placement.Item->object_id());
         }
         Available.push_back(Placement.Item);
     }
@@ -402,7 +394,7 @@ bool ApplyLayout(ALife::_OBJECT_ID RootId, luabind::object Target)
                 continue;
             }
 
-            SendMove(Owner->ID(), Placement.Owner->object_id(), Placement.Item->object_id(), Placement.Bone.c_str());
+            SendMove(Placement.Owner->object_id(), Placement.Item->object_id(), Placement.Bone.c_str());
             Placed.push_back(Placement.Item);
             UsedSlots.push_back(Key);
             It = Pending.erase(It);
@@ -426,7 +418,7 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
     }
 
     const shared_str Bone = BoneName;
-    if (Owner->AttachRoot() != Root || !IsAllowed(Owner, Bone, Part->object().cNameSect()))
+    if (Owner->AttachRoot() != Root || !Owner->ItemDesc().CanAttach(Bone, Part->object().cNameSect()))
     {
         return false;
     }
@@ -442,15 +434,15 @@ bool Attach(ALife::_OBJECT_ID RootId, ALife::_OBJECT_ID PartId, ALife::_OBJECT_I
         {
             return false;
         }
-        SendMove(Part->m_attach_parent->object_id(), Holder->ID(), Part->object_id());
+        SendMove(Holder->ID(), Part->object_id());
     }
 
     if (CInventoryItem* Occupant = FindAttached(Owner, Bone))
     {
-        SendMove(Owner->object_id(), Holder->ID(), Occupant->object_id());
+        SendMove(Holder->ID(), Occupant->object_id());
     }
 
-    SendMove(Holder->ID(), Owner->object_id(), Part->object_id(), Bone.c_str());
+    SendMove(Owner->object_id(), Part->object_id(), Bone.c_str());
     return true;
 }
 
@@ -463,7 +455,7 @@ bool Detach(ALife::_OBJECT_ID PartId)
         return false;
     }
 
-    SendMove(Part->m_attach_parent->object_id(), Holder->ID(), Part->object_id());
+    SendMove(Holder->ID(), Part->object_id());
     return true;
 }
 

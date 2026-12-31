@@ -170,11 +170,10 @@ namespace
         return IsUTF8(Name.c_str()) ? xr_string(Name.c_str()) : Platform::ANSI_TO_UTF8(Name.c_str());
     }
 
-    void MoveItem(ALife::_OBJECT_ID from, ALife::_OBJECT_ID to, ALife::_OBJECT_ID what, const char* bone = "")
+    void MoveItem(ALife::_OBJECT_ID to, ALife::_OBJECT_ID what, const char* bone = "")
     {
         NET_Packet P;
-        CGameObject::u_EventGen(P, GE_ATTACHMENT_MOVE, to);
-        P.w_object_id(from);
+        CGameObject::u_EventGen(P, GE_ATTACHMENT_TAKE, to);
         P.w_object_id(what);
         P.w_stringZ(bone);
         CGameObject::u_EventSend(P);
@@ -214,12 +213,12 @@ namespace
                 return;
             }
 
-            MoveItem(slot.Owner->object_id(), actor->ID(), slot.Attached->object_id());
+            MoveItem(actor->ID(), slot.Attached->object_id());
         }
 
         if (CInventoryItem* item = FindInInventory(actor, section))
         {
-            MoveItem(actor->ID(), slot.Owner->object_id(), item->object_id(), slot.Bone.c_str());
+            MoveItem(slot.Owner->object_id(), item->object_id(), slot.Bone.c_str());
             return;
         }
 
@@ -265,7 +264,7 @@ namespace
 
             if (slot.Attached && ImGui::Selectable("Detach"))
             {
-                MoveItem(slot.Owner->object_id(), actor->ID(), slot.Attached->object_id());
+                MoveItem(actor->ID(), slot.Attached->object_id());
             }
 
             ImGui::Separator();

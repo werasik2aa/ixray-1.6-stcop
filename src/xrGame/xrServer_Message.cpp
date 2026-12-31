@@ -8,6 +8,7 @@
 #include "eatable_item.h"
 #include "Torch.h"
 #include "nvg.h"
+#include "TacticalFlashLaser.h"
 #include "ai/monsters/poltergeist/poltergeist.h"
 #include "ai/monsters/burer/burer.h"
 #include "game_cl_base.h"
@@ -237,11 +238,12 @@ u32 xrServer::OnMessage(NET_Packet& P, ClientID sender) // Non-Zero means broadc
 
                     CTorch* torch = object->cast_torch();
                     CNVG* nvg = smart_cast<CNVG*>(object);
-                    if (torch || nvg)
+                    CTacticalFlashLaser* tactical = smart_cast<CTacticalFlashLaser*>(object);
+                    if (torch || nvg || tactical)
                     {
                         NET_Packet state;
                         CGameObject::u_EventGen(state, GE_DEVICE_SWITCH, object->ID());
-                        state.w_bool(torch ? torch->IsSwitched() : nvg->IsNvgEnabled());
+                        state.w_u8(tactical ? tactical->LightFlags() : torch ? torch->IsSwitched() : nvg->IsNvgEnabled());
                         SendTo(sender, state, net_flags(true, true));
                     }
 

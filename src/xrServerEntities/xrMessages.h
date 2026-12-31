@@ -180,8 +180,8 @@ enum {
     GE_INPUT_ACTION = 90, // client -> server: u16 action, u8 pressed
     GE_TELEKINESIS_PARTICLES = 91, // server -> client: bool active, particle section
     GE_REPAIR_ITEM_REQUEST = 92, // client -> server: mechanic and item IDs
-    GE_DEVICE_SWITCH = 93, // bool enabled: owner request, server state
-    GE_ATTACHMENT_MOVE = 94, // destination entity, previous owner, item, rail bone
+    GE_DEVICE_SWITCH = 93, // torch/NVG: bool; tactical: flags + request mask, reply flags
+    GE_ATTACHMENT_TAKE = 94, // destination entity, attachment ID, bone
 
     GE_FORCEDWORD = u32(-1)
 };

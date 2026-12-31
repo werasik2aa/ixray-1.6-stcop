@@ -18,6 +18,7 @@
 #include "map_manager.h"
 #include "GametaskManager.h"
 #include "Actor.h"
+#include "CustomDevice.h"
 #include "ui/UIGameCustom.h"
 #include "MainMenu.h"
 #include "pch_script.h"
@@ -295,6 +296,27 @@ void game_sv_Single::OnPlayerConnectFinished(ClientID id_who)
 
     client->ps->SetGameID(client->owner->ID);
     client->net_Ready = true;
+
+    if (client != server().GetServerClient())
+    {
+        for (const auto& [id, entity] : server().GetEntities())
+        {
+            if (!entity || !entity->cast_item_detector())
+                continue;
+
+            CObject* object = Level().Objects.net_Find(id);
+            CInventoryItem* item = object ? object->cast_inventory_item() : nullptr;
+            CCustomDevice* device = item ? item->cast_custom_device() : nullptr;
+            if (!device || device->getDestroy() || !device->H_Parent() ||
+                device->GetState() == CHUDState::eHidden)
+                continue;
+
+            NET_Packet P;
+            CGameObject::u_EventGen(P, GE_WPN_STATE_CHANGE, id);
+            P.w_u8(device->GetState());
+            server().SendTo(id_who, P, net_flags(true, true));
+        }
+    }
 
     if (client != server().GetServerClient() && m_alife_simulator)
     {

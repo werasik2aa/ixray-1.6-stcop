@@ -155,159 +155,60 @@ static bool TestObjectValidOnSvClient(ALife::_OBJECT_ID id)
     return game_object && !object->getDestroy() && !game_object->object_removed();
 }
 
-void xrServer::Process_attachment_move(NET_Packet& P, ClientID sender, u32 timestamp, ALife::_OBJECT_ID destination)
+CSE_ALifeCreatureActor* xrServer::GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden)
 {
-    xrClientData* client = ID_to_client(sender);
-    if (!g_pGameLevel || !SV_Client || !client || (client != SV_Client && (!client->owner || !client->flags.bConnected || !client->net_Ready || !client->net_Accepted)))
-        return;
-    if (P.r_elapsed() < 2 * sizeof(ALife::_OBJECT_ID) + 1 ||
-        P.r_elapsed() > 2 * sizeof(ALife::_OBJECT_ID) + sizeof(string128))
-        return;
-
-    const ALife::_OBJECT_ID fromId = P.r_object_id();
-    const ALife::_OBJECT_ID partId = P.r_object_id();
-    const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-    if (memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
-        return;
-
-    shared_str bone;
-    P.r_stringZ(bone);
-
-    CSE_Abstract* from = ID_to_entity(fromId);
-    CSE_Abstract* to = ID_to_entity(destination);
-    CSE_Abstract* part = ID_to_entity(partId);
-    if (!from || !to || !part || !part->cast_inventory_item() || part->ID_Parent != fromId ||
-        std::find(from->children.begin(), from->children.end(), partId) == from->children.end())
-        return;
-    if (!TestObjectValidOnSvClient(fromId) || !TestObjectValidOnSvClient(destination) || !TestObjectValidOnSvClient(partId))
-        return;
-
-    auto actor_owner = [&](CSE_Abstract* object) -> CSE_ALifeCreatureActor*
+    for (size_t i = 0; entity && entity != forbidden && i < entities.size(); ++i)
     {
-        for (size_t i = 0; object && i < entities.size(); ++i)
-        {
-            if (object == part)
-                return nullptr; // The destination must not be a descendant of the moved item.
-            if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(object))
-                return actor;
-            if (!object->cast_inventory_item())
-                return nullptr;
-            object = ID_to_entity(object->ID_Parent);
-        }
-        return nullptr;
-    };
-
-    CSE_ALifeCreatureActor* actor = actor_owner(from);
-    if (!actor || actor_owner(to) != actor || !actor->g_Alive() || (client != SV_Client && client->owner != actor))
-        return;
-
-    if (to == actor)
-    {
-        if (bone.size())
-            return;
+        if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(entity))
+            return actor;
+        if (!entity->cast_inventory_item())
+            break;
+        entity = ID_to_entity(entity->ID_Parent);
     }
-    else
-    {
-        CObject* object = Level().Objects.net_Find(destination);
-        CInventoryItem* owner = object ? object->cast_inventory_item() : nullptr;
-        if (!owner)
-            return;
-        const auto& bones = owner->ItemDesc().m_customize_bones;
-        const auto slot = bones.find(bone);
-        if (slot == bones.end() || std::find(slot->second.begin(), slot->second.end(), part->s_name) == slot->second.end())
-            return;
-
-        for (const ALife::_OBJECT_ID id : to->children)
-        {
-            CSE_Abstract* child = ID_to_entity(id);
-            CSE_ALifeInventoryItem* item = child ? child->cast_inventory_item() : nullptr;
-            if (child != part && item && item->m_attach_bone == bone)
-                return;
-        }
-    }
-
-    CSE_ALifeInventoryItem* item = part->cast_inventory_item();
-    const shared_str previousBone = item->m_attach_bone;
-    timestamp = Device.dwTimeGlobal;
-
-    NET_Packet reject;
-    reject.w_begin(M_EVENT);
-    reject.w_u32(timestamp);
-    reject.w_u16(GE_OWNERSHIP_REJECT);
-    reject.w_object_id(fromId);
-    reject.w_object_id(partId);
-    if (!Process_event_reject(reject, SV_Client->ID, timestamp, fromId, partId))
-        return;
-
-    auto take_item = [&](CSE_Abstract* parent, const shared_str& rail)
-    {
-        item->m_attach_bone = rail;
-        NET_Packet take;
-        take.w_begin(M_EVENT);
-        take.w_u32(timestamp);
-        take.w_u16(GE_OWNERSHIP_TAKE);
-        take.w_object_id(parent->ID);
-        const u32 payload = take.w_tell();
-        take.w_object_id(partId);
-        if (parent != actor && rail.size())
-            take.w_stringZ(rail.c_str());
-
-        take.r_seek(payload);
-        Process_event_ownership(take, SV_Client->ID, parent->ID);
-        return part->ID_Parent == parent->ID;
-    };
-
-    if (!take_item(to, bone) && !take_item(from, previousBone))
-        item->m_attach_bone = nullptr;
+    return nullptr;
 }
 
 void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced)
 {
+    if (!g_pGameLevel)
+        return;
+
     const ALife::_OBJECT_ID id_entity = P.r_object_id();
     CSE_Abstract* e_parent = ID_to_entity(id_parent);
     CSE_Abstract* e_entity = ID_to_entity(id_entity);
-
-    if (!e_parent || !e_entity || e_parent == e_entity)
+    xrClientData* client = ID_to_client(sender);
+    if (!client || !e_parent || !e_entity || e_parent == e_entity)
     {
         Msg("! Invalid ownership: parent [%u], entity [%u]", id_parent, id_entity);
         return;
     }
 
     if (!TestObjectValidOnSvClient(id_parent) || !TestObjectValidOnSvClient(id_entity))
-    {
-        Msg("! Ownership object is not valid on server: parent [%u], entity [%u]", id_parent, id_entity);
         return;
-    }
 
     if (e_entity->ID_Parent != ALife::INVALID_OBJECT_ID)
         return;
 
-    xrClientData* client = ID_to_client(sender);
-    if (client != SV_Client && e_parent->cast_inventory_item() && (!P.r_eof() || (IsGameTypeSingle() && e_entity->cast_inventory_item())))
-        return; // Modular rail moves must use the validated same-owner transfer.
-
-    if (IsGameTypeSingle() && client != SV_Client && e_parent->owner != client)
-        return;
-
-    CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(e_parent);
-    if (actor && !actor->g_Alive())
-        return;
-
-    // Game allows ownership of entity
-    if (game->OnTouch(id_parent, id_entity, bForced))
+    if (client != SV_Client)
     {
-        // Rebuild parentness
-        e_entity->ID_Parent = id_parent;
-        e_parent->children.push_back(id_entity);
+        if (e_parent->owner != client)
+            return;
 
-        if (bForced)
-        {
-            const u16 Type = GE_OWNERSHIP_TAKE;
-            P.w_seek(sizeof(u16) + sizeof(u32), &Type, sizeof(Type));
-        }
-        // Signal to everyone (including sender)
-        SendBroadcast(BroadcastCID, P, net_flags(true, true, false, true));
+        if (e_parent->cast_inventory_item() && e_entity->cast_inventory_item())
+            return;
     }
+
+    if (!game->OnTouch(id_parent, id_entity, bForced))
+        return;
+
+    e_entity->ID_Parent = id_parent;
+    e_parent->children.push_back(id_entity);
+    if (bForced)
+    {
+        const u16 Type = GE_OWNERSHIP_TAKE;
+        P.w_seek(sizeof(u16) + sizeof(u32), &Type, sizeof(Type));
+    }
+    SendBroadcast(BroadcastCID, P, net_flags(true, true, false, true));
 }
 
 bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message)

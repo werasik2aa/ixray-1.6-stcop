@@ -32,17 +32,7 @@ void CCustomDetector::shedule_Update(u32 dt)
 
     IPowerManager::SetEnabled(m_bWorking);
 
-    // A detector is equipped when it owns a HUD model: the hand slot is one
-    // case, a car mount keeps its own pooled model and is the other. A detector
-    // in the ruck has no HUD item, so its battery is not checked here.
-    bool IsEquipped = false;
-    if (attachable_hud_item* Item = HudItemData())
-    {
-        if (Item->m_parent_hud_item == this)
-        {
-            IsEquipped = true;
-        }
-    }
+    const bool IsEquipped = IsCarMounted() || (m_pInventory && m_pInventory->InSlot(this) && !IsHidden());
 
     if (IsEquipped && IPowerManager::IsAllow())
     {

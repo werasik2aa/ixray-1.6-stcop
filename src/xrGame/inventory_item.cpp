@@ -603,26 +603,37 @@ void CInventoryItem::OnEvent(NET_Packet& P, u16 type)
 
     case GE_OWNERSHIP_TAKE:
     {
-        ALife::_OBJECT_ID id;
-        id = P.r_object_id();
+        const ALife::_OBJECT_ID id = P.r_object_id();
         CObject* O = Level().Objects.net_Find(id);
         CInventoryItem* child = O ? O->cast_inventory_item() : nullptr;
         if (!child)
-            break;
-
-        const bool exactBone = !P.r_eof();
-        if (exactBone)
         {
-            const char* name = reinterpret_cast<const char*>(P.B.data.data() + P.r_tell());
-            if (P.r_elapsed() > sizeof(string128) || memchr(name, 0, P.r_elapsed()) != name + P.r_elapsed() - 1)
-                break;
-            P.r_stringZ(child->m_attach_request);
+            Msg("! GE_OWNERSHIP_TAKE: invalid inventory item [%u] for parent [%u]", id, object_id());
+            break;
         }
 
         O->H_SetParent(m_object);
         m_children[id] = child;
         child->m_attach_parent = this;
-        AttachChild(child, exactBone);
+        AttachChild(child);
+        AttachRoot()->NotifyAttachment(child, true);
+    }break;
+    case GE_ATTACHMENT_TAKE:
+    {
+        const ALife::_OBJECT_ID id = P.r_object_id();
+        CObject* O = Level().Objects.net_Find(id);
+        CInventoryItem* child = O ? O->cast_inventory_item() : nullptr;
+        if (!child)
+        {
+            Msg("! GE_ATTACHMENT_TAKE: invalid inventory item [%u] for parent [%u]", id, object_id());
+            break;
+        }
+
+        P.r_stringZ(child->m_attach_bone);
+        O->H_SetParent(m_object);
+        m_children[id] = child;
+        child->m_attach_parent = this;
+        AttachChild(child, true);
         AttachRoot()->NotifyAttachment(child, true);
     }break;
     case GE_OWNERSHIP_REJECT:
@@ -671,6 +682,9 @@ CInventoryItem* CInventoryItem::GetChild(ALife::_OBJECT_ID id) const
 
 bool CInventoryItem::CanAttachChild(CInventoryItem* child, const shared_str& bone) const
 {
+    if (!ItemDesc().CanAttach(bone, child->object().cNameSect()))
+        return false;
+
     for (const auto& [id, other] : m_children)
     {
         if (other != child && other->m_attach_bone == bone)
@@ -757,6 +771,7 @@ void CInventoryItem::DetachConflicts(CInventoryItem* item)
 void CInventoryItem::AttachChild(CInventoryItem* child, bool exactBone)
 {
     const shared_str& section = child->object().cNameSect();
+    const shared_str requestedBone = child->m_attach_bone;
 
     child->m_attach_bone = nullptr;
     child->m_attach_bone_id = BI_NONE;
@@ -771,27 +786,22 @@ void CInventoryItem::AttachChild(CInventoryItem* child, bool exactBone)
 
     root->DetachConflicts(child);
 
-    const auto& bones = ItemDesc().m_customize_bones;
-    const auto request = child->m_attach_request.size() ? bones.find(child->m_attach_request) : bones.end();
-    const bool use_request = request != bones.end() && std::find(request->second.begin(), request->second.end(), section) != request->second.end() && CanAttachChild(child, request->first);
-    child->m_attach_request = nullptr;
-
-    for (const auto& [bone, sections] : bones)
+    if (CanAttachChild(child, requestedBone))
+        child->m_attach_bone = requestedBone;
+    else if (!exactBone)
     {
-        if (std::find(sections.begin(), sections.end(), section) == sections.end())
+        for (const auto& [bone, sections] : ItemDesc().m_customize_bones)
         {
-            continue;
+            if (CanAttachChild(child, bone))
+            {
+                child->m_attach_bone = bone;
+                break;
+            }
         }
-
-        if (!CanAttachChild(child, bone) || ((exactBone || use_request) && (!use_request || bone != request->first)))
-        {
-            continue;
-        }
-
-        child->m_attach_bone = bone;
-        child->m_attach_bone_id = PKinematics(object().Visual())->LL_BoneID(bone);
-        break;
     }
+
+    if (child->m_attach_bone.size())
+        child->m_attach_bone_id = PKinematics(object().Visual())->LL_BoneID(child->m_attach_bone);
 
     child->UpdateAttachPlacement();
     if (!exactBone || OnClient())
@@ -1263,7 +1273,7 @@ bool CInventoryItem::net_Spawn(CSE_Abstract* DC)
 
     //!!!
     m_fCondition = pSE_InventoryItem->m_fCondition;
-    m_attach_request = pSE_InventoryItem->m_attach_bone;
+    m_attach_bone = pSE_InventoryItem->m_attach_bone;
 
     if (IsGameTypeSingle())
     {

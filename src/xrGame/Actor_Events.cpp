@@ -8,8 +8,6 @@
 #include "GrenadeLauncher.h"
 #include "Inventory.h"
 #include "CustomDevice.h"
-#include "ActorHelmet.h"
-#include "TacticalFlashLaser.h"
 #include "Level.h"
 #include "../xrEngine/xr_level_controller.h"
 #include "FoodItem.h"
@@ -76,22 +74,12 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GE_TRADE_BUY:
     case GE_OWNERSHIP_TAKE:
         {
-            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
-                break;
-
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
             CGameObject* _GO = Obj ? Obj->cast_game_object() : nullptr;
             if (!_GO)
             {
                 Msg("! GE_OWNERSHIP_TAKE: Invalid game object, id = %u", id);
-                break;
-            }
-
-            if (!IsGameTypeSingle() && !g_Alive())
-            {
-                Msg("! WARNING: dead player [%d][%s] can't take items [%d][%s]",
-                    ID(), Name(), _GO->ID(), _GO->cNameSect().c_str());
                 break;
             }
 
@@ -146,9 +134,6 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
     case GE_TRADE_SELL:
     case GE_OWNERSHIP_REJECT:
         {
-            if (P.r_elapsed() < sizeof(ALife::_OBJECT_ID))
-                break;
-
             id = P.r_object_id();
             CObject* Obj = Level().Objects.net_Find(id);
             CGameObject* GO = Obj ? Obj->cast_game_object() : nullptr;
@@ -263,28 +248,8 @@ void CActor::OnEvent(NET_Packet& P, u16 type)
                     g_PerformDrop();
                 break;
             case kTORCH:
-                if (!inventory().Action(cmd, flags) && (flags & CMD_START))
-                {
-                    // CTorch gets its explicit state through GE_DEVICE_SWITCH.
-                    if (CHelmet* helmet = GetHelmet())
-                    {
-                        const bool target = !HeadLightsActive();
-                        for (CTacticalFlashLaser* light : helmet->m_lights)
-                        {
-                            light->SwitchTorch(target);
-                            light->SwitchLaser(target);
-                        }
-                    }
-                }
-                break;
-            case kDETECTOR:
-                if (!inventory().Action(cmd, flags) && (flags & CMD_START))
-                {
-                    CInventoryItem* item = inventory().ItemFromSlot(DEVICE_SLOT);
-                    if (CCustomDevice* device = item ? item->cast_custom_device() : nullptr)
-                        device->ToggleDetector(inventory().ActiveItem() != nullptr, true);
-                }
-                break;
+                inventory().Action(cmd, flags);
+                break; // Head and modular lights use GE_DEVICE_SWITCH.
             }
         }
         break;

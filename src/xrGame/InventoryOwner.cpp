@@ -567,7 +567,7 @@ float CInventoryOwner::MaxCarryWeight() const
 
 void CInventoryOwner::spawn_supplies()
 {
-    if (cast_base_monster() != nullptr)
+    if (OnClient() || cast_base_monster() != nullptr)
     {
         return;
     }
@@ -867,6 +867,9 @@ bool CInventoryOwner::AllowItemToTrade(CInventoryItem const* item, const SInvIte
 
 void CInventoryOwner::set_money(u32 amount, bool bSendEvent)
 {
+    if (OnClient() && bSendEvent)
+        return;
+
     if (InfinitiveMoney())
     {
         m_money = std::max(m_money, amount);

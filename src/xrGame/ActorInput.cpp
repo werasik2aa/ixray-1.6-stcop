@@ -2306,8 +2306,7 @@ void CActor::ToggleHeadLights()
     {
         for (CTacticalFlashLaser* light : helmet->m_lights)
         {
-            light->SwitchTorch(target);
-            light->SwitchLaser(target);
+            light->SwitchLights(target, target);
         }
     }
 

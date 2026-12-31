@@ -237,7 +237,6 @@ public:
     CInventoryItem* m_attach_parent = nullptr;
     u16 m_attach_bone_id = BI_NONE;
     shared_str m_attach_bone;
-    shared_str m_attach_request;
     Fmatrix m_attach_offset = Fidentity;
     Fmatrix m_attach_hud_offset = Fidentity;
     u16 m_attach_hud_bone_id = BI_NONE;

@@ -11,6 +11,7 @@ using NetworkServer = IPureServer;
 #include "ScriptEvents.h"
 
 class CSE_Abstract;
+class CSE_ALifeCreatureActor;
 class CALifeObjectRegistry;
 class CLevel;
 constexpr u32 NET_Latency = 50; // time in (ms)
@@ -132,8 +133,8 @@ public:
     CSE_Abstract* Process_spawn(NET_Packet& P, ClientID sender, CSE_Abstract* existingEntity = nullptr);
     void Process_update(NET_Packet& P, ClientID sender);
     void Process_event(NET_Packet& P, ClientID sender);
+    CSE_ALifeCreatureActor* GetActorOwner(CSE_Abstract* entity, CSE_Abstract* forbidden = nullptr);
     void Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_OBJECT_ID id_parent, bool bForced = false);
-    void Process_attachment_move(NET_Packet& P, ClientID sender, u32 timestamp, ALife::_OBJECT_ID destination);
     bool Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);
     void Process_event_destroy(NET_Packet& P, ClientID sender, u32 time, ALife::_OBJECT_ID ID, NET_Packet* pEPack);
     void Process_event_activate(NET_Packet& P, const ClientID sender, const u32 time, const ALife::_OBJECT_ID id_parent, const ALife::_OBJECT_ID id_entity, bool send_message = true);

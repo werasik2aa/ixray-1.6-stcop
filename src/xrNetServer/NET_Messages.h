@@ -19,7 +19,7 @@ static_assert(NET_SEND_NO_DELAY == k_nSteamNetworkingSend_NoDelay);
 #pragma pack(push,1)
 
 // Increment whenever an incompatible engine network format is introduced.
-constexpr u32 NET_ENGINE_VERSION = 0x41540009;
+constexpr u32 NET_ENGINE_VERSION = 0x4154000A;
 
 #ifdef XR_MP_BUILD
 inline bool IsTrustedLANAddress(const SteamNetworkingIPAddr& address)

@@ -8,6 +8,7 @@
 #include "Missile.h"
 #include "Vehicles/Car/Car.h"
 #include "Flashlight.h"
+#include "xrServer.h"
 
 CCustomDevice::~CCustomDevice()
 {
@@ -173,7 +174,8 @@ void CCustomDevice::HideDetector(bool bFastMode, bool force)
     }
 
     const CHUDState::EHudStates CurrentState = (CHUDState::EHudStates)GetState();
-    const bool bClimb = Actor()->GetMovementState(eReal) & ACTOR_DEFS::EMoveCommand::mcClimb;
+    const CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    const bool bClimb = actor && (actor->GetMovementState(eReal) & mcClimb);
 
     if (bClimb && CurrentState == CHUDState::EHudStates::eShowing)
     {
@@ -189,8 +191,8 @@ void CCustomDevice::HideDetector(bool bFastMode, bool force)
 
 void CCustomDevice::ShowDetector(bool bFastMode)
 {
-    CActor* actor = Actor();
-    if (actor != nullptr && actor->Holder() != nullptr && H_Parent() == actor)
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (actor && actor->Holder())
     {
         return;
     }
@@ -203,8 +205,20 @@ void CCustomDevice::ShowDetector(bool bFastMode)
 
 void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
 {
+    if (!m_pInventory)
+        return;
+
     m_bNeedActivation = false;
     m_bFastAnimMode = bFastMode;
+
+    if (OnClient())
+    {
+        if (GetState() == eHidden)
+            SwitchState(eShowing);
+        else if (GetState() != eHiding && GetState() != eShowing && !m_bIsZoomed)
+            SwitchState(eHiding);
+        return;
+    }
 
     if (GetState() == eHidden)
     {
@@ -228,24 +242,8 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
         {
             if (slot_to_activate != NO_ACTIVE_SLOT)
             {
-                if (OnServer())
-                {
-                    // Пытаемся достать допустимый предмет: нож, оружие или тп
-                    // при этом будет спрятано текущее оружие
-                    m_pInventory->Activate(slot_to_activate);
-                }
-                else
-                {
-                    if (H_Parent() && H_Parent() == Level().CurrentViewEntity())
-                    {
-                        NET_Packet P;
-                        CGameObject::u_EventGen(P, GEG_PLAYER_ACTIVATE_SLOT, H_Parent()->ID());
-                        P.w_u16(slot_to_activate);
-                        CGameObject::u_EventSend(P);
-                    }
-                }
                 m_pInventory->Activate(slot_to_activate);
-                m_bNeedActivation = true;
+                m_bNeedActivation = m_pInventory->GetNextActiveSlot() == slot_to_activate;
 
                 if (CInventoryItem* PItemFromSlot = m_pInventory->ItemFromSlot(slot_to_activate))
                 {
@@ -261,13 +259,13 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
                 {
                     if (itm->GetState() == CHUDState::eIdle || !itm->IsPending())
                     {
+                        m_bNeedActivation = true;
                         itm->SwitchState(CHUDState::ePrepareDetector);
                     }
                 }
                 else
                 {
                     SwitchState(eShowing);
-                    TurnDetectorInternal(true);
 
                     if (itm != nullptr && itm->bDisablePrepareAnimation)
                     {
@@ -285,17 +283,91 @@ void CCustomDevice::ToggleDetector(bool bFastMode, bool switching)
 
 void CCustomDevice::SwitchState(u8 S)
 {
+    if (GetNextState() == S)
+        return;
+
     if (OnServer())
     {
+        if (S == eShowing)
+        {
+            CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+            if (!actor || !actor->g_Alive() || actor->Holder() || actor->IsTalking() ||
+                (actor->GetMovementState(eReal) & mcClimb) || !m_pInventory ||
+                m_pInventory->ItemFromSlot(DEVICE_SLOT) != this)
+                return;
+        }
+
         inherited::SwitchState(S);
         return;
     }
 
-    if (OnClient() && H_Parent() == Level().CurrentControlEntity())
+    if (!H_Parent() || H_Parent() != Level().CurrentControlEntity())
+        return;
+
+    if (S == eShowing || S == eHiding || S == eHidden)
+    {
+        // Visibility is authoritative; only the holder requests a transition.
+        NET_Packet P;
+        u_EventGen(P, GE_WPN_STATE_CHANGE, ID());
+        P.w_u8(S);
+        u_EventSend(P);
+        SetNextState(S);
+        if (S == eHidden)
+            OnStateSwitch(S);
+    }
+    else
     {
         SetNextState(S);
         OnStateSwitch(S);
     }
+}
+
+void CCustomDevice::OnEvent(NET_Packet& P, u16 type)
+{
+    if (type == GE_WPN_STATE_CHANGE && OnServer() &&
+        P.r_elapsed() == sizeof(u8) + sizeof(ALife::_OBJECT_ID))
+    {
+        const u8 state = P.r_u8();
+        const ALife::_OBJECT_ID owner_id = P.r_object_id();
+        CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+        if (!actor || actor->ID() != owner_id || !Level().Server || actor->GetNetID() == u32(-1))
+            return;
+
+        if (actor->g_Alive() && m_pInventory && m_pInventory->ItemFromSlot(DEVICE_SLOT) == this && !IsCarMounted())
+        {
+            if (state == eShowing && GetState() == eHidden && GetNextState() == eHidden &&
+                !(actor->GetMovementState(eReal) & mcClimb) && !actor->IsTalking() && !actor->Holder())
+            {
+                ToggleDetector(m_pInventory->ActiveItem() != nullptr, true);
+                CInventoryItem* active = m_pInventory->ActiveItem();
+                CHudItem* hud = active ? active->cast_hud_item() : nullptr;
+                if (GetNextState() == eShowing || m_bNeedActivation ||
+                    (hud && hud->GetNextState() == ePrepareDetector))
+                    return;
+            }
+            else if (state == eHiding || state == eHidden)
+            {
+                m_bNeedActivation = false;
+                if (GetState() != eHidden || GetNextState() != eHidden)
+                {
+                    if (state == eHiding)
+                        HideDetector(true, true);
+                    else
+                        SwitchState(eHidden);
+                    return;
+                }
+            }
+        }
+
+        // Reply with the actual state if the request was rejected or already satisfied.
+        NET_Packet reply;
+        u_EventGen(reply, GE_WPN_STATE_CHANGE, ID());
+        reply.w_u8(GetNextState());
+        Level().Server->SendTo(ClientID(actor->GetNetID()), reply, net_flags(true, true));
+        return;
+    }
+
+    inherited::OnEvent(P, type);
 }
 
 void CCustomDevice::ShowingCallback(CBlend* B)
@@ -313,7 +385,9 @@ void CCustomDevice::switch_device()
 {
     CObject* control_entity = Level().CurrentControlEntity();
     CActor* actor = control_entity != nullptr ? control_entity->cast_actor() : nullptr;
-    if (actor != nullptr && actor->Holder() != nullptr && H_Parent() == actor)
+    if (!actor || H_Parent() != actor || !m_pInventory)
+        return;
+    if (actor->Holder())
     {
         return;
     }
@@ -371,26 +445,44 @@ bool CCustomDevice::need_renderable()
 void CCustomDevice::OnStateSwitch(u8 S)
 {
     const bool AfterThrow = GetState() == eHandThrowEnd;
+    const bool was_hidden = GetState() == eHidden;
     inherited::OnStateSwitch(S);
+
+    if (was_hidden && S != eHidden && S != eHiding && H_Parent())
+    {
+        TurnDetectorInternal(true);
+        enable(true);
+        if (!IsCarMounted() && g_player_hud && H_Parent()->IsFocused() && !CHudItem::HudItemData())
+            g_player_hud->attach_item(this);
+    }
 
     switch (S)
     {
     case eShowing:
     {
-        if (CObject* parent = H_Parent(); g_player_hud && parent && parent->IsFocused())
-            g_player_hud->attach_item(this);
-
-        m_sounds.PlaySound("sndShow", Fvector().set(0, 0, 0), this, true, false);
-        PlayHUDMotion(m_bFastAnimMode ? "anm_show_fast" : "anm_show", EHudMixType::eNoMix, S);
+        m_bNeedActivation = false;
+        m_sounds.PlaySound("sndShow", Position(), this, GetHUDSoundMode(), false);
         SetPending(true);
+        if (!PlayHUDMotion(m_bFastAnimMode ? "anm_show_fast" : "anm_show", EHudMixType::eNoMix, S) && OnServer())
+            SwitchState(eIdle);
     }break;
     case eHiding:
     {
-        m_sounds.PlaySound("sndHide", Fvector().set(0, 0, 0), this, true, false);
-        PlayHUDMotion(m_bFastAnimMode ? "anm_hide_fast" : "anm_hide", EHudMixType::eMixAll, S);
+        m_sounds.PlaySound("sndHide", Position(), this, GetHUDSoundMode(), false);
         SetPending(true);
+        if (!PlayHUDMotion(m_bFastAnimMode ? "anm_hide_fast" : "anm_hide", EHudMixType::eMixAll, S) && OnServer())
+            SwitchState(eHidden);
         PlayWpnFinishDetector();
     }break;
+    case eHidden:
+        SetPending(false);
+        TurnDetectorInternal(false);
+        enable(false);
+        StopCurrentAnimWithoutCallback();
+        if (g_player_hud && CHudItem::HudItemData())
+            g_player_hud->detach_item(this);
+        m_bIsZoomed = false;
+        break;
     case eIdle:
     {
         SetPending(AfterThrow);
@@ -643,16 +735,13 @@ void CCustomDevice::OnAnimationEnd(u8 state)
     case eHandLightMisfire:
     case eHandFiremode:
     {
-        SwitchState(eIdle);
+        if (state != eShowing || OnServer())
+            SwitchState(eIdle);
     } break;
     case eHiding:
     {
-        SwitchState(eHidden);
-        TurnDetectorInternal(false);
-        if (CHudItem::HudItemData())
-            g_player_hud->detach_item(this);
-
-        m_bIsZoomed = false;
+        if (OnServer())
+            SwitchState(eHidden);
     } break;
     case eHandThrowStart:
     {
@@ -764,77 +853,53 @@ void CCustomDevice::UpdateHudAdditonal(Fmatrix& trans)
 
 void CCustomDevice::UpdateVisibility()
 {
-    //check visibility
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (!actor || !m_pInventory || m_pInventory->ItemFromSlot(DEVICE_SLOT) != this || IsCarMounted())
+        return;
 
-    if (!m_pInventory)
+    const bool local_hud = g_player_hud && actor == Level().CurrentControlEntity();
+    if (local_hud && m_bNeedActivation && actor->HudAnimator() && actor->HudAnimator()->IsAnyAnimatorActive())
     {
+        m_bNeedActivation = false;
         return;
     }
 
-    if (!Actor())
+    CInventoryItem* active = m_pInventory->ActiveItem();
+    CHudItem* parent_hud_item = active ? active->cast_hud_item() : nullptr;
+    if (local_hud)
     {
-        return;
+        attachable_hud_item* hud = g_player_hud->attached_item(0);
+        parent_hud_item = hud ? hud->m_parent_hud_item : nullptr;
     }
 
-    if (IsCarMounted())
-    {
-        return;
-    }
-
-    if (m_bNeedActivation)
-    {
-        CActor* actor = Level().CurrentControlEntity()->cast_actor();
-        if (actor && actor->HudAnimator() != nullptr && actor->HudAnimator()->IsAnyAnimatorActive())
-        {
-            m_bNeedActivation = false;
-            return;
-        }
-    }
-
-    if ((g_player_hud->attached_item(0) == nullptr || g_player_hud->attached_item(0)->m_parent_hud_item->cast_missile() == nullptr) && GetState() >= EDeviceStates::eHandThrowStart && GetState() <= EDeviceStates::eHandThrowEnd)
-    {
+    if ((!parent_hud_item || !parent_hud_item->cast_missile()) &&
+        GetState() >= eHandThrowStart && GetState() <= eHandThrowEnd)
         SwitchState(eIdle);
-    }
 
-    attachable_hud_item* i0 = g_player_hud->attached_item(0);
-    CHudItem* parent_hud_item = i0 != nullptr ? i0->m_parent_hud_item : nullptr;
-
-    if (parent_hud_item != nullptr && HudItemData() != nullptr)
+    const bool blocked = (actor->GetMovementState(eReal) & mcClimb) != 0 || actor->IsTalking();
+    if (!IsHidden())
     {
-        bool bClimborTalking = ((Actor()->GetMovementState(eReal) & mcClimb) != 0 || Actor()->IsTalking());
-        if (bClimborTalking)
+        if (blocked)
         {
             HideDetector(true);
             m_bNeedActivation = true;
         }
-        else
+        else if (CWeapon* wpn = parent_hud_item ? parent_hud_item->cast_weapon() : nullptr)
         {
-            if (CWeapon* wpn = parent_hud_item != nullptr ? parent_hud_item->cast_weapon() : nullptr)
+            const u8 WState = wpn->GetNextState();
+            const bool WpnIsEmpty = wpn->GetAmmoElapsed() + wpn->GetAmmoChamberElapsed() == 0;
+            if (wpn->IsZoomed() && !m_eAnimationsFlags.test(EAnimationsFlags::af_aim_in_out) ||
+                WState == CWeapon::eReload || WState == CWeapon::eSwitch || WState == CWeapon::eSwitchMode && WpnIsEmpty)
             {
-                const u8 WState = wpn->GetNextState();
-                const bool WpnIsEmpty = wpn->GetAmmoElapsed() + wpn->GetAmmoChamberElapsed() == 0;
-
-                if (wpn->IsZoomed() && !m_eAnimationsFlags.test(EAnimationsFlags::af_aim_in_out) || WState == CWeapon::eReload || WState == CWeapon::eSwitch || WState == CWeapon::eSwitchMode && WpnIsEmpty)
-                {
-                    HideDetector(true);
-                    m_bNeedActivation = true;
-                }
+                HideDetector(true);
+                m_bNeedActivation = true;
             }
         }
     }
-    else if (m_bNeedActivation)
-    {
-        bool bClimborTalking = ((Actor()->GetMovementState(eReal) & mcClimb) != 0 || Actor()->IsTalking());
-        if (!bClimborTalking)
-        {
-            bool bChecked = parent_hud_item == nullptr || CheckCompatibilityInt(parent_hud_item, 0);
-
-            if (bChecked)
-            {
-                ShowDetector(true);
-            }
-        }
-    }
+    else if (m_bNeedActivation && !blocked &&
+        (!parent_hud_item || (parent_hud_item->GetState() != ePrepareDetector &&
+            parent_hud_item->GetNextState() != ePrepareDetector && CheckCompatibilityInt(parent_hud_item, nullptr))))
+        ShowDetector(true);
 }
 
 extern u32 hud_adj_mode;
@@ -845,12 +910,18 @@ void CCustomDevice::UpdateCL()
 
     inherited::UpdateCL();
 
-    if (H_Parent() != Level().CurrentEntity())
+    CActor* actor = H_Parent() ? H_Parent()->cast_actor() : nullptr;
+    if (!actor)
+        return;
+
+    if (OnServer() && actor != Level().CurrentControlEntity())
     {
+        UpdateVisibility();
         return;
     }
 
-    enable(!IsHidden());
+    if (actor != Level().CurrentEntity())
+        return;
 
     /* TODO: Drombeys to Rawlik: Let's redo it in the gunslinger branch
     if (HudAnimationExist("anm_bore") && AllowBore())
@@ -916,7 +987,10 @@ void CCustomDevice::OnH_B_Independent(bool just_before_destroy)
     }
 
     inherited::OnH_B_Independent(just_before_destroy);
-    SwitchState(eHidden);
+    if (OnServer())
+        SwitchState(eHidden);
+    else
+        OnStateSwitch(eHidden);
     m_bIsZoomed = false;
 }
 
@@ -934,7 +1008,10 @@ void CCustomDevice::OnMoveToRuck(const SInvItemPlace& prev)
 
     if (prev.type == eItemPlaceSlot)
     {
-        SwitchState(eHidden);
+        if (OnServer())
+            SwitchState(eHidden);
+        else
+            OnStateSwitch(eHidden);
         m_bNeedActivation = false;
         m_bIsZoomed = false;
     }

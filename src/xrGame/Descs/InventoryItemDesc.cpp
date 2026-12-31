@@ -224,6 +224,12 @@ static bool WriteAttachmentPlacements(const char* Path, const nlohmann::ordered_
     return true;
 }
 
+bool SInventoryItemDesc::CanAttach(const shared_str& Bone, const shared_str& Section) const
+{
+    const auto It = m_customize_bones.find(Bone);
+    return It != m_customize_bones.end() && std::find(It->second.begin(), It->second.end(), Section) != It->second.end();
+}
+
 shared_str SInventoryItemDesc::SaveHudAimZOffset(const shared_str& Section, const shared_str& Sight, float Offset)
 {
     string_path Name, Source, Output;

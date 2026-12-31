@@ -26,6 +26,8 @@
 #include "InventoryOwner.h"
 #include "Actor.h"
 #include "Inventory.h"
+#include "inventory_item.h"
+#include "HudItem.h"
 
 #include "ui/UIInventoryUtilities.h"
 
@@ -98,16 +100,27 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
     {
         case GE_DEVICE_SWITCH:
         {
-            if (!receiver || !SV_Client || !g_pGameLevel || P.r_elapsed() != sizeof(u8))
+            if (!receiver || !SV_Client || !g_pGameLevel)
                 break;
 
             CSE_ALifeItemTorch* torch = smart_cast<CSE_ALifeItemTorch*>(receiver);
-            if (!torch && receiver->m_tClassID != CLSID_IITEM_NIGHT_VISION)
+            const bool tactical = receiver->m_tClassID == TEXT2CLSID("W_FL_LS");
+            if (!torch && !tactical && receiver->m_tClassID != CLSID_IITEM_NIGHT_VISION)
+                break;
+
+            if (P.r_elapsed() != (tactical && !fromHost ? 2 * sizeof(u8) : sizeof(u8)))
                 break;
 
             const u8 enabled = P.r_u8();
-            if (enabled > 1)
+            if (enabled > (tactical ? 3 : 1))
                 break;
+
+            if (tactical && !fromHost)
+            {
+                const u8 mask = P.r_u8();
+                if (!mask || mask > 3 || (enabled & ~mask))
+                    break;
+            }
 
             if (fromHost)
             {
@@ -120,8 +133,10 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
 
             xrClientData* client = ID_to_client(sender);
             if (!client || !client->net_Ready || !client->net_Accepted || !client->flags.bConnected ||
-                !client->owner || !smart_cast<CSE_ALifeCreatureActor*>(client->owner) ||
-                receiver->ID_Parent != client->owner->ID)
+                !client->owner || !smart_cast<CSE_ALifeCreatureActor*>(client->owner))
+                break;
+
+            if (tactical ? GetActorOwner(receiver) != client->owner : receiver->ID_Parent != client->owner->ID)
                 break;
 
             // The game thread owns the inventory, light and camera effect.
@@ -163,9 +178,32 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
         }
         break;
         case GE_WPN_STATE_CHANGE:
+        {
             if (fromHost)
+            {
                 SendBroadcast(BroadcastCID, P, MODE);
+                break;
+            }
+
+            if (!receiver || !receiver->cast_item_detector() || !SV_Client || !g_pGameLevel ||
+                P.r_elapsed() != sizeof(u8))
+                break;
+
+            xrClientData* client = ID_to_client(sender);
+            if (!client || !client->flags.bConnected || !client->net_Ready || !client->net_Accepted ||
+                !client->owner || !smart_cast<CSE_ALifeCreatureActor*>(client->owner) ||
+                receiver->ID_Parent != client->owner->ID)
+                break;
+
+            const u8 state = P.r_u8();
+            if (state != CHUDState::eShowing && state != CHUDState::eHiding && state != CHUDState::eHidden)
+                break;
+
+            // The game thread verifies the actual equipped device and changes its HUD state.
+            P.w_object_id(client->owner->ID);
+            Level().OnMessage(P.B.data.data(), P.B.data.size());
             break;
+        }
         case GE_INFO_TRANSFER:
         {
             if (!receiver || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + 2 * sizeof(u8))
@@ -370,6 +408,11 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             if (!CL || (CL != SV_Client && (!CL->net_Accepted ||
                 (type != GE_TRADE_BUY && receiver->owner != CL))))
                 break;
+            if (CL != SV_Client && type != GE_TRADE_BUY)
+            {
+                if (CSE_ALifeCreatureActor* actor = smart_cast<CSE_ALifeCreatureActor*>(receiver); actor && !actor->g_Alive())
+                    break;
+            }
             if (IsGameTypeSingle() && type == GE_TRADE_BUY && CL != SV_Client && CL->owner != receiver)
             {
                 CSE_ALifeCreatureAbstract* creature = smart_cast<CSE_ALifeCreatureAbstract*>(receiver);
@@ -563,9 +606,85 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             VERIFY(verify_entities());
         }
         break;
-        case GE_ATTACHMENT_MOVE:
-            Process_attachment_move(P, sender, timestamp, destination);
-            break;
+        case GE_ATTACHMENT_TAKE:
+        {
+            if (!SV_Client || !g_pGameLevel || !receiver || P.r_elapsed() < sizeof(ALife::_OBJECT_ID) + sizeof(char))
+                break;
+            xrClientData* CL = ID_to_client(sender);
+            if (!CL || (CL != SV_Client && (!CL->flags.bConnected || !CL->net_Ready || !CL->net_Accepted)))
+                break;
+
+            const ALife::_OBJECT_ID id = P.r_object_id();
+            shared_str bone;
+            P.r_stringZ(bone);
+            CSE_Abstract* part = ID_to_entity(id);
+            CSE_ALifeInventoryItem* item = part ? part->cast_inventory_item() : nullptr;
+            if (!item)
+                break;
+
+            CSE_Abstract* from = ID_to_entity(part->ID_Parent);
+            CSE_ALifeCreatureActor* actor = GetActorOwner(from, part);
+            if (!actor || !actor->g_Alive() || GetActorOwner(receiver, part) != actor ||
+                (CL != SV_Client && CL->owner != actor))
+                break;
+            if (!TestObjectValidOnSvClient(from->ID) || !TestObjectValidOnSvClient(destination) || !TestObjectValidOnSvClient(id))
+                break;
+
+            if (receiver == actor)
+            {
+                if (bone.size())
+                    break;
+            }
+            else
+            {
+                CObject* object = Level().Objects.net_Find(destination);
+                CInventoryItem* owner = object ? object->cast_inventory_item() : nullptr;
+                if (!owner)
+                    break;
+                if (!owner->ItemDesc().CanAttach(bone, part->s_name))
+                    break;
+
+                bool occupied = false;
+                for (ALife::_OBJECT_ID child_id : receiver->children)
+                {
+                    CSE_Abstract* child = ID_to_entity(child_id);
+                    CSE_ALifeInventoryItem* attached = child ? child->cast_inventory_item() : nullptr;
+                    if (child != part && attached && attached->m_attach_bone == bone)
+                    {
+                        occupied = true;
+                        break;
+                    }
+                }
+                if (occupied)
+                    break;
+            }
+
+            const shared_str previousBone = from == actor ? shared_str() : item->m_attach_bone;
+            NET_Packet reject;
+            game->u_EventGen(reject, GE_OWNERSHIP_REJECT, from->ID);
+            reject.w_object_id(id);
+            if (!Process_event_reject(reject, SV_Client->ID, Device.dwTimeGlobal, from->ID, id))
+                break;
+
+            // If the game refuses the new parent, restore the previous attachment.
+            for (CSE_Abstract* parent : {receiver, from})
+            {
+                item->m_attach_bone = bone;
+                game->u_EventGen(P, bone.size() ? GE_ATTACHMENT_TAKE : GE_OWNERSHIP_TAKE, parent->ID);
+                const u32 pos = P.w_tell();
+                P.w_object_id(id);
+                if (bone.size())
+                    P.w_stringZ(bone.c_str());
+                P.r_seek(pos);
+                Process_event_ownership(P, SV_Client->ID, parent->ID);
+                if (part->ID_Parent == parent->ID)
+                    break;
+                bone = previousBone;
+            }
+            if (part->ID_Parent == ALife::INVALID_OBJECT_ID)
+                item->m_attach_bone = nullptr;
+        }
+        break;
         case GE_ADDON_ATTACH:
         case GE_ADDON_DETACH:
         {

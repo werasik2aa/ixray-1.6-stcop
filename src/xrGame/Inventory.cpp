@@ -1011,11 +1011,7 @@ bool CInventory::Action(u16 cmd, u32 flags)
         }break;
 
         case kDETECTOR:
-        {
-            if (flags & CMD_START)
-                SendActionEvent(cmd, flags);
-            break;
-        }
+            break; // The device requests its visibility through GE_WPN_STATE_CHANGE.
         case kWPN_NEXT:
         case kWPN_RELOAD:
         case kWPN_FIRE:
@@ -1025,7 +1021,6 @@ bool CInventory::Action(u16 cmd, u32 flags)
         case kWPN_ZOOM:
         case kWPN_ZOOM_ALTER:
         case kTORCH:
-        case kNIGHT_VISION:
         {
             SendActionEvent(cmd, flags);
         }break;

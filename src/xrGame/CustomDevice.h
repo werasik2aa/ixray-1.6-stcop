@@ -66,6 +66,7 @@ public:
     virtual void OnMoveToRuck(const SInvItemPlace& prev) override;
     void ShowingCallback(CBlend* B);
     virtual void OnStateSwitch(u8 S) override;
+    virtual void OnEvent(NET_Packet& P, u16 type) override;
     virtual void OnAnimationEnd(u8 state) override;
     virtual void UpdateXForm() override;
     virtual void SwitchState(u8 S) final;
