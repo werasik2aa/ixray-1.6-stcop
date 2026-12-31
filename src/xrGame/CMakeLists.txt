@@ -7,7 +7,11 @@ file(GLOB_RECURSE XGM_SOURCE_ALL_FILES CONFIGURE_DEPENDS
 	"*.cxx"
 	"*.c"
 	"*.h"
-	"../xrServerEntities/*.*"
+	"*.hpp"
+	"*.inl"
+	"*.inc"
+	"../xrServerEntities/*.cpp"
+	"../xrServerEntities/*.h"
 )
 
 list(FILTER XGM_SOURCE_ALL_FILES EXCLUDE REGEX "/gamespy/CdkeyDecode/")
@@ -80,6 +84,7 @@ file(GLOB_RECURSE XGM_SOURCE_LEVEL_FILES
 	"Level*.*"
 	"level*.*"
 )
+file(GLOB XGM_SOURCE_LEVEL_NETWORK_FILES CONFIGURE_DEPENDS "Level_network*.*")
 file(GLOB_RECURSE XGM_SOURCE_INV_FILES
 	"inventory*.*"
 	"Inventory*.*"
@@ -163,6 +168,7 @@ source_group("alife" FILES ${XGM_SOURCE_ALIFE_FILES})
 source_group("client&server" FILES ${XGM_SOURCE_SERV_FILES})
 source_group("actor" FILES ${XGM_SOURCE_ACTOR_FILES})
 source_group("level" FILES ${XGM_SOURCE_LEVEL_FILES})
+source_group("level/network" FILES ${XGM_SOURCE_LEVEL_NETWORK_FILES})
 source_group("ikan" FILES ${XGM_SOURCE_IKAN_FILES})
 source_group("inventory" FILES ${XGM_SOURCE_INV_FILES})
 source_group("weapons" FILES ${XGM_SOURCE_WPN_FILES})
@@ -186,7 +192,6 @@ list(APPEND XGM_SRC_FILES ${XGM_SOURCE_ALL_FILES})
 # Remove unused files
 list(FILTER XGM_SRC_FILES EXCLUDE REGEX "DynamicHeightMap.*")
 list(FILTER XGM_SRC_FILES EXCLUDE REGEX "WeaponMounted.*")
-list(FILTER XGM_SRC_FILES EXCLUDE REGEX "LevelFogOfWar.*")
 list(FILTER XGM_SRC_FILES EXCLUDE REGEX "ai/monsters/rats/ai_rat_fsm.*")
 list(FILTER XGM_SRC_FILES EXCLUDE REGEX "ui/UIRankFraction.*")
 
@@ -204,12 +209,6 @@ if (IXRAY_UNITYBUILD)
 endif()
 if(MSVC)
     target_compile_options(xrGame PRIVATE /bigobj)
-endif()
-
-if (WIN32 AND IXRAY_UNITYBUILD AND IXRAY_CROSS_COMPILATION)
-	target_precompile_headers(xrGame PUBLIC "stdafx.h")
-	target_include_directories(xrGame PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/xrGame")
-	target_compile_options(xrGame PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/FI${CMAKE_CURRENT_SOURCE_DIR}/stdafx.h>")
 endif()
 
 # Include directories
@@ -254,6 +253,9 @@ if (IXRAY_UNITYBUILD AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND NOT IXRAY_CRO
 		"$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/StdAfx.h>"
 		"$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/xrServer.h>"
 	)
+elseif(WIN32 AND IXRAY_UNITYBUILD AND IXRAY_CROSS_COMPILATION)
+	target_precompile_headers(xrGame PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/StdAfx.h>")
+	target_compile_options(xrGame PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/FI${CMAKE_CURRENT_SOURCE_DIR}/StdAfx.h>")
 else()
 	set_target_properties(xrGame PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)
 endif()
@@ -263,9 +265,9 @@ if (WIN32)
 endif()
 
 if (NOT IXRAY_UNITYBUILD AND WIN32)
-	set_target_properties(xrGame PROPERTIES COMPILE_FLAGS "/Yustdafx.h")
-	set_source_files_properties(stdafx.cpp PROPERTIES COMPILE_FLAGS "/Ycstdafx.h")
-	target_precompile_headers(xrGame PUBLIC "stdafx.h")
+	set_target_properties(xrGame PROPERTIES COMPILE_FLAGS "/YuStdAfx.h")
+	set_source_files_properties(StdAfx.cpp PROPERTIES COMPILE_FLAGS "/YcStdAfx.h")
+	target_precompile_headers(xrGame PUBLIC "StdAfx.h")
 
 	set(GAME_SOURCE_ALL_C_FILES ${XGM_SRC_FILES})
 	list(FILTER GAME_SOURCE_ALL_C_FILES INCLUDE REGEX "[.]c$")
@@ -274,7 +276,7 @@ if (NOT IXRAY_UNITYBUILD AND WIN32)
 	endif()
 endif()
 
-file(GLOB_RECURSE GAME_SOURCE_PCH_FILES "stdafx.*")
+file(GLOB GAME_SOURCE_PCH_FILES "StdAfx.*")
 source_group("pch" FILES ${GAME_SOURCE_PCH_FILES})
 
 # RedImage
