@@ -99,7 +99,7 @@ void CPurchaseList::process(CInifile& ini_file, const char* section, CInventoryO
         ProcessSingleTradeItemSettingFunc(sect.first, count, prob, build);
     }
 
-    auto& Inventory = owner.inventory();
+    CInventory& Inventory = owner.inventory();
     for (auto& elem : FinalSupplises)
     {
         if (Inventory.GetTraderExternalStorageMode())

@@ -23,8 +23,9 @@ void xrServer::Disconnect()
     {
         xrCriticalSectionGuard guard(DelayedPackestCS);
         m_aDelayedPackets.clear();
+		script_server_events.clear();
     }
-    script_server_events.clear();
+
     xr_delete(game);
 }
 

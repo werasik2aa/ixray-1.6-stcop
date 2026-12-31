@@ -79,12 +79,7 @@ bool CEatableItem::net_Spawn(CSE_Abstract* DC)
     if (!inherited::net_Spawn(DC))
         return false;
 
-    CSE_Abstract* state = DC;
-    if (DC && g_pGameLevel && Level().Server)
-        if (CSE_Abstract* entity = Level().Server->ID_to_entity(DC->ID))
-            state = entity;
-
-    CSE_ALifeInventoryItem* item = smart_cast<CSE_ALifeInventoryItem*>(state);
+    CSE_ALifeInventoryItem* item = smart_cast<CSE_ALifeInventoryItem*>(DC);
 	if (item) m_iRemainingUses = item->m_iRemainingUses;
 
     if (IsUsingCondition())

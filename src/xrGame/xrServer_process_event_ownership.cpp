@@ -173,14 +173,12 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_O
     CSE_Abstract* e_parent = ID_to_entity(id_parent);
     CSE_Abstract* e_entity = ID_to_entity(id_entity);
     xrClientData* client = ID_to_client(sender);
+
     if (!client || !e_parent || !e_entity || e_parent == e_entity)
     {
         Msg("! Invalid ownership: parent [%u], entity [%u]", id_parent, id_entity);
         return;
     }
-
-    if (!IsObjectValidOnHost(id_parent) || !IsObjectValidOnHost(e_entity->ID))
-        return;
 
     if (e_entity->ID_Parent != ALife::INVALID_OBJECT_ID)
         return;
@@ -194,11 +192,15 @@ void xrServer::Process_event_ownership(NET_Packet& P, ClientID sender, ALife::_O
             return;
     }
 
-    if (!game->OnTouch(id_parent, id_entity))
+    if (!IsObjectValidOnHost(id_parent) || !IsObjectValidOnHost(e_entity->ID))
+        return;
+
+    if (!game->OnTouch(id_parent, e_entity->ID))
         return;
 
     e_entity->ID_Parent = id_parent;
-    e_parent->children.push_back(id_entity);
+    e_parent->children.push_back(e_entity->ID);
+
     SendBroadcast(BroadcastCID, P, net_flags(true, true, false, true));
 }
 
@@ -230,9 +232,8 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
         return false;
     }
 
-    auto& C = e_parent->children;
-    auto c = std::find(C.begin(), C.end(), id_entity);
-    if (c == C.end())
+    auto IdToErase = std::find(e_parent->children.begin(), e_parent->children.end(), id_entity);
+	if (IdToErase == e_parent->children.end())
     {
         Msg("! ERROR: SV: can't find children [%d] of parent [%d]", id_entity, id_parent);
         return false;
@@ -241,7 +242,7 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
     if (e_entity->ID_Parent != id_parent)
     {
         Msg("! Removing stale child [%u] from parent [%u]; current parent is [%u]", id_entity, id_parent, e_entity->ID_Parent);
-        C.erase(c);
+		e_parent->children.erase(IdToErase);
         return false;
     }
 
@@ -249,17 +250,11 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
 
     e_entity->ID_Parent = ALife::INVALID_OBJECT_ID;
 
-    if (auto IdToErase = std::find(C.begin(), C.end(), id_entity); IdToErase != C.end())
-    {
-        C.erase(IdToErase);
-    }
+    e_parent->children.erase(IdToErase);
 
     // Signal to everyone (including sender)
     if (send_message)
-    {
-        DWORD MODE = net_flags(true, true, false, true);
-        SendBroadcast(BroadcastCID, P, MODE);
-    }
+		SendBroadcast(BroadcastCID, P, net_flags(true));
 
-    return (true);
+    return true;
 }

@@ -1908,7 +1908,8 @@ ALife::_OBJECT_ID CInventoryItem::object_id() const
 
 ALife::_OBJECT_ID CInventoryItem::parent_id() const
 {
-    return (object().H_Parent()) ? object().H_Parent()->ID() : ALife::INVALID_OBJECT_ID;
+	CObject* O = object().H_Parent();
+    return O ? O->ID() : ALife::INVALID_OBJECT_ID;
 }
 
 void CInventoryItem::Drop()

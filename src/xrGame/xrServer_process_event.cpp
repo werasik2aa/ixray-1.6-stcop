@@ -71,8 +71,6 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
     CSE_Abstract* receiver = ID_to_entity(destination);
     switch (type)
     {
-        case GE_OBJECT_DESTROY:
-            break; // Server-generated event, never handled as a request.
         case GE_DEVICE_SWITCH:
         {
             if (!receiver || !receiver->cast_inventory_item() || !g_pGameLevel)
@@ -82,6 +80,7 @@ void xrServer::Process_event(NET_Packet& P, ClientID sender)
             xrClientData* client = owner ? owner->owner : nullptr;
             if (!client || client->ID != sender || client->owner != owner)
                 break;
+
             if (!client->net_Accepted || !client->flags.bConnected)
                 break;
 
